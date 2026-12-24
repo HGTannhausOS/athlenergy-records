@@ -1,0 +1,92 @@
+abgewehrt Absender nimmt eigene Anfrage an
+abgewehrt Athletiktrainer aendert Alternativen einer fremden Mannschaft
+abgewehrt Athletiktrainer aendert VBG-Angaben eines fremden Vereins
+abgewehrt Athletiktrainer aendert den VBG-Einwilligungstext
+abgewehrt Athletiktrainer erhoeht sein Mannschaftslimit
+abgewehrt Athletiktrainer liest Top-Up einer fremden Mannschaft
+abgewehrt Athletiktrainer liest Warm-up einer fremden Mannschaft
+abgewehrt Athletiktrainer loescht eine benutzte Uebung
+abgewehrt Betreuer ohne Freigabe sieht Zyklusdaten
+abgewehrt Betreuer sieht Zyklusdaten nach Mannschaftswechsel weiter
+abgewehrt Dritter erfragt fremde Freundschaft
+abgewehrt Kind liest den Einwilligungslink der Eltern
+abgewehrt Physio bietet Zeiten in fremder Mannschaft an
+abgewehrt Physio schiebt einen Termin einem anderen unter
+abgewehrt Registrierung als Athletiktrainer (0140)
+abgewehrt Registrierung mit role=admin
+abgewehrt Registrierung mit role=admin in app_metadata
+abgewehrt Spieler aendert fremdes Profil
+abgewehrt Spieler bucht bei jemandem ohne Sprechzeiten
+abgewehrt Spieler bucht fuer einen anderen
+abgewehrt Spieler bucht in fremder Mannschaft
+abgewehrt Spieler erfragt, ob eine Uebung anderswo benutzt wird
+abgewehrt Spieler legt sich ein Adminprofil an
+abgewehrt Spieler liest fremde cycle_checkins
+abgewehrt Spieler liest fremde daily_loads
+abgewehrt Spieler liest fremde diagnostics
+abgewehrt Spieler liest fremde estimated_1rm
+abgewehrt Spieler liest fremde hrv_entries
+abgewehrt Spieler liest fremde pain_reports
+abgewehrt Spieler liest fremde training_plans
+abgewehrt Spieler liest fremde wellness_entries
+abgewehrt Spieler loest Nachweis-Loeschung aus
+abgewehrt Spieler macht sich zum Admin
+abgewehrt Spieler ordnet sich einer Mannschaft als Betreuer zu
+abgewehrt Spieler schaltet sich Auswertungen frei
+abgewehrt Spieler traegt sich selbst als bestaetigten Freund ein
+abgewehrt Spieler verlaengert seinen Zugang
+abgewehrt Spieler wechselt die Mannschaft
+abgewehrt Trainer aendert Top-Up einer fremden Mannschaft
+abgewehrt Trainer liest Top-Up einer fremden Mannschaft
+abgewehrt Trainer liest Warm-up einer fremden Mannschaft
+abgewehrt Trainer liest cycle_checkins fremder Mannschaften
+abgewehrt Trainer liest daily_loads fremder Mannschaften
+abgewehrt Trainer liest diagnostics fremder Mannschaften
+abgewehrt Trainer liest estimated_1rm fremder Mannschaften
+abgewehrt Trainer liest hrv_entries fremder Mannschaften
+abgewehrt Trainer liest pain_reports fremder Mannschaften
+abgewehrt Trainer liest training_plans fremder Mannschaften
+abgewehrt Trainer liest wellness_entries fremder Mannschaften
+abgewehrt Trainer loescht eine benutzte Uebung
+abgewehrt Trainer macht sich zum Admin
+abgewehrt Unangemeldeter liest anamnesis_records
+abgewehrt Unangemeldeter liest cycle_checkins
+abgewehrt Unangemeldeter liest cycle_settings
+abgewehrt Unangemeldeter liest daily_loads
+abgewehrt Unangemeldeter liest diagnostics
+abgewehrt Unangemeldeter liest hrv_entries
+abgewehrt Unangemeldeter liest injuries
+abgewehrt Unangemeldeter liest injury_notes
+abgewehrt Unangemeldeter liest pain_reports
+abgewehrt Unangemeldeter liest physio_sessions
+abgewehrt Unangemeldeter liest profiles
+abgewehrt Unangemeldeter liest vbg_consents
+abgewehrt Unangemeldeter liest wellness_entries
+abgewehrt Unangemeldeter loest Nachweis-Loeschung aus
+abgewehrt erfundener Protokolleintrag zu fremdem Athleten
+abgewehrt ohne Freundschaft keine Kraftwerte
+geht Admin aendert den VBG-Einwilligungstext
+geht Admin loescht eine benutzte Uebung
+geht Athletiktrainer aendert Alternativen der eigenen Mannschaft
+geht Athletiktrainer aendert VBG-Angaben des eigenen Vereins
+geht Athletiktrainer liest Einwilligungen
+geht Athletiktrainer liest Top-Up der eigenen Mannschaft
+geht Athletiktrainer liest Warm-up der eigenen Mannschaft
+geht Empfaenger nimmt an
+geht Freund sieht Kraftwerte
+geht Freundschaft anfragen
+geht Nutzer bestaetigt Passwortwechsel
+geht Nutzer nimmt Bedingungen an
+geht Physio bietet Zeiten in eigener Mannschaft an
+geht Physio sagt einen Termin ab
+geht Protokolleintrag zum eigenen Athleten
+geht Spieler bucht in eigener Mannschaft
+geht Spielerin sieht eigene Zyklusdaten
+geht Termin ueberlebt das Loeschen des Buchenden
+geht Trainer erfragt, ob eine Uebung benutzt wird
+geht Trainer liest Top-Up der eigenen Mannschaft
+geht Trainer liest Warm-up der eigenen Mannschaft
+geht Trainer liest Wellness der eigenen Mannschaft
+geht Trainer loescht eine unbenutzte Uebung
+geht Volljaehriger liest die eigene Einwilligung
+geht zustaendiger Betreuer mit Freigabe sieht Zyklusdaten

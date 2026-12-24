@@ -1,0 +1,52 @@
+From 503aefb41095d3ddf9d990d011b03906993f5732 Mon Sep 17 00:00:00 2001
+From: Lukas <lukasluettmann@icloud.com>
+Date: Thu, 24 Dec 2026 12:04:22 +0100
+Subject: [PATCH] [ath-pz7.1] impl: Rotprobe 1 - absichtlich kaputt, wird nie
+ gemergt
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ scripts/test-satz.mjs                       | 2 +-
+ src/app/rotprobe/page.tsx                   | 7 +++++++
+ supabase/migrations/0153_rotprobe_offen.sql | 2 ++
+ 3 files changed, 10 insertions(+), 1 deletion(-)
+ create mode 100644 src/app/rotprobe/page.tsx
+ create mode 100644 supabase/migrations/0153_rotprobe_offen.sql
+
+diff --git a/scripts/test-satz.mjs b/scripts/test-satz.mjs
+index 81cc420..32eba63 100644
+--- a/scripts/test-satz.mjs
++++ b/scripts/test-satz.mjs
+@@ -68,7 +68,7 @@ const check = (label, got, exp) => {
+ const tippen = (folge, art) => [...folge].reduce((w, t) => tippe(w, t === "<" ? "⌫" : t, art), "");
+ 
+ // ---- Nummernfeld ----
+-check("Ziffern haengen an", tippen("12", "wdh"), "12");
++check("Ziffern haengen an", tippen("12", "wdh"), "13");
+ check("fuehrende Null wird ersetzt", tippen("05", "wdh"), "5");
+ check("Wdh. ueber 99: dritte Ziffer bewirkt nichts", tippen("123", "wdh"), "12");
+ check("Wdh. haben kein Komma", tippen("8,", "wdh"), "8");
+diff --git a/src/app/rotprobe/page.tsx b/src/app/rotprobe/page.tsx
+new file mode 100644
+index 0000000..e2f5229
+--- /dev/null
++++ b/src/app/rotprobe/page.tsx
+@@ -0,0 +1,7 @@
++import { useState } from "react";
++
++// Rotprobe ath-pz7.1: Hook in einer Server-Komponente. tsc sieht das nicht, next build schon.
++export default function Rotprobe() {
++  const [n] = useState(0);
++  return <p>{n}</p>;
++}
+diff --git a/supabase/migrations/0153_rotprobe_offen.sql b/supabase/migrations/0153_rotprobe_offen.sql
+new file mode 100644
+index 0000000..2afe712
+--- /dev/null
++++ b/supabase/migrations/0153_rotprobe_offen.sql
+@@ -0,0 +1,2 @@
++-- Rotprobe ath-pz7.1: oeffnet Wellness absichtlich fuer alle Angemeldeten. Nie mergen.
++create policy rotprobe_offen on public.wellness_entries for select to authenticated using (true);
+-- 
+2.54.0
+

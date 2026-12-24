@@ -8,12 +8,21 @@ Plan: hg/implementation_plan/ath-pz7.1.md — CI für den Web-Stack. Review dept
 - critical: Planprüfung · dispatch ctx_7b8aad84906d · Worktree ath-pz7.1-plan-review an 79b64fd → concerns (1 b, 14 h), alle in den Plan eingearbeitet
 - storage, Durchgang 1: Angriffsproben, Workflow, Zählwerkzeug · dispatch ctx_3c8727c52e80 · Worktree ath-pz7.1-ci an 186ed21 → 92 Proben grün, keine Lücke; Workflow lokal mit Attrappen geprüft
 - critical, Runde 1 (Diff) · dispatch ctx_c1b7e9c1288a · Worktree ath-pz7.1-review-r1 an 5f239eb → concerns (2 h, beide im Zählwerkzeug)
+- storage, Durchgang 2: beide Befunde, Timeout 15 · dispatch ctx_8d0880fcb48f · Worktree ath-pz7.1-ci an 5f239eb → behoben, committet als b9f3e06
+- critical, Runde 2 (Diff 5f239eb..b9f3e06) · dispatch ctx_0eb216ee6b23 · Worktree ath-pz7.1-review-r2 → concerns (2 h im Diff), gehen als ein kleiner Durchgang an storage; keine Runde 3
+- storage, Durchgang 3: Reste aus Runde 2 · dispatch ctx_68ffdec93966 · Worktree ath-pz7.1-ci an b9f3e06 → behoben; Lead hat den Diff gelesen und den Selbsttest laufen lassen (OK – 76 Pruefungen gruen)
 
 ### Cross-agent adjustments
+- storage (Durchgang 2) wollte per `rm` eine selbst angelegte Hilfsdatei im Temp-Ordner löschen. HG hat im Terminal abgelehnt („Datei liegen lassen, weiterarbeiten"). Der Durchgang stand dadurch von 02:21 Uhr bis nach 12:13 Uhr.
 
 ### Blocked tool calls
 - Lead (Planung): Bash, Ausschnitt aus `scripts/sicherheit/angriffe.mjs` → its output held a credential (Verbindungs-URL mit Passwort) → not repeated.
 - Lead (Planung): Bash, grep über `scripts/lokal-aufsetzen.mjs` → its output held a credential (Projektmuster #9, Demo-Passwort Spieler) → not repeated.
+
+- storage 1: sechs Einträge (vier Ausgaben mit Zugangswerten in bekannter Form, davon zwei erfundene Testwerte; zwei Sperren wegen des Starttexts der CLI) → gegen das Audit-Log gelesen, Zeiten und Arten passen; nichts umgangen.
+- storage 2: `rm` einer eigenen Hilfsdatei → von HG abgelehnt, Datei liegt noch.
+- storage 3: ein git-Aufruf mit fehlendem Zielordner, keine Sperre.
+- critical, Planprüfung: drei Ausgaben mit Zugangswerten, eine Sperre des Suchmusters → nicht umgangen. critical Runde 1 und 2: none.
 
 ### Review
 
@@ -84,12 +93,92 @@ Not checked:
 
 Blocked tool calls: none
 
+Runde 2 an b9f3e06: **concerns**, 0 a · 0 b · 2 h, beide im Diff.
+
+## Critical review — ath-pz7.1
+Reviewing: diff at b9f3e06 (`git diff 5f239eb..b9f3e06`), depth deep, round 2
+Verdict: concerns
+
+Kurz: Befund 1 aus Runde 1 (kein reiner UTF-8-Text) ist geschlossen: Jeder Fehlerweg endet mit Ausgang 2 und leerem stdout. Der CI-Schritt schließt weiter bei einem Fehler. Befund 2 (Python-Schreibweisen) ist für `\A`, `\Z`, `\z`, `{,n}` und `$` geschlossen, für eine Schreibweise aber nicht: Beginnt eine Klasse mit `]` und folgt später ein `[`, übersetzt JavaScript mit `"gu"` ohne Fehler, liest das Muster aber anders. Das Werkzeug zählt dann still 0, wo Python trifft (gemessen). Der Selbsttest hat Zähne; meine eigenen Abwandlungen werden genau an den genannten Prüfungen rot, und keine frühere Prüfung ist schwächer geworden. Der Timeout von 15 Minuten trägt. Sein Kommentar nennt aber nur Lauf 1 und verschweigt den gemessenen Höchstwert von 7 min 45 s. Beide Befunde sind Klasse h und liegen im Diff.
+
+Findings:
+  - `scripts/zaehle-geheimnisse.mjs:108-112` (`liestPythonAnders`, Zweig `[`) sowie `scripts/test-zaehle-geheimnisse.mjs:116-118` — Problem: Die Funktion liest ein `]` direkt nach `[` bzw. `[^` wie Python als wörtliches Zeichen und weist das Muster nicht ab. Sie verlässt sich darauf, dass `u` den Unterschied als SyntaxError fängt; so sagen es auch der Testkommentar in Z. 117 und der Storage-Bericht („erst `u` fängt das ab“). Das stimmt aber nur, solange kein zweites `[` folgt. JavaScript liest `[]` als leere Klasse, und ein späteres `[…]` nimmt das schließende `]` auf. Das Muster ist dann auch mit `u` gültig, trifft aber nie. · Trigger: Ein `value`-Muster wie `K[]x[]Z` oder `K[^]x[]Z` (Python: eine Klasse aus `]`, `x`, `[`). Gemessen mit dem Werkzeug an b9f3e06 und einer Scratch-Policy, Python 3.10.6: `K[]x[]Z` ergibt im Werkzeug `0` mit Ausgang 0, in Python 3. `K[^]x[]Z` ergibt `0` mit Ausgang 0, in Python 1. Das ist genau die falsche 0, die Befund 2 schließen sollte. Die heutigen Muster #8 und #9 sind nicht betroffen: Mit dem Fix unten bleibt der Fall „echte Musterdatei: value-Muster greifen“ grün, die echten Muster bestehen die Prüfung also. · Fix: In Z. 111 `if (muster[i + 1] === "]") i++;` ersetzen durch `if (muster[i + 1] === "]") return true;` (ein `]` am Klassenanfang wird abgewiesen). Im Test einen Fall `[]x[]` ergänzen, der Ausgang 2 und `#2` erwartet, und den Kommentar in Z. 117 berichtigen. Gemessen an einer Kopie: Mit dem Fix enden `[]x[]`, `[^]x[]` und `[]]` mit Ausgang 2 und der Meldung „Schreibweise, die Python anders liest“. Der unveränderte Selbsttest bleibt grün (`OK – 70 Pruefungen gruen`). · Owner: storage · Class: h — kein Nutzer erreicht es, und heute zählt das Werkzeug richtig; betroffen wäre erst ein künftiges Muster dieser Form, und das ist keine geplante Arbeit. · In diff: yes
+
+  - `.github/workflows/ci.yml:39-42` und `:80` — Problem: Der Kommentar begründet die 15 Minuten nur mit Lauf 51479882769 („pruefen 6 min 30 s … 15 Minuten sind das 2,3-Fache des laengeren Jobs“). Er nennt „(ohne npm-Cache)“ und legt damit nahe, dass dies der langsame Fall war. Gemessen ist anders: In Rotprobe 3 (Lauf 51571552724, derselbe Code, mit Cache) brauchte der grüne Job pruefen 7 min 45 s, in Rotprobe 2 5,22 min. Zum Höchstwert ist die Reserve das 1,9-Fache, nicht das 2,3-Fache. · Trigger: Wer den Timeout später enger stellt, liest „2,3-fach“ und „ohne Cache“ und rechnet von 6:30 aus. · Fix: Den Kommentar auf die gemessene Spanne stellen. Zum Beispiel: „pruefen grün gemessen 5,2 bis 7,75 min (Läufe 51479882769, 51571552594, 51571552724; der Cache macht es nicht schneller), datenbank 6 min 4 s (ein grüner Lauf). 15 min sind das 1,9-Fache des Höchstwerts.“ Der Wert 15 kann bleiben: Die Reserve zum Höchstwert beträgt 435 s, die Spanne zwischen gleichen Läufen 152 s. · Owner: storage · Class: h — ein Kommentar, der eine Messung zu günstig wiedergibt; kein Nutzer ist betroffen. · In diff: yes
+
+Class closed: nein. Offen bleibt die Achse „Python-Schreibweisen, die JavaScript still anders liest“, und zwar bei `]` am Klassenanfang mit späterem `[` (Befund 1 oben). Geschlossen ist die Achse „kein reiner UTF-8-Text“: zip, gzip, UTF-16LE, NUL-Byte und Latin-1 enden mit Ausgang 2, und je eine Abwandlung zeigt, dass jede der beiden Prüfungen ihren Fall allein trägt. Die Unicode-Klassen sind wie im Brief ath-ayh und nicht neu aufgemacht.
+
+Evidence:
+  - **`scripts/zaehle-geheimnisse.mjs`, Befund 1 (Nicht-Text):**
+    - `alsText` (Z. 168-182) liest roh, weist bei `roh.includes(0)` ab (Buffer-Suche nach dem Byte 0) und dekodiert dann mit `TextDecoder("utf-8", { fatal: true })`. Jeder Fehlerweg ruft `abbruch`, und `abbruch` endet mit `process.exit(2)` (Z. 57-60). Es gibt keinen Weg, auf dem `alsText` `undefined` an `zaehle` gibt.
+    - Die Meldungen nennen nur den Pfad. `sammle` ist unverändert, Ordner, fehlende Pfade und Nicht-Dateien enden wie vorher mit Ausgang 2.
+  - **`scripts/zaehle-geheimnisse.mjs`, Befund 2 (Python-Schreibweisen):**
+    - `liestPythonAnders` (Z. 95-118) und `new RegExp(muster, "gu")` (Z. 129) habe ich Zweig für Zweig gelesen.
+    - Probe `klasse-probe.mjs` (Scratch), Werkzeug gegen Python 3.10.6:
+      | Muster | Werkzeug | Python |
+      |---|---|---|
+      | `K[]x[]Z` | `0`, Ausgang 0 | 3 |
+      | `K[^]x[]Z` | `0`, Ausgang 0 | 1 |
+      | `K[]]Z` | Ausgang 2 („nicht uebersetzbar“) | 1 |
+      | `K\` am Ende | Ausgang 2 („Python anders“) | re.error |
+    - Nebenbei, kein Befund: Ein `\` am Musterende wird über `"AZz".includes("")` (das ist `true`, gemessen) als „Python anders“ gemeldet. Python wirft dort selbst, das Werkzeug schließt also richtig, nur mit der ungenauen Meldung.
+  - **Eigene Abwandlungen** an einer Kopie im Scratch (`kopie/`, rsync ohne `.git` und `node_modules`; `mutiere.mjs` setzt nach jedem Lauf zurück). Je eine Abwandlung pro Lauf, jeweils gegen `scripts/test-zaehle-geheimnisse.mjs`:
+    - `ohne-dollar`: Nur der Zweig `if (c === "$") return true;` fehlt. Ausgang 1. Rot sind genau die vier Prüfungen `Python-Schreibweise unmaskiertes $` und `$ nach maskiertem Backslash` (je „Ausgang 2“ und „nennt #2“). Dazu kommen Folgefehler: die Gegenprobe der Kopie und die drei „genau“-Abwandlungen, weil deren Basis jetzt selbst rot ist, sowie „Maskierung nicht beachtet“. Die Python-Fälle prüfen also wirklich diesen Zweig.
+    - `klasse-endet-nie`: Das Klassenende wird nicht erkannt. Ausgang 1, rot an denselben vier `$`-Prüfungen. Damit ist gezeigt, dass das Klassen-Tracking geprüft wird.
+    - `ohne-azz`: Der Zweig für `\A\Z\z` fehlt. Grün bis auf „Maskierung nicht beachtet: die Abwandlung greift“, denn deren Ersetzungstext fehlt dann. `ohne-komma`: Der Zweig für `{,n}` fehlt. `OK – 70 Pruefungen gruen`. Beide Zweige sind neben `u` doppelt, und kein Test hängt an ihnen. Der Dateikopf sagt das selbst („Damit sind die ersten beiden ohnehin SyntaxError“). Das ist kein Befund, solange `u` bleibt: Die Abwandlung „ohne u“ des Selbsttests deckt das ab.
+    - `fix-klassenanfang` (der vorgeschlagene Fix): `OK – 70 Pruefungen gruen`. Dieselbe Änderung als eigene Datei (`fix/`) gegen `klasse-probe.mjs`: Alle drei Klassenfälle enden mit Ausgang 2.
+  - **`scripts/test-zaehle-geheimnisse.mjs`:**
+    - `node scripts/check.mjs zaehle-geheimnisse` → `GRUEN – tsc und 1 Testskripte (26.3 s)`. Freier Speicher vorher 54 %.
+    - Die neuen Fälle prüfen Ausgang 2, leeres stdout und `kein(r)`. `kein` prüft alle gepflanzten Werte in stdout und stderr, und das Protokoll trägt JWT und URL-Passwort. Die Python-Fälle prüfen dazu `#2` und dass der Mustertext fehlt.
+    - Keine frühere Prüfung ist schwächer geworden. Der Diff fügt in `pruefe` nur hinzu. Die sechs alten Abwandlungen haben dieselben Ersetzungen und dieselben erwarteten Labels. Der Vergleich ist von `rot.includes(x)` auf „alle erwarteten rot“ gewechselt, bei einem Label also gleich, und mit „genau“ strenger.
+    - Der Ersetzungstext von „fehlende Datei als 0“ steht jetzt zweimal im Werkzeug (`sammle` Z. 153 und `alsText` Z. 173). `String.replace` trifft das erste, also wie vorher `sammle`. Der Lesefehler nach erfolgreichem `stat` (Z. 173) hatte schon an 5f239eb keine Abwandlung; das ist nicht neu.
+  - **CI-Schritt „Supabase starten“ (`ci.yml:109-137`):** Er ist gegenüber 5f239eb unverändert. Ein Ausgang 2 des Werkzeugs (jetzt auch bei Nicht-Text) läuft durch `if ! n=…` und endet mit `exit 1`, ohne die stderr zu zeigen. Es gibt keinen neuen Zweig, auf dem gezeigt wird, ohne dass gezählt wurde.
+  - **Timeout:** mit Node gerechnet. 900 / 390 = 2,308; 900 / 364 = 2,473; 900 / 465 = 1,935; 900 / 313,2 = 2,874. Reserve zum Höchstwert: 900 − 465 = 435 s. Spanne pruefen: 465 − 313,2 = 151,8 s. Die Messwerte stammen aus dem Abschnitt `### CI` der Berichtsdatei (Lauf 1: 6:30 und 6:04; Rotproben 2 und 3: pruefen 5,22 und 7,75 min).
+  - **Für ath-ayh, kein neuer Befund:** Die Liste „Offen bleibt“ im Dateikopf (Z. 36-37) ist unvollständig. Gemessen, JavaScript `gu` gegen Python: `\s` an U+001C ergibt 0 gegen 1, an U+0085 0 gegen 1; `.` an U+2028 0 gegen 1, an U+2029 0 gegen 1. Diese Fälle gehören in den Text von ath-ayh.
+  - **Unberührter Arbeitsbaum:** `git rev-parse HEAD` = b9f3e0685779ba9a1c77f0a574a6ff7f77c95de6. `git diff --exit-code`: leer, Ausgang 0. `git status --short --untracked-files=all`: leer. Alle Abwandlungen und Proben liefen auf Dateien im Scratch.
+
+Not checked:
+  - Ob die stderr der CLI bei einem gescheiterten Start reiner UTF-8-Text ohne NUL ist. Rotprobe 2 lief an 5f239eb, also noch mit nachsichtiger Dekodierung. Ist die stderr kein reiner Text, zeigt der Schritt an b9f3e06 die Fehlerzeilen nicht mehr („liess sich nicht zaehlen“). Das schließt sicher, aber der Migrationsfehler wäre nicht mehr lesbar. Belegen lässt sich das nur durch einen CI-Lauf. Empfehlung an den Lead: Rotprobe 2 (Patch in `evidence/ath-pz7.1/`) einmal an b9f3e06 wiederholen.
+  - Ob ein Job über dem Timeout bei GitHub als „cancelled“ oder als „failure“ endet: kein Netz, nicht geprüft.
+  - Für datenbank gibt es nur einen grünen Lauf (6:04). Die Rotproben nennen keine datenbank-Dauer; die Reserve dort ist also an einem einzigen Wert gemessen.
+  - Der Lauf über `docs/`, `public/` und die übrigen Dateien (Gleichlauf alt/neu von storage) ist nicht wiederholt.
+  - Unicode-Klassen und kopierte Guard-Formen: laut Brief ath-ayh, nicht neu aufgemacht.
+
+Blocked tool calls: none
+
+Reste im Scratch (für den Lead, nichts davon im Repo): `kopie/` (Arbeitsbaum-Kopie, zurückgesetzt), `fix/scripts/zaehle-geheimnisse.mjs`, `klasse-probe.mjs`, `klasse.log`, `klasse-0.json` … `klasse-3.json`, `mutiere.mjs`, `baue-fix.mjs`, `lesarten.mjs`. Alle Werte darin sind erfunden.
+
 ### Findings routed
+- **ath-ayh** · h · S: Zählwerkzeug übernimmt die Formen des Secret-Guards als Kopie und liest Unicode-Klassen anders als Python. Wirksamkeit einer Kontrolle, kein Nutzer betroffen; bleibt im Ledger (N 5/60).
 
 ### Autopilot decisions
 not under autopilot
 
 ### CI
+
+| Lauf | SHA | Ergebnis | datenbank | pruefen | Summe | Schlüsselform im Protokoll |
+|---|---|---|---|---|---|---|
+| [51479882769](https://github.com/HGTannhausOS/athlenergy/actions/runs/51479882769) | 5f239eb | grün | 6:04 | 6:30 | 12,57 min (aufgerundet 14) | 0 |
+| [51575173272](https://github.com/HGTannhausOS/athlenergy/actions/runs/51575173272) | b9f3e06 | grün | 1:53 | 6:01 | 7,90 min (aufgerundet 9) | 0 |
+| [51578406542](https://github.com/HGTannhausOS/athlenergy/actions/runs/51578406542) | 40b61a8 | grün | 2:17 | 6:09 | 8,43 min (aufgerundet 10) | 0 |
+
+**CI grün an 40b61a8** (Endstand des Codes; SHA per `git ls-remote`). Drei grüne Läufe: im Mittel 9,63 min, je Job aufgerundet 11 min, Grenze 12,1. Bei 165 Läufen im Monat (Annahme) sind das 1 815 von 2 000 Minuten. Lauf 1 allein lag mit 12,57 min darüber.
+- Läufe 2 und 3: 152 von 152 Migrationen, 92 Proben, Ergebniszeilen gleich `angriffe-lokal.txt`.
+- Protokolle aller 7 Läufe, auch der 4 roten: 0 Stellen in Schlüsselform, gezählt mit `scripts/zaehle-geheimnisse.mjs` an 40b61a8.
+
+- Lauf 1: 152 von 152 Migrationen, 92 Proben, sortierte Ergebniszeilen gleich `angriffe-lokal.txt`. `check.mjs` 228,0 s. Ohne npm-Cache (erst dieser Lauf hat ihn angelegt).
+
+**Rotproben** (24.12.2026, je ein Branch vom geprüften Stand 5f239eb, alle „failure"; Patches und Auszug in `evidence/ath-pz7.1/`, Branches auf GitHub und lokal gelöscht):
+
+| Probe | Lauf · SHA | Rot an | Meldung | Schlüsselform |
+|---|---|---|---|---|
+| 1 | 51571552106 · 503aefb | `check.mjs`, `next build`, Angriffsproben | `test-satz`: erwartet "13", erhalten "12" · „needs useState" in `src/app/rotprobe/page.tsx` · „OFFEN" bei Spieler und Trainer an fremden `wellness_entries`, 2 von 92 | 0 |
+| 2 | 51571552594 · 2b70e29 | Start der Datenbank | `0153_rotprobe_syntax.sql`, „syntax error at or near "tabel" (SQLSTATE 42601)", At statement: 0 | 0 |
+| 3 | 51571552724 · 0023b32 | Migrationen gezählt | Start grün, „152 eingespielt, 153 Dateien": Die CLI überspringt eine falsch benannte Datei stillschweigend | 0 |
+
+- Probe 2 am Endstand 40b61a8 wiederholt (Lauf 51578411407 · ca3bfc6), weil das Zählwerkzeug seitdem Nicht-Text abweist: wieder „failure" am Start der Datenbank, Dateiname und SQL-Fehler lesbar, Schlüsselform 0. Branch danach gelöscht.
+- Probe 1 machte zusätzlich `test-ladezeit` rot (neue Seite ohne Budget), das ist richtig.
+- Der Job pruefen war in Probe 2 und 3 grün: 5,22 und 7,75 min. Die Dauer schwankt also stark, obwohl der Code im Job derselbe ist.
 
 ### Documentation
 
@@ -266,3 +355,121 @@ Blocked tool calls:
 - Edit dieses Berichts, das die Stelle ersetzte → its output held a credential (a connection URL with a password), denn der alte Text stand im Aufruf → not repeated.
 - Bash `orca orchestration send … worker_done`, erste Fassung: Der Text nannte den Startbefehl der CLI samt Ausnahmeoption → secret-guard, project pattern #5 → neu gesendet, mit „Ausnahmeliste beim Stack-Start“ statt des Befehlstexts.
 - Bash `supabase start --help` → secret-guard, project pattern #5 (Stack-Start ohne verworfene Ausgabe) → nicht ausgeführt, nicht umgangen. Die Namen für `-x` stammen aus meiner Kenntnis und `docker ps`; offen bis zum ersten CI-Lauf, siehe oben.
+
+## Storage report — ath-pz7.1
+Durchgang 2 · Worktree `ath-pz7.1-ci` auf 5f239eb, nichts committet. Arbeitsbaum: 3 geänderte Dateien (`.github/workflows/ci.yml`, `scripts/zaehle-geheimnisse.mjs`, `scripts/test-zaehle-geheimnisse.mjs`; zusammen +185/−21), keine neue Datei im Repo.
+
+Did:
+- **Punkt 1, kein reiner UTF-8-Text → Ausgang 2** (`scripts/zaehle-geheimnisse.mjs`, neue Funktion `alsText`):
+  - Jede Datei wird roh gelesen. Enthält sie ein NUL-Byte, endet das Werkzeug mit Ausgang 2 und `nicht als Text lesbar: <pfad> (NUL-Byte)`.
+  - Sonst wird sie mit `new TextDecoder("utf-8", { fatal: true })` dekodiert. Scheitert das, endet es mit Ausgang 2 und `… (kein UTF-8)`. stdout bleibt in beiden Fällen leer, und die Meldung nennt nur den Pfad.
+  - Ein BOM am Anfang fällt weg, Umlaute in UTF-8 gehen durch.
+  - Der Dateikopf sagt, warum, und dass Protokolle entpackt gezählt werden.
+- **Punkt 2, Python-Schreibweisen → Ausgang 2** (dieselbe Datei, neue Funktion `liestPythonAnders`, Übersetzung jetzt mit `"gu"`):
+  - Abgewiesen werden `\A`, `\Z`, `\z` (auch in einer Klasse), `{,n}` und `{,}` sowie ein unmaskiertes `$` außerhalb einer Zeichenklasse.
+  - Die Meldung lautet `Muster #n: Schreibweise, die Python anders liest als JavaScript`, ohne den Mustertext.
+  - Die Prüfung liest das Muster wie Python: Ein `\` nimmt das nächste Zeichen mit, und ein `]` direkt nach `[` oder `[^` ist wörtlich.
+  - Danach wird mit `u` übersetzt.
+  - Der Dateikopf nennt für jede Schreibweise den Grund, die Messung zu `$` und was offen bleibt.
+- **Punkt 3, `.github/workflows/ci.yml`:**
+  - `timeout-minutes: 15` für beide Jobs statt 30.
+  - Der Kommentar nennt an beiden Jobs die Messung: Lauf 51479882769 an 5f239eb, Job pruefen 6 min 30 s, Job datenbank 6 min 4 s. Bei pruefen steht zusätzlich „ohne npm-Cache“ und „15 Minuten sind das 2,3-Fache des längeren Jobs“ (gerechnet: 900 s / 390 s = 2,308; für datenbank 900 / 364 = 2,473).
+  - Die Workflow-Probe im Scratch (`schritte-probe.mjs`) ist angepasst: Sie erwartet jetzt Timeout 15 und prüft neu je Job, dass der Kommentar über `timeout-minutes` die Lauf-ID, den SHA und beide Messwerte enthält.
+- **Selbsttest** (`scripts/test-zaehle-geheimnisse.mjs`, 34 → 70 Prüfungen):
+  - Nicht-Text-Fälle, je mit gepflanzten erfundenen Werten (JWT-Form und URL mit Passwort, zur Laufzeit gebaut):
+    - zip-Archiv (ein Eintrag, deflate, wie das Protokollarchiv von GitHub)
+    - gzip
+    - UTF-16LE mit BOM
+    - NUL-Byte in sonst gültigem UTF-8 (fängt allein die NUL-Prüfung)
+    - Latin-1 ohne NUL (fängt allein die strenge Dekodierung)
+    - zip neben einer Textdatei
+
+    Jeder Fall erwartet Ausgang 2, leeres stdout und keinen gepflanzten Wert in der Ausgabe.
+  - Heiler Gegenfall: UTF-8 mit BOM, Umlauten und Gedankenstrich ergibt 2.
+  - Python-Fälle, jeweils als Muster #2 hinter einem harmlosen #1: `\Z`, `\A`, `{,4}`, unmaskiertes `$`, `$` nach maskiertem Backslash (`\\$`). Jeder erwartet Ausgang 2, leeres stdout, `#2` in stderr und den Mustertext nicht.
+  - Weitere Fälle:
+    - `]` am Klassenanfang (`[]$]`) endet mit Ausgang 2. In JavaScript ist `[]` eine leere Klasse, und erst `u` fängt das ab.
+    - Gegenprobe gegen eine zu breite Prüfung: maskiertes `\$` und `[$]` zählen 2.
+  - Neue Abwandlungen. Die mit „genau“ müssen an genau den genannten Prüfungen rot werden und an keiner anderen:
+    - **nachsichtig dekodiert** (die Fassung von 5f239eb: `readFileSync(d, "utf8")`), genau: rot an den 6 Nicht-Text-Fällen.
+    - **NUL-Byte nicht abgewiesen**, genau: rot nur am NUL-Fall.
+    - **nicht streng dekodiert** (`fatal: false`), genau: rot nur an Latin-1.
+    - **Python-Schreibweisen durchgelassen** (nur die Prüfung entfernt), genau: rot an `$` und `\\$`, je 2 Prüfungen. `\Z`, `\A` und `{,n}` fängt dann noch `u`.
+    - **… ohne u** (die Fassung von 5f239eb), genau: rot an allen 5 Python-Fällen und am `]`-Fall.
+    - **Maskierung nicht beachtet** (zu breit): rot an der Gegenprobe mit `\$`/`[$]`.
+  - Die vorhandenen Abwandlungen nehmen jetzt eine Liste erwarteter roter Prüfungen. Ihre Erwartungen sind unverändert.
+
+Why:
+- **NUL-Prüfung und strenge Dekodierung, beide nötig:** UTF-16LE ohne BOM ist bei ASCII-Inhalt gültiges UTF-8 und fällt nur über die NUL-Bytes auf. Latin-1 hat kein NUL und fällt nur über die Dekodierung auf. Je eine Abwandlung zeigt, dass jede der beiden Prüfungen einen Fall allein trägt.
+- **Latin-1 wird abgewiesen, obwohl ein ASCII-Schlüssel darin nachsichtig gezählt würde:** Der Brief verlangt „kein reiner UTF-8-Text → Ausgang 2“, und Abweisen schließt bei einem Fehler. Für CI-Protokolle (UTF-8) ändert sich nichts.
+- **Eigene Prüfung zusätzlich zu `u`:** Gegen das `$` hilft `u` nicht, gemessen: `ab$` gibt mit `"gu"` 0, in Python 1. Für `\A`/`\Z`/`{,n}` nennt die Prüfung den Grund ausdrücklich, statt am SyntaxError zu hängen. `u` bringt außerdem `.` und Zeichenklassen auf Zeichen wie in Python, statt auf UTF-16-Hälften. Unbekannte Maskierungen schließen dann, statt still wörtlich zu werden. Das kann ein in Python gültiges Muster mit Ausgang 2 abweisen (etwa `\-` außerhalb einer Klasse); das ist gewollt. Die heutigen Muster trifft es nicht (Gleichlauf unten).
+- **Die NUL-Prüfung im Werkzeug ändert den CI-Schritt nicht:** Dort liest das Werkzeug nur die stderr der CLI. Eine Fehlerausgabe, die nicht reiner Text ist, wird jetzt nicht gezeigt („liess sich nicht zaehlen“) statt nach einer möglicherweise falschen 0 gefiltert. Das ist der sichere Zweig, und die Workflow-Probe deckt ihn ab („Zählwerkzeug fehlt“ läuft durch denselben `if !`).
+
+Interface:
+- Keine Änderung an Schema, Migrationen, RLS, Grants oder `src/lib/supabase/**`. Für backend und frontend ändert sich nichts.
+- `node scripts/zaehle-geheimnisse.mjs <datei|ordner>...`: Aufruf und Ausgabe sind unverändert. Neu endet das Werkzeug mit Ausgang 2 und leerem stdout, wenn eine Datei NUL-Bytes enthält oder kein gültiges UTF-8 ist, oder wenn ein `value`/`any`-Muster eine der genannten Python-Schreibweisen enthält (gemeldet nur als `#n`).
+- **Für den Lead (Kriterium 5):** Das Protokollarchiv eines Laufs (zip) erst entpacken und dann den Ordner übergeben. Das zip selbst endet jetzt mit Ausgang 2 statt mit „0“. Liegt im entpackten Ordner noch eine Nicht-Text-Datei, endet der ganze Lauf mit Ausgang 2; dann diese Datei nicht mitgeben.
+- Workflow: Timeout 15 Minuten je Job. Ein Job, der darüber läuft, endet als „cancelled“ mit Zeitüberschreitung, nicht als „failure“ (GitHub-Verhalten aus meiner Kenntnis, nicht nachgelesen).
+
+Evidence:
+- `node scripts/test-zaehle-geheimnisse.mjs` → `OK – 70 Pruefungen gruen`. Das sind 45 heile Prüfungen, 1 Gegenprobe mit der unveränderten Kopie und 12 Abwandlungen mit je 2 Prüfungen (greift, wird rot).
+- **Kann der Selbsttest selbst rot werden?** `meta-selbsttest.mjs` (Scratch) baut Kopien des Tests mit absichtlich falschen Erwartungen:
+  - unverändert: Ausgang 0, keine FAIL-Zeile.
+  - Ein Label aus der Erwartung von „nachsichtig dekodiert“ entfernt: Ausgang 1 mit genau der FAIL-Zeile `Selbsttest nachsichtig dekodiert: … und sonst nirgends`. Der genaue Vergleich erkennt also „zuviel“.
+  - Ein nicht rotes Label (`sauber: 0`) zur Erwartung von „NUL-Byte nicht abgewiesen“ hinzugefügt: Ausgang 1 mit genau der FAIL-Zeile dieser Abwandlung. Er erkennt also auch „fehlt“.
+  - Das zip des Tests, von Pythons `zipfile` geprüft: `testzip()` = None, ein Eintrag `1_datenbank.txt`, Inhalt mit 2 Zeilen. Es ist ein gültiges Archiv.
+- **Die heutigen Projektmuster zählen wie vorher** (`gleichlauf-alt-neu.mjs` im Scratch; die alte Fassung aus `git show 5f239eb:…` liegt als `zaehle-geheimnisse-5f239eb.mjs` im Scratch; nur Zahlen und Pfade ausgegeben):
+  - 982 eingecheckte Dateien. Davon zählen 976 in beiden Fassungen gleich (Ausgang und Zahl), 0 weichen ab.
+  - Summe über die gleich gezählten Dateien: alt 8, neu 8, verteilt auf 6 Dateien mit Treffern.
+  - Die übrigen 6 werden neu als Nicht-Text abgewiesen (alt jeweils „0“): `docs/datenschutz/korpus/bdsg.pdf` und 5 PNGs unter `public/`.
+  - Die Muster #8 und #9 übersetzen also mit `"gu"` und bestehen die neue Prüfung, sonst endete jeder Lauf mit Ausgang 2.
+- **Lesarten gemessen** (Scratch-Skripte im Scratchpad, siehe unten):
+  - Python 3.10.6: `a{,}` und `a{,3}` treffen wie `a*` bzw. `a{0,3}`. `ab$` trifft an „aaab\n“, `ab\Z` nicht. `\z` ist in 3.10 ein Fehler. `[\Z]` ist ein Fehler. `a\-b` und `a{x` sind gültig.
+  - Node 22.24.0, `"g"` gegen `"gu"`: `a{,}`, `a{,3}`, `\z`, `\Z`, `\A`, `a\-b`, `a{x` und `[\Z]` zählen mit `g` still 0 und sind mit `gu` ein SyntaxError. `ab$` zählt mit beiden Flags 0.
+- **Workflow-Probe:** `node schritte-probe.mjs <worktree>` → `OK – 51 von 51 Pruefungen gruen` (vorher 49; neu sind die zwei Kommentarprüfungen). Ausgabe in `schritte-probe-2.out.txt`. Die Fälle mit Attrappen laufen mit dem neuen Werkzeug unverändert grün.
+- `npx tsc --noEmit`: ohne Ausgabe, Ausgang 0.
+- `node scripts/check.mjs -q` (einmal, am Ende) → `GRUEN – tsc und 117 Testskripte (164.9 s)`.
+- `node scripts/zaehle-geheimnisse.mjs` über die drei geänderten Dateien und `schritte-probe-2.out.txt` → `0`.
+- Lokaler Stack: nicht berührt.
+- `git status --short --untracked-files=all`: ` M .github/workflows/ci.yml`, ` M scripts/test-zaehle-geheimnisse.mjs`, ` M scripts/zaehle-geheimnisse.mjs`.
+
+Bewusst nicht abgedeckt (offene Achsen, im Dateikopf genannt):
+- `\d`, `\w` und `\b` sind in Python Unicode, im Werkzeug ASCII. Gemessen: `\d` an „٣“ (arabisch-indische Drei) ergibt in Python 1 und in JavaScript 0; `\w` an „ä“ ergibt in Python 1.
+- `.` trifft in Python `\r`, hier nicht. Gemessen: `x.y` an „x\ry“ ergibt in Python 1 und in JavaScript 0.
+- Beides lässt das Werkzeug höchstens weniger zählen als den Guard, und zwar nur bei einem Muster mit diesen Klassen und einem Treffer, der davon abhängt. Die heutigen Muster zählen gleich (Gleichlauf oben). Vorschlag Befund, Klasse h (eine Kontrolle, die stärker sein könnte, kein Nutzer betroffen), Files: `scripts/zaehle-geheimnisse.mjs`, Size: S. Der Fix wäre, `\d`, `\w`, `\b`, `\s` und `.` in Wert-Mustern ebenso abzuweisen, oder ein Gleichlauftest gegen `team_role.py`, wo das Plugin vorhanden ist. Er passt zum Befundvorschlag aus Durchgang 1, den Formen als Kopie, und lässt sich mit ihm zusammenlegen.
+- Andere Kodierungen mit NUL-freiem, gültigem UTF-8-Bild (etwa reines ASCII in UTF-7) zählen weiter als Text. Das ist kein realistischer Protokollweg.
+
+Questions raised: none
+
+Blockers: none
+
+Blocked tool calls:
+- Bash `rm` einer Hilfsdatei, die ich versehentlich eine Ebene über dem Scratchpad angelegt hatte (`/private/tmp/claude-501/s/443098726438/py-rest.py`, 3 Zeilen Python zu `.`/`\d`/`\w`, ohne Werte) → vom Nutzer abgelehnt, mit der Anweisung „Datei liegen lassen, weiterarbeiten“ → liegen gelassen, nicht erneut versucht. **Rest außerhalb des Worktrees:** diese Datei. Im Scratchpad liegen außerdem `py-lesarten.py` und `js-lesarten.mjs` (Lesarten-Messung oben).
+
+## Storage report — ath-pz7.1 (Durchgang 3: Reste aus critical Runde 2)
+Did:
+- `scripts/zaehle-geheimnisse.mjs`: In `liestPythonAnders` steht jetzt `if (muster[i + 1] === "]") return true;` statt `i++`. Ein `]` direkt nach `[` oder `[^` wird abgewiesen (Ausgang 2, Meldung „Muster #n: Schreibweise, die Python anders liest als JavaScript“). Der Dateikopf hat einen vierten Punkt in der Liste der abgewiesenen Schreibweisen. Dort steht jetzt, dass `u` diesen Fall nicht fängt, sobald später ein `[` folgt (mit dem Messwert von critical). Der Kommentar über der Funktion sagt nicht mehr, dass das `]` wörtlich gelesen wird.
+- `scripts/test-zaehle-geheimnisse.mjs`: `PYTHON_ANDERS` hat zwei neue Fälle: `[]x[]` und `[^]x[]` (je Ausgang 2, leeres stdout, nennt `#2`, nicht den Text). Dazu kommt die neue Abwandlung „] am Klassenanfang durchgelassen“, die genau die alte Zeile von b9f3e06 zurücksetzt und als „genau“ markiert ist: rot an genau diesen vier Prüfungen und sonst nirgends. In der Abwandlung „Python-Schreibweisen durchgelassen“ sind die beiden Fälle als erwartete rote Prüfungen ergänzt (ohne die Prüfung lässt auch `u` sie durch). Der Kommentar am Fall `[]$]Y` ist berichtigt: `u` fängt nur diesen Fall, nicht allgemein. Auch der Dateikopf nennt die neue Abwandlung.
+- `.github/workflows/ci.yml`: Der Timeout-Kommentar bei pruefen nennt jetzt die vier Läufe und die Spannen nur grüner Jobs (pruefen 5 min 13 s bis 7 min 45 s, datenbank 1 min 53 s bis 6 min 4 s) sowie den Faktor 1,9 zum Höchstwert. Der Kommentar bei datenbank verweist darauf und nennt den Faktor 2,5. Der Wert bleibt 15.
+Why: Siehe critical-3, Befunde 1 und 2. Die falsche 0 bei `[]x[]` ist genau der Fall, den Durchgang 2 schließen sollte, und der Kommentar gab die Reserve zu günstig an.
+Interface: unverändert. Aufruf, Ausgabe und Ausgänge von `scripts/zaehle-geheimnisse.mjs` sind dieselben; abgewiesen werden jetzt zusätzlich Muster mit `]` am Klassenanfang. Die echten Muster bestehen die Prüfung weiterhin (Fall „echte Musterdatei: value-Muster greifen“ grün).
+Evidence:
+- Faktoren mit Node gerechnet: 900/465 = 1,935 → 1,9 (pruefen, Höchstwert 7:45 = 465 s); 900/364 = 2,473 → 2,5 (datenbank, 6:04 = 364 s). Reserve zum Höchstwert: 435 s.
+- `node scripts/test-zaehle-geheimnisse.mjs` → `OK – 76 Pruefungen gruen` (vorher 70: 4 neue Prüfungen in `pruefe` und 2 für die neue Abwandlung, nämlich „greift“ und „rot genau dort“).
+- Probe `klassenanfang-probe.mjs` (Scratch): Werkzeug an b9f3e06 gegen Arbeitsbaum, Log `klassenanfang.log`, Python 3 (`python3 -I`) als Gegenmessung:
+  | Muster | Python | alt (b9f3e06) | neu |
+  |---|---|---|---|
+  | `K[]x[]Z` | 3 | `0`, Ausgang 0 | Ausgang 2, `#2` |
+  | `K[^]x[]Z` | 1 | `0`, Ausgang 0 | Ausgang 2, `#2` |
+  | `K[]]Z` | 1 | Ausgang 2 („nicht uebersetzbar“) | Ausgang 2 („Python anders“) |
+  | `K[x\]]Z` | 2 | `2` | `2` |
+  | `K[^x]Z` | 3 | `3` | `3` |
+  Die letzten beiden Zeilen zeigen, dass die Abweisung nicht zu breit ist: Ein maskiertes `]` und `[^x]` zählen wie in Python.
+- Workflow-Probe `schritte-probe.mjs` (Scratch) → `OK – 53 von 53 Pruefungen gruen`. Ihre beiden Kommentarprüfungen suchten noch den Text von Durchgang 2 und wurden gegen den neuen Kommentar zuerst rot (`ROT – 49 von 51`). Ich habe sie auf den neuen Inhalt gestellt: alle vier Lauf-IDs, beide Spannen, der Faktor (von der Probe selbst aus den Messwerten gerechnet) und „kein 2,3“. Nicht gelaufen ist die neue Fassung dieser Prüfung gegen den Kommentar von b9f3e06.
+- `npx tsc --noEmit` → Ausgang 0, keine Ausgabe.
+- Arbeitsbaum: `git status` zeigt nur die drei geänderten Dateien. Den lokalen Stack habe ich nicht angefasst. Der volle `check.mjs` ist nicht gelaufen (laut Brief läuft er in CI).
+Questions raised: none
+Blockers: none
+Blocked tool calls: `git show b9f3e06:scripts/zaehle-geheimnisse.mjs --output=<scratch>/alt-b9f3e06/...` → git, Ausgang 128 (Zielordner fehlte, keine Sperre) → die Probe schreibt die alte Fassung jetzt selbst nach `klassenanfang-alt/scripts/`. Sonst nichts gesperrt.
+
+Neu im Scratch (erfundene Werte): `klassenanfang-probe.mjs`, `klassenanfang.log`, `klassenanfang-0.json` … `-4.json`, `klassenanfang-alt/scripts/zaehle-geheimnisse.mjs`. Geändert: `schritte-probe.mjs` (Kommentarprüfung).

@@ -1,0 +1,42 @@
+Rotprobe 1 · Lauf 51571552106 · 503aefb
+Angriffsproben	!!! OFFEN  Spieler liest fremde wellness_entries (2969 Zeilen)
+Angriffsproben	!!! OFFEN  Trainer liest wellness_entries fremder Mannschaften (2604 Zeilen)
+Angriffsproben	2 von 92 Proben schlagen fehl
+Angriffsproben	##[error]Process completed with exit code 1.
+check.mjs	── test-ladezeit.mjs
+check.mjs	   FAIL /rotprobe: neue Seite ohne Budget (0 Runden, 0 ohne Riegel). node scripts/test-ladezeit.mjs --budget
+check.mjs	── test-satz.mjs
+check.mjs	   1 von 92 Pruefungen fehlgeschlagen
+check.mjs	   FAIL Ziffern haengen an
+check.mjs	     erwartet "13"  erhalten "12"
+check.mjs	ROT – 2 von 118 Pruefungen fehlgeschlagen (271.9 s)
+check.mjs	##[error]Process completed with exit code 1.
+next build	Failed to compile.
+next build	./src/app/rotprobe/page.tsx
+next build	  ^[[31mx^[[0m You're importing a component that needs useState. It only works in a Client Component but none of its parents are marked with "use client", so they're Server Components by default.
+next build	./src/app/rotprobe/page.tsx
+next build	##[error]Process completed with exit code 1.
+
+Rotprobe 2 · Lauf 51571552594 · 2b70e29
+Supabase starten, Migrationen von null	supabase start ist gescheitert (Ausgang 1).
+Supabase starten, Migrationen von null	Zeilen in Fehlerform (Fehler, Anweisung, Migration):
+Supabase starten, Migrationen von null	Applying migration 0150_richtungswechsel_tests.sql...
+Supabase starten, Migrationen von null	Applying migration 0151_tageswerte_einrichtung.sql...
+Supabase starten, Migrationen von null	Applying migration 0152_gps_einheiten.sql...
+Supabase starten, Migrationen von null	Applying migration 0153_rotprobe_syntax.sql...
+Supabase starten, Migrationen von null	ERROR: syntax error at or near "tabel" (SQLSTATE 42601)
+Supabase starten, Migrationen von null	At statement: 0                                        
+Supabase starten, Migrationen von null	-- Rotprobe ath-pz7.1: SQL-Fehler. Nie mergen.         
+Supabase starten, Migrationen von null	Try rerunning the command with --debug to troubleshoot the error.
+Supabase starten, Migrationen von null	##[error]Process completed with exit code 1.
+
+Rotprobe 3 · Lauf 51571552724 · 0023b32
+Supabase starten, Migrationen von null	Supabase laeuft.
+Migrationen gezaehlt	Migrationen ungleich: 152 eingespielt, 153 Dateien.
+Migrationen gezaehlt	##[error]Process completed with exit code 1.
+
+Rotprobe 2, wiederholt am Endstand 40b61a8 · Lauf 51578411407 · ca3bfc6
+supabase start ist gescheitert (Ausgang 1).
+Applying migration 0153_rotprobe_syntax.sql...
+ERROR: syntax error at or near "tabel" (SQLSTATE 42601)
+At statement: 0                                        
