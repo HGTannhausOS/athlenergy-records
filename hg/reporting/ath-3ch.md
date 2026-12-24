@@ -460,3 +460,7 @@ Liegt in scratch (für den Lead): `alt-f7ffc20.json` (leer), `zeige_prints.mjs`,
 
 **Nicht geprueft / offen:** `device-sign-in.sh` gegen eine echte Orca-Seite (nur Attrappe); ob der Startbefehl der CLI Schluessel ausgibt; ath-0qz (Robat); Zaehlung ECHTE_DB durch HG (ath-aez); Symlinks und persoenliche Einstellungen im Haupt-Checkout.
 Ledger: N 4/60 · G 4/15.
+
+### Gate B (2026-12-24)
+- HG: „Freigeben" (Merge nach `entwicklung`, Records nach `main`, Bead schliessen, Beads pushen, Worktrees und Branches entfernen). Persoenliche `settings.local.json` im Haupt-Checkout: vorerst so lassen. ath-4r3: freigegeben, vor ath-pz7.2.
+- Belege: `evidence/ath-3ch/` (18 Skripte, keine Repo-Kopien; mit den Mustern des secret-guard geprueft, 0 Treffer).
