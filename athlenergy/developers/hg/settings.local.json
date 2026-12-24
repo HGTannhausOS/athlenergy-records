@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "ask": [
+      "Bash(git * main)",
+      "Bash(git * main *)",
+      "Bash(git *:main)",
+      "Bash(git *:main *)",
+      "Bash(git *refs/heads/main*)",
+      "Bash(git * entwicklung)",
+      "Bash(git * entwicklung *)",
+      "Bash(git *:entwicklung)",
+      "Bash(git *:entwicklung *)",
+      "Bash(git *refs/heads/entwicklung*)",
+      "Bash(git *push *--all*)",
+      "Bash(git *push *--mirror*)"
+    ]
+  }
+}
