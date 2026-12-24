@@ -1,0 +1,100 @@
+== Aufbau
+ok   Ausloeser: nur push auf task/** und entwicklung
+ok   permissions: nur contents: read
+ok   defaults run shell bash
+ok   concurrency je ref, Abbruch nur auf task/
+ok   kein secrets.-Ausdruck
+ok   kein continue-on-error (Job oder Schritt)
+ok   kein pull_request_target, kein workflow_dispatch
+ok   keine Verbindungs-URL (postgres://, postgresql://)
+ok   kein upload-artifact
+ok   zwei Jobs: pruefen, datenbank
+ok   pruefen: runs-on ubuntu-24.04
+ok   pruefen: timeout-minutes 30
+ok   pruefen: actions/checkout auf den nachgelesenen SHA gepinnt
+ok   pruefen: checkout ohne gespeichertes Token
+ok   pruefen: actions/setup-node auf den nachgelesenen SHA gepinnt
+ok   pruefen: Node 22.24.0
+ok   datenbank: runs-on ubuntu-24.04
+ok   datenbank: timeout-minutes 30
+ok   datenbank: actions/checkout auf den nachgelesenen SHA gepinnt
+ok   datenbank: checkout ohne gespeichertes Token
+ok   datenbank: actions/setup-node auf den nachgelesenen SHA gepinnt
+ok   datenbank: Node 22.24.0
+ok   datenbank: supabase/setup-cli auf den nachgelesenen SHA gepinnt
+ok   datenbank: CLI 2.109.1
+ok   pruefen: TZ Europe/Berlin
+ok   pruefen: npm ci, playwright --with-deps chromium, check.mjs -q, next build
+ok   build: if !cancelled()
+ok   build: Platzhalter nicht in Tokenform
+ok   datenbank: psql --version als eigener Schritt
+ok   datenbank: Demo-Daten ueber den Wrapper
+ok   datenbank: Angriffsproben
+ok   datenbank: Reihenfolge Start, Zaehlung, Demo-Daten, Proben
+
+== Schritt „Supabase starten, Migrationen von null“
+  heil: Start gelingt, stdout traegt einen Schluessel
+     | Supabase laeuft.
+ok   Start ok: Ausgang 0
+ok   Start ok: Schluessel aus stdout nicht im Protokoll
+  kaputt: Migration mit SQL-Fehler, stderr ohne Schluessel
+     | supabase start ist gescheitert (Ausgang 1).
+     | Zeilen in Fehlerform (Fehler, Anweisung, Migration):
+     | Applying migration 0153_kaputt.sql...
+     | ERROR: syntax error at or near "selec" (SQLSTATE 42601)
+     | At statement: 0
+ok   SQL-Fehler: Ausgang 1
+ok   SQL-Fehler: Fehlerzeile und Migration sichtbar
+ok   SQL-Fehler: kein Schluessel
+  kaputt: Start scheitert, stderr traegt einen Schluessel
+     | supabase start ist gescheitert (Ausgang 1).
+     | Die Fehlerausgabe enthaelt 1 Stellen in Schluesselform und wird nicht gezeigt.
+ok   Schluessel in stderr: Ausgang 1
+ok   Schluessel in stderr: nur die Zahl, keine Zeile
+ok   Schluessel in stderr: kein Schluessel
+  kaputt: Start scheitert, Zaehlwerkzeug fehlt (schliesst bei Fehler)
+     | supabase start ist gescheitert (Ausgang 1).
+     | Die Fehlerausgabe liess sich nicht zaehlen und wird nicht gezeigt.
+     | node:internal/modules/cjs/loader:1433
+     |   throw err;
+     |   ^
+     | 
+     | Error: Cannot find module '/private/var/folders/1x/70y7fb993b1byg8mgy8k2b2r0000gn/T/ci-schritte-w5oLW1/wt-7/scripts/zaehle-geheimnisse.mjs'
+     |     at Function._resolveFilename (node:internal/modules/cjs/loader:1430:15)
+     |     at defaultResolveImpl (node:internal/modules/cjs/loader:1040:19)
+     |     at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1045:22)
+     |     at Function._load (node:internal/modules/cjs/loader:1216:25)
+     |     at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+     |     at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+     |     at node:internal/main/run_main_module:36:49 {
+     |   code: 'MODULE_NOT_FOUND',
+     |   requireStack: []
+     | }
+     | 
+     | Node.js v22.24.0
+ok   ohne Zaehlwerkzeug: Ausgang 1
+ok   ohne Zaehlwerkzeug: nichts aus stderr gezeigt
+  kaputt: Start scheitert ohne Zeile in Fehlerform
+     | supabase start ist gescheitert (Ausgang 1).
+     | Zeilen in Fehlerform (Fehler, Anweisung, Migration):
+     | (keine; die Fehlerausgabe hat        2 Zeilen)
+ok   ohne Fehlerzeile: Ausgang 1 und Hinweis
+
+== Schritt „Migrationen gezaehlt“
+  heil: 152 Dateien, 152 eingespielt
+     | Migrationen: 152 eingespielt, 152 Dateien.
+ok   gleich: Ausgang 0, beide Zahlen
+  kaputt: 153 Dateien, eine davon uebersprungen (152 eingespielt)
+     | Migrationen ungleich: 152 eingespielt, 153 Dateien.
+ok   ungleich: Ausgang 1, beide Zahlen
+ok   weniger eingespielt (151 von 152): Ausgang 1
+  kaputt: keine Datei, 0 eingespielt (zwei leere Seiten)
+     | Keine Migrationsdatei gefunden.
+ok   0 = 0: Ausgang 1
+  kaputt: Container antwortet nicht
+     | Die Zahl der eingespielten Migrationen liess sich nicht abfragen.
+     | Error response from daemon: No such container
+ok   Abfrage scheitert: Ausgang 1
+ok   Abfrage liefert keine Zahl: Ausgang 1
+
+OK – 49 von 49 Pruefungen gruen

@@ -197,6 +197,12 @@ Commit 999c80a: `README.md`, `docs/{aenderungen,befunde,fehlerarchiv,grosses-upd
 - erfüllt: Dauer im Mittel 9,12 min gegen 12,1.
 - offen bis nach dem Merge: Lauf auf `entwicklung`.
 
+### Gate B (2026-12-24)
+- Übergangszusatz im Entwicklervertrag streichen? (streichen / stehen lassen) → HG: **streichen**; erledigt in `athlenergy/developers/hg/CLAUDE.local.md`.
+- Gate B, Merge in `entwicklung` und Records-`main`, Push, Schließen, Aufräumen → HG: **freigegeben**.
+- ath-ayh (h) bleibt im Ledger.
+- Belege der Durchgänge: `evidence/ath-pz7.1/{storage,critical-r1,critical-r2}/`, 0 Stellen in Schlüsselform. Nicht abgelegt: `angriffe-offen.mjs` und `angriffe.diff` (Kopien aus dem Repo mit der Verbindungs-URL), die Repo-Kopien und die Kopien des Zählwerkzeugs.
+
 ### Specialist reports
 
 ## Critical review — ath-pz7.1
