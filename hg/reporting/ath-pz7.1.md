@@ -11,6 +11,7 @@ Plan: hg/implementation_plan/ath-pz7.1.md — CI für den Web-Stack. Review dept
 - storage, Durchgang 2: beide Befunde, Timeout 15 · dispatch ctx_8d0880fcb48f · Worktree ath-pz7.1-ci an 5f239eb → behoben, committet als b9f3e06
 - critical, Runde 2 (Diff 5f239eb..b9f3e06) · dispatch ctx_0eb216ee6b23 · Worktree ath-pz7.1-review-r2 → concerns (2 h im Diff), gehen als ein kleiner Durchgang an storage; keine Runde 3
 - storage, Durchgang 3: Reste aus Runde 2 · dispatch ctx_68ffdec93966 · Worktree ath-pz7.1-ci an b9f3e06 → behoben; Lead hat den Diff gelesen und den Selbsttest laufen lassen (OK – 76 Pruefungen gruen)
+- docs, Durchgang 1: Doku nach Plan · dispatch ctx_1cc5a160fc60 · Worktree ath-pz7.1-ci an 40b61a8 → fünf Dokumente; Lead hat eine überzählige Tabellenspalte in `docs/fehlerarchiv.md` entfernt
 
 ### Cross-agent adjustments
 - storage (Durchgang 2) wollte per `rm` eine selbst angelegte Hilfsdatei im Temp-Ordner löschen. HG hat im Terminal abgelehnt („Datei liegen lassen, weiterarbeiten"). Der Durchgang stand dadurch von 02:21 Uhr bis nach 12:13 Uhr.
@@ -23,6 +24,7 @@ Plan: hg/implementation_plan/ath-pz7.1.md — CI für den Web-Stack. Review dept
 - storage 2: `rm` einer eigenen Hilfsdatei → von HG abgelehnt, Datei liegt noch.
 - storage 3: ein git-Aufruf mit fehlendem Zielordner, keine Sperre.
 - critical, Planprüfung: drei Ausgaben mit Zugangswerten, eine Sperre des Suchmusters → nicht umgangen. critical Runde 1 und 2: none.
+- docs: none.
 
 ### Review
 
@@ -161,6 +163,9 @@ not under autopilot
 | [51479882769](https://github.com/HGTannhausOS/athlenergy/actions/runs/51479882769) | 5f239eb | grün | 6:04 | 6:30 | 12,57 min (aufgerundet 14) | 0 |
 | [51575173272](https://github.com/HGTannhausOS/athlenergy/actions/runs/51575173272) | b9f3e06 | grün | 1:53 | 6:01 | 7,90 min (aufgerundet 9) | 0 |
 | [51578406542](https://github.com/HGTannhausOS/athlenergy/actions/runs/51578406542) | 40b61a8 | grün | 2:17 | 6:09 | 8,43 min (aufgerundet 10) | 0 |
+| [51580900611](https://github.com/HGTannhausOS/athlenergy/actions/runs/51580900611) | 999c80a | grün | 2:00 | 5:34 | 7,57 min (aufgerundet 8) | 0 |
+
+**Endstand: CI grün an 999c80a** (Kopf des Task-Branches, `git ls-remote`), 152 von 152 Migrationen, 92 Proben gleich `angriffe-lokal.txt`. Vier grüne Läufe im Mittel 9,12 min.
 
 **CI grün an 40b61a8** (Endstand des Codes; SHA per `git ls-remote`). Drei grüne Läufe: im Mittel 9,63 min, je Job aufgerundet 11 min, Grenze 12,1. Bei 165 Läufen im Monat (Annahme) sind das 1 815 von 2 000 Minuten. Lauf 1 allein lag mit 12,57 min darüber.
 - Läufe 2 und 3: 152 von 152 Migrationen, 92 Proben, Ergebniszeilen gleich `angriffe-lokal.txt`.
@@ -181,6 +186,16 @@ not under autopilot
 - Der Job pruefen war in Probe 2 und 3 grün: 5,22 und 7,75 min. Die Dauer schwankt also stark, obwohl der Code im Job derselbe ist.
 
 ### Documentation
+Commit 999c80a: `README.md`, `docs/{aenderungen,befunde,fehlerarchiv,grosses-update}.md` (docs), `team/profile.md` und Skill `pruefen` (Lead). `ARCHITEKTUR.md` unverändert, dort stehen nur `lib/`-Module. Die Angabe des docs-Berichts, `team/contract.local.md` nenne 152 Migrationen, stimmt nicht (0 Treffer).
+
+### Abnahmekriterien (Stand vor Gate B)
+- erfüllt: Lauf je Push, beide Jobs grün an 999c80a.
+- erfüllt: drei Rotproben „failure" an der gemeinten Stelle; Probe 2 am Endstand des Codes wiederholt.
+- erfüllt: 152 eingespielt, 152 Dateien.
+- erfüllt: 92 Proben, Ergebniszeilen lokal und CI gleich.
+- erfüllt: keine Secrets, `contents: read`, SHA-gepinnt; 0 Treffer in den Protokollen aller 8 Läufe.
+- erfüllt: Dauer im Mittel 9,12 min gegen 12,1.
+- offen bis nach dem Merge: Lauf auf `entwicklung`.
 
 ### Specialist reports
 
@@ -473,3 +488,31 @@ Blockers: none
 Blocked tool calls: `git show b9f3e06:scripts/zaehle-geheimnisse.mjs --output=<scratch>/alt-b9f3e06/...` → git, Ausgang 128 (Zielordner fehlte, keine Sperre) → die Probe schreibt die alte Fassung jetzt selbst nach `klassenanfang-alt/scripts/`. Sonst nichts gesperrt.
 
 Neu im Scratch (erfundene Werte): `klassenanfang-probe.mjs`, `klassenanfang.log`, `klassenanfang-0.json` … `-4.json`, `klassenanfang-alt/scripts/zaehle-geheimnisse.mjs`. Geändert: `schritte-probe.mjs` (Kommentarprüfung).
+
+## Documentation report — ath-pz7.1
+Did:
+- `docs/aenderungen.md`: eine Zeile `task/ath-pz7.1-ci` (nicht sichtbar, keine Migration).
+- `docs/befunde.md`, B-30: Status „erledigt mit ath-pz7.1 (24.12.)“; Einspielen in die echte Datenbank bleibt bei HG bis ath-pz7.2.
+- `README.md`, Abschnitt „Prüfen“: ein Absatz, wo das CI-Ergebnis steht (am Commit, `gh run list --branch <branch>`) und was grün heißt (beide Jobs `success`; nicht geprüft: Aussehen, Ladezeit, echte Datenbank).
+- `docs/grosses-update.md`, § 1 Vorher: neuer Punkt „CI grün am Kopf von `entwicklung`“, mit dem Hinweis, dass die CI keinen Merge sperrt (Branch-Schutz braucht GitHub Pro) und was sie nicht prüft.
+- `docs/fehlerarchiv.md`: eine Zeile, Muster „Prüfwerkzeug ohne Zähne“. Beginn des Fehlers: nicht bekannt, so geschrieben. 86 Zeilen vor dem Abbruch und 92 Proben insgesamt stammen aus dem Storage-Bericht (Durchgang 1); 6 = 92 − 86.
+- `ARCHITEKTUR.md`: nicht geändert. Es ist nach Frage und `lib/`-Modul geordnet; `git grep` nach `zaehle-geheimnisse`, `sicherheit/angriffe`, `workflows`, `.github`, `stack-env` ergibt dort keinen Treffer, Skripte unter `scripts/` und der Workflow haben also keine Zeilen. Das Zählwerkzeug beantwortet keine Frage der App und ist kein `lib/`-Modul.
+
+Why: Plan § Documentation, der Diff `entwicklung...40b61a8` und der Abschnitt „### CI“ des Berichts. Der Workflow-Name der Jobs („pruefen“, „datenbank“) und die Auslöser stammen aus dem Diff/Bericht. Die Zahlen 92 und 86 sind dem Storage-Bericht entnommen, nicht neu gerechnet.
+
+Geprüft: `node scripts/check.mjs` mit den Filtern `belege`, `datenschutz-zitate`, `hooks`, `staff-zuordnung`, `befehlsregeln` (die Skripte, die geänderte Dateien lesen): je GRUEN. Der volle Lauf folgt in der CI.
+
+Left for the lead: nichts markiert; kein Ergebniswort („grün“, „gemergt“) für diese Aufgabe geschrieben. Der README-Satz beschreibt, was grün bedeutet, nicht das Ergebnis dieser Aufgabe.
+
+Task summary (draft for the user):
+- Neu: GitHub-Action `.github/workflows/ci.yml`, läuft bei jedem Push auf `task/**` und `entwicklung`.
+- Job „pruefen“: Typen, alle Testskripte (`check.mjs`), `next build`, in Zeitzone Europe/Berlin.
+- Job „datenbank“: frische Supabase, alle 152 Migrationen von null, Zahl eingespielt gegen Zahl Dateien, Demo-Daten, Angriffsproben.
+- `angriffe.mjs` läuft jetzt vollständig durch (92 Proben, keine Lücke); vorher Abbruch bei „Keine Testdaten: pain_reports“, 6 Proben liefen nicht.
+- `scripts/zaehle-geheimnisse.mjs` zählt Schlüsselformen in Protokollen, ohne sie zu zeigen.
+- Nichts Sichtbares in der App, keine Migration. Die CI sperrt keinen Merge; grün vor dem Merge prüft weiter der Lead. Sie prüft nicht Aussehen, Ladezeit, echte Datenbank.
+- B-30 erledigt; Einspielen in die echte Datenbank bleibt bei HG bis ath-pz7.2.
+
+Questions raised: `team/contract.local.md` und `README.md` (Abschnitt „Echte Datenbank“) nennen die Zahl 152 Migrationen; unberührt. Sonst none.
+
+Blocked tool calls: none
