@@ -8,7 +8,7 @@ Plan: hg/implementation_plan/ath-pz7.13.md — PDF-Bibliothek erst beim Klick (g
 - Critical: Planprüfung Runde 1 · dispatch ctx_05573140c77e · worktree ath-pz7.13-plan-review → concerns, 5 b und 6 h, in den Plan eingearbeitet
 - Gate A neu (HG 26.12.), Umfang nur PDF. Die Planprüfung oben galt der ersten Fassung.
 - Lead: Messung vorher an f73f7f4 (Next-Build, iPad quer, Athletiktrainer, eine Spielerin des Demo-Bestands): `/admin/progress` 345 kB First Load JS laut Build; im Browser 23 Dateien, 1 232 829 Bytes JavaScript unkomprimiert beim Öffnen, 0 beim Klick; beide PDFs gesichert (1 und 2 Seiten).
-- Frontend: Durchgang 1 · dispatch ctx_70ca12900e6f (claude-sonnet-5-5)
+- Frontend: Durchgang 1 · dispatch ctx_70ca12900e6f (claude-sonnet-5-5) → beide Knöpfe laden nach, Fehlermeldungen, Quellprüfung; Build 345 → 223 kB
 
 ### Cross-agent adjustments
 - none
@@ -61,3 +61,39 @@ Evidence:
   - `docs/befunde.md`: keine Zeile zu den Dateien dieser Aufgabe (grep nach Dateinamen).
 Not checked: `next build` und die Zahl 345 kB (nicht gebaut); Browser und Stack (der lokale Stack ist aus, laut Brief nicht starten); ob Prefetches im Prod-Modus Layouts rendern (Vermutung, oben so gekennzeichnet); ob die Demo-Daten einen AT mit mehreren Vereinen oder Spieler mit Diagnostik haben; welches Signaturverfahren der lokale und der echte Auth-Server nutzen; `docs/fehlerarchiv.md` v1.99.0/v2.0.0 nicht neu gelesen (der Plan zitiert sie, meine Proben zielen auf dieselbe Familie); Statistik-Checkliste (keine Kennzahl betroffen).
 Blocked tool calls: `node -e` mit `execSync(grep …)` zum Zählen der Seiten → grep fand mit dem eingebetteten Anführungszeichen-Muster nichts, Exit 1, keine Sperre durch einen Wächter → stattdessen die Zählung über zaehle.mjs in Probe 2 (70 Seiten gemessen statt per grep gezählt). Sonst keine Ablehnung.
+
+## Frontend report — ath-pz7.13
+
+Did:
+- `src/components/progress/PdfExportButton.tsx`: `jspdf` und `jspdf-autotable` werden im Klick per `import()` geladen (`ladeBibliothek`, beide in einem `Promise.all`), gleichzeitig mit `getProgressExport`. Statisch bleibt kein Import von beiden. `setLoading(true)` steht wie bisher als Erstes im Klick, die Beschriftung „Erstelle PDF…" erscheint sofort. Zeichnen, Texte, Tabellen und Dateiname sind Zeile für Zeile unverändert; `JsPDF` und `autoTable` kommen jetzt aus dem nachgeladenen Modul (`.default` beider, vorab in Node geprüft: `__esModule` true, `default` ist eine Funktion). Der Fehler erscheint mit `SchliessbareMeldung` unter dem Knopf, der Knopf bleibt benutzbar.
+- `src/components/progress/DiagnosticReportButton.tsx`: dasselbe Muster. Oben nur `import type jsPDF` und `import type autoTable`. `buildPdf(r, { JsPDF, autoTable })` bekommt die Bibliothek als Argument, `drawRadar` und `drawFv` bleiben unverändert (sie brauchen nur den Typ). Der Fehler erscheint im Dialog über den Knöpfen mit `Feedback` (`type="error"`, in einem `role="alert"`). Der Dialog bleibt offen, „PDF erstellen" geht wieder. „Keine Daten gefunden." (amber) bleibt, wie es war.
+- Fehlerunterscheidung: `Promise.allSettled([ladeBibliothek(), getProgress…/getDiagnostic…])`. Scheiterte das Bibliotheks-Versprechen: „Die PDF-Bibliothek konnte nicht geladen werden. Bitte die Seite neu laden und noch einmal versuchen." Scheiterte die Datenanfrage: „Der PDF-Export ist fehlgeschlagen. Bitte noch einmal versuchen." (Dialog: „Der Bericht ist fehlgeschlagen. …"). Ein Fehler beim Zeichnen oder Speichern landet im `catch` mit demselben zweiten Text. Es wird nirgends der Fehlertext ausgewertet. Scheitern beide, gilt die Bibliotheksmeldung (Neuladen hilft in beiden Fällen).
+- `scripts/test-ladezeit.mjs`: neuer Abschnitt 1b. `statischeSchwerImporte(quelltext)` entfernt Kommentare und findet `import/export … from "jspdf…"` (mehrzeilig, benannt, Standard, `* as`), `import "jspdf…"` und `require("jspdf…")`. Erlaubt sind `import type …` und `import("jspdf")`. Danach läuft die Prüfung über alle `.ts/.tsx/.js/.jsx/.mjs` unter `src`.
+- Selbsttest: 9 kaputte Fassungen müssen je genau 1 Treffer geben (Standard, Autotable mit einfacher Anführung, mehrzeilig, ohne Namen, `export … from`, `{ type X, jsPDF }`, hinter einem Import ohne Semikolon, `require`, Unterpfad). 8 heile Fassungen müssen 0 geben (`import type` einzeilig und mehrzeilig, `import()` einzeln und im `Promise.all`, auskommentiert, `import type` nach einem Import ohne Semikolon, fremdes `./jspdf-helfer`, Adresse im Text). Die Prüfung über `src` bricht außerdem ab, wenn sie weniger als 100 Dateien liest oder keine Datei `import("jspdf")` enthält, damit sie nicht blind grün wird.
+
+Why:
+- Skill `ladezeit` §4: die Bibliothek gehört hinter den Klick; Vorbild `ReportPdfButton.tsx`, aber dort steht der rohe Fehlertext, hier nicht (Auftrag).
+- Neuer Fehlerfall durch das Nachladen (Netz weg, Seite seit einem Update offen). Vorher fing keiner der Knöpfe einen Fehler. `allSettled` statt eines gemeinsamen `Promise.all`, weil dessen erster Fehler nicht sagt, welches Versprechen scheiterte. Daran hängt der Rat „Seite neu laden".
+- Keine neue Schriftgröße und keine neue Komponente: `SchliessbareMeldung` und `Feedback` wie vorhanden, beide unverändert. Im Dialog `Feedback` ohne Schließen-Knopf, weil der Dialog selbst zu und wieder auf geht und die Meldung dabei geleert wird.
+- Eine Entscheidung, die du prüfen kannst: Die Funktion `ladeBibliothek` steht in beiden Dateien (je 6 Zeilen), nicht in einem gemeinsamen Modul, weil mir für diesen Durchgang nur die zwei Knöpfe und das Testskript zugewiesen waren. Ein gemeinsames Modul wäre „eine Antwort auf dieselbe Frage" (Satz 1). Ich habe es als Befund genannt, nicht gebaut (siehe Questions raised).
+- Kleine Zugabe im Dialog: Beim Öffnen werden `msg` und `fehler` geleert, sonst stünde eine alte Meldung beim nächsten Öffnen noch da. Das gilt jetzt auch für „Keine Daten gefunden.", das vorher beim Wiederöffnen stehen blieb.
+
+Evidence:
+- `npx tsc --noEmit`: Exit 0, keine Ausgabe.
+- `node scripts/check.mjs ladezeit`: „GRÜN – tsc und 1 Testskripte (2.5 s)". Das Testskript selbst: „ok – Ladezeit-Ratsche haelt (88 Seiten, 274 Runden, 742 Abfragen, 340 ohne Riegel; 570 Quelldateien ohne statisches jspdf, 3 laden es nach)". Die 3 sind die zwei Knöpfe und `ReportPdfButton`.
+- Mutation (Zähne): In `PdfExportButton.tsx` ein mehrzeiliger `import {\n  jsPDF as MutationA,\n} from "jspdf";` eingefügt, `node scripts/test-ladezeit.mjs` → Exit 1, Zeile „FAIL src/components/progress/PdfExportButton.tsx: statischer Import von "jspdf" – schwere Bibliothek gehoert hinter den Klick …". Die Zeile danach wieder entfernt, das Skript lief wieder grün (`git diff --stat` zeigt nur meine drei Dateien).
+- `scripts/stack-env.sh npx next build`: Exit 0 (alle 71 Seiten erzeugt). Die Warnung zu `process.version` in supabase-js über die Middleware war vorher schon da und gehört nicht zu dieser Aufgabe. Die Build-Zeile von `/admin/progress`:
+  - vorher (Lead, a3febb3): 345 kB First Load JS
+  - nachher: Größe der Seite 10.2 kB, First Load JS **223 kB**
+  - Differenz 345 − 223 = **122 kB** weniger. Rechnung steht, nicht geschätzt. Die Zahl vorher habe ich nicht selbst gemessen, sie stammt aus dem Plan.
+  - `/admin/progress/compare` unverändert 206 kB, gemeinsam weiter 87,7 kB. Die Aufgabe berührt nur diese eine Seite.
+- `node scripts/check.mjs` ganz: „GRÜN – tsc und 118 Testskripte (172.5 s)".
+- Nicht gelaufen: `npx next lint`. Das Projekt hat keine ESLint-Konfiguration; der Befehl fragt interaktiv nach einer Einrichtung und bricht ab (nichts angelegt, `git status` zeigt nur meine drei Dateien). Der Build meldet „Skipping linting". Der Vergleich der PDF-Dateien, der Fehlerweg mit gesperrter Bibliotheksdatei und der Blick im Browser stehen beim Lead und bei device. Eine eigene Ansicht habe ich nicht genommen. Ein Server wurde nicht gestartet, es läuft also nichts, was ich stoppen müsste.
+
+Questions raised:
+- Soll `ladeBibliothek` in ein gemeinsames Modul (zum Beispiel `src/components/progress/pdfBibliothek.ts`) statt zweimal zu stehen? Das ist außerhalb der mir zugewiesenen Pfade; ich habe nicht gefragt, sondern es hier genannt. Wenn der Lead es will, ist es eine Änderung von etwa 10 Zeilen und sie berührt nur diese zwei Dateien plus die neue.
+- Das Muster `SchliessbareMeldung` in `PdfExportButton` erhöht den Knopfbereich auf `max-w-sm`, rechtsbündig, weil die Zeile bei `ProgressView` `justify-between` ist. Das ist nur nach dem Blick auf den Code gewählt, nicht gesehen. Auf dem Handy (die Zeile bricht um) und beim iPad quer soll device es ansehen, und zwar mit einer echten Fehlermeldung (gesperrte Bibliotheksdatei), nicht nur im Erfolgsfall.
+
+Blockers: none
+
+Blocked tool calls: none (`npx next lint` blieb an einer interaktiven Frage hängen und lief nicht durch; kein Verbot, sondern fehlende ESLint-Konfiguration, siehe Evidence).
