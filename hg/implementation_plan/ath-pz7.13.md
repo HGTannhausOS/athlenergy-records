@@ -112,3 +112,4 @@ Steps (web):
 ## Gate A decisions
 - 26.12.2026, HG, Dialog: „Gate A für ath-pz7.13 freigeben?" (Freigeben / Erst besprechen) → **Freigeben**.
 - 26.12.2026, HG, Dialog: Löschfehler bei `deleteTeam` (Notieren, danach beheben / Nur notieren) → **Notieren, danach beheben**, als kleine Aufgabe nach dieser.
+- 26.12.2026, HG, Dialog, nach der Messung vorher: `ath-pz7.14` zuerst; diese Aufgabe schrumpft auf Spielerliste und PDF. Backend 1 und 2 entfallen, ihr Nutzen ist durch die Messung widerlegt. **Der Plan oben ist überholt**; er wird vor der Umsetzung gekürzt und neu freigegeben.
