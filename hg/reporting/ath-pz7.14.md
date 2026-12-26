@@ -12,12 +12,19 @@ Plan: hg/implementation_plan/ath-pz7.14.md — Leseregeln einmal je Abfrage stat
 - Storage: Durchgang 3, F1 bis F6 · dispatch ctx_e1de4828a5f4 → behoben, je mit Beleg
 - Critical: Diff Runde 2 an 96fd5f1 · dispatch ctx_d0c65c6e219c · worktree ath-pz7.14-r2 → pass, 2 h
 - Storage: Durchgang 4, zwei Kommentarfixes · dispatch ctx_e8286b715afb → fertig; Lead: 0 geänderte Zeilen außerhalb von Kommentaren
+- Docs: ein Durchgang · dispatch ctx_405bf3465df5 (claude-sonnet-5-5) → vier Dateien, check.mjs grün (117 Testskripte, 204.8 s)
 
 ### Cross-agent adjustments
 - Storage hat die Selbstprüfung gegenüber dem Plan erweitert (Vertreter je Mannschaft): In der Form des Plans blieb sie gegen eine falsche `betreute_spieler()` grün. Vom Lead übernommen.
 
 ### Blocked tool calls
 - Critical (Planprüfung): vier Einträge, siehe Bericht. `git log … main` wartete auf HGs Klick; HG hat ihn beantwortet. Eine Ausgabe enthielt die lokale Standardverbindung mit Passwort, nicht wiederholt.
+- Storage Durchgang 1, 2, 3: none.
+- Critical Diff Runde 1: eine Statusmeldung vom secret_guard abgelehnt, ohne das Wort neu geschickt; eine Ausgabe aus `lokal-aufsetzen.mjs` enthielt das Demo-Passwort, nicht wiederholt.
+- Critical Diff Runde 2: none.
+- Storage Durchgang 4: die Rückmeldung zweier Edits an `angriffe.mjs` enthielt die lokale Verbindung mit Passwort, nicht wiederholt.
+- Docs: Edit an `.claude/skills/migration/SKILL.md` vom worker_guard abgelehnt, Text steht im Bericht, HG entscheidet an Gate B. Eine Leseausgabe derselben Datei enthielt die lokale Standardverbindung, nicht wiederholt.
+- Betroffen sind nur Zugangswerte des lokalen Demo-Stacks.
 
 ### Messung vorher (Lead, lokal, a3febb3)
 Skript im Scratch, 15 Aufrufe je Seite, `next start`, ohne Drosselung, Median: `/hub` 818 ms · `/hub/mannschaft/<id>` 516 ms · `/admin/monitoring/uebersicht` 519 ms · `/admin/planung` 47 ms · `/admin/progress` 193 ms.
@@ -43,6 +50,7 @@ Diff Runde 1 an 6ed4b71: **concerns**. Rechte bestätigt. F1 (b) Selbstprüfung 
 Gestrichenes Kriterium: „Selbstprüfung bricht bei 0 Konten ab" gilt nur, wenn es Profile gibt.
 
 ### Findings routed
+- ath-nru (b, M): Zähler der Ladezeit sieht `cache()`, JSX-Lader und Layouts nicht.
 - ath-dtd (h, M): Leserechte je Zeile auf den übrigen Tabellen mit Spielerbezug.
 - ath-aui (h, S): selectIn-Helfer zählen auch, wenn eine Seite reicht.
 
@@ -50,8 +58,12 @@ Gestrichenes Kriterium: „Selbstprüfung bricht bei 0 Konten ab" gilt nur, wenn
 not under autopilot
 
 ### CI
+- 96fd5f1 (Code vor den Kommentarfixes): success, beide Jobs, https://github.com/HGTannhausOS/athlenergy/actions/runs/51994681181
+- 1424c8e (Kopf mit Doku): CI_KOPF
 
 ### Documentation
+`docs/grosses-update.md` (0153: Reihenfolge, drei Abfragen, Soll, Abbruchfälle, Rückweg), `docs/aenderungen.md`, `docs/befunde.md` B-59, `docs/fehlerarchiv.md` (zwei Zeilen). `ARCHITEKTUR.md` unverändert: Sie führt Module in `lib/`, keine SQL-Funktionen (Entscheidung des Leads). Skill `migration` §3: siehe Blocked tool calls.
+Vorher-Stand `vorher.json`: sha256 714d4f077e57461745f74ad076772a8537422a9235ac678c5bde397d7e8a65b9, wird beim Abschluss komprimiert neben dem Bericht abgelegt (F7).
 
 ### Specialist reports
 ## Critical review — ath-pz7.14
@@ -578,3 +590,75 @@ Blocked tool calls:
 - `psql … gegenprobe-r2-voll.sql` (erster Lauf) → Postgres verweigerte `set role` (kein Wächter) → in derselben Datei `grant … to postgres` ergänzt, zweiter Lauf.
 
 Dateien im Scratch: `extrahiere-abfrage-r2.mjs`, `abfrage-r2.sql`, `gegenprobe-r2.sql` (Vorlage mit `\i`, im Container nicht lauffähig), `gegenprobe-r2-voll.sql`, dieser Bericht.
+
+## Documentation report — ath-pz7.14
+
+Did:
+- `docs/grosses-update.md`
+  - Abschnitt 2: Einleitung statt „Eine: 0133“ jetzt „Hier stehen bisher zwei: 0133 und 0153“, mit ausdrücklichem Satz, dass die Liste unvollständig ist (0145, 0146, 0147, 0152 aus `docs/aenderungen.md` haben hier keinen Schritt; Bead ath-4r3, nicht geschlossen). Der 0133-Block bekam die Überschrift „## 0133 – Zyklus-Freigaben“, sonst unverändert.
+  - Neuer Abschnitt „## 0153 – Leseregeln der Messwert-Tabellen“ vor „## 3. Nach dem Update“: Was sich ändert; Reihenfolge (frei gegenüber dem Code, Voraussetzung 0138, live erst mit dem großen Update, HG 26.12.2026); drei Abfragen vorher; erwartete Werte vorher (`2 | 0 | 26 | 5`) und nachher (`2 | 1 | 36 | 0`), Abfrage 2 mit genau zwei Zeilen `t | t | t | f | t`; Tabelle „Wenn die Werte abweichen“; Einspielen mit den beiden Prüfungen der Migration und den bekannten Abbruchmeldungen („nichts geändert, Meldung an mich“); Prüfen danach; Rückweg `supabase/rueckweg/0153_rueckweg.sql`; Dauerformel mit den lokalen Werten.
+  - Die drei Abfragen sind per Skript aus dem Kopf von 0153 geschnitten und per Skript gegen das Dokument verglichen: `abfragen.mjs pruefen docs/grosses-update.md` → alle drei „woertlich im Dokument“. Gegenprobe: gegen `docs/aenderungen.md` (ohne die Blöcke) → alle drei rot, Exit 1. Skript im Scratch: `…/docs/abfragen.mjs`.
+- `docs/aenderungen.md`: eine Zeile am Ende, Form der vorhandenen (Branch · Was · Sichtbar? · Migration). Sichtbar „nein (nur schneller)“, Migration „ja: 0153, setzt 0138 voraus, frei gegenüber dem Code“.
+- `docs/befunde.md` B-59: Status von „offen“ auf „wartet auf das große Update: für neun Tabellen von ath-pz7.14 umgesetzt (Migration 0153 …)“, mit Hinweis an der Stelle, dass der Lead „erledigt → …“ erst nach Gate B und dem Einspielen ergänzt. Der Text nennt die neun Tabellen, auch `cmj_tests` und `submax_hr_tests`, die B-59 nicht nannte, und verweist für die übrigen auf Bead ath-dtd.
+- `docs/fehlerarchiv.md`: zwei Zeilen angehängt (ath-pz7.14, 26.12., lokal): (1) Selbstprüfung in der Form des Plans grün gegen falsche `betreute_spieler()` (24 Konten grün, nach der Erweiterung 29 und rot), Muster „Prüfwerkzeug ohne Zähne“; (2) Selbstprüfung bricht auf leerer Datenbank ab, Muster „Richtiger Einwand, falsche Folgerung“ (siehe Questions raised: ein anderer Musternamen wäre vertretbar).
+- `ARCHITEKTUR.md`: **nicht geändert.** Geprüft: Die Datei nennt weder `lesbare_spieler` noch `can_view_player` noch RLS-Regeln als Antwort auf eine Frage; „Wer ist das, und was darf er?“ führt nur `lib/`-Module (`lib/auth`, `lib/data/teams`, `lib/hub`, `lib/rail`). Die Funktionen sind SQL in Migrationen (0138, 0153), keine `lib/`-Module, und die Datei führt „Frage → Modul“. Eine Zeile „Wer darf in der Datenbank welchen Spieler lesen?“ wäre ein neuer Inhaltstyp; das entscheidet der Lead (Frage unten). Die Regel steht jetzt im Skill `migration` §3 (Text unten) und in `docs/grosses-update.md`.
+- Skill `migration` §3: **nicht geschrieben, vom Wächter gesperrt** (siehe Blocked tool calls). Fertiger Text zum Einfügen, nach dem Absatz „Hausregel für teure Abfragen über viele Zeilen“ und vor „Eine `security definer`-Funktion setzt `search_path`…“ (ASCII wie der Rest der Datei):
+
+```
+- **Leseregeln auf Tabellen mit vielen Zeilen** (0138, 0153): nie
+  `can_view_player(player_id)` je Zeile, sondern einmal je Abfrage ueber
+  `lesbare_spieler()` (mit Freunden `lesbare_spieler_kraft()`, fuer
+  `can_coach_player` `betreute_spieler()`):
+  `player_id = (select auth.uid()) or player_id in (select public.lesbare_spieler())`.
+  Dazu:
+  - **Nie eine Schreibregel `for all` auf diesen Tabellen.** Sie gilt auch beim
+    Lesen und stellt die Pruefung je Zeile wieder her (v2.0.2: der erste
+    Entwurf von 0138 brachte nichts; 0153 hat fuenf solche Regeln in insert,
+    update und delete geteilt, Bedingungen woertlich). Vor dem Teilen pruefen,
+    dass jede Schreibbedingung in der Lesebedingung liegt, sonst verliert
+    jemand das Lesen.
+  - **`lesbare_spieler()` enthaelt den Athleten selbst.** Wo er seine eigenen
+    Zeilen nicht lesen darf (`load_entries`), gehoert die Regel an
+    `betreute_spieler()`, nicht an `lesbare_spieler()`.
+  - **Die Selbstpruefung in der Migration** vergleicht die Menge mit der
+    Einzelfunktion je Konto und braucht **ein Konto je Mannschaft** (den
+    Vertreter) und die Freundeskonten, sonst bleibt sie gegen eine falsch
+    behandelte eigene Zeile gruen (0153, Durchgang 2: gruen mit 24 Konten bei
+    absichtlich falscher `betreute_spieler()`, rot nach der Erweiterung auf 29).
+  - **Sie darf auf einer leeren Datenbank nicht abbrechen** (frische CI-
+    Datenbank, lokaler Reset): Abbruch bei 0 Konten nur, wenn es Profile gibt.
+  - Sie sieht nur, was die einspielende Rolle sieht: `EXECUTE` fuer
+    `authenticated`/`anon`, `security definer` und die Sicht auf `profiles`
+    prueft eine Abfrage im Kopf, die HG vorher laufen laesst.
+  - Danach `explain (analyze)`: Im Filter darf keine `can_…`-Funktion stehen.
+```
+
+- `node scripts/check.mjs` am Ende: „GRUEN – tsc und 117 Testskripte (204.8 s)“.
+
+Why:
+- Reihenfolge, Abfragen, Soll-Werte, Abbruchmeldungen, Dauer und Rückweg stammen aus dem Kopf von 0153 und den Berichten von storage (Durchgang 2 bis 4) und critical (Runde 1, 2). Die Abfragen sind nicht abgetippt, sondern aus der Datei geschnitten und verglichen.
+- Die Seitenzeiten sind die des Leads (lokal, Median aus 15, 6ed4b71 mit 0153): `/hub` 818 → 147 ms, Mannschaftsseite 516 → 140, Monitoring-Übersicht 519 → 64, Fortschritt 193 → 40, Planung 47 → 38. Im Text als lokal und ohne Netzstrecke benannt.
+- Die zweite Abfrage (Rechte der Funktionen) und die Größenabfrage kamen aus den Befunden der Diff-Prüfung (critical r2 Befund 1, r1 F6) und stehen im Kopf der Migration; die Entscheidung des Leads war „Abfrage vor dem Einspielen statt weiterem Abbruch“.
+- Nichts über die echte Datenbank steht als Fakt: 0138 dort „ungeprüft“, Postgres-Version „ungeprüft“, Zeitgrenze des Editors „ungeprüft“, Rolle des Editors (`ich_bypassrls`) „ungeprüft“, die Dauer nur als lineare Hochrechnung unter ungeprüfter Annahme.
+- Zwei Aussagen sind abgeleitet und im Text so benannt: Abfrage 1 nach dem Rückweg müsste `2 | 1 | 26 | 5` zeigen (aus dem Rückweg gelesen; nach dem Rückweg lief die Abfrage nicht, nur der Fingerabdruck der Regeln war gleich). Die Dauer-Beispiele 7, 18 und 52 s sind mit Node aus der Formel gerechnet (66·300·0,37 = 7,3 s; die Werte 17,8 und 52,2 s bestätigt critical r2).
+
+Left for the lead:
+- `docs/befunde.md` B-59: Statuswort „wartet auf das große Update … (Stand: umgesetzt, Review und CI beim Lead)“ mit fett markiertem Hinweis an der Stelle. Der Lead ergänzt „erledigt → <Branch/Commit>, geprüft durch …“ nach Gate B und dem Einspielen auf der echten Datenbank (HG).
+- Skill `migration` §3: Text oben einfügen (der Wächter lässt den docs-Worker nicht an `.claude/`).
+- `docs/aenderungen.md` nennt keine CI- oder Gate-Stände; nichts zu vervollständigen.
+- Die Fehlerarchiv-Zeilen tragen kein Datum eines Gate-Ergebnisses; sie nennen nur, was gefunden wurde.
+
+Task summary (draft for the user):
+Die neun Tabellen mit Messwerten (Einheiten, Trainingssätze, Wellness, HRV, Tageslasten, CMJ, Submax, Diagnostik, GPS-Rohdaten) prüfen jetzt einmal je Abfrage, wen ein Konto sehen darf, statt einmal je Zeile. Wer was sehen und ändern darf, ist gleich geblieben; das haben 14 Rollen auf allen neun Tabellen vorher und nachher mit 0 Abweichungen gezeigt (lokal, Demo-Daten). Lokal laden die Seiten deutlich schneller: Hub 818 → 147 ms, Mannschaftsseite 516 → 140 ms, Monitoring-Übersicht 519 → 64 ms, Fortschritt 193 → 40 ms, Planung 47 → 38 ms. Das sind Messungen auf einer Maschine ohne Netz und sagen nichts über die echte Ladezeit. Auf der echten Datenbank ändert sich erst etwas mit dem großen Update: Migration 0153, setzt 0138 voraus, unabhängig vom Code. Vorher lässt HG drei Abfragen laufen (stehen in `docs/grosses-update.md`); die Migration prüft sich selbst und ändert bei einer Abweichung nichts. Rückweg liegt bei. Sichtbar ändert sich nichts außer der Geschwindigkeit; zum Klicken: als Trainer `/hub` und eine Mannschaftsseite öffnen, als Athlet die Startseite, und prüfen, dass dieselben Daten wie vorher erscheinen.
+
+Questions raised:
+- `ARCHITEKTUR.md` hat keine Stelle für „wer darf in der Datenbank welchen Spieler lesen“ (die Datei führt `lib/`-Module). Ich habe nichts hinzugefügt. Soll es eine Zeile unter „Wer ist das, und was darf er?“ geben (`lesbare_spieler`, `lesbare_spieler_kraft`, `betreute_spieler`, Migration 0138/0153)? Das wäre ein neuer Inhaltstyp (SQL statt Modul).
+- Fehlerarchiv-Zeile 2: Ich habe „Richtiger Einwand, falsche Folgerung“ gewählt (richtiges Bedenken, Folgerung verbot die richtige Antwort auf leerer Datenbank). „Halb umgestellt“ wäre die Alternative (Fall der leeren Datenbank nicht bedacht); Lead entscheidet, wenn er die Familie anders zählt.
+- `docs/grosses-update.md` Abschnitt 2 war vor dieser Aufgabe schon unvollständig (nur 0133), und der Lead-Auftrag verlangt, Bead ath-4r3 offen zu lassen. Ich habe nur den Satz „Eine“ ersetzt, nicht die fehlenden Schritte ergänzt. Die Einleitung nennt 0145, 0146, 0147, 0152 aus `docs/aenderungen.md` als Beispiele der Lücke; ob 0134–0144 dazugehören, habe ich nicht geprüft.
+- Die Einführung von 0153-A nennt 0138 als „laut Repo auf main“; das stammt aus dem Plan und dem Bericht des Leads, nicht aus eigener Prüfung (Git-Befehle mit `main` sind mir verwehrt).
+- `docs/aenderungen.md` und `docs/grosses-update.md` führen den Branchnamen `task/ath-pz7.14-leseregeln-messwerte`; der Branch ist noch nicht in `entwicklung` gemergt.
+
+Blocked tool calls:
+- Edit an `.claude/skills/migration/SKILL.md` (§3) → `worker_guard.py` des Team-Plugins („file edit in the worktree's team setup under .claude/“) → nicht umgangen; fertiger Text steht oben im Bericht.
+- Read von `.claude/skills/migration/SKILL.md` (Zeilen 40–84) → die Ausgabe enthielt einen Zugangswert (Verbindungs-URL mit Passwort, die lokale Standardverbindung im Beispielbefehl von §5) → nicht wiederholt, nirgends übernommen.
+- Ein Node-Aufruf für B-59 in doppelten Anführungszeichen schrieb wegen der Backticks eine Zeile mit leeren Stellen; sofort per Edit korrigiert (kein Wächter, eigener Fehler).
