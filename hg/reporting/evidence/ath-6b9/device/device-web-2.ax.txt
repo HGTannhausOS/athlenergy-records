@@ -1,0 +1,4 @@
+Schritt web 2 (Probe B löschen, beide Rückfragen mit OK), Seite /admin/teams, Auszug:
+- Mannschaft "Probe B" fehlt in der Liste (Löschprobe zeigt nur Probe A)
+- Meldung (Seitentext): "Mannschaft „Probe B“ gelöscht, mit 1 Athletenkonto."
+Hinweis: Die erste Aufnahme direkt nach dem Löschen zeigte die Meldung noch nicht; die zweite Aufnahme zeigt sie unten am sichtbaren Rand.

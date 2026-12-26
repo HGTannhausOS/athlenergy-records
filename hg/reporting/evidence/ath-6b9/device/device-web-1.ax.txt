@@ -1,0 +1,7 @@
+Schritt web 1 (/admin/teams, 1440x900), Auszug aus dem Baum:
+- heading "Löschprobe" [level=3]
+- textbox: Probe A
+- button "Löschen" (Probe A Zeile)
+- textbox: Probe B
+- button "Löschen" (Probe B Zeile, ref e26)
+- button "Verein löschen" (ref e21)

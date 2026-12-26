@@ -1,0 +1,4 @@
+Schritt web 4 (Probe A löschen, beide Rückfragen mit OK), /admin/teams, Auszug:
+- Heading "Löschprobe"; Textbox "Probe A" bleibt vorhanden
+- Meldung im Probe-A-Bereich (Fehler, sichtbar ohne Scrollen):
+  "1 von 2 Athletenkonten gelöscht. Nicht gelöscht: Probe A2. Diese Konten haben vermutlich eigene Einträge (etwa als Autor) und lassen sich deshalb nicht löschen. Die Mannschaft bleibt bestehen. Meldung: Database error deleting user"

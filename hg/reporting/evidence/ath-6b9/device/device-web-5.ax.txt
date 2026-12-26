@@ -1,0 +1,4 @@
+Schritt web 5 (Probe Physio öffnen, Account löschen, OK), /admin/players, Auszug:
+- Dialog "Account bearbeiten", Name "Probe Physio", Benutzername @loeschprobe_ph, offen
+- Alert im Dialog (sichtbar): "Konto „Probe Physio“ nicht gelöscht. Vermutlich hat es eigene Einträge (etwa als Autor) und lässt sich deshalb nicht löschen. Meldung: Database error deleting user"
+- Schaltflächen "Account löschen" und "Schließen" sichtbar, Dialog nicht geschlossen

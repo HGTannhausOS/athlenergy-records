@@ -29,6 +29,9 @@ Plan: hg/implementation_plan/ath-6b9.md — Löschen von Mannschaft, Verein und 
 Diff Runde 2 an 1210086: **pass**, 2 h im Diff. Beide gehen mit ath-90a (gleiche Datei, Größe S) in einen kleinen Durchgang Backend 3; der Lead prüft ihn am Diff und am Test, ohne weitere Runde.
 Diff Runde 1 an cca2fe0: **concerns**, keine Klasse a, 8 h, alle im Diff. F1 bis F6 an Backend (Durchgang 2), F7 und F8 an Frontend (Durchgang 2). Hauptbefund: Supabase gibt Netzfehler als `error` zurück, die Regel nannte das „nicht gelöscht".
 
+### Gate B
+26.12.2026, HG, Dialog: „Branch nach entwicklung übernehmen, hochladen, Arbeitskopien und Branches entfernen?“ (Freigeben / Noch nicht) → **Freigeben**. Belege: `evidence/ath-6b9/` (Gegenproben, Zählproben, Bäume des Gerätechecks, Startdaten-Skript; keine Bilder).
+
 ### Findings routed
 - ath-1ow (b, S): Abbrechen in der zweiten Rückfrage löscht trotzdem. HG 26.12.: mit der neuen Verwaltungsseite.
 - ath-o4h (a, S): sechs Aktionen melden keinen Fehler. HG 26.12.: mit der neuen Verwaltungsseite.

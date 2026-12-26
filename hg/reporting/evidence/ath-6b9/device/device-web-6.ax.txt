@@ -1,0 +1,5 @@
+Schritt web 6 (Probe Trainer öffnen, Account löschen, OK), /admin/players, Auszug:
+- Dialog "Account bearbeiten" für "Probe Trainer" (Team: "— Kein Team —") vor dem Löschen
+- Nach OK: Dialog geschlossen
+- Meldung im Bild (unten, sichtbar): "Konto „Probe Trainer“ gelöscht."
+- Staff / Trainer (4): Lokal Athletiktrainer, Lokal Physio, Lokal Trainer, Probe Physio; Probe Trainer fehlt

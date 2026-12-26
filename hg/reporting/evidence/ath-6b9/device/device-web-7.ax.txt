@@ -1,0 +1,3 @@
+Schritt web 7 (Verein „Löschprobe“ löschen, OK), /admin/teams, Auszug:
+- Verein "Löschprobe" fehlt; Testverein bleibt mit seinen Mannschaften
+- Meldung im Bild (unten, sichtbar): "Verein „Löschprobe“ gelöscht. 1 Athlet ist jetzt ohne Mannschaft; sein Konto besteht weiter."
