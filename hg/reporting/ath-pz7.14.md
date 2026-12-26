@@ -6,6 +6,7 @@ Plan: hg/implementation_plan/ath-pz7.14.md — Leseregeln einmal je Abfrage stat
 
 ### Dispatched
 - Critical: Planprüfung Runde 1 · dispatch ctx_0eef54e0fe53 · worktree ath-pz7.14-plan-review → concerns, 5 b und 5 h, eingearbeitet
+- Storage: Durchgang 1, Probe und Vorher-Stand · dispatch ctx_86c5223cf40f · worktree ath-pz7.14-leseregeln-messwerte → Probe grün am alten Stand, Gegenprobe rot
 
 ### Cross-agent adjustments
 - none
@@ -75,3 +76,77 @@ Blocked tool calls:
 - `git log --oneline -3 main -- supabase/migrations` → vom Bash-Hook des Projekts gesperrt (Befehl nennt `main`), mit dem Stand des Leads als Antwort. Im selben Zug lief parallel `git ls-tree --name-only main supabase/migrations/`, abgeschickt, bevor ich die Sperre gesehen hatte; er wurde **nicht** gesperrt und listete die Migrationen auf `main`. Das Ergebnis passt zum Stand des Leads; danach habe ich keine weitere Git-Form mit `main` versucht. Der Lead möge prüfen, ob die `ask`-Regel `ls-tree … main` erfassen soll.
 - `grep -nE "^[^ ].{0,120}" scripts/sicherheit/angriffe.mjs` → in der Ausgabe stand ein Zugangswert (eine Verbindungs-URL mit Passwort, die lokale Standardverbindung) → nicht wiederholt, nicht verwendet.
 - `begin read only; create temp table …` → Postgres verweigerte („cannot execute CREATE TABLE in a read-only transaction“); keine Wächter-Sperre → Ausgabe stattdessen per `raise notice`, weiter ohne Schreiben.
+
+## Storage report — ath-pz7.14 (Durchgang 1: Probe und Vorher-Stand)
+
+Did:
+- Neue Probe `scripts/sicherheit/messwerte-rechte.mjs` (unversioniert, sha256 `eb932cb9…a46b`). Sonst nichts im Repo geändert: `git status --short --untracked-files=all` → nur diese Datei. Keine Migration, kein Rückweg, keine Änderung an `angriffe.mjs`. Das kommt laut Auftrag in Durchgang 2.
+- Vorher-Stand aufgenommen mit den Regeln von heute, an a3febb3: `/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-pz7.14-leseregeln-messwerte/storage/vorher.json` (sha256 `714d4f07…65b9`). Er enthält Rollennamen, Tabellen, die IDs der Probekonten und Ziele und die Schlüssel (`id`) synthetischer Demo-Zeilen, keine Messwerte. Dazu den Fingerabdruck des Bestands und den Text der 26 Policies.
+- Gegenprobe im Scratch: `gegenprobe-load-lesbare.sql` (`load_entries_select` über `lesbare_spieler()`).
+
+Wie die Probe arbeitet:
+- Aufruf: `--aufnehmen <datei>` oder `--vergleichen <datei>`, optional `--zusatz <datei.sql>` (SQL in derselben Transaktion vor den Proben, für Gegenproben). Wenn die Aufnahme ins Repo geschrieben werden soll, bricht sie ab.
+- Alles läuft in **einer** Transaktion, die am Ende zurückgerollt wird, und jede Probe zusätzlich in einer eigenen Untertransaktion. Dafür gibt es die temporäre Funktion `pg_temp.probe`: Sie meldet sich an, wechselt mit `set local role`, führt aus und erzwingt danach den Rücksprung mit `XX999`. Danach prüft sie, dass `current_user` wieder `postgres` ist. Die Verbindung läuft über `docker exec supabase_db_athlenergy psql -U postgres` wie bei `pruefe.mjs`, also ohne Verbindungszeichenkette.
+- 14 Rollen. Aus den Demo-Daten: `admin_ohne` (Admin ohne Mannschaft), `trainer_mit`, `at_mehr` (5 `staff_teams`), `physio_mit`, `athlet` (der erste Spieler, der **eigene** `load_entries` hat), `freund_an` und `freund_offen` (Spieler einer anderen Mannschaft als `ziel1`). In der Transaktion angelegt, mit festen IDs `…0000e14000xx`: `admin_mit` (Admin mit Mannschaft), `trainer_ohne`, `trainer_allein` (in einer neuen Mannschaft ohne Spieler), `at_eins` (eine Mannschaft über `staff_teams`), `physio_ohne`, `athlet_ohne`. Dazu `anon`. Fehlt ein Demo-Konto, ist der Exit-Code 2.
+- 5 Ziele, ein Spieler je Demo-Mannschaft (`ziel1`–`ziel5`). Freundschaften `freund_an`→`ziel1` angenommen, `freund_offen`→`ziel1` offen.
+- Jedes Konto und jedes Ziel bekommt in jeder der neun Tabellen eine eigene Zeile (18 Subjekte × 9 Tabellen = 162 Zeilen). Ohne sie wären „sieht sich selbst“ und „sieht sich nicht“ (das ist `load_entries` und der Fall F1 aus der Planprüfung) nicht messbar. Bei `training_logs` ist der Bestand damit 18 statt 0.
+- Lesen: je Rolle und Tabelle die Menge der sichtbaren `id`. Schreiben: je Rolle und Tabelle, gegen jedes Ziel, das Athlet-ohne-Mannschaft und das eigene Konto: Anlegen, `insert … on conflict (id) do update`, `update`, `update … returning` (als CTE gezählt), `delete` und das Verschieben von `player_id` von jedem dieser Ziele auf jedes andere. Ergebnis je Probe: `n=<Zeilen>` oder `fehler <SQLSTATE>`.
+- Erwartung je Rolle und Tabelle: `alles`, `teil` (sichtbar > 0 **und** verborgen > 0) oder `nichts`. Admins sehen `alles`, `anon` sieht `nichts`, auf `load_entries` sehen Athleten, `trainer_ohne` und `physio_ohne` `nichts`, sonst gilt `teil`. Außerdem ist die Probe rot, wenn eine Tabelle keinen Bestand hat oder wenn es unter den Schreibproben keine erlaubten oder keine abgewiesenen gibt.
+- Beim Vergleich bricht die Probe mit Exit 2 ab, wenn der Bestand (Zahl und md5 der Schlüssel von `profiles`, `staff_teams`, `friendships`, `teams` und den neun Tabellen) oder die Konto-IDs anders sind als bei der Aufnahme, etwa nach einem `db reset`. Sie meldet außerdem, ob die Regeln gleich geblieben sind. Das ist nur eine Information: Nach der Migration ist „anders“ richtig.
+
+Why: Der Plan verlangt, dass das Vorher feststeht, bevor sich eine Regel ändert, und dass der Vorher-Nachher-Vergleich jede Rolle und jede Tabelle abdeckt (Planprüfung F5 bis F8). Die Schlüsselmenge zählt mehr als die Zeilenzahl, weil ein Tausch bei gleicher Zahl sonst unsichtbar bliebe. SQLSTATE und Zeilenzahl zählen beim Schreiben, weil ein abgewiesenes Update 0 Zeilen trifft und keinen Fehler auslöst.
+
+Interface: keines für backend oder frontend. Für Durchgang 2 und den Lead: `node scripts/sicherheit/messwerte-rechte.mjs --vergleichen <scratch>/storage/vorher.json [--zusatz <datei.sql>]`. Exit 0 heißt grün, 1 rot, 2 unbrauchbar. Die Probe braucht `scripts/stack-env.sh` nicht, weil sie über `docker exec` läuft.
+
+Evidence:
+- Aufnahme mit den Regeln von heute (`--aufnehmen …/vorher.json`): GRÜN. „Rollen 14, Tabellen 9, Proben 9522“: 126 Lesemengen und 9.396 Schreibproben, davon `fehler 42501` ×1734, `n=0` ×5584, `n=1` ×2078. Sichtbar/verborgen, Auszug aus der Ausgabe:
+  ```
+                    training_se training_lo wellness_en hrv_entries daily_loads   cmj_tests submax_hr_t diagnostics load_entrie
+    admin_ohne           1219/0        18/0      3024/0      2011/0       454/0       756/0       428/0       428/0      3348/0
+    trainer_mit         239/980        2/16    402/2622    392/1619      86/368     146/610      82/346      82/346      2/3346
+    at_mehr              1212/7        11/7      3017/7      2004/7       447/7       749/7       421/7       421/7      3340/8
+    athlet              17/1202        1/17     23/3001     25/1986       7/447      10/746       6/422       6/422      0/3348
+    freund_an           16/1203        1/17     23/3001     27/1984       5/449      10/746       6/422      12/416      0/3348
+    trainer_allein       1/1218        1/17      1/3023      1/2010       1/453       1/755       1/427       1/427      1/3347
+    at_eins             240/979        3/15    403/2621    393/1618      87/367     147/609      83/345      83/345      2/3346
+    physio_ohne          1/1218        1/17      1/3023      1/2010       1/453       1/755       1/427       1/427      0/3348
+    anon                 0/1219        0/18      0/3024      0/2011       0/454       0/756       0/428       0/428      0/3348
+  ```
+  (Die vollständige Tabelle mit allen 14 Zeilen gibt jeder Lauf aus.) Daran sieht man: `freund_an` sieht in `diagnostics` 12 Zeilen, 6 mehr als `freund_offen`. Das sind die 6 von `ziel1`, die er über die angenommene Freundschaft sieht. `trainer_allein` sieht seine eigene `load_entries`-Zeile (1), `trainer_ohne` und `physio_ohne` sehen ihre nicht (0).
+- Heiler Vergleich gegen die Aufnahme, Regeln von heute: „Regeln: gleich wie bei der Aufnahme · Verglichen: 126 Lesemengen, 9396 Schreibproben; 0 Abweichungen · GRUEN“, Exit 0.
+- **Gegenprobe rot** (`--zusatz gegenprobe-load-lesbare.sql`: `load_entries_select` neu als `player_id in (select public.lesbare_spieler())`, in der Transaktion der Probe, zurückgerollt). Exit 1, „ROT: 7 Befund(e)“. Ausgelöst haben:
+  - die Erwartung `nichts` auf `load_entries`, sechs Mal: `athlet` (sichtbar 97), `freund_an` (65), `freund_offen` (97), `trainer_ohne` (1), `physio_ohne` (1), `athlet_ohne` (1);
+  - der Mengenvergleich, neun Lesemengen, alle auf `load_entries`:
+    ```
+    !!! at_eins|load_entries|lesen: +1 {"at_eins":1} −0 {}
+    !!! at_mehr|load_entries|lesen: +1 {"at_mehr":1} −0 {}
+    !!! athlet_ohne|load_entries|lesen: +1 {"athlet_ohne":1} −0 {}
+    !!! athlet|load_entries|lesen: +97 {"demo":96,"athlet":1} −0 {}
+    !!! freund_an|load_entries|lesen: +65 {"demo":64,"freund_an":1} −0 {}
+    !!! freund_offen|load_entries|lesen: +97 {"demo":96,"freund_offen":1} −0 {}
+    !!! physio_mit|load_entries|lesen: +1 {"physio_mit":1} −0 {}
+    !!! physio_ohne|load_entries|lesen: +1 {"physio_ohne":1} −0 {}
+    !!! trainer_ohne|load_entries|lesen: +1 {"trainer_ohne":1} −0 {}
+    Verglichen: 126 Lesemengen, 9396 Schreibproben; 9 Abweichungen
+    ```
+  Was dabei rot wurde, ist der Lese-Teil, und zwar genau die Zeilen, die die falsche Regel zusätzlich zeigt: die eigenen Rohdaten. Die Schreibproben blieben gleich. Das ist richtig, denn `load_entries_write` (`for all`, `can_manage_player`) blieb unverändert, und für die betroffenen Rollen ist `can_manage_player` falsch. Für den Schreibteil belegt diese Gegenprobe also nichts. Die Gegenprobe `cmj_insert` mit `can_view_player` aus dem Plan folgt in Durchgang 2.
+- `node scripts/check.mjs`: „GRUEN – tsc und 117 Testskripte (188.6 s)“. Darin läuft `test-migrations.mjs`, deshalb habe ich `check.mjs migrations` nicht noch einmal einzeln gestartet. Die neue Probe gehört nicht zu `check.mjs`, weil ihr Name nicht mit `test-` beginnt. Sie braucht den Stack.
+- `scripts/stack-env.sh node scripts/sicherheit/angriffe.mjs`: „OK – 92 Proben“, unverändert, die Datei ist nicht angefasst.
+- **Stack unverändert hinterlassen**, auf vier Wegen geprüft:
+  1. Ein letzter heiler Vergleich nach der Gegenprobe meldet „Regeln: gleich wie bei der Aufnahme“ (die 26 Policies der neun Tabellen sind textgleich mit dem Stand vor allen Läufen), 0 Abweichungen, und der Bestandsfingerabdruck stimmt.
+  2. Nach den Läufen: 0 Probekonten in `auth.users` (E-Mail `@probe.invalid` oder ID `…0000e14…`), 0 Probe-Mannschaften, 0 `friendships`.
+  3. Die 26 Policies der neun Tabellen stimmen Zeile für Zeile mit der Abfrage überein, die ich vor dem ersten Lauf gemacht habe (Tabelle im Plan, Z. 21–27).
+  4. Fingerabdruck nach dem Durchgang, als Basis für Durchgang 2: alle `pg_policies` in `public` haben md5 `a23416b93caf5e93bf4fb670b5c6199b` über 194 Policies, die Funktionen in `public` md5 `55e0f19ae5846587b967ec6912d0d18f`. Einen Fingerabdruck **vor** dem Durchgang über alle 194 Policies habe ich nicht genommen. Für die übrigen Tabellen stützt sich „unverändert“ darauf, dass jeder Lauf in einer zurückgerollten Transaktion lief und der einzige Eingriff in eine Regel (die Gegenprobe) nur `load_entries` betraf.
+- Laufzeit nicht gemessen; jeder Lauf war in einem Aufruf ohne Timeout fertig.
+
+Not checked / bewusst offen:
+- Migration 0153, Rückweg, die Gegenproben 2 bis 5, `explain` und die neuen Fälle in `angriffe.mjs`: Durchgang 2.
+- Die Erwartungstabelle ist absichtlich grob (alles/teil/nichts). Feine Unterschiede, etwa ob der Freund genau die Zeilen von `ziel1` sieht, fängt nur der Mengenvergleich. Gegen einen gleichen Fehler vorher und nachher hilft er nicht. Dagegen hilft nur, dass die Aufnahme an den Regeln von heute gemacht wurde und mit ihnen committet wird.
+- `training_logs` hat nur die 18 Probezeilen. Für die Rechte reicht das: Jede Rolle hat dort, je nach Erwartung, sichtbare und verborgene Zeilen. Für `explain` in Durchgang 2 ist das zu wenig.
+- In der Probe-Ausgabe läuft die Spalte `training_sessions` mit dem Bestand 1219 statt 1201, weil die 18 Saatzeilen dazukommen. Bei allen neun Tabellen gilt: Bestand = Demo + 18.
+
+Questions raised: none. Ein Hinweis für den Commit: Die Probe kennzeichnet ihre Kopfzeile mit ath-pz7.14 und nennt die Planprüfungsbefunde F1, F5, F6 und F8 als Anlass. Die Aufnahme `vorher.json` gehört nicht ins Repo, die Probe verweigert das selbst. Wenn sie in den Records-Bericht soll, dann nur mit Hash und Pfad.
+
+Blockers: none
+
+Blocked tool calls: none. Die Verbindungszeile von `angriffe.mjs` habe ich nur maskiert gelesen (`sed`, Passwort durch `***` ersetzt). Den Rest der Datei habe ich mit `grep -v` ohne diese Zeile gelesen. Keine Ausgabe enthielt einen Zugangswert.
