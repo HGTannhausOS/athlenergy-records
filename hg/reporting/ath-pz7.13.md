@@ -57,7 +57,7 @@ Aufräumen: Tab geschlossen; App (Port 3106) gestoppt. Keine Datei im Worktree a
 
 ### CI
 - 5e7425c (vor Frontend 3 und Doku): grün, Lauf 52018026544.
-- 153e1c5 (Kopf des Task-Branches, nach Frontend 3 und Doku): Lauf 52019598627, Ergebnis folgt.
+- 153e1c5 (Kopf des Task-Branches, nach Frontend 3 und Doku): grün, Lauf 52019598627.
 
 ### Documentation
 153e1c5: `ARCHITEKTUR.md` (zwei Stellen), `docs/aenderungen.md` (eine Zeile), `docs/fehlerarchiv.md` (zwei Zeilen), Skill `ladezeit` §4. `docs/grosses-update.md` unverändert, keine Migration.
@@ -328,3 +328,11 @@ Questions raised:
 - Die Frontend-Meldung zur zweiten Antwort: `components/analytics/ReportPdfButton` lädt die Bibliothek weiter eigenständig (`import("jspdf")`). In ARCHITEKTUR als zweite Antwort vermerkt; Zusammenführung wäre ein Befund, nicht gebaut.
 
 Blocked tool calls: none
+
+## Gate B
+27.12.2026, HG, Dialog:
+- Grüne Marken (ath-537): Direkt danach / Mit dem neuen Design → **Direkt danach**.
+- Auswahlzeilen (ath-4vq): Zurückstellen / Mit den grünen Marken → **Zurückstellen**.
+- ath-pz7.13 freigeben (Kopf 153e1c5)? Freigeben / Erst besprechen → **Freigeben**.
+
+Alle fünf Abnahmekriterien erfüllt (Zahlen unter Review, Lead und CI). Nachweise: `evidence/ath-pz7.13/`.

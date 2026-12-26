@@ -55,11 +55,11 @@ Steps (web):
 Lead: Dateien vorher sichern. Frontend, critical, Lead: Vergleich und Fehlerweg, device, CI, Doku.
 
 ## Acceptance criteria
-- [ ] `/admin/progress` lädt `jspdf` nicht mehr beim Öffnen; Zahl vorher und nachher aus `next build` im Bericht.
-- [ ] Beide Exporte liefern dieselben Dateien wie vorher.
-- [ ] Scheitert ein Export, steht eine Meldung da, und der Knopf geht wieder.
-- [ ] Die Quellprüfung wird an einer kaputten Fassung rot.
-- [ ] `check.mjs` grün, CI grün mit SHA.
+- [x] `/admin/progress` lädt `jspdf` nicht mehr beim Öffnen; Zahl vorher und nachher aus `next build` im Bericht.
+- [x] Beide Exporte liefern dieselben Dateien wie vorher.
+- [x] Scheitert ein Export, steht eine Meldung da, und der Knopf geht wieder.
+- [x] Die Quellprüfung wird an einer kaputten Fassung rot.
+- [x] `check.mjs` grün, CI grün mit SHA.
 
 ## Gate A decisions
 - 26.12.2026, HG, Dialog: Umfang (Nur PDF / …) → **Nur PDF**; Reihenfolge → **Erst der Löschfehler** (ath-6b9).
