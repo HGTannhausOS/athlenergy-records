@@ -9,6 +9,7 @@ Plan: hg/implementation_plan/ath-6b9.md — Löschen von Mannschaft, Verein und 
 - Backend: Durchgang 1 · dispatch ctx_6cbd11bf1746 · worktree ath-6b9-loeschen-melden → Regel, drei Aktionen, Test; sieben Gegenproben rot
 - Frontend: Durchgang 1 · dispatch ctx_1faba5caf307 (claude-sonnet-5-5) → Meldungen, Sperre während des Löschens, Dialog bleibt bei Misserfolg offen
 - Critical: Diff Runde 1 an cca2fe0 · dispatch ctx_a02f1850bb9e · worktree ath-6b9-r1 → concerns, 0 a, 8 h
+- Backend: Durchgang 2, F1 bis F6 · dispatch ctx_9a26acadd8ad → behoben, 206 Prüfungen, 12 Gegenproben rot
 
 ### Cross-agent adjustments
 - Backend gibt zusätzlich zu `ActionResult` das Feld `zeile` (weg/bleibt/unbekannt) zurück. Vom Lead übernommen: Davon hängt der Ort der Meldung ab.
@@ -233,4 +234,81 @@ Not checked:
   - Ladezeit: Keine Seite ändert ihre Lade-Abfragen, nicht gezählt.
   - Die übrigen Aktionen derselben Dateien (ath-o4h) und die zweite Rückfrage (ath-1ow): außerhalb der Liste, schon als Befund festgehalten.
 
+Blocked tool calls: none
+
+## Backend report — ath-6b9 (Durchgang 2: Befunde 1–6 aus critical Runde 1 an cca2fe0)
+
+Did:
+- `src/lib/staff/loeschen.ts`
+  - Typen wie die Bibliotheken: `KontoAntwort.error` = `{ message, name?, status? }`, `ZeilenAntwort.error` = `{ message, code? }`. Neu `Ursache` (`eintraege` | `dienst` | `unklar`) und `ursacheVon(error)`: Als `dienst` (wiederholbar) gilt `name === "AuthRetryableFetchError"` oder `status` 0 oder ≥ 502, alles andere als `eintraege`. Ein Wurf zählt als `unklar`, ebenso ein Konto, für das `deleteUser` Erfolg meldete und das beim erneuten Lesen trotzdem noch da ist.
+  - F1 `kontoLoeschen`: Nach einem `error` oder einem Wurf wird das Profil erneut gelesen. Ist es weg: `ok: true, weg`. Steht es noch: `bleibt`, mit dem Satz zur Ursache. Scheitert das Lesen: `unbekannt`. Bei Erfolg wird nicht erneut gelesen (Protokoll `["lesen","konto"]`).
+  - F2 `entfernen`: Ein `error` ohne `code` (Netz, Abbruch) ergibt `unbekannt` mit dem vorhandenen Satz „Ob … gelöscht ist, ist unbekannt. Die Anfrage ist abgebrochen …“. Ein `error` mit `code` bleibt `bleibt`.
+  - F3 Mannschaft, Zweig „bleibt“: Die Konten, die nicht gelöscht wurden, werden nach Ursache gruppiert. Den B-06-Satz bekommen nur die abgelehnten Konten (`eintraege`). Für wiederholbare Fehler steht „Der Anmeldedienst war nicht erreichbar; ein neuer Versuch kann helfen.“, bei `unklar` steht kein Satz zur Ursache.
+  - F4: `nichtMehrDa` = vorher ∖ (gelöscht ∪ nachher). In beiden Zweigen steht dafür derselbe Satz „Nicht mehr in der Mannschaft: {Namen}.“, er ersetzt „… schon nicht mehr da“. Die Summe geht jetzt immer auf: gelöscht + nicht gelöscht + nicht mehr in der Mannschaft = n.
+  - F5: Wenn das erneute Lesen scheitert, beginnt die Meldung mit „Laut Anmeldedienst …“. Der Kommentar gilt jetzt ausdrücklich erst „ab hier gemessen“, und der Zweig ohne Messung hat einen eigenen Kommentar.
+- F6 `src/app/admin/teams/actions.ts` (`deleteClub`): Gezählt wird jetzt in einer Anfrage über den Join, statt erst die Mannschaften zu lesen und dann `.in`: `admin.from("profiles").select("id, teams!profiles_team_id_fkey!inner(club_id)", { count: "exact", head: true }).eq("role", "player").eq("teams.club_id", id)`. Der Name des Fremdschlüssels hält den Join eindeutig, falls `teams` später einen zweiten Schlüssel auf `profiles` bekommt; heute gibt es genau einen, `profiles_team_id_fkey` (`pg_constraint`, lokal). Der `selectAll`-Import wird weiter von `deleteTeam` gebraucht.
+- `src/app/admin/players/actions.ts`: unverändert. `profilLesen` wird jetzt bei Fehler oder Wurf zweimal gerufen, die Verdrahtung bleibt gleich.
+- `scripts/test-loeschen.mjs`: Die Attrappe baut die Fehler wie die Bibliotheken: `authAntwort` mit `fehler` (AuthApiError 500), `fehlt` (404), `netz` (AuthRetryableFetchError, Status 0), `gateway` (Status 503), `wirft` (validateUUID-Text); `zeilenAntwort` mit `netz` (`code: ""`, `status: 0`), `fehler` mit `code` (42501 bzw. 23503). Die Kontoattrappe liest jetzt eine Folge von Antworten. Neue Fälle: F1 (6), F2 (3), F3 (4), F4 (3), F5 (2). Die Zahl der Prüfungen stieg von 143 auf 206.
+
+Geänderte Meldungstexte (Schnittstelle `ok`, `message`, `zeile` unverändert; {…} wird eingesetzt, […] steht nur, wenn es zutrifft):
+1. `deleteTeam`, erneutes Lesen scheitert (bleibt): alt „{k} von {n} Athletenkonten gelöscht.[ Nicht gelöscht: {Namen}.] Ob noch …“ → neu „Laut Anmeldedienst {k} von {n} Athletenkonten gelöscht[, nicht gelöscht: {Namen}]. Ob noch Athleten in der Mannschaft sind, ließ sich nicht prüfen; die Mannschaft bleibt bestehen.[ Meldung: …]“
+2. `deleteTeam`, gemessen (bleibt): „Nicht gelöscht: {Namen}. Diese Konten haben vermutlich eigene Einträge …“ steht nur noch bei abgelehnten Konten. Neu sind „ Nicht gelöscht: {Namen}. Der Anmeldedienst war nicht erreichbar; ein neuer Versuch kann helfen.“ (wiederholbar), „ Nicht gelöscht: {Namen}.“ (Wurf, oder Erfolg gemeldet und doch noch da) und „ Nicht mehr in der Mannschaft: {Namen}.“. Reihenfolge: abgelehnt, wiederholbar, unklar, nicht mehr in der Mannschaft, neu zugeordnet, „Die Mannschaft bleibt bestehen.“, Meldung.
+3. `deleteTeam` (weg): alt „ {1 weiteres Konto war | k weitere Konten waren} schon nicht mehr da.“ → neu „ Nicht mehr in der Mannschaft: {Namen}.“
+4. `deleteTeam`/`deleteClub`, Fehler ohne `code` (neu `unbekannt`, vorher `bleibt` mit „… wurde nicht gelöscht. Meldung: …“): „[{k Athletenkonten} gelöscht. ]Ob {die Mannschaft | der Verein} gelöscht ist, ist unbekannt. Die Anfrage ist abgebrochen. Bitte die Seite neu laden und prüfen, was noch da ist. Meldung: …“. Diesen Wortlaut gab es schon für den Wurf. Mit `code` bleibt der Text wie bisher.
+5. `deleteAccount`:
+   - Fehler oder Wurf, und das Profil ist beim erneuten Lesen weg: „Konto „{Name}“ gelöscht.“ (`ok: true`). Vorher hieß das „nicht gelöscht“ bzw. „unbekannt“.
+   - Wiederholbarer Fehler, das Profil steht noch: neu „Konto „{Name}“ nicht gelöscht. Der Anmeldedienst war nicht erreichbar; ein neuer Versuch kann helfen. Meldung: …“
+   - Wurf, das Profil steht noch: neu `bleibt` „Konto „{Name}“ nicht gelöscht. Meldung: …“. Vorher war das `unbekannt` mit „Ob das Konto … Die Anfrage ist abgebrochen …“.
+   - Erneutes Lesen scheitert: `unbekannt` „Ob das Konto „{Name}“ gelöscht ist, ist unbekannt. Bitte die Seite neu laden und prüfen, was noch da ist. Meldung: {Fehler}; {Lesefehler}“. Der Satz „Die Anfrage ist abgebrochen“ entfällt hier, denn die Anfrage kam an.
+   - Abgelehntes Konto (500): Text unverändert.
+- Für frontend: Kein Aufrufer vergleicht Meldungstexte (`grep` in `src/components` nach den alten Sätzen: leer). Neu ist nur, dass `deleteAccount` nach einem Fehler `ok: true` liefern kann (der Dialog schließt dann, wie es sein soll) und nach einem Wurf `bleibt` statt `unbekannt`. Beides behandelt `PlayersManager.tsx:285-302` schon heute.
+- Gerätecheck Schritt 4: Der erwartete Text bleibt gleich, solange GoTrue einen Autor-Fremdschlüssel mit 500 beantwortet (laut critical, ungeprüft). Käme ein Status ≥ 502, stünde dort der Satz „nicht erreichbar“.
+
+Why:
+- F1/F2 (Klasse h, im Diff): auth-js und postgrest-js geben Netzfehler zurück, statt sie zu werfen. Ich habe es selbst in `node_modules` nachgelesen: `GoTrueAdminApi.js:737-754`, `lib/fetch.js:32-40, 115-124`, `PostgrestBuilder.ts:390-455`; bei einer Antwort ohne JSON setzt `processResponse` `error = { message: body }` ohne `code` (`:539-560`). Deshalb misst die Kontoregel jetzt wie die Mannschaftsregel. Bei der Zeile von Mannschaft oder Verein entscheidet `code`, ob die Datenbank geantwortet hat.
+- F3/F4: Der gemessene Zustand stimmte schon, falsch waren der Satz zur Ursache und die Rechnung. Ein Konto, das einen Fehler meldete und dann fehlt, ist weder sicher gelöscht noch sicher weg. Deshalb heißt es neutral „nicht mehr in der Mannschaft“.
+- F5: Die Zahl ist hier keine Messung, und der Text sagt das jetzt (Satz 3).
+- F6: Mit dem Join wächst die URL nicht mehr mit der Zahl der Mannschaften. Die Abfrage braucht eine Runde statt zwei.
+
+Evidence:
+- `node scripts/test-loeschen.mjs` → `OK – 206 Pruefungen gruen.`
+- `node scripts/check.mjs loeschen` → `GRUEN – tsc und 1 Testskripte (3.0 s)`.
+- `npx tsc --noEmit` → keine Ausgabe, Exit 0. Damit ist auch der Select-Text mit `!profiles_team_id_fkey!inner` für den Typ des Clients in Ordnung.
+- Gegenproben an Kopien. Läufer: `/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-6b9-loeschen-melden/backend/gegenproben-2.mjs`; er prüft, dass jeder Ersetzungstext genau einmal vorkommt. Kopien liegen unter `…/backend/mut2-<name>/staff/loeschen.ts`. Die heile Kopie (`--heil`) ergibt Exit 0 mit `206 Pruefungen gruen`. Alle Mutationen enden mit Exit 1 und werden an der gemeinten Assertion rot:
+  - F1, kein erneutes Lesen (`danach = profil`): 6/206 rot, darunter `FAIL F1 Konto: Netzfehler, Profil weg → geloescht`, `FAIL F1 Konto: Netzfehler, erneutes Lesen scheitert → unbekannt`, `FAIL (b) Konto: Fehler wird gemeldet (B-06)` (über das Protokoll).
+  - F2, Fehler ohne `code` als „bleibt“ (`code === "nie"`): 3/206 rot, `FAIL F2 Mannschaft Netzfehler ohne code: Ergebnis`, `FAIL F2 ohne Spieler, Netzfehler: unbekannt`, `FAIL F2 Verein: Netzfehler ohne code → unbekannt`. Die erste Fassung dieser Mutation (`&& false`) kompilierte nicht (TS18047) und zählt nicht als Beleg. Ersetzt und einzeln wiederholt.
+  - F3, B-06-Satz für alle: 4/206 rot, `FAIL F3 gemischt 500 und Status 0: Meldung`, `FAIL F3 Gateway 503: nur der Dienst-Satz`, `FAIL F3 Konto: Netzfehler, Profil noch da → bleibt, neuer Versuch`, `FAIL F3 Konto: Gateway 503 → Dienst-Satz`.
+  - F4, `zusatzWeg = ""`: 3/206 rot, `FAIL F4 Erfolgszweig: nicht mehr in der Mannschaft`, `FAIL F4 Erfolgszweig, Netzfehler aber weg`, `FAIL F4 Zweig bleibt: nicht mehr in der Mannschaft`.
+  - F5, ohne „Laut Anmeldedienst“: 2/206 rot, `FAIL F5 erneutes Lesen scheitert: Meldung`, `FAIL F5 erneutes Lesen scheitert, alle gemeldet geloescht`.
+- Die sieben früheren Gegenproben, an den neuen Code angepasst, alle mit Exit 1:
+  - (a) 4/206 rot, `FAIL (a) Lesefehler: kein Konto, keine Mannschaft geloescht`.
+  - (b1) 8/206, `FAIL (b) deleteUser-Fehler: Meldung`.
+  - (b2) 5/206, `FAIL (b) Konto: Fehler wird gemeldet (B-06)`.
+  - (c1) 4/203, `FAIL (c) Ausnahme: gefangen, nicht ok, Zeile bleibt`.
+  - (c2) `FAIL (c) Konto: Ausnahme gefangen, Profil noch da → bleibt`. Danach bricht das Skript beim Fall „F1 Konto: Wurf, Profil weg“ mit der ungefangenen Ausnahme ab: keine Schlusszeile, Exit 1, abgelesen.
+  - (d) `FAIL (d) Mannschaft nach allen Konten und nach dem erneuten Lesen`, `FAIL (d) alle Konten scheitern: Mannschaft nie angefasst`. Danach Abbruch wie in Durchgang 1, Exit 1.
+  - (e) 3/206, `FAIL (e) 0 Zeilen: Ergebnis`, `FAIL (e) Verein: 0 Zeilen (RLS) kein Erfolg`.
+  - (f1) 1/206, `FAIL (f) Erfolg gemeldet, Konto noch da: zaehlt nicht als geloescht`.
+  - (f2) 9/206, dieselbe Zeile und weitere.
+  - (g) 15/206, `FAIL (g) erneutes Lesen haelt die Mannschaft: nicht geloescht`, `FAIL (g) Neuzugang: Mannschaft nicht geloescht`.
+- F6, Probe am lokalen Stack (`scripts/stack-status.sh` → up, API-Port 55321). Lauf: `scripts/stack-env.sh node …/backend/probe-verein-zaehlen.mjs`. supabase-js führt die Abfrage wortgleich aus der Aktion aus (head-Anfrage). Verglichen wird mit SQL über `docker exec supabase_db_athlenergy psql` in `begin transaction read only … rollback`. Ausgabe:
+  - `Verein 32b032e0…  SQL 82  Join 82  gleich  · ohne !inner: 82`
+  - `Verein 00000000…  SQL 0  Join 0  gleich  · ohne !inner: 82` (erfundene ID: ergibt 0, keinen Fehler)
+  - `Bestand profiles|teams|clubs vorher 86|5|1, nachher 86|5|1: unveraendert`
+  - Gegenprobe: Ohne `!inner` weicht die Abfrage beim erfundenen Verein ab (82 statt 0). Die Probe kann also rot werden; Exit 0 gibt es nur bei 0 Abweichungen, unverändertem Bestand und abweichender Gegenprobe.
+  - Grenze: Die Demodaten haben 1 Verein mit allen 82 Athleten. Eine Aufteilung über mehrere Vereine ist lokal nicht zu beobachten. Belegt sind „richtige Zahl beim echten Verein“ und „Filter greift, 0 bei fremdem Verein“.
+- Aufrufer, mechanisch (`grep -rn` nach den alten Sätzen, `staff/loeschen`, `deleteTeam|deleteClub|deleteAccount` in `src scripts docs`): die zwei Aktionsdateien, `TeamsManager.tsx`, `PlayersManager.tsx` (werten nur `ok`/`zeile` aus), `loeschen.ts`, das Testskript. `docs/befunde.md` wird nur namentlich erwähnt. Die Treffer in `TrainingDayView.tsx` und `scripts/ui/kritik.mjs` sind fremdes „nicht erreichbar“.
+- Nicht gelaufen: der volle `check.mjs` (laut Brief im Frontend-Durchgang und in CI), `next build`. Kein `deleteUser` gegen den Stack, keine Schreibzugriffe auf ihn.
+- Bewusst nicht abgedeckt:
+  - Die Einstufung als „wiederholbar“ prüft der Test nur über `name` (die Attrappe setzt ihn immer, wie auth-js). Den Zweig über `status` 0/≥ 502 ohne `name` deckt kein Fall ab: Eine Mutation, die ihn entfernt, bliebe grün (geschätzt, nicht gelaufen).
+  - Bei 429 (Rate Limit, AuthApiError) und bei 404 „User not found“ mit noch vorhandenem Profil stünde der B-06-Satz. In beiden Fällen ist die Ursache falsch, der Zustand stimmt. Ob GoTrue beim Löschen 429 liefert, ist ungeprüft.
+  - Zwischen Zählen und Löschen beim Verein kann sich die Zahl ändern. Das ist unverändert und so geplant („vorher gezählt“).
+- Zurückgelassen: Im Worktree sind 3 Dateien geändert (`git status`: `M` loeschen.ts, teams/actions.ts, test-loeschen.mjs). In Scratch neu: `gegenproben-2.mjs`, `probe-verein-zaehlen.mjs`, `mut2-*` (15 Mutationen und `mut2-heil`, je `staff/loeschen.ts` und `actionGuard.ts`). Das Testskript legt seine Kompilate wie bisher unter dem System-Temp ab (`loeschen-*`).
+
+Questions raised:
+- Keine Rückfrage gestellt.
+- Vorschlag Befund h (nicht behoben, außerhalb der sechs Punkte): Technische Meldungen werden nicht gekürzt. postgrest-js setzt bei einer Gateway-Antwort ohne JSON den ganzen Antworttext (z. B. eine HTML-Seite) als `message`, auth-js bei 502–530 nur `"{}"` (`JSON.stringify` einer `Response`). Über `meldung()` kann so eine lange HTML-Seite im Hinweis stehen. Abhilfe wäre, jeden Text in `meldung()` auf etwa 200 Zeichen zu kürzen. Größe S. Dateien: `src/lib/staff/loeschen.ts`.
+- Sensible Daten: Wie in Durchgang 1 gehen Namen von Athleten nur in die Antwort an den Browser des Admins. Die Probe gibt keine Namen aus, nur Vereins-IDs (gekürzt) und Zahlen der Demodaten.
+
+Blockers: none
 Blocked tool calls: none
