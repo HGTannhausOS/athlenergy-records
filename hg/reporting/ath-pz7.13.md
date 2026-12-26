@@ -16,6 +16,7 @@ Plan: hg/implementation_plan/ath-pz7.13.md — PDF-Bibliothek erst beim Klick (g
 - Device: Runde 1 an 5e7425c · dispatch ctx_9a0110f3eb98 (claude-haiku-5-5) → match, 3 von 3
 - Critical: Diff Runde 2 an 5e7425c · dispatch ctx_9458c4927b5c · worktree ath-pz7.13-r2 → pass, 2 h
 - Frontend: Durchgang 3, Befund 1 aus Runde 2 (gelbe und blaue Marken im hellen Modus) · dispatch ctx_2fdbeb6ba656 → `amber-950`, `sky-950` mit hellen Werten, knappster Kontrast 4,56; vom Lead am Diff und Bild geprüft
+- Docs: dispatch ctx_a6157463018f → drei Dateien, voller check.mjs grün (118 Skripte, 172,3 s). Skill `ladezeit` §4 vom Lead nachgezählt und berichtigt (`jspdf` 0× statisch, `recharts` 9×).
 
 ### Cross-agent adjustments
 - none
@@ -55,8 +56,11 @@ Blocked tool calls: Kopieren der Tree-Datei aus dem Orca-Tool-Ergebnisordner in 
 Aufräumen: Tab geschlossen; App (Port 3106) gestoppt. Keine Datei im Worktree angelegt oder geändert.
 
 ### CI
+- 5e7425c (vor Frontend 3 und Doku): grün, Lauf 52018026544.
+- 153e1c5 (Kopf des Task-Branches, nach Frontend 3 und Doku): Lauf 52019598627, Ergebnis folgt.
 
 ### Documentation
+153e1c5: `ARCHITEKTUR.md` (zwei Stellen), `docs/aenderungen.md` (eine Zeile), `docs/fehlerarchiv.md` (zwei Zeilen), Skill `ladezeit` §4. `docs/grosses-update.md` unverändert, keine Migration.
 
 ### Specialist reports
 ## Critical review — ath-pz7.13
@@ -289,5 +293,38 @@ Questions raised:
 - Ebenfalls außerhalb: `text-amber-300/90` auf `bg-amber-950` (solide) würde 4,27 : 1 erreichen; gefunden wurde sie nur auf `bg-amber-500`-Punkten und Rändern, nicht auf einem 950-Grund; kein Handlungsbedarf.
 
 Blockers: none
+
+Blocked tool calls: none
+
+## Documentation report — ath-pz7.13
+
+Did:
+- `docs/aenderungen.md`: eine Zeile am Ende der Tabelle (Branch `task/ath-pz7.13-ladezeit-unterbau`, sichtbar: ja, Migration: nein). Inhalt: 345 → 223 kB First Load JS (Build, lokal, 122 kB weniger), Fehlermeldung an beiden Exporten, Dialog scrollt und lässt sich während der Erstellung nicht schließen, Fehlermeldungen im hellen Modus lesbar (2,5 → 5,3 : 1, überall inkl. Anmeldeseite), rote/gelbe/blaue Marken mit hellem Grund. Dazu ein Halbsatz, dass grüne Marken weiter ohne Farbe sind (älter, ath-537).
+- `ARCHITEKTUR.md`: (1) neue Zeile in „Daten holen“ für `components/progress/pdfBibliothek` (`ladeBibliothek`, `PdfBibliothek`, `TEXT_BIBLIOTHEK`; Aufrufer beide Knöpfe; Hinweis auf `ReportPdfButton` als zweite, unangefasste Ladestelle). Entscheidung: „Daten holen“ ist der nächste Platz, es gibt keinen Abschnitt für Komponenten. (2) Zeile „Wie viele Runden und Abfragen…“ in „Prüfwerkzeuge“ um die neue Quellprüfung von `test-ladezeit.mjs` erweitert (Syntaxbaum, was statisch zählt, was erlaubt ist, Selbsttest, Blindschutz), keine neue Zeile.
+- `docs/fehlerarchiv.md`: zwei Zeilen. (1) Quellprüfung mit Regex-Kommentarentfernung, blind hinter `"image/*"` / `"a//b"`, Muster „Prüfwerkzeug ohne Zähne“. (2) Rote Töne ohne hellen Wert (Kontrast 2,5), zugleich `amber-950`/`sky-950` in Runde 2; Muster „Halb umgestellt“ (eine Umstellung der Palette kam nicht bei allen Stufen an). Die Wahl ist eine Lesart; „Leerwert als Messwert“ passt nicht, „Aussehen nicht geprüft“ wäre die zweite Möglichkeit (der Fehler fiel erst beim Ansehen auf), ich habe das im Gegenmittel genannt.
+- `docs/grosses-update.md`: nichts geändert. Keine Migration, keine Reihenfolge, keine Zählabfrage. Die Datei nennt PDF oder Ladezeit nur allgemein (Z. 139).
+
+Why:
+- Zahlen: 345 → 223 kB und Differenz 122 aus dem Bericht (Lead, Frontend), Rechnung 345 − 223 = 122 nachgerechnet; Kontrast 2,50 → 5,30 aus Frontend Durchgang 2 (gerechnet); 4,56 aus Durchgang 3. Alles lokal gemessen bzw. aus dem Build, nichts über die echte Ladezeit.
+- Fehlerarchiv (1) aus critical Runde 1 (Probe, 4 Abweichungen) und dem Umbau auf den Syntaxbaum (Frontend 2, Runde 2: „Class closed: yes“). Fehlerarchiv (2) aus Lead-Notiz in „Review“ und critical Runde 2 Befund 1. Die Zählung „6 Stellen Fehlerfläche, 7 Marken“ stammt aus der Liste des Frontends (die Lead-Notiz sagt „8 Dateien“; die Liste ergibt 6 + 7 + 2 Linien; ich habe die Liste genommen und es in der Zeile benannt).
+- Nach den Änderungen: `git grep` bestätigt `ladeBibliothek`, `TEXT_BIBLIOTHEK`, `PdfBibliothek` in `src/components/progress/pdfBibliothek.ts`.
+- Voller `node scripts/check.mjs` am Ende: „GRUEN – tsc und 118 Testskripte (172.3 s)“. Das heißt: Typen und `lib/` stimmen und die Testskripte, die Markdown lesen, akzeptieren die Änderungen. Nicht mehr.
+
+Left for the lead:
+- Nichts mit Statuswort. Die Zeile in `docs/aenderungen.md` trägt keinen Ausgang (kein „CI grün“, kein „freigegeben“). Das Datum (26.12.) ist das des Arbeitstages; falls die Aufgabe erst später in `entwicklung` geht, anpassen.
+
+Task summary (draft for the user):
+- Die Fortschrittsseite (`/admin/progress`) lädt beim Öffnen weniger: Die PDF-Bibliothek kommt erst, wenn man „PDF-Export“ oder „PDF-Bericht“ antippt. Laut Build 345 → 223 kB (lokal gemessen, sagt nichts über die echte Ladezeit).
+- Beide PDFs sind inhaltlich gleich wie vorher (nur die Zeile „Erstellt“ weicht ab).
+- Scheitert ein Export, steht jetzt eine Meldung da, und der Knopf geht wieder; vorher passierte nichts. Kam die Bibliothek nicht an, heißt es „Seite neu laden“.
+- Der Dialog „PDF-Bericht“ passt auf das iPad quer: Auswahl scrollt, Knöpfe bleiben im Bild. Während der Erstellung lässt er sich nicht schließen.
+- Fehlermeldungen im hellen Modus waren kaum lesbar (Kontrast 2,5); jetzt 5,3. Gilt überall, auch auf der Anmeldeseite. Rote, gelbe und blaue Marken haben im hellen Modus einen hellen Grund, gleich schwer.
+- Zum Durchklicken: Athletiktrainer, iPad quer, `/admin/progress`, eine Athletin mit Diagnostik wählen, beide Knöpfe; Fehlermeldungen im hellen Modus z. B. auf der Anmeldeseite mit falschem Namen.
+- Offen, nicht in dieser Aufgabe: grüne Marken („Erholt“) haben in beiden Modi keine Farbe (ath-537, Frage an HG); Auswahlpunkte im Dialog unter 44 px (ath-4vq).
+
+Questions raised:
+- Der Plan nennt Skill `ladezeit` §4 „falls er die beiden Knöpfe als offen nennt“. Der Skill liegt unter `.claude/skills/` (nicht mein Pfad); Zeile 66 sagt nur die Regel („`jspdf` gehört hinter einen Klick“), nennt die Knöpfe nicht als offen. Nichts zu ändern; die Lead kann es kurz prüfen.
+- Ich habe keine Zeile in `docs/befunde.md` angefasst; der Bericht nennt keine `B-…`-Zeile, die diese Aufgabe erledigt.
+- Die Frontend-Meldung zur zweiten Antwort: `components/analytics/ReportPdfButton` lädt die Bibliothek weiter eigenständig (`import("jspdf")`). In ARCHITEKTUR als zweite Antwort vermerkt; Zusammenführung wäre ein Befund, nicht gebaut.
 
 Blocked tool calls: none
