@@ -54,12 +54,19 @@ Gestrichenes Kriterium: „Selbstprüfung bricht bei 0 Konten ab" gilt nur, wenn
 - ath-dtd (h, M): Leserechte je Zeile auf den übrigen Tabellen mit Spielerbezug.
 - ath-aui (h, S): selectIn-Helfer zählen auch, wenn eine Seite reicht.
 
+### Gate B (HG, 26.12.2026, Dialog)
+- Skill `migration` um den Text aus dem Doku-Bericht ergänzen: ja (87e2cf1).
+- ath-nru: zurückgestellt; ath-pz7.13 misst die Seiten direkt.
+- Freigeben. Merge nach `entwicklung`: 41c0694.
+- Belege: `hg/reporting/evidence/ath-pz7.14/` (81 Dateien, `vorher.json` als .gz).
+
 ### Autopilot decisions
 not under autopilot
 
 ### CI
 - 96fd5f1 (Code vor den Kommentarfixes): success, beide Jobs, https://github.com/HGTannhausOS/athlenergy/actions/runs/51994681181
-- 1424c8e (Kopf mit Doku): CI_KOPF
+- 1424c8e (Doku): success, beide Jobs, https://github.com/HGTannhausOS/athlenergy/actions/runs/51997186472
+- 87e2cf1 (Kopf, Skill migration und B-59): success, beide Jobs, https://github.com/HGTannhausOS/athlenergy/actions/runs/52000430901
 
 ### Documentation
 `docs/grosses-update.md` (0153: Reihenfolge, drei Abfragen, Soll, Abbruchfälle, Rückweg), `docs/aenderungen.md`, `docs/befunde.md` B-59, `docs/fehlerarchiv.md` (zwei Zeilen). `ARCHITEKTUR.md` unverändert: Sie führt Module in `lib/`, keine SQL-Funktionen (Entscheidung des Leads). Skill `migration` §3: siehe Blocked tool calls.

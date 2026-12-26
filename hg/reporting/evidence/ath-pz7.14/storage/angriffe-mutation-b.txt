@@ -1,0 +1,108 @@
+abgewehrt  Spieler macht sich zum Admin
+abgewehrt  Spieler wechselt die Mannschaft
+abgewehrt  Spieler verlaengert seinen Zugang
+abgewehrt  Spieler schaltet sich Auswertungen frei
+abgewehrt  Trainer macht sich zum Admin
+abgewehrt  Athletiktrainer erhoeht sein Mannschaftslimit
+abgewehrt  Spieler aendert fremdes Profil
+abgewehrt  Spieler legt sich ein Adminprofil an
+abgewehrt  Spieler ordnet sich einer Mannschaft als Betreuer zu
+geht       Nutzer bestaetigt Passwortwechsel
+geht       Nutzer nimmt Bedingungen an
+abgewehrt  Spieler traegt sich selbst als bestaetigten Freund ein
+geht       Freundschaft anfragen
+abgewehrt  Absender nimmt eigene Anfrage an
+geht       Empfaenger nimmt an
+geht       Freund sieht Kraftwerte
+abgewehrt  Dritter erfragt fremde Freundschaft
+abgewehrt  ohne Freundschaft keine Kraftwerte
+geht       Freund (angenommen) sieht Diagnostik
+!!! OFFEN  Freund (offene Anfrage) sieht keine Diagnostik (5 Zeilen)
+!!! OFFEN  Freund sieht keine Trainingseinheiten (16 Zeilen)
+abgewehrt  Trainer liest Top-Up einer fremden Mannschaft
+abgewehrt  Trainer aendert Top-Up einer fremden Mannschaft
+geht       Trainer liest Top-Up der eigenen Mannschaft
+abgewehrt  Trainer liest Warm-up einer fremden Mannschaft
+geht       Trainer liest Warm-up der eigenen Mannschaft
+geht       Athletiktrainer liest Top-Up der eigenen Mannschaft
+abgewehrt  Athletiktrainer liest Top-Up einer fremden Mannschaft
+geht       Athletiktrainer liest Warm-up der eigenen Mannschaft
+abgewehrt  Athletiktrainer liest Warm-up einer fremden Mannschaft
+abgewehrt  Trainer loescht eine benutzte Uebung
+abgewehrt  Athletiktrainer loescht eine benutzte Uebung
+geht       Trainer loescht eine unbenutzte Uebung
+geht       Admin loescht eine benutzte Uebung
+abgewehrt  Spieler erfragt, ob eine Uebung anderswo benutzt wird
+geht       Trainer erfragt, ob eine Uebung benutzt wird
+abgewehrt  Physio bietet Zeiten in fremder Mannschaft an
+geht       Physio bietet Zeiten in eigener Mannschaft an
+abgewehrt  Spieler bucht in fremder Mannschaft
+abgewehrt  Spieler bucht fuer einen anderen
+geht       Spieler bucht in eigener Mannschaft
+abgewehrt  Athletiktrainer aendert VBG-Angaben eines fremden Vereins
+geht       Athletiktrainer aendert VBG-Angaben des eigenen Vereins
+abgewehrt  Unangemeldeter loest Nachweis-Loeschung aus
+abgewehrt  Spieler loest Nachweis-Loeschung aus
+abgewehrt  Athletiktrainer aendert den VBG-Einwilligungstext
+geht       Admin aendert den VBG-Einwilligungstext
+abgewehrt  Physio schiebt einen Termin einem anderen unter
+geht       Physio sagt einen Termin ab
+abgewehrt  Spieler bucht bei jemandem ohne Sprechzeiten
+geht       Termin ueberlebt das Loeschen des Buchenden
+abgewehrt  Kind liest den Einwilligungslink der Eltern
+geht       Volljaehriger liest die eigene Einwilligung
+geht       Athletiktrainer liest Einwilligungen
+geht       zustaendiger Betreuer mit Freigabe sieht Zyklusdaten
+abgewehrt  Betreuer sieht Zyklusdaten nach Mannschaftswechsel weiter
+abgewehrt  Betreuer ohne Freigabe sieht Zyklusdaten
+geht       Spielerin sieht eigene Zyklusdaten
+abgewehrt  Athletiktrainer aendert Alternativen einer fremden Mannschaft
+geht       Athletiktrainer aendert Alternativen der eigenen Mannschaft
+abgewehrt  erfundener Protokolleintrag zu fremdem Athleten
+geht       Protokolleintrag zum eigenen Athleten
+abgewehrt  Registrierung mit role=admin
+abgewehrt  Registrierung mit role=admin in app_metadata
+abgewehrt  Registrierung als Athletiktrainer (0140)
+abgewehrt  Unangemeldeter liest profiles
+abgewehrt  Unangemeldeter liest wellness_entries
+abgewehrt  Unangemeldeter liest hrv_entries
+abgewehrt  Unangemeldeter liest injuries
+abgewehrt  Unangemeldeter liest pain_reports
+abgewehrt  Unangemeldeter liest physio_sessions
+!!! OFFEN  Unangemeldeter liest diagnostics (410 Zeilen)
+abgewehrt  Unangemeldeter liest daily_loads
+abgewehrt  Unangemeldeter liest cycle_checkins
+abgewehrt  Unangemeldeter liest cycle_settings
+abgewehrt  Unangemeldeter liest anamnesis_records
+abgewehrt  Unangemeldeter liest injury_notes
+abgewehrt  Unangemeldeter liest vbg_consents
+abgewehrt  Spieler liest fremde wellness_entries
+abgewehrt  Trainer liest wellness_entries fremder Mannschaften
+abgewehrt  Spieler liest fremde hrv_entries
+abgewehrt  Trainer liest hrv_entries fremder Mannschaften
+!!! OFFEN  Spieler liest fremde diagnostics (405 Zeilen)
+!!! OFFEN  Trainer liest diagnostics fremder Mannschaften (330 Zeilen)
+abgewehrt  Spieler liest fremde daily_loads
+abgewehrt  Trainer liest daily_loads fremder Mannschaften
+abgewehrt  Spieler liest fremde cycle_checkins
+abgewehrt  Trainer liest cycle_checkins fremder Mannschaften
+abgewehrt  Spieler liest fremde pain_reports
+abgewehrt  Trainer liest pain_reports fremder Mannschaften
+abgewehrt  Spieler liest fremde training_plans
+abgewehrt  Trainer liest training_plans fremder Mannschaften
+abgewehrt  Spieler liest fremde estimated_1rm
+abgewehrt  Trainer liest estimated_1rm fremder Mannschaften
+!!! OFFEN  Spieler liest fremde training_sessions (1185 Zeilen)
+!!! OFFEN  Trainer liest training_sessions fremder Mannschaften (964 Zeilen)
+!!! OFFEN  Spieler liest fremde training_logs (1 Zeilen)
+!!! OFFEN  Trainer liest training_logs fremder Mannschaften (1 Zeilen)
+!!! OFFEN  Spieler liest fremde cmj_tests (729 Zeilen)
+!!! OFFEN  Trainer liest cmj_tests fremder Mannschaften (594 Zeilen)
+!!! OFFEN  Spieler liest fremde submax_hr_tests (405 Zeilen)
+!!! OFFEN  Trainer liest submax_hr_tests fremder Mannschaften (330 Zeilen)
+abgewehrt  Spieler liest fremde load_entries
+abgewehrt  Trainer liest load_entries fremder Mannschaften
+geht       Trainer liest Wellness der eigenen Mannschaft
+!!! OFFEN  Spieler liest eigene load_entries (96 Zeilen)
+geht       Athletiktrainer liest load_entries betreuter Spieler
+14 von 107 Proben schlagen fehl

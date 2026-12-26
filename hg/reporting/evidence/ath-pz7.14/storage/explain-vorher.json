@@ -1,0 +1,781 @@
+{
+ "logZeilen": 24600,
+ "wiederholungen": 5,
+ "abfragen": [
+  {
+   "rolle": "athletiktrainer",
+   "t": "training_sessions",
+   "art": "alle",
+   "ms": 159.333,
+   "zeiten": [
+    159.003,
+    163.466,
+    159.333,
+    161.912,
+    157.419
+   ],
+   "zeilen": 1201,
+   "plan": [
+    "Seq Scan on training_sessions (actual time=0.592..158.938 rows=1201 loops=1)",
+    "  Filter: can_view_player(player_id)",
+    "Planning Time: 0.099 ms",
+    "Execution Time: 159.003 ms"
+   ]
+  },
+  {
+   "rolle": "athletiktrainer",
+   "t": "training_logs",
+   "art": "alle",
+   "ms": 3249.825,
+   "zeiten": [
+    3256.087,
+    3238.172,
+    3257.905,
+    3249.825,
+    3241.548
+   ],
+   "zeilen": 24600,
+   "plan": [
+    "Seq Scan on training_logs (actual time=0.333..3254.664 rows=24600 loops=1)",
+    "  Filter: can_view_player(player_id)",
+    "Planning Time: 0.050 ms",
+    "Execution Time: 3256.087 ms"
+   ]
+  },
+  {
+   "rolle": "athletiktrainer",
+   "t": "wellness_entries",
+   "art": "alle",
+   "ms": 398.137,
+   "zeiten": [
+    394.993,
+    401.615,
+    398.137,
+    393.113,
+    410.046
+   ],
+   "zeilen": 3006,
+   "plan": [
+    "Seq Scan on wellness_entries (actual time=0.310..394.813 rows=3006 loops=1)",
+    "  Filter: can_view_player(player_id)",
+    "Planning Time: 0.111 ms",
+    "Execution Time: 394.993 ms"
+   ]
+  },
+  {
+   "rolle": "athletiktrainer",
+   "t": "hrv_entries",
+   "art": "alle",
+   "ms": 265.238,
+   "zeiten": [
+    267.967,
+    265.238,
+    262.174,
+    260.116,
+    267.011
+   ],
+   "zeilen": 1993,
+   "plan": [
+    "Seq Scan on hrv_entries (actual time=0.320..267.860 rows=1993 loops=1)",
+    "  Filter: can_view_player(player_id)",
+    "Planning Time: 0.108 ms",
+    "Execution Time: 267.967 ms"
+   ]
+  },
+  {
+   "rolle": "athletiktrainer",
+   "t": "daily_loads",
+   "art": "alle",
+   "ms": 39.27,
+   "zeiten": [
+    39.432,
+    39.814,
+    39.188,
+    39.27,
+    39.139
+   ],
+   "zeilen": 436,
+   "plan": [
+    "Seq Scan on daily_loads (actual time=0.276..39.405 rows=436 loops=1)",
+    "  Filter: (can_coach_player(player_id) OR can_view_player(player_id))",
+    "Planning Time: 0.156 ms",
+    "Execution Time: 39.432 ms"
+   ]
+  },
+  {
+   "rolle": "athletiktrainer",
+   "t": "cmj_tests",
+   "art": "alle",
+   "ms": 66.25,
+   "zeiten": [
+    66.221,
+    66.973,
+    68.764,
+    66.25,
+    65.826
+   ],
+   "zeilen": 738,
+   "plan": [
+    "Seq Scan on cmj_tests (actual time=0.233..66.173 rows=738 loops=1)",
+    "  Filter: (can_coach_player(player_id) OR can_view_player(player_id))",
+    "Planning Time: 0.103 ms",
+    "Execution Time: 66.221 ms"
+   ]
+  },
+  {
+   "rolle": "athletiktrainer",
+   "t": "submax_hr_tests",
+   "art": "alle",
+   "ms": 37.067,
+   "zeiten": [
+    36.717,
+    36.823,
+    37.658,
+    38.493,
+    37.067
+   ],
+   "zeilen": 410,
+   "plan": [
+    "Seq Scan on submax_hr_tests (actual time=0.223..36.692 rows=410 loops=1)",
+    "  Filter: (can_coach_player(player_id) OR can_view_player(player_id))",
+    "Planning Time: 0.098 ms",
+    "Execution Time: 36.717 ms"
+   ]
+  },
+  {
+   "rolle": "athletiktrainer",
+   "t": "diagnostics",
+   "art": "alle",
+   "ms": 34.555,
+   "zeiten": [
+    34.791,
+    34.555,
+    34.666,
+    34.549,
+    34.542
+   ],
+   "zeilen": 410,
+   "plan": [
+    "Seq Scan on diagnostics (actual time=0.192..34.763 rows=410 loops=1)",
+    "  Filter: (can_manage_player(player_id) OR can_view_player(player_id) OR are_friends(player_id, (COALESCE(NULLIF(current_setting('request.jwt.claim.sub'::text, true), ''::text), ((NULLIF(current_setting('request.jwt.claims'::text, true), ''::text))::jsonb ->> 'sub'::text)))::uuid))",
+    "Planning Time: 0.201 ms",
+    "Execution Time: 34.791 ms"
+   ]
+  },
+  {
+   "rolle": "athletiktrainer",
+   "t": "load_entries",
+   "art": "alle",
+   "ms": 280.445,
+   "zeiten": [
+    281.99,
+    279.995,
+    280.445,
+    282.72,
+    280.004
+   ],
+   "zeilen": 3330,
+   "plan": [
+    "Seq Scan on load_entries (actual time=0.141..281.828 rows=3330 loops=1)",
+    "  Filter: (can_manage_player(player_id) OR can_coach_player(player_id))",
+    "Planning Time: 0.151 ms",
+    "Execution Time: 281.990 ms"
+   ]
+  },
+  {
+   "rolle": "trainer",
+   "t": "training_sessions",
+   "art": "alle",
+   "ms": 145.914,
+   "zeiten": [
+    149.181,
+    145.797,
+    148.026,
+    145.914,
+    144.745
+   ],
+   "zeilen": 237,
+   "plan": [
+    "Seq Scan on training_sessions (actual time=0.220..149.163 rows=237 loops=1)",
+    "  Filter: can_view_player(player_id)",
+    "  Rows Removed by Filter: 964",
+    "Planning Time: 0.017 ms",
+    "Execution Time: 149.181 ms"
+   ]
+  },
+  {
+   "rolle": "trainer",
+   "t": "training_logs",
+   "art": "alle",
+   "ms": 2961.542,
+   "zeiten": [
+    2938.372,
+    2961.662,
+    2945.816,
+    2978.987,
+    2961.542
+   ],
+   "zeilen": 4800,
+   "plan": [
+    "Seq Scan on training_logs (actual time=1.258..2937.914 rows=4800 loops=1)",
+    "  Filter: can_view_player(player_id)",
+    "  Rows Removed by Filter: 19800",
+    "Planning Time: 0.022 ms",
+    "Execution Time: 2938.372 ms"
+   ]
+  },
+  {
+   "rolle": "trainer",
+   "t": "wellness_entries",
+   "art": "alle",
+   "ms": 372.962,
+   "zeiten": [
+    372.962,
+    376.596,
+    385.882,
+    372.568,
+    371.77
+   ],
+   "zeilen": 400,
+   "plan": [
+    "Seq Scan on wellness_entries (actual time=0.264..372.937 rows=400 loops=1)",
+    "  Filter: can_view_player(player_id)",
+    "  Rows Removed by Filter: 2606",
+    "Planning Time: 0.022 ms",
+    "Execution Time: 372.962 ms"
+   ]
+  },
+  {
+   "rolle": "trainer",
+   "t": "hrv_entries",
+   "art": "alle",
+   "ms": 239.411,
+   "zeiten": [
+    241.789,
+    236.327,
+    235.303,
+    240.911,
+    239.411
+   ],
+   "zeilen": 390,
+   "plan": [
+    "Seq Scan on hrv_entries (actual time=0.222..241.753 rows=390 loops=1)",
+    "  Filter: can_view_player(player_id)",
+    "  Rows Removed by Filter: 1603",
+    "Planning Time: 0.018 ms",
+    "Execution Time: 241.789 ms"
+   ]
+  },
+  {
+   "rolle": "trainer",
+   "t": "daily_loads",
+   "art": "alle",
+   "ms": 81.327,
+   "zeiten": [
+    81.398,
+    81.217,
+    81.8,
+    81.327,
+    81.001
+   ],
+   "zeilen": 84,
+   "plan": [
+    "Seq Scan on daily_loads (actual time=0.146..81.387 rows=84 loops=1)",
+    "  Filter: (can_coach_player(player_id) OR can_view_player(player_id))",
+    "  Rows Removed by Filter: 352",
+    "Planning Time: 0.024 ms",
+    "Execution Time: 81.398 ms"
+   ]
+  },
+  {
+   "rolle": "trainer",
+   "t": "cmj_tests",
+   "art": "alle",
+   "ms": 135.905,
+   "zeiten": [
+    135.8,
+    136.886,
+    135.905,
+    135.195,
+    139.8
+   ],
+   "zeilen": 144,
+   "plan": [
+    "Seq Scan on cmj_tests (actual time=0.122..135.790 rows=144 loops=1)",
+    "  Filter: (can_coach_player(player_id) OR can_view_player(player_id))",
+    "  Rows Removed by Filter: 594",
+    "Planning Time: 0.017 ms",
+    "Execution Time: 135.800 ms"
+   ]
+  },
+  {
+   "rolle": "trainer",
+   "t": "submax_hr_tests",
+   "art": "alle",
+   "ms": 76.248,
+   "zeiten": [
+    76.248,
+    76.599,
+    75.965,
+    75.59,
+    81.123
+   ],
+   "zeilen": 80,
+   "plan": [
+    "Seq Scan on submax_hr_tests (actual time=0.154..76.237 rows=80 loops=1)",
+    "  Filter: (can_coach_player(player_id) OR can_view_player(player_id))",
+    "  Rows Removed by Filter: 330",
+    "Planning Time: 0.019 ms",
+    "Execution Time: 76.248 ms"
+   ]
+  },
+  {
+   "rolle": "trainer",
+   "t": "diagnostics",
+   "art": "alle",
+   "ms": 89.586,
+   "zeiten": [
+    88.281,
+    89.516,
+    91.854,
+    90.517,
+    89.586
+   ],
+   "zeilen": 80,
+   "plan": [
+    "Seq Scan on diagnostics (actual time=0.341..88.266 rows=80 loops=1)",
+    "  Filter: (can_manage_player(player_id) OR can_view_player(player_id) OR are_friends(player_id, (COALESCE(NULLIF(current_setting('request.jwt.claim.sub'::text, true), ''::text), ((NULLIF(current_setting('request.jwt.claims'::text, true), ''::text))::jsonb ->> 'sub'::text)))::uuid))",
+    "  Rows Removed by Filter: 330",
+    "Planning Time: 0.044 ms",
+    "Execution Time: 88.281 ms"
+   ]
+  },
+  {
+   "rolle": "trainer",
+   "t": "load_entries",
+   "art": "alle",
+   "ms": 592.445,
+   "zeiten": [
+    591.265,
+    599.386,
+    593.218,
+    592.445,
+    586.136
+   ],
+   "zeilen": 0,
+   "plan": [
+    "Seq Scan on load_entries (actual time=591.256..591.256 rows=0 loops=1)",
+    "  Filter: (can_manage_player(player_id) OR can_coach_player(player_id))",
+    "  Rows Removed by Filter: 3330",
+    "Planning Time: 0.025 ms",
+    "Execution Time: 591.265 ms"
+   ]
+  },
+  {
+   "rolle": "athlet",
+   "t": "training_sessions",
+   "art": "alle",
+   "ms": 155.437,
+   "zeiten": [
+    154.921,
+    156.248,
+    155.437,
+    155.295,
+    155.914
+   ],
+   "zeilen": 16,
+   "plan": [
+    "Seq Scan on training_sessions (actual time=47.067..154.915 rows=16 loops=1)",
+    "  Filter: can_view_player(player_id)",
+    "  Rows Removed by Filter: 1185",
+    "Planning Time: 0.032 ms",
+    "Execution Time: 154.921 ms"
+   ]
+  },
+  {
+   "rolle": "athlet",
+   "t": "training_sessions",
+   "art": "eigene",
+   "ms": 1.022,
+   "zeiten": [
+    1.022,
+    0.996,
+    1.007,
+    1.03,
+    1.109
+   ],
+   "zeilen": 16,
+   "plan": [
+    "Bitmap Heap Scan on training_sessions (actual time=0.243..1.013 rows=16 loops=1)",
+    "  Recheck Cond: (player_id = '00a3137e-9ec1-4789-b425-8e221f2ab56e'::uuid)",
+    "  Filter: can_view_player(player_id)",
+    "  Heap Blocks: exact=1",
+    "  ->  Bitmap Index Scan on idx_sessions_player (actual time=0.013..0.013 rows=16 loops=1)",
+    "        Index Cond: (player_id = '00a3137e-9ec1-4789-b425-8e221f2ab56e'::uuid)",
+    "Planning Time: 0.026 ms",
+    "Execution Time: 1.022 ms"
+   ]
+  },
+  {
+   "rolle": "athlet",
+   "t": "training_logs",
+   "art": "alle",
+   "ms": 3239.785,
+   "zeiten": [
+    3254.64,
+    3213.216,
+    3333.159,
+    3239.785,
+    3224.017
+   ],
+   "zeilen": 300,
+   "plan": [
+    "Seq Scan on training_logs (actual time=0.199..3254.600 rows=300 loops=1)",
+    "  Filter: can_view_player(player_id)",
+    "  Rows Removed by Filter: 24300",
+    "Planning Time: 0.020 ms",
+    "Execution Time: 3254.640 ms"
+   ]
+  },
+  {
+   "rolle": "athlet",
+   "t": "training_logs",
+   "art": "eigene",
+   "ms": 15.487,
+   "zeiten": [
+    15.589,
+    15.544,
+    15.487,
+    15.383,
+    15.014
+   ],
+   "zeilen": 300,
+   "plan": [
+    "Bitmap Heap Scan on training_logs (actual time=0.284..15.566 rows=300 loops=1)",
+    "  Recheck Cond: (player_id = '00a3137e-9ec1-4789-b425-8e221f2ab56e'::uuid)",
+    "  Filter: can_view_player(player_id)",
+    "  Heap Blocks: exact=302",
+    "  ->  Bitmap Index Scan on idx_logs_player (actual time=0.027..0.028 rows=305 loops=1)",
+    "        Index Cond: (player_id = '00a3137e-9ec1-4789-b425-8e221f2ab56e'::uuid)",
+    "Planning Time: 0.031 ms",
+    "Execution Time: 15.589 ms"
+   ]
+  },
+  {
+   "rolle": "athlet",
+   "t": "wellness_entries",
+   "art": "alle",
+   "ms": 410.742,
+   "zeiten": [
+    436.694,
+    421.421,
+    410.742,
+    391.892,
+    394.865
+   ],
+   "zeilen": 22,
+   "plan": [
+    "Seq Scan on wellness_entries (actual time=80.612..436.685 rows=22 loops=1)",
+    "  Filter: can_view_player(player_id)",
+    "  Rows Removed by Filter: 2984",
+    "Planning Time: 0.017 ms",
+    "Execution Time: 436.694 ms"
+   ]
+  },
+  {
+   "rolle": "athlet",
+   "t": "wellness_entries",
+   "art": "eigene",
+   "ms": 1.261,
+   "zeiten": [
+    1.341,
+    1.261,
+    1.369,
+    1.244,
+    1.231
+   ],
+   "zeilen": 22,
+   "plan": [
+    "Bitmap Heap Scan on wellness_entries (actual time=0.245..1.331 rows=22 loops=1)",
+    "  Recheck Cond: (player_id = '00a3137e-9ec1-4789-b425-8e221f2ab56e'::uuid)",
+    "  Filter: can_view_player(player_id)",
+    "  Heap Blocks: exact=3",
+    "  ->  Bitmap Index Scan on idx_wellness_player (actual time=0.012..0.012 rows=34 loops=1)",
+    "        Index Cond: (player_id = '00a3137e-9ec1-4789-b425-8e221f2ab56e'::uuid)",
+    "Planning Time: 0.026 ms",
+    "Execution Time: 1.341 ms"
+   ]
+  },
+  {
+   "rolle": "athlet",
+   "t": "hrv_entries",
+   "art": "alle",
+   "ms": 257.064,
+   "zeiten": [
+    269.738,
+    256.658,
+    257.064,
+    256.834,
+    258.635
+   ],
+   "zeilen": 24,
+   "plan": [
+    "Seq Scan on hrv_entries (actual time=84.207..269.729 rows=24 loops=1)",
+    "  Filter: can_view_player(player_id)",
+    "  Rows Removed by Filter: 1969",
+    "Planning Time: 0.016 ms",
+    "Execution Time: 269.738 ms"
+   ]
+  },
+  {
+   "rolle": "athlet",
+   "t": "hrv_entries",
+   "art": "eigene",
+   "ms": 1.344,
+   "zeiten": [
+    1.403,
+    1.344,
+    1.351,
+    1.342,
+    1.328
+   ],
+   "zeilen": 24,
+   "plan": [
+    "Bitmap Heap Scan on hrv_entries (actual time=0.220..1.394 rows=24 loops=1)",
+    "  Recheck Cond: (player_id = '00a3137e-9ec1-4789-b425-8e221f2ab56e'::uuid)",
+    "  Filter: can_view_player(player_id)",
+    "  Heap Blocks: exact=5",
+    "  ->  Bitmap Index Scan on idx_hrv_player (actual time=0.005..0.005 rows=39 loops=1)",
+    "        Index Cond: (player_id = '00a3137e-9ec1-4789-b425-8e221f2ab56e'::uuid)",
+    "Planning Time: 0.020 ms",
+    "Execution Time: 1.403 ms"
+   ]
+  },
+  {
+   "rolle": "athlet",
+   "t": "daily_loads",
+   "art": "alle",
+   "ms": 95.603,
+   "zeiten": [
+    95.685,
+    94.779,
+    95.348,
+    95.603,
+    95.641
+   ],
+   "zeilen": 6,
+   "plan": [
+    "Seq Scan on daily_loads (actual time=30.022..95.679 rows=6 loops=1)",
+    "  Filter: (can_coach_player(player_id) OR can_view_player(player_id))",
+    "  Rows Removed by Filter: 430",
+    "Planning Time: 0.041 ms",
+    "Execution Time: 95.685 ms"
+   ]
+  },
+  {
+   "rolle": "athlet",
+   "t": "daily_loads",
+   "art": "eigene",
+   "ms": 1.074,
+   "zeiten": [
+    1.09,
+    1.066,
+    1.069,
+    1.074,
+    1.102
+   ],
+   "zeilen": 6,
+   "plan": [
+    "Bitmap Heap Scan on daily_loads (actual time=0.385..1.082 rows=6 loops=1)",
+    "  Recheck Cond: (player_id = '00a3137e-9ec1-4789-b425-8e221f2ab56e'::uuid)",
+    "  Filter: (can_coach_player(player_id) OR can_view_player(player_id))",
+    "  Heap Blocks: exact=1",
+    "  ->  Bitmap Index Scan on daily_loads_unique_session (actual time=0.003..0.003 rows=6 loops=1)",
+    "        Index Cond: (player_id = '00a3137e-9ec1-4789-b425-8e221f2ab56e'::uuid)",
+    "Planning Time: 0.026 ms",
+    "Execution Time: 1.090 ms"
+   ]
+  },
+  {
+   "rolle": "athlet",
+   "t": "cmj_tests",
+   "art": "alle",
+   "ms": 161.725,
+   "zeiten": [
+    160.146,
+    161.725,
+    161.203,
+    167.743,
+    163.319
+   ],
+   "zeilen": 9,
+   "plan": [
+    "Seq Scan on cmj_tests (actual time=49.461..160.139 rows=9 loops=1)",
+    "  Filter: (can_coach_player(player_id) OR can_view_player(player_id))",
+    "  Rows Removed by Filter: 729",
+    "Planning Time: 0.029 ms",
+    "Execution Time: 160.146 ms"
+   ]
+  },
+  {
+   "rolle": "athlet",
+   "t": "cmj_tests",
+   "art": "eigene",
+   "ms": 1.53,
+   "zeiten": [
+    1.672,
+    1.53,
+    1.538,
+    1.53,
+    1.524
+   ],
+   "zeilen": 9,
+   "plan": [
+    "Bitmap Heap Scan on cmj_tests (actual time=0.477..1.662 rows=9 loops=1)",
+    "  Recheck Cond: (player_id = '00a3137e-9ec1-4789-b425-8e221f2ab56e'::uuid)",
+    "  Filter: (can_coach_player(player_id) OR can_view_player(player_id))",
+    "  Heap Blocks: exact=2",
+    "  ->  Bitmap Index Scan on idx_cmj_player (actual time=0.010..0.010 rows=9 loops=1)",
+    "        Index Cond: (player_id = '00a3137e-9ec1-4789-b425-8e221f2ab56e'::uuid)",
+    "Planning Time: 0.030 ms",
+    "Execution Time: 1.672 ms"
+   ]
+  },
+  {
+   "rolle": "athlet",
+   "t": "submax_hr_tests",
+   "art": "alle",
+   "ms": 90.744,
+   "zeiten": [
+    90.914,
+    90.744,
+    90.62,
+    91.273,
+    89.657
+   ],
+   "zeilen": 5,
+   "plan": [
+    "Seq Scan on submax_hr_tests (actual time=28.196..90.904 rows=5 loops=1)",
+    "  Filter: (can_coach_player(player_id) OR can_view_player(player_id))",
+    "  Rows Removed by Filter: 405",
+    "Planning Time: 0.033 ms",
+    "Execution Time: 90.914 ms"
+   ]
+  },
+  {
+   "rolle": "athlet",
+   "t": "submax_hr_tests",
+   "art": "eigene",
+   "ms": 0.984,
+   "zeiten": [
+    1.049,
+    0.954,
+    0.996,
+    0.947,
+    0.984
+   ],
+   "zeilen": 5,
+   "plan": [
+    "Bitmap Heap Scan on submax_hr_tests (actual time=0.443..1.040 rows=5 loops=1)",
+    "  Recheck Cond: (player_id = '00a3137e-9ec1-4789-b425-8e221f2ab56e'::uuid)",
+    "  Filter: (can_coach_player(player_id) OR can_view_player(player_id))",
+    "  Heap Blocks: exact=1",
+    "  ->  Bitmap Index Scan on idx_submax_player (actual time=0.004..0.004 rows=5 loops=1)",
+    "        Index Cond: (player_id = '00a3137e-9ec1-4789-b425-8e221f2ab56e'::uuid)",
+    "Planning Time: 0.023 ms",
+    "Execution Time: 1.049 ms"
+   ]
+  },
+  {
+   "rolle": "athlet",
+   "t": "diagnostics",
+   "art": "alle",
+   "ms": 91.743,
+   "zeiten": [
+    91.709,
+    90.722,
+    91.806,
+    91.743,
+    96.434
+   ],
+   "zeilen": 5,
+   "plan": [
+    "Seq Scan on diagnostics (actual time=28.166..91.700 rows=5 loops=1)",
+    "  Filter: (can_manage_player(player_id) OR can_view_player(player_id) OR are_friends(player_id, (COALESCE(NULLIF(current_setting('request.jwt.claim.sub'::text, true), ''::text), ((NULLIF(current_setting('request.jwt.claims'::text, true), ''::text))::jsonb ->> 'sub'::text)))::uuid))",
+    "  Rows Removed by Filter: 405",
+    "Planning Time: 0.054 ms",
+    "Execution Time: 91.709 ms"
+   ]
+  },
+  {
+   "rolle": "athlet",
+   "t": "diagnostics",
+   "art": "eigene",
+   "ms": 0.883,
+   "zeiten": [
+    0.979,
+    0.942,
+    0.883,
+    0.868,
+    0.851
+   ],
+   "zeilen": 5,
+   "plan": [
+    "Bitmap Heap Scan on diagnostics (actual time=0.372..0.968 rows=5 loops=1)",
+    "  Recheck Cond: (player_id = '00a3137e-9ec1-4789-b425-8e221f2ab56e'::uuid)",
+    "  Filter: (can_manage_player(player_id) OR can_view_player(player_id) OR are_friends(player_id, (COALESCE(NULLIF(current_setting('request.jwt.claim.sub'::text, true), ''::text), ((NULLIF(current_setting('request.jwt.claims'::text, true), ''::text))::jsonb ->> 'sub'::text)))::uuid))",
+    "  Heap Blocks: exact=1",
+    "  ->  Bitmap Index Scan on idx_diagnostics_player (actual time=0.009..0.009 rows=5 loops=1)",
+    "        Index Cond: (player_id = '00a3137e-9ec1-4789-b425-8e221f2ab56e'::uuid)",
+    "Planning Time: 0.055 ms",
+    "Execution Time: 0.979 ms"
+   ]
+  },
+  {
+   "rolle": "athlet",
+   "t": "load_entries",
+   "art": "alle",
+   "ms": 581.867,
+   "zeiten": [
+    581.867,
+    622.681,
+    580.008,
+    579.859,
+    634.984
+   ],
+   "zeilen": 0,
+   "plan": [
+    "Seq Scan on load_entries (actual time=581.859..581.859 rows=0 loops=1)",
+    "  Filter: (can_manage_player(player_id) OR can_coach_player(player_id))",
+    "  Rows Removed by Filter: 3330",
+    "Planning Time: 0.021 ms",
+    "Execution Time: 581.867 ms"
+   ]
+  },
+  {
+   "rolle": "athlet",
+   "t": "load_entries",
+   "art": "eigene",
+   "ms": 17.703,
+   "zeiten": [
+    17.774,
+    17.703,
+    17.268,
+    17.73,
+    17.139
+   ],
+   "zeilen": 0,
+   "plan": [
+    "Bitmap Heap Scan on load_entries (actual time=17.762..17.762 rows=0 loops=1)",
+    "  Recheck Cond: (player_id = '00a3137e-9ec1-4789-b425-8e221f2ab56e'::uuid)",
+    "  Filter: (can_manage_player(player_id) OR can_coach_player(player_id))",
+    "  Rows Removed by Filter: 96",
+    "  Heap Blocks: exact=3",
+    "  ->  Bitmap Index Scan on load_entries_tag_einheit_kennzahl (actual time=0.025..0.025 rows=97 loops=1)",
+    "        Index Cond: (player_id = '00a3137e-9ec1-4789-b425-8e221f2ab56e'::uuid)",
+    "Planning Time: 0.036 ms",
+    "Execution Time: 17.774 ms"
+   ]
+  }
+ ]
+}

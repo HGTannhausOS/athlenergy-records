@@ -1,0 +1,22 @@
+BEGIN
+ ?column? 
+----------
+        1
+(1 row)
+
+INSERT 0 1
+                                         ?column?                                          
+-------------------------------------------------------------------------------------------
+ freundschaft e2271043-d7e5-4d39-a14f-ba8d3052c951 -> 233bf94e-b85f-4a3a-9538-ab45eab23480
+(1 row)
+
+CREATE FUNCTION
+SET
+CREATE FUNCTION
+REVOKE
+GRANT
+
+ERROR:  0153 abgebrochen: Konto e2271043-d7e5-4d39-a14f-ba8d3052c951 saehe anders als bisher: lesbare_spieler 0 Athleten, lesbare_spieler_kraft 1, betreute_spieler 0. Nichts wurde geaendert.
+CONTEXT:  PL/pgSQL function inline_code_block line 46 at RAISE
+
+EXIT 3

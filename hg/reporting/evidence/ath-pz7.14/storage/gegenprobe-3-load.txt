@@ -1,0 +1,41 @@
+Rollen 14, Tabellen 9, Proben 9522
+
+sichtbar/verborgen je Rolle (Spalten wie die Tabellenliste):
+                  training_se training_lo wellness_en hrv_entries daily_loads   cmj_tests submax_hr_t diagnostics load_entrie
+  admin_ohne           1219/0        18/0      3024/0      2011/0       454/0       756/0       428/0       428/0      3348/0
+  trainer_mit         239/980        2/16    402/2622    392/1619      86/368     146/610      82/346      82/346      2/3346
+  at_mehr              1212/7        11/7      3017/7      2004/7       447/7       749/7       421/7       421/7      3341/7
+  physio_mit           1212/7        11/7      3017/7      2004/7       447/7       749/7       421/7       421/7      3341/7
+!!! Erwartung verletzt: athlet load_entries soll „nichts“, sichtbar 97, verborgen 3251
+  athlet              17/1202        1/17     23/3001     25/1986       7/447      10/746       6/422       6/422    97/3251!
+!!! Erwartung verletzt: freund_an load_entries soll „nichts“, sichtbar 65, verborgen 3283
+  freund_an           16/1203        1/17     23/3001     27/1984       5/449      10/746       6/422      12/416    65/3283!
+!!! Erwartung verletzt: freund_offen load_entries soll „nichts“, sichtbar 97, verborgen 3251
+  freund_offen        17/1202        1/17     27/2997     28/1983       7/447      10/746       6/422       6/422    97/3251!
+  admin_mit            1219/0        18/0      3024/0      2011/0       454/0       756/0       428/0       428/0      3348/0
+!!! Erwartung verletzt: trainer_ohne load_entries soll „nichts“, sichtbar 1, verborgen 3347
+  trainer_ohne         1/1218        1/17      1/3023      1/2010       1/453       1/755       1/427       1/427     1/3347!
+  trainer_allein       1/1218        1/17      1/3023      1/2010       1/453       1/755       1/427       1/427      1/3347
+  at_eins             240/979        3/15    403/2621    393/1618      87/367     147/609      83/345      83/345      3/3345
+!!! Erwartung verletzt: physio_ohne load_entries soll „nichts“, sichtbar 1, verborgen 3347
+  physio_ohne          1/1218        1/17      1/3023      1/2010       1/453       1/755       1/427       1/427     1/3347!
+!!! Erwartung verletzt: athlet_ohne load_entries soll „nichts“, sichtbar 1, verborgen 3347
+  athlet_ohne          1/1218        1/17      1/3023      1/2010       1/453       1/755       1/427       1/427     1/3347!
+  anon                 0/1219        0/18      0/3024      0/2011       0/454       0/756       0/428       0/428      0/3348
+
+Schreibproben 9396: fehler 42501 ×1734, n=0 ×5584, n=1 ×2078
+
+Vergleich mit /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-pz7.14-leseregeln-messwerte/storage/vorher.json (aufgenommen 2026-12-26T18:15:44.987Z, Commit a3febb3)
+Regeln: anders (26 → 36 Policies)
+!!! at_eins|load_entries|lesen: +1 {"at_eins":1} −0 {}
+!!! at_mehr|load_entries|lesen: +1 {"at_mehr":1} −0 {}
+!!! athlet_ohne|load_entries|lesen: +1 {"athlet_ohne":1} −0 {}
+!!! athlet|load_entries|lesen: +97 {"demo":96,"athlet":1} −0 {}
+!!! freund_an|load_entries|lesen: +65 {"demo":64,"freund_an":1} −0 {}
+!!! freund_offen|load_entries|lesen: +97 {"demo":96,"freund_offen":1} −0 {}
+!!! physio_mit|load_entries|lesen: +1 {"physio_mit":1} −0 {}
+!!! physio_ohne|load_entries|lesen: +1 {"physio_ohne":1} −0 {}
+!!! trainer_ohne|load_entries|lesen: +1 {"trainer_ohne":1} −0 {}
+Verglichen: 126 Lesemengen, 9396 Schreibproben; 9 Abweichungen
+
+ROT: 7 Befund(e)

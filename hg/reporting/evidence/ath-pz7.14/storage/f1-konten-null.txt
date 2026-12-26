@@ -1,0 +1,10 @@
+BEGIN
+SET
+CREATE FUNCTION
+REVOKE
+GRANT
+
+ERROR:  0153 abgebrochen: Selbstpruefung ohne ein einziges Konto, obwohl es Profile gibt. Nichts wurde geaendert.
+CONTEXT:  PL/pgSQL function inline_code_block line 59 at RAISE
+
+EXIT 3

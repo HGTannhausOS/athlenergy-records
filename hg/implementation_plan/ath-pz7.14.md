@@ -91,16 +91,16 @@ not needed for this task: keine sichtbare Änderung. Der Lead vergleicht Seiten 
 Storage (Proben am alten Stand zuerst, damit das Vorher feststeht), Messung durch den Lead, critical, CI.
 
 ## Acceptance criteria
-- [ ] Für jede geprüfte Rolle und jede der neun Tabellen ist die Menge der lesbaren Zeilen vorher gleich nachher; jede Tabelle hat Bestand, und jede Rolle hat, je nach Recht, sichtbare oder verborgene Zeilen über 0.
-- [ ] Anlegen, Ändern und Löschen verhalten sich je Rolle wie vorher.
-- [ ] In `explain` läuft auf keiner der neun Tabellen beim Lesen eine Prüffunktion je Zeile.
-- [ ] `/hub` vorher und nachher gemessen, Zahlen im Bericht.
-- [ ] Alle fünf Gegenproben werden rot, mit Ausgabe im Bericht, auch Regelvergleich und Selbstprüfung der Migration.
-- [ ] Ein zweiter Lauf der Migration ändert nichts.
-- [ ] Die neuen Angriffsproben laufen in der CI.
-- [ ] Rückweg ausgeführt und verglichen.
-- [ ] Vorher- und Nachher-Abfrage ohne Platzhalter in Migration und `docs/grosses-update.md`.
-- [ ] `check.mjs` grün, CI grün mit SHA.
+- [x] Für jede geprüfte Rolle und jede der neun Tabellen ist die Menge der lesbaren Zeilen vorher gleich nachher; jede Tabelle hat Bestand, und jede Rolle hat, je nach Recht, sichtbare oder verborgene Zeilen über 0.
+- [x] Anlegen, Ändern und Löschen verhalten sich je Rolle wie vorher.
+- [x] In `explain` läuft auf keiner der neun Tabellen beim Lesen eine Prüffunktion je Zeile.
+- [x] `/hub` vorher und nachher gemessen, Zahlen im Bericht.
+- [x] Alle fünf Gegenproben werden rot, mit Ausgabe im Bericht, auch Regelvergleich und Selbstprüfung der Migration.
+- [x] Ein zweiter Lauf der Migration ändert nichts.
+- [x] Die neuen Angriffsproben laufen in der CI.
+- [x] Rückweg ausgeführt und verglichen.
+- [x] Vorher- und Nachher-Abfrage ohne Platzhalter in Migration und `docs/grosses-update.md`.
+- [x] `check.mjs` grün, CI grün mit SHA.
 
 ## Gate A decisions
 - 26.12.2026, HG, Dialog: Reihenfolge (Zugriffsregeln zuerst / erst ath-pz7.13) → **Zugriffsregeln zuerst**.

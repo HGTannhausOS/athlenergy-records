@@ -1,0 +1,953 @@
+{
+ "logZeilen": 24600,
+ "wiederholungen": 5,
+ "abfragen": [
+  {
+   "rolle": "athletiktrainer",
+   "t": "training_sessions",
+   "art": "alle",
+   "ms": 1.958,
+   "zeiten": [
+    2.025,
+    1.775,
+    2.908,
+    1.948,
+    1.958
+   ],
+   "zeilen": 1201,
+   "plan": [
+    "Seq Scan on training_sessions (actual time=1.809..1.974 rows=1201 loops=1)",
+    "  Filter: ((player_id = (InitPlan 1).col1) OR (ANY (player_id = (hashed SubPlan 2).col1)))",
+    "  InitPlan 1",
+    "    ->  Result (actual time=0.003..0.003 rows=1 loops=1)",
+    "  SubPlan 2",
+    "    ->  ProjectSet (actual time=1.732..1.782 rows=84 loops=1)",
+    "          ->  Result (actual time=0.000..0.000 rows=1 loops=1)",
+    "Planning Time: 0.250 ms",
+    "Execution Time: 2.025 ms"
+   ]
+  },
+  {
+   "rolle": "athletiktrainer",
+   "t": "training_logs",
+   "art": "alle",
+   "ms": 5.925,
+   "zeiten": [
+    5.925,
+    5.288,
+    6.739,
+    6.79,
+    5.208
+   ],
+   "zeilen": 24600,
+   "plan": [
+    "Seq Scan on training_logs (actual time=2.123..5.226 rows=24600 loops=1)",
+    "  Filter: ((player_id = (InitPlan 1).col1) OR (ANY (player_id = (hashed SubPlan 2).col1)))",
+    "  InitPlan 1",
+    "    ->  Result (actual time=0.006..0.007 rows=1 loops=1)",
+    "  SubPlan 2",
+    "    ->  ProjectSet (actual time=2.035..2.085 rows=84 loops=1)",
+    "          ->  Result (actual time=0.000..0.000 rows=1 loops=1)",
+    "Planning Time: 0.261 ms",
+    "Execution Time: 5.925 ms"
+   ]
+  },
+  {
+   "rolle": "athletiktrainer",
+   "t": "wellness_entries",
+   "art": "alle",
+   "ms": 1.97,
+   "zeiten": [
+    1.97,
+    1.991,
+    1.894,
+    1.873,
+    5.31
+   ],
+   "zeilen": 3006,
+   "plan": [
+    "Seq Scan on wellness_entries (actual time=1.490..1.869 rows=3006 loops=1)",
+    "  Filter: ((player_id = (InitPlan 1).col1) OR (ANY (player_id = (hashed SubPlan 2).col1)))",
+    "  InitPlan 1",
+    "    ->  Result (actual time=0.002..0.002 rows=1 loops=1)",
+    "  SubPlan 2",
+    "    ->  ProjectSet (actual time=1.417..1.467 rows=84 loops=1)",
+    "          ->  Result (actual time=0.000..0.000 rows=1 loops=1)",
+    "Planning Time: 0.169 ms",
+    "Execution Time: 1.970 ms"
+   ]
+  },
+  {
+   "rolle": "athletiktrainer",
+   "t": "hrv_entries",
+   "art": "alle",
+   "ms": 1.742,
+   "zeiten": [
+    1.742,
+    1.655,
+    1.668,
+    1.757,
+    1.776
+   ],
+   "zeilen": 1993,
+   "plan": [
+    "Seq Scan on hrv_entries (actual time=1.432..1.677 rows=1993 loops=1)",
+    "  Filter: ((player_id = (InitPlan 1).col1) OR (ANY (player_id = (hashed SubPlan 2).col1)))",
+    "  InitPlan 1",
+    "    ->  Result (actual time=0.002..0.002 rows=1 loops=1)",
+    "  SubPlan 2",
+    "    ->  ProjectSet (actual time=1.366..1.412 rows=84 loops=1)",
+    "          ->  Result (actual time=0.000..0.000 rows=1 loops=1)",
+    "Planning Time: 0.152 ms",
+    "Execution Time: 1.742 ms"
+   ]
+  },
+  {
+   "rolle": "athletiktrainer",
+   "t": "daily_loads",
+   "art": "alle",
+   "ms": 1.519,
+   "zeiten": [
+    1.561,
+    1.474,
+    1.853,
+    1.519,
+    1.355
+   ],
+   "zeilen": 436,
+   "plan": [
+    "Seq Scan on daily_loads (actual time=1.452..1.533 rows=436 loops=1)",
+    "  Filter: ((player_id = (InitPlan 1).col1) OR (ANY (player_id = (hashed SubPlan 2).col1)))",
+    "  InitPlan 1",
+    "    ->  Result (actual time=0.002..0.002 rows=1 loops=1)",
+    "  SubPlan 2",
+    "    ->  ProjectSet (actual time=1.386..1.433 rows=84 loops=1)",
+    "          ->  Result (actual time=0.000..0.000 rows=1 loops=1)",
+    "Planning Time: 0.207 ms",
+    "Execution Time: 1.561 ms"
+   ]
+  },
+  {
+   "rolle": "athletiktrainer",
+   "t": "cmj_tests",
+   "art": "alle",
+   "ms": 1.391,
+   "zeiten": [
+    1.428,
+    1.365,
+    1.379,
+    1.427,
+    1.391
+   ],
+   "zeilen": 738,
+   "plan": [
+    "Seq Scan on cmj_tests (actual time=1.292..1.399 rows=738 loops=1)",
+    "  Filter: ((player_id = (InitPlan 1).col1) OR (ANY (player_id = (hashed SubPlan 2).col1)))",
+    "  InitPlan 1",
+    "    ->  Result (actual time=0.001..0.001 rows=1 loops=1)",
+    "  SubPlan 2",
+    "    ->  ProjectSet (actual time=1.229..1.273 rows=84 loops=1)",
+    "          ->  Result (actual time=0.000..0.000 rows=1 loops=1)",
+    "Planning Time: 0.146 ms",
+    "Execution Time: 1.428 ms"
+   ]
+  },
+  {
+   "rolle": "athletiktrainer",
+   "t": "submax_hr_tests",
+   "art": "alle",
+   "ms": 1.345,
+   "zeiten": [
+    1.345,
+    1.417,
+    1.376,
+    1.315,
+    1.303
+   ],
+   "zeilen": 410,
+   "plan": [
+    "Seq Scan on submax_hr_tests (actual time=1.267..1.324 rows=410 loops=1)",
+    "  Filter: ((player_id = (InitPlan 1).col1) OR (ANY (player_id = (hashed SubPlan 2).col1)))",
+    "  InitPlan 1",
+    "    ->  Result (actual time=0.001..0.002 rows=1 loops=1)",
+    "  SubPlan 2",
+    "    ->  ProjectSet (actual time=1.209..1.252 rows=84 loops=1)",
+    "          ->  Result (actual time=0.000..0.000 rows=1 loops=1)",
+    "Planning Time: 0.146 ms",
+    "Execution Time: 1.345 ms"
+   ]
+  },
+  {
+   "rolle": "athletiktrainer",
+   "t": "diagnostics",
+   "art": "alle",
+   "ms": 1.701,
+   "zeiten": [
+    1.805,
+    1.602,
+    1.701,
+    1.847,
+    1.616
+   ],
+   "zeilen": 410,
+   "plan": [
+    "Seq Scan on diagnostics (actual time=1.692..1.782 rows=410 loops=1)",
+    "  Filter: ((player_id = (InitPlan 1).col1) OR (ANY (player_id = (hashed SubPlan 2).col1)))",
+    "  InitPlan 1",
+    "    ->  Result (actual time=0.002..0.002 rows=1 loops=1)",
+    "  SubPlan 2",
+    "    ->  ProjectSet (actual time=1.621..1.669 rows=84 loops=1)",
+    "          ->  Result (actual time=0.000..0.000 rows=1 loops=1)",
+    "Planning Time: 0.215 ms",
+    "Execution Time: 1.805 ms"
+   ]
+  },
+  {
+   "rolle": "athletiktrainer",
+   "t": "load_entries",
+   "art": "alle",
+   "ms": 1.555,
+   "zeiten": [
+    1.534,
+    1.544,
+    1.68,
+    1.606,
+    1.555
+   ],
+   "zeilen": 3330,
+   "plan": [
+    "Seq Scan on load_entries (actual time=0.952..1.442 rows=3330 loops=1)",
+    "  Filter: (ANY (player_id = (hashed SubPlan 1).col1))",
+    "  SubPlan 1",
+    "    ->  ProjectSet (actual time=0.370..0.933 rows=83 loops=1)",
+    "          ->  Result (actual time=0.000..0.000 rows=1 loops=1)",
+    "Planning Time: 0.214 ms",
+    "Execution Time: 1.534 ms"
+   ]
+  },
+  {
+   "rolle": "trainer",
+   "t": "training_sessions",
+   "art": "alle",
+   "ms": 1.333,
+   "zeiten": [
+    1.357,
+    1.321,
+    1.317,
+    1.35,
+    1.333
+   ],
+   "zeilen": 237,
+   "plan": [
+    "Seq Scan on training_sessions (actual time=1.245..1.340 rows=237 loops=1)",
+    "  Filter: ((player_id = (InitPlan 1).col1) OR (ANY (player_id = (hashed SubPlan 2).col1)))",
+    "  Rows Removed by Filter: 964",
+    "  InitPlan 1",
+    "    ->  Result (actual time=0.002..0.002 rows=1 loops=1)",
+    "  SubPlan 2",
+    "    ->  ProjectSet (actual time=1.221..1.233 rows=17 loops=1)",
+    "          ->  Result (actual time=0.000..0.000 rows=1 loops=1)",
+    "Planning Time: 0.055 ms",
+    "Execution Time: 1.357 ms"
+   ]
+  },
+  {
+   "rolle": "trainer",
+   "t": "training_logs",
+   "art": "alle",
+   "ms": 3.314,
+   "zeiten": [
+    3.265,
+    3.314,
+    3.635,
+    3.363,
+    3.226
+   ],
+   "zeilen": 4800,
+   "plan": [
+    "Seq Scan on training_logs (actual time=1.195..3.134 rows=4800 loops=1)",
+    "  Filter: ((player_id = (InitPlan 1).col1) OR (ANY (player_id = (hashed SubPlan 2).col1)))",
+    "  Rows Removed by Filter: 19800",
+    "  InitPlan 1",
+    "    ->  Result (actual time=0.002..0.002 rows=1 loops=1)",
+    "  SubPlan 2",
+    "    ->  ProjectSet (actual time=1.172..1.183 rows=17 loops=1)",
+    "          ->  Result (actual time=0.000..0.000 rows=1 loops=1)",
+    "Planning Time: 0.053 ms",
+    "Execution Time: 3.265 ms"
+   ]
+  },
+  {
+   "rolle": "trainer",
+   "t": "wellness_entries",
+   "art": "alle",
+   "ms": 1.435,
+   "zeiten": [
+    1.448,
+    1.422,
+    1.377,
+    1.458,
+    1.435
+   ],
+   "zeilen": 400,
+   "plan": [
+    "Seq Scan on wellness_entries (actual time=1.226..1.425 rows=400 loops=1)",
+    "  Filter: ((player_id = (InitPlan 1).col1) OR (ANY (player_id = (hashed SubPlan 2).col1)))",
+    "  Rows Removed by Filter: 2606",
+    "  InitPlan 1",
+    "    ->  Result (actual time=0.002..0.002 rows=1 loops=1)",
+    "  SubPlan 2",
+    "    ->  ProjectSet (actual time=1.201..1.213 rows=17 loops=1)",
+    "          ->  Result (actual time=0.000..0.000 rows=1 loops=1)",
+    "Planning Time: 0.064 ms",
+    "Execution Time: 1.448 ms"
+   ]
+  },
+  {
+   "rolle": "trainer",
+   "t": "hrv_entries",
+   "art": "alle",
+   "ms": 1.321,
+   "zeiten": [
+    1.424,
+    1.339,
+    1.299,
+    1.304,
+    1.321
+   ],
+   "zeilen": 390,
+   "plan": [
+    "Seq Scan on hrv_entries (actual time=1.257..1.403 rows=390 loops=1)",
+    "  Filter: ((player_id = (InitPlan 1).col1) OR (ANY (player_id = (hashed SubPlan 2).col1)))",
+    "  Rows Removed by Filter: 1603",
+    "  InitPlan 1",
+    "    ->  Result (actual time=0.002..0.002 rows=1 loops=1)",
+    "  SubPlan 2",
+    "    ->  ProjectSet (actual time=1.235..1.248 rows=17 loops=1)",
+    "          ->  Result (actual time=0.000..0.000 rows=1 loops=1)",
+    "Planning Time: 0.053 ms",
+    "Execution Time: 1.424 ms"
+   ]
+  },
+  {
+   "rolle": "trainer",
+   "t": "daily_loads",
+   "art": "alle",
+   "ms": 1.177,
+   "zeiten": [
+    1.176,
+    1.162,
+    1.363,
+    1.295,
+    1.177
+   ],
+   "zeilen": 84,
+   "plan": [
+    "Seq Scan on daily_loads (actual time=1.125..1.163 rows=84 loops=1)",
+    "  Filter: ((player_id = (InitPlan 1).col1) OR (ANY (player_id = (hashed SubPlan 2).col1)))",
+    "  Rows Removed by Filter: 352",
+    "  InitPlan 1",
+    "    ->  Result (actual time=0.001..0.002 rows=1 loops=1)",
+    "  SubPlan 2",
+    "    ->  ProjectSet (actual time=1.105..1.116 rows=17 loops=1)",
+    "          ->  Result (actual time=0.000..0.000 rows=1 loops=1)",
+    "Planning Time: 0.046 ms",
+    "Execution Time: 1.176 ms"
+   ]
+  },
+  {
+   "rolle": "trainer",
+   "t": "cmj_tests",
+   "art": "alle",
+   "ms": 1.218,
+   "zeiten": [
+    1.271,
+    1.216,
+    1.298,
+    1.218,
+    1.174
+   ],
+   "zeilen": 144,
+   "plan": [
+    "Seq Scan on cmj_tests (actual time=1.197..1.257 rows=144 loops=1)",
+    "  Filter: ((player_id = (InitPlan 1).col1) OR (ANY (player_id = (hashed SubPlan 2).col1)))",
+    "  Rows Removed by Filter: 594",
+    "  InitPlan 1",
+    "    ->  Result (actual time=0.002..0.002 rows=1 loops=1)",
+    "  SubPlan 2",
+    "    ->  ProjectSet (actual time=1.176..1.188 rows=17 loops=1)",
+    "          ->  Result (actual time=0.000..0.000 rows=1 loops=1)",
+    "Planning Time: 0.046 ms",
+    "Execution Time: 1.271 ms"
+   ]
+  },
+  {
+   "rolle": "trainer",
+   "t": "submax_hr_tests",
+   "art": "alle",
+   "ms": 1.169,
+   "zeiten": [
+    1.404,
+    1.156,
+    1.226,
+    1.169,
+    1.166
+   ],
+   "zeilen": 80,
+   "plan": [
+    "Seq Scan on submax_hr_tests (actual time=1.321..1.363 rows=80 loops=1)",
+    "  Filter: ((player_id = (InitPlan 1).col1) OR (ANY (player_id = (hashed SubPlan 2).col1)))",
+    "  Rows Removed by Filter: 330",
+    "  InitPlan 1",
+    "    ->  Result (actual time=0.006..0.006 rows=1 loops=1)",
+    "  SubPlan 2",
+    "    ->  ProjectSet (actual time=1.277..1.292 rows=17 loops=1)",
+    "          ->  Result (actual time=0.000..0.000 rows=1 loops=1)",
+    "Planning Time: 0.184 ms",
+    "Execution Time: 1.404 ms"
+   ]
+  },
+  {
+   "rolle": "trainer",
+   "t": "diagnostics",
+   "art": "alle",
+   "ms": 1.42,
+   "zeiten": [
+    1.485,
+    1.396,
+    1.42,
+    1.437,
+    1.387
+   ],
+   "zeilen": 80,
+   "plan": [
+    "Seq Scan on diagnostics (actual time=1.419..1.471 rows=80 loops=1)",
+    "  Filter: ((player_id = (InitPlan 1).col1) OR (ANY (player_id = (hashed SubPlan 2).col1)))",
+    "  Rows Removed by Filter: 330",
+    "  InitPlan 1",
+    "    ->  Result (actual time=0.002..0.002 rows=1 loops=1)",
+    "  SubPlan 2",
+    "    ->  ProjectSet (actual time=1.388..1.405 rows=17 loops=1)",
+    "          ->  Result (actual time=0.000..0.000 rows=1 loops=1)",
+    "Planning Time: 0.058 ms",
+    "Execution Time: 1.485 ms"
+   ]
+  },
+  {
+   "rolle": "trainer",
+   "t": "load_entries",
+   "art": "alle",
+   "ms": 1.01,
+   "zeiten": [
+    1.01,
+    0.984,
+    1.014,
+    1.044,
+    1.001
+   ],
+   "zeilen": 0,
+   "plan": [
+    "Seq Scan on load_entries (actual time=0.999..0.999 rows=0 loops=1)",
+    "  Filter: (ANY (player_id = (hashed SubPlan 1).col1))",
+    "  Rows Removed by Filter: 3330",
+    "  SubPlan 1",
+    "    ->  ProjectSet (actual time=0.361..0.801 rows=17 loops=1)",
+    "          ->  Result (actual time=0.000..0.000 rows=1 loops=1)",
+    "Planning Time: 0.029 ms",
+    "Execution Time: 1.010 ms"
+   ]
+  },
+  {
+   "rolle": "athlet",
+   "t": "training_sessions",
+   "art": "alle",
+   "ms": 1.337,
+   "zeiten": [
+    1.353,
+    1.337,
+    1.317,
+    1.334,
+    1.344
+   ],
+   "zeilen": 16,
+   "plan": [
+    "Seq Scan on training_sessions (actual time=1.277..1.341 rows=16 loops=1)",
+    "  Filter: ((player_id = (InitPlan 1).col1) OR (ANY (player_id = (hashed SubPlan 2).col1)))",
+    "  Rows Removed by Filter: 1185",
+    "  InitPlan 1",
+    "    ->  Result (actual time=0.002..0.002 rows=1 loops=1)",
+    "  SubPlan 2",
+    "    ->  ProjectSet (actual time=1.241..1.245 rows=1 loops=1)",
+    "          ->  Result (actual time=0.000..0.000 rows=1 loops=1)",
+    "Planning Time: 0.047 ms",
+    "Execution Time: 1.353 ms"
+   ]
+  },
+  {
+   "rolle": "athlet",
+   "t": "training_sessions",
+   "art": "eigene",
+   "ms": 0.036,
+   "zeiten": [
+    0.036,
+    0.026,
+    0.075,
+    0.028,
+    0.077
+   ],
+   "zeilen": 16,
+   "plan": [
+    "Bitmap Heap Scan on training_sessions (actual time=0.021..0.024 rows=16 loops=1)",
+    "  Recheck Cond: (player_id = '00a3137e-9ec1-4789-b425-8e221f2ab56e'::uuid)",
+    "  Filter: ((player_id = (InitPlan 1).col1) OR (ANY (player_id = (hashed SubPlan 2).col1)))",
+    "  Heap Blocks: exact=3",
+    "  InitPlan 1",
+    "    ->  Result (actual time=0.001..0.001 rows=1 loops=1)",
+    "  ->  Bitmap Index Scan on idx_sessions_player (actual time=0.015..0.015 rows=22 loops=1)",
+    "        Index Cond: (player_id = '00a3137e-9ec1-4789-b425-8e221f2ab56e'::uuid)",
+    "  SubPlan 2",
+    "    ->  ProjectSet (never executed)",
+    "          ->  Result (never executed)",
+    "Planning Time: 0.047 ms",
+    "Execution Time: 0.036 ms"
+   ]
+  },
+  {
+   "rolle": "athlet",
+   "t": "training_logs",
+   "art": "alle",
+   "ms": 3.213,
+   "zeiten": [
+    3.16,
+    3.226,
+    3.79,
+    3.213,
+    3.007
+   ],
+   "zeilen": 300,
+   "plan": [
+    "Seq Scan on training_logs (actual time=1.391..3.138 rows=300 loops=1)",
+    "  Filter: ((player_id = (InitPlan 1).col1) OR (ANY (player_id = (hashed SubPlan 2).col1)))",
+    "  Rows Removed by Filter: 24300",
+    "  InitPlan 1",
+    "    ->  Result (actual time=0.002..0.002 rows=1 loops=1)",
+    "  SubPlan 2",
+    "    ->  ProjectSet (actual time=1.372..1.377 rows=1 loops=1)",
+    "          ->  Result (actual time=0.000..0.000 rows=1 loops=1)",
+    "Planning Time: 0.056 ms",
+    "Execution Time: 3.160 ms"
+   ]
+  },
+  {
+   "rolle": "athlet",
+   "t": "training_logs",
+   "art": "eigene",
+   "ms": 0.21,
+   "zeiten": [
+    0.526,
+    0.375,
+    0.181,
+    0.21,
+    0.206
+   ],
+   "zeilen": 300,
+   "plan": [
+    "Bitmap Heap Scan on training_logs (actual time=0.092..0.473 rows=300 loops=1)",
+    "  Recheck Cond: (player_id = '00a3137e-9ec1-4789-b425-8e221f2ab56e'::uuid)",
+    "  Filter: ((player_id = (InitPlan 1).col1) OR (ANY (player_id = (hashed SubPlan 2).col1)))",
+    "  Heap Blocks: exact=302",
+    "  InitPlan 1",
+    "    ->  Result (actual time=0.004..0.005 rows=1 loops=1)",
+    "  ->  Bitmap Index Scan on idx_logs_player (actual time=0.037..0.037 rows=302 loops=1)",
+    "        Index Cond: (player_id = '00a3137e-9ec1-4789-b425-8e221f2ab56e'::uuid)",
+    "  SubPlan 2",
+    "    ->  ProjectSet (never executed)",
+    "          ->  Result (never executed)",
+    "Planning Time: 0.192 ms",
+    "Execution Time: 0.526 ms"
+   ]
+  },
+  {
+   "rolle": "athlet",
+   "t": "wellness_entries",
+   "art": "alle",
+   "ms": 1.784,
+   "zeiten": [
+    1.628,
+    1.975,
+    1.801,
+    1.784,
+    1.515
+   ],
+   "zeilen": 22,
+   "plan": [
+    "Seq Scan on wellness_entries (actual time=1.460..1.616 rows=22 loops=1)",
+    "  Filter: ((player_id = (InitPlan 1).col1) OR (ANY (player_id = (hashed SubPlan 2).col1)))",
+    "  Rows Removed by Filter: 2984",
+    "  InitPlan 1",
+    "    ->  Result (actual time=0.002..0.002 rows=1 loops=1)",
+    "  SubPlan 2",
+    "    ->  ProjectSet (actual time=1.403..1.408 rows=1 loops=1)",
+    "          ->  Result (actual time=0.000..0.000 rows=1 loops=1)",
+    "Planning Time: 0.050 ms",
+    "Execution Time: 1.628 ms"
+   ]
+  },
+  {
+   "rolle": "athlet",
+   "t": "wellness_entries",
+   "art": "eigene",
+   "ms": 0.027,
+   "zeiten": [
+    0.042,
+    0.034,
+    0.026,
+    0.024,
+    0.027
+   ],
+   "zeilen": 22,
+   "plan": [
+    "Bitmap Heap Scan on wellness_entries (actual time=0.023..0.026 rows=22 loops=1)",
+    "  Recheck Cond: (player_id = '00a3137e-9ec1-4789-b425-8e221f2ab56e'::uuid)",
+    "  Filter: ((player_id = (InitPlan 1).col1) OR (ANY (player_id = (hashed SubPlan 2).col1)))",
+    "  Heap Blocks: exact=2",
+    "  InitPlan 1",
+    "    ->  Result (actual time=0.002..0.002 rows=1 loops=1)",
+    "  ->  Bitmap Index Scan on idx_wellness_player (actual time=0.017..0.017 rows=33 loops=1)",
+    "        Index Cond: (player_id = '00a3137e-9ec1-4789-b425-8e221f2ab56e'::uuid)",
+    "  SubPlan 2",
+    "    ->  ProjectSet (never executed)",
+    "          ->  Result (never executed)",
+    "Planning Time: 0.060 ms",
+    "Execution Time: 0.042 ms"
+   ]
+  },
+  {
+   "rolle": "athlet",
+   "t": "hrv_entries",
+   "art": "alle",
+   "ms": 1.476,
+   "zeiten": [
+    1.622,
+    1.476,
+    1.461,
+    1.405,
+    1.51
+   ],
+   "zeilen": 24,
+   "plan": [
+    "Seq Scan on hrv_entries (actual time=1.508..1.610 rows=24 loops=1)",
+    "  Filter: ((player_id = (InitPlan 1).col1) OR (ANY (player_id = (hashed SubPlan 2).col1)))",
+    "  Rows Removed by Filter: 1969",
+    "  InitPlan 1",
+    "    ->  Result (actual time=0.001..0.002 rows=1 loops=1)",
+    "  SubPlan 2",
+    "    ->  ProjectSet (actual time=1.445..1.452 rows=1 loops=1)",
+    "          ->  Result (actual time=0.000..0.000 rows=1 loops=1)",
+    "Planning Time: 0.045 ms",
+    "Execution Time: 1.622 ms"
+   ]
+  },
+  {
+   "rolle": "athlet",
+   "t": "hrv_entries",
+   "art": "eigene",
+   "ms": 0.021,
+   "zeiten": [
+    0.028,
+    0.021,
+    0.022,
+    0.019,
+    0.018
+   ],
+   "zeilen": 24,
+   "plan": [
+    "Bitmap Heap Scan on hrv_entries (actual time=0.012..0.015 rows=24 loops=1)",
+    "  Recheck Cond: (player_id = '00a3137e-9ec1-4789-b425-8e221f2ab56e'::uuid)",
+    "  Filter: ((player_id = (InitPlan 1).col1) OR (ANY (player_id = (hashed SubPlan 2).col1)))",
+    "  Heap Blocks: exact=2",
+    "  InitPlan 1",
+    "    ->  Result (actual time=0.001..0.001 rows=1 loops=1)",
+    "  ->  Bitmap Index Scan on idx_hrv_player (actual time=0.007..0.007 rows=25 loops=1)",
+    "        Index Cond: (player_id = '00a3137e-9ec1-4789-b425-8e221f2ab56e'::uuid)",
+    "  SubPlan 2",
+    "    ->  ProjectSet (never executed)",
+    "          ->  Result (never executed)",
+    "Planning Time: 0.050 ms",
+    "Execution Time: 0.028 ms"
+   ]
+  },
+  {
+   "rolle": "athlet",
+   "t": "daily_loads",
+   "art": "alle",
+   "ms": 1.259,
+   "zeiten": [
+    1.256,
+    1.339,
+    1.259,
+    1.263,
+    1.246
+   ],
+   "zeilen": 6,
+   "plan": [
+    "Seq Scan on daily_loads (actual time=1.219..1.245 rows=6 loops=1)",
+    "  Filter: ((player_id = (InitPlan 1).col1) OR (ANY (player_id = (hashed SubPlan 2).col1)))",
+    "  Rows Removed by Filter: 430",
+    "  InitPlan 1",
+    "    ->  Result (actual time=0.001..0.001 rows=1 loops=1)",
+    "  SubPlan 2",
+    "    ->  ProjectSet (actual time=1.198..1.202 rows=1 loops=1)",
+    "          ->  Result (actual time=0.000..0.000 rows=1 loops=1)",
+    "Planning Time: 0.046 ms",
+    "Execution Time: 1.256 ms"
+   ]
+  },
+  {
+   "rolle": "athlet",
+   "t": "daily_loads",
+   "art": "eigene",
+   "ms": 0.021,
+   "zeiten": [
+    0.027,
+    0.021,
+    0.024,
+    0.021,
+    0.02
+   ],
+   "zeilen": 6,
+   "plan": [
+    "Bitmap Heap Scan on daily_loads (actual time=0.011..0.013 rows=6 loops=1)",
+    "  Recheck Cond: (player_id = '00a3137e-9ec1-4789-b425-8e221f2ab56e'::uuid)",
+    "  Filter: ((player_id = (InitPlan 1).col1) OR (ANY (player_id = (hashed SubPlan 2).col1)))",
+    "  Heap Blocks: exact=2",
+    "  InitPlan 1",
+    "    ->  Result (actual time=0.001..0.002 rows=1 loops=1)",
+    "  ->  Bitmap Index Scan on daily_loads_unique_session (actual time=0.005..0.005 rows=7 loops=1)",
+    "        Index Cond: (player_id = '00a3137e-9ec1-4789-b425-8e221f2ab56e'::uuid)",
+    "  SubPlan 2",
+    "    ->  ProjectSet (never executed)",
+    "          ->  Result (never executed)",
+    "Planning Time: 0.060 ms",
+    "Execution Time: 0.027 ms"
+   ]
+  },
+  {
+   "rolle": "athlet",
+   "t": "cmj_tests",
+   "art": "alle",
+   "ms": 1.279,
+   "zeiten": [
+    1.532,
+    1.276,
+    1.279,
+    1.359,
+    1.242
+   ],
+   "zeilen": 9,
+   "plan": [
+    "Seq Scan on cmj_tests (actual time=1.469..1.519 rows=9 loops=1)",
+    "  Filter: ((player_id = (InitPlan 1).col1) OR (ANY (player_id = (hashed SubPlan 2).col1)))",
+    "  Rows Removed by Filter: 729",
+    "  InitPlan 1",
+    "    ->  Result (actual time=0.002..0.002 rows=1 loops=1)",
+    "  SubPlan 2",
+    "    ->  ProjectSet (actual time=1.433..1.438 rows=1 loops=1)",
+    "          ->  Result (actual time=0.000..0.000 rows=1 loops=1)",
+    "Planning Time: 0.054 ms",
+    "Execution Time: 1.532 ms"
+   ]
+  },
+  {
+   "rolle": "athlet",
+   "t": "cmj_tests",
+   "art": "eigene",
+   "ms": 0.025,
+   "zeiten": [
+    0.032,
+    0.069,
+    0.025,
+    0.018,
+    0.019
+   ],
+   "zeilen": 9,
+   "plan": [
+    "Bitmap Heap Scan on cmj_tests (actual time=0.018..0.021 rows=9 loops=1)",
+    "  Recheck Cond: (player_id = '00a3137e-9ec1-4789-b425-8e221f2ab56e'::uuid)",
+    "  Filter: ((player_id = (InitPlan 1).col1) OR (ANY (player_id = (hashed SubPlan 2).col1)))",
+    "  Heap Blocks: exact=4",
+    "  InitPlan 1",
+    "    ->  Result (actual time=0.001..0.001 rows=1 loops=1)",
+    "  ->  Bitmap Index Scan on idx_cmj_player (actual time=0.014..0.014 rows=11 loops=1)",
+    "        Index Cond: (player_id = '00a3137e-9ec1-4789-b425-8e221f2ab56e'::uuid)",
+    "  SubPlan 2",
+    "    ->  ProjectSet (never executed)",
+    "          ->  Result (never executed)",
+    "Planning Time: 0.041 ms",
+    "Execution Time: 0.032 ms"
+   ]
+  },
+  {
+   "rolle": "athlet",
+   "t": "submax_hr_tests",
+   "art": "alle",
+   "ms": 1.249,
+   "zeiten": [
+    1.36,
+    1.274,
+    1.249,
+    1.209,
+    1.2
+   ],
+   "zeilen": 5,
+   "plan": [
+    "Seq Scan on submax_hr_tests (actual time=1.323..1.348 rows=5 loops=1)",
+    "  Filter: ((player_id = (InitPlan 1).col1) OR (ANY (player_id = (hashed SubPlan 2).col1)))",
+    "  Rows Removed by Filter: 405",
+    "  InitPlan 1",
+    "    ->  Result (actual time=0.002..0.002 rows=1 loops=1)",
+    "  SubPlan 2",
+    "    ->  ProjectSet (actual time=1.300..1.304 rows=1 loops=1)",
+    "          ->  Result (actual time=0.000..0.000 rows=1 loops=1)",
+    "Planning Time: 0.047 ms",
+    "Execution Time: 1.360 ms"
+   ]
+  },
+  {
+   "rolle": "athlet",
+   "t": "submax_hr_tests",
+   "art": "eigene",
+   "ms": 0.023,
+   "zeiten": [
+    0.089,
+    0.018,
+    0.017,
+    0.06,
+    0.023
+   ],
+   "zeilen": 5,
+   "plan": [
+    "Bitmap Heap Scan on submax_hr_tests (actual time=0.064..0.074 rows=5 loops=1)",
+    "  Recheck Cond: (player_id = '00a3137e-9ec1-4789-b425-8e221f2ab56e'::uuid)",
+    "  Filter: ((player_id = (InitPlan 1).col1) OR (ANY (player_id = (hashed SubPlan 2).col1)))",
+    "  Heap Blocks: exact=3",
+    "  InitPlan 1",
+    "    ->  Result (actual time=0.006..0.007 rows=1 loops=1)",
+    "  ->  Bitmap Index Scan on idx_submax_player (actual time=0.005..0.005 rows=7 loops=1)",
+    "        Index Cond: (player_id = '00a3137e-9ec1-4789-b425-8e221f2ab56e'::uuid)",
+    "  SubPlan 2",
+    "    ->  ProjectSet (never executed)",
+    "          ->  Result (never executed)",
+    "Planning Time: 0.040 ms",
+    "Execution Time: 0.089 ms"
+   ]
+  },
+  {
+   "rolle": "athlet",
+   "t": "diagnostics",
+   "art": "alle",
+   "ms": 1.427,
+   "zeiten": [
+    1.533,
+    1.433,
+    1.427,
+    1.342,
+    1.314
+   ],
+   "zeilen": 5,
+   "plan": [
+    "Seq Scan on diagnostics (actual time=1.489..1.522 rows=5 loops=1)",
+    "  Filter: ((player_id = (InitPlan 1).col1) OR (ANY (player_id = (hashed SubPlan 2).col1)))",
+    "  Rows Removed by Filter: 405",
+    "  InitPlan 1",
+    "    ->  Result (actual time=0.001..0.001 rows=1 loops=1)",
+    "  SubPlan 2",
+    "    ->  ProjectSet (actual time=1.461..1.465 rows=1 loops=1)",
+    "          ->  Result (actual time=0.000..0.000 rows=1 loops=1)",
+    "Planning Time: 0.051 ms",
+    "Execution Time: 1.533 ms"
+   ]
+  },
+  {
+   "rolle": "athlet",
+   "t": "diagnostics",
+   "art": "eigene",
+   "ms": 0.02,
+   "zeiten": [
+    0.03,
+    0.017,
+    0.02,
+    0.021,
+    0.017
+   ],
+   "zeilen": 5,
+   "plan": [
+    "Bitmap Heap Scan on diagnostics (actual time=0.018..0.019 rows=5 loops=1)",
+    "  Recheck Cond: (player_id = '00a3137e-9ec1-4789-b425-8e221f2ab56e'::uuid)",
+    "  Filter: ((player_id = (InitPlan 1).col1) OR (ANY (player_id = (hashed SubPlan 2).col1)))",
+    "  Heap Blocks: exact=2",
+    "  InitPlan 1",
+    "    ->  Result (actual time=0.001..0.001 rows=1 loops=1)",
+    "  ->  Bitmap Index Scan on idx_diagnostics_player (actual time=0.013..0.013 rows=6 loops=1)",
+    "        Index Cond: (player_id = '00a3137e-9ec1-4789-b425-8e221f2ab56e'::uuid)",
+    "  SubPlan 2",
+    "    ->  ProjectSet (never executed)",
+    "          ->  Result (never executed)",
+    "Planning Time: 0.045 ms",
+    "Execution Time: 0.030 ms"
+   ]
+  },
+  {
+   "rolle": "athlet",
+   "t": "load_entries",
+   "art": "alle",
+   "ms": 1.017,
+   "zeiten": [
+    1.051,
+    0.976,
+    0.933,
+    1.023,
+    1.017
+   ],
+   "zeilen": 0,
+   "plan": [
+    "Seq Scan on load_entries (actual time=1.041..1.041 rows=0 loops=1)",
+    "  Filter: (ANY (player_id = (hashed SubPlan 1).col1))",
+    "  Rows Removed by Filter: 3330",
+    "  SubPlan 1",
+    "    ->  ProjectSet (actual time=0.905..0.905 rows=0 loops=1)",
+    "          ->  Result (actual time=0.000..0.000 rows=1 loops=1)",
+    "Planning Time: 0.029 ms",
+    "Execution Time: 1.051 ms"
+   ]
+  },
+  {
+   "rolle": "athlet",
+   "t": "load_entries",
+   "art": "eigene",
+   "ms": 0.895,
+   "zeiten": [
+    0.9,
+    0.928,
+    0.842,
+    0.895,
+    0.84
+   ],
+   "zeilen": 0,
+   "plan": [
+    "Bitmap Heap Scan on load_entries (actual time=0.888..0.888 rows=0 loops=1)",
+    "  Recheck Cond: (player_id = '00a3137e-9ec1-4789-b425-8e221f2ab56e'::uuid)",
+    "  Filter: (ANY (player_id = (hashed SubPlan 1).col1))",
+    "  Rows Removed by Filter: 96",
+    "  Heap Blocks: exact=3",
+    "  ->  Bitmap Index Scan on load_entries_tag_einheit_kennzahl (actual time=0.021..0.021 rows=97 loops=1)",
+    "        Index Cond: (player_id = '00a3137e-9ec1-4789-b425-8e221f2ab56e'::uuid)",
+    "  SubPlan 1",
+    "    ->  ProjectSet (actual time=0.855..0.855 rows=0 loops=1)",
+    "          ->  Result (actual time=0.000..0.000 rows=1 loops=1)",
+    "Planning Time: 0.031 ms",
+    "Execution Time: 0.900 ms"
+   ]
+  }
+ ]
+}

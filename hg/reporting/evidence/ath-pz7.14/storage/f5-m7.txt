@@ -1,0 +1,21 @@
+BEGIN
+SET
+ search_path 
+-------------
+ pg_catalog
+(1 row)
+
+SET
+CREATE FUNCTION
+REVOKE
+GRANT
+DO
+SET
+LOCK TABLE
+DO
+ROLLBACK
+
+NOTICE:  0153: Selbstpruefung, 29 Konten geprueft, keine Abweichung.
+NOTICE:  0153 ist schon eingespielt: Regeln wie nach 0153, nichts geaendert.
+
+EXIT 0
