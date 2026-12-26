@@ -2,10 +2,13 @@
 
 ## Task: ath-pz7.13
 Bead: ath-pz7.13 · Branch: task/ath-pz7.13-ladezeit-unterbau
-Plan: hg/implementation_plan/ath-pz7.13.md — Unterbau lädt schneller (Layouts, Profil, PDF). Review depth: deep.
+Plan: hg/implementation_plan/ath-pz7.13.md — PDF-Bibliothek erst beim Klick (gekürzt am 26.12., erste Fassung in der Git-Historie). Review depth: quick.
 
 ### Dispatched
 - Critical: Planprüfung Runde 1 · dispatch ctx_05573140c77e · worktree ath-pz7.13-plan-review → concerns, 5 b und 6 h, in den Plan eingearbeitet
+- Gate A neu (HG 26.12.), Umfang nur PDF. Die Planprüfung oben galt der ersten Fassung.
+- Lead: Messung vorher an f73f7f4 (Next-Build, iPad quer, Athletiktrainer, eine Spielerin des Demo-Bestands): `/admin/progress` 345 kB First Load JS laut Build; im Browser 23 Dateien, 1 232 829 Bytes JavaScript unkomprimiert beim Öffnen, 0 beim Klick; beide PDFs gesichert (1 und 2 Seiten).
+- Frontend: Durchgang 1 · dispatch ctx_70ca12900e6f (claude-sonnet-5-5)
 
 ### Cross-agent adjustments
 - none
@@ -18,7 +21,7 @@ Planprüfung Runde 1 an a3febb3: concerns. Bericht unten.
 
 ### Findings routed
 - ath-nru (b, M): Ladezeit-Zähler sieht `cache()`, JSX-Lader und Layouts nicht. Quelle F1/F2. Vorschlag für Gate B: vor den Seiten-Neubauten.
-- ath-6b9 (a, S): `deleteTeam` wertet Löschfehler nicht aus. HG 26.12.: nach dieser Aufgabe beheben.
+- ath-6b9 (a, S): `deleteTeam` wertet Löschfehler nicht aus. HG 26.12.: vorgezogen; erledigt, f73f7f4.
 
 ### Autopilot decisions
 not under autopilot
