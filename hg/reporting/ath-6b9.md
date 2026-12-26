@@ -13,6 +13,7 @@ Plan: hg/implementation_plan/ath-6b9.md — Löschen von Mannschaft, Verein und 
 - Frontend: Durchgang 2, F7 und F8 · dispatch ctx_8d3e80db5b5f → gemeinsame Meldung in `Feedback.tsx`, im Dialog nur einmal; voller check.mjs grün (118 Skripte)
 - Critical: Diff Runde 2 an 1210086 · dispatch ctx_3171711dbe08 · worktree ath-6b9-r2 → pass, 2 h
 - Backend: Durchgang 3, 2 h aus Runde 2 und ath-90a · dispatch ctx_c65c5b7d1bd1 → behoben, 290 Prüfungen, 8 Gegenproben rot; vom Lead am Diff gelesen, Test und tsc selbst wiederholt (grün), keine alte Erwartung geändert. Rest nicht verfolgt: Scheitert zusätzlich das zweite Lesen, stehen Konten mit Zeitgrenze unter „nicht gelöscht"; die Meldung beginnt dort mit „Laut Anmeldedienst" und sagt, dass nicht geprüft werden konnte.
+- Device: Runde 1 an d2e0c0a · dispatch ctx_2696814be353 (claude-haiku-5-5) · worktree ath-6b9-geraet → match, 8 von 8
 
 ### Cross-agent adjustments
 - Backend gibt zusätzlich zu `ActionResult` das Feld `zeile` (weg/bleibt/unbekannt) zurück. Vom Lead übernommen: Davon hängt der Ort der Meldung ab.
@@ -32,6 +33,32 @@ Diff Runde 1 an cca2fe0: **concerns**, keine Klasse a, 8 h, alle im Diff. F1 bis
 - ath-1p4 (h, M): Löschen anderer Zeilen verwirft Datenbankfehler.
 
 ### Device check
+Lead: Ergebnis gegen die Datenbank geprüft (Verein und beide Mannschaften weg, Konten A2 und Physio noch da, A1, B1 und Trainer weg; 5 Demo-Mannschaften unverändert), drei Bilder angesehen, Startdaten entfernt (86 Profile wie vorher). Berichtigung zum Bericht unten: Probe A ist nach Schritt 7 mit dem Verein gelöscht, nicht mehr da. Gemessen damit auch: GoTrue meldet einen Autor-Fremdschlüssel als „Database error deleting user“ mit Status 500 (der B-06-Satz erscheint nur bei 500).
+
+## Device check — ath-6b9
+Checking: d2e0c0a, round 1, lanes web on headless tab (1440×900, Port 3103)
+Verdict: match
+
+Steps:
+  - web 1. Als Admin anmelden, „Vereine & Mannschaften“ öffnen → Verein „Löschprobe“ mit „Probe A“ und „Probe B“ → expected Verein „Löschprobe“ mit beiden Mannschaften · saw Löschprobe mit Probe A und Probe B, Anmeldung als Admin (Benutzername lokal.admin über den Anmelde-Helfer) · match · scratch device-web-1.ax.txt (screenshot device-web-1.png, scratch only)
+  - web 2. Bei „Probe B“ „Löschen“, beide Rückfragen mit OK → Erfolgsmeldung im Bild, „Probe B“ ist weg → expected Erfolgsmeldung ohne Scrollen, Probe B weg · saw Probe B weg; Meldung „Mannschaft „Probe B“ gelöscht, mit 1 Athletenkonto.“ · match · scratch device-web-2.ax.txt (screenshot device-web-2.png, scratch only). Hinweis: Die Aufnahme direkt nach dem Löschen zeigte die Meldung noch nicht; die zweite Aufnahme wenige Sekunden später zeigt sie unten am sichtbaren Rand.
+  - web 3. Kontenliste → B1 ist weg, Trainer BT ist noch da, ohne Mannschaft → expected B1 weg, BT ohne Mannschaft · saw Probe B1 nicht mehr in der Liste; „Probe Trainer“ noch vorhanden, Dialog-Team „— Kein Team —“ (per Text-Auslese, keine Aufnahme) · match · Baum: Textauslese der Seite /admin/players, nicht als Datei abgelegt
+  - web 4. Bei „Probe A“ „Löschen“, beide Rückfragen mit OK → Fehlermeldung im Bild: 1 gelöscht, Name von A2; „Probe A“ steht noch da → expected Fehlermeldung ohne Scrollen, Probe A bleibt · saw Meldung im Probe-A-Bereich, sichtbar: „1 von 2 Athletenkonten gelöscht. Nicht gelöscht: Probe A2. Diese Konten haben vermutlich eigene Einträge (etwa als Autor) und lassen sich deshalb nicht löschen. Die Mannschaft bleibt bestehen. Meldung: Database error deleting user“; Probe A steht noch da · match · scratch device-web-4.ax.txt (screenshot device-web-4.png, scratch only)
+  - web 5. Kontenliste, „Probe Physio“ öffnen, „Account löschen“, OK → Dialog bleibt offen und zeigt eine Fehlermeldung → expected Dialog offen, Fehlermeldung · saw Dialog „Account bearbeiten“ bleibt offen; im Dialog sichtbar: „Konto „Probe Physio“ nicht gelöscht. Vermutlich hat es eigene Einträge (etwa als Autor) und lässt sich deshalb nicht löschen. Meldung: Database error deleting user“ · match · scratch device-web-5.ax.txt (screenshot device-web-5.png, scratch only). Der Dialog wurde danach mit „Schließen“ geschlossen, ohne weitere Aktion.
+  - web 6. Trainer BT öffnen, „Account löschen“, OK → Dialog zu, Erfolgsmeldung im Bild, BT weg → expected Dialog zu, Erfolgsmeldung, BT weg · saw Dialog zu; Meldung unten sichtbar: „Konto „Probe Trainer“ gelöscht.“; Probe Trainer nicht mehr gelistet · match · scratch device-web-6.ax.txt (screenshot device-web-6.png, scratch only)
+  - web 7. „Verein löschen“ bei „Löschprobe“, OK → Erfolgsmeldung im Bild nennt 1 Athleten ohne Mannschaft; Verein weg → expected Erfolgsmeldung mit 1 Athleten, Verein weg · saw Verein „Löschprobe“ weg; Meldung unten sichtbar: „Verein „Löschprobe“ gelöscht. 1 Athlet ist jetzt ohne Mannschaft; sein Konto besteht weiter.“ · match · scratch device-web-7.ax.txt (screenshot device-web-7.png, scratch only)
+  - web 8. Kontenliste → A2 ist da, ohne Mannschaft → expected A2 da, ohne Mannschaft · saw „Probe A2“ / „@loeschprobe_a2“ ohne Mannschaftsangabe, Athleten (83) · match · Textauslese /admin/players, keine Aufnahme
+
+Pending lanes: none (android, ios not part of this brief)
+Blocked tool calls: none. Die Rückfragen des Browsers kamen als `browser_dialog_opened` und wurden je mit `orca dialog accept` bestätigt (Schritt 2 und 4: zwei Aufrufe; Schritt 5, 6, 7: einer je Konto bzw. Verein).
+
+Zusätzliche Hinweise:
+- Ich habe nicht über eine Server-Logzeile bestätigt, dass die laufende App den Stand d2e0c0a ausliefert; die Anmeldung und Schritte liefen gegen den Port 3103 aus meinem Worktree. Der Start erfolgte frisch.
+- Zu Schritt 2: Die erste Aufnahme nach dem Löschen zeigte die Meldung nicht; die zweite zeigte sie. Das ist eine Zeitfrage (die Meldung erscheint nach einem kurzen Moment), kein Fehlen.
+- Der Konto-Dialog und der Verein-Löschen-Dialog (Schritt 7) zeigten die Bestätigungstexte: „Account „Probe Physio“ endgültig löschen? Alle zugehörigen Daten gehen verloren.“, „Account „Probe Trainer“ endgültig löschen? Alle zugehörigen Daten gehen verloren.“ und „Verein „Löschprobe“ inkl. aller Mannschaften löschen? Zugeordnete Athleten verlieren ihr Team.“
+- Stand nach dem Durchgang (Lead aufräumen): Probe A (Mannschaft) und Probe A2 (Konto) sind noch da; Probe Physio (Konto) noch da. Verein „Löschprobe“ ist gelöscht.
+- Die App (Port 3103) wurde gestoppt, der Headless-Tab geschlossen. Keine Datei im Worktree angelegt; keine Befehle gegen die Datenbank.
+
 
 ### CI
 
