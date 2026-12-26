@@ -6,12 +6,14 @@ Plan: hg/implementation_plan/ath-6b9.md — Löschen von Mannschaft, Verein und 
 
 ### Dispatched
 - Critical: Planprüfung Runde 1 · dispatch ctx_0119b3da781a · worktree ath-6b9-plan-review → concerns, 2 a und 9 h, eingearbeitet
+- Backend: Durchgang 1 · dispatch ctx_6cbd11bf1746 · worktree ath-6b9-loeschen-melden → Regel, drei Aktionen, Test; sieben Gegenproben rot
 
 ### Cross-agent adjustments
-- none
+- Backend gibt zusätzlich zu `ActionResult` das Feld `zeile` (weg/bleibt/unbekannt) zurück. Vom Lead übernommen: Davon hängt der Ort der Meldung ab.
 
 ### Blocked tool calls
 - Critical (Planprüfung): none.
+- Backend: none.
 
 ### Review
 
@@ -67,4 +69,74 @@ Not checked:
   - `selectAll` (`src/lib/supabase/selectIn.ts:293`) nicht im Einzelnen gelesen; ich nehme an, das ist der „vorhandene Helfer“.
   - Ladezeit: keine Seite ändert ihre Abfragen; nicht gezählt.
 
+Blocked tool calls: none
+
+## Backend report — ath-6b9
+Did:
+- Neu `src/lib/staff/loeschen.ts` (ohne Supabase-Import, Zugriffe hineingereicht; importiert nur `messageOf` aus `../actionGuard`):
+  - `mannschaftLoeschen({ mitSpielern, spielerLesen, kontoLoeschen, mannschaftEntfernen })`: Athleten lesen (Fehler → nichts löschen) → mit Spielern jedes Konto löschen, auch nach Fehler oder Ausnahme → **erneut lesen** → nur bei 0 Übrigen die Mannschaft löschen, sie kommt zuletzt. „Gelöscht“ zählt nur, wer bei `deleteUser` ohne Fehler war **und** beim erneuten Lesen fehlt. Ohne Spieler: zählen (Fehler → nichts löschen), dann Mannschaft löschen, Meldung nennt die Athleten ohne Mannschaft.
+  - `vereinLoeschen({ spielerZaehlen, vereinEntfernen })`: erst zählen (Fehler → nichts löschen), dann löschen; nie Konten.
+  - `kontoLoeschen({ profilLesen, kontoEntfernen })`: Profil lesen (Fehler → nichts löschen; nicht gefunden → nichts versucht), dann `deleteUser`.
+  - `ergebnisUnbekannt(message)`: Antwort für `guard`, wenn außerhalb der Regel etwas wirft (nicht „Nicht ausgeführt“ wie `guarded`, das wäre eine Behauptung).
+  - 0 Zeilen aus `.delete().select("name")` sind nie Erfolg.
+- `src/app/admin/teams/actions.ts`: `deleteTeam`, `deleteClub` geben `Promise<LoeschErgebnis>` zurück. `requireAdmin()` bleibt erste Zeile, außerhalb von `guard` (Redirect fliegt durch). `deleteTeam` liest Spieler mit `selectAll(admin, "profiles", "id, name, username", { filters: { team_id: id, role: "player" }, orderBy: "id" })` (wirft bei Fehler, blättert über 1 000), löscht die Mannschaft mit `.delete().eq("id", id).select("name")`. `deleteClub` zählt mit dem Service-Client (`selectAll` auf `teams` des Vereins, dann `count: "exact", head: true` auf `profiles` mit `role = player` und `team_id in …`; keine Zahl → Fehler → nicht gelöscht), löscht weiter mit dem Client des Nutzers (RLS) und `.select("name")`. `revalidatePath` läuft immer, auch nach Teilerfolg; `deleteClub` revalidiert jetzt zusätzlich `/admin/players` (Athleten verlieren dort ihre Mannschaft).
+- `src/app/admin/players/actions.ts`: `deleteAccount` gibt `Promise<LoeschErgebnis>` zurück, liest Name/Benutzername und ruft `kontoLoeschen`. Übrige Aktionen beider Dateien unverändert (ath-o4h).
+- Neu `scripts/test-loeschen.mjs` (143 Prüfungen; optionales Argument = andere Quelldatei, für die Gegenproben). Attrappe wie Supabase: `deleteUser` → `{ data, error }` oder wirft; `.delete().select()` → `[]` bei 0 Zeilen; Leser wirft. Jeder Aufruf protokolliert, Reihenfolge geprüft.
+- Keine Komponente angefasst; `ARCHITEKTUR.md` nicht (Plan: Doku-Durchgang).
+
+**Schnittstelle für frontend**
+- Rückgabe aller drei Aktionen: `LoeschErgebnis = { ok: boolean; message: string; zeile: "weg" | "bleibt" | "unbekannt" }` aus `@/lib/staff/loeschen`. Das ist ein `ActionResult` plus Feld `zeile` (Abweichung vom Wortlaut „ActionResult“, bewusst: `ok` allein trennt „Zeile steht noch“ nicht von „unbekannt“, und davon hängt der Ort der Meldung ab).
+- `ok: true` ⇒ immer `zeile: "weg"` (Zeile ist gelöscht → Meldung an festem Ort).
+- `ok: false, zeile: "bleibt"` ⇒ Zeile steht noch (nichts oder nur Konten gelöscht) → Meldung an der Zeile / Vereinskarte / im offenen Dialog.
+- `ok: false, zeile: "unbekannt"` ⇒ ob die Zeile steht, ist offen (Anfrage abgebrochen oder 0 Zeilen = schon gelöscht oder keine Berechtigung) → Meldung an festem Ort und `router.refresh()`. Vorschlag; entscheidet frontend/Lead.
+- Wirft der Aufruf im Browser: kein Ergebnis da, Plan-Text „Ergebnis unbekannt. Bitte prüfen, was noch da ist.“ bleibt Sache des Frontends.
+- Meldungen ( {…} = eingesetzt, […] = nur wenn zutreffend, „Meldung: …“ = technischer Text, steht nur hinter einem Satz, höchstens 3 verschiedene, `; `-getrennt; Namen sortiert, höchstens 8, sonst „ und {k} weitere“):
+  - `deleteTeam` weg: „Mannschaft „{Name}“ gelöscht.“ · „Mannschaft „{Name}“ gelöscht, mit {1 Athletenkonto | n Athletenkonten}.[ {1 weiteres Konto war | k weitere Konten waren} schon nicht mehr da.]“ · ohne Spieler: „Mannschaft „{Name}“ gelöscht.[ 1 Athlet ist jetzt ohne Mannschaft; sein Konto besteht weiter. | n Athleten sind jetzt ohne Mannschaft; ihre Konten bestehen weiter.]“
+  - `deleteTeam` bleibt: „Nichts gelöscht: Die Athleten der Mannschaft ließen sich nicht {lesen | zählen}. Meldung: …“ · „{k} von {n} Athletenkonten gelöscht.[ Nicht gelöscht: {Namen}. Diese Konten haben vermutlich eigene Einträge (etwa als Autor) und lassen sich deshalb nicht löschen.][ Während des Löschens neu in der Mannschaft: {Namen}.] Die Mannschaft bleibt bestehen.[ Meldung: …]“ · „{k} von {n} Athletenkonten gelöscht.[ Nicht gelöscht: {Namen}.] Ob noch Athleten in der Mannschaft sind, ließ sich nicht prüfen; die Mannschaft bleibt bestehen. Meldung: …“ · „{k Athletenkonten gelöscht, aber die Mannschaft | Die Mannschaft} wurde nicht gelöscht. Meldung: …“
+  - `deleteTeam` unbekannt: „{k Athletenkonten gelöscht, aber die Mannschaft | Die Mannschaft} wurde nicht gelöscht: nicht gefunden (schon gelöscht?) oder keine Berechtigung.“ · „[{k Athletenkonten} gelöscht. ]Ob die Mannschaft gelöscht ist, ist unbekannt. Die Anfrage ist abgebrochen. Bitte die Seite neu laden und prüfen, was noch da ist. Meldung: …“
+  - `deleteClub` weg: „Verein „{Name}“ gelöscht.[ 1 Athlet ist jetzt ohne Mannschaft; sein Konto besteht weiter. | n Athleten sind jetzt ohne Mannschaft; ihre Konten bestehen weiter.]“
+  - `deleteClub` bleibt: „Nichts gelöscht: Die Athleten des Vereins ließen sich nicht zählen. Meldung: …“ · „Der Verein wurde nicht gelöscht. Meldung: …“
+  - `deleteClub` unbekannt: „Der Verein wurde nicht gelöscht: nicht gefunden (schon gelöscht?) oder keine Berechtigung.“ · „Ob der Verein gelöscht ist, ist unbekannt. Die Anfrage ist abgebrochen. Bitte die Seite neu laden und prüfen, was noch da ist. Meldung: …“
+  - `deleteAccount` weg: „Konto „{Name}“ gelöscht.“ (ohne Namen: „Konto gelöscht.“)
+  - `deleteAccount` bleibt: „Nichts gelöscht: Das Konto ließ sich nicht lesen. Meldung: …“ · „Konto „{Name}“ nicht gelöscht. Vermutlich hat es eigene Einträge (etwa als Autor) und lässt sich deshalb nicht löschen. Meldung: …“
+  - `deleteAccount` unbekannt: „Konto nicht gefunden – vermutlich schon gelöscht.“ · „Ob das Konto „{Name}“ gelöscht ist, ist unbekannt. Die Anfrage ist abgebrochen. Bitte die Seite neu laden und prüfen, was noch da ist. Meldung: …“
+  - alle drei, unerwarteter Wurf außerhalb der Regel (z. B. Client): unbekannt, „Ergebnis unbekannt. Die Anfrage ist abgebrochen. Bitte die Seite neu laden und prüfen, was noch da ist. Meldung: …“
+- Gerätecheck, erwartete Texte: Schritt 4 „1 von 2 Athletenkonten gelöscht. Nicht gelöscht: {A2}. Diese Konten haben vermutlich … Die Mannschaft bleibt bestehen. Meldung: {Auth-Text}“; Schritt 7 „Verein „Löschprobe“ gelöscht. 1 Athlet ist jetzt ohne Mannschaft; sein Konto besteht weiter.“ (aus der Regel abgeleitet, nicht im Browser gesehen).
+- Heute (vor dem Frontend-Durchgang) ändert sich sichtbar nichts: `PlayersManager.tsx:780` (`deleteAccount(player.id).then(onClose)`) schließt den Dialog weiter auch bei Misserfolg; `TeamsManager.tsx:175`, `:391` ignorieren das Ergebnis. `tsc` meldet das nicht. Das sind alle drei Aufrufer (grep `deleteTeam|deleteClub|deleteAccount` in `src`).
+
+Why:
+- Mannschaft zuletzt und erst nach erneutem Lesen: So ist die Invariante „keine Mannschaft weg, solange ein mitzulöschendes Konto besteht“ an einer Messung festgemacht, nicht an den Antworten von `deleteUser` (critical Runde 1; Neuzugang, zweiter Tab). Bricht die Funktion mittendrin ab, steht die Mannschaft noch.
+- Gelöscht-Zahl = Erfolg **und** beim erneuten Lesen fehlend: die Meldung kann nie mehr nennen als weg ist (Gegenprobe f).
+- B-06-Satz statt „erneut versuchen“ (critical Runde 1); er erscheint nur bei Konten, die schon vorher in der Mannschaft waren, nicht bei Neuzugängen.
+- `deleteClub` löscht weiter mit dem Client des Nutzers: RLS bleibt zweite Sperre, ihre Ablehnung (0 Zeilen) wird jetzt gemeldet. Gezählt wird mit dem Service-Client, damit die Zahl nicht von Leserechten abhängt.
+- Keine Namen in Server-Protokollen: Die Regel wirft nie; Würfe aus den Lesern tragen nur Tabelle und DB-Text. `guard` protokolliert nur Würfe außerhalb der Regel.
+
+Evidence:
+- `node scripts/test-loeschen.mjs` → `OK – 143 Pruefungen gruen.`
+- Ohne Mutation, Kopie in Scratch (`node …/backend/gegenproben.mjs --heil`) → `exit 0 · OK – 143 Pruefungen gruen.`
+- Gegenproben, je Kopie unter `/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-6b9-loeschen-melden/backend/mut-<name>/staff/loeschen.ts`, Läufer `…/backend/gegenproben.mjs` (prüft, dass der Ersetzungstext genau einmal vorkommt). Alle rot, Exit 1; die gemeinte Assertion jeweils dabei:
+  - (a) Lesefehler verworfen (`.catch(() => [])`): 4 von 143 rot, u. a. `FAIL (a) Lesefehler: kein Konto, keine Mannschaft geloescht`, `FAIL ohne Spieler, Zaehlen scheitert: nichts geloescht`. Grün blieb `(a) … nicht ok, Zeile bleibt` (die Attrappe wirft beim zweiten Lesen erneut), deshalb prüft die Protokoll-Assertion.
+  - (b1) `deleteUser`-Fehler verworfen (Mannschaft): 4 von 143 rot, u. a. `FAIL (b) deleteUser-Fehler: Meldung`. Schmal: Weil erneut gelesen wird, bleibt die Mannschaft trotzdem stehen; verloren gehen nur der technische Text und die Zahl im Fall „schon weg“.
+  - (b2) Fehler verworfen (einzelnes Konto): 1 von 143 rot, `FAIL (b) Konto: Fehler wird gemeldet (B-06)`.
+  - (c1) Ausnahme von `deleteUser` nicht gefangen: 4 von 140 rot, u. a. `FAIL (c) Ausnahme: gefangen, nicht ok, Zeile bleibt`, `FAIL (c) Ausnahme: das dritte Konto wird trotzdem versucht, Mannschaft nicht`.
+  - (c2) Ausnahme beim einzelnen Konto nicht gefangen: 2 von 140 rot, `FAIL (c) Konto: Ausnahme → unbekannt`.
+  - (d) Mannschaft vor den Konten: rot `FAIL (d) Mannschaft nach allen Konten und nach dem erneuten Lesen`, `FAIL (d) alle Konten scheitern: Mannschaft nie angefasst`, `FAIL alles gut: Reihenfolge …`. Das Skript bricht danach in Fall 8 („Mannschaft wirft“) mit der ungefangenen Ausnahme ab, deshalb keine Schlusszeile; Exit 1.
+  - (e) 0 Zeilen als Erfolg: 3 von 143 rot, `FAIL (e) 0 Zeilen: Ergebnis`, `FAIL (e) 0 Zeilen ohne Spieler: Ergebnis`, `FAIL (e) Verein: 0 Zeilen (RLS) kein Erfolg`.
+  - (f1) Zahl aus `deleteUser`-Antworten (`geklappt.size`): 1 von 143 rot, `FAIL (f) Erfolg gemeldet, Konto noch da: zaehlt nicht als geloescht`. (f2) alle als gelöscht gezählt (`vorher.length`): 5 von 143 rot, u. a. dieselbe Zeile und `FAIL (b) deleteUser-Fehler: Meldung`.
+  - (g) kein erneutes Lesen: 11 von 143 rot, u. a. `FAIL (g) erneutes Lesen haelt die Mannschaft: nicht geloescht`, `FAIL (g) Neuzugang: Mannschaft nicht geloescht`.
+- `node scripts/check.mjs loeschen` → `GRUEN – tsc und 1 Testskripte (3.0 s)`.
+- `npx tsc --noEmit` → ohne Ausgabe, Exit 0.
+- `node scripts/check.mjs` (voll, einmal) → `GRUEN – tsc und 118 Testskripte (161.1 s)`.
+- Nicht gelaufen: `next build`, `next lint` (nicht meine Checks); nichts gegen den lokalen Stack, kein `deleteUser` aufgerufen (Brief). Die Verdrahtung in den Aktionen (Filter `role = player` und `team_id`, `requireAdmin` zuerst, Client-Wahl) hat keinen Test (Plan: critical liest, Gerätecheck löst aus).
+- Offene Achsen, bewusst nicht abgedeckt:
+  - Supabase gibt Netzfehler bei `deleteUser` und bei `.delete()` meist als `error` **zurück**, nicht als Wurf (`AuthRetryableFetchError`; PostgREST-Fetchfehler). Dann heißt es „nicht gelöscht“/„bleibt“, obwohl das Ergebnis offen sein kann. Bei der Mannschaft korrigiert das erneute Lesen Zahl und Entscheidung; beim einzelnen Konto und beim Löschen der Mannschaftszeile selbst nicht (selten, die Liste zeigt nach dem Neuladen den wahren Stand). Vorschlag Klasse h.
+  - Wortlaut des Auth-Fehlers bei Autor-Fremdschlüssel nicht gesehen (device Schritt 5 liest ihn ab).
+  - Zwischen Zählen und Löschen beim Verein (und bei der Mannschaft ohne Spieler) kann sich die Zahl ändern; „vorher gezählt“ wie im Plan.
+- Aufrufer, mechanisch (`grep -rn "deleteTeam\|deleteClub\|deleteAccount\|staff/loeschen" src`): nur die zwei Aktionsdateien und `TeamsManager.tsx:54-55,175,391`, `PlayersManager.tsx:12,780`.
+- Zurückgelassen: im Worktree nur die vier Dateien des Auftrags (`git status`: 2 M, 2 ??). In Scratch: `gegenproben.mjs`, `mut-heil/`, `mut-a-…/` bis `mut-g-…/` (je `staff/loeschen.ts` + `actionGuard.ts`). Das Testskript legt seine Kompilate unter dem System-Temp ab (`loeschen-*`), wie `test-staff-zuordnung.mjs`.
+
+Questions raised:
+- Keine Rückfrage gestellt. Zur Entscheidung des Leads: Feld `zeile` zusätzlich zu `ActionResult` (siehe Schnittstelle). Doku-Durchgang: Zeile in `ARCHITEKTUR.md` für `lib/staff/loeschen` steht noch aus (Plan § Documentation).
+- Sensible Daten: Die Meldungen tragen Namen von Athleten (auch Minderjähriger) an den Browser des Admins; keine Gesundheitswerte, nichts ins Server-Protokoll. Der Gerätecheck sollte nur die Probekonten zeigen (Screenshots bleiben ohnehin in Scratch).
+Blockers: none
 Blocked tool calls: none
