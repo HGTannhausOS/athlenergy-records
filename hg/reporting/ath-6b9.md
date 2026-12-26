@@ -12,6 +12,7 @@ Plan: hg/implementation_plan/ath-6b9.md — Löschen von Mannschaft, Verein und 
 - Backend: Durchgang 2, F1 bis F6 · dispatch ctx_9a26acadd8ad → behoben, 206 Prüfungen, 12 Gegenproben rot
 - Frontend: Durchgang 2, F7 und F8 · dispatch ctx_8d3e80db5b5f → gemeinsame Meldung in `Feedback.tsx`, im Dialog nur einmal; voller check.mjs grün (118 Skripte)
 - Critical: Diff Runde 2 an 1210086 · dispatch ctx_3171711dbe08 · worktree ath-6b9-r2 → pass, 2 h
+- Backend: Durchgang 3, 2 h aus Runde 2 und ath-90a · dispatch ctx_c65c5b7d1bd1 → behoben, 290 Prüfungen, 8 Gegenproben rot; vom Lead am Diff gelesen, Test und tsc selbst wiederholt (grün), keine alte Erwartung geändert. Rest nicht verfolgt: Scheitert zusätzlich das zweite Lesen, stehen Konten mit Zeitgrenze unter „nicht gelöscht"; die Meldung beginnt dort mit „Laut Anmeldedienst" und sagt, dass nicht geprüft werden konnte.
 
 ### Cross-agent adjustments
 - Backend gibt zusätzlich zu `ActionResult` das Feld `zeile` (weg/bleibt/unbekannt) zurück. Vom Lead übernommen: Davon hängt der Ort der Meldung ab.
@@ -405,3 +406,75 @@ Not checked:
 Blocked tool calls: none
 
 Leftovers: `/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-6b9-r2/critical/probe-head-fehler.mjs` (die Probe, nur lesend; kann als Beleg zu Befund 2 in die Records).
+
+## Backend report — ath-6b9 (Durchgang 3: zwei Befunde aus critical Runde 2 an 1210086, dazu ath-90a)
+
+Did:
+- `src/lib/staff/loeschen.ts`
+  - P3-1 Zeitgrenze: Neue Ursache `offen` in `ursacheVon` für Status 504 und 524. Sie wird zuerst geprüft, also auch bei `name: "AuthRetryableFetchError"` und auch ohne `name`.
+    - `kontoLoeschen`: Steht das Profil beim erneuten Lesen noch, ist das Ergebnis `zeile: "unbekannt"` mit Rat, in einer Minute neu zu laden. Ist das Profil weg, heißt es wie bisher „gelöscht“. Scheitert das Lesen, bleibt der bisherige „unbekannt“-Text.
+    - `mannschaftLoeschen`, Zweig „bleibt“: eigene Gruppe „Noch offen: {Namen}.“ zwischen „wiederholbar“ und „unklar“. Dafür hat `gruppe` einen dritten Parameter für das Präfix bekommen (Standard „Nicht gelöscht“). Die Mannschaft bleibt wie bisher. Die Summe stimmt weiter, weil die vier Gruppen `alt` vollständig aufteilen.
+  - P3-3 (ath-90a), Ursache: Den B-06-Satz („eigene Einträge“) gibt es nur noch bei `status === 500`. Jede andere Ablehnung (429, 404, 505, …) wird `unklar` und bekommt keinen Satz zur Ursache. Als `dienst` gilt `name === "AuthRetryableFetchError"`, Status 0 oder ein Status aus der Liste `GATEWAY = [502, 503, 520, 521, 522, 523, 530]`. Das ist die Liste `NETWORK_ERROR_CODES` aus auth-js (`node_modules/@supabase/auth-js/dist/main/lib/fetch.js:32`) ohne die Zeitgrenzen. Bisher stand dort `≥ 502`.
+  - P3-3 (ath-90a), Kürzung: `meldung()` kürzt den zusammengesetzten technischen Text auf höchstens 200 Zeichen. Ein längerer Text wird zu 199 Zeichen plus „…“ (`MAX_TECHNIK = 200`).
+  - P3-2: neue Funktion `export function technischerText(message, status)`. Sie gibt den getrimmten Text zurück, bei leerem Text `HTTP {status}`, ohne Status „ohne Text“. Die Funktion liegt in `lib`, damit der Test sie prüfen kann; die Aktion selbst kompiliert er nicht.
+  - Kopfkommentar `ZEILE` und Typkommentar `KontoAntwort` an die neue Einteilung angepasst.
+- `src/app/admin/teams/actions.ts` (`deleteClub`):
+  - Join-Hinweis über die Spalte: `teams!team_id!inner(club_id)` statt `teams!profiles_team_id_fkey!inner(club_id)`.
+  - Neu `status` aus der Antwort. Im Fehlerfall `throw new Error(\`profiles: ${technischerText(error.message, status)}\`)`.
+  - Import um `technischerText` erweitert, Kommentar angepasst.
+- `scripts/test-loeschen.mjs`:
+  - Neue Antworten der Attrappe: `timeout` (504), `cf524`, `timeoutOhneName`, `gatewayOhneName` (502), `netzOhneName` (0), `zuViele` (429), `http505`, `lang200`, `lang201`, dazu `zeilenAntwort("html")` (Gatewayseite ohne `code`, 764 Zeichen, mit Node gezählt).
+  - Neue Abschnitte: 12c (Mannschaft, Zeitgrenze), 12d (Mannschaft, Ursache), 12e (Kürzung), Konto P3-1 und P3-3, Verein und `technischerText` (P3-2).
+  - 206 → 290 Prüfungen. Vorhandene Fälle sind nicht verändert.
+- Schnittstelle `ok`, `message`, `zeile` unverändert. Von außen neu ist nur der Export `technischerText`.
+
+Geänderte Meldungstexte ({…} wird eingesetzt, […] steht nur, wenn es zutrifft):
+1. `deleteAccount`, Status 504/524, Profil steht noch. Alt: `bleibt` „Konto „{Name}“ nicht gelöscht. Der Anmeldedienst war nicht erreichbar; ein neuer Versuch kann helfen. Meldung: …“ (504 ohne `name`: B-06-Satz). Neu: `unbekannt` „Ob das Konto „{Name}“ gelöscht ist, ist noch offen. Der Anmeldedienst hat nicht rechtzeitig geantwortet. Bitte die Seite in einer Minute neu laden. Meldung: …“.
+2. `deleteTeam`, Zweig „bleibt“, Konten mit 504/524. Alt: unter „ Nicht gelöscht: {Namen}. Der Anmeldedienst war nicht erreichbar; …“. Neu: „ Noch offen: {Namen}. Der Anmeldedienst hat nicht rechtzeitig geantwortet. Bitte die Seite in einer Minute neu laden.“ Reihenfolge: abgelehnt (500), wiederholbar, noch offen, ohne Ursache, nicht mehr in der Mannschaft, neu zugeordnet, „Die Mannschaft bleibt bestehen.“, Meldung.
+3. `deleteAccount` und `deleteTeam`, Ablehnung mit einem anderen Status als 500 (429, 404 bei noch vorhandenem Profil, 505–519, …). Alt: B-06-Satz („Vermutlich hat es eigene Einträge …“ bzw. „Diese Konten haben vermutlich eigene Einträge …“), bei 505–519 der Satz „nicht erreichbar“. Neu: kein Satz zur Ursache, also „Konto „{Name}“ nicht gelöscht. Meldung: …“ bzw. „ Nicht gelöscht: {Namen}.“.
+4. Alle Meldungen: Der Teil nach „ Meldung: “ ist jetzt höchstens 200 Zeichen lang. Längere Texte enden nach 199 Zeichen mit „…“.
+5. `deleteClub`, Zählen scheitert mit leerem Text. Alt: „Nichts gelöscht: Die Athleten des Vereins ließen sich nicht zählen. Meldung: profiles:“. Neu: „… Meldung: profiles: HTTP {Status}“, lokal gemessen 400.
+- Unverändert: alle Texte bei Status 500 (B-06), bei Status 0, bei 502/503/520–523/530 und alle Texte von Mannschaft und Verein ohne Kontofehler.
+
+Why:
+- P3-1: Ein Timeout am Gateway sagt nichts darüber, ob GoTrue danach noch löscht. Das erneute Lesen misst nur den Augenblick. „Nicht gelöscht“ samt Rat zum neuen Versuch wäre eine Behauptung über einen Zustand, der sich noch ändert (Satz 3). Beim Konto passt deshalb `unbekannt`, beim Neuladen in einer Minute zeigt sich der Stand. Bei der Mannschaft gilt die Invariante unverändert: Gelöscht wird nur, wenn beim zweiten Lesen niemand mehr da ist.
+- P3-3: Der Brief verlangt „jede andere Ablehnung ohne Ursache“. Mit `≥ 502` hätte eine 505, die auth-js als `AuthApiError` liefert, weiter den Satz „nicht erreichbar“ bekommen, also eine geratene Ursache. Deshalb gilt jetzt die Liste aus auth-js. Gekürzt wird in `meldung()`, weil dort alle technischen Texte zusammenlaufen.
+- P3-2: Den Spaltennamen `team_id` gibt es nachweislich (0007), der Name der Beschränkung ist in der echten Datenbank ungeprüft. HEAD-Antworten haben keinen Inhalt, deshalb fehlte der Text. Mit dem Status sieht der Admin wenigstens, dass die Anfrage abgelehnt wurde.
+
+Evidence:
+- `node scripts/test-loeschen.mjs` → `OK – 290 Pruefungen gruen.`
+- `node scripts/check.mjs loeschen` → `GRUEN – tsc und 1 Testskripte (3.3 s)`.
+- `npx tsc --noEmit` → keine Ausgabe, Exit 0. Damit passt auch der neue Select-Text `teams!team_id!inner(club_id)` zum Typ des Clients.
+- Gegenproben an Kopien. Läufer: `/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-6b9-loeschen-melden/backend/gegenproben-3.mjs`; jeder Ersetzungstext muss genau einmal vorkommen. Kopien liegen unter `…/backend/mut3-<name>/staff/loeschen.ts`. Die heile Kopie (`--heil`) ergibt Exit 0 mit `290 Pruefungen gruen`. Alle 8 Mutationen enden mit Exit 1 und werden nur an den gemeinten Fällen rot:
+  - `P3-1-zeitgrenze-wie-dienst` (`ZEITGRENZE = []`): 6/290 rot, die drei Fälle „P3-1 Mannschaft: 504 und 500 gemischt / 524 ebenso offen / 504 ohne name ebenso offen“ und die drei Fälle „P3-1 Konto: 504, Profil noch da → unbekannt / 524 → unbekannt / 504 ohne name → unbekannt“.
+  - `P3-1-konto-offen-als-bleibt` (Zweig „offen“ beim Konto abgeschaltet): 3/290, die drei Fälle „P3-1 Konto …“.
+  - `P3-1-mannschaft-offen-als-nicht-geloescht` (Präfix „Nicht gelöscht“ statt „Noch offen“): 3/290, die drei Fälle „P3-1 Mannschaft …“.
+  - `P3-2-leerer-text-ohne-status` (`technischerText` gibt den leeren Text zurück): 4/290, „P3-2 technischerText: leer → Status“, „nur Leerraum → Status“, „weder Text noch Status“, „P3-2 Verein: Zaehlen scheitert mit leerem Text“.
+  - `P3-3-status-ohne-name` (nur `name` entscheidet): 3/290, „P3-3 Mannschaft: 502 und Status 0 ohne name → Dienst-Satz“, „P3-3 Konto: 502 ohne name → Dienst-Satz“, „P3-3 Konto: Status 0 ohne name → Dienst-Satz“.
+  - `P3-3-b06-fuer-alle` (`return "eintraege"`): 4/290, „P3-3 Mannschaft: 429, 404, 505 ohne geratene Ursache“, „P3-3 Konto: 429 → keine Ursache“, „404, Profil noch da → keine Ursache“, „505 (AuthApiError) → keine Ursache“.
+  - `P3-3-gateway-ab-502` (der vorige Stand `s >= 502`): 2/290, die beiden 505-Fälle.
+  - `P3-3-ungekuerzt`: 3/290, „P3-3 HTML-Seite: Laenge des technischen Textes“, „Anfang erhalten, Auslassung am Ende“, „P3-3 Konto: 201 Zeichen → 199 und Auslassung“. Den Fall mit genau 200 Zeichen trifft diese Mutation zu Recht nicht. Er sichert die andere Seite der Grenze.
+- P3-2, Zählprobe wiederholt, nur lesend, am lokalen Stack (`scripts/stack-status.sh` → up, API-Port 55321). Lauf: `scripts/stack-env.sh node /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-6b9-loeschen-melden/backend/probe-verein-zaehlen-3.mjs`. Die Abfrage ist wortgleich mit der Aktion, verglichen wird mit SQL über `docker exec … psql` in `begin transaction read only … rollback`. Ausgabe, Exit 0:
+  - `Fremdschluessel profiles → teams (lokal): profiles_team_id_fkey`
+  - `Verein 32b032e0…  SQL 82  Join 82 (HTTP 200)  gleich  · ohne !inner: 82`
+  - `Verein 00000000…  SQL 0  Join 0 (HTTP 200)  gleich  · ohne !inner: 82` (erfundene ID)
+  - `Falscher Hinweis: {"status":400,"count":null,"message":""} → leerer Text mit Status (technischerText setzt HTTP 400)`
+  - `Bestand profiles|teams|clubs vorher 86|5|1, nachher 86|5|1: unveraendert`
+  - Exit 0 gibt es nur bei 0 Abweichungen, unverändertem Bestand, einer abweichenden Gegenprobe ohne `!inner` und einem falschen Hinweis, der mit leerem Text und Status scheitert. Die Probe kann also rot werden.
+  - Grenze wie in Durchgang 2: lokal 1 Verein mit allen 82 Athleten. Ob der Hinweis über die Spalte auch in der echten Datenbank auflöst, ist eine Vermutung, ich kann sie nicht prüfen. Er braucht genau einen Fremdschlüssel auf `profiles.team_id`, der auf `teams` zeigt. Diese Abfrage bestätigt oder widerlegt sie: `select conname, pg_get_constraintdef(oid) from pg_constraint where conrelid = 'public.profiles'::regclass and confrelid = 'public.teams'::regclass and contype = 'f';` (erwartet: genau eine Zeile mit `FOREIGN KEY (team_id) REFERENCES teams(id) …`; der Name darf anders lauten). Ohne einen solchen Schlüssel scheitert auch das `teams(…)`-Einbetten in `lib/auth.ts:26` bei jeder Anmeldung.
+- Aufrufer, mechanisch: `grep -rn "profiles_team_id_fkey\|technischerText\|ursacheVon" src scripts`. Den alten Namen gibt es nicht mehr. `technischerText` wird nur in `teams/actions.ts:209` und im Test gerufen, `ursacheVon` nur in `loeschen.ts` (`:189`, `:341`).
+- Nicht gelaufen: der volle `check.mjs`, `next build`, der Gerätecheck. Kein `deleteUser` gegen den Stack, keine Schreibzugriffe auf ihn.
+- Bewusst nicht abgedeckt bzw. offen:
+  - Der Zweig, in dem das erneute Lesen scheitert („Laut Anmeldedienst …, nicht gelöscht: {Namen}.“), führt Konten mit 504/524 weiter unter „nicht gelöscht“. Laut Dienst ist das nicht genau, denn er hat nicht geantwortet. Ich habe es nicht geändert, weil der Brief die Gruppe nur für den gemessenen Zweig nennt. Vorschlag: Befund h, Größe S, im Bead ath-90a oder als neuer Befund, Datei `src/lib/staff/loeschen.ts`.
+  - Ob Supabase' Gateway vor GoTrue abbricht und welchen Status GoTrue für B-06 liefert (500 angenommen), bleibt ungeprüft, wie critical festgehalten hat.
+  - Die Verdrahtung in `deleteClub` (dass `status` aus der Antwort kommt) prüft kein Test, nur die Probe am Stack und tsc.
+- Zurückgelassen: Im Worktree sind 3 Dateien geändert (`git status --short`: `M` `scripts/test-loeschen.mjs`, `src/app/admin/teams/actions.ts`, `src/lib/staff/loeschen.ts`; `git diff --stat`: +199/−22). In Scratch neu: `gegenproben-3.mjs`, `probe-verein-zaehlen-3.mjs`, `mut3-*` (8 Mutationen und `mut3-heil`, je `staff/loeschen.ts` und `actionGuard.ts`). Das Testskript legt seine Kompilate wie bisher unter dem System-Temp ab (`loeschen-*`).
+
+Questions raised:
+- Keine Rückfrage gestellt.
+- Selbst entschieden, zur Prüfung durch den Lead: „wiederholbar“ ist jetzt auf die Gatewayliste von auth-js begrenzt statt `≥ 502` (siehe Why). Wer das nicht will, setzt die Mutation `P3-3-gateway-ab-502` als Code ein. Dann werden genau die beiden 505-Fälle rot.
+- Tracker: ath-90a ist mit diesem Durchgang erledigt (gekürzt, B-06 nur bei 500, Testfall über `status` ohne `name`), bis auf den oben genannten Rest im Zweig ohne zweites Lesen. Vorschlag: `fixed → ath-6b9` beim Abschluss.
+- Sensible Daten: Die Meldungen enthalten wie bisher nur Namen von Athleten in der Antwort an den Browser des Admins. Die Probe gibt keine Namen aus, nur gekürzte Vereins-IDs und Zahlen der Demodaten.
+
+Blockers: none
+Blocked tool calls: none
