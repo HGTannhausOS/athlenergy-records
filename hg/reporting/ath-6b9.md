@@ -11,6 +11,7 @@ Plan: hg/implementation_plan/ath-6b9.md — Löschen von Mannschaft, Verein und 
 - Critical: Diff Runde 1 an cca2fe0 · dispatch ctx_a02f1850bb9e · worktree ath-6b9-r1 → concerns, 0 a, 8 h
 - Backend: Durchgang 2, F1 bis F6 · dispatch ctx_9a26acadd8ad → behoben, 206 Prüfungen, 12 Gegenproben rot
 - Frontend: Durchgang 2, F7 und F8 · dispatch ctx_8d3e80db5b5f → gemeinsame Meldung in `Feedback.tsx`, im Dialog nur einmal; voller check.mjs grün (118 Skripte)
+- Critical: Diff Runde 2 an 1210086 · dispatch ctx_3171711dbe08 · worktree ath-6b9-r2 → pass, 2 h
 
 ### Cross-agent adjustments
 - Backend gibt zusätzlich zu `ActionResult` das Feld `zeile` (weg/bleibt/unbekannt) zurück. Vom Lead übernommen: Davon hängt der Ort der Meldung ab.
@@ -21,6 +22,7 @@ Plan: hg/implementation_plan/ath-6b9.md — Löschen von Mannschaft, Verein und 
 - Frontend: `next lint` nicht möglich, das Repo hat keine ESLint-Konfiguration (nicht angelegt).
 
 ### Review
+Diff Runde 2 an 1210086: **pass**, 2 h im Diff. Beide gehen mit ath-90a (gleiche Datei, Größe S) in einen kleinen Durchgang Backend 3; der Lead prüft ihn am Diff und am Test, ohne weitere Runde.
 Diff Runde 1 an cca2fe0: **concerns**, keine Klasse a, 8 h, alle im Diff. F1 bis F6 an Backend (Durchgang 2), F7 und F8 an Frontend (Durchgang 2). Hauptbefund: Supabase gibt Netzfehler als `error` zurück, die Regel nannte das „nicht gelöscht".
 
 ### Findings routed
@@ -348,3 +350,58 @@ Blockers: none
 Blocked tool calls: none (kein `next lint`, wie in Durchgang 1: keine ESLint-Konfiguration im Repo)
 
 Hinweis für den Lead (Doku): Zeile in `ARCHITEKTUR.md` „Wie zeigt eine Aktion ihr Ergebnis, das das Aushängen überlebt?" → `components/Feedback` (`SchliessbareMeldung`, `FesteMeldung`), wie von critical vorgeschlagen; bleibt beim Doku-Durchgang. Zweite Antwort auf dieselbe Frage bleibt `useActionResult.ts` (busy + Meldung; schließt bei Erfolg nach 1 100 ms, sein `catch` behauptet „konnte nicht abgeschlossen werden"); beim nächsten Umbau zusammenführen.
+
+## Critical review — ath-6b9
+Reviewing: diff `cca2fe0..1210086` an 1210086, depth standard, round 2
+Verdict: pass (zwei Befunde der Klasse h, beide im Diff, keiner blockiert)
+
+Kurz: Alle acht Befunde aus Runde 1 sind behoben, wie sie gemeint waren. Die Invariante hält weiter: Die Mannschaft wird nur gelöscht, wenn ein vollständiges zweites Lesen 0 Spieler ergibt (`loeschen.ts:204`, `:229`). Ein fehlendes Profil nach einem Fehler heißt „Konto gelöscht“, und das ist hier richtig: `profiles.id` hängt mit `on delete cascade` an `auth.users` (`0001_init.sql:14`), kein Code und keine Migration löscht eine `profiles`-Zeile allein, und gelesen wird mit dem Admin-Client ohne RLS. Die Summe gelöscht + nicht gelöscht + nicht mehr in der Mannschaft ergibt in allen drei Zweigen n. Offen bleiben zwei kleine Punkte. Erstens kann eine Zeitüberschreitung am Gateway (504/524) noch „nicht gelöscht“ melden, obwohl der Dienst die Löschung womöglich erst danach abschließt. Zweitens hängt die Zählung in `deleteClub` jetzt am Namen der Fremdschlüssel-Beschränkung in der echten Datenbank. Scheitert sie, steht in der Meldung ein leerer technischer Text (gemessen).
+
+Runde-1-Befunde, einzeln:
+  1. `kontoLoeschen` liest nach Fehler oder Wurf neu → behoben (`loeschen.ts:317-334`). Profil weg → `ok: true, weg`. Profil da → `bleibt`. Lesefehler → `unbekannt`. Bei Erfolg wird nicht erneut gelesen.
+  2. `entfernen`: Fehler ohne `code` → `unbekannt` → behoben (`:378-392`). Gegen die Bibliothek geprüft: `postgrest-js` setzt bei jedem Fetch-Fehler `code = ""` (`dist/index.cjs:332`, `:362`). Eine 2xx-Antwort mit unlesbarem Text wird zu `{ message: body }` ohne `code` (`:392`), dann ist das DELETE gelaufen und „unbekannt“ richtig. Eine Gateway-Antwort ohne `code` (Kong-JSON oder HTML, `:421`/`:432`) wird ebenfalls „unbekannt“. Das ist vorsichtig und behauptet nichts.
+  3. B-06-Satz nur bei `eintraege` → behoben (`:209-220`, `:328-333`). Was bleibt, gehört zu ath-90a (429/404, Zweig über `status` ohne Testfall). Eine weitere Spielart davon: Jede andere 500 (etwa eine Zeitüberschreitung der Datenbank in GoTrue) bekommt ebenfalls den B-06-Satz, also dieselbe Achse wie bei ath-90a. Kein neuer Befund.
+  4. `nichtMehrDa` in beiden Zweigen → behoben (`:199-200`, `:221`, `:234`). Zur Summe: `vorher` zerfällt in (geklappt ∧ ¬noch) = gelöscht, (¬geklappt ∧ ¬noch) = nicht mehr in der Mannschaft und (noch ∩ vorher) = `alt`. `alt` wird von den drei Gruppen `eintraege`/`dienst`/`unklar` vollständig aufgeteilt (`?? "unklar"` fängt „Erfolg gemeldet, doch noch da“). Im Zweig „bleibt“ steht also k + |Gruppen| + |nicht mehr| = n. Im Erfolgszweig ist `alt` leer. Im Zweig ohne zweites Lesen gilt geklappt.size + gescheitert.size = n. Doppelte IDs gibt es nicht, `spielerLesen` blättert mit `orderBy: "id"` (`teams/actions.ts:163`). `namen()` kürzt ab 8 Namen auf „und k weitere“, gezählt wird weiter.
+  5. „Laut Anmeldedienst“ → behoben (`:177-188`), dazu ein Kommentar „ab hier gemessen“ (`:191`).
+  6. `deleteClub` zählt über den Join → behoben, die Zahl stimmt lokal (82, wie in der Probe von backend; meine eigene Probe unten). Neuer Folgepunkt siehe Befund 2.
+  7. `PlayersManager`: kein doppelter Text → behoben (`PlayersManager.tsx:257`).
+  8. Gemeinsame Komponente in `Feedback.tsx` → behoben. `Feedback` selbst ist unverändert, der Diff hängt nur an (`Feedback.tsx:22-77`), die Datei ist weiter `"use client"`. Die 26 Dateien, die `Feedback` importieren, sind nicht berührt. Die Zeile in `ARCHITEKTUR.md` fehlt noch, für `Feedback` und auch für `lib/staff/loeschen` (grep leer). Beide stehen für den Doku-Durchgang an (Plan § Documentation, Hinweis von frontend), kein Befund.
+
+Findings:
+  - `src/lib/staff/loeschen.ts:58-63` (`ursacheVon`), `:328-334` (`kontoLoeschen`), `:209-219` (Mannschaft, Zweig „bleibt“). Problem: Ein Gateway-Timeout (504, 524) heißt, der Dienst dahinter arbeitet womöglich noch. Das erneute Lesen kommt sofort und findet das Profil, also meldet die Regel `bleibt` mit „nicht gelöscht. Der Anmeldedienst war nicht erreichbar; ein neuer Versuch kann helfen.“ Schließt GoTrue die Löschung danach ab, war „nicht gelöscht“ nur zum Zeitpunkt des Lesens wahr. Der Rat zum neuen Versuch führt dann zu „Konto nicht gefunden – vermutlich schon gelöscht“. Das ist der Rest der Achse aus Runde 1 („ein zurückgegebener Netzfehler lässt das Ergebnis offen“), diesmal in der Zeit. Die Invariante berührt es nicht: Die Mannschaft bleibt, solange beim Lesen jemand da ist. · Trigger: `deleteUser` für ein Konto mit viel abhängigen Daten dauert länger als die Zeitgrenze des Gateways. Ob das bei Supabase vorkommt, ist eine Vermutung, ungeprüft. · Fix: In `ursacheVon` die Zeitüberschreitungen 504 und 524 als eigene Ursache „offen“ führen. Beim Konto → `zeile: "unbekannt"`, „Ob das Konto … gelöscht ist, ist noch offen: Der Anmeldedienst hat nicht rechtzeitig geantwortet. Bitte in einer Minute neu laden.“ Bei der Mannschaft eine eigene Gruppe mit demselben Satz. Testfall: `authAntwort.timeout` mit `{ name: "AuthRetryableFetchError", status: 504 }` und noch vorhandenem Profil → `unbekannt`. · Owner: backend · Class: h — selten, die Mannschaft bleibt in jedem Fall stehen, und der nächste Klick klärt den Stand. Falsch ist nur die Aussage über einen Zustand, der sich noch ändert. · In diff: yes
+  - `src/app/admin/teams/actions.ts:197` (`deleteClub`, Hinweis `teams!profiles_team_id_fkey!inner`) und `:200`. Problem: (1) Der Hinweis nennt die Beschränkung beim Namen. Vorher brauchte die Zählung keinen Fremdschlüssel. Dass ein Fremdschlüssel profiles → teams in der echten Datenbank existiert, ist so gut wie sicher, denn `lib/auth.ts:26` bettet `teams(…)` bei jeder Anmeldung ein. Sein Name ist dort aber ungeprüft. `0007_teams.sql:24` legt ihn mit `add column if not exists … references` an. Bestand die Spalte schon vorher, hat die echte Datenbank keinen oder einen anders benannten Schlüssel. Ob das so ist, ist eine Vermutung, ich kann sie nicht prüfen. Diese Abfrage bestätigt oder widerlegt sie: `select conname from pg_constraint where conrelid = 'public.profiles'::regclass and confrelid = 'public.teams'::regclass and contype = 'f';` (erwartet: eine Zeile `profiles_team_id_fkey`). (2) Scheitert die Abfrage, ist der technische Text leer, gemessen. `head: true` macht daraus ein HEAD, und darauf antwortet PostgREST ohne Inhalt. Das ergibt `{ message: "" }` mit Status 400 (Probe unten). Der Admin liest dann „Nichts gelöscht: Die Athleten des Vereins ließen sich nicht zählen. Meldung: profiles:“ und kann den Verein nie löschen, ohne zu erfahren, warum. Das scheitert sicher, es geht nichts verloren. · Trigger: In der echten Datenbank heißt der Schlüssel anders, oder ein anderer Fehler tritt bei der Zählung auf. · Fix: Hinweis über die Spalte statt über den Namen: `teams!team_id!inner(club_id)`. Lokal gemessen ergibt das dieselbe Zahl, 82, und ist genauso eindeutig, falls `teams` später einen zweiten Schlüssel auf `profiles` bekommt. Dazu im `throw` den Status nennen, wenn der Text leer ist: `profiles: ${error.message || \`HTTP ${status}\`}`. · Owner: backend · Class: h — scheitert sicher, und der Name ist nach Postgres' Namensregel sehr wahrscheinlich richtig. Zeigt die Abfrage einen anderen Namen, ist es Klasse a: Kein Verein ließe sich mehr löschen. · In diff: yes
+
+Class closed: nein. Die Klasse „eine Meldung behauptet mehr, als gemessen wurde“ ist für die Achsen aus Runde 1 geschlossen. Netzfehler, die zurückgegeben statt geworfen werden, und Fehler ohne `code` werden jetzt gemessen statt gefolgert, die Attrappe baut die Fehler wie auth-js und postgrest-js (gegen `node_modules` gelesen), und die Gegenproben von backend gingen an der gemeinten Zeile rot. Offen sind diese Achsen:
+  (a) die Zeit: Timeout am Gateway, Dienst löscht danach weiter (Befund 1);
+  (b) die genannte Ursache bei 429, 404 und anderen 500, und der Zweig über `status` ohne `name` ohne Testfall (schon als ath-90a festgehalten);
+  (c) die Verdrahtung in den Aktionen: dass `deleteUser` und `.delete().select()` ihre Fehler unverändert durchreichen, mit `name`, `status` und `code`. Das prüft kein Test, die Testskripte kompilieren nur `lib/`. Gelesen ist es richtig (`players/actions.ts:188`, `teams/actions.ts:166-167`, `:205`). Erfolg, B-06 und die Zählung beim Verein sieht der Gerätecheck (Schritte 2, 4, 5, 7), einen zurückgegebenen Netzfehler sieht er nicht. Die Zählung in `deleteClub` hat keinen Test im Repo, nur die Probe von backend und meine im Scratch.
+
+Evidence:
+  - Gelesen: Bericht `ath-6b9.md` (Runde 1 critical, Durchgang 2 backend und frontend), Plan § Critical und § Device check, `git diff cca2fe0..1210086` ganz (6 Dateien), `src/lib/staff/loeschen.ts` ganz, `PlayersManager.tsx:190-280, 450-480, 600-630, 845-855`, `TeamsManager.tsx:300-345`, `Feedback.tsx` ganz, `players/actions.ts:170-193`, `teams/actions.ts:150-213`, `lib/auth.ts:20-29`.
+  - Bibliotheken in `node_modules`: `auth-js/dist/main/lib/fetch.js:32-40, 82, 122`. Netz → `AuthRetryableFetchError` mit Status 0. 502/503/504/520–524/530 → `AuthRetryableFetchError` mit Status. Alles andere → `AuthApiError` mit `status || 500`. `errors.js:238-240` setzt `name = 'AuthRetryableFetchError'`. `postgrest-js/dist/index.cjs:304-369` (Fetch-Fehler: `code = ""`, Status 0, ein DELETE wird nicht wiederholt, `:306`), `:375-444` (`processResponse`), `:4051`/`:5125` (`head` → HEAD).
+  - Fehlendes Profil = gelöschtes Konto: `grep` nach `delete from (public.)?profiles`, `delete from auth.users` in `supabase`/`scripts`/`src` → leer. Alle `from("profiles")` in `src` mit 2 Folgezeilen: 0 × `.delete()`. Einziger Bezug: `0001_init.sql:14` `references auth.users (id) on delete cascade`. Ein 404 „User not found“ mit verschwundenem Profil (zweiter Tab) ergibt „Konto gelöscht“. Das stimmt als Zustand.
+  - Status ≥ 502 gegen den Autor-Fremdschlüssel: Laut auth-js kommt eine Antwort von GoTrue mit 500 als `AuthApiError` (`eintraege`). Als `dienst` würde sie nur eingestuft, wenn ein Proxy die 500 zu ≥ 502 machte. Dafür gibt es keinen Anhalt. Ob GoTrue für B-06 wirklich 500 liefert, ist ungeprüft (der Gerätecheck liest es in Schritt 4/5 ab). `s >= 502` fasst auch 505–519 als `dienst`, die auth-js als `AuthApiError` liefert. Das gehört zur Achse (b) von ath-90a.
+  - `PlayersManager`, aus dem Code gelesen: Der Dialog hängt an `editing` (Zustand), nicht an der Liste (`:463-475`). Kein Effekt setzt `editing` nach `router.refresh()` zurück (`setEditing` nur `:236`, `:245`, `:452`, `:459`). Er bleibt also offen, auch wenn der Spieler aus `players` verschwindet.
+    - Erfolg: `setEditing(null)` → fest.
+    - „bleibt“: nur im Dialog, beim Schließen gelöscht (`:244`).
+    - „unbekannt“: bei offenem Dialog nur dort, nach dem Schließen fest (`imDialog` false, `meldung` bleibt).
+    - Meldung zu A bei offenem Dialog von B: fest über dem Dialog (`z-[60]` über `z-50`). Das ist gewollt.
+    - `TeamsManager`: Verhalten unverändert, nur die Komponente ist ersetzt.
+  - Probe, nur lesend, am lokalen Stack (`scripts/stack-status.sh` → up, 55321): `scripts/stack-env.sh node …/critical/probe-head-fehler.mjs`, die Abfrage aus `deleteClub` mit drei Hinweisen:
+    - `richtig   {"status":200,"count":82,"error":null}`
+    - `Spalte    {"status":200,"count":82,"error":null}`
+    - `falsch    {"status":400,"count":null,"error":{"message":""}}`
+    - Meldungstext daraus mit Node nachgebaut: `"Nichts gelöscht: Die Athleten des Vereins ließen sich nicht zählen. Meldung: profiles:"`.
+  - `node scripts/check.mjs loeschen` an 1210086 → `GRUEN – tsc und 1 Testskripte (12.2 s)`.
+  - Test, gelesen: Die neuen Fälle vergleichen das ganze Ergebnis über `check` (JSON-Gleichheit) oder das Protokoll. Ein geänderter Zweig ändert also Text oder `zeile` und wird rot. Eigene Mutationen habe ich nicht laufen lassen (standard). Ich stütze mich auf die 12 Gegenproben von backend, jede mit benannter roter Zeile. Die Attrappe antwortet jetzt wie die Bibliotheken (`authAntwort`, `zeilenAntwort` gegen die Stellen oben verglichen). Ein Timeout-Fall (504) fehlt, siehe Befund 1.
+  - Repo unberührt: `git status --short --untracked-files=all` → leer. Am Stack nichts geschrieben, kein `deleteUser`.
+
+Not checked:
+  - Den Wortlaut und Status von GoTrue bei B-06 und ob Supabase' Gateway vor GoTrue abbricht (Befund 1, Vermutung). Beides ließe sich nur mit einem echten `deleteUser` messen, und das war nicht erlaubt.
+  - Den Namen der Beschränkung in der echten Datenbank (Abfrage oben, für HG).
+  - Aussehen und Ansage der geteilten Meldung, Doppelklick: Gerätecheck.
+  - Ladezeit: Die Lade-Abfragen der Seiten sind unverändert, nicht gezählt. `deleteClub` braucht jetzt eine Runde statt zwei, das ist eine Aktion und keine Seite.
+
+Blocked tool calls: none
+
+Leftovers: `/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-6b9-r2/critical/probe-head-fehler.mjs` (die Probe, nur lesend; kann als Beleg zu Befund 2 in die Records).
