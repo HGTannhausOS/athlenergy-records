@@ -14,6 +14,7 @@ Plan: hg/implementation_plan/ath-6b9.md — Löschen von Mannschaft, Verein und 
 - Critical: Diff Runde 2 an 1210086 · dispatch ctx_3171711dbe08 · worktree ath-6b9-r2 → pass, 2 h
 - Backend: Durchgang 3, 2 h aus Runde 2 und ath-90a · dispatch ctx_c65c5b7d1bd1 → behoben, 290 Prüfungen, 8 Gegenproben rot; vom Lead am Diff gelesen, Test und tsc selbst wiederholt (grün), keine alte Erwartung geändert. Rest nicht verfolgt: Scheitert zusätzlich das zweite Lesen, stehen Konten mit Zeitgrenze unter „nicht gelöscht"; die Meldung beginnt dort mit „Laut Anmeldedienst" und sagt, dass nicht geprüft werden konnte.
 - Device: Runde 1 an d2e0c0a · dispatch ctx_2696814be353 (claude-haiku-5-5) · worktree ath-6b9-geraet → match, 8 von 8
+- Docs: dispatch ctx_06b7e7164793 (claude-sonnet-5-5) → ARCHITEKTUR, aenderungen, B-06, Fehlerarchiv; grosses-update unberührt (keine Migration)
 
 ### Cross-agent adjustments
 - Backend gibt zusätzlich zu `ActionResult` das Feld `zeile` (weg/bleibt/unbekannt) zurück. Vom Lead übernommen: Davon hängt der Ort der Meldung ab.
@@ -22,6 +23,7 @@ Plan: hg/implementation_plan/ath-6b9.md — Löschen von Mannschaft, Verein und 
 - Critical (Planprüfung): none.
 - Backend: none.
 - Frontend: `next lint` nicht möglich, das Repo hat keine ESLint-Konfiguration (nicht angelegt).
+- Critical Runde 1 und 2, Backend 2 und 3, Frontend 2, Device, Docs: none.
 
 ### Review
 Diff Runde 2 an 1210086: **pass**, 2 h im Diff. Beide gehen mit ath-90a (gleiche Datei, Größe S) in einen kleinen Durchgang Backend 3; der Lead prüft ihn am Diff und am Test, ohne weitere Runde.
@@ -31,6 +33,7 @@ Diff Runde 1 an cca2fe0: **concerns**, keine Klasse a, 8 h, alle im Diff. F1 bis
 - ath-1ow (b, S): Abbrechen in der zweiten Rückfrage löscht trotzdem. HG 26.12.: mit der neuen Verwaltungsseite.
 - ath-o4h (a, S): sechs Aktionen melden keinen Fehler. HG 26.12.: mit der neuen Verwaltungsseite.
 - ath-1p4 (h, M): Löschen anderer Zeilen verwirft Datenbankfehler.
+- ath-90a (h, S): technischer Text ungekürzt, Ursache bei 429/404. In dieser Aufgabe behoben (Backend 3, d2e0c0a, eigene Testfälle und Gegenproben).
 
 ### Device check
 Lead: Ergebnis gegen die Datenbank geprüft (Verein und beide Mannschaften weg, Konten A2 und Physio noch da, A1, B1 und Trainer weg; 5 Demo-Mannschaften unverändert), drei Bilder angesehen, Startdaten entfernt (86 Profile wie vorher). Berichtigung zum Bericht unten: Probe A ist nach Schritt 7 mit dem Verein gelöscht, nicht mehr da. Gemessen damit auch: GoTrue meldet einen Autor-Fremdschlüssel als „Database error deleting user“ mit Status 500 (der B-06-Satz erscheint nur bei 500).
@@ -61,8 +64,45 @@ Zusätzliche Hinweise:
 
 
 ### CI
+- d2e0c0a: grün, beide Jobs, Lauf 52011172582. Das ist der im Browser geprüfte Code.
+- 44487cb (nur Doku): grün, beide Jobs, Lauf 52012164650.
 
 ### Documentation
+## Documentation report — ath-6b9
+
+Did:
+- `ARCHITEKTUR.md`: neuer Abschnitt „Löschen und Meldungen“ (vor „Prüfwerkzeuge“) mit zwei Zeilen. (1) „Wann darf eine Mannschaft gelöscht werden, und was sagt die Meldung?“ → `lib/staff/loeschen` (`mannschaftLoeschen`, `vereinLoeschen`, `kontoLoeschen`, `ergebnisUnbekannt`, `technischerText`, Rückgabe `LoeschErgebnis`). (2) „Wie zeigt eine Aktion ein Ergebnis, das das Aushängen von Zeile oder Dialog überlebt?“ → `components/Feedback` (`SchliessbareMeldung`, `FesteMeldung`), mit `components/useActionResult` als vorhandener zweiter Antwort, beim nächsten Umbau zusammenzuführen. Vorher geprüft: Zu beiden Fragen gab es keine Zeile (grep nach `Feedback`, `useActionResult`, `staff/`, „Löschen“ fand nur die RPE-Zeile).
+- `docs/aenderungen.md`: eine Zeile (Branch, Änderung für HG, keine Migration, kein Schritt).
+- `docs/befunde.md`: B-06 bleibt „offen“, mit Zusatz, dass das Scheitern seit ath-6b9 gemeldet wird.
+- `docs/fehlerarchiv.md`: zwei Zeilen (siehe unten).
+- `docs/grosses-update.md`: nicht geändert.
+- Danach `git grep`: `technischerText`, `ergebnisUnbekannt`, `SchliessbareMeldung`, `FesteMeldung` und die drei Regel-Funktionen stehen im Code. `node scripts/check.mjs` (voll, einmal): `GRUEN – tsc und 118 Testskripte (158.8 s)`.
+
+Why:
+- Zeilen und Funktionsnamen aus dem Diff (`41c0694..d2e0c0a`) und `grep -n "^export" src/lib/staff/loeschen.ts`; `components/Feedback` und `useActionResult` aus dem Hinweis von frontend und critical (Runde 1, Befund 10) im Bericht.
+- Zwei Fehlerarchiv-Zeilen statt einer: Es sind zwei Vorfälle mit zwei verschiedenen Mustern und zwei verschiedenen Gegenmitteln. (1) Der Ursprungsfehler (Fehler verworfen, Mannschaft trotzdem gelöscht, niemand informiert) ist „Leerwert als Messwert“: Scheitern sieht aus wie Erfolg. (2) Die Attrappe, die Netzfehler warf, wo die Bibliotheken sie zurückgeben, ist „Prüfwerkzeug ohne Zähne“: freundlicher als die Wirklichkeit, Test grün. In einer Zeile wären die Muster nicht mehr getrennt zählbar (Regel: ein vorhandener Musternamen je Vorfall). Zeile 2 nennt 143 → 290 Prüfungen; 143 steht im Bericht (Backend 1), 290 im Bericht (Backend 3), nicht neu gerechnet.
+- `grosses-update.md`: Nichts gehört dorthin. Die Datei führt nur Migrationen mit Reihenfolge, Zählabfrage und Rückweg. Dieser Task hat keine Migration (Storage: not needed), und die Datei listet keine Verhaltensänderungen zum Ausprobieren. HG sieht die Änderung über `aenderungen.md` und die Zusammenfassung unten.
+- Echte Datenbank: In der Fehlerarchiv-Zeile 1 steht, dass der Bestand der echten Datenbank eine Vermutung ist, mit der Zählabfrage aus dem Plan (`select count(*) from public.profiles where role = 'player' and team_id is null;`). Kein Satz darüber als Fakt.
+
+Left for the lead:
+- Kein Statuswort markiert. Die Zeile in `aenderungen.md` nennt keinen CI- oder Review-Stand.
+- Bead ath-90a: Backend meldet ihn mit Durchgang 3 als erledigt (Vorschlag `fixed → ath-6b9`), mit Rest im Zweig ohne zweites Lesen; das ist Beads, nicht meine Sache.
+- B-06 in `docs/befunde.md` bleibt offen; Befund-Beads ath-1ow, ath-o4h, ath-1p4 stehen im Bericht, nicht in den Dokumenten.
+
+Task summary (draft for the user):
+Löschen in der Verwaltung sagt jetzt, was wirklich passiert ist (Admin, Seiten „Vereine & Mannschaften“ und Kontenliste, Desktop).
+- Eine Mannschaft verschwindet nicht mehr, solange eines ihrer mitzulöschenden Athletenkonten noch besteht. Scheitert ein Konto, steht in der Meldung, wie viele gelöscht sind und welche nicht; die Mannschaft bleibt.
+- Verein löschen löscht nie Konten; die Meldung nennt, wie viele Athleten danach ohne Mannschaft sind.
+- Löschen einer Mannschaft, eines Vereins oder eines Kontos zeigt Erfolg und Misserfolg im Bild, auch wenn die Zeile verschwindet. Der Konto-Dialog schließt nur bei Erfolg und bleibt bei einem Fehler offen.
+- Ist das Ergebnis unklar (Netz, Zeitgrenze), steht „unbekannt“ mit dem Rat, neu zu laden, statt „nicht gelöscht“.
+- Betreuerkonten mit eigenen Einträgen lassen sich weiter nicht löschen (B-06, bleibt offen), aber das Scheitern wird jetzt gemeldet.
+- Keine Migration, nichts auf der echten Datenbank zu tun. Gerätecheck: 8 von 8 Schritten wie erwartet; CI und Review-Freigabe stehen beim Lead aus.
+
+Questions raised:
+- none. (Hinweis ohne Widerspruch: `ARCHITEKTUR.md` hatte bisher keine Zeile zu `components/Feedback` und `useActionResult`; die neue Zeile nennt beide.)
+
+Blocked tool calls: none
+
 
 ### Specialist reports
 
