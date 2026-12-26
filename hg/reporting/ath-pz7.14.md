@@ -9,6 +9,7 @@ Plan: hg/implementation_plan/ath-pz7.14.md — Leseregeln einmal je Abfrage stat
 - Storage: Durchgang 1, Probe und Vorher-Stand · dispatch ctx_86c5223cf40f · worktree ath-pz7.14-leseregeln-messwerte → Probe grün am alten Stand, Gegenprobe rot
 - Storage: Durchgang 2, Migration 0153 · dispatch ctx_1df8be719cf5 · derselbe Worktree → 0 Abweichungen, fünf Gegenproben rot, 107 Angriffsproben ok
 - Critical: Diff Runde 1 an 6ed4b71 · dispatch ctx_b0ec7ca1f270 · worktree ath-pz7.14-r1 → concerns, 2 b und 5 h
+- Storage: Durchgang 3, F1 bis F6 · dispatch ctx_e1de4828a5f4 → behoben, je mit Beleg
 
 ### Cross-agent adjustments
 - Storage hat die Selbstprüfung gegenüber dem Plan erweitert (Vertreter je Mannschaft): In der Form des Plans blieb sie gegen eine falsche `betreute_spieler()` grün. Vom Lead übernommen.
@@ -352,3 +353,106 @@ Blocked tool calls:
 - `orca orchestration task-update --note "…"` mit einer Zwischenmeldung, die das Wort für den Stack-Start der CLI enthielt → vom Hook `secret_guard.py` gesperrt (Projektmuster #5) → Meldung ohne dieses Wort neu geschickt, sie ging durch.
 - `grep -n "seed\|node scripts" scripts/lokal-aufsetzen.mjs` → die Ausgabe enthielt einen Zugangswert (Projektmuster #9, Demo-Passwort Spieler) → nicht wiederholt, nicht verwendet, nirgends aufgeschrieben. Danach habe ich diese Datei nicht mehr gelesen.
 - `angriffe.mjs` habe ich nur mit `sed` gelesen, das die Verbindungs-URL maskiert. Ein Zugangswert stand dabei nicht in der Ausgabe.
+
+## Storage report — ath-pz7.14 (Durchgang 3: Befunde F1 bis F6 aus Diff-Review Runde 1 an 6ed4b71)
+
+Did:
+- `supabase/migrations/0153_leserechte_messwerte.sql` (sha256 `b25d38e2…c05c`), geändert:
+  - **F1:** Die Selbstprüfung bricht bei 0 geprüften Konten nur noch ab, wenn es Profile gibt (`if konten = 0 then if exists (select 1 from public.profiles) then raise exception …`). Ohne Profile meldet sie `0153: keine Profile, die Selbstpruefung hat nichts zu pruefen.` und läuft weiter. Kommentar mit Anlass (critical r1 F1, m8). Kopf angepasst.
+  - **F3:** Der Kopf nennt jetzt alle geprüften Konten: alle Betreuerkonten, je Mannschaft das Konto mit der kleinsten id (auch für die Gruppe ohne Mannschaft), jedes Konto mit angenommener Freundschaft (beide Seiten) und 20 Athleten nach `md5(id)`. Dazu je ein Satz, warum: Die Mengenfunktionen fragen je Mannschaft ein Konto stellvertretend, und ob sie das eigene Konto richtig behandeln, zeigt sich nur an diesem Vertreter (Gegenprobe Durchgang 2). Und warum die Freunde.
+  - **F4:** Die Schleife der Selbstprüfung hat zwei weitere `union`-Zweige: `requester_id` und `addressee_id` aus `public.friendships where status = 'accepted'`.
+  - **F5:** Direkt nach `begin;` steht `set local search_path = public;`, mit Kommentar (critical r1 F5, m7). Der Kopf erklärt es beim Regelvergleich. Alle Namen in 0153 tragen schon ihr Schema; sonst ändert sich nichts.
+  - **F6:** Neuer Kopfabschnitt DAUER: lokal gemessen, 86 Profile, 29 Konten, Median aus 3 Läufen 920 ms, also rund 0,37 ms je Konto und Profil. Hochrechnung ausdrücklich unter der ungeprüften Annahme gleicher Kosten je Aufruf. Dazu die Zählabfrage für Profile, Betreuer, Mannschaften und angenommene Freundschaften, ohne Platzhalter, mit der Formel für die Dauer und den lokalen Werten `86 | 4 | 5 | 0`.
+- `scripts/sicherheit/angriffe.mjs` (sha256 `3e890d37…c0f5`), **F2:** Die beiden `load_entries`-Proben laufen nicht mehr auf `spieler` (kleinste id), sondern auf `gpsSpieler`. Den wählt eine Abfrage: ein Spieler mit eigenen `load_entries` in einer Mannschaft, die der Athletiktrainer über `staff_teams` betreut (`order by 1 limit 1`). Wird keiner gefunden, endet der Lauf mit Exit 2 und dem Satz „Keine Testdaten: kein Spieler mit eigenen load_entries in einer Mannschaft des Athletiktrainers – Probe waere wertlos“. Der Kommentar nennt den Anlass. Die Änderung lief wieder über ein Skript im Scratch (`angriffe-aendern-3.mjs`, wörtliche Ersetzung, die genau einmal treffen muss), damit die Verbindungszeile nie ausgegeben wird.
+- `supabase/rueckweg/0153_rueckweg.sql`: unverändert (sha256 `0648a574…5374`), kein Befund betraf ihn.
+- `scripts/sicherheit/messwerte-rechte.mjs`: byteidentisch, sha256 `eb932cb96e32397b0f04f8c719387532225b02996cbddaaa3f9d59991922a46b` wie in Durchgang 1 und 2.
+- `git status --short --untracked-files=all`: ` M scripts/sicherheit/angriffe.mjs`, ` M supabase/migrations/0153_leserechte_messwerte.sql`. Sonst nichts. `git diff --stat`: 2 Dateien, 71 Zeilen dazu, 10 weg (vor der letzten Kommentarkorrektur gezählt; sie ersetzt eine Zeile durch eine).
+
+F2, die übrigen neuen Proben: Hängen sie auch davon ab, welche Zufalls-id die kleinste ist? Am Stack gezählt (`storage/bestand-je-mannschaft.sql`, nur lesend), je Mannschaft die Spieler ohne Zeilen:
+```
+  mannschaft   | spieler | ohne_diag | ohne_sessions | ohne_cmj | ohne_submax | ohne_load | ohne_wellness | ohne_hrv | ohne_daily
+ 1. Mannschaft |      22 |         0 |             0 |        0 |           0 |         0 |             0 |        0 |          0
+ U17           |      16 |         0 |             0 |        0 |           0 |        16 |             0 |        0 |          0
+ U19           |      16 |         0 |             0 |        0 |           0 |         0 |             0 |        0 |          0
+ U21           |      14 |         0 |             0 |        0 |           0 |        14 |             0 |        0 |          0
+ U21 Frauen    |      14 |         0 |             0 |        0 |           0 |        14 |             0 |        0 |          0
+```
+- Nur `load_entries` fehlt ganzen Mannschaften, und das betrifft nur die beiden Proben aus F2.
+- Abschnitt 2 (Freund sieht Diagnostik, keine Trainingseinheiten): `fremd` braucht Diagnostik und Einheiten, und die hat jeder Spieler. `seed-demo.mjs` würfelt mit einem festen Startwert (`_s`, Z. 77), der Inhalt je Spieler hängt also nicht an den IDs. Ein Spieler ohne Einheit hätte bei einer Beteiligung ab 0,72 jede seiner Plantage verpassen müssen. Das ist eine Überlegung, nicht gemessen; in diesem Bestand ist es bei 0 von 82 Spielern so.
+- Schleife in Abschnitt 7: Bedingung a (`player_id <> spieler`) trifft bei jeder Tabelle Zeilen anderer Spieler. Bedingung b (außerhalb der Trainermannschaft) hängt an der Mannschaft des Trainers. Das ist `teams[0]` im Seed (Z. 888), hier U17, nicht eine Zufalls-id; außerhalb von U17 gibt es in jeder Tabelle Zeilen. `training_logs` legt seine fremde Zeile selbst an. Keine weitere Abhängigkeit gefunden.
+
+Why:
+- F1 und F2 hätten die CI rot gemacht: jede frische Datenbank, und der Angriffslauf etwa in jedem zweiten Fall (critical: 44/82). Das Kriterium „bricht bei 0 Konten ab“ ist laut Auftrag in seiner alten Form gestrichen. Die neue Form bricht ab, wenn es Profile gibt und trotzdem kein Konto geprüft wurde. Das ist der Fall, der eine kaputte Auswahl anzeigt.
+- F4: Für `diagnostics` ist die Selbstprüfung auf der echten Datenbank die einzige Kontrolle vor dem Eingriff. Mit den Freundeskonten in der Schleife wird sie dort rot, wo `lesbare_spieler_kraft()` Freunde falsch behandelt, und nicht nur, wenn zufällig ein Freund in der Stichprobe liegt.
+- F2: Der Probeathlet steht zusätzlich in einer Mannschaft des Athletiktrainers. Sonst könnte „Athletiktrainer liest load_entries betreuter Spieler“ an einer fehlenden Zuordnung scheitern statt an der Regel.
+
+Interface:
+- Unverändert gegenüber Durchgang 2: `public.betreute_spieler() returns setof uuid`, `security definer`, ausführbar für `anon`, `authenticated`, `service_role` (live: `{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}`). 36 Regeln auf den neun Tabellen, Namen wie in Durchgang 2. Für backend und frontend ändert sich nichts.
+- Neue Zählabfrage für HG (im Kopf von 0153, für `docs/grosses-update.md` über den docs-Durchgang), läuft ohne Änderung:
+  ```sql
+  select count(*) as profile,
+         count(*) filter (where role::text <> 'player') as betreuer,
+         count(distinct team_id) as mannschaften,
+         (select count(*) from public.friendships where status = 'accepted') as freundschaften
+  from public.profiles;
+  ```
+  Lokal gelaufen: `86|4|5|0`. Dauer der Selbstprüfung etwa (betreuer + mannschaften + 21 + 2 × freundschaften) × profile × 0,37 ms. Hochgerechnet mit node, unter der ungeprüften Annahme gleicher Kosten je Aufruf: 300/30/15 → 7,3 s, 500/50/25 → 17,7 s, 1000/80/40 → 52,0 s. Über die echte Datenbank sind das Vermutungen; die Abfrage klärt die Größe.
+- Die Vorher-/Nachher-Abfrage und ihr Soll (`2|0|26|5` → `2|1|36|0`) sind unverändert. Reihenfolge unverändert: frei zum Code, nach 0138, mit dem großen Update.
+
+Evidence (alles lokal, Demo-Daten, Postgres 17.6, `supabase_db_athlenergy`):
+- **Ausgang:** Fingerabdruck (`storage/fingerabdruck.sql`) vor jeder Änderung am Stack: `policies_public 204 10af5407…`, `policies_neun 36 3ec32324…`, `policies_andere 168 bbfb6503…`, `funktionen_ohne_betreute 47 6ba3f66a…`, `tabellenrechte_neun 4b9cffbe…`, Migrationen 153. Das ist der Endstand von Durchgang 2.
+- **F1, leere Datenbank, ganze Migration vom Stand vor 0153, zurückgerollt** (`lauf.mjs vorab storage/vorab-leer-vorher.sql`): In einer Transaktion zuerst der Rumpf des Rückwegs (→ `regeln_neun=26`, Stand vor 0153). Dann `profiles` geleert (`session_replication_role = replica`, Muster m8, → `profile=0`). Dann die ganze Migration, `rollback` statt `commit`. Ausgabe: `NOTICE: 0153: keine Profile, die Selbstpruefung hat nichts zu pruefen.`, `NOTICE: 0153: Regeln der neun Tabellen umgestellt.`, Exit 0 (`storage/f1-leer-vorher.txt`). Vor der Änderung brach derselbe Aufbau bei critical (m8) mit Exit 3 ab.
+- **F1, Profile da, 0 Konten** (`lauf.mjs konten-null`: Schleife mit `limit 0`, sonst unverändert, rollback): `ERROR: 0153 abgebrochen: Selbstpruefung ohne ein einziges Konto, obwohl es Profile gibt. Nichts wurde geaendert.`, Exit 3 (`storage/f1-konten-null.txt`). Gelaufen am Stand nach 0153; der Abbruch kommt vor dem Regelvergleich, also unabhängig vom Stand der Regeln.
+- **F1, Kontrolle mit Profilen, Stand vor 0153** (`vorab-vorher.sql`, rollback): `29 Konten geprueft, keine Abweichung`, `Regeln der neun Tabellen umgestellt`, Exit 0.
+- **F4, m5 wird rot:** Die Freundschaft aus critical `m5` (zwei Spieler außerhalb der md5-Stichprobe und außerhalb der Vertreter, verschiedene Mannschaften), in der Transaktion angelegt: `e2271043-… -> 233bf94e-…`.
+  - Heil (`vorab-m5-heil.sql`): `Selbstpruefung, 31 Konten geprueft, keine Abweichung` (29 + die zwei Freunde), danach „schon eingespielt“, Exit 0.
+  - Mit `lesbare_spieler_kraft()` ohne Freunde (`vorab-m5.sql`, die Funktion aus m5): `ERROR: 0153 abgebrochen: Konto e2271043-d7e5-4d39-a14f-ba8d3052c951 saehe anders als bisher: lesbare_spieler 0 Athleten, lesbare_spieler_kraft 1, betreute_spieler 0.`, Exit 3 (`storage/f4-m5.txt`). Rot wurde der Teil `lesbare_spieler_kraft`, am Freundeskonto, also der neue Zweig. Dieselbe Mutation blieb vor der Änderung grün (critical m5, „29 Konten geprueft, keine Abweichung“).
+- **F5, m7 meldet „schon eingespielt“** (`vorab-searchpath.sql`: `set local search_path = pg_catalog`, `show search_path` → `pg_catalog`, dann die Migration, rollback): `Selbstpruefung, 29 Konten geprueft, keine Abweichung`, `0153 ist schon eingespielt: Regeln wie nach 0153, nichts geaendert.`, Exit 0 (`storage/f5-m7.txt`). Vor der Änderung brach derselbe Pfad bei critical (m7) über alle neun Tabellen ab.
+- **F6, Dauer** (`lauf.mjs zeit`: die Migration mit `\timing on`, rollback, Stand nach 0153), der `do`-Block der Selbstprüfung: 864,976 / 969,990 / 920,177 ms, Median 920,177 ms. Geteilt durch 29 × 86 = 2 494 Paare ergibt das 0,3690 ms je Paar (mit node gerechnet). Critical maß 665 ms; meine drei Läufe liegen höher. Eine Messung auf dieser Maschine, nicht auf die echte Datenbank übertragbar.
+- **F2:**
+  - Rollback-Transaktion (`storage/gps-auswahl.sql`): `spieler=00a3137e-… team=U19 load=96`. Nach `delete from load_entries` für `spieler` hat er 0 Zeilen. Die neue Auswahl findet trotzdem `gpsSpieler=01379c14-… team=U19 load=96`. Sie hängt also nicht an `spieler`.
+  - Klarer Abbruch ohne Kandidaten (`storage/angriffe-ohne-gps.mjs`: die Auswahl mit `and false`, als `node -e` ausgeführt, ohne Kopie auf der Platte): stderr `Keine Testdaten: kein Spieler mit eigenen load_entries in einer Mannschaft des Athletiktrainers – Probe waere wertlos (Skill lokal)`, Exit 2.
+  - Mutation A (committet, `mutation-angriffe-a.sql`, Stand nach 0153): „11 von 107 Proben schlagen fehl“, darunter `!!! OFFEN  Spieler liest eigene load_entries (96 Zeilen)`, jetzt am `gpsSpieler`. Dazu dieselben zehn wie in Durchgang 2 (`storage/angriffe-3-mutation-a.txt`).
+  - Mutation D (`load_entries using (false)`):
+    - Auf den **alten** Regeln (nach dem Rückweg) blieb sie grün, „OK – 107 Proben“ (`angriffe-3-mutation-d.txt`). Das ist richtig: Vor 0153 gibt `load_entries_write` (`for all`, `can_manage_player`) dem Athletiktrainer das Lesen auch ohne Leseregel. Diese Gegenprobe beweist also nur nach 0153 etwas.
+    - Auf dem Stand **nach** 0153: `!!! KAPUTT Athletiktrainer liest load_entries betreuter Spieler (0)`, „1 von 107 Proben schlagen fehl“ (`angriffe-3-mutation-d-nach-0153.txt`).
+- **Gegenproben Regelvergleich und Selbstprüfung**, mit der neuen Datei, Stand nach 0153, je rollback:
+  - `gegenprobe-regel-fremd.sql`: Exit 3, `cmj_tests: unerwartet cmj_tests|cmj_select|SELECT|PERMISSIVE|{public}|(can_view_player(player_id) OR (player_id IS NULL))|; fehlt gegenueber vorher cmj_select, cmj_write; fehlt gegenueber nachher cmj_select`.
+  - `gegenprobe-regel-zusaetzlich.sql`: Exit 3, `hrv_entries: unerwartet hrv_entries|hrv_probe_extra|SELECT|PERMISSIVE|{public}|true|; …`.
+  - `gegenprobe-gemischt.sql`: Exit 3, `gemischter Stand (… vorher:cmj_tests …)`.
+  - `lauf.mjs betreut-falsch`: Exit 3, `Konto 02e51fbe-… saehe anders als bisher: lesbare_spieler 0 Athleten, lesbare_spieler_kraft 0, betreute_spieler 14`.
+  - Jedes Mal hat die Prüfung angeschlagen, die gemeint war: der Regelvergleich nach grüner Selbstprüfung, bzw. der Teil `betreute_spieler` der Selbstprüfung.
+- **Gegenproben der Leseprobe** (`messwerte-rechte.mjs --vergleichen vorher.json --zusatz …`, Stand nach 0153), Ergebnisse wie in Durchgang 2:
+  - `gegenprobe-load-lesbare.sql`: Exit 1, „ROT: 7 Befund(e)“, 9 Abweichungen.
+  - `gegenprobe-diagnostics-lesbare.sql`: Exit 1, „ROT: 1 Befund(e)“, `!!! freund_an|diagnostics|lesen: +0 {} −6 {"demo":5,"ziel1":1}`.
+  - `gegenprobe-cmj-insert-view.sql`: Exit 1, 9 Abweichungen.
+  - Ausgaben in `storage/gegenprobe-3-{load,diagnostics,cmj}.txt`.
+- **Rückweg und erneutes Einspielen**, dreimal im Lauf dieses Durchgangs, mit Rückweg per `psql` und `commit`. Nach jedem Rückweg war der Fingerabdruck genau der vor 0153: `policies_public 194 f2c5208d…`, `policies_neun 26 327e62f2…`, `policies_andere` unverändert. Am alten Stand außerdem:
+  - Vergleich gegen `vorher.json`: „Regeln: gleich wie bei der Aufnahme · 126 Lesemengen, 9396 Schreibproben; 0 Abweichungen · GRUEN“ (`vergleich-3-vorher-regeln.txt`).
+  - `angriffe.mjs`: „OK – 107 Proben“ (`angriffe-3-vorher-regeln.txt`). Die geänderten Proben halten also beide Stände.
+- **Endgültige Datei** (sha256 `b25d38e2…c05c`), zuletzt nach dem Rückweg zweimal per `psql` eingespielt:
+  - Erster Lauf: `Selbstpruefung, 29 Konten geprueft, keine Abweichung` und `Regeln der neun Tabellen umgestellt`, COMMIT.
+  - Zweiter Lauf: `0153 ist schon eingespielt: Regeln wie nach 0153, nichts geaendert.`, COMMIT.
+  - Fingerabdruck danach: genau der Ausgang (`204 10af5407…`, `36 3ec32324…`, `funktionen_public 48 0e87255c…`). `betreute_spieler` ist also textgleich mit Durchgang 2.
+- **Am Endstand:**
+  - `node scripts/sicherheit/messwerte-rechte.mjs --vergleichen …/vorher.json`: „Rollen 14, Tabellen 9, Proben 9522 · Regeln: anders (26 → 36 Policies) · Verglichen: 126 Lesemengen, 9396 Schreibproben; 0 Abweichungen · GRUEN“ (`vergleich-3-final.txt`).
+  - `scripts/stack-env.sh node scripts/sicherheit/angriffe.mjs`: „OK – 107 Proben“ (`angriffe-3-final.txt`).
+  - `node scripts/check.mjs migrations`: „GRUEN – tsc und 1 Testskripte (6.3 s)“.
+  - Stack: 86 Profile, 0 Freundschaften, 0 Probekonten.
+- Die Belege zu F1, F4 (rot) und F5 habe ich an der endgültigen Datei wiederholt, mit demselben Ergebnis (`f1-*.txt`, `f4-m5.txt`, `f5-m7.txt`). Die Gegenproben zum Regelvergleich, `betreut-falsch`, m5 heil und die Zeitmessung liefen an der Fassung davor. Die unterscheidet sich nur in einer Kommentarzeile im Kopf (`, ein Lauf` gestrichen).
+
+Not checked / bewusst offen:
+- Die volle `node scripts/check.mjs` habe ich nicht laufen lassen; laut Auftrag läuft sie in der CI. `scripts/datenschutz/pruefe.mjs` lief in diesem Durchgang nicht: Die Regeln sind am Ende textgleich mit Durchgang 2, und dort lief sie.
+- Den Aufbau von null (CI-Job `datenbank`) habe ich nicht nachgestellt, ein `db reset` war ausgeschlossen. Belegt ist der Fall „leere `profiles`“ in einer zurückgerollten Transaktion vom Stand vor 0153. In einer wirklich frischen Datenbank sind auch die neun Tabellen und `friendships` leer, und die Funktionen aus 0138 sind gerade erst angelegt. Ob die CI grün wird, zeigt erst ihr Lauf.
+- `supabase_migrations.schema_migrations` hält für 0153 weiter den Text, den das erste `supabase migration up` in Durchgang 2 eingetragen hat. Spätere Fassungen habe ich per `psql` eingespielt, ohne den Eintrag zu ändern. Die CI und ein späterer Reset lesen die Datei, nicht diesen Eintrag.
+- „Etwa jeder zweite Lauf“ im Kommentar von `angriffe.mjs` stützt sich auf die Rechnung von critical (44/82 = 0,537). Die Annahme, dass die kleinste UUID gleichverteilt über die Mannschaften fällt, ist nicht gemessen.
+- Die Hochrechnung der Dauer ist linear und ungeprüft. `lesbare_spieler()` usw. kosten je Konto selbst etwas, das mit der Zahl der Mannschaften wächst, nicht mit der Zahl der Profile.
+- Ob es auf der echten Datenbank angenommene Freundschaften gibt und wie viele, ist eine Vermutung, die ich nicht prüfen kann. Die Zählabfrage im Kopf (Spalte `freundschaften`) klärt das.
+
+Questions raised: none.
+
+Blockers: none
+
+Blocked tool calls: none. `angriffe.mjs` habe ich nur über `storage/zeige.mjs` gelesen. Das Skript ersetzt jede URL mit Benutzerteil und jeden Wert hinter `passw|secret|key|token` durch `***`. `seed-demo.mjs` habe ich nur über dasselbe Skript gelesen, mit einem Suchmuster (Z. 1–200 und 585–612, sonst Trefferzeilen). `lokal-aufsetzen.mjs` habe ich nicht geöffnet. Keine Ausgabe enthielt einen Zugangswert, und der Wächter hat keinen gemeldet. Die Abwandlung von `angriffe.mjs` für den Exit-2-Beleg lief als `node -e` aus dem Speicher und wurde nie als Datei geschrieben. Kein `rm`, kein Git-Befehl mit `main` oder `entwicklung`, kein `db reset`.
+
+Dateien im Scratch, neu in diesem Durchgang (`/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-pz7.14-leseregeln-messwerte/storage/`): `zeige.mjs`, `bestand-je-mannschaft.sql`, `baue-vorab.mjs`, `vorab-{vorher,leer-vorher,searchpath,m5-heil,m5}.sql`, `angriffe-aendern-3.mjs`, `angriffe-ohne-gps.mjs`, `gps-auswahl.sql`, `angriffe-3-{mutation-a,vorher-regeln,mutation-d,mutation-d-nach-0153,final}.txt`, `vergleich-3-{vorher-regeln,final}.txt`, `gegenprobe-3-{load,diagnostics,cmj}.txt`, `f1-leer-vorher.txt`, `f1-konten-null.txt`, `f4-m5.txt`, `f5-m7.txt`, dieser Bericht. Geändert: `lauf.mjs` (Arten `zeit` und `vorab-zeit` dazu).
