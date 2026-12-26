@@ -12,11 +12,15 @@ Plan: hg/implementation_plan/ath-pz7.13.md — PDF-Bibliothek erst beim Klick (g
 - Critical: Diff Runde 1 an 2a85112 · dispatch ctx_03a49ff8c7db · worktree ath-pz7.13-r1 → concerns, 3 h
 - Lead: Messung nachher an 2a85112: Build 223 kB; im Browser 21 Dateien, 851 800 Bytes beim Öffnen (vorher 1 232 829), 3 Dateien mit 383 708 Bytes beim ersten Klick. Beide PDFs textgleich, Bild abweichend nur in der Zeile „Erstellt" (alle 3 Seiten verglichen). Fehlerweg mit gesperrter Bibliothek: Meldung an beiden Stellen, Knopf frei, nach dem Aufheben liefert der nächste Klick beide Dateien.
 - Frontend: Durchgang 2, Befunde aus Runde 1 und zwei vom Lead · dispatch ctx_b3ad9da5df83 → alle fünf behoben, voller check.mjs grün (118 Skripte)
+- Lead: Abschlussmessung an 5e7425c: Build 223 kB, 851 894 Bytes beim Öffnen, beide PDFs textgleich außer „Erstellt". Mit 2,5 s verzögerter Antwort: „Abbrechen" gesperrt, Klick auf den Hintergrund lässt den Dialog offen, danach schließt er; beim nächsten Öffnen geht „Abbrechen" wieder. Rote Marken im hellen Modus: in den Demodaten auf Hub und Monitoring-Übersicht keine zu sehen.
+- Device: Runde 1 an 5e7425c · dispatch ctx_9a0110f3eb98 (claude-haiku-5-5) → match, 3 von 3
 
 ### Cross-agent adjustments
 - none
 
 ### Blocked tool calls
+- Device: `cp` aus dem Ordner der Werkzeug-Ausgaben → Rechte-Abfrage, vom Lead abgelehnt; Baum-Ausschnitte stehen im Bericht.
+- Critical Runde 1, Frontend 1 und 2: none (`next lint` ohne Konfiguration nicht möglich).
 - Lead: Start des lokalen Stacks mit Ausgabe in eine Datei → secret-guard, Muster „Stack-Start ohne verworfene Ausgabe" → nicht wiederholt; Stack mit verworfener Ausgabe gestoppt und neu gestartet (Datenvolume erhalten)
 
 ### Review
@@ -29,6 +33,21 @@ Planprüfung Runde 1 an a3febb3: concerns. Bericht unten.
 
 ### Autopilot decisions
 not under autopilot
+
+### Device check
+## Device check — ath-pz7.13
+Checking: 5e7425c, round 1, lanes web (headless, 1180×820, iPad quer) on Chromium headless (Orca)
+Verdict: match
+
+Steps:
+  - web 1. Als Athletiktrainer anmelden, `/admin/progress` öffnen, Laura Scholz wählen → Seite mit „PDF-Export" und „PDF-Bericht" → expected „PDF-Export" und „PDF-Bericht" · saw Konto „Lokal Athletiktrainer" angemeldet (Anmeldung über `scripts/device-sign-in.sh`, Passwort nie getippt); Seite `/admin/progress?player=b04038fd-…` mit Laura Scholz als gewählter Athletin; Tree: `button "PDF-Bericht" [ref=e45]` und `button "PDF-Export" [ref=e47]` · match · Tree: Schritt-1-Ausschnitt (Trainingsfortschritt-Bereich), Screenshot scratch-only: device-web-1.png. Hinweis: „PDF-Export" steht im Tree, liegt im Screenshot aber unterhalb des sichtbaren Bereichs (Seite nicht gescrollt); „PDF-Bericht" ist sichtbar.
+  - web 2. „PDF-Export" antippen → kurz „Erstelle PDF…", danach wieder „PDF-Export", keine Fehlermeldung → expected „Erstelle PDF…" → „PDF-Export" · saw Klick-Ergebnis: `button "Erstelle PDF…" [disabled, ref=e47]`; danach (nach `wait --text "PDF-Export"`) `button "PDF-Export" [ref=e47]`; kein Fehlertext im Baum (nur leeres `- alert`, Route-Ankündigung) · match · Tree: Ausschnitt oben; Screenshot nach dem Vorgang scratch-only: device-web-2.png. Hinweis: „Erstelle PDF…" wurde nur im Klick-Ergebnis gesehen, nicht auf einem Screenshot festgehalten (der Wechsel war kurz). Der Klick-Ergebnis-Bericht listete keinen Download; ob die Datei kam, ist von mir nicht geprüft (Dateiprüfung ist Sache des Leads).
+  - web 3. „PDF-Bericht", dann „PDF erstellen" → Dialog schließt sich, keine Fehlermeldung → expected Dialog schließt sich, keine Fehlermeldung · saw Dialog „Diagnostik-Bericht" mit Titel „Diagnostik-Bericht", Text „Bezugsgruppe für die Perzentile im Spinnendiagramm wählen.", Radios (Voreinstellung „Eigene Mannschaft" checked, Liste scrollt innen), Buttons „PDF erstellen" und „Abbrechen" im Bild ohne Seitenscroll sichtbar (Screenshot device-web-3a.png). Nach dem Klick auf `button "PDF erstellen" [ref=e223]`: Dialog weg, Download `diagnostik_Laura_Scholz.pdf` gemeldet, keine Konsolenfehler, kein Fehlertext · match · Tree: Dialog-Ausschnitt vorher (`dialog "Diagnostik-Bericht"`, `button "PDF erstellen"`, `button "Abbrechen"`); Screenshots scratch-only: device-web-3a.png (Dialog), device-web-3b.png (danach).
+
+Pending lanes: none (android, ios: no lane in this plan's Device check; web only)
+Blocked tool calls: Kopieren der Tree-Datei aus dem Orca-Tool-Ergebnisordner in den Scratch-Ordner (`cp`) wurde vom Harness abgelehnt; der Baum wurde stattdessen als Ausschnitt in diesem Bericht zitiert, Screenshots liegen im Scratch. Der Sign-in-Start fand eine Sitzung aus einem früheren Durchgang vor (Admin, „Performance Hub Admin"); ich habe sie über „Abmelden" beendet, bevor ich als Athletiktrainer angemeldet habe.
+
+Aufräumen: Tab geschlossen; App (Port 3106) gestoppt. Keine Datei im Worktree angelegt oder geändert.
 
 ### CI
 
