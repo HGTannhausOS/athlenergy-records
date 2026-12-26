@@ -7,6 +7,7 @@ Plan: hg/implementation_plan/ath-6b9.md — Löschen von Mannschaft, Verein und 
 ### Dispatched
 - Critical: Planprüfung Runde 1 · dispatch ctx_0119b3da781a · worktree ath-6b9-plan-review → concerns, 2 a und 9 h, eingearbeitet
 - Backend: Durchgang 1 · dispatch ctx_6cbd11bf1746 · worktree ath-6b9-loeschen-melden → Regel, drei Aktionen, Test; sieben Gegenproben rot
+- Frontend: Durchgang 1 · dispatch ctx_1faba5caf307 (claude-sonnet-5-5) → Meldungen, Sperre während des Löschens, Dialog bleibt bei Misserfolg offen
 
 ### Cross-agent adjustments
 - Backend gibt zusätzlich zu `ActionResult` das Feld `zeile` (weg/bleibt/unbekannt) zurück. Vom Lead übernommen: Davon hängt der Ort der Meldung ab.
@@ -14,6 +15,7 @@ Plan: hg/implementation_plan/ath-6b9.md — Löschen von Mannschaft, Verein und 
 ### Blocked tool calls
 - Critical (Planprüfung): none.
 - Backend: none.
+- Frontend: `next lint` nicht möglich, das Repo hat keine ESLint-Konfiguration (nicht angelegt).
 
 ### Review
 
@@ -140,3 +142,48 @@ Questions raised:
 - Sensible Daten: Die Meldungen tragen Namen von Athleten (auch Minderjähriger) an den Browser des Admins; keine Gesundheitswerte, nichts ins Server-Protokoll. Der Gerätecheck sollte nur die Probekonten zeigen (Screenshots bleiben ohnehin in Scratch).
 Blockers: none
 Blocked tool calls: none
+
+## Frontend report — ath-6b9 (Durchgang 1)
+
+Did:
+- `src/components/teams/TeamsManager.tsx`: Mannschaft und Verein löschen warten auf das Ergebnis (`LoeschErgebnis`). Der Zustand liegt in `TeamsManager` (`laeuft`, `meldung`), nicht in `TeamRow` oder der Vereinskarte. Der gerufene Knopf zeigt „Löscht …", alle Löschen-Knöpfe sind währenddessen gesperrt (ein Vorgang zugleich).
+  - `weg` (Erfolg) und `unbekannt`: feste Meldung am unteren Rand (`FesteMeldung`), `router.refresh()` bei `unbekannt`.
+  - `bleibt`: Meldung an der Zeile (`TeamRow`) bzw. der Vereinskarte. Gibt es den Anker nicht mehr (Zeile nicht mehr in den Props), steht sie fest, damit nichts verloren geht.
+  - Wirft der Aufruf: `catch` → „Ergebnis unbekannt. Bitte prüfen, was noch da ist." als `unbekannt`, dazu `router.refresh()`.
+- `src/components/players/PlayersManager.tsx`: Zustand `loescht`/`meldung` in `PlayersManager`, `kontoLoeschen()` wartet auf das Ergebnis. Der Dialog schließt **nur bei Erfolg**.
+  - Erfolg: feste Meldung über den Listen (der Dialog ist dann ausgehängt, der Zustand lebt im Manager).
+  - `bleibt`: Meldung im offenen Dialog über der Knopfzeile; sie geht mit dem Schließen des Dialogs.
+  - `unbekannt`: Dialog bleibt offen und zeigt sie, zusätzlich feste Meldung und `router.refresh()`.
+  - Während des Löschens: „Account löschen" zeigt „Löscht …" und ist gesperrt, „Schließen" gesperrt, Klick auf den Hintergrund tut nichts.
+  - Erscheint die Meldung im scrollbaren Dialog, wird die Knopfzeile mit `scrollIntoView({block:"nearest"})` ins Bild geholt.
+- Meldung (beide Dateien): `Feedback` darum herum, Schließen-Knopf 44×44 (`×`, `aria-label`), `role="status"` bei Erfolg, `role="alert"` bei Fehler. Kein Auto-Ausblenden: sie bleibt, bis sie geschlossen wird oder die nächste Löschung beginnt.
+- Feste Meldung: `fixed`, unten mittig, `max-w-md`, `z-[60]` (über dem Dialog `z-50`), Abstand unten `env(safe-area-inset-bottom)`. Die Seite bekommt `pb-24`, solange sie steht, damit die letzte Zeile frei bleibt; der Dialog bekommt dann ebenfalls `pb-24` und `max-h-[calc(100vh-8rem)]` statt `90vh`, damit die feste Meldung seine Knopfzeile nicht verdeckt. ScrollToTop sitzt rechts, die Seitenleiste links: kein Zusammenstoß auf dem Desktop.
+- Unverändert: `confirm`-Texte, alle anderen Aktionen (ath-1ow, ath-o4h). Keine neue Schriftgröße, keine neue Farbe; `Feedback.tsx` nicht angefasst.
+
+Why:
+- Der Plan verlangt, dass die Meldung das Verschwinden von Zeile und Dialog überlebt und im Bild steht (critical Runde 1). Darum liegt der Zustand im Manager, und der Ort hängt am Feld `zeile` aus dem Backend (Lead-Entscheidung).
+- Die Meldung bleibt bis zum Schließen, weil ein Fehler beim endgültigen Löschen von Gesundheitsdaten nicht ungelesen verschwinden darf. Beim Konto-Dialog bleibt ein Misserfolg im Dialog (dort steht der Knopf, den der Admin gerade gedrückt hat).
+
+Evidence:
+- `npx tsc --noEmit` → keine Ausgabe, Exit 0 (nach dem Entfernen der Demo-Zustände wiederholt).
+- `npx next lint --file …` → **nicht gelaufen**: das Repo hat keine ESLint-Konfiguration, der Befehl öffnet eine interaktive Einrichtung („How would you like to configure ESLint?") und bricht ab (Exit 1). Ich habe keine Konfiguration angelegt. `next build` meldet „Skipping linting". `git status` zeigt nur die zwei Dateien.
+- `node scripts/check.mjs design` → `GRUEN – tsc und 2 Testskripte (2.2 s)` (Ratsche, vor dem Entfernen der Demo-Zustände; der Code danach änderte keine Klasse mit `text-[…px]`).
+- `scripts/stack-env.sh npx next build` → „Compiled successfully", 71/71 Seiten, Exit 0, zweimal (einmal mit, einmal ohne Demo-Zustände). `/admin/teams` 5 kB / First Load 92.7 kB, `/admin/players` 6.61 kB / 103 kB. Ein Vorher-Wert wurde nicht gemessen; ich nenne die Zahlen nur als Stand.
+- `node scripts/check.mjs` (voll, einmal, nach allen Änderungen) → `GRUEN – tsc und 118 Testskripte (159.8 s)`.
+- Aufrufer der drei Aktionen (`grep -rn "deleteTeam\|deleteClub\|deleteAccount" src`): `TeamsManager.tsx:501` (`deleteClub`), `:532` (`deleteTeam`), `PlayersManager.tsx:274` (`deleteAccount`), dazu die Definitionen in den beiden Aktionsdateien und Erwähnungen im Kommentar von `lib/staff/loeschen.ts`. Alle drei Aufrufer werten das Ergebnis aus.
+- Eigener Blick (Port 3102, Playwright als Admin angemeldet über `scripts/ui/sitzung.mjs`, nicht als Beleg gedacht). Dafür ein vorübergehender Demo-Zustand per `?demo=…` in beiden Komponenten, **wieder entfernt**: `grep "TEMP-DEMO\|demo="` in beiden Dateien leer, `git diff --stat` zeigt nur die zwei Dateien mit dem fertigen Stand. Bilder in `…/frontend/bilder/`, Läufer `blick.mjs`, `laeuft.mjs`.
+  - Desktop 1440×900: feste Erfolgsmeldung und `unbekannt` im Bild (Rand der Meldung innerhalb der Fensterhöhe, per `boundingBox` gemessen); Zeilenmeldung („1 von 2 … Die Mannschaft bleibt bestehen …") steht unter der Zeile „1. Mannschaft", Schließen-Knopf daneben; Vereinsmeldung ebenso an der Vereinskarte; Dialog zeigt die Meldung über „Account löschen/Schließen", beide Knöpfe sichtbar.
+  - Handy 393×852: feste Meldungen im Bild, bei `unbekannt` im Dialog liegt die feste Meldung unter dem Dialog, ohne ihn zu überdecken.
+  - Zustand „läuft": Teams-Seite 1× „Löscht …", Löschen-Knöpfe gesperrt; Dialog: „Löscht …" gesperrt, „Schließen" gesperrt, Klick auf den Hintergrund lässt den Dialog stehen (`true`).
+  - Nicht beobachtet: echte Löschungen (verboten, geteilter Stack), also weder der Ablauf `confirm` → Aufruf → Ergebnis noch der echte Text des Auth-Dienstes. Das löst der Gerätecheck aus. Auch nicht geprüft: iPhone-Safari/Android, Screenreader-Ansage (nur die Rollen im Markup).
+  - Gesehen beim Blick: Die Seite stand im hellen Bild; `Feedback` bringt feste dunkle Fehler- und Limetten-Farben mit (Bestand), die feste Meldung sitzt deshalb auf einem eigenen Streifen `bg-bg-card`. Das sieht im hellen Bild etwas gerahmt aus. Ändern nicht ohne Auftrag, `Feedback.tsx` ist nicht meins.
+- Server beendet (`TaskStop`), Port 3102 frei.
+
+Questions raised:
+- Keine an den Lead gestellt. Zur Kenntnis: `LoeschMeldung` und `FesteMeldung` stehen in beiden Dateien fast gleich (≈ 45 Zeilen doppelt), weil die Brief-Grenze `Feedback.tsx` nur im Notfall erlaubt und ich keine neue Datei in `src/components/` angelegt habe. Naheliegend wäre eine gemeinsame Komponente (z. B. in `Feedback.tsx`), wenn ath-1ow/ath-o4h die übrigen Aktionen auf dieselbe Meldung umstellen; Vorschlag, als Befund h festzuhalten, nicht jetzt.
+- Für den Gerätecheck: Die feste Meldung steht auf dem Handy auch über dem ScrollToTop-Knopf (rechts unten); sie ist schließbar und die Seite hat Luft darunter.
+
+Blockers: none
+
+Blocked tool calls:
+- `npx next lint --file …`: lief, aber verlangt eine interaktive ESLint-Einrichtung (keine Konfiguration im Repo) und brach ab. Nicht umgangen, nichts angelegt; im Bericht oben genannt.
