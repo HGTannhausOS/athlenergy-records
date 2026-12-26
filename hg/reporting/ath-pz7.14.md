@@ -10,6 +10,7 @@ Plan: hg/implementation_plan/ath-pz7.14.md — Leseregeln einmal je Abfrage stat
 - Storage: Durchgang 2, Migration 0153 · dispatch ctx_1df8be719cf5 · derselbe Worktree → 0 Abweichungen, fünf Gegenproben rot, 107 Angriffsproben ok
 - Critical: Diff Runde 1 an 6ed4b71 · dispatch ctx_b0ec7ca1f270 · worktree ath-pz7.14-r1 → concerns, 2 b und 5 h
 - Storage: Durchgang 3, F1 bis F6 · dispatch ctx_e1de4828a5f4 → behoben, je mit Beleg
+- Critical: Diff Runde 2 an 96fd5f1 · dispatch ctx_d0c65c6e219c · worktree ath-pz7.14-r2 → pass, 2 h
 
 ### Cross-agent adjustments
 - Storage hat die Selbstprüfung gegenüber dem Plan erweitert (Vertreter je Mannschaft): In der Form des Plans blieb sie gegen eine falsche `betreute_spieler()` grün. Vom Lead übernommen.
@@ -34,6 +35,9 @@ Dasselbe Skript, derselbe App-Build, dieselben Demo-Daten:
 Zahl der Abfragen je Seite unverändert. Lokal, ohne Netzstrecke; über die echte Ladezeit sagt das nichts.
 
 ### Review
+Diff Runde 2 an 96fd5f1: **pass**, F1 bis F6 geschlossen. Zwei h im Diff: (1) die Selbstprüfung sieht EXECUTE und SECURITY DEFINER der 0138-Funktionen nicht, (2) Kommentar in `angriffe.mjs` schreibt eine Rechnung als Beobachtung. Beide in einem kleinen Durchgang (Storage 4), nur Kommentare; für (1) entscheidet der Lead: Abfrage vor dem Einspielen statt weiterem Abbruch.
+CI an 96fd5f1: beide Jobs success, https://github.com/HGTannhausOS/athlenergy/actions/runs/51994681181
+
 Diff Runde 1 an 6ed4b71: **concerns**. Rechte bestätigt. F1 (b) Selbstprüfung bricht auf leerer Datenbank ab, F2 (b) Angriffsprobe hängt vom Zufall der IDs ab: beide hätten die CI rot gemacht. F3 bis F6 (h) im Diff. Alle an Storage, Durchgang 3. F7 (Ablage des Vorher-Stands): Lead, beim Abschluss.
 Gestrichenes Kriterium: „Selbstprüfung bricht bei 0 Konten ab" gilt nur, wenn es Profile gibt.
 
@@ -456,3 +460,77 @@ Blockers: none
 Blocked tool calls: none. `angriffe.mjs` habe ich nur über `storage/zeige.mjs` gelesen. Das Skript ersetzt jede URL mit Benutzerteil und jeden Wert hinter `passw|secret|key|token` durch `***`. `seed-demo.mjs` habe ich nur über dasselbe Skript gelesen, mit einem Suchmuster (Z. 1–200 und 585–612, sonst Trefferzeilen). `lokal-aufsetzen.mjs` habe ich nicht geöffnet. Keine Ausgabe enthielt einen Zugangswert, und der Wächter hat keinen gemeldet. Die Abwandlung von `angriffe.mjs` für den Exit-2-Beleg lief als `node -e` aus dem Speicher und wurde nie als Datei geschrieben. Kein `rm`, kein Git-Befehl mit `main` oder `entwicklung`, kein `db reset`.
 
 Dateien im Scratch, neu in diesem Durchgang (`/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-pz7.14-leseregeln-messwerte/storage/`): `zeige.mjs`, `bestand-je-mannschaft.sql`, `baue-vorab.mjs`, `vorab-{vorher,leer-vorher,searchpath,m5-heil,m5}.sql`, `angriffe-aendern-3.mjs`, `angriffe-ohne-gps.mjs`, `gps-auswahl.sql`, `angriffe-3-{mutation-a,vorher-regeln,mutation-d,mutation-d-nach-0153,final}.txt`, `vergleich-3-{vorher-regeln,final}.txt`, `gegenprobe-3-{load,diagnostics,cmj}.txt`, `f1-leer-vorher.txt`, `f1-konten-null.txt`, `f4-m5.txt`, `f5-m7.txt`, dieser Bericht. Geändert: `lauf.mjs` (Arten `zeit` und `vorab-zeit` dazu).
+
+## Critical review — ath-pz7.14
+Reviewing: diff at 96fd5f1 (`git diff 6ed4b71..96fd5f1`, die Fixes F1 bis F6 aus Runde 1), depth deep, round 2
+Verdict: pass
+
+Kurzfassung: Alle sechs Fixes halten, an jedem Punkt am Stack selbst nachgeprüft:
+- **F1:** Bei leeren `profiles` läuft die Prüfung durch. Gibt es Profile, kommt die Schleife immer auf mindestens ein Konto, schon mit einem einzigen Profil.
+- **F2:** `gpsSpieler` hängt nicht mehr an der kleinsten ID. Beide Proben werden unter einer falschen Regel rot.
+- **F3, F6:** Der Kopf sagt, was der Code tut. Alle Zahlen und die Formel habe ich mit node nachgerechnet.
+- **F4:** Beide Seiten einer Freundschaft haben Zähne, und jede Seite wird nur über ihren eigenen Zweig geprüft. Freunde, die Betreuer sind oder keine Mannschaft haben, lösen keinen falschen Abbruch aus.
+- **F5:** `set local search_path = public` ändert nichts an den Funktionen, an den gespeicherten Regeln oder an der Selbstprüfung.
+
+Zwei h-Befunde bleiben: eine offene Achse der Kontrolle und ein Kommentar in `angriffe.mjs`, der eine Rechnung als Beobachtung schreibt. Keiner blockiert.
+
+Findings:
+  - `supabase/migrations/0153_leserechte_messwerte.sql:162–226` (Selbstprüfung), offene Achse der Klasse — Problem: Die Selbstprüfung läuft als die Rolle, die die Migration einspielt (lokal `postgres`, `rolbypassrls = t`). Sie setzt nur die JWT-Angaben. Eigenschaften, die erst zählen, wenn die Regel als `authenticated` oder `anon` läuft, sieht sie nicht:
+    - (a) `EXECUTE` auf `lesbare_spieler()` und `lesbare_spieler_kraft()` für `authenticated` und `anon`. Fehlt das Recht, endet nach 0153 jedes `select` auf acht Tabellen mit 42501 statt mit Zeilen.
+    - (b) `SECURITY DEFINER` dieser beiden Funktionen. Als `security invoker` läsen sie `profiles` unter RLS und lieferten eine andere Menge.
+    - (c) Ob die einspielende Rolle `profiles` sieht. Sieht sie es nicht, nimmt die Prüfung den Weg „keine Profile, nichts zu prüfen“ (F1) und läuft durch, ohne etwas geprüft zu haben. Das geht nur mit `force row level security` auf `profiles` und einer Rolle ohne `bypassrls`, denn `drop policy` verlangt den Eigentümer der Tabellen.
+    Regelvergleich und Selbstprüfung wären in allen drei Fällen grün, obwohl sich die Rechte ändern. Lokal ist alles in Ordnung (Evidence, a1): alle neun Funktionen `prosecdef = t`, `proconfig = {search_path=public}`, Eigentümer `postgres`, `EXECUTE` für `authenticated` und `anon` = t; `profiles` mit `relforcerowsecurity = f`. Ob es auf der echten Datenbank genauso ist, ist eine Vermutung, ich kann sie nicht prüfen. Diese Abfrage bestätigt oder widerlegt sie: `select p.proname, p.prosecdef, has_function_privilege('authenticated', p.oid, 'execute') as auth_exec, has_function_privilege('anon', p.oid, 'execute') as anon_exec, (select relforcerowsecurity from pg_class where oid = 'public.profiles'::regclass) as profiles_force, (select rolbypassrls from pg_roles where rolname = current_user) as ich_bypassrls from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('lesbare_spieler', 'lesbare_spieler_kraft');` Soll: je Zeile `t | t | t | f | t`. · Trigger: eine echte Datenbank, auf der 0138 anders eingespielt oder später verändert wurde als im Repo. · Fix: In den Prüfblock vor die Schleife zwei Abbrüche: (1) wenn für `lesbare_spieler`, `lesbare_spieler_kraft` oder `betreute_spieler` `prosecdef` falsch ist oder `has_function_privilege('authenticated'|'anon', …, 'execute')` falsch ist; (2) wenn `relforcerowsecurity` auf `profiles` wahr ist und `current_user` kein `bypassrls` hat. Alternativ nur die Abfrage oben in den VORHER-Block des Kopfes und nach `docs/grosses-update.md`. · Owner: storage (Prüfblock) oder docs (Runbook) · Class: h — keine Nutzerin erreicht es heute. Es setzt eine echte Datenbank voraus, die vom Repo abweicht, und das hat niemand geplant · In diff: yes (die Kontrolle ist neu in 0153)
+  - `scripts/sicherheit/angriffe.mjs:254–256` (Kommentar zu `gpsSpieler`) — Problem: „Mit `spieler` (kleinste id) endete der Lauf dort in etwa jedem zweiten Fall mit ‚Keine Testdaten‘“ steht da wie eine Beobachtung. In der CI ist das nie gelaufen. Es ist meine Rechnung aus Runde 1: 44/82 = 0,537, unter der ungemessenen Annahme, dass die kleinste UUID gleich verteilt über die Mannschaften fällt. Die Zahl ist richtig gerechnet, nur das Verb behauptet zu viel (Pflichten: Zahl im Kommentar ist eine Zusage). · Trigger: Jemand liest den Kommentar als CI-Befund. · Fix: „… endete der Lauf dort mit Wahrscheinlichkeit 44/82 ≈ 0,54 (gerechnet, unter der Annahme gleich verteilter IDs; nicht beobachtet) …“. Der Lead kann es ohne weitere Runde gegen den Diff prüfen. · Owner: storage · Class: h — Wortlaut eines Kommentars · In diff: yes
+
+Class closed: Die Achsen aus Runde 1 sind geschlossen: leere Datenbank (F1), Freunde ohne Stichprobe (F4), `search_path` (F5), Vertreter im Kopf (F3), Laufzeit (F6), Zufall der IDs in der Angriffsprobe (F2). Offen bleibt eine Achse der Klasse „Selbstprüfung oder Regelvergleich grün, obwohl sich die Rechte ändern“: Was nur unter der Rolle des Aufrufers wirkt, prüft die Selbstprüfung nicht. Das sind `EXECUTE` und `SECURITY DEFINER` der 0138-Funktionen sowie die Sichtbarkeit von `profiles` für die einspielende Rolle (erster Befund, h). Eine zweite Lücke bleibt bewusst: Athleten, die weder in der md5-Stichprobe noch Vertreter noch Freund sind, werden nicht geprüft. Das trifft nur, wenn `lesbare_spieler()` auf der echten Datenbank je ID anders rechnet als im Repo. Ich nehme das hin, weil `can_view_player` nur Rolle, Mannschaft und „selbst“ liest; kein eigener Befund.
+
+Evidence (alles lokal, Demo-Daten, Postgres 17.6, `supabase_db_athlenergy` über `docker exec … psql -U postgres`; jede Datei endet mit `rollback` oder bricht ab; Dateien im Scratch `…/ath-pz7.14-r2/critical/`):
+- **Mein Block ist wörtlich der aus der Datei:** `block-selbstpruefung.sql` gegen Z. 162–226 von 0153 an 96fd5f1, Kommentarzeilen ausgenommen. `vergleiche-block.mjs` → „Zeilen Migration 54, Block 54, Abweichungen 0“. Alle folgenden Selbstprüfungsläufe nutzen diesen Block, den ganzen Lauf in einer Transaktion (`lauf.mjs` verweigert einen Lauf, der nicht mit `rollback` endet).
+- **F1:**
+  - `profiles` leer (`f1-leer.sql`: `session_replication_role = replica`, `friendships`, `staff_teams`, `profiles` geleert → `profile 0`). Danach der Block: `NOTICE: 0153: keine Profile, die Selbstpruefung hat nichts zu pruefen.`, Exit 0.
+  - Ein einziges Profil (`f1-ein-profil.sql`, ein Spieler mit Mannschaft): `Selbstpruefung, 1 Konten geprueft, keine Abweichung.` Gibt es Profile, liefert der Vertreter-Zweig also mindestens ein Konto, denn `distinct on (team_id)` über eine nicht leere Tabelle hat mindestens eine Zeile. `konten = 0` mit vorhandenen Profilen geht nur, wenn die Auswahl kaputt ist. Diesen Fall hat storage mit `konten-null` rot belegt; ich habe ihn nicht wiederholt.
+  - Ohne Profile kann es keine Freundschaften geben (Fremdschlüssel beider Seiten auf `profiles`, `on delete cascade`, gelesen in `pg_constraint`). Die zwei neuen Zweige können den leeren Fall also nicht verfälschen.
+  - Was sonst ungeprüft durchrutschen kann: siehe Befund 1 (c). Lokal ist der Eigentümer `postgres` mit `bypassrls`, `profiles` ohne `force`.
+  - Hinweis ohne Befund: Weil eine frische Datenbank leer ist, läuft die Selbstprüfung in der CI nie auf Daten. Ihre Zähne sind nur durch lokale Gegenproben belegt (storage Durchgang 2 und 3, hier F4). Die CI prüft die Rechte über `angriffe.mjs`.
+- **F2:**
+  - Abfrage aus `angriffe.mjs` wörtlich übernommen (`f2-gps.sql`). Lokal ist `gpsSpieler` heute **gleich** `spieler` (`gps1_ist_spieler = t`). Verliert `spieler` seine 96 `load_entries` (der CI-Fall „kleinster Spieler in U17/U21“), wählt die Abfrage einen anderen (`gps2_ist_spieler = f`, `gps2_load = 96`). Kandidaten nach dem Löschen: „1. Mannschaft“ 22, U19 15.
+  - Unabhängig von den IDs, aus dem Seed gelesen (über storages `zeige.mjs`, maskiert, nur Trefferzeilen): `load_entries` entstehen je Mannschaftsname (`TRACKER_TEAM_NAMES = ["1. Mannschaft", "U19"]`, Z. 742–743, 787–788), mit festem Startwert. Der Athletiktrainer bekommt `staff_teams` für alle `teams` (Z. 851–852). Die Schnittmenge ist also in jeder frischen Datenbank nicht leer.
+  - Dass `at` in der CI überhaupt `staff_teams` hat, setzt schon die alte Probe `atAthlet` voraus (`angriffe.mjs:118`), und die lief in der CI an 999c80a grün. Das ist ein Rückschluss; den CI-Lauf an 96fd5f1 liest der Lead.
+  - Beide Proben können rot werden. Nachgebaut als Konto (`set local role authenticated`, JWT, zählen) an `gps2`:
+    - heil: Spieler sieht eigene 0, Athletiktrainer 96;
+    - `load_entries_select using (true)`: Spieler 96 → die Probe „Spieler liest eigene“ meldet `OFFEN`;
+    - `using (false)`: Athletiktrainer 0 → die Probe „Athletiktrainer liest … betreuter Spieler“ meldet `KAPUTT`.
+    Das ist dieselbe SQL wie in `als()`, nicht `angriffe.mjs` selbst. Den Lauf des Skripts unter einer festgeschriebenen Mutation hat storage gemacht (Mutation A und D nach 0153); ich durfte nichts festschreiben.
+- **F3 und F6, Kopf gegen Code:**
+  - Kontenauswahl Z. 178–187: Betreuer `role <> 'player'`; Vertreter `distinct on (team_id) … order by team_id, id` über **alle** Profile, NULL-Gruppe eingeschlossen; Freunde `requester_id` und `addressee_id` mit `status = 'accepted'` (der Check erlaubt nur `pending` und `accepted`); 20 Spieler nach `md5(id)`. Das deckt sich mit Z. 46–59. „Gibt es Profile, aber kein geprüftes Konto: Abbruch“ entspricht Z. 217–224.
+  - „drei Prüfaufrufe je Profil“: `can_view_player`, `are_friends`, `can_coach_player` (Z. 193–195) ✓.
+  - Zahlen mit node: 29 × 86 = 2494 Paare; 920,177 ms / 2494 = 0,3690 ms ≈ „rund 0,37“ ✓. Formel `(betreuer + mannschaften + 21 + 2 × freundschaften) × profile × 0,37 ms` ergibt 300/30/15 → 7,33 s („etwa 7“), 500/50/25 → 17,76 s („etwa 18“), 1000/80/40 → 52,17 s („etwa 52“) ✓.
+  - Die Formel ist eine echte Obergrenze. `count(distinct team_id)` zählt die NULL-Gruppe nicht mit, die „+ 1“ deckt sie. `union` entfernt Doppelte. Lokal 86 | 4 | 5 | 0 (selbst gezählt, a1, dazu 3 Profile ohne Mannschaft): Grenze 30 Konten, tatsächlich 29 ✓.
+  - Die Dauer selbst, ein Lauf: 667,9 ms für den Block (`zeit-auf.sql`), also 0,268 ms je Paar. In Runde 1 waren es 665 ms. Die 0,37 ms im Kopf (storage, Median aus 3 Läufen in der ganzen Migration) sind also die vorsichtigere Zahl. Kein Befund.
+- **F4:**
+  - Die Funktionen live gelesen (a1). `lesbare_spieler_kraft()` = `lesbare_spieler()` ∪ (Gegenseite jeder Freundschaft mit mir, entschieden durch `are_friends(k, me)`). `are_friends` verlangt `auth.uid() in (p1, p2)` und eine `accepted`-Zeile in einer der beiden Richtungen. Keine der Funktionen liest Rolle oder Mannschaft des Freundes, und `friendships` erlaubt beliebige Profile (nur `requester_id <> addressee_id`). Für jedes Konto ist die Menge also genau `can_view_player ∨ are_friends`. Ein Betreuer oder ein Konto ohne Mannschaft als Freund ändert nichts am Vergleich.
+  - Gegenprobe ohne Fehler (`f4-auf.sql`): angenommene Freundschaften Trainer → Spieler einer anderen Mannschaft, Spieler → Physio, Admin → Athletiktrainer, Spieler ohne Mannschaft (in der Transaktion auf `team_id = null` gesetzt) → Spieler, A → B, dazu eine offene. Ergebnis: `Selbstpruefung, 34 Konten geprueft, keine Abweichung.` (29 + 5 Freundeskonten). Kein falscher Abbruch.
+  - Zähne, je Seite (`f4-nur-ab.sql`: genau eine Freundschaft A → B. Beide liegen nachweislich außerhalb von Stichprobe, Vertretern und Betreuern: `a_ohne_freundeszweig 0`, `b_ohne_freundeszweig 0`):
+    - `lesbare_spieler_kraft` vergisst die angefragte Seite (`mut-kraft-nur-requester.sql`): Exit 3, `Konto 2a910987-… (= B) … lesbare_spieler_kraft 1`.
+    - Dieselbe Mutation mit dem Block **ohne** den Zweig `addressee_id` (`block-ohne-addressee.sql`): grün, 30 Konten. B kommt also nur über diesen Zweig in die Prüfung.
+    - `lesbare_spieler_kraft` vergisst die anfragende Seite (`mut-kraft-nur-addressee.sql`): Exit 3, `Konto 04d4a288-… (= A) … lesbare_spieler_kraft 1`. Rot wurde in beiden Fällen der Teil `lesbare_spieler_kraft`, also die gemeinte Prüfung.
+- **F5:**
+  - Alle neun beteiligten Funktionen tragen `proconfig = {search_path=public}` (a1). Der Pfad der Sitzung wirkt in ihnen also nicht.
+  - Alle Namen in den `create policy`-Anweisungen tragen ihr Schema (`public.lesbare_spieler()`, `public.can_coach_player(…)`, `auth.uid()`, Z. 348–410). Operatoren kommen aus `pg_catalog`, das immer zuerst gesucht wird. `set local` endet mit dem `commit` am Dateiende.
+  - Gespeicherte Regeln: Der Text aus `pg_policies` der neun Tabellen, die heute mit dem `set local` eingespielt sind, hat md5 `3ec32324…` (36 Regeln), mit dem Standardpfad wie mit `public` gelesen. Das ist derselbe Wert, den storage in Durchgang 2 vor dem Fix hatte (`policies_neun 36 3ec32324…`). Nur mit `pg_catalog` allein weicht er ab (`bb423de5…`), und genau dafür ist der Fix da (`f5-pfad.sql`).
+  - Ganze Datei als Zweitlauf mit `rollback` statt `commit` (`mig-rollback.sql`), einmal mit Standardpfad, einmal mit vorher gesetztem `search_path = pg_catalog`. Beide Male: `Selbstpruefung, 29 Konten geprueft, keine Abweichung.` und `0153 ist schon eingespielt`, Exit 0.
+- **Weitere Prüfung:** `node scripts/check.mjs migrations` → „GRUEN – tsc und 1 Testskripte (13.6 s)“.
+- **Stack nach meinen Läufen** (`schluss.sql`, nur lesend): 36 Regeln auf den neun Tabellen, md5 `3ec32324…`, 204 Regeln in `public`; 86 Profile, 3 ohne Mannschaft, 0 Freundschaften, 10 `staff_teams`, 3330 `load_entries`; 48 Funktionen in `public`, `lesbare_spieler_kraft` wieder mit beiden Seiten. Das ist der Stand vor meinen Läufen.
+- **Repo unberührt:** `git status --short --untracked-files=all` → leer (auch nach `check.mjs`); `git diff --exit-code --stat` → leer, Exit 0; HEAD `96fd5f1`.
+
+Not checked:
+- Den CI-Lauf an 96fd5f1, also auch den Aufbau aus dem Nichts mit allen Migrationen. Das liest der Lead. Den leeren Fall habe ich nur in einer Transaktion mit geleerten `profiles` nachgestellt, nicht mit einer frischen Datenbank.
+- `angriffe.mjs` selbst unter einer Mutation (das ginge nur festgeschrieben) und den ganzen Lauf von `angriffe.mjs`. Die Gegenproben A und D von storage habe ich nicht wiederholt.
+- Den Rückweg (unverändert, sha256 laut storage gleich) und `messwerte-rechte.mjs` (byteidentisch). Beide sind nicht im Diff.
+- Die Gegenproben zum Regelvergleich (fremde Bedingung, zusätzliche Regel, gemischter Stand) und `betreut-falsch` habe ich nicht wiederholt. Am Regelvergleich hat sich nur der Pfad geändert (F5, belegt).
+- Postgres-Version, Rechte und Größe der echten Datenbank: Dafür stehen die Abfrage in Befund 1 und die Zählabfrage im Kopf.
+- F7 (Ablage von `vorher.json`): laut Auftrag Sache des Leads.
+
+Blocked tool calls: none. `angriffe.mjs` habe ich nicht im Ganzen gelesen. Zuerst nur die Stellen von URL- und Passwortwörtern (`grep -o`, Z. 20, 24, 85, 88), dann Z. 26–84 und den Diff, beide ohne diese Zeilen. `seed-demo.mjs` habe ich nur über storages `zeige.mjs` gelesen (maskiert, nur Trefferzeilen). `lokal-aufsetzen.mjs` habe ich nicht geöffnet. Keine Ausgabe enthielt einen Zugangswert, kein Wächter hat gemeldet. Kein `rm`, kein Git-Befehl mit `main` oder `entwicklung`, nichts in der Datenbank festgeschrieben.
+
+Dateien im Scratch (`/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-pz7.14-r2/critical/`): `a1-stand.sql`, `block-selbstpruefung.sql`, `block-ohne-addressee.sql`, `vergleiche-block.mjs`, `lauf.mjs`, `f1-leer.sql`, `f1-ein-profil.sql`, `f2-gps.sql`, `f4-auf.sql`, `f4-nur-ab.sql`, `mut-kraft-nur-requester.sql`, `mut-kraft-nur-addressee.sql`, `ende-rollback.sql`, `f5-pfad.sql`, `mig-rollback.sql`, `pfad-pgcatalog.sql`, `zeit-auf.sql`, `nur-rollback.sql`, `schluss.sql`, dieser Bericht.
