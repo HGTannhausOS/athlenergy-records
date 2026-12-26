@@ -11,6 +11,7 @@ Plan: hg/implementation_plan/ath-pz7.14.md — Leseregeln einmal je Abfrage stat
 - Critical: Diff Runde 1 an 6ed4b71 · dispatch ctx_b0ec7ca1f270 · worktree ath-pz7.14-r1 → concerns, 2 b und 5 h
 - Storage: Durchgang 3, F1 bis F6 · dispatch ctx_e1de4828a5f4 → behoben, je mit Beleg
 - Critical: Diff Runde 2 an 96fd5f1 · dispatch ctx_d0c65c6e219c · worktree ath-pz7.14-r2 → pass, 2 h
+- Storage: Durchgang 4, zwei Kommentarfixes · dispatch ctx_e8286b715afb → fertig; Lead: 0 geänderte Zeilen außerhalb von Kommentaren
 
 ### Cross-agent adjustments
 - Storage hat die Selbstprüfung gegenüber dem Plan erweitert (Vertreter je Mannschaft): In der Form des Plans blieb sie gegen eine falsche `betreute_spieler()` grün. Vom Lead übernommen.
@@ -534,3 +535,46 @@ Not checked:
 Blocked tool calls: none. `angriffe.mjs` habe ich nicht im Ganzen gelesen. Zuerst nur die Stellen von URL- und Passwortwörtern (`grep -o`, Z. 20, 24, 85, 88), dann Z. 26–84 und den Diff, beide ohne diese Zeilen. `seed-demo.mjs` habe ich nur über storages `zeige.mjs` gelesen (maskiert, nur Trefferzeilen). `lokal-aufsetzen.mjs` habe ich nicht geöffnet. Keine Ausgabe enthielt einen Zugangswert, kein Wächter hat gemeldet. Kein `rm`, kein Git-Befehl mit `main` oder `entwicklung`, nichts in der Datenbank festgeschrieben.
 
 Dateien im Scratch (`/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-pz7.14-r2/critical/`): `a1-stand.sql`, `block-selbstpruefung.sql`, `block-ohne-addressee.sql`, `vergleiche-block.mjs`, `lauf.mjs`, `f1-leer.sql`, `f1-ein-profil.sql`, `f2-gps.sql`, `f4-auf.sql`, `f4-nur-ab.sql`, `mut-kraft-nur-requester.sql`, `mut-kraft-nur-addressee.sql`, `ende-rollback.sql`, `f5-pfad.sql`, `mig-rollback.sql`, `pfad-pgcatalog.sql`, `zeit-auf.sql`, `nur-rollback.sql`, `schluss.sql`, dieser Bericht.
+
+## Storage report — ath-pz7.14 (Durchgang 4: Wortlaut aus critical r2)
+
+Did:
+- `supabase/migrations/0153_leserechte_messwerte.sql`, Kopf, nach dem VORHER-Block (neue Kopfzeilen 111–136, 26 Zeilen, alle beginnen mit `--`): zweite VORHER-Abfrage aus critical r2, Befund 1, wörtlich übernommen, nur `order by p.proname` angehängt, damit die Ausgabe eine feste Reihenfolge hat. Dazu: der Grund (die Selbstprüfung läuft als die einspielende Rolle und sieht EXECUTE, security definer und die Sicht der einspielenden Rolle auf `profiles` nicht), das Soll (genau zwei Zeilen, je `t | t | t | f | t`) und was HG tut, wenn es abweicht: nicht einspielen, Ausgabe melden. Ohne Platzhalter, läuft unverändert.
+- `scripts/sicherheit/angriffe.mjs`, Kommentar zu `gpsSpieler` (eine Zeile ersetzt durch drei, alle `//`): „mit Wahrscheinlichkeit 44/82, etwa 0,54, … gerechnet unter der ungemessenen Annahme, dass die kleinste id gleich wahrscheinlich auf jeden der 82 Spieler fällt, nicht beobachtet“. Mit node gerechnet: 82 − 38 = 44, 44/82 = 0,5366 → 0,54.
+- Wie vom Lead entschieden: kein zusätzlicher Abbruch im Prüfblock. Keine ausführbare Zeile geändert, die Migration nicht neu eingespielt.
+
+Why: Befund 1 (h) aus critical r2 bekam die Alternative „Abfrage in den VORHER-Block“ statt Abbrüche (Entscheidung des Leads). Befund 2 (h): die Zahl im Kommentar ist eine Rechnung, das Verb sagte Beobachtung.
+
+Interface: unverändert. Keine Tabelle, Spalte, Funktion oder Regel geändert.
+
+Evidence:
+- Abfrage aus der Datei, nicht abgetippt: `extrahiere-abfrage-r2.mjs` schneidet die Kopfzeilen 120–128 aus der Migration und nimmt nur das Präfix `--` weg (bricht ab, wenn eine Zeile ohne `--` darin steht) → `abfrage-r2.sql`. Lauf lokal als `postgres` (`docker exec -i supabase_db_athlenergy psql -U postgres -v ON_ERROR_STOP=1 -f - < abfrage-r2.sql`):
+  ```
+          proname        | prosecdef | auth_exec | anon_exec | profiles_force | ich_bypassrls
+  -----------------------+-----------+-----------+-----------+----------------+---------------
+   lesbare_spieler       | t         | t         | t         | f              | t
+   lesbare_spieler_kraft | t         | t         | t         | f              | t
+  (2 rows)
+  ```
+  Entspricht dem Soll im Kopf.
+- Gegenprobe, ob jede Spalte eine Abweichung zeigen kann (`gegenprobe-r2-voll.sql`, eine Transaktion, endet mit `rollback`): `revoke execute on lesbare_spieler() from anon, authenticated, public`, `lesbare_spieler_kraft() security invoker`, `profiles force row level security`, Abfrage als neue Rolle ohne bypassrls. Ergebnis:
+  ```
+   lesbare_spieler       | t | f | f | t | f
+   lesbare_spieler_kraft | f | t | t | t | f
+  ```
+  Jede der fünf Wertspalten kippt unter ihrer Störung. Danach (nach dem rollback) wieder `t | t | t | f | t` in beiden Zeilen, Probe-Rolle nicht mehr vorhanden (`probe_rolle 0`). Der erste Versuch brach bei `set role` ab (lokal ist `postgres` kein Superuser; Fehler 42501, die Transaktion wurde mit der Sitzung verworfen); mit `grant probe_ohne_bypass to postgres` in derselben Transaktion lief er durch.
+- Nur Kommentare geändert: `git diff -U0 96fd5f1` → 2 Dateien, 29 Zeilen hinzu, 1 weg. Alle 26 neuen Zeilen in 0153 beginnen mit `--`; in `angriffe.mjs` beginnen die weggenommene und die drei neuen Zeilen mit `//`.
+- `node scripts/check.mjs migrations` → „GRUEN – tsc und 1 Testskripte (3.4 s)“.
+- Nicht gelaufen: volle Suite, `angriffe.mjs`, `datenschutz/pruefe.mjs` (laut Auftrag in der CI). Die Gegenprobe sagt nur, dass die Abfrage die drei Störungen anzeigt; ob die echte Datenbank so steht, zeigt erst HGs Lauf.
+- `git status --short --untracked-files=all` → nur die zwei geänderten Dateien.
+
+Questions raised:
+- Hinweis, keine Frage: Ob die Rolle des SQL-Editors auf der echten Datenbank `bypassrls` hat, ist ungeprüft (Vermutung, ich kann sie nicht prüfen; die Abfrage im Kopf zeigt es in `ich_bypassrls`). Hat sie es nicht, aber `profiles_force` ist f, wäre die Selbstprüfung trotzdem in Ordnung; nach dem Kopf hält HG dann trotzdem an und meldet. Das ist die vorsichtige Seite; wer die Regel lockern will (nur `profiles_force = t und ich_bypassrls = f` hält an), entscheidet der Lead.
+
+Blockers: none
+
+Blocked tool calls:
+- Edit an `scripts/sicherheit/angriffe.mjs` (Kommentar `gpsSpieler`, zweimal) → der Secret-Guard meldete nach dem Aufruf: Ausgabe enthielt einen Zugangswert (connection URL with a password) → nicht wiederholt, nicht zitiert. Die Datei habe ich nur in Z. 240–275 gelesen (ohne Verbindungszeile); den Diff nur mit `-U0`, also ohne Kontextzeilen. Der Lead prüft den Fall im Audit-Log.
+- `psql … gegenprobe-r2-voll.sql` (erster Lauf) → Postgres verweigerte `set role` (kein Wächter) → in derselben Datei `grant … to postgres` ergänzt, zweiter Lauf.
+
+Dateien im Scratch: `extrahiere-abfrage-r2.mjs`, `abfrage-r2.sql`, `gegenprobe-r2.sql` (Vorlage mit `\i`, im Container nicht lauffähig), `gegenprobe-r2-voll.sql`, dieser Bericht.
