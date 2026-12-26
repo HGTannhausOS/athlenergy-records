@@ -14,6 +14,8 @@ Plan: hg/implementation_plan/ath-pz7.13.md — PDF-Bibliothek erst beim Klick (g
 - Frontend: Durchgang 2, Befunde aus Runde 1 und zwei vom Lead · dispatch ctx_b3ad9da5df83 → alle fünf behoben, voller check.mjs grün (118 Skripte)
 - Lead: Abschlussmessung an 5e7425c: Build 223 kB, 851 894 Bytes beim Öffnen, beide PDFs textgleich außer „Erstellt". Mit 2,5 s verzögerter Antwort: „Abbrechen" gesperrt, Klick auf den Hintergrund lässt den Dialog offen, danach schließt er; beim nächsten Öffnen geht „Abbrechen" wieder. Rote Marken im hellen Modus: in den Demodaten auf Hub und Monitoring-Übersicht keine zu sehen.
 - Device: Runde 1 an 5e7425c · dispatch ctx_9a0110f3eb98 (claude-haiku-5-5) → match, 3 von 3
+- Critical: Diff Runde 2 an 5e7425c · dispatch ctx_9458c4927b5c · worktree ath-pz7.13-r2 → pass, 2 h
+- Frontend: Durchgang 3, Befund 1 aus Runde 2 (gelbe und blaue Marken im hellen Modus)
 
 ### Cross-agent adjustments
 - none
@@ -24,6 +26,7 @@ Plan: hg/implementation_plan/ath-pz7.13.md — PDF-Bibliothek erst beim Klick (g
 - Lead: Start des lokalen Stacks mit Ausgabe in eine Datei → secret-guard, Muster „Stack-Start ohne verworfene Ausgabe" → nicht wiederholt; Stack mit verworfener Ausgabe gestoppt und neu gestartet (Datenvolume erhalten)
 
 ### Review
+Diff Runde 2 an 5e7425c: **pass**, 2 h. Befund 1 (nur die rote Marke ist hell, Gelb und Blau nicht) hat diese Aufgabe ausgelöst: kleiner Durchgang Frontend 3, vom Lead am Diff und Bild geprüft. Befund 2 (Dialog bei hängender Antwort nicht schließbar) nicht verfolgt: Neuladen hilft, und die Sperre ist gewollt.
 Diff Runde 1 an 2a85112: **concerns**, 3 h, alle im Diff, gehen an Frontend 2. Vom Lead beim Ansehen dazu: (1) `Feedback` im hellen Modus mit Kontrast 2,5 (185 28 28 auf 69 10 10): `red-950` und `red-800` haben keinen hellen Wert; betrifft 8 Dateien, auch Login und Löschmeldungen. (2) Der Dialog „PDF-Bericht" ist auf 1180×820 höher als das Bild und nicht scrollbar.
 Planprüfung Runde 1 an a3febb3: concerns. Bericht unten.
 
@@ -191,3 +194,45 @@ Findings (genannt, nicht gebaut):
 Blockers: none
 
 Blocked tool calls: Ein `npx tsc --noEmit`, das ich neben dem laufenden `next build` startete, scheiterte mit TS6053 („File `.next/types/app/…/page.ts` not found"): der Build schreibt `.next/types` neu, während `tsc` sie liest. Keine Sperre durch einen Wächter, nur die Reihenfolge; nach dem Build wiederholt, Exit 0. Sonst keine. Am Ende liegt außer meinen fünf geänderten Dateien und `src/components/progress/pdfBibliothek.ts` nichts im Worktree (`git status --short`); die Skripte und Bilder liegen im Scratch.
+
+## Critical review — ath-pz7.13
+Reviewing: diff `2a85112..5e7425c` at 5e7425c, depth quick, round 2
+Verdict: pass (alle fünf Punkte aus Runde 1 und vom Lead sind behoben wie gemeint; zwei neue Befunde der Klasse h, keiner blockiert)
+
+Findings:
+  - src/app/globals.css:176-178 / src/lib/{monitoringMarkers.ts:48-51, acwr.ts:532-552, wellness.ts:236-254, trackerLoad.ts:468-470, cycleFlags.ts:205-207} — Problem: Im hellen Modus ist die rote Ampelmarke (`bg-red-950 text-red-300`) jetzt als einzige ihrer Reihe eine helle Pille. Ihre Geschwister bleiben dunkle Pillen, weil `amber-950` und `sky-950` keine Variablen sind (`tailwind.config.ts:82-94`; aufgelöst bleiben sie Tailwinds `#451a03`/`#082f49`). Grund gegen die weiße Karte, gerechnet: Rot neu 1,22 : 1, Amber 14,98 : 1, Sky 13,88 : 1. In einer Legende oder Tabelle mit „Normal / Beobachten / Auffällig“ ist „Auffällig“ damit die am wenigsten hervorgehobene Marke. Lesbarkeit ist kein Verlust: Die Schrift steigt von 2,50 auf 5,30 : 1. Amber (2,62) und Sky (2,80) bleiben schlecht lesbar wie vorher. · Trigger: heller Modus, eine Seite mit mehreren Stufen nebeneinander, z. B. `MonitoringOverview`, `KaderStatusTable`, `admin/monitoring/{hrv,cmj,submax}`. · Fix: hier nichts zurückdrehen. Ein Folgebefund gibt `amber-950` und `sky-950` helle Werte nach demselben Muster, oder die Marken in `lib/` bekommen eine gemeinsame helle Form. Bis dahin sieht device im hellen Modus eine Seite mit gemischten Marken an. · Owner: frontend · Class: h — keine falsche Zahl, kein Datenweg; die Farbe Rot bleibt, die Gewichtung innerhalb der Reihe kippt, und der Fix liegt in Tönen außerhalb des Diffs · In diff: yes (Auslöser), Fix no
+  - src/components/progress/DiagnosticReportButton.tsx:272-277, 323-327 — Problem: Seit der Sperre bei `busy` lässt sich der Dialog nicht schließen, solange ein Versprechen offen ist. Hängt die Server-Aktion `getDiagnosticReport` (kein Zeitlimit im Client) oder lädt ein Chunk nicht zu Ende (webpack bricht nach `chunkLoadTimeout` ab, Standard 120 s, Konvention, nicht gemessen), bleibt der Dialog stehen. Vorher war er auch dann schließbar. Ausweg bleibt Neuladen oder Zurück im Browser. Bei Vercel begrenzt das Zeitlimit der Funktion den Hänger (Vermutung, ungeprüft). · Trigger: schlechtes Netz am Platz, der POST der Aktion kommt nicht zurück. · Fix: keiner nötig für diese Aufgabe. Wenn gewünscht: „Abbrechen“ bei `busy` erlauben und das Ergebnis über einen Zähler verwerfen (`laufId`), statt den Dialog zu sperren. · Owner: frontend · Class: h — nur der Hängerfall, Neuladen hilft, keine Daten betroffen · In diff: yes
+
+Class closed: Quellprüfung `scripts/test-ladezeit.mjs` (Kontrolle): **yes**. Zeichenketten und Kommentare verstecken nichts mehr, und jeder Zweig der Prüfung ist durch mindestens einen Selbsttestfall festgenagelt (Probe unten).
+
+Evidence:
+  - **Runde-1-Befunde:**
+    - (1) Kommentar-Entfernen blind für `"image/*"` und `"a//b"`: behoben. Statt Regex jetzt `ts.createSourceFile` mit Skriptart nach Endung (`test-ladezeit.mjs:83-121`). Alle drei Probenfälle aus Runde 1 stehen als kaputte Selbsttestfälle (`:139-141`).
+    - (2) `import type from "jspdf"`: behoben, Fall `:142`. Der TS-Parser liest es als Standardimport namens `type` (`isTypeOnly` false), die Probe bestätigt 1 Treffer.
+    - (3) Dialog während der Erstellung schließbar: behoben. Hintergrund `if (!busy)` (`DiagnosticReportButton.tsx:274-276`), „Abbrechen“ `disabled={busy}` (`:325`). Folge siehe Befund 2.
+    - Lead (1) Kontrast `Feedback`: behoben, siehe Farben.
+    - Lead (2) Dialog nicht scrollbar: im Code behoben. Karte `flex max-h-full flex-col`, Auswahl `min-h-0 flex-1 overflow-y-auto`, Meldung und Knöpfe `shrink-0`. Ob es auf dem Bild hält, prüft der Lead im Browser (frontend hat Bilder bei 1180×820 und 393×852).
+    - Punkt 5 `pdfBibliothek.ts`: Die zwei Kopien sind weg, beide Knöpfe importieren `ladeBibliothek` und `TEXT_BIBLIOTHEK` daraus. Texte wortgleich mit vorher, `PdfBibliothek` unverändert.
+  - **Quellprüfung sieht alles, was die alten Fälle abdeckten:** Der Diff ändert keinen der 9 alten kaputten und 8 alten heilen Fälle, er fügt nur an (6 kaputt, 4 heil). `node scripts/check.mjs ladezeit` an 5e7425c: „GRUEN – tsc und 1 Testskripte (13.9 s)“.
+  - **Probe** `/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-pz7.13-r2/critical/probe-syntaxbaum.mjs`: `schwerImporte` wörtlich kopiert, die Mutationen nur in der Kopie im Scratch, das Projekt bleibt unberührt.
+    - Original: Selbsttest grün. 10 Zusatzfälle wie erwartet: statisch `export * from`, `export * as`, `import jsPDF, { type X }`, ``require(`jspdf`)``, `export import J = require`, `require` tief in einer Funktion, Import in `.mjs`, Import in `.ts` nach `<number>x`; heil `import type J = require`, ``import(`jspdf`)``.
+    - Je ein Zweig entfernt, der Selbsttest wird jedes Mal rot. Typprüfung entfernt → 4 heile Fälle rot. `ImportDeclaration` → 11 kaputte rot. `ExportDeclaration` → „durchgereicht“. `ImportEquals` → „Zuweisung mit require“. `require` → „require“ und „require in JSX“. Ohne Abstieg in Kinder → dieselben zwei.
+    - Der Blindschutz (`:199-202`) zählt jetzt echte `import()`-Aufrufe statt Text. Ein auskommentiertes `import("jspdf")` hält ihn nicht mehr grün, er ist also strenger.
+    - Kleinigkeit ohne Befund: Der Selbsttest parst immer als `probe.tsx`, der Lauf über `src` je nach Endung. Die `.ts`- und `.mjs`-Fälle der Probe zeigen, dass das keinen Unterschied macht.
+  - **Dialog immer wieder schließbar:**
+    - Erfolg: `setOpen(false)` direkt nach `buildPdf` (`:245-246`).
+    - Jeder Fehlerweg (Bibliothek abgelehnt, Aktion abgelehnt, keine Daten, Wurf beim Zeichnen oder Speichern) endet mit `return` oder `catch`, dann im `finally` mit `setBusy(false)` (`:250-252`). Danach gehen Hintergrund und „Abbrechen“ wieder.
+    - Ein `redirect()` aus der Aktion löst mit `undefined` auf (Runde 1, Next-Reducer) → „Keine Daten gefunden.“, `busy` false.
+    - Offen bleibt nur ein Versprechen, das nie oder spät endet (Befund 2).
+    - Escape hatte der Dialog schon vorher nicht.
+  - **Farben:**
+    - Probe `/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-pz7.13-r2/critical/probe-farben.cjs`: `tailwindcss/colors` red-700 `185 28 28`, 800 `153 27 27`, 950 `69 10 10`. Das ist gleich den dunklen Werten in `globals.css:62-64`. Der Standard ist dunkel: `:root, html[data-theme="dark"]` (`:23-24`), also ist die Variable auch ohne Attribut gesetzt.
+    - Jede Stelle mit `red-700|800|900|950` in `src` (grep über ts, tsx, css) stimmt mit der Liste des frontend überein. Kein Deckkraftkürzel auf 950/800 und keine zusammengesetzten Klassen (`}-950`, `red-${`), kein `safelist`. Auf `bg-red-950` steht überall `text-red-300`, 13 Klassenketten.
+    - Hell gerechnet: Schrift auf der Marke vorher 2,50, jetzt 5,30. `border-red-800` gegen die Karte vorher 8,31, jetzt 3,76 (nur Rand, keine Schrift). `border-red-700/60` hell unverändert (gleicher Wert). `text-red-800`/`text-red-950` kommen nirgends vor, also wird keine Schrift unsichtbar.
+  - Repo unberührt: `git status --untracked-files=all --short` leer. Beide Proben liegen nur im Scratch.
+
+Not checked: App, PDFs und Fehlerweg im Browser (Lead). Ob der Dialog auf dem Bild passt (nur Code). Wie die gemischten Marken im hellen Modus aussehen (device). Fokusführung des neuen `role="dialog" aria-modal="true"`: Der Fokus geht beim Öffnen nicht in den Dialog. Ob VoiceOver auf dem iPad dann hängt, ist ungeprüft, für device. `next build`. Ladezeit: kein Lader und keine Abfrage geändert.
+
+Außerhalb der Liste, gesehen, nicht vertieft: `tailwind.config.ts:41` ersetzt Tailwinds `lime`-Skala durch eine einzige Farbe (`lime: v("lime")`). `bg-lime-950 text-lime-300` erzeugen deshalb keine CSS-Regel (resolveConfig in der Probe: keine Skala; `globals.css` definiert sie auch nicht von Hand). Die grünen Marken „Erholt“, „Im Korridor“ und „Unauffällig“ in `lib/` sind in beiden Modi ohne Farbe. Älter als dieser Diff, `bd search lime-950` findet nichts. Vorschlag: Befund-Bead, Klasse a nur, wenn der Lead bestätigt, dass die Marke sichtbar als Stufe gemeint ist, sonst h, gleiche Gruppe wie Befund 1.
+
+Blocked tool calls: none
