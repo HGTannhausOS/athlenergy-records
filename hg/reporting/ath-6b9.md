@@ -10,6 +10,7 @@ Plan: hg/implementation_plan/ath-6b9.md — Löschen von Mannschaft, Verein und 
 - Frontend: Durchgang 1 · dispatch ctx_1faba5caf307 (claude-sonnet-5-5) → Meldungen, Sperre während des Löschens, Dialog bleibt bei Misserfolg offen
 - Critical: Diff Runde 1 an cca2fe0 · dispatch ctx_a02f1850bb9e · worktree ath-6b9-r1 → concerns, 0 a, 8 h
 - Backend: Durchgang 2, F1 bis F6 · dispatch ctx_9a26acadd8ad → behoben, 206 Prüfungen, 12 Gegenproben rot
+- Frontend: Durchgang 2, F7 und F8 · dispatch ctx_8d3e80db5b5f → gemeinsame Meldung in `Feedback.tsx`, im Dialog nur einmal; voller check.mjs grün (118 Skripte)
 
 ### Cross-agent adjustments
 - Backend gibt zusätzlich zu `ActionResult` das Feld `zeile` (weg/bleibt/unbekannt) zurück. Vom Lead übernommen: Davon hängt der Ort der Meldung ab.
@@ -312,3 +313,38 @@ Questions raised:
 
 Blockers: none
 Blocked tool calls: none
+
+## Frontend report — ath-6b9 (Durchgang 2: Befunde 9 und 10 aus critical Runde 1)
+
+Did:
+- `src/components/Feedback.tsx`: neben `Feedback` zwei neue Exporte, `SchliessbareMeldung` (Meldung mit Schließen-Knopf 44×44, `role="status"` bei Erfolg, `role="alert"` bei Fehler) und `FesteMeldung` (fest unten mittig, `z-[60]`, `env(safe-area-inset-bottom)`, ruft `SchliessbareMeldung`). Typ `MeldungsInhalt = { ok: boolean; message: string }`, nicht `LoeschErgebnis`; die Datei importiert nichts aus `lib/staff`. `Feedback` selbst und alle seine Nutzer sind unverändert.
+- `src/components/teams/TeamsManager.tsx`: die eigenen `LoeschMeldung`/`FesteMeldung` sind gelöscht, Import und zwei Aufrufstellen (`TeamRow`, Vereinskarte) auf `SchliessbareMeldung`, die feste Meldung auf die geteilte `FesteMeldung` umgestellt. Verhalten unverändert.
+- `src/components/players/PlayersManager.tsx`: dasselbe (Kopien gelöscht, Dialog nutzt `SchliessbareMeldung`). Neu: `festeMeldung = meldung && (meldung.ok || !imDialog) ? meldung : null`. Solange der Dialog zu dieser Meldung offen ist, steht sie nur dort. „unbekannt" überlebt das Schließen des Dialogs (`dialogSchliessen` löscht weiter nur „bleibt"), und erscheint dann fest. Erfolg: fest, wie bisher (Dialog ist dann ausgehängt).
+- Netto: 3 Dateien, +67/−107 Zeilen (`git diff --stat`).
+
+Why:
+- Befund 10: Doppelung (≈ 45 Zeilen in zwei Dateien) weg, neben `Feedback`, auf der Form von `ActionResult`, damit andere Aktionen (ath-o4h, ath-1p4, `KadersettingManager`) sie nutzen können, ohne `lib/staff/loeschen` zu kennen. Der Ort (`zeile`) bleibt Sache des Aufrufers.
+- Befund 9: eine Aussage, ein Schließen-Knopf; kein doppelter Text unter und über dem Overlay.
+
+Evidence:
+- Keine Kopie mehr: `grep -rn "function LoeschMeldung\|function FesteMeldung\|LoeschMeldung\|FesteMeldung\|function SchliessbareMeldung" src` → Definitionen nur `Feedback.tsx:32` (`SchliessbareMeldung`) und `:63` (`FesteMeldung`); sonst nur Import und Aufrufe in `PlayersManager.tsx:8,480` und `TeamsManager.tsx:48,496`. `LoeschMeldung` kommt nirgends mehr vor.
+- `npx tsc --noEmit` → keine Ausgabe, Exit 0.
+- `scripts/stack-env.sh npx next build` → „Compiled successfully", 71/71 Seiten, Exit 0. `/admin/teams` 5.02 kB / First Load 92.8 kB, `/admin/players` 6.63 kB / 103 kB (Durchgang 1: 5 kB / 92.7 kB und 6.61 kB / 103 kB; die Zahlen sind gerundet und stehen nur als Stand).
+- `node scripts/check.mjs` (voll, einmal) → `GRUEN – tsc und 118 Testskripte (160.0 s)`.
+- `git status --short`: nur die drei Dateien (`Feedback.tsx`, `PlayersManager.tsx`, `TeamsManager.tsx`) geändert.
+- Nicht gesehen: die Logik von Befund 9 (kein doppelter Text bei „unbekannt") habe ich nicht im Browser ausgelöst. Dazu bräuchte es einen Demo-Zustand oder eine echte Löschung (keine echte Löschung erlaubt). Sie ist eine Zeile und aus dem Code gelesen: offener Dialog mit `meldung.id === editing.id` und `!ok` → `imDialog` wahr → keine feste Meldung. Der Gerätecheck kann es mit einem Konto auslösen, das ein zweiter Tab schon gelöscht hat („Konto nicht gefunden – vermutlich schon gelöscht").
+
+Prüfung der Frage: Liegt die Seitenleiste über dem Overlay des Dialogs, sodass der Admin während des Löschens wegnavigieren könnte? (nur berichtet, nichts geändert)
+- **Nein.** Gemessen am Port 3102 als Admin, Dialog „Bearbeiten" geöffnet (kein Löschen), Läufer `…/frontend/rail.mjs`, mit `document.elementFromPoint` in der Mitte jedes Links und Knopfes der Kopfleiste:
+  - Desktop 1440×900: 9 Links/Knöpfe, 0 liegen frei, oberstes Element jeweils das Overlay (`fixed inset-0 z-50`). Kopfleiste `z-index: 30`, Overlay `50`.
+  - Handy 393×852: 8 Links/Knöpfe, 0 frei, gleiche Werte.
+- Grund, aus dem Code gelesen: Der Admin bekommt keine `SideRail` (`src/app/admin/layout.tsx:26`, `useRail = isAT || isTrainer`), sondern die Kopfleiste `sticky top-0 z-30` samt `TeamNav`/`AdminNav`. Beide Seiten (`admin/players`, `admin/teams`) sind per `requireAdmin()` nur für Admins. Die `SideRail` (`SideRail.tsx:264`, `fixed … z-40`) läge ohnehin unter dem Overlay `z-50`. `<main>` hat nach der Einblend-Animation `transform: none` (gemessen: `none`), bildet also keinen eigenen Stapelkontext, der das Overlay unter die Leiste drücken würde. Innerhalb der 0,22 s der Animation (`globals.css` `animate-rise`, `backwards`) kann es kurz anders sein; dort ist der Dialog nicht offen.
+- Nicht ausgeschlossen: Browser-Zurück/Tastatur (Tab) während des Löschens; ein Escape-Handler existiert nicht (critical, gegrept). Das Overlay sperrt Maus und Touch, nicht Browser-Navigation.
+
+Eigener Blick: Nur die Messung oben, kein Screenshot, kein Demo-Zustand im Code. Server beendet (`TaskStop`), Port 3102 frei. Im Worktree nur die drei Dateien geändert (`git status`).
+
+Questions raised: none
+Blockers: none
+Blocked tool calls: none (kein `next lint`, wie in Durchgang 1: keine ESLint-Konfiguration im Repo)
+
+Hinweis für den Lead (Doku): Zeile in `ARCHITEKTUR.md` „Wie zeigt eine Aktion ihr Ergebnis, das das Aushängen überlebt?" → `components/Feedback` (`SchliessbareMeldung`, `FesteMeldung`), wie von critical vorgeschlagen; bleibt beim Doku-Durchgang. Zweite Antwort auf dieselbe Frage bleibt `useActionResult.ts` (busy + Meldung; schließt bei Erfolg nach 1 100 ms, sein `catch` behauptet „konnte nicht abgeschlossen werden"); beim nächsten Umbau zusammenführen.
