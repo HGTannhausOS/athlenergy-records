@@ -1,0 +1,102 @@
+/* Klassen: 24 */
+bg-lime
+bg-lime/10
+bg-lime/15
+bg-lime/20
+bg-lime/25
+bg-lime/5
+bg-lime/70
+bg-lime/[0.04]
+bg-lime/[0.05]
+bg-lime/[0.08]
+border-lime/25
+border-lime/30
+border-lime/40
+border-lime/50
+hover:bg-lime/20
+hover:bg-lime/30
+hover:border-lime/40
+hover:text-lime
+ring-lime
+ring-lime/25
+ring-lime/30
+ring-lime/40
+text-lime
+to-lime
+/* CSS */
+.border-lime\/25 {
+    border-color: rgb(var(--lime) / 0.25)
+}
+.border-lime\/30 {
+    border-color: rgb(var(--lime) / 0.3)
+}
+.border-lime\/40 {
+    border-color: rgb(var(--lime) / 0.4)
+}
+.border-lime\/50 {
+    border-color: rgb(var(--lime) / 0.5)
+}
+.bg-lime {
+    --tw-bg-opacity: 1;
+    background-color: rgb(var(--lime) / var(--tw-bg-opacity, 1))
+}
+.bg-lime\/10 {
+    background-color: rgb(var(--lime) / 0.1)
+}
+.bg-lime\/15 {
+    background-color: rgb(var(--lime) / 0.15)
+}
+.bg-lime\/20 {
+    background-color: rgb(var(--lime) / 0.2)
+}
+.bg-lime\/25 {
+    background-color: rgb(var(--lime) / 0.25)
+}
+.bg-lime\/5 {
+    background-color: rgb(var(--lime) / 0.05)
+}
+.bg-lime\/70 {
+    background-color: rgb(var(--lime) / 0.7)
+}
+.bg-lime\/\[0\.04\] {
+    background-color: rgb(var(--lime) / 0.04)
+}
+.bg-lime\/\[0\.05\] {
+    background-color: rgb(var(--lime) / 0.05)
+}
+.bg-lime\/\[0\.08\] {
+    background-color: rgb(var(--lime) / 0.08)
+}
+.to-lime {
+    --tw-gradient-to: rgb(var(--lime) / 1) var(--tw-gradient-to-position)
+}
+.text-lime {
+    --tw-text-opacity: 1;
+    color: rgb(var(--lime) / var(--tw-text-opacity, 1))
+}
+.ring-lime {
+    --tw-ring-opacity: 1;
+    --tw-ring-color: rgb(var(--lime) / var(--tw-ring-opacity, 1))
+}
+.ring-lime\/25 {
+    --tw-ring-color: rgb(var(--lime) / 0.25)
+}
+.ring-lime\/30 {
+    --tw-ring-color: rgb(var(--lime) / 0.3)
+}
+.ring-lime\/40 {
+    --tw-ring-color: rgb(var(--lime) / 0.4)
+}
+.hover\:border-lime\/40:hover {
+    border-color: rgb(var(--lime) / 0.4)
+}
+.hover\:bg-lime\/20:hover {
+    background-color: rgb(var(--lime) / 0.2)
+}
+.hover\:bg-lime\/30:hover {
+    background-color: rgb(var(--lime) / 0.3)
+}
+.hover\:text-lime:hover {
+    --tw-text-opacity: 1;
+    color: rgb(var(--lime) / var(--tw-text-opacity, 1))
+}
