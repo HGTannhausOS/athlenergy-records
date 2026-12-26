@@ -15,7 +15,7 @@ Plan: hg/implementation_plan/ath-pz7.13.md — PDF-Bibliothek erst beim Klick (g
 - Lead: Abschlussmessung an 5e7425c: Build 223 kB, 851 894 Bytes beim Öffnen, beide PDFs textgleich außer „Erstellt". Mit 2,5 s verzögerter Antwort: „Abbrechen" gesperrt, Klick auf den Hintergrund lässt den Dialog offen, danach schließt er; beim nächsten Öffnen geht „Abbrechen" wieder. Rote Marken im hellen Modus: in den Demodaten auf Hub und Monitoring-Übersicht keine zu sehen.
 - Device: Runde 1 an 5e7425c · dispatch ctx_9a0110f3eb98 (claude-haiku-5-5) → match, 3 von 3
 - Critical: Diff Runde 2 an 5e7425c · dispatch ctx_9458c4927b5c · worktree ath-pz7.13-r2 → pass, 2 h
-- Frontend: Durchgang 3, Befund 1 aus Runde 2 (gelbe und blaue Marken im hellen Modus)
+- Frontend: Durchgang 3, Befund 1 aus Runde 2 (gelbe und blaue Marken im hellen Modus) · dispatch ctx_2fdbeb6ba656 → `amber-950`, `sky-950` mit hellen Werten, knappster Kontrast 4,56; vom Lead am Diff und Bild geprüft
 
 ### Cross-agent adjustments
 - none
@@ -31,6 +31,8 @@ Diff Runde 1 an 2a85112: **concerns**, 3 h, alle im Diff, gehen an Frontend 2. V
 Planprüfung Runde 1 an a3febb3: concerns. Bericht unten.
 
 ### Findings routed
+- ath-537 (a, S): grüne Ampelmarken (`lime-950`, `lime-300`) ohne Farbe in beiden Modi, älter als diese Aufgabe. Frage an HG bei Gate B.
+- ath-4vq (h, S): Auswahlzeilen im Dialog unter 44 px.
 - ath-nru (b, M): Ladezeit-Zähler sieht `cache()`, JSX-Lader und Layouts nicht. Quelle F1/F2. Vorschlag für Gate B: vor den Seiten-Neubauten.
 - ath-6b9 (a, S): `deleteTeam` wertet Löschfehler nicht aus. HG 26.12.: vorgezogen; erledigt, f73f7f4.
 
@@ -234,5 +236,58 @@ Evidence:
 Not checked: App, PDFs und Fehlerweg im Browser (Lead). Ob der Dialog auf dem Bild passt (nur Code). Wie die gemischten Marken im hellen Modus aussehen (device). Fokusführung des neuen `role="dialog" aria-modal="true"`: Der Fokus geht beim Öffnen nicht in den Dialog. Ob VoiceOver auf dem iPad dann hängt, ist ungeprüft, für device. `next build`. Ladezeit: kein Lader und keine Abfrage geändert.
 
 Außerhalb der Liste, gesehen, nicht vertieft: `tailwind.config.ts:41` ersetzt Tailwinds `lime`-Skala durch eine einzige Farbe (`lime: v("lime")`). `bg-lime-950 text-lime-300` erzeugen deshalb keine CSS-Regel (resolveConfig in der Probe: keine Skala; `globals.css` definiert sie auch nicht von Hand). Die grünen Marken „Erholt“, „Im Korridor“ und „Unauffällig“ in `lib/` sind in beiden Modi ohne Farbe. Älter als dieser Diff, `bd search lime-950` findet nichts. Vorschlag: Befund-Bead, Klasse a nur, wenn der Lead bestätigt, dass die Marke sichtbar als Stufe gemeint ist, sonst h, gleiche Gruppe wie Befund 1.
+
+Blocked tool calls: none
+
+## Frontend report — ath-pz7.13 (Durchgang 3)
+
+Did:
+- `src/app/globals.css`: `--amber-950` und `--sky-950` neu als Variablen, im Dunklen exakt Tailwinds Werte (amber-950 `69 26 3` = #451a03, sky-950 `8 47 73` = #082f49; gegen `tailwindcss/colors` geprüft), im Hellen blasse Töne derselben Farbe: `--amber-950: 254 243 199` (Tailwind amber-100), `--sky-950: 236 247 254`. Kommentar mit den gerechneten Kontrasten steht im hellen Block.
+- `tailwind.config.ts`: `amber.950` und `sky.950` zeigen auf `v("amber-950")` / `v("sky-950")`, wie `red.950`. Der Deckkraft-Zusatz (`/10` bis `/40`) läuft über dieselben Kanäle wie bei red-950.
+- Nicht angefasst: Schrifttöne, Ränder, lime.
+
+Why:
+- Vorher fiel `amber-950`/`sky-950` im Hellen auf Tailwinds fast schwarzes Braun und Dunkelblau zurück. Die Schrift darauf (hell → im Hellen dunkel umgedeutet) war nicht lesbar, und die Marken hätten neben dem blassen Rosa von red-950 ein ganz anderes Gewicht gehabt (selber Fehler wie bei red-950 in Durchgang 2).
+- Die Gründe sind Literale und keine Verweise auf `--amber-100`/`--sky-100`: Diese Variablen sind im Hellen die dunklen Schrifttöne.
+- Sky nicht `sky-100` (224 247 254): sky-300 kommt darauf nur auf 4,32 : 1; erst ab Leuchtdichte 0,903 reicht es. Gewählt `236 247 254` (L 0,915).
+
+Kontrast im Hellen (WCAG, gerechnet mit `kontrast.mjs` im Scratch-Ordner und einer Nachrechnung für sky; Werte solide / mit Deckkraft, auf Weiß und auf dem Seitengrund 244 246 249; Randwerte auch auf `bg-inset` 237 241 246):
+
+| Schrift | Grund | solide | mit Deckkraft (Weiß / Seitengrund) |
+|---|---|---|---|
+| amber-200 | amber-950 | 6,37 | /40 6,79 / 6,48; /30 6,85 / 6,48; /25 6,90 / 6,50; /20 6,96 / 6,49; /10 7,02 / 6,54 |
+| amber-300 | amber-950 | 5,13 | /20 5,61 / 5,23; /10 5,66 / 5,27 |
+| gray-300 | amber-950/10 | – | 10,25 / 9,55 |
+| sky-200 | sky-950 | 5,45 | /25 5,81 / 5,46 |
+| sky-300 | sky-950 | 4,56 | /25 4,85 / 4,56 |
+
+Alle ≥ 4,5 : 1. Der knappste Wert ist sky-300 auf dem Seitengrund (4,56). Auf `bg-inset` (amber-300 /10: 5,04; amber-200: 6,25) bleibt es ebenfalls darüber (aus der ersten Rechnung mit amber-100; sky nur auf Weiß und Seitengrund nachgerechnet).
+Leuchtdichte der Gründe: red-100 0,810, amber-100 0,893, sky 0,915. Rot ist etwas dunkler, weil red-950 aus Durchgang 2 so steht; in der Zeile wirken die drei Marken im Bild gleich schwer (siehe Bilder). Rot anzugleichen war nicht Auftrag.
+
+Borders ab 500 in Bernstein/Blau, die ein fester dunkler Ton bleiben (nicht verändert, weil nur `amber`/`sky` 100–500 und jetzt 950 Variablen sind, 600–900 nicht):
+- `src/app/admin/live/page.tsx:351` `border-amber-700/50`
+- `src/components/training/TrainingDayView.tsx:2771` `border-amber-700/60`
+- `src/components/training/TrainingDayView.tsx:3237` `border-amber-700`
+- `src/components/templates/TemplateEditor.tsx:625` `border-amber-800`
+Sky-Ränder 600+ gibt es nicht. Die übrigen Ränder (`amber-500/…`, `sky-500/…`) sind Variablen und folgen dem Hellen. Im Bild sind die festen Ränder auf den blassen Gründen sichtbar und nicht störend (Live, Vorlage: dunkles Braun auf Creme).
+
+Evidence:
+- `npx tsc --noEmit`: ohne Ausgabe, Exit 0.
+- `node scripts/check.mjs design`: `GRUEN – tsc und 2 Testskripte`.
+- `scripts/stack-env.sh npx next build`: kompiliert, 71/71 Seiten, Routentabelle ausgegeben, kein Fehler.
+- Eigener Blick, Port 3104, 1180×820, hell und dunkel, als Admin auf `/admin`. Die Demodaten zeigen auf keiner Monitoringseite (`/admin/monitoring/hrv`, `cmj`, `submax`, `uebersicht`, `wellness`, `acwr`, `tracker/wochen`) eine Marke: gezählt 0 Elemente mit `bg-red-950`, `bg-amber-950`, `bg-sky-950`. Darum ein Zustand nur im DOM der Seite (Skript `bilder2.mjs` fügt per `insertAdjacentHTML` einen Block mit den echten Klassen der App ein, kein Quelltext geändert). `git status --short` danach: nur `src/app/globals.css` und `tailwind.config.ts`.
+  - Berechnete Hintergründe im Browser: hell sky `rgb(236, 247, 254)`, amber `rgb(254, 243, 199)`, red `rgb(254, 226, 226)`; dunkel sky `rgb(8, 47, 73)`, amber `rgb(69, 26, 3)`, red `rgb(69, 10, 10)` (also Tailwinds Werte).
+  - Bilder im Scratch-Ordner `/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-pz7.13-ladezeit-unterbau/frontend/`:
+    - `marken-probe_light.png`, `marken-probe_dark.png` (die Hauptbilder: Marken Normal/Beobachten/Auffällig in einer Zeile, darunter die Meldungskästen mit Deckkraft und die vier festen Ränder),
+    - `marken__admin_monitoring_*_light.png` / `_dark.png` (die Seiten ohne Marken, nur als Beleg der Suche; die ersten drei heißen `marken__admin_monitoring_hrv/cmj/submax_…`).
+  - Server (Hintergrundaufgabe) mit TaskStop beendet, Port 3104 danach frei (`lsof` ohne Treffer).
+- Nicht belegt: Wirkung auf echten Seiten mit echten Marken (Demodaten haben keine). Die Gründe sind aber nur Variablen; geprüft ist ihr Wert im Browser und das Aussehen der echten Klassen.
+
+Questions raised:
+- Befund außerhalb des Auftrags (grüne Marke, ist im Brief als eigene Aufgabe vermerkt): Im Bild haben die „Erholt“-Marke (`bg-lime-950 text-lime-300`) sowohl im Hellen als auch im Dunklen **keinen Grund**. `lime` ist in `tailwind.config.ts` nur ein Einzelwert (`lime: v("lime")`), `lime-950`/`lime-300` existieren nicht, die Klassen werden nicht erzeugt. Nach den Regeln hier gehört es in die separate Aufnahme, nicht in diesen Durchgang; ich nenne es, damit die Zeile nicht wie ein Fehler meines Eingriffs aussieht.
+- Kontrastlücke, die keine Frage des Grundes ist: `text-amber-200/80` auf `bg-amber-950/20` (`VbgExportPanel.tsx:168`) und `text-amber-200/70` auf `bg-amber-950/25` (`BlockMatrix.tsx:740`) erreichen im Hellen **4,45 / 4,27** bzw. **3,57 / 3,46 : 1** (Weiß / Seitengrund). Der Grund ist fast durchsichtig, also kann kein hellerer Grund das retten; die Schrift selbst ist durch die Deckkraft zu schwach. Nach Auftrag habe ich die Schrifttöne nicht verändert. Vorschlag: eigener Befund, Lösung dort, die Deckkraft bei diesen Zeilen (`/70`, `/80`) zu entfernen oder `amber-100`/`gray-400` zu verwenden. Das ist die Aufnahme der Schriftstufe, nicht dieses Durchgangs.
+- Ebenfalls außerhalb: `text-amber-300/90` auf `bg-amber-950` (solide) würde 4,27 : 1 erreichen; gefunden wurde sie nur auf `bg-amber-500`-Punkten und Rändern, nicht auf einem 950-Grund; kein Handlungsbedarf.
+
+Blockers: none
 
 Blocked tool calls: none
