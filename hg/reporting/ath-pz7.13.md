@@ -11,7 +11,7 @@ Plan: hg/implementation_plan/ath-pz7.13.md — PDF-Bibliothek erst beim Klick (g
 - Frontend: Durchgang 1 · dispatch ctx_70ca12900e6f (claude-sonnet-5-5) → beide Knöpfe laden nach, Fehlermeldungen, Quellprüfung; Build 345 → 223 kB
 - Critical: Diff Runde 1 an 2a85112 · dispatch ctx_03a49ff8c7db · worktree ath-pz7.13-r1 → concerns, 3 h
 - Lead: Messung nachher an 2a85112: Build 223 kB; im Browser 21 Dateien, 851 800 Bytes beim Öffnen (vorher 1 232 829), 3 Dateien mit 383 708 Bytes beim ersten Klick. Beide PDFs textgleich, Bild abweichend nur in der Zeile „Erstellt" (alle 3 Seiten verglichen). Fehlerweg mit gesperrter Bibliothek: Meldung an beiden Stellen, Knopf frei, nach dem Aufheben liefert der nächste Klick beide Dateien.
-- Frontend: Durchgang 2, Befunde aus Runde 1 und zwei vom Lead
+- Frontend: Durchgang 2, Befunde aus Runde 1 und zwei vom Lead · dispatch ctx_b3ad9da5df83 → alle fünf behoben, voller check.mjs grün (118 Skripte)
 
 ### Cross-agent adjustments
 - none
@@ -125,3 +125,50 @@ Evidence:
 Not checked: App und PDF-Vergleich (Lead); Aussehen der Meldungen auf Handy/iPad (device; das frontend bittet ausdrücklich um einen Blick mit echter Fehlermeldung); `next build` selbst; was genau beim Aufrufer ankommt, wenn die Middleware den Aktions-POST auf `/login` umleitet. Außerhalb der Liste, nur gesehen, nicht geprüft: `getProgressExport` (`src/app/admin/progress/export-actions.ts:30`) prüft die Rolle, aber nicht die Mannschaft des Spielers (Familie „Oberfläche mit Sperre verwechselt“); ob RLS das abdeckt oder ein Befund dazu besteht (`bd search export-actions` fand nichts), habe ich nicht untersucht — älter als dieser Diff.
 
 Blocked tool calls: none (ein `grep -rlE … --include=*.ts` scheiterte an zsh-Globbing, „no matches found“, kein Verbot; mit anderem Muster wiederholt).
+
+## Frontend report — ath-pz7.13 (Durchgang 2)
+
+Did:
+- **Punkt 5, `ladeBibliothek` einmal:** neu `src/components/progress/pdfBibliothek.ts` mit `ladeBibliothek()`, dem Typ `PdfBibliothek` und `TEXT_BIBLIOTHEK`. `PdfExportButton.tsx` und `DiagnosticReportButton.tsx` importieren daraus; beide eigenen Kopien sind weg. `TEXT_EXPORT` und `TEXT_BERICHT` bleiben je Knopf, weil die Sätze verschieden sind. Das einzige `import("jspdf")` im Repo steht jetzt in `pdfBibliothek.ts` (und in `ReportPdfButton.tsx`, das ich nicht angefasst habe).
+- **Punkt 1, Quellprüfung mit Syntaxbaum:** `scripts/test-ladezeit.mjs` liest jede Datei unter `src` mit `ts.createSourceFile` (Skriptart nach Endung: tsx/ts/jsx/js), wie `scripts/ladezeit/zaehle.mjs`. Statisch gezählt werden `ImportDeclaration` ohne `importClause.isTypeOnly`, `ExportDeclaration` mit Modulangabe ohne `isTypeOnly`, `import x = require("…")` und `require("…")`-Aufrufe. `import("…")` zählt als Nachladen. Reguläre Ausdrücke und das Entfernen von Kommentaren sind weg. Die Regel `import { type X } from "jspdf"` = statisch bleibt (jetzt als eigener Fall festgenagelt).
+- **Selbsttest:** alle neun alten kaputten und acht alten heilen Fälle stehen unverändert. Neu kaputt (je genau 1 Treffer): critical Nr. 1 `"image/*"` + späterer Blockkommentar, Nr. 2 `accept="image/*"` im JSX + `require`, Nr. 3 `"a//b"` in derselben Zeile, Nr. 4 `import type from "jspdf"`; dazu `import J = require("jspdf")` und `import { type X } from "jspdf"`. Neu heil (je 0): `export type { X } from`, Typ-Import neben `"image/*"` und `/* x */`, Import-Text in einem Template-String, `typeof import("jspdf")`. Der Blindschutz (unter 100 Dateien oder kein Nachlader → rot) bleibt.
+- **Punkt 2, Dialog nicht schließbar während der Erstellung:** `DiagnosticReportButton.tsx`: Klick auf den Hintergrund tut bei `busy` nichts, „Abbrechen" ist bei `busy` `disabled`. Wie im Account-Dialog der `PlayersManager`. Damit gibt es weder die unsichtbare Fehlermeldung noch den Download nach „Abbrechen" (critical Runde 1, dritter Befund).
+- **Punkt 3, Dialog passt aufs Bild:** Karte `flex max-h-full flex-col`; nur Titel, Hinweis und Auswahl scrollen (`min-h-0 flex-1 overflow-y-auto overscroll-contain`), Meldung und Knöpfe stehen darunter in einem `shrink-0`-Block und sind immer im Bild. Zusätzlich `role="dialog"`, `aria-modal`, `aria-labelledby`.
+- **Punkt 4, Rottöne im hellen Modus:** `src/app/globals.css` und `tailwind.config.ts`: `red-700`, `red-800`, `red-950` sind Variablen wie `red-200…600` (`rgb(var(--red-…) / <alpha-value>)`, Deckkraftkürzel wie `border-red-700/60` laufen weiter).
+  - Dunkel (exakt Tailwinds, mit `require('tailwindcss/colors')` verglichen): 700 = `185 28 28`, 800 = `153 27 27`, 950 = `69 10 10`. Im Browser auf der Anmeldeseite gelesen: Schrift `252 165 165`, Grund `69 10 10`, Rand `153 27 27` — wie vorher.
+  - Hell: 700 = `185 28 28` (derselbe Wert, den die Karte bisher hatte), 800 = `239 68 68`, 950 = `254 226 226` (helles Rosa).
+  - Kontrast auf dem neuen hellen `red-950`, gerechnet (`kontrast.mjs`, WCAG): `red-200` (153 27 27) **6,80 : 1**, `red-300` (185 28 28) **5,30 : 1**, `red-400` (204 32 32) **4,53 : 1**. Vorher `red-300` auf dem dunklen Grund: 2,50 : 1. Dunkel unverändert: 11,16 / 8,51 / 5,84. Rosa gegen weiße Karte 1,22 : 1 (die Fläche bleibt als Fläche lesbar), Rand 239 68 68 gegen Weiß 3,76 : 1.
+  - **Jede Stelle mit einem der drei Töne** (gesucht: `red-(950|900|800|700)` in `src` über ts, tsx, css; auch dynamisch zusammengesetzte `red-${…}`: keine):
+    - `bg-red-950 text-red-300 border-red-800` (Fehlerfläche): `components/Feedback.tsx:15` (von vielen Dialogen und Listen benutzt), `app/login/page.tsx:89`, `app/nickname/page.tsx:55`, `app/change-password/page.tsx:187`, `app/consent/page.tsx:184`, `app/consent/physio/page.tsx:198`.
+    - `bg-red-950 text-red-300` (Marke): `components/cycle/CycleDetailCard.tsx:44`, `components/monitoring/HubTile.tsx:49`, `lib/wellness.ts:254`, `lib/cycleFlags.ts:205`, `lib/monitoringMarkers.ts:51`, `lib/trackerLoad.ts:470`, `lib/acwr.ts:552` (die fünf `lib`-Zeilen geben die Klassen an viele Anzeigen weiter).
+    - `border-red-700/60` (Linie): `components/monitoring/tageswerte/MinutenListe.tsx:225`, `components/monitoring/tageswerte/Kiosk.tsx:307`. Hell unverändert, weil 700 hell den bisherigen Wert behält.
+    - `red-900` kommt nirgends vor. Die Schrift auf `red-950` ist überall `red-300` (5,30 : 1 hell).
+  - Gesehen habe ich nur: Dialog „PDF-Bericht" und die Meldung am „PDF-Export" (hell, dunkel) und die Anmeldeseite (hell, dunkel). Die Marken in `lib/` und `HubTile`/`CycleDetailCard` habe ich **nicht** angesehen; dort stehen nur gerechnete Zahlen.
+
+Why:
+- Punkt 1: critical hat mit Proben gezeigt, dass die Regex-Fassung Importe hinter einem `"image/*"` übersah. Der Syntaxbaum kennt Zeichenketten und Kommentare von selbst.
+- Punkt 2/3 und der Aufbau des Dialogs: eine Fehlermeldung bei geschlossenem Dialog wäre nie erschienen; ein langer Auswahlteil (hier 19 Referenzen und Mannschaften) schob Meldung und Knöpfe aus dem Bild. Meldung und Knöpfe fest, Auswahl scrollt: keine Hilfsfunktion nötig, die erst später ins Bild holt.
+- Punkt 4: die Palette wird umgeschaltet, nicht der Code (Kopf von `tailwind.config.ts`). `red-700/800/950` fehlten in der Variablenliste, darum blieben sie im Hellen die dunklen Tailwind-Töne. Der hellere Rand `239 68 68` statt der alten dunklen `153 27 27` ist gewählt, weil auf Rosa ein dunkelroter Rahmen schwerer wirkt als nötig; Randfarbe ist nicht Schrift, 3,76 : 1 gegen Weiß genügt.
+
+Evidence:
+- `npx tsc --noEmit`: Exit 0, keine Ausgabe (nach dem Build; ein erster Lauf neben dem Build scheiterte an `.next/types`, siehe Blocked tool calls).
+- `scripts/stack-env.sh npx next build`: Exit 0. Zeile `/admin/progress`: Größe **10.3 kB**, First Load JS **223 kB** (vorher 223 kB; die Seite selbst 10.2 → 10.3 kB). Gemeinsam weiter 87.7 kB, `/admin/progress/compare` 206 kB.
+- Mutation für die Quellprüfung: in `PdfExportButton.tsx` vor der Komponente `const MUTATION = "image/*"; const MUTATION_P = require("jspdf"); /** doc */` eingefügt → `node scripts/test-ladezeit.mjs` Exit 1, „FAIL src/components/progress/PdfExportButton.tsx: statischer Import von "jspdf" …". Genau diese Anordnung hat die Regex-Fassung nicht gesehen. Eingefügte Zeilen wieder entfernt, Skript danach grün.
+- `node scripts/test-ladezeit.mjs`: „ok – Ladezeit-Ratsche haelt (88 Seiten, 274 Runden, 742 Abfragen, 340 ohne Riegel; 571 Quelldateien ohne statisches jspdf, 2 laden es nach)". Die 2 sind `pdfBibliothek.ts` und `ReportPdfButton.tsx` (vorher 3: die zwei Knöpfe und `ReportPdfButton`).
+- **`node scripts/check.mjs` ganz, einmal nach allen Änderungen:** „GRUEN – tsc und 118 Testskripte (164.3 s)".
+- Eigener Blick, Port 3104, mit der Kopie des Lead-Skripts im Scratch (`frontend/pdf-vergleich.mjs`; Änderung nur: Modus Hell/Dunkel über `localStorage`, Fenstergröße als Argument, Dateinamen mit Modus; das Original unverändert), Modus `fehler`, alle `.js` nach dem Öffnen gesperrt:
+  - Dunkel 1180×820, hell 1180×820, hell 393×852 (Athletiktrainer, Demo-Spieler im Skript fest). Beide Exporte melden die Bibliotheksmeldung, „PDF-Export" ist danach frei, der Dialog bleibt offen. Nach dem Aufheben der Sperre liefert der nächste Klick beide Dateien (`fortschritt_Laura_Scholz_gesamt.pdf`, `diagnostik_Laura_Scholz.pdf`), Dialog schließt, keine Seitenfehler. Beim Öffnen 9 Dateien/13 861 513 Bytes, beim ersten Klick 2 Dateien/2 605 736 Bytes (Dev-Server, unminifiziert; kein Vergleichswert zum Produktionsbau).
+  - Bilder (alle in `…/frontend/bilder/`): `dark-1180x820-gesperrt-1.png`, `-2.png`, `light-1180x820-gesperrt-1.png`, `-2.png`, `light-393x852-gesperrt-1.png`, `-2.png`, jeweils auch `-frei-…`. Im Dialog (1180×820, 393×852): Titel oben, Auswahl scrollt (letzte Zeile angeschnitten), Meldung und beide Knöpfe unten im Bild, Karte endet innerhalb des Fensters.
+  - Anmeldeseite nach falschem Benutzernamen (393×852, `frontend/login-fehler.mjs`, mit erfundenen Zugangsdaten): Text „Login fehlgeschlagen. Benutzername/E-Mail oder Passwort prüfen." hell Schrift `185 28 28` auf `254 226 226` (5,30 : 1 gerechnet), dunkel `252 165 165` auf `69 10 10`. Bilder `login-light.png`, `login-dark.png`.
+  - Server mit TaskStop beendet; `lsof` auf 3104 findet keinen Hörer.
+- Nicht geprüft: Schließen-Versuch bei laufender Erstellung (Klick auf Hintergrund und „Abbrechen" bei `busy`) nicht im Browser ausgelöst, nur im Code gelesen; die Erstellung ist lokal zu schnell, um dazwischen zu klicken. Dialog auf dem Handy dunkel nicht angesehen (nur hell). `npx next lint` wie im ersten Durchgang nicht gelaufen (keine ESLint-Konfiguration). Marken in `lib/` und Karten (siehe oben) nicht angesehen.
+
+Questions raised:
+- none
+
+Findings (genannt, nicht gebaut):
+- Die Auswahlpunkte im Dialog „Diagnostik-Bericht" haben `h-4 w-4` und eine Zeile von etwa 28 px Höhe, unter der Tippfläche von 44 px (design-system §3). Vorher schon so. Ein Befund-Bead wäre klein (S), Klasse h.
+
+Blockers: none
+
+Blocked tool calls: Ein `npx tsc --noEmit`, das ich neben dem laufenden `next build` startete, scheiterte mit TS6053 („File `.next/types/app/…/page.ts` not found"): der Build schreibt `.next/types` neu, während `tsc` sie liest. Keine Sperre durch einen Wächter, nur die Reihenfolge; nach dem Build wiederholt, Exit 0. Sonst keine. Am Ende liegt außer meinen fünf geänderten Dateien und `src/components/progress/pdfBibliothek.ts` nichts im Worktree (`git status --short`); die Skripte und Bilder liegen im Scratch.
