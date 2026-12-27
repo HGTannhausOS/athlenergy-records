@@ -4,16 +4,17 @@ Plan: `hg/implementation_plan/ath-4r3.md` · Branch: `task/ath-4r3-update-fahrpl
 
 ### Dispatched
 - Critical: Plan Runde 1 an 23f1240 · dispatch ctx_d7332bc9edf1 · worktree ath-4r3-plan → concerns, 13 Befunde, alle eingearbeitet
-- Storage: Durchgang 1 (Fahrplan, Probe, Prüfung)
+- Storage: Durchgang 1 (Fahrplan, Probe, Prüfung) · dispatch ctx_fe40d5c15899
 
 ### Cross-agent adjustments
-none
+- 27.12.2026, HG, echte Datenbank: 0148 fehlte (`freunde_lesen_profil` = true), Zählung 4 Freundschaften, 1 über Vereine, 0 mit Verletzungsstatus. HG hat 0148 eingespielt, danach `false`. Für den Fahrplan: 0148 ist schon da, die Unterlagen („HG 09.12. ‚jetzt'“) waren falsch.
 
 ### Blocked tool calls
+- Lead: Auftrag für Storage per Bash geschrieben, die Geheimnis-Sperre las eine Befehlsbeschreibung darin als Befehl → abgelehnt; Text nennt den Befehl nicht mehr, sondern verweist auf die Projektregeln.
 - Critical (Plan): `git grep` über Demo-Skripte bei 13555e0, die Ausgabe enthielt ein Demo-Passwort; nicht wiederholt, nicht zitiert.
 
 ### Findings routed
-none
+- ath-4jr (a, S): 0148 fehlte in der echten Datenbank → am selben Tag von HG behoben, geschlossen.
 
 ### Review
 Plan Runde 1: **concerns**, 1 bedingt a (0148 in der echten Datenbank, Frage an HG), 8 b, 4 h.
