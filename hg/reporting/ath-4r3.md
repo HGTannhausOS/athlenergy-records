@@ -45,6 +45,10 @@ Diff Runde 2 an 3eaa881: **concerns**, 2 b, 3 h, keine a. Alle fünf in Storage 
 ### Documentation
 `aenderungen.md` (43 Branches, 14 Migrationen: Skript, 0 fehlen), `ARCHITEKTUR.md` (neue Zeile), `fehlerarchiv.md` (2 Zeilen), B-85. Bericht unten.
 
+### Gate B (27.12.2026, HG, Dialog)
+- GitHub-Tests starten nicht (Du prüfst die Abrechnung / Vorerst nur lokal testen) → **Vorerst nur lokal testen**; vor dem großen Update müssen sie wieder laufen.
+- Freigeben trotz nur lokaler Tests für die letzten Änderungen (Freigeben / Auf GitHub warten / Erst besprechen) → **Freigeben**.
+
 ### Specialist reports
 ## Critical review — ath-4r3
 Reviewing: plan at 23f1240 (alter Stand 13555e0), depth standard, round 1
