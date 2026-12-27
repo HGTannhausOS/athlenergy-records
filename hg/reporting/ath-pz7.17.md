@@ -573,3 +573,125 @@ Leftovers:
 ### Dispatched (Fortsetzung, 27.12.2026)
 - docs 1 (F1, Fahrplan) und Gerät 1 (F9-Schritte, F7-Messung) an 250383b gestartet; critical Runde 2 folgt danach und liest auch den Fahrplan.
 - Startdaten vom Lead: zwei offene Einwilligungen mit Probe-Token (Demo-Personen), erfundene Vereinsangaben in `vbg_controller_settings`.
+
+
+### Documentation
+
+## Documentation report — ath-pz7.17
+
+Did:
+- `docs/grosses-update.md`:
+  - Abschnitt 2: 16 statt 14 Migrationen (4 Stellen, gezählt: 16 Zeilen in 2.1).
+  - Schritt 1: Zeilen 0154 und 0155 in der Abfrage, "23 Zeilen, 9 true, 14 false", "alle 23". Stand vom 27.12. als 21 Zeilen belassen; 0154/0155 dort false ist als Vermutung gekennzeichnet.
+  - 2.1: Satz zur Stelle von 0155 hinter 0153/0154.
+  - 2.5 umbenannt ("0133, 0153, 0154, dann 0155") mit der Reihenfolge und dem Wiederholungsweg (nach jedem erneuten 0138/0153 noch einmal 0155).
+  - Neue Abschnitte "0154" (Zählabfrage mit Soll `1|19|2|0|0` → `1|23|0|0|6`, Dauerformel ×0,19 ms mit Beispielen) und "0155" (Abfragen a), b), Hook-Abfrage als `<!-- abfrage -->`-Blöcke; Halt-Regeln; Hook-Haken mit Dashboard-Blick; Liste der erwarteten Meldungen mit "melden / nicht melden"; Nachher-Abfragen; Gerätestichproben für HG; Rückweg; Hinweis auf Standardrechte von supabase_admin).
+  - 0153-a2: Satz zu `anon_exec f` nach 0155, plus Ausnahme in der Halt-Zeile der Tabelle.
+  - 2.6: Zeilen für die Rückwege 0154 und 0155, Satz zur Reihenfolge, 0154/0155 bei den "brauchen keinen bestimmten Code".
+  - "Ausgabe an mich" → "an Claude" in den neuen Stellen.
+- `docs/aenderungen.md`: eine Zeile.
+- `docs/befunde.md` B-04: "teils erledigt (anon, 0155, lokal geprüft); authenticated bleibt offen".
+- `ARCHITEKTUR.md`: Zeile `selectIn` (erste Seite, zählt nur bei voller Seite, test-selectall) und eine neue Zeile für die Rechteprobe (`angriffe.mjs` Abschnitt 0, `test-migrations.mjs` Abschnitt 5) im Block Prüfwerkzeuge.
+- `docs/fehlerarchiv.md`: eine Zeile (Zweig der Migration lokal nie gelaufen, F2; Muster "Prüfwerkzeug ohne Zähne").
+
+Why: F1 der Prüfung (Vorher-/Nachher-Abfragen, Meldungsliste, 0154-Zählabfrage und Dauer, Widerspruch 0153-a2, Schritt 1, 2.6, Zahlen); Texte und Zahlen aus storage-1/-2, Abfragen wörtlich aus den `abfrage-*.sql`. Dauerformel und alle Zählwerte aus dem Storage-Bericht übernommen, nicht neu gemessen.
+
+Left for the lead: nichts markiert. Die Zeile im Fehlerarchiv trägt als Datum "27.12., lokal".
+
+Task summary (draft for the user):
+- Wer nicht angemeldet ist, hat in der Datenbank keine Rechte mehr (Migration 0155; `anon` und PUBLIC in `public`). Lokal hatte `anon` SELECT und INSERT auf 83 von 83 Tabellen.
+- 0154: Leseregeln der sechs Trainingstabellen je Abfrage statt je Zeile; `selectIn` zählt nur noch bei voller erster Seite.
+- Zum Anklicken: Abgemeldet `/login`, je Rolle anmelden, Athlet: Training mit Übungen und Aufwärmen, Einwilligungs-Link abgemeldet öffnen. Es soll alles wie vorher aussehen.
+- Fahrplan: 16 Migrationen; 0155 als letzte, nach jedem erneuten 0138/0153 noch einmal. Abschnitte 0154 und 0155 im Fahrplan enthalten Abfragen vorher/nachher, Halt-Regeln, Auth-Hook-Haken (Dashboard: Authentication, Hooks).
+- Noch offen: `authenticated`-Rechte (B-04), Standardrechte von supabase_admin, Gate-B-Bestätigung der globalen Funktionsregel. Echte Datenbank: nichts geprüft.
+- Geprüft: `test-migrations.mjs` 443 grün, `check.mjs` grün (tsc und 118 Testskripte).
+
+Questions raised:
+- Schritt 1 "Stand der echten Datenbank 27.12.": die zwei neuen Zeilen waren damals nicht dabei; ich habe 0154/0155 = false als Vermutung geschrieben. Falls der Lead das lieber streicht, ist es ein Satz.
+- Der Fahrplan nennt "Meldung an Claude" in neuen Stellen; ältere Schritte sagen "an mich". Nicht vereinheitlicht.
+- Offener Befund laut storage (F13: `test-migrations` Prüfung 2 sucht `grant execute` über alle Dateien) und die supabase_admin-Standardrechte sind als Beads-Befunde vorgeschlagen, nicht von mir angelegt.
+
+Blocked tool calls: Ein `sed -i` mit mehreren Ersetzungen scheiterte an der BSD-Syntax → mit Edit gemacht. Sonst keine.
+
+
+### Device check, Runde 1
+
+## Device check — ath-pz7.17
+Checking: 250383b, round 1, lanes web (headless tab, Port 3117) on macOS-Host, Browser-Viewports 393×852 (Handy), 1180×820 (iPad quer/Desktop-Stufe), 1440×900 (Desktop)
+Verdict: mismatch
+
+Hinweis zu Screenshots: Nur device-web-1, -2, -3, -4 und -9 liegen als Kopie in der Scratch-Ablage (device/). Die übrigen Screenshots liegen nur im Orca-Temp-Verzeichnis und sind nicht kopiert; die Trees sind in dieser Datei beschrieben.
+
+Hinweis: Die Anwendung lief als `scripts/stack-env.sh npm run dev -- -p 3117` aus meinem Worktree. Dieser Lauf ist ein Dev-Server; andere Durchgänge laufen auf dem Rechner zur gleichen Zeit. Zeitmessungen gelten nur als Vergleich, nicht als echte Ladezeit.
+
+Steps:
+  - web 1. /login (ausgeloggt, 393×852) → Anmeldeseite · saw Überschrift „Performance Hub“, Text „Melde dich an, um zu starten.“, Felder Benutzername/Passwort, Button Anmelden · match · tree in der Sitzung (Snapshot, Seite /login) (screenshot device-web-1-login.png, scratch only)
+  - web 1b. /training (ausgeloggt) → landet auf /login · saw Weiterleitung auf /login, Anmeldeseite · match · tree (Snapshot nach Navigation, origin /login) (screenshot in scratch, not separately saved)
+  - web 2. /einwilligung/probe-einwilligung-pz717-1 (ausgeloggt) → Seite mit Name und Zweck · saw Betrifft „Aaron Bauer“, Testverein · 1. Mannschaft, Überschrift „Einwilligung zur Datenweitergabe“, Zweck (VBG-Prämienverfahren), Formular · match · tree (Snapshot der Seite) (screenshot in scratch)
+  - web 2b. Formular ausfüllen (Name „Probe Person“, Häkchen, Button „Einwilligung erteilen“) → Bestätigung · saw „Vielen Dank – die Einwilligung ist vollständig.“, „Du kannst dieses Fenster schließen.“, Widerrufslink http://localhost:3117/widerruf/probe-widerruf-pz717-1, Buttons „Widerrufslink kopieren“, „Beleg herunterladen“ · match · tree (Snapshot nach Absenden) (screenshot device-web-2-bestaetigung.png, scratch only)
+  - web 2c. Hinweis Beleg: Auswahl „Beleg herunterladen“ · saw Download gestartet, Dateiname „Einwilligung_VBG_Beleg.docx“, keine Fehlermeldung · match (der Inhalt der Datei ist nicht gelesen; nur der Download-Start ist belegt) · tree (Klick-Ergebnis mit downloads)
+  - web 3. /widerruf/probe-widerruf-pz717-1 (ausgeloggt) → Seite Widerruf · saw Überschrift „Einwilligung widerrufen“, Betrifft „Aaron Bauer“, Testverein, Button „Einwilligung jetzt widerrufen“ · match · tree (Snapshot der Seite)
+  - web 3b. Widerruf auslösen → Bestätigung · saw „Die Einwilligung ist bereits widerrufen.“ und „Es werden keine Daten mehr an die VBG übermittelt.“ · match (der Text ist die Bestätigung nach dem Klick; ob er vom Klick oder vom Zustand kommt, ist nicht unterschieden; Vergleich dazu in 3c) · tree (Klick-Ergebnis)
+  - web 3c. Neu laden → sagt, dass die Einwilligung widerrufen ist · saw Dieselbe Meldung „Die Einwilligung ist bereits widerrufen.“ · match · tree (Reload-Ergebnis) (screenshot device-web-3-widerruf.png, scratch only)
+  - web 4. Athlet (athlet, 393×852), Start → Training des Tages oder nächstes · saw Start: Wochenliste, Freitag 25.12. als nächstes Training (Heute ist Sonntag 27.12., kein Plan heute), Training öffnen: Überschrift „Freitag“, Abschnitt Warm-up (Lauf-ABC 8 min, Hüftmobilisation, Glute Bridge, Unterarmstütz, Steigerungsläufe), Abschnitt Training (Hip Thrust 4×5, Schulterdrücken, Wall Sit, Nordic Hamstring Curl, CMJ, Sprint 30 m, Intervallläufe, Medizinball-Stoß) · match · tree (Snapshot der Trainingsseite) (screenshot device-web-4-training-athlet.png, scratch only)
+  - web 4b. /training/fortschritt → Daten oder klarer Satz · saw „Noch keine Kraftwerte. Trag im Training deine Sätze ein – dann siehst du hier, ob du stärker wirst.“ (Tab Kraft ausgewählt), kein Fehler · match (klarer Leersatz) · tree
+  - web 4c. /training/acwr → Daten oder klarer Satz · saw „Die Belastungs-Selbsteinschätzung (RPE) ist für deine Mannschaft aktuell nicht aktiviert – dein Trainerteam erfasst die Werte.“ · match (klarer Satz) · tree
+  - web 4d. Abmelden im Profil · saw Anmeldeseite · match · tree
+  - web 5. Athletin (athletin, 393×852), /training → Seite da · saw Start „Kein Athletiktrainingstag“ (Heute), Navigation mit Zyklus · match · tree
+  - web 5b. /training/zyklus → Seite da · saw Überschrift „Zyklus“, Freigaben-Abschnitt für Athletiktrainer und Physio, VBG-Abschnitt „nicht freigegeben“ · match · tree (kein Screenshot kopiert, nur der Tree)
+  - web 6. Athletiktrainer (lokal.at; Rolle athletic_trainer, 1180×820), /hub → Mannschaften · saw „Meine Mannschaften“ mit 5 Mannschaften (1. Mannschaft 22, U17 16, U19 16, U21 14, U21 Frauen 14), Verwaltung & Planung · match · tree
+  - web 6b. /hub/mannschaft/c4c2a4d9-927f-470d-97d3-ea44ab1dcef9 (1. Mannschaft) → Seite mit Daten · saw Überschrift „1. Mannschaft“, Offen-Erfassen (Tageswerte 0/22), Übergaben vom Physio „Keine ungelesenen Übergaben.“, Braucht Aufmerksamkeit 8 von 22, Liste Alle anderen 14, Fußzeile „Wellness heute 19/22 · Einheiten heute: nein · Ø ACWR 0,87 (19 von 19)“ · match · tree (screenshot device-web-6-team in scratch)
+  - web 6c. Conditioning der Mannschaft → Seite, ggf. leer · saw Überschrift „Conditioning“, Übungsaufbau (Intervall 15/15 s, Feste Shuttle-Länge), Anwesend 22, Tabelle Shuttle-Läufe mit Zeilen (Welle 1, Aaron Gruber 20.1 km/h 67 m, Felix Richter 18 km/h 65 m …) · match · tree
+  - web 6d. /admin/planung → Seite · saw „Bitte eine Mannschaft über den Hub öffnen.“ (ohne Mannschaft im Pfad; klarer Satz) · match (klarer Satz) · tree
+  - web 6e. Block unter /admin/blocks → Wochenmatrix gefüllt · saw /admin/blocks leitet auf /admin/planung?t=bloecke; über den Team-Pfad (Planung aus der Mannschafts-Navigation) zeigt sich „Trainingsblöcke“, Text „Noch kein Block angelegt.“ — kein Block vorhanden, also keine Wochenmatrix zu prüfen · not run (Startdaten fehlen: kein Block für die 1. Mannschaft; nicht angelegt, da die Schritte keine Anlage vorsehen) · tree
+  - web 6f. /admin/analyse → Seite · saw Quartal „4. Quartal 2026 · 01.10. –27.12.“, Umfang-Auswahl, Hinweis „Für diese Mannschaft sind keine Fokus-Übungen eingerichtet.“ (klarer Satz) · match · tree (screenshot in scratch)
+  - web 6g. /admin/monitoring/tracker/wochen → Zahlen in der Wochenansicht · saw Catapult-Seite mit „KADER ERFASST 16 / 22“, „6 ohne Werte in dieser Woche“, „KW 52 · 21.12.–27.12.“, Tabelle mit Gesamtdistanz/HSR/Sprintdistanz/Player Load und Zahlen je Spieler (z. B. Aaron Bauer 18.390 m „Baseline unvollständig“), Hinweis „120 Spieleinsätze ohne Einsatzdauer im geladenen Zeitraum“ · match · tree (screenshot in scratch)
+  - web 6h. /admin/exercises → Übungsliste · saw „Übungsbibliothek“, „Übungen (22)“, Filter und Liste (Bankdrücken, Countermovement Jump, Glute Bridge …) · match · tree
+  - web 7. Trainer (testertrainer; Rolle trainer, 1180×820), Startseite → /training zeigt „Noch kein Plan“; /hub und Mannschaftsseite → Weiterleitung auf /admin/monitoring; Übersicht „Gesamtübersicht“ mit Spielern · saw keine Mannschaftsseite erreichbar (Trainer-Rolle wird auf Monitoring geleitet, /hub/mannschaft/… ebenfalls) · mismatch (Schritt sah eine Mannschaftsseite vor; Rolle leitet auf Monitoring um — Rollen-Frage für den Lead, nicht ausgewertet)
+  - web 7b. /admin/live → Live-Seite, falls erreichbar · saw Weiterleitung auf /admin/monitoring/uebersicht (Monitoring-Übersicht), keine Live-Seite · mismatch (nur Weiterleitung sichtbar; Schritt „falls erreichbar“ — als nicht erreichbar gemeldet)
+  - web 8. Physio (testerphysio; Rolle physio, 1180×820), /physio → Mannschaftswahl, dann Team · saw „Mannschaft wählen“ mit fünf Teams; nach 1. Mannschaft: Termine „Keine Termine geplant.“, Übergaben „Keine Übergaben geschrieben.“, Wellness und HRV (4 Spieler), Verletzt und eingeschränkt (6), Braucht Aufmerksamkeit 8 von 22 · match · tree (screenshot in scratch)
+  - web 8b. Verletzungsakte /physio/akte/<id> (Moritz Lorenz, Paul Lorenz, Aaron Gruber, Paul Simon, Colin Jung) → Inhalt · saw Moritz Lorenz: Status „Fit“, „Keine aktive Verletzung“, Schmerzverlauf „Noch keine Schmerz-/Behandlungsdaten“, Historie „Schulter links“ (2023); Colin Jung: Status-Anzeige „Verletzt“ UND im Abschnitt Verletzungen „Keine aktive Verletzung – Spieler ist im Normalbetrieb.“; die Team-Seite zeigt Colin Jung als „verletzt · Rückkehr offen“ · mismatch (Status „Verletzt“ und Text „Keine aktive Verletzung“ widersprechen sich auf derselben Akte; Schmerzverlauf ohne Daten bei allen geöffneten Akten; kein Spieler mit Schmerzbericht gefunden)
+  - web 9. Admin (lokal.admin; Rolle admin, 1440×900), /admin/players → Liste · saw „Kaderverwaltung“, Accounts, „Athleten (82)“ mit Namen und Mannschaften · match
+  - web 9b. Account anlegen (Dialog geöffnet, keine Angaben eingetragen, ohne Anlage) · saw Dialog mit Pflichtfeldern Name, Geschlecht, Benutzername, Passwort (min. 10 Zeichen) · not run (Anlage: das Pflichtfeld Passwort verlangt eine Eingabe, die ich nicht tippe; das Ausfüllen und Speichern blieb aus; der Dialog wurde mit Abbrechen geschlossen, kein Konto angelegt, kein Passwort gesehen; Frage an den Lead, siehe unten) · tree
+  - web 9c. Neu laden → Probe-Konto in der Liste · not run (siehe 9b)
+  - web 9d. Probe-Konto löschen, neu laden → weg · not run (siehe 9b)
+
+Konsole und Server-Log (ohne 42501, ohne „permission denied“, ohne 500 im Log):
+  - Browser-Konsole des Tabs (letzte 50 Einträge): nur React-DevTools-Hinweise und Fast Refresh; keine Fehler. Die Ausgabe war gekürzt (truncated).
+  - Dev-Server-Log (Datei des Laufs): keine 42501-Meldung, keine „permission denied“, keine 500-Antwort. Gefunden: (a) zweimal „AuthApiError: Invalid Refresh Token: Refresh Token Not Found“ (400, refresh_token_not_found) beim ersten Laden von /middleware bzw. /login; (b) einmal „⨯ Error: aborted“ bei /admin/monitoring (Verbindung vom Client abgebrochen, danach 200). Beide bei mir nicht näher untersucht.
+  - Nebenbefund: /hub/mannschaft/…/planung liefert 404 (meine geratene URL, kein Schritt des Plans).
+
+Messung (`node scripts/ladezeit/messe-browser.mjs --basis http://localhost:3117 --rolle athletic_trainer --max 12`, Dev-Server, andere Durchgänge laufen zur selben Zeit; nur Vergleich, keine echte Ladezeit):
+```
+## athletic_trainer (ipad-quer, gedrosselt)
+seite | server ms | lcp ms | cls | js kB | anfragen
+/hub | 83 | 900 | 0 | 1863 | 11
+/change-password | 1262 | 1784 | 0 | 2194 | 13
+/hub/mannschaft/c4c2a4d9-927f-470d-97d3-ea44ab1dcef9 | 855 | 1656 | 0 | 2000 | 11
+/hub/mannschaft/a134c633-d81d-47f5-a5cf-107de9cda5c0 | 122 | 928 | 0 | 2000 | 11
+/hub/mannschaft/39753151-5858-4cfa-839a-5eca4884a017 | 148 | 956 | 0 | 2000 | 11
+/hub/mannschaft/d2fb0f02-1f05-44fe-aea5-88055883445f | 178 | 948 | 0 | 2000 | 11
+/hub/mannschaft/1820555e-fe25-464a-8e55-7128db79c330 | 125 | 952 | 0 | 2000 | 11
+/hub/kadersetting | 1654 | 2476 | 0 | 1897 | 11
+/hub/physios | 645 | 1412 | 0 | 1873 | 11
+```
+Ergebnis: .lokal/ladezeit/browser.json
+
+Pending lanes: android — nicht Teil dieses Durchgangs; ios — nicht Teil dieses Durchgangs; none für web.
+
+Questions raised / für den Lead:
+  1. Colin Jung (Physio-Akte, Team „1. Mannschaft“): Status „Verletzt“ und zugleich „Keine aktive Verletzung – Spieler ist im Normalbetrieb.“ auf derselben Seite. Die Team-Übersicht des Physios zeigt Colin Jung als „verletzt · Rückkehr offen“. Vermutung, ich habe es nicht geprüft: Die Leseregel für Verletzungen und die Statusanzeige nutzen verschiedene Quellen. Bitte dem Owner (frontend bzw. backend) zuordnen.
+  2. Trainer-Rolle (testertrainer): Mannschaftsseiten und /admin/live leiten auf /admin/monitoring um. Ob das gewollt ist, weiß ich nicht; Schritt 7 sah eine Mannschaftsseite vor.
+  3. Profil-Sprache: bei athlet, athletin und athletic_trainer steht im Profil „English“ als gewählt, die Oberfläche ist deutsch. Ob das ein Fehler ist, weiß ich nicht; nur beobachtet.
+  4. Step 9 Admin: Der Dialog „Account anlegen“ verlangt ein Passwort (Pflicht, min. 10 Zeichen). Ich tippe kein Passwort. Frage: Soll der Lead den Anlage-Schritt selbst durchführen oder soll das Passwortfeld ohne Eingabe geprüft werden? Der Schritt ist daher nicht gelaufen.
+  5. Step 6e: kein Block für die 1. Mannschaft vorhanden; die Wochenmatrix kann nicht geprüft werden. Bitte Startdaten prüfen.
+
+Blocked tool calls: none
+(Anmerkung: ein Befehl, der den Dev-Server ein zweites Mal startete, ist mit „address already in use“ fehlgeschlagen; er hat nichts geändert.)
+
+
+### Bewertung des Leads (27.12.2026)
+- **Trainer-Weiterleitung:** kein Fehler. `src/lib/auth.ts` („Hub-Bereich: nur Athletiktrainer“, operative Seiten nur Athletiktrainer) leitet so um; der Diff ändert unter `src/` nur `selectIn.ts`. Mein Prüfschritt war falsch.
+- **Colin Jung:** `injury_status = injured`, 0 Zeilen in `injuries` (Demodaten). Der Text in `AkteView.tsx:174` ist älter als dieser Task → ath-xq9.
+- **Konto anlegen über die App (Schritt 9):** nicht am Gerät gelaufen, das Gerät tippt kein Passwort. Beleg bleibt die Konten-Probe über die Auth-Schnittstelle (18 von 18). **Wochenmatrix (6e):** kein Block in den Demodaten; kommt im Gerätedurchgang von ath-pz7.15 mit, auf derselben Datenbank mit 0155.
+- **F7, Tempo:** `messe-browser.mjs` erreichte die Wochenansicht nicht. Eigene Messung (`evidence/ath-pz7.17/tempo.mjs`, als Athletiktrainer, `load_entries` der 1. Mannschaft, zwölf Wochen, 1 920 Zeilen, je 25 Läufe abwechselnd, Median): ohne Zusatzweg alt 17 ms, neu 23 ms; mit 30 ms Zusatzweg je Anfrage alt 93 ms, neu 135 ms. Kleine Abfrage (256 Zeilen): 1 statt 2 Anfragen, 44 gegen 42 ms. Bedingung aus F12 erfüllt: keine deutliche Verlangsamung.
