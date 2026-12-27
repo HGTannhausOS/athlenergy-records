@@ -31,10 +31,24 @@ Lücken, die Code-Arbeit brauchen, stehen nicht hier, sondern in Beads (`source:
 | 16 | Auskunft, Kopie? | offen |
 | 17 | **Tatsache (HG):** Findet die in `/consent` (Abschnitt 4, Wortlaut unten) angekündigte Nutzung anonymisierter Daten statt, und wer sind die beauftragten Dritten? **Rechtsfrage:** Worauf stützt sich die Anonymisierung, die selbst eine Verarbeitung ist, und trägt der Text als Einwilligung? (aus der DSGVO-Bewertung, 27.12.2026) | offen |
 | 18 | **Tatsache (HG, je Verein):** Sind Trainer, Athletiktrainer, Physios und Admins beim Verein oder bei athlenergy angestellt, ehrenamtlich oder selbstständig tätig? Regelt eine Kollektivvereinbarung (Tarifvertrag, Betriebs- oder Dienstvereinbarung) die Nutzung der App, für Betreuer oder für angestellte Spieler? **Rechtsfrage:** Gelten Übungsleiter mit Aufwandsentschädigung als arbeitnehmerähnlich (§ 26 Abs. 8 BDSG)? Ist § 26 Abs. 1 BDSG nach dem EuGH-Urteil C-34/21 noch anwendbar (Hinweis aus der Prüfung, hier nicht nachgelesen)? (aus der BDSG-Bewertung, 27.12.2026) | offen |
-| 19 | **Rechtsfrage:** Gehören Leistungstests (CMJ, Sprint), RPE und Trainingslast, GPS-Werte und Körpergewicht zu den Gesundheitsdaten nach Art. 9 DSGVO? (bisher unter Frage 02 mitgeführt; aus der Prüfung am 27.12.2026) | offen |
+| 19 | **Rechtsfrage:** Gehören Leistungstests (CMJ, Sprint), RPE und Trainingslast, GPS-Werte und Körpergewicht zu den Gesundheitsdaten nach Art. 9 DSGVO? Zum Zweck: Aus RPE und Minuten berechnet die App die Belastung und ihr Verhältnis zu den Vorwochen (ACWR), an dem Betreuer die Trainingslast steuern. (bisher unter Frage 02 mitgeführt; aus der Prüfung am 27.12.2026) | offen |
 
 **Wortlaut zu Frage 17** (`src/app/consent/page.tsx`, Abschnitt 4 „Datenverarbeitung & anonymisierte Statistik“, Stand a58282d):
 
 > Du willigst ein, dass deine in der App erfassten Daten (u. a. Stamm-, Trainings-, Leistungs- und Diagnostikdaten) zum Zweck der Bereitstellung der App verarbeitet werden. Darüber hinaus willigst du ausdrücklich ein, dass diese Daten in anonymisierter bzw. aggregierter Form – ohne Personenbezug – dauerhaft und zeitlich unbegrenzt zu statistischen, wissenschaftlichen, produktverbessernden und sonstigen analytischen Zwecken durch den Betreiber und von ihm beauftragte Dritte genutzt, ausgewertet und weitergegeben werden dürfen. Diese Einwilligung umfasst die Erstellung von Vergleichs-, Benchmark- und Normwerten. Anonymisierte Daten gelten nicht als personenbezogen; eine Rücknahme bezüglich bereits anonymisierter Daten ist technisch ausgeschlossen und nicht möglich.
 
-Ohne den einen Haken unter diesem Text (er umfasst auch Nutzungsbedingungen und Haftungsausschluss) ist die App gesperrt.
+Dieselbe Seite sagt in Abschnitt 1, im Widerspruch dazu:
+
+> Diese Bedingungen sind rein vertraglicher Natur; sie ersetzen keine datenschutzrechtliche Einwilligung. Soweit für einzelne Verarbeitungen eine Einwilligung erforderlich ist, wird diese gesondert eingeholt und kann jederzeit widerrufen werden.
+
+Abschnitt 6: „… die fortgesetzte Nutzung gilt als Zustimmung zur jeweils aktuellen Fassung“
+
+Kleingedrucktes vor dem Haken:
+
+> Mit der Bestätigung versicherst du, volljährig und uneingeschränkt geschäftsfähig zu sein oder – sofern du minderjährig bist – die erforderliche Einwilligung deiner/deines Erziehungsberechtigten eingeholt zu haben und in deren Namen mit zu bestätigen. Du sicherst zu, alle Angaben wahrheitsgemäß zu machen, gesundheitlich uneingeschränkt trainingsfähig zu sein und keine entgegenstehenden ärztlichen Bedenken zu haben. Du erklärst dein Einverständnis mit sämtlichen oben genannten Punkten, insbesondere dem Haftungsausschluss und der zeitlich und sachlich unbegrenzten Nutzung anonymisierter Daten.
+
+Text am Haken, den die Person ankreuzt:
+
+> Ich habe die Nutzungs- & Datenschutzbedingungen gelesen und stimme ihnen zu. Ich bestätige die Volljährigkeit bzw. die Einwilligung meiner Erziehungsberechtigten und die anonymisierte statistische Weiterverarbeitung meiner Daten.
+
+Ohne diesen einen Haken ist die App gesperrt, für jede Rolle außer Physio (die bekommt eine eigene Seite).

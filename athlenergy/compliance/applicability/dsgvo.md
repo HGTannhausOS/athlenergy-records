@@ -206,12 +206,12 @@ Demands:  Welche Tabellen und Spalten Gesundheitsdaten tragen, steht als Deklara
           der Protokolle mit Gesundheitsbezug (`akte_access_log`, `cycle_access_log`,
           `cycle_access_grants`: wer wessen Zyklusdaten sehen darf). Prüfbar: Fehlt eine Tabelle oder
           Spalte mit Gesundheitsbezug in der Deklaration, oder steht dort eine, die es nicht mehr gibt?
-          `pruefe.mjs` (Q2) findet Letzteres vollständig, Ersteres nur, wenn der Name ein Wort seiner
+          `pruefe.mjs` (Q2) findet Letzteres für Tabellen vollständig, für Einzelspalten nicht, Ersteres nur, wenn der Name ein Wort seiner
           Liste (`WORT`) trägt; der Rest ist Handarbeit.
 Scope:    athlenergy verarbeitet Gesundheitsdaten: Verletzungsakte (`injuries` und Folgetabellen),
           Physio, Reha, Schmerz, Anamnese, Befinden, HRV, Zyklus (`cycle_*`). Ob Leistungstests (CMJ,
-          Sprint), RPE und Trainingslast, GPS-Werte und Körpergewicht dazugehören, ist Frage 19. Die drei Protokolltabellen fehlen in der heutigen
-          Deklaration (B-07, nicht Teil dieser Aufgabe).
+          Sprint), RPE und Trainingslast, GPS-Werte und Körpergewicht dazugehören, ist Frage 19. Die drei Protokolltabellen stehen seit ath-pz7.4
+          in der Deklaration (B-07).
 Flips-on: n/a
 
 ### DSGVO-A09-02
@@ -1049,7 +1049,8 @@ Demands:  Steht eine Verarbeitung der App auf Art. 6 Abs. 1 lit. a und wird die 
           (`vbg_consents.scope = 'guardian'`, `guardian2_*`, `sole_custody`). `profiles.birthdate` ist
           optional (0010).
 Scope:    Athleten nutzen die App selbst, darunter U19 und jünger. Verarbeitung auf Art. 6 Abs. 1 lit. a
-          gibt es laut Code heute (DSGVO-A06-01: VBG-Weitergabe, Statistik aus `/consent` §4); offen
+          gibt es laut Code heute (DSGVO-A06-01: VBG-Weitergabe; ob die Statistik aus
+          `/consent` §4 stattfindet und der Text als Einwilligung trägt, ist Frage 17); offen
           ist, ob die App Athleten unter 16 im Sinne des Zitats „directly" angeboten wird und wie weit
           die Prüfung der Zustimmung gehen muss: Frage 04.
 Flips-on: n/a
@@ -1129,7 +1130,7 @@ Demands:  Datenschutz ist in die Verarbeitung eingebaut, schon bei der Planung: 
           Tabelle ohne RLS entsteht? Heute prüft das keines für alle Tabellen:
           `scripts/test-migrations.mjs` prüft Klammern, `grant` und `security definer`,
           `scripts/sicherheit/angriffe.mjs` greift ausgewählte Tabellen an, `pruefe.mjs` (Q1) liest
-          RLS nur für die deklarierten Gesundheitstabellen. Das ist eine Lücke.
+          RLS nur für die deklarierten Tabellen. Das ist eine Lücke.
 Scope:    Gilt für jede Migration ab heute; eine nachträglich angehängte Regel genügt nicht.
 Flips-on: n/a
 
