@@ -1,0 +1,127 @@
+
+### archivePlans [PA, PB]
+Antwort: {"ok":true,"message":"2 Pläne archiviert. Künftige Wochen mit Einträgen bleiben stehen bei: Anna."}
+Geschrieben: ["delete training_days 1","update training_plans 1 {\"weeks_count\":2,\"archived_at\":\"2026-12-27T18:32:27.550Z\"}","delete training_days 3","update training_plans 1 {\"weeks_count\":1,\"archived_at\":\"2026-12-27T18:32:27.550Z\"}"]
+A: {"tage":["PA-1-1[Notiz PA-1-1|vorlage-PA-1-1]:X","PA-2-1[Notiz PA-2-1|vorlage-PA-2-1]:X","PA-2-1u2[Notiz PA-2-1u2|vorlage-PA-2-1u2]:X"],"einheiten":1,"wochen":2}
+B: {"tage":["PB-1-1[Notiz PB-1-1|vorlage-PB-1-1]:X"],"einheiten":0,"wochen":1}
+
+### restorePlans danach (swap=false)
+Antwort: {"ok":true,"message":"2 Plan/Pläne zurückgeholt."}
+Geschrieben: ["update training_plans 2 {\"archived_at\":null}"]
+A: {"tage":["PA-1-1[Notiz PA-1-1|vorlage-PA-1-1]:X","PA-2-1[Notiz PA-2-1|vorlage-PA-2-1]:X","PA-2-1u2[Notiz PA-2-1u2|vorlage-PA-2-1u2]:X"],"einheiten":1,"wochen":2}
+B: {"tage":["PB-1-1[Notiz PB-1-1|vorlage-PB-1-1]:X"],"einheiten":0,"wochen":1}
+
+### deletePlans [PA, PB]
+Antwort: {"ok":true,"message":"1 Plan gelöscht. Nicht gelöscht bei: Anna – dort ist schon etwas eingetragen. Dieser Plan lässt sich archivieren."}
+Geschrieben: ["delete training_plans 1"]
+A: {"tage":["PA-1-1[Notiz PA-1-1|vorlage-PA-1-1]:X","PA-2-1[Notiz PA-2-1|vorlage-PA-2-1]:X","PA-2-1u2[Notiz PA-2-1u2|vorlage-PA-2-1u2]:X","PA-3-1[Notiz PA-3-1|vorlage-PA-3-1]:X"],"einheiten":1,"wochen":3}
+B: {"tage":[],"einheiten":0}
+
+### clearDayForRoster [A, B] 28.12.
+Antwort: {"ok":true,"message":"2 Trainingstage geleert. Nicht geändert bei: Anna – dort ist schon etwas eingetragen."}
+Geschrieben: ["delete training_exercises 2"]
+A: {"tage":["PA-1-1[Notiz PA-1-1|vorlage-PA-1-1]:X","PA-2-1[Notiz PA-2-1|vorlage-PA-2-1]:X","PA-2-1u2[Notiz PA-2-1u2|vorlage-PA-2-1u2]:X","PA-3-1[Notiz PA-3-1|vorlage-PA-3-1]:X"],"einheiten":1,"wochen":3}
+B: {"tage":["PB-1-1[Notiz PB-1-1|vorlage-PB-1-1]:X","PB-2-1[Notiz PB-2-1|vorlage-PB-2-1]:","PB-2-1u2[Notiz PB-2-1u2|vorlage-PB-2-1u2]:","PB-3-1[Notiz PB-3-1|vorlage-PB-3-1]:X"],"einheiten":0,"wochen":3}
+
+### applyDayTemplateForRoster [A, B] 28.12. tpl (2 Einheiten)
+Antwort: {"ok":true,"message":"Template bei 1 Athlet gesetzt. Nicht geändert bei: Anna – dort ist schon etwas eingetragen."}
+Geschrieben: ["delete training_exercises 1","insert training_exercises 1","delete training_exercises 1","insert training_exercises 1"]
+A: {"tage":["PA-1-1[Notiz PA-1-1|vorlage-PA-1-1]:X","PA-2-1[Notiz PA-2-1|vorlage-PA-2-1]:X","PA-2-1u2[Notiz PA-2-1u2|vorlage-PA-2-1u2]:X","PA-3-1[Notiz PA-3-1|vorlage-PA-3-1]:X"],"einheiten":1,"wochen":3}
+B: {"tage":["PB-1-1[Notiz PB-1-1|vorlage-PB-1-1]:X","PB-2-1[Notiz PB-2-1|vorlage-PB-2-1]:Q","PB-2-1u2[Notiz PB-2-1u2|vorlage-PB-2-1u2]:Q","PB-3-1[Notiz PB-3-1|vorlage-PB-3-1]:X"],"einheiten":0,"wochen":3}
+
+### copyWeekForRoster [A, B] Woche 1 → 2, Mo
+Antwort: {"ok":true,"message":"Woche 1 → 2: 1 Tag in 2 Plänen kopiert. Nicht geändert bei: Anna – dort ist schon etwas eingetragen."}
+Geschrieben: ["delete training_exercises 1","update training_days 1 {\"note\":\"Notiz PB-1-1\"}","insert training_exercises 1"]
+A: {"tage":["PA-1-1[Notiz PA-1-1|vorlage-PA-1-1]:X","PA-2-1[Notiz PA-2-1|vorlage-PA-2-1]:X","PA-2-1u2[Notiz PA-2-1u2|vorlage-PA-2-1u2]:X","PA-3-1[Notiz PA-3-1|vorlage-PA-3-1]:X"],"einheiten":1,"wochen":3}
+B: {"tage":["PB-1-1[Notiz PB-1-1|vorlage-PB-1-1]:X","PB-2-1[Notiz PB-1-1|vorlage-PB-2-1]:X","PB-2-1u2[Notiz PB-2-1u2|vorlage-PB-2-1u2]:X","PB-3-1[Notiz PB-3-1|vorlage-PB-3-1]:X"],"einheiten":0,"wochen":3}
+
+### copyWeekToFollowing PA ab Woche 1 (3 Wochen)
+Antwort: {"ok":true,"message":"Woche 1 in alle folgenden Wochen übernommen: 1 Tag. Nicht geändert: Woche 2 Mo – dort ist schon etwas eingetragen."}
+Geschrieben: ["delete training_exercises 1","update training_days 1 {\"note\":\"Notiz PA-1-1\"}","insert training_exercises 1"]
+A: {"tage":["PA-1-1[Notiz PA-1-1|vorlage-PA-1-1]:X","PA-2-1[Notiz PA-2-1|vorlage-PA-2-1]:X","PA-2-1u2[Notiz PA-2-1u2|vorlage-PA-2-1u2]:X","PA-3-1[Notiz PA-1-1|vorlage-PA-3-1]:X"],"einheiten":1,"wochen":3}
+B: {"tage":["PB-1-1[Notiz PB-1-1|vorlage-PB-1-1]:X","PB-2-1[Notiz PB-2-1|vorlage-PB-2-1]:X","PB-2-1u2[Notiz PB-2-1u2|vorlage-PB-2-1u2]:X","PB-3-1[Notiz PB-3-1|vorlage-PB-3-1]:X"],"einheiten":0,"wochen":3}
+
+### loadDayTemplate tpl → PA Woche 2 Mo (gesperrt über Einheit 2)
+Antwort: {"ok":false,"message":"Nicht überschrieben: Anna hat an diesem Tag schon etwas eingetragen."}
+Geschrieben: []
+A: {"tage":["PA-1-1[Notiz PA-1-1|vorlage-PA-1-1]:X","PA-2-1[Notiz PA-2-1|vorlage-PA-2-1]:X","PA-2-1u2[Notiz PA-2-1u2|vorlage-PA-2-1u2]:X","PA-3-1[Notiz PA-3-1|vorlage-PA-3-1]:X"],"einheiten":1,"wochen":3}
+B: {"tage":["PB-1-1[Notiz PB-1-1|vorlage-PB-1-1]:X","PB-2-1[Notiz PB-2-1|vorlage-PB-2-1]:X","PB-2-1u2[Notiz PB-2-1u2|vorlage-PB-2-1u2]:X","PB-3-1[Notiz PB-3-1|vorlage-PB-3-1]:X"],"einheiten":0,"wochen":3}
+
+### loadDayTemplate tpl → PB Woche 2 Mo (frei)
+Antwort: {"ok":true,"message":"Tag-Template geladen."}
+Geschrieben: ["delete training_exercises 1","insert training_exercises 1","delete training_exercises 1","insert training_exercises 1"]
+A: {"tage":["PA-1-1[Notiz PA-1-1|vorlage-PA-1-1]:X","PA-2-1[Notiz PA-2-1|vorlage-PA-2-1]:X","PA-2-1u2[Notiz PA-2-1u2|vorlage-PA-2-1u2]:X","PA-3-1[Notiz PA-3-1|vorlage-PA-3-1]:X"],"einheiten":1,"wochen":3}
+B: {"tage":["PB-1-1[Notiz PB-1-1|vorlage-PB-1-1]:X","PB-2-1[Notiz PB-2-1|vorlage-PB-2-1]:Q","PB-2-1u2[Notiz PB-2-1u2|vorlage-PB-2-1u2]:Q","PB-3-1[Notiz PB-3-1|vorlage-PB-3-1]:X"],"einheiten":0,"wochen":3}
+
+### loadWeekTemplate wtpl → PA Woche 2
+Antwort: {"ok":true,"message":"Wochen-Template in Woche 2 geladen. Nicht geändert: Mo – dort ist schon etwas eingetragen."}
+Geschrieben: ["insert training_days 1","delete training_exercises 0","insert training_exercises 1"]
+A: {"tage":["PA-1-1[Notiz PA-1-1|vorlage-PA-1-1]:X","PA-2-1[Notiz PA-2-1|vorlage-PA-2-1]:X","PA-2-1u2[Notiz PA-2-1u2|vorlage-PA-2-1u2]:X","PA-3-1[Notiz PA-3-1|vorlage-PA-3-1]:X","neu-7[-|-]:Q"],"einheiten":1,"wochen":3}
+B: {"tage":["PB-1-1[Notiz PB-1-1|vorlage-PB-1-1]:X","PB-2-1[Notiz PB-2-1|vorlage-PB-2-1]:X","PB-2-1u2[Notiz PB-2-1u2|vorlage-PB-2-1u2]:X","PB-3-1[Notiz PB-3-1|vorlage-PB-3-1]:X"],"einheiten":0,"wochen":3}
+
+### applyTemplateToAthletes tpl day [A, B] Woche 2 Mo
+Antwort: {"ok":true,"message":"1 Athlet aktualisiert. Nicht geändert bei: Anna – dort ist schon etwas eingetragen."}
+Geschrieben: ["delete training_exercises 1","insert training_exercises 1","delete training_exercises 1","insert training_exercises 1"]
+A: {"tage":["PA-1-1[Notiz PA-1-1|vorlage-PA-1-1]:X","PA-2-1[Notiz PA-2-1|vorlage-PA-2-1]:X","PA-2-1u2[Notiz PA-2-1u2|vorlage-PA-2-1u2]:X","PA-3-1[Notiz PA-3-1|vorlage-PA-3-1]:X"],"einheiten":1,"wochen":3}
+B: {"tage":["PB-1-1[Notiz PB-1-1|vorlage-PB-1-1]:X","PB-2-1[Notiz PB-2-1|vorlage-PB-2-1]:Q","PB-2-1u2[Notiz PB-2-1u2|vorlage-PB-2-1u2]:Q","PB-3-1[Notiz PB-3-1|vorlage-PB-3-1]:X"],"einheiten":0,"wochen":3}
+
+### deleteExercise X (Satz an Plan-Übung X)
+Antwort: {"ok":false,"message":"Nicht gelöscht: Zu dieser Übung haben Athleten schon etwas eingetragen. Mit der Übung gingen ihre Sätze und Notizen verloren."}
+Geschrieben: []
+A: {"tage":["PA-1-1[Notiz PA-1-1|vorlage-PA-1-1]:X","PA-2-1[Notiz PA-2-1|vorlage-PA-2-1]:X","PA-2-1u2[Notiz PA-2-1u2|vorlage-PA-2-1u2]:X","PA-3-1[Notiz PA-3-1|vorlage-PA-3-1]:X"],"einheiten":1,"wochen":3}
+B: {"tage":["PB-1-1[Notiz PB-1-1|vorlage-PB-1-1]:X","PB-2-1[Notiz PB-2-1|vorlage-PB-2-1]:X","PB-2-1u2[Notiz PB-2-1u2|vorlage-PB-2-1u2]:X","PB-3-1[Notiz PB-3-1|vorlage-PB-3-1]:X"],"einheiten":0,"wochen":3}
+
+### deleteExercise Y (als Alternative gemacht: Wahl + Maximalwert unter Y)
+Antwort: {"ok":true,"message":"Übung gelöscht."}
+Geschrieben: ["delete exercises 1"]
+A: {"tage":["PA-1-1[Notiz PA-1-1|vorlage-PA-1-1]:X","PA-2-1[Notiz PA-2-1|vorlage-PA-2-1]:X","PA-2-1u2[Notiz PA-2-1u2|vorlage-PA-2-1u2]:X","PA-3-1[Notiz PA-3-1|vorlage-PA-3-1]:X"],"einheiten":1,"wochen":3}
+B: {"tage":["PB-1-1[Notiz PB-1-1|vorlage-PB-1-1]:X","PB-2-1[Notiz PB-2-1|vorlage-PB-2-1]:X","PB-2-1u2[Notiz PB-2-1u2|vorlage-PB-2-1u2]:X","PB-3-1[Notiz PB-3-1|vorlage-PB-3-1]:X"],"einheiten":0,"wochen":3}
+danach: Sätze 1, Wahl 0, Maximalwerte 0
+
+### copyBlockWeek blk Woche 1 → 2 (weekday)
+Antwort: {"ok":true,"message":"Woche 1 → 2: 1 Einheit(en) kopiert · 1 übersprungen. Nicht geändert bei: Anna – dort ist schon etwas eingetragen."}
+Geschrieben: ["delete training_exercises 1","insert training_exercises 1","update training_days 1 {\"unit_label\":null,\"note\":\"Notiz PB-1-1\",\"template_id\":\"vorlage-PB-1-1\"}"]
+A: {"tage":["PA-1-1[Notiz PA-1-1|vorlage-PA-1-1]:X","PA-2-1[Notiz PA-2-1|vorlage-PA-2-1]:X","PA-2-1u2[Notiz PA-2-1u2|vorlage-PA-2-1u2]:X","PA-3-1[Notiz PA-3-1|vorlage-PA-3-1]:X"],"einheiten":1,"wochen":3}
+B: {"tage":["PB-1-1[Notiz PB-1-1|vorlage-PB-1-1]:X","PB-2-1[Notiz PB-1-1|vorlage-PB-1-1]:X","PB-2-1u2[Notiz PB-2-1u2|vorlage-PB-2-1u2]:X","PB-3-1[Notiz PB-3-1|vorlage-PB-3-1]:X"],"einheiten":0,"wochen":3}
+
+### insertWarmupIntoPlanDay wu → PA Woche 3 Mo (Notiz am Warm-up)
+Antwort: {"ok":false,"message":"Nicht ersetzt: Anna hat beim Aufwärmen schon etwas eingetragen."}
+Geschrieben: []
+A: {"tage":["PA-1-1[Notiz PA-1-1|vorlage-PA-1-1]:X","PA-2-1[Notiz PA-2-1|vorlage-PA-2-1]:X","PA-2-1u2[Notiz PA-2-1u2|vorlage-PA-2-1u2]:X","PA-3-1[Notiz PA-3-1|vorlage-PA-3-1]:XY"],"einheiten":1,"wochen":3}
+B: {"tage":["PB-1-1[Notiz PB-1-1|vorlage-PB-1-1]:X","PB-2-1[Notiz PB-2-1|vorlage-PB-2-1]:X","PB-2-1u2[Notiz PB-2-1u2|vorlage-PB-2-1u2]:X","PB-3-1[Notiz PB-3-1|vorlage-PB-3-1]:X"],"einheiten":0,"wochen":3}
+
+e1RM 100x5 = 116.7, 120x5 = 140
+
+### loescheEintraegeDerUebung PA-1-1-e, gespeichert 120 (Slot e2 zuletzt)
+Antwort: {"ok":true,"message":"Gelöscht: 1 Satz und 1 Notiz von Anna bei dieser Übung. Die Übung lässt sich jetzt entfernen."}
+Geschrieben: ["delete training_logs 1","delete training_notes 1","delete estimated_1rm 1","insert estimated_1rm 1"]
+A: {"tage":["PA-1-1[Notiz PA-1-1|vorlage-PA-1-1]:XX","PA-2-1[Notiz PA-2-1|vorlage-PA-2-1]:X","PA-2-1u2[Notiz PA-2-1u2|vorlage-PA-2-1u2]:X","PA-3-1[Notiz PA-3-1|vorlage-PA-3-1]:X"],"einheiten":1,"wochen":3}
+B: {"tage":["PB-1-1[Notiz PB-1-1|vorlage-PB-1-1]:X","PB-2-1[Notiz PB-2-1|vorlage-PB-2-1]:X","PB-2-1u2[Notiz PB-2-1u2|vorlage-PB-2-1u2]:X","PB-3-1[Notiz PB-3-1|vorlage-PB-3-1]:X"],"einheiten":0,"wochen":3}
+danach: Sätze ["l2"], Notizen 0, Maximalwerte [["X",140]]
+
+### loescheEintraegeDerUebung PA-1-1-e, gespeichert 100 (Slot e zuletzt)
+Antwort: {"ok":true,"message":"Gelöscht: 1 Satz und 1 Notiz von Anna bei dieser Übung. Die Übung lässt sich jetzt entfernen."}
+Geschrieben: ["delete training_logs 1","delete training_notes 1","delete estimated_1rm 1","insert estimated_1rm 1"]
+A: {"tage":["PA-1-1[Notiz PA-1-1|vorlage-PA-1-1]:XX","PA-2-1[Notiz PA-2-1|vorlage-PA-2-1]:X","PA-2-1u2[Notiz PA-2-1u2|vorlage-PA-2-1u2]:X","PA-3-1[Notiz PA-3-1|vorlage-PA-3-1]:X"],"einheiten":1,"wochen":3}
+B: {"tage":["PB-1-1[Notiz PB-1-1|vorlage-PB-1-1]:X","PB-2-1[Notiz PB-2-1|vorlage-PB-2-1]:X","PB-2-1u2[Notiz PB-2-1u2|vorlage-PB-2-1u2]:X","PB-3-1[Notiz PB-3-1|vorlage-PB-3-1]:X"],"einheiten":0,"wochen":3}
+danach: Sätze ["l2"], Notizen 0, Maximalwerte [["X",140]]
+
+### loescheEintraegeDerUebung ohne Zugehörigkeit
+Antwort: {"ok":false,"message":"Nicht gelöscht: Kein Zugriff auf diesen Athleten."}
+Geschrieben: []
+A: {"tage":["PA-1-1[Notiz PA-1-1|vorlage-PA-1-1]:XX","PA-2-1[Notiz PA-2-1|vorlage-PA-2-1]:X","PA-2-1u2[Notiz PA-2-1u2|vorlage-PA-2-1u2]:X","PA-3-1[Notiz PA-3-1|vorlage-PA-3-1]:X"],"einheiten":1,"wochen":3}
+B: {"tage":["PB-1-1[Notiz PB-1-1|vorlage-PB-1-1]:X","PB-2-1[Notiz PB-2-1|vorlage-PB-2-1]:X","PB-2-1u2[Notiz PB-2-1u2|vorlage-PB-2-1u2]:X","PB-3-1[Notiz PB-3-1|vorlage-PB-3-1]:X"],"einheiten":0,"wochen":3}
+danach: Sätze 2, Notizen 1
+Uebungstausch gescheitert, wird zurueckgenommen: Error: Maximalwert schreiben fehlgeschlagen: kaputt
+    at mussKlappen (/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-pz718-crit/critical/kopie/src/lib/db/schreiben.ts:58:15)
+    at schreibe (/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-pz718-crit/critical/kopie/src/lib/training/e1rmNachTausch.ts:164:37)
+    at async tauscheMitUmzug (/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-pz718-crit/critical/kopie/src/lib/training/e1rmNachTausch.ts:186:13)
+    at async loescheEintraegeMitUmzug (/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-pz718-crit/critical/kopie/src/lib/training/e1rmNachTausch.ts:314:5)
+    at async art (/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-pz718-crit/critical/kopie/src/app/admin/live/actions.ts:106:17)
+    at async guard (/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-pz718-crit/critical/kopie/src/lib/actionGuard.ts:275:20)
+    at async file:///Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-pz718-crit/critical/kopie/scripts/probe-wege.mjs:326:15
+
+### Rücknahme bei gescheitertem Maximalwert
+Antwort: {"ok":false,"message":"Nicht gelöscht. Maximalwert schreiben fehlgeschlagen: kaputt"}
+Geschrieben: ["delete training_logs 1","delete training_notes 1","delete estimated_1rm 1","delete estimated_1rm 0","insert training_logs 1","insert estimated_1rm 1","insert training_notes 1"]
+danach: Sätze ["l1","l2"], Notizen 1, Maximalwerte [["X",116.7]]
