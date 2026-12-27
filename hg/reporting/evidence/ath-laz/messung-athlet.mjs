@@ -1,0 +1,37 @@
+import { createRequire } from "node:module"; import { pathToFileURL } from "node:url"; import { execFileSync } from "node:child_process";
+const [,,W,S,T]=process.argv, basis="http://localhost:3119";
+const { chromium } = createRequire(W+"/package.json")("playwright");
+const { anmelden, konten } = await import(pathToFileURL(W+"/scripts/ui/sitzung.mjs"));
+const sh=f=>execFileSync("zsh",[`${S}/${f}`]).toString().trim().replace(/\n/g," ; ");
+const sql=q=>execFileSync("docker",["exec","supabase_db_athlenergy","psql","-U","postgres","-qAt","-c",q]).toString().trim();
+const stand=t=>console.log(`   DB ${t}: ${sh("lstand.sh")}`);
+const b=await chromium.launch(); const { zustand }=await anmelden(b,konten(),basis,"athletic_trainer");
+const neu=async(n)=>{const c=await b.newContext({viewport:{width:1180,height:820},storageState:zustand}); c.setDefaultTimeout(8000); const p=await c.newPage(); p.n=n; p.on("dialog",d=>d.accept().catch(()=>{})); p.on("pageerror",e=>console.log(`   [${n}] FEHLER ${e.message.slice(0,200)}`)); await p.goto(`${basis}/admin/live/${T}`,{waitUntil:"networkidle",timeout:60000}); await p.waitForTimeout(900); return p};
+const satz=(p,u,k)=>p.getByRole("button",{name:new RegExp(`^Satz ${k}(,|$)`)}).nth(u);
+const rir=async(p,u,k,r)=>{await satz(p,u,k).click(); await p.waitForTimeout(250); await p.getByRole("button",{name:new RegExp(`^RIR ${r}`)}).nth(u).click(); await p.waitForTimeout(400)};
+const plus=async(p,u)=>{await p.getByRole("button",{name:"Satz hinzufügen"}).nth(u).click(); await p.waitForTimeout(300)};
+const minus=async(p,u)=>{await p.getByRole("button",{name:"Satz entfernen"}).nth(u).click(); await p.waitForTimeout(300)};
+const zeilen=async(p)=>p.getByRole("button",{name:/^Satz \d+(,|$)/}).count();
+const notiz=(p,u)=>p.locator("textarea").nth(u);
+const speichern=async(p)=>{const k=p.getByRole("button",{name:"Training speichern"}); if(await k.isDisabled()){console.log(`   [${p.n}] Speichern ist inaktiv`);return} await k.click(); await p.waitForTimeout(700); const t=p.getByRole("button",{name:/Trotzdem speichern/}); if(await t.count()){await p.waitForTimeout(1500); await t.click()} await p.waitForTimeout(3000); const m=(await p.locator("main").innerText()).split("\n").filter(z=>/gespeichert|geändert|angelegt|gelöscht|wiederhergestellt|Fehl/i.test(z)); console.log(`   [${p.n}] Meldung: ${m.join(" / ")||"keine"}; Notiz „${await notiz(p,0).inputValue()}“; Zeilen gesamt ${await zeilen(p)}`)};
+const fall=async(t,f)=>{sh("lseed.sh"); console.log(t); const [P,B]=await Promise.all([neu("Seite"),neu("Betreuer")]); try{await f(P,B)}catch(e){console.log("   ABBRUCH "+e.message.slice(0,250)); await P.screenshot({path:`${S}/l2-abbruch.png`})} stand("Ende"); await P.context().close(); await B.context().close()};
+const an=()=>false;
+if(an("1"))await fall("1+2 Betreuer: Satz 2 RIR 0, Satz 4 neu, Notiz. Seite aendert nur Satz 1 (RIR 3), speichert, aendert noch einmal, speichert",async(P,B)=>{ await rir(B,0,2,0); await plus(B,0); await rir(B,0,4,1); await notiz(B,0).fill("Griff enger"); await speichern(B); stand("nach Betreuer"); await rir(P,0,1,3); await speichern(P); stand("nach Seite"); await rir(P,0,1,2); await speichern(P); stand("nach Seite 2"); await P.reload({waitUntil:"networkidle"}); await P.waitForTimeout(900); console.log(`   neu geladen: Notiz „${await notiz(P,0).inputValue()}“, Zeilen ${await zeilen(P)}`)});
+if(an("3"))await fall("3b Seite entfernt mit − den letzten Satz",async(P)=>{await minus(P,0); await speichern(P)});
+if(an("4"))await fall("4 Betreuer waehlt Alternative an Uebung 2, Seite aendert nur Uebung 1",async(P)=>{sql(`insert into exercise_selections(player_id,training_exercise_id,exercise_id) select '0095e55f-1e07-4900-be76-7353ea9ef642',training_exercise_id,exercise_id from training_exercise_alternatives where training_exercise_id='ee3c6c62-1594-4777-828d-b38edf8b94a2'`); await rir(P,0,1,3); await speichern(P)});
+if(an("5"))await fall("5 Beide aendern Satz 1, Seite zuletzt (RIR 3)",async(P,B)=>{await rir(B,0,1,0); await speichern(B); await rir(P,0,1,3); await speichern(P)});
+if(an("6"))await fall("6 Seite speichert ohne Aenderung",async(P)=>{await speichern(P)});
+if(an("7"))await fall("7 Beide legen Satz 4 an, ohne Neuladen",async(P,B)=>{await plus(P,0); await rir(P,0,4,3); await plus(B,0); await rir(B,0,4,0); await speichern(B); await speichern(P)});
+if(an("8"))await fall("8 wie 7, Seite dazwischen neu geladen (Entwurf)",async(P,B)=>{await plus(P,0); await rir(P,0,4,3); await plus(B,0); await rir(B,0,4,0); await speichern(B); await P.reload({waitUntil:"networkidle"}); await P.waitForTimeout(900); console.log("   wiederhergestellt: "+await P.getByText("wiederhergestellt").count()); await speichern(P)});
+
+sh("lseed.sh"); console.log("Athlet am Handy");
+const k=konten(); k.rollen={...k.rollen,athlet:"demo_ben.berger31"}; const a=await anmelden(b,k,basis,"athlet");
+const c=await b.newContext({viewport:{width:393,height:852},storageState:a.zustand}); c.setDefaultTimeout(8000); const p=await c.newPage(); p.on("pageerror",e=>console.log("   FEHLER "+e.message.slice(0,200))); p.on("dialog",d=>d.accept().catch(()=>{}));
+try{ await p.goto(`${basis}/training/${T}`,{waitUntil:"networkidle",timeout:60000}); await p.waitForTimeout(1000);
+const B=await neu("Betreuer"); await rir(B,0,2,0); await plus(B,0); await rir(B,0,4,1); await notiz(B,0).fill("Griff enger"); await speichern(B); stand("nach Betreuer");
+await p.getByRole("button",{name:/^RIR 3/}).click(); await p.waitForTimeout(3500); stand("nach RIR 3 des Athleten"); console.log("   "+(await p.locator("body").innerText()).replace(/\n+/g," / ").slice(0,300)); await p.screenshot({path:`${S}/l4-a1.png`});
+const zeig=async n=>{console.log("   "+n+": "+(await p.locator("body").innerText()).replace(/\n+/g," / ").slice(0,420)); console.log("     Knoepfe: "+(await p.locator("button:visible").evaluateAll(x=>x.map(e=>(e.getAttribute("aria-label")||e.innerText).replace(/\s+/g," ").slice(0,32)))).join(" | ")); await p.screenshot({path:`${S}/l5-${n}.png`})};
+await p.getByRole("button",{name:"Übersicht öffnen"}).click(); await p.waitForTimeout(900); await zeig("Menue");
+const e=p.getByRole("button",{name:/abschließen|beenden|speichern|fertig/i}).last(); if(await e.count()){await e.click(); await p.waitForTimeout(1500); await zeig("Abschluss"); const s=p.getByRole("button",{name:/speichern/i}).last(); if(await s.count()&&!(await s.isDisabled())){await s.click(); await p.waitForTimeout(900); const t=p.getByRole("button",{name:/Trotzdem/}); if(await t.count()){await p.waitForTimeout(1500); await t.click()} await p.waitForTimeout(3500); await zeig("gespeichert")}} stand("nach Athlet");
+}catch(e){console.log("   ABBRUCH "+e.message.slice(0,250)); await p.screenshot({path:`${S}/l4-ab.png`})}
+await b.close();

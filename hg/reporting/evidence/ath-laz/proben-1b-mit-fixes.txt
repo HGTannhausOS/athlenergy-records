@@ -1,0 +1,33 @@
+N1 Speichern 1: notizUnveraendert geschickt: true
+N1 nach Speichern 1: Notiz in der DB: "Schulter zwickt"
+N1 nach Neuladen: Notiz im Formular: "Schulter zwickt"
+N1 nach Neuladen: Notiz der Basis: "Schulter zwickt"
+N1 Speichern 2: notizUnveraendert geschickt: true
+N1 Speichern 2: Vorhaben notiz: null
+N1 nach Speichern 2: Notiz in der DB: "Schulter zwickt"
+N1 Meldung geaendert/geloescht: [{"saetze":0,"notizen":0},{"saetze":0,"notizen":0}]
+N2 Entwurf: Notiz im Formular: "Schulter zwickt"
+N2 Speichern: notizUnveraendert geschickt: true
+N2 nach Speichern: Notiz in der DB: "Schulter zwickt"
+S4a nach Speichern: DB: [[1,60,8],[2,60,8],[3,60,8],[4,50,10]]
+S4a Basis nach dem Speichern: [1,2,3,4]
+S4a nach Neuladen: Zeilen im Formular: [["60","8"],["60","8"],["60","8"],["50","10"]]
+S4a nach Neuladen: bekannteSaetze: [1,2,3,4]
+S4a ganz neu geladen: Zeilen im Formular: 4
+S4a getippt in leere Zeile 4: DB: [[1,60,8],[2,60,8],[3,60,8],[4,45,12]]
+S4a „−“ nach Neuladen und speichern: DB: [[1,60,8],[2,60,8],[3,60,8]]
+S4a „−“: Meldung: [{"saetze":0,"notizen":0},{"saetze":0,"notizen":0}]
+S4b geladen: Zeilen im Formular: 4
+S4b bekannteSaetze: [1,2,3,4]
+S4b nach Speichern: DB: [[1,61,9],[2,62,8],[3,63,8],[4,64,8]]
+RT beidseitig 82,5 x 5 @8,5: "gleich"
+RT beidseitig nur Wdh.: "gleich"
+RT beidseitig Strecke/Pace/Dauer: "gleich"
+RT einseitig gleiches kg 20 x 8/6 @8: "gleich"
+RT einseitig nur links 20 x 8: "gleich"
+RT einseitig getrennt 22,5/20 x 8/8 @8,5: "gleich"
+RT einseitig getrennt 0/0 x 10/10: "gleich"
+RT einseitig getrennt 30x5 vs 25x8 (rechts schwaecher per e1RM): "gleich"
+RT einseitig getrennt 60,125/60 x 5/5 (Spaltenrundung): "gleich"
+RT gespeichert einseitig, Uebung jetzt beidseitig: {"gespeichert":{"set_nr":1,"weight":20,"reps":6,"reps_left":8,"reps_right":6,"weight_left":null,"weight_right":null,"rpe":8,"distance":null,"pace":null,"duration":null},"umgerechnet":{"set_nr":1,"weight":20,"reps":6,"reps_left":null,"reps_right":null,"weight_left":null,"weight_right":null,"rpe":8,"distance":null,"pace":null,"duration":null}}
+RT gespeichert beidseitig, Uebung jetzt einseitig: {"gespeichert":{"set_nr":1,"weight":60,"reps":8,"reps_left":null,"reps_right":null,"weight_left":null,"weight_right":null,"rpe":8,"distance":null,"pace":null,"duration":null},"umgerechnet":{"set_nr":1,"weight":60,"reps":null,"reps_left":null,"reps_right":null,"weight_left":null,"weight_right":null,"rpe":8,"distance":null,"pace":null,"duration":null}}

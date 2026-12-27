@@ -1,0 +1,40 @@
+A0 ohne Neuladen: bekannteSaetze: [1,2,3]
+A0 ohne Neuladen: DB: [[1,60,8],[2,60,8],[3,60,8],[4,50,10]]
+A0 ohne Neuladen: Meldung: " 1 Satz wurde inzwischen auch angelegt; deine Fassung gilt."
+A1 nach Neuladen: Zeile 4 im Formular: ["50","10"]
+A1 nach Neuladen: Basis Satz 4: ["90","3"]
+A1 nach Neuladen: bekannteSaetze: [1,2,3,4]
+A1 nach Neuladen: Satz 4 gekennzeichnet: false
+A1 nach Neuladen: DB: [[1,60,8],[2,60,8],[3,60,8],[4,50,10]]
+A1 nach Neuladen: Meldung: ""
+A2 Entwurf: Zeile 4 im Formular: ["50","10"]
+A2 Entwurf: bekannteSaetze: [1,2,3,4]
+A2 Entwurf: DB: [[1,60,8],[2,60,8],[3,60,8],[4,50,10]]
+A2 Entwurf: Meldung: ""
+A3 nach Abbruch: DB: [[1,60,8],[2,60,8],[3,60,8],[4,50,11]]
+A3 nach Abbruch: Meldung: " 1 Satz wurde inzwischen auch angelegt; deine Fassung gilt."
+Z1 Zeilen: [["60","8"],["60","8"],["60","8"],["",""],["40","12"]]
+Z1 bekannteSaetze: [1,2,3,5]
+Z1 ohne Aenderung: schreiben/loeschen: [0,null,false]
+Z1 „−“: loeschen: {"nummern":[5]}
+Z1 „−“: DB: [[1,60,8],[2,60,8],[3,60,8]]
+Z1 „−“, nach Neuladen: Zeilen: [["60","8"],["60","8"],["60","8"],["",""]]
+Z1 „−“, nach Neuladen: bekannteSaetze: [1,2,3]
+Z2 Zeile 4 getippt: DB: [[1,60,8],[2,60,8],[3,60,8],[4,45,10],[5,40,12]]
+Z2 Zeile 4 getippt: Meldung: ""
+Z3 einseitig 1 und 4 (0/0 kg): Zeilen: 4
+Z3 ohne Aenderung: Meldung / schreiben: ["",0]
+E1 alter Entwurf: Zeilen: [["60","9"],["60","8"],["60","8"],["90","3"]]
+E1 alter Entwurf: DB: [[1,60,9],[2,60,8],[3,60,8],[4,90,3]]
+E1 alter Entwurf: Meldung: ""
+E2 alter Entwurf mit „−“: Zeilen: [["60","8"],["60","8"],["",""],["90","3"]]
+E2 alter Entwurf mit „−“: DB: [[1,60,8],[2,60,8],[4,90,3]]
+E2 alter Entwurf mit „−“: Meldung: ""
+E3 Entwurf mit getipptem Satz 4: Zeilen: [["60","8"],["60","8"],["60","8"],["50","10"]]
+E3: DB / Meldung: [[[1,60,8],[2,60,8],[3,60,8],[4,50,10]],""]
+N1 nach Neuladen: Notiz im Formular: "Schulter zwickt"
+N1 Speichern 2: notizUnveraendert: true
+N1 nach Speichern 2: Notiz in der DB: "Schulter zwickt"
+N2 Entwurf: Notiz im Formular: "Schulter zwickt"
+N2 nach Speichern: Notiz in der DB: "Schulter zwickt"
+N3 Notiz mit Leerraum: Formular / DB / Meldung: ["Knie","Knie",""]
