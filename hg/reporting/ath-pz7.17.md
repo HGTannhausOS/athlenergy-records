@@ -336,3 +336,240 @@ Not checked:
 Blocked tool calls: none. Kein Aufruf wurde verweigert, und keine Ausgabe enthielt laut Guard eine Zugangsangabe. `angriffe.mjs` habe ich nur mit `sed` gelesen, das jede URL ausblendet.
 
 Leftovers (alle im Scratch-Ordner `/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-pz717-crit/critical/`): `kopie/` (Kopie des Worktrees ohne `node_modules`, `.git`, `.next`, `.lokal`; darin `supabase/migrations/0156_probe.sql` als V2 und die zwei Probe-Zeilen in `docs/grosses-update.md`), `selectIn_m1.ts`, `selectIn_m2.ts`, `m1.txt`, `m2.txt`, `tm-basis.txt`, `tm-v1.txt`, `tm-v2.txt`, `fn-grants.mjs`. Außerdem zwei `selall-*`-Ordner in `$TMPDIR` von den beiden Läufen von `test-selectall.mjs` (so verhält sich das Skript immer).
+
+
+## Storage report — ath-pz7.17 (Durchgang 2, Korrekturen nach critical Runde 1)
+
+Did:
+- **`supabase/migrations/0155_anon_ohne_rechte.sql`** (die Datei selbst geändert, keine 0156):
+  - **F2, Schritt 3:** Jeder Zweig (Tabelle, Spalte, Sequenz, Routine) gibt nur noch, wenn drei Dinge zutreffen: Die Rolle hat das Recht, sie steht selbst nicht in der Rechteliste, und PUBLIC oder anon steht dort mit genau diesem Recht. Der Spaltenzweig greift außerdem nur noch bei `attacl is not null` und `not has_table_privilege(…)`, also nur, wo die Tabelle das Recht nicht schon bekommt. Jede Vergabe landet in der neuen Tabelle `rechte_sicherung.gegeben_0155(art, objekt, teil, rolle, recht, gegeben_am)` (RLS an, keine Rechte für public, anon, authenticated, service_role).
+  - **F3 (a), 5a:**
+    - Neue Temp-Tabelle `genannt_vorher`: wer vor dem Entzug selbst in der Rechteliste einer Funktion steht.
+    - Die Ausnahme gilt nur noch für Verluste von EXECUTE, bei denen die Rolle dort nicht stand, also EXECUTE allein über PUBLIC oder anon.
+    - Für supabase_auth_admin, supabase_storage_admin und authenticator nennt die Ausnahme-Meldung die Funktionen mit Namen.
+  - **F3, Entscheidung Auth-Hook: Abbruch.** Verliert supabase_auth_admin EXECUTE auf eine Funktion der Form `f(jsonb) returns jsonb`, bricht 0155 ab. So sieht jeder Auth-Hook von Supabase aus. Die Meldung nennt die Abhilfe. Von den 33 Funktionen der lokalen Liste hat keine diese Form; geprüft mit der Hook-Abfrage unten (0 Zeilen). Die Signatur trennt den Hook-Fall also von der lokalen Liste.
+  - **Neuer Hinweis:** Gibt das Standardrecht von postgres (global oder in public) authenticated oder service_role auf neue Tabellen kein SELECT, auf Sequenzen kein USAGE oder auf Funktionen kein EXECUTE, meldet 0155 das. Es ist nur eine Meldung, kein Abbruch.
+  - **F10 (d), (e):** `quote_ident(grantee::regrole::text)` ersetzt durch `grantee::regrole::text`. Im Kopf steht jetzt „Ausgabe an mich“.
+  - **Kopf:** Schritt 1 und 3 neu beschrieben, die Ausnahme und die Ausnahme davon (Hook) auch. Neu ist die Liste der erwarteten Meldungen (MELDUNGEN), und der Rückweg-Satz ist angepasst.
+- **`supabase/rueckweg/0155_rueckweg.sql`** (F4), neu geschrieben:
+  - Der Unterschied und die Schlussprüfung gelten nur für `grantee in (0, anon)`, bei Tabellen, Spalten, Routinen und den Standardrechten von postgres.
+  - Danach nimmt der Rückweg jede Zeile aus `gegeben_0155` gezielt zurück (`revoke … from <rolle>`) und prüft, dass keine davon mehr in einer Rechteliste steht.
+  - Ohne `gegeben_0155` (Sicherung aus einem 0155 vor diesem Durchgang) wird dieser Teil übersprungen.
+  - Benannt, im Kopf: Hat eine spätere Migration dasselbe Recht derselben Rolle noch einmal ausdrücklich gegeben, entzieht der Rückweg es trotzdem. Wirksam ändert sich nichts, weil PUBLIC oder anon es dann wieder haben.
+- **`scripts/test-migrations.mjs`** (F5):
+  - (a) Die Entzugsdatei wird über die Nummer gefunden (`ENTZUG_NR = "0155"`), nicht mehr über ihren Wortlaut. Rot, wenn sie fehlt. Rot auch, wenn sie kein `revoke all on all tables in schema public from … anon` mehr enthält (jede Empfängerliste, die anon nennt).
+  - (b) `create function` ohne `public.` zählt als Funktion in public. Als Vergabe zählen `grant execute on function|routine`, mit oder ohne `public.`.
+  - (c) Doppelte Anführungszeichen werden vor dem Vergleich entfernt (`"anon"`, `public."g"`).
+  - Acht neue Selbsttestfälle (zusammen 19).
+- **`scripts/test-selectall.mjs`** (F6):
+  - Die Attrappe bekommt die Option `seitenFehlerAb`: Jede Seite ab diesem Offset antwortet mit einem Fehler.
+  - Für alle drei Funktionen gibt es mit 2500 Zeilen und `seitenFehlerAb: 1000` zwei Prüfungen: Es wird `t: kaputt ab 1000` geworfen, und keine Teilmenge kommt zurück. Die erste Seite kam an (1000 Zeilen), gescheitert ist eine spätere.
+  - Nebenbei `log[3]?.n`: Mutation M2 bricht nicht mehr mit TypeError ab, die übrigen Prüfungen laufen weiter.
+- **`src/lib/supabase/selectIn.ts`** (F9): Im Kopf steht nur ein neuer Abschnitt „GRENZE: KEIN SCHNAPPSCHUSS“; der Code ist unverändert. Er benennt drei Fälle bei Offset-Blättern ohne Schnappschuss: doppelte Zeilen, fehlende Zeilen und 416 nach Löschen zwischen Zählung und letzter Seite. Er sagt auch, dass das Fenster seit ath-pz7.17 eine Runde länger offen ist, und nennt die Abhilfe (RPC mit jsonb, Skill migration §4).
+- **`scripts/sicherheit/angriffe.mjs`** (F10 a–c), geändert über ein Ersetzungsskript ohne Ausgabe (die Datei enthält in Zeile 20 die lokale Verbindungs-URL):
+  - (a) neuer „geht“-Fall: „neue Funktion: authenticated darf ausfuehren“, über `has_function_privilege('authenticated', 'public.zz_rechte_probe_f()', 'EXECUTE')`;
+  - (b) der W-Teil prüft MAINTAIN ab Postgres 17;
+  - (c) gezählt werden vier Probeobjekte (3 aus pg_class plus die Funktion aus pg_proc), der Text sagt „<n> von 4“.
+- **`0154`**: keine Änderung. Kein Befund betraf die Datei. Für F1 habe ich ihre Zählabfrage und eine Dauerformel nachgemessen (unten).
+
+Why:
+- **F2:** Live ist der Zweig wahrscheinlich nötig, lokal ist er nie gelaufen. Jetzt ist er für alle vier Objektarten zurückgerollt durchgespielt. Die zusätzliche Bedingung „PUBLIC/anon steht mit dem Recht in der Liste“ macht aus „irgendwie wirksam, nicht genannt“ genau „nur über PUBLIC oder anon“, wie es der Kopf schon behauptete.
+- **F3:** Eine Rolle, die selbst in der Liste stand, verliert nur durch einen Fehler in der Migration etwas. Das fängt 5a jetzt; vorher ließ die Ausnahme es durch (Mutation M4 unten). Für den Hook ist Abbruch die sichere Antwort, weil er sich am Katalog erkennen lässt. Ein Hook mit anderer Signatur ist bei Supabase nicht vorgesehen.
+- **Tabellen, Sequenzen und Spalten sind keine Ausnahme:** Verliert eine Systemrolle dort ein Recht, das sie nur über PUBLIC hatte, bricht 0155 weiter ab. Solche Rechte gibt Supabase nicht von sich aus; stehen sie live, soll HG sie sehen. Die F2-Probe gibt den Systemrollen deshalb im Aufbau das Recht ausdrücklich, sonst bräche sie an genau dieser Stelle ab (benannt in `f2-aufbau.sql`).
+- **F4:** Rechte anderer Rollen gehören nicht zu 0155. Jetzt nimmt der Rückweg genau zurück, was 0155 genommen und gegeben hat.
+
+Interface:
+- **Neu:** `rechte_sicherung.gegeben_0155(art text, objekt text, teil text, rolle text, recht text, gegeben_am timestamptz, PK(art, objekt, teil, rolle, recht))`. RLS ist an, public, anon, authenticated und service_role haben keine Rechte. Lokal 0 Zeilen.
+- **Unverändert:** `rechte_sicherung.vor_0155` (lokal 142 Zeilen = 83 rel + 2 att + 48 proc + 9 defacl).
+- **Für die App ändert sich nichts.** Das Rechteergebnis von 0155 ist lokal byte-gleich zum Ergebnis von Durchgang 1 (Rauchprobe unten: Abzug vorher/nachher weg 0, neu 0).
+- **Neue Abbrüche von 0155:**
+  - Hook-Form `f(jsonb) returns jsonb` nur über PUBLIC bei supabase_auth_admin;
+  - Verlust einer Systemrolle, die selbst in der Rechteliste der Funktion stand.
+- **Rückweg 0155:** stellt nur anon und PUBLIC her und nimmt die Vergaben aus Schritt 3 zurück.
+- **Prüfwerkzeuge:**
+  - `angriffe.mjs --nur-rechte`: 8 Proben (vorher 7), der volle Lauf 115 (vorher 114);
+  - `test-selectall`: 120 Prüfungen (vorher 114);
+  - `test-migrations`: 443 Prüfungen (vorher 435).
+
+Evidence (lokal, Demo-Daten, Postgres 17, eingespielt als postgres, Superuser f; alle Proben in EINER Transaktion, die zurückgerollt wird, über `probe.mjs` mit `docker exec … psql -U postgres`, keine URL). Ein Abzug ist `rechte-abzug.sql` aus Durchgang 1: wirksame Rechte jeder Rolle, rohe ACL-Einträge ohne Vergeber, Standardrechte, eine Zeile je Recht.
+
+- **Rauchprobe** (vor dem Reset, auf dem Stand von Durchgang 1): neuer Rückweg, dann neue 0155.
+  - Rückweg: „747 Rechte von anon und PUBLIC zurueckgestellt“.
+  - Abzug Ausgangsstand gegen Stand nach dem neuen 0155: „weg 0, neu 0“ (`smoke.txt`).
+- **Reset von null an** (`reset-2.log`):
+  - Alle 155 Migrationen liefen durch, mit „Finished supabase db reset“.
+  - 0155 meldete „0 Rechte ausdruecklich gegeben“, 25 Ausnahme-Zeilen (bei den drei Rollen mit Namen), zwei „ausserhalb“-Zeilen und „Selbstpruefung ohne Abweichung“.
+  - Danach `scripts/stack-env.sh node scripts/lokal-aufsetzen.mjs` (`aufsetzen-2.log`, 0 Zeilen mit „Fehler“/„error“).
+- **F2-Probe** (`f2-probe.txt`). Ablauf:
+  - Rückweg 0155, also Stand vor 0155.
+  - `drop schema rechte_sicherung cascade`, damit 0155 wie ein erster Lauf arbeitet.
+  - Aufbau `f2-aufbau.sql`:
+    - Funktion `are_friends(uuid,uuid)`: authenticated entzogen, PUBLIC hat X.
+    - Tabelle `teams` SELECT, Spalte `profiles.consent_accepted_at` UPDATE und neue Sequenz `zz_f2_seq` USAGE: jeweils authenticated entzogen und PUBLIC gegeben.
+    - Systemrollen ohne das Recht bekommen es ausdrücklich.
+    - Standardrecht postgres in public: kein EXECUTE für authenticated.
+  - Danach Abzug s0, 0155, Abzug s1, Rückweg, Abzug s2.
+
+  Ergebnisse:
+  - Aufbau: `AUFBAU wirksam: true true true true | genannt: 0`.
+  - 0155: `grant SELECT on table public.teams to authenticated`, `grant UPDATE (consent_accepted_at) on table public.profiles to authenticated`, `grant USAGE on sequence public.zz_f2_seq to authenticated` und `grant execute on routine public.are_friends(uuid,uuid) to authenticated`, dann „**4 Rechte ausdruecklich gegeben**“, „Hinweis: Standardrecht von postgres in public gibt authenticated kein EXECUTE auf neue Funktionen …“ und „Selbstpruefung ohne Abweichung“.
+  - `gegeben_0155`: genau diese 4 Zeilen.
+  - Nach 0155: authenticated wirksam `true true true true`, anon `false false false false`, **Spaltenrechte auf teams: 0** (der eingeschränkte Spaltenzweig).
+  - Unterschied s0 → s1: neu 5, nämlich die 4 ausdrücklichen Einträge von authenticated plus `D|postgres|*|f|postgres|EXECUTE`.
+  - Rückweg: vier `revoke … from authenticated`, dann „753 Rechte von anon und PUBLIC zurueckgestellt, 4 Vergaben aus Schritt 3 zurueckgenommen“. 753 = 747 + 6 (PUBLIC SELECT teams 1, PUBLIC UPDATE Spalte 1, PUBLIC USAGE Sequenz 1, anon auf die Sequenz rwU aus dem Standardrecht 3).
+  - **s0 gegen s2: „weg 0, neu 0“** bei 31 682 Zeilen. Der Rückweg gleicht dem Ausgangsstand.
+  - Erster Lauf dieser Probe: ERROR `column reference "g.art" is ambiguous` in der neuen Schlussprüfung des Rückwegs (Schleifenvariable g gegen Tabellenalias g). Den Alias habe ich in v umbenannt, danach lief die Probe wie oben. Der Reset hätte das nicht gefunden: Er führt den Rückweg nicht aus.
+- **F4-Probe** (`f4-probe.txt`). Ablauf: Rückweg (Stand vor 0155), Abzug s0, 0155, dann `f4-spaeter.sql` mit drei späteren Änderungen an authenticated:
+  - `revoke execute on function athlet_uebungen(uuid) from authenticated`;
+  - `grant select (id) on vbg_consents to authenticated`;
+  - Standardrecht postgres in public ohne SELECT für authenticated.
+
+  Danach Rückweg und Abzug s2.
+  - **Neuer Rückweg:** „747 … zurueckgestellt, 0 Vergaben …“. s0 → s2 ergibt weg 3 und neu 1, **genau die drei späteren Änderungen**: `WEG A|proc|athlet_uebungen(uuid)|authenticated|EXECUTE`, `WEG W|authenticated|proc|athlet_uebungen(uuid)|EXECUTE`, `WEG D|postgres|public|r|authenticated|SELECT` und `NEU A|att|vbg_consents.id|authenticated|SELECT`.
+  - **Alter Rückweg (HEAD) als Gegenprobe:** „749 Rechte zurueckgestellt“, s0 → s2 ergibt weg 0 und neu 1. Er hat zwei der Änderungen still zurückgenommen (Funktion und Standardrecht); die Spalte blieb nur, weil sie nicht in der Sicherung stand. Das ist F4.
+- **F3-Proben** (`f3-probe.txt`), jeweils nach dem Rückweg (Stand vor 0155):
+  1. Funktion `public.zz_hook(event jsonb) returns jsonb`, supabase_auth_admin nur über PUBLIC (`HOOK auth_admin vorher: true`), dann 0155 → `ERROR: 0155 abgebrochen: supabase_auth_admin verloere das Ausfuehrrecht auf public.zz_hook(jsonb), und so sieht ein Auth-Hook aus. Erst `grant execute …`, dann 0155 noch einmal. Nichts wurde geaendert.`, EXIT 3.
+  2. Dasselbe mit `grant execute … to supabase_auth_admin` → läuft durch: `HOOK auth_admin nachher: true, anon: false`. Die anderen Systemrollen melden 34 statt 33 Funktionen, supabase_auth_admin weiter 33.
+  3. **Mutation M4** (`m4-neu.sql`: 0155 entzieht zusätzlich `dashboard_user`), dabei `grant execute on are_friends to dashboard_user` vorher → `ERROR: 0155 abgebrochen: 1 Rechte anderer Rollen haetten sich geaendert … dashboard_user proc public.are_friends(uuid,uuid) EXECUTE: vorher t, nachher f`.
+  4. Dieselbe Mutation gegen die alte 0155 (`m4-alt.sql`, HEAD) → EXIT 0, `ALT: dashboard_user are_friends nachher false`. Die alte Ausnahme ließ den Fehler durch.
+  5. Heile neue 0155 mit demselben Aufbau → EXIT 0, `Heil: dashboard_user are_friends nachher true`.
+- **F5** (`tm-mut-a.txt`, `tm-mut-bc.txt`):
+  - `node scripts/test-migrations.mjs` → „OK – 443 Pruefungen gruen (155 Migrationen)“.
+  - Mutation A (alte Suche nach dem Wortlaut, `return []`) → 3 rot, genau „Entzug umformuliert (from public, anon) und vor der Vergabe“, „Entzugsdatei fehlt“ und „Entzugsdatei entzieht anon nichts mehr“.
+  - Mutation B+C (nur `public.`-Funktionen, keine Anführungszeichen entfernt) → 3 rot, genau „neue Funktion ohne Schema, ohne grant“, „neue Funktion in Anfuehrungszeichen, ohne grant“ und „neue Vergabe an "anon" in Anfuehrungszeichen“.
+  - Beide Mutationen zurückgenommen (per Edit), danach wieder 443 grün.
+- **F6** (`selall-heil.txt`, `selall-m1.txt`, `selall-m2.txt`):
+  - heil: „OK – 120 Pruefungen gruen“;
+  - **M1** (`selectIn-m1.ts`, späteren Seiten in allen drei Funktionen `.catch(() => [] as T[])`) → „3 von 120 fehlgeschlagen“, genau `<fn>: Fehler auf Seite 2 oder 3 wird geworfen, keine Teilmenge — erwartet ["t: kaputt ab 1000",null] erhalten ["",1000]` für selectAll, selectIn und selectInBetween;
+  - M2 (`Math.floor`) → „20 von 120 fehlgeschlagen“, 0 TypeError, Exitcode 1.
+- **F10:**
+  - `angriffe.mjs --nur-rechte` heil (`angriffe-nur-rechte.txt`): 4× abgewehrt, 4× geht, darunter „4 von 4 Probeobjekten angelegt“ und „neue Funktion: authenticated darf ausfuehren“, also „OK – 8 Proben“.
+  - Gegenprobe 7 (`gegen-7-neue-funktion.sql`, kein EXECUTE-Standardrecht für authenticated) → `!!! KAPUTT neue Funktion: authenticated darf ausfuehren … (0)`, Exitcode 1, sonst alles wie heil.
+  - Gegenprobe 8 (`gegen-8-maintain.sql`, `grant maintain on teams to anon`) → `!!! OFFEN … rel|teams|anon|MAINTAIN` (V-Teil) und `!!! OFFEN anon darf wirksam … rel|teams|MAINTAIN` (W-Teil, neu), Exitcode 1.
+  - (c) hat keine eigene Mutation: Text und Prüfung zählen jetzt dieselben vier Objekte, gelesen und im heilen Lauf „4 von 4“.
+  - (d) ist praktisch nie erreichbar: Beide Schleifen sehen nur noch anon und PUBLIC, und für anon ergeben alte und neue Form dasselbe. Geändert der Einheitlichkeit wegen.
+- **Weg „0153 nach 0155 noch einmal“** (`wiederholung-0153.txt` und die Zusatzabfrage): Rückweg 0153 → 0153 → 0155, zurückgerollt.
+  - `lesbare_spieler`/`lesbare_spieler_kraft` stehen bei anon_exec durchgehend auf false; 0153 vergibt dort nichts.
+  - `betreute_spieler`: anon heute false → nach 0153 erneut **true** (0153:185) → nach 0155 erneut false.
+  - 0155 im zweiten Lauf: „0 Rechte … gegeben“ und „Selbstpruefung ohne Abweichung“.
+- **Abschlussprüfungen, am Ende in dieser Reihenfolge, auf dem Stand nach dem Reset:**
+  - `npx tsc --noEmit`: ohne Ausgabe, Exitcode 0.
+  - `node scripts/check.mjs` (`check-2.txt`): „GRUEN – tsc und 118 Testskripte (185.4 s)“, Exitcode 0. Die Kopfänderung an 0155 nach dem Reset war darin.
+  - `scripts/stack-env.sh node scripts/sicherheit/angriffe.mjs` (`angriffe-2.txt`): „OK – 115 Proben“, 0 Zeilen mit OFFEN/KAPUTT, Exitcode 0.
+  - `scripts/stack-env.sh node scripts/datenschutz/pruefe.mjs` (`pruefe-2.txt`): Exitcode 0, mit „Q3.S Selbstprobe ok: mit RLS aus sieht anon 3006 fremde Zeilen in wellness_entries.“, „… 36 fremde Zeilen in injury_phases.“ und „Q0.4 Fingerabdruck gleich – alle Konstruktionen zurueckgerollt.“
+  - `scripts/stack-env.sh node <scratch>/konto-probe.mjs` (`konto-probe-2.txt`): 18× ok, GRUEN. Anlegen, Anmelden, Passwort selbst und durch Admin ändern, altes Passwort geht nicht mehr. anon bekommt auf profiles, wellness_entries, topup_runs, pain_reports, `lesbare_spieler()` und `vbg_purge_consent_proof()` jeweils 42501. Der Dienstschlüssel liest vbg_consents. Löschen, danach ist das Profil weg.
+- **Zustand der lokalen Datenbank am Ende:**
+  - Aus dem Reset dieses Durchgangs: 155 Migrationen (max 0155), 0154 und 0155 in der neuen Form eingespielt (der ausführbare Teil von 0155 hat sich seit dem Reset nicht geändert, nur der Kopf).
+  - Demo-Daten aus `lokal-aufsetzen.mjs`: 86 Profile, 82 Spieler, 5 Mannschaften.
+  - `rechte_sicherung.vor_0155` hat 142 Zeilen, `gegeben_0155` hat 0. Alle Proben danach sind zurückgerollt.
+- **Nicht gelaufen (nicht meine Schritte):** `next build`, device, Ladezeit (F7), `messwerte-rechte.mjs` (0154 unverändert; die Aufnahme aus Durchgang 1 passt nach dem Reset nicht mehr zu den IDs).
+
+**Für den Docs-Durchgang (F1), fertig zum Einfügen.** Alle Abfragen liegen auch als Datei im Scratch-Ordner. „lokal gelaufen“ heißt: auf dem lokalen Stack, Ergebnis wie angegeben.
+
+1. **0155, Vorher-Abfrage a)** (`abfrage-0155-a.sql`, zwei Anweisungen). Lokal gelaufen, im Stand vor 0155 (Rückweg zurückgerollt):
+   ```sql
+   select current_user as ich,
+          (select rolsuper from pg_roles where rolname = current_user) as ich_superuser,
+          (select count(*) from pg_depend d where d.deptype = 'e'
+             and ((d.classid = 'pg_proc'::regclass and d.objid in (select oid from pg_proc where pronamespace = 'public'::regnamespace))
+               or (d.classid = 'pg_class'::regclass and d.objid in (select oid from pg_class where relnamespace = 'public'::regnamespace)))) as erweiterungsobjekte_in_public;
+
+   with e as (
+     select 'tabelle' as art, c.relkind::text as typ, c.relowner as eigentuemer, a.grantee, a.grantor, a.privilege_type
+     from pg_class c, aclexplode(coalesce(c.relacl, acldefault(case when c.relkind = 'S' then 's' else 'r' end::"char", c.relowner))) a
+     where c.relnamespace = 'public'::regnamespace and c.relkind in ('r', 'p', 'v', 'm', 'f', 'S')
+     union all
+     select 'spalte', c.relkind::text, c.relowner, a.grantee, a.grantor, a.privilege_type
+     from pg_class c join pg_attribute t on t.attrelid = c.oid, aclexplode(t.attacl) a
+     where c.relnamespace = 'public'::regnamespace and t.attacl is not null
+     union all
+     select 'funktion', p.prokind::text, p.proowner, a.grantee, a.grantor, a.privilege_type
+     from pg_proc p, aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) a
+     where p.pronamespace = 'public'::regnamespace
+   )
+   select art, typ, case grantee when 0 then 'PUBLIC' else grantee::regrole::text end as empfaenger,
+          grantor::regrole::text as vergeber, eigentuemer::regrole::text as eigentuemer,
+          privilege_type as recht, count(*) as anzahl
+   from e where grantee = 0 or grantee = 'anon'::regrole
+   group by 1, 2, 3, 4, 5, 6 order by 1, 2, 3, 4, 5, 6;
+   ```
+   - Erwartet vorher, erster Teil: `postgres | f | 0`. **Halt-Regel:** Ist `ich` nicht postgres oder `ich_superuser` t: nicht einspielen, Ausgabe an mich.
+   - Zweiter Teil, lokal 10 Zeilen:
+     - `funktion|f|anon|postgres|postgres|EXECUTE|38` und `funktion|f|PUBLIC|postgres|postgres|EXECUTE|33`;
+     - `tabelle|r|anon|postgres|postgres|<Recht>|83` für DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER und TRUNCATE;
+     - `…|UPDATE|82`.
+   - Live sind andere Zahlen möglich. Ein anderer Vergeber oder Eigentümer als postgres: melden; 0155 bräche dann ohnehin ab (5b).
+   - **Nachher, zweiter Teil: 0 Zeilen** (lokal gelaufen: 0).
+2. **0155, Vorher-Abfrage b)** (`abfrage-0155-b.sql`). Lokal gelaufen, vorher und nachher:
+   ```sql
+   select d.defaclrole::regrole::text as rolle,
+          coalesce(nullif(d.defaclnamespace, 0)::regnamespace::text, '(alle Schemata)') as schema,
+          d.defaclobjtype::text as art, d.defaclacl::text as rechte
+   from pg_default_acl d order by 1, 2, 3;
+   ```
+   - Vorher lokal 27 Zeilen. Für postgres in public stehen r, S und f je mit anon, authenticated und service_role, und es gibt keine globale Zeile für postgres.
+   - Nachher lokal 28 Zeilen:
+     - neu `postgres | (alle Schemata) | f | {postgres=X/postgres}`;
+     - `postgres | public | f | {postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}`, ebenso r und S ohne anon;
+     - storage und supabase_admin unverändert (die „außerhalb“-Zeilen).
+3. **0155, erwartete Meldungen** (stehen jetzt auch im Kopf der Datei). Lokal gelaufen (Reset):
+   - „spielt ein als postgres (superuser f)“;
+   - „N Rechte ausdruecklich gegeben …“: lokal 0, live möglich, davor je eine Zeile „grant …“; jede ist in Ordnung;
+   - je Systemrolle eine Zeile „Ausnahme: <rolle> fuehrt N Funktionen in public nicht mehr aus …“: lokal 25 Zeilen, N = 33, bei supabase_auth_admin, supabase_storage_admin und authenticator mit Funktionsnamen; in Ordnung;
+   - „nicht geaendert (ausserhalb): Standardrecht von postgres in storage …“ und „… von supabase_admin in public …“: in Ordnung;
+   - „Hinweis: Standardrecht von postgres in public gibt <rolle> kein …“: lokal keine; kommt eine, melden (0155 ist trotzdem richtig eingespielt);
+   - Schluss „anon und PUBLIC ohne Rechte in public; Selbstpruefung ohne Abweichung.“ Fehlt er: ERROR „0155 abgebrochen …“, nichts geändert, Meldung an mich.
+
+   Ob der SQL-Editor NOTICE anzeigt, ist ungeprüft; deshalb zählt die Nachher-Abfrage a)/b).
+4. **Auth-Hook-Haken, vor 0155** (`abfrage-hook.sql`). Lokal gelaufen:
+   ```sql
+   select p.oid::regprocedure as funktion,
+          has_function_privilege('supabase_auth_admin', p.oid, 'EXECUTE') as auth_admin_darf,
+          exists (select 1 from aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) a
+                  where a.grantee = 'supabase_auth_admin'::regrole) as ausdruecklich
+   from pg_proc p
+   where p.pronamespace = 'public'::regnamespace
+     and p.pronargs = 1 and p.proargtypes[0] = 'jsonb'::regtype and p.prorettype = 'jsonb'::regtype
+   order by 1;
+   ```
+   - **Erwartet: 0 Zeilen, oder jede Zeile mit `ausdruecklich` = t.** Lokal: 0 Zeilen. Mit einer Hook-Attrappe zurückgerollt: `public.zz_hook(jsonb) | t | f`.
+   - Steht eine Zeile mit `ausdruecklich f`: vor 0155 `grant execute on function public.<name>(jsonb) to supabase_auth_admin;`. Sonst bricht 0155 dort ab, ohne etwas zu ändern.
+   - Dazu im Dashboard Authentication → Hooks ansehen: Steht dort ein Postgres-Hook, muss er in dieser Liste stehen.
+   - Vermutung, ich kann sie nicht prüfen: Live gibt es keinen Hook. Die Abfrage bestätigt oder widerlegt es.
+5. **0154, Zählabfrage** (Kopf von 0154, Zeilen 71–84; `abfrage-0154.sql`). Lokal gelaufen:
+   - Soll **vorher `1 | 19 | 2 | 0 | 0`** (gemessen nach Rückweg 0154, zurückgerollt);
+   - **nachher `1 | 23 | 0 | 0 | 6`**.
+6. **0154, Dauer:** Nur die Selbstprüfung (nur lesend) habe ich lokal gemessen, 5 Läufe: 563, 462, 459, 567, 485 ms, Median 485. Dabei wurden 26 Konten geprüft; die Obergrenze der Formel ist 30.
+   - Formel in derselben Form wie 0153-a3, mit den Werten aus Abfrage 0153-a3: **`(betreuer + mannschaften + 21 + 2 × freundschaften) × profile × 0,19 ms`**.
+   - Lokal 86 | 4 | 5 | 0 ergibt 0,5 s. Beispiele, mit node gerechnet: 300/30/15/0 etwa 3,8 s; 500/50/25/0 etwa 9,1 s; 1 000/80/40/0 etwa 26,8 s; 300/30/15/50 etwa 9,5 s.
+   - Linear hochgerechnet unter der ungeprüften Annahme gleicher Kosten je Aufruf; ob der SQL-Editor eine Zeitgrenze hat, ist ungeprüft. Läuft sie ab, wird alles zurückgerollt.
+7. **Satz für 0153-a2:** „Läuft 0153 nach 0155 noch einmal (Rückweg und erneut): `anon_exec` ist dann **f**, weil 0155 es entzogen hat. Das ist richtig, weiter mit 0153 und danach 0155 noch einmal. Nur vor dem ersten 0155 heißt `anon_exec f`: nicht einspielen.“
+   - Lokal gelaufen: nach 0155 ergibt a2 `t | t | f | f | t` für beide Funktionen.
+   - Ein erneutes 0153 gibt anon EXECUTE auf `betreute_spieler()` zurück (0153:185, gemessen: true), das zweite 0155 nimmt es wieder (gemessen: false).
+8. **Unverändert aus Durchgang 1 gültig**, lokal erneut gelaufen:
+   - Schritt-1-Zeilen `0154` und `0155` (Text in storage-1.md): vorher f/f, nachher t/t. Danach „alle 23“ statt 21.
+   - 2.6-Zeilen für die Rückwege 0154 und 0155. Bei 0155 jetzt: „nichts; anon und PUBLIC haben ihre Rechte von vorher wieder, und was 0155 ausdrücklich gegeben hat, ist zurückgenommen. Rechte anderer Rollen bleiben, wie sie sind. Nur mit 0155 vorher eingespielt; bricht ohne Sicherung ab.“
+   - Zahl 16 statt 14 (Zeilen 24, 38, 50).
+
+Questions raised:
+- **Auth-Hook (F3):** entschieden für Abbruch über die Signatur `(jsonb) → jsonb`. Dashboard-Blick und Abfrage 4 bleiben als Haken für HG, weil die Signatur eine Annahme über Supabase ist (Doku nicht nachgelesen, ungeprüft).
+- **Tabellen-, Sequenz- und Spaltenrechte über PUBLIC:** Verliert eine Systemrolle sie, bricht 0155 weiter ab. Das habe ich bewusst nicht in die Ausnahme aufgenommen. Wenn der Lead die Ausnahme auf alle Objektarten erweitern will (mit derselben „nicht genannt“-Regel), ist das eine Zeile in 5a.
+- **Datenschutz:** keine neue Frage. Die Gesundheitstabellen sind für anon weiter gesperrt (konto-probe, pruefe Q3.S).
+
+Blockers: none
+
+Blocked tool calls: none. Kein Aufruf wurde verweigert, und kein Guard hat eine Ausgabe mit Zugangsangabe gemeldet. `angriffe.mjs` habe ich nur maskiert gelesen (`sed` blendet URLs aus) und über ein Ersetzungsskript ohne Ausgabe geändert (`f10-edit.mjs`), nicht mit Edit; in Durchgang 1 hatte die Ausgabe von Edit die lokale URL enthalten. Die drei Mutationen in `test-migrations.mjs` habe ich in der Datei selbst mit Edit gesetzt und wieder zurückgenommen (eigene Datei, danach 443 grün). Keine Anweisung brauchte `rm`.
+
+Leftovers:
+- **Lokale Datenbank:** der Stand oben. `.lokal/konten.json` im Worktree hat `lokal-aufsetzen.mjs` neu geschrieben (nicht geöffnet, nicht im Repo).
+- **`selall-*`-Ordner in `$TMPDIR`:** einer je Lauf von `test-selectall.mjs` (heil, M1, M2 und der in `check.mjs`); so verhält sich das Skript immer.
+- **Scratch** `/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-pz717/storage/`, neu in diesem Durchgang:
+  - Werkzeuge: `probe.mjs`, `f10-edit.mjs`;
+  - Aufbau und Mutationen: `f2-aufbau.sql`, `f2-nachher.sql`, `f4-spaeter.sql`, `m4-neu.sql`, `m4-alt.sql`, `0155-alt.sql`, `rueckweg-0155-alt.sql`, `selectIn-m1.ts`, `selectIn-m2.ts`, `gegen-7-neue-funktion.sql`, `gegen-8-maintain.sql`;
+  - Abfragen: `abfrage-0155-a.sql`, `abfrage-0155-b.sql`, `abfrage-hook.sql`, `abfrage-0154.sql`, `abfrage-schritt1-neu.sql`, `a2-kurz.sql`, `0154-pruefung.sql`;
+  - Ausgaben: `smoke.txt`, `f2-probe.txt`, `f3-probe.txt`, `f4-probe.txt`, `abfragen-0155.txt`, `wiederholung-0153.txt`, `tm-mut-a.txt`, `tm-mut-bc.txt`, `selall-heil.txt`, `selall-m1.txt`, `selall-m2.txt`, `angriffe-nur-rechte.txt`, `angriffe-gegen-7.txt`, `angriffe-gegen-8.txt`, `angriffe-2.txt`, `pruefe-2.txt`, `konto-probe-2.txt`, `check-2.txt`, `reset-2.log`, `aufsetzen-2.log`.
+
+
+### Dispatched (Fortsetzung, 27.12.2026)
+- docs 1 (F1, Fahrplan) und Gerät 1 (F9-Schritte, F7-Messung) an 250383b gestartet; critical Runde 2 folgt danach und liest auch den Fahrplan.
+- Startdaten vom Lead: zwei offene Einwilligungen mit Probe-Token (Demo-Personen), erfundene Vereinsangaben in `vbg_controller_settings`.

@@ -456,3 +456,82 @@ Blocked tool calls:
 - ath-6vc h Reste der Blockaktionen: Altspalte week, lange in-Listen, zweite Sperrantwort, count ohne Zahl 
 - ath-6j0 h Reste der Schreibpruefung: 0 Zeilen gelten als Erfolg, Aktionen ohne guard, src/lib ungezaehlt 
 - ath-6q1 b Plan-Aktionen pruefen nur die Rolle, nicht die Mannschaft
+
+
+## Frontend report — ath-pz7.15 (Durchgang 2)
+
+Did:
+
+**1. Verletzungsakte** (ein Hook `useActionResult({ still: true })` je Ansicht, `FesteMeldung` unten; Erfolg unverändert und still; `ok:true` mit `hinweis` erscheint als Hinweis, über den Hook)
+- `InjuryDetailView.tsx`: ein Hook in der Hauptkomponente, `melde` geht als Prop an `PhaseStepper`, `ExpectedReturn`, `SessionsCard`, `NotesCard`, `TestsCard`, `RehabPlanCard`, `TodosCard`, `GoalsCard`, `RecommendationsCard`. Der eigene Hook im `PhaseStepper` entfällt (sonst zwei Meldungen an einem Ort). Alle 16 verworfenen Aufrufe laufen über `melde`: `updateInjury`, `deletePhysioSession`, `addInjuryNote`, `markUebergabeRead`, `addTestResult`, `deleteTestResult`, `addRehabPlanItem`, `deleteRehabPlanItem`, `addRecommendation`, `setRecommendationActive`, `addInjuryTodo`, `toggleInjuryTodo`, `deleteInjuryTodo`, `addRehabGoal`, `toggleRehabGoal`, `deleteRehabGoal`.
+  - Getippter Text bleibt bei Misserfolg stehen (Notiz, Todo, Ziel, Empfehlung, Reha-Übung); der Löschen-Weg liest über den Hook neu, die Zeile kommt zurück.
+  - Das Datumsfeld „Rückkehr" (`ExpectedReturn`) und das Ergebnisfeld im RTS-Test (`addingFor`) schließen sich nur bei Erfolg.
+  - `router.refresh()` läuft bei Erfolg wie bisher; bei Misserfolg macht ihn der Hook.
+- `AkteView.tsx` (`HistorySection`): `deleteInjuryHistory` über den Hook; `addInjuryHistory` zeigte bei `!ok` gar nichts (das Formular blieb nur offen), jetzt steht die Meldung da. Das war in Durchgang 1 als „wertet selbst aus" eingeordnet und stimmte nicht.
+- `AnamnesisTemplateBuilder.tsx`: `deleteAnamnesisTemplate` über den Hook. Speichern einer Vorlage zeigte seinen Misserfolg schon (unverändert).
+- `TestDefsManager.tsx`: `deleteTestDef` über den Hook.
+- `IntakeWizard.tsx`: `addInjuryTodo`, `addRehabPlanItem`, `addRehabGoal` über den im Schritt 3 vorhandenen Hook (Eingabe bleibt bei Misserfolg stehen). `saveAnamnesis` wurde nicht gelesen: jetzt steht „Anamnese nicht gespeichert: …" in der Meldung von Schritt 3 (Rot, mit dem Text von `createInjury` dahinter, falls auch der eine Meldung hatte); der Wizard geht trotzdem weiter, weil die Verletzung schon besteht (ein zweiter Klick legte eine zweite an). Ein Hinweis aus `saveAnamnesis` erscheint als Hinweis.
+- `src/components/physio/**`: schreibende Aufrufer (`AppointmentList`, `AvailabilityManager`) werten ihr Ergebnis aus oder laufen über den Hook (Prüfung unten), nichts zu ändern.
+
+**2. Blockseite:** neues `src/components/blocks/BlockArchiveButton.tsx` (`archiveBlock`/`unarchiveBlock` über den Hook, `FesteMeldung`; die zwei Knöpfe tragen dieselben Klassen und Texte wie vorher). `src/app/admin/blocks/[blockId]/page.tsx` bindet es ein, beide Formular-Aktionen und die zwei Importe entfallen.
+
+**3. `ReferenceManager`:** `add()` und der Import setzen die Meldung mit `ok`, `Feedback` ist bei `!ok` rot. Beim Import ist `ok` eine Zahl: `ok === 0` zählt als Misserfolg (rot), ebenso „Keine Datenzeilen gefunden." Teilweise Importe (`ok > 0`, `failed > 0`) bleiben wie bisher grün, die Meldung nennt die Zahl der übersprungenen Zeilen.
+
+**4. Weitere Funde der Suche über alle Aufrufer** (nicht im Auftrag genannt, gleiche Art; Begründung: „Jeder Aufrufer zeigt einen Misserfolg sichtbar"):
+- `TemplateVisibilityControl`: `setTemplateVisibility` wurde verworfen und „Gespeichert." kam immer. Jetzt Hook; bei Misserfolg springt die Auswahl zurück, „Gespeichert." erscheint nicht.
+- `RehaHome` (Athlet, Handy): `checkRehabToday` („Heute erledigt?") wurde verworfen. Jetzt Hook, die Meldung steht per `SchliessbareMeldung` unter dem Knopf (wie beim Warm-up-Haken).
+- `CycleVbgConsent` (Athletin, Einwilligung zum VBG-Export): `setVbgExportConsent` bei `!ok` still. Jetzt Hook, Meldung unter dem Knopf; die Anzeige „freigegeben" kippt nicht um. Das ist eine Einwilligung (Art. 9): ein Widerruf, der still scheitert, sieht wie ein gelungener aus (siehe Questions raised).
+- `ExerciseImport`: Meldung immer grün; jetzt wie `ReferenceManager` (`ok === 0` rot).
+- `TemplateEditor` (Dialog „Anwenden", `createPlansFromBlockTemplate`/`…WeekTemplate`/`applyTemplateToAthletes`): zeigte `message` immer in Grün (`text-lime`). Jetzt rot (`text-red-300`, vorhanden) bei `!ok`.
+- `useGpsImport`: `saveTrackerProfile(...).catch(() => null)` verwarf das Ergebnis. Jetzt hängt ein Satz an die Importmeldung („Dateiformat nicht gemerkt (…) – die Zuordnung wird beim nächsten Import erneut gefragt."), die Meldung wird dabei zur Warnung (vorhandener Weg über `nachsatz`).
+
+Kein neues Bauteil, kein neuer Hook, keine neue Schriftgröße, Farbe oder Anordnung; neu ist nur die Datei `BlockArchiveButton.tsx`.
+
+Why:
+- Ziel des Plans: „Keine Aktion meldet durch Schweigen Erfolg". Der Hook aus Durchgang 1 trägt es; die Akte teilt sich einen Hook je Ansicht, damit nur eine Meldung im Bild steht (wie bei den Editoren in Durchgang 1).
+- „Text bleibt stehen" gilt hier überall, weil die Felder gesteuerten Zustand haben (kein `defaultValue`); nichts wird über `fehler` neu aufgebaut.
+- Zur Aufrufersuche: Durchgang 1 hatte nur Text gesucht (209 Treffer) und `nurOk`/`Anweisung` nicht unterschieden. Darum sind `AkteView.addInjuryHistory`, `RehaHome`, `CycleVbgConsent`, `TemplateVisibilityControl` und die grüne Meldung durchgerutscht.
+
+Evidence:
+- `npx tsc --noEmit` → keine Ausgabe (nach der letzten Änderung).
+- `node scripts/check.mjs design` → `GRUEN – tsc und 2 Testskripte (3.7 s)`.
+- `scripts/stack-env.sh npx next build` → „Compiled successfully", 71/71 Seiten, Exit 0. First Load JS (Routen berührter Seiten): `/admin/akte/[playerId]/verletzung/[injuryId]` 212 kB, `/physio/akte/[playerId]/verletzung/[injuryId]` 212 kB, `/admin/akte/[playerId]` 217 kB, `/admin/blocks/[blockId]` 118 kB (19,4 kB), `/admin/monitoring/import` 126 kB, `/admin/templates/[templateId]` 106 kB, `/admin/progress/diagnostics` 109 kB, `/training` 103 kB. Ein Vorher-Wert für diese Seiten liegt nicht vor (Durchgang 1 hat nur andere Routen genannt), eine Wachstumsaussage gebe ich darum nicht ab.
+- `node scripts/check.mjs` (ganz, einmal, am Ende) → `GRUEN – tsc und 119 Testskripte (210.5 s)`.
+- `npx next lint`: nicht gelaufen (keine ESLint-Konfiguration im Repo, Auftrag).
+- Eigener Blick im Browser: nicht gemacht (Auftrag: die lokale Datenbank gehört einem anderen Durchgang). Ungesehen: ob `FesteMeldung` in der Akte auf dem iPad den letzten Eintrag verdeckt (die Seite hat dort kein `pb-24`; die Meldung lässt sich schließen), und wie `SchliessbareMeldung` im Karten-Layout von `RehaHome`/`CycleVbgConsent` am Handy sitzt.
+
+**Aufruferliste (Aufgabe 4)**
+- Werkzeug: `aufrufer-ast.mjs` im Scratch (nicht im Repo). Es baut das TypeScript-Programm mit dem Typprüfer, sammelt jede exportierte Funktion aus jeder `*actions*.ts` unter `src/` (267; `actionGuard.ts` zählt nicht, die erste Fassung hatte es fälschlich aufgenommen) und prüft an jeder Aufrufstelle in Komponenten und Seiten (299 Stellen) das Schicksal des Ergebnisses auf dem Syntaxbaum: `verworfen` (Anweisung ohne Auswertung, `void`, gebundene Variable nie gelesen), `hook` (an `run`/`melde`), `gelesen:<Felder>`, `nurOk` (nur `ok` gelesen, kein `message`), `weitergereicht`, `unklar:then` und Verweise ohne Aufruf (`action={fn}`, `useFormState(fn)`). Rückgabetyp aus dem Typprüfer: `ergebnis` (hat `ok`), `daten` (alles andere).
+- Das Werkzeug kann scheitern: Mutation am Ende: `deleteTestDef` in `TestDefsManager` zurück auf `await deleteTestDef(d.id);` → Ausgabe `src/components/akte/TestDefsManager.tsx:98 deleteTestDef ergebnis verworfen:Anweisung` (Zähler `ergebnis/verworfen: 1`); mit Rückgängigmachen (Edit, kein git) wieder 0.
+- Endstand (Rohausgabe `aufrufer-ast-ausgabe.txt`, mit dem Stand vor der Mutation und vor `TemplateEditor`/`ExerciseImport`-Farben, die das Werkzeug nicht sieht): `ergebnis/hook` 136, `ergebnis/gelesen` 107, `ergebnis/nurOk` 2, `ergebnis/unklar` 6 (alle `.then`), `ergebnis/weitergereicht` 12, `ergebnis/verworfen` 0, `?/verweis` 12, `daten` 23.
+- Grenze des Werkzeugs: „gelesen" heißt nur, dass die Variable gelesen wird, nicht, dass das Scheitern angezeigt wird. Darum habe ich die 3 Gruppen von Hand durchgesehen: `nurOk` (2), `gelesen:message` ohne `ok` (PhysioManager ×2, TemplateEditor ×3) und alle `weitergereicht`/`then`/`verweis`.
+
+**Aufrufer, die ich so lasse (mit Grund)**
+- Nicht-schreibende Leser (`daten`, 23 Stellen: `loadBlock`, `listBlocks`, `listTrackerProfiles`, `listConsentTexts`, `getSupersededAfter`, `getActiveConsentText`, `getEnabledMethods`, `getPlayerLoadDetail`, `getAcwrExport`, `getTrackerProfile`, `buildTeamReport`, `getDiagnosticReport`, `getProgressExport`, `messgeraetVorschlaege`, `ladeAeltereBelastung`, `ladeTagDetail`, `ladeUebungEinheiten`): kein Schreiben. `importKader` (`CsvImport:80`) liefert Zahlen/Fehlerzeilen und wertet sie aus (gelesen ganz).
+- `setActiveClub` (`hub/verein-waehlen`), `setPhysioTeam` (`physio/page.tsx` ×2): `Promise<void>`, schreiben nur ein Cookie, keine Datenbankzeile; die Auswahl zeigt nur eigene Zuordnungen. Backend-Sache, nichts zu zeigen.
+- `useFormState(fn)` mit angezeigtem `state` (`createPlan`, `createTemplate`, `saveBodyMetrics`, `saveExercise`, `createPlayer`, `updatePlayer`, `createClub`, `createTeam`): Ergebnis steht in `Feedback` (`state.ok ? success : error`). Ein `hinweis:true` würde dort als Grün erscheinen (Text bleibt sichtbar); falls Backend 2 dort Hinweise liefert, wäre es `meldungsArt(state)` statt `state.ok ? …` (acht Stellen, eine Zeile je Stelle). Nicht angefasst.
+- `weitergereicht`: `changeTrainingExercise`/`changeTemplateExercise` (`ExerciseRow` zeigt den Fehler als `tauschFehler`), `saveTagescheckin` (`MorgenCheck`, Aufrufer wertet aus), `toggleActive` (`schalte` = Hook), `deleteClub`/`deleteTeam` (`loesche` zeigt `LoeschErgebnis`), `EinrichtungWeitere.tu(…)` (5 Aktionen).
+- `EinrichtungWeitere.tu`: zeigt `res.message` neutral (grau) in der Kartenüberschrift, bei Erfolg und Misserfolg gleich. Das Scheitern ist sichtbar, aber nicht abgesetzt; ein Wurf ohne Netz wird dort nicht gefangen. Hätte eine Farbe zur Folge: nicht ohne Auftrag.
+- `PhysioManager` (`setPhysioActiveAsAT`, `setPhysioTeams`): zeigt `message` grau, bei beiden Ausgängen gleich; sichtbar, nicht abgesetzt.
+- `ReportNote` (`saveReportNote`): bei Misserfolg bleibt „nicht gespeichert" in Bernstein stehen (`dirty`), der Grund aus `message` wird dabei nicht angezeigt (nur bei Erfolg, grün).
+- `.then`/`.catch`-Aufrufer, von Hand gelesen und in Ordnung: `AbsageZeile`, `Start.tsx` (Warm-up), `PlanEditor.setDayStartTime` (rote Zeile), `ImportSeite.gespeicherteWerte` (`.catch` → `ok:false`), `useGpsImport.registerTeamMetrics` (Nachsatz) und `saveTrackerProfile` (jetzt Nachsatz).
+- Ein Wurf (Netz weg) vor der Antwort wird nur dort gefangen, wo der Hook oder ein vorhandener `.catch` ihn fängt. Offene Aufrufer ohne `.catch`: Wizard `createAndAdvance` (`createInjury`, `saveAnamnesis`), `ReferenceManager.add`/`upload`, `ExerciseImport.run`, `TemplateEditor` Dialog. Das ist die zweite Hälfte des Themas (Aufgabe „Wurf"), hier nicht gebaut.
+
+Questions raised:
+- Datenschutz: `CycleVbgConsent` (Zyklus-Ampel für den VBG-Export, Art. 9): Die Freigabe und ihr Widerruf scheiterten still. Jetzt sichtbar. Ob ein gescheiterter Widerruf nach Meldung noch einen Weg zurück hat (Rückkehr zum Stand `nicht freigegeben`, Protokoll), ist eine Backend-/Datenschutzfrage; hier steht nur die Meldung. → zur Weitergabe an critical.
+- Datenschutz (Hinweis aus Durchgang 1, bleibt): Ein „Zugriffsprotokoll fehlt"-Hinweis erscheint jetzt auch in der Akte (alle Schreibstellen) über den Hook, aber nur, sobald Backend 2 `hinweis: true` liefert; `AkteResult` hat das Feld in meinem Stand noch nicht (`tsc` grün, weil der Hook es optional liest).
+- Vorschlag für Beads (nicht gebaut): (a) `meldungsArt(state)` an den acht `useFormState`-Stellen; (b) `EinrichtungWeitere.tu` und `PhysioManager` mit abgesetztem Misserfolg; (c) Würfe ohne `.catch` an den vier genannten Stellen; (d) `ReportNote` zeigt den Grund nicht.
+
+Blockers: none
+
+Blocked tool calls: none
+
+Übrig gebliebene Dateien: im Scratch `aufrufer-ast.mjs`, `aufrufer-ast-ausgabe.txt`, dieser Bericht (und die Dateien aus Durchgang 1). Im Worktree 13 geänderte Dateien und die neue `src/components/blocks/BlockArchiveButton.tsx`; nichts gestartet, nichts zu stoppen.
+
+
+### Zusammenführung (Lead, 27.12.2026)
+frontend 2: 8e10935. backend 2 per cherry-pick von f9e9d41 als fe631f5, ohne Konflikt; `npx tsc --noEmit` Ausgang 0. critical Runde 1 gestartet an fe631f5.
+
+
+### CI (Ersatz lokal, GitHub startet keine Läufe)
+fe631f5, 27.12.2026: `check.mjs` GRUEN, tsc und 120 Testskripte (179.8 s); `next build` Ausgang 0. Angriffsproben und Gerät folgen nach critical.
