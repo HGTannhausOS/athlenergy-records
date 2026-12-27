@@ -9,7 +9,9 @@ Plan: `hg/implementation_plan/ath-pz7.4.md`. Planprüfung: `evidence/ath-pz7.4/p
 - compliance BDSG, 27.12.2026: fertig, 75 von 75; Frage 18 im Ledger
 - critical Diff-Prüfung Runde 1, 27.12.2026: concerns (1 b, 12 h)
 - Lead: Ledger 03/17/18 neu gefasst, 19 neu, README, Skill, Team-Map (App-Repo 2de77f3)
-- compliance Nacharbeit und storage Nacharbeit, 27.12.2026: gestartet
+- storage 2 (Nacharbeit), 27.12.2026: fertig, Diff vom Lead gelesen
+- compliance 3 (Nacharbeit), 27.12.2026: fertig, 35 Zeilen, keine Klasse geändert; Gate und Feldprüfung vom Lead nachgelaufen
+- critical Runde 2 und docs, 27.12.2026: gestartet
 
 ### Specialist reports
 
@@ -549,3 +551,212 @@ Vorschläge für den Tracker (Lead entscheidet):
 - ath-a2a (h, S) Protokolle hängen am Konto
 - ath-3uw (h, M) Zusage an Physios stimmt nicht: HG an Gate B vorlegen
 - ath-rg5 (h, M) Exporte ohne Protokoll
+
+
+### Nacharbeit nach Runde 1
+
+## Storage report — ath-pz7.4 (Durchgang 2, Korrekturen nach critical Runde 1)
+
+Did:
+- **`scripts/datenschutz/pruefe-anwendbarkeit.mjs`** (vom Lead in 2de77f3 committet, jetzt geändert):
+  1. **Kopfregeln mit Selbstprobefall.** Die zwei Regeln haben jetzt eigene Befundarten: `kopf-doppelt` (Kopffeld doppelt) und `kopf-spaet` (Register-SHA-256 nach Zeile 31). Bisher hießen beide `kopf`, wie auch „Kopffeld fehlt“. Mit eigener Art kann ein Fall nicht über eine andere Kopfregel grün werden. Neue Fälle „Kopffeld doppelt“ (zweites `Pack:`) und „Register-SHA-256 nach Zeile 31“ (30 Leerzeilen davor, SHA in Zeile 35).
+  2. **Stand der Frage.** `ledgerNummern` liefert jetzt eine `Map` von Nummer auf Stand. Der Stand ist die letzte Zelle. Ein `\|` in einer Zelle trennt nicht. Eine Zeile mit weniger als 3 Zellen bekommt einen leeren Stand und wird dadurch rot statt still grün. Nennt ein `Settled-by:` eine Frage, deren Stand ohne `**` nicht `offen` ist, ergibt das den Befund `frage-nicht-offen` („Zeile neu bewerten“). In der Selbstprobe hat Frage 02 eine Zelle mit `**` und Semikolons und dem Stand `offen`; der Fall „heil“ verlangt, dass sie still bleibt. Frage 03 ist „beantwortet 2027-01-05“. Neue Fälle: „Frage im ledger nicht offen“ und „eine von zwei Fragen nicht offen“ (`Fragen 02 und 03`).
+  3. **Fehlende Datei im `--project`-Lauf.** Neu ist `BEWERTETE_REGISTER = ["bdsg.md", "dsgvo.md"]` mit Kommentar: Die Liste wird nicht aus dem Ordner abgeleitet, weil sonst gerade die gelöschte Datei unbekannt wäre. `verify` meldet für sie nur dieselbe WARN wie für nie bewertete Register. Ein neues Register kommt im selben Commit wie seine Datei dazu. `pruefeProjekt(dateinamen)` gibt `datei-fehlt` zurück, `main()` zählt das als roten Befund. Zwei Selbstprobefälle: eine Datei fehlt (rot) und beide sind da (still), jeweils mit `README.md` daneben.
+  4. **`--datei` ohne `--ledger`.** Die letzte Zeile beginnt dann mit `TEILWEISE` statt `ok` und endet auf „Fragennummern und ihr Stand NICHT gegen ledger.md geprueft (--ledger fehlt)“. Im roten Fall steht derselbe Zusatz hinter „N Befunde“. Der Ausgang bleibt 0 bzw. 1; der Brief verlangt nur die Zeile.
+  - Kopfkommentar nachgezogen. Die Selbstprobe hat jetzt 36 Fälle statt 30: 4 neue Datei-Fälle und 2 Projekt-Fälle.
+- **`scripts/datenschutz/pruefe.mjs`**: `--bericht=<irgendwas>`, auch `--bericht=` leer, wird in `berichtZiel()` vor allem anderen mit Ausgang 2 abgelehnt. Das läuft auf Modulebene, also vor dem ersten `sql()`. Im Kommentar an der Wache stehen, bewusst nicht gebaut: ein zweiter Klon (anderes `--git-common-dir`), eine Kopie ohne `.git`, ein Symlink auf `<datum>-lauf.md` und das stille Überschreiben beim zweiten Lauf am selben Tag. Kopfkommentar um eine Zeile ergänzt.
+- `git diff --stat`: 2 Dateien, 93 Einfügungen, 14 Löschungen. `git status --short --untracked-files=all` zeigt genau diese zwei.
+
+Why:
+- F7: Eine Regel ohne Selbstprobefall lässt sich ausbauen, ohne dass es auffällt. Die zwei Mutationen von critical beweisen jetzt das Gegenteil (siehe Evidence).
+- Falsches Grün: Hat eine Frage eine Antwort und bleiben ihre `undetermined`-Zeilen trotzdem grün, wird nie neu bewertet. Das wäre genau der Fall, den das Werkzeug verhindern soll (Satz 4).
+- Eine Liste im Skript statt einer Ableitung: Nur eine Liste kennt eine gelöschte Datei noch.
+- `TEILWEISE` statt nur `HINWEIS` oben: Wer nur die letzte Zeile oder den Ausgang liest, hielt einen Lauf ohne Ledger bisher für vollständig.
+- `--bericht=` ablehnen statt auslegen: Dann gibt es nur eine Schreibweise, und nichts wird still ignoriert.
+
+Interface:
+- `node scripts/datenschutz/pruefe-anwendbarkeit.mjs --project <ordner>` ist rot (Ausgang 1), wenn `applicability/bdsg.md` oder `applicability/dsgvo.md` fehlt oder ein `Settled-by:` auf eine Frage zeigt, die nicht `offen` ist.
+- `--datei <pfad>` ohne `--ledger`: letzte Zeile `TEILWEISE – …`, Ausgang 0.
+- Neue Befundarten: `kopf-doppelt`, `kopf-spaet`, `frage-nicht-offen`, `datei-fehlt`.
+- Exporte: `ledgerNummern` liefert jetzt `Map<NN, Stand>` statt `Set` (`.has` bleibt). Neu sind `BEWERTETE_REGISTER` und `pruefeProjekt`. `grep` nach Aufrufern außerhalb des Skripts: Es gibt keine, das Skript wird nur direkt gestartet.
+- Wichtig für Compliance und Lead: Bekommt eine Frage im Ledger einen anderen Stand als `offen`, wird die Feldprüfung für jede Zeile mit diesem `Settled-by:` rot, bis die Zeile neu bewertet ist. Das ist gewollt. Ein neu bewertetes Register gehört in `BEWERTETE_REGISTER`.
+- `pruefe.mjs`: nur `--bericht <ordner>` mit Leerzeichen, sonst unverändert.
+- Kein Schema, keine Migration, keine Rechteänderung.
+
+Evidence:
+- **Selbstprobe:** `node scripts/datenschutz/pruefe-anwendbarkeit.mjs --selbstprobe` gibt `ok   Selbstprobe: 36 Faelle (heil still, kaputt mit genau dem erwarteten Befund)` aus, Ausgang 0.
+- **Mutation** mit `node <scratch>/mutiere-2.mjs <skript>`. Das Skript baut je Mutante eine Kopie im Scratch, prüft, dass die Ersetzung genau einmal trifft, und startet `--selbstprobe`:
+  - `mut2-kopfdoppelt` (Mutation von critical, Regel :117 aus) → Ausgang 1, `FAIL Selbstprobe „Kopffeld doppelt“: Befunde [], erwartet [kopf-doppelt]`
+  - `mut2-kopfzeilen` (Mutation von critical, Regel :205 `false && …`) → Ausgang 1, `FAIL Selbstprobe „Register-SHA-256 nach Zeile 31“: Befunde [], erwartet [kopf-spaet]`
+  - `mut2-stand` (Prüfung des Stands aus) → Ausgang 1, die Fälle „Frage im ledger nicht offen“ und „eine von zwei Fragen nicht offen“, jeweils `Befunde [], erwartet [frage-nicht-offen]`
+  - `mut2-projekt` (`pruefeProjekt` meldet nie etwas) → Ausgang 1, `FAIL Selbstprobe „Projekt: bewertete Datei fehlt“: Befunde [], erwartet [datei-fehlt]`
+  - `mut2-letzte-zelle` (Stand = Fragezelle statt letzter Zelle) → Ausgang 1, `FAIL Selbstprobe „heil“: Befunde [frage-nicht-offen], erwartet []` und jeder Fall, der Frage 02 nennt. Die Zelle mit `**` und `;` ist also wirklich geprüft.
+  - Jede Mutante ist an dem Fall rot geworden, der zu ihrer Regel gehört; die Meldungen sind gelesen, nicht nur die Ausgänge.
+- **Echter Lauf** mit `--project /Users/lukaslue/.localgit/athlenergy-records/athlenergy/compliance` → Ausgang 0:
+  - `ok   bdsg.md: 75 Zeilen, 75 von 75 Pack-Eintraegen, 0 lokal · Klassen: binding 9, conditional 17, undetermined 36, excluded 13 · Settled-by: 36, Fragen 02 03 07 10 11 13 17 18`
+  - `ok   dsgvo.md: 229 Zeilen, 229 von 229 Pack-Eintraegen, 0 lokal · Klassen: binding 111, conditional 9, undetermined 88, excluded 21 · Settled-by: 88, Fragen 01 02 03 04 07 10 11 12 15 17`
+  - `ok – 2 Datei(en) ohne Befund`
+  - Unmittelbar danach war `git -C …/athlenergy-records status --short athlenergy/compliance` leer. Beim Lauf lag also keine halbe Änderung des anderen Durchgangs im Arbeitsbaum, und kein Befund stammt von ihm. Frage 19 steht im Ledger, wird aber in keinem `Settled-by:` genannt. Das ist die Sache des Compliance-Durchgangs, kein Befund der Feldprüfung.
+- **Gegenproben am echten Bestand** (Kopien im Scratch, Records-Repo nur gelesen):
+  - Projektordner nur mit `bdsg.md` und `ledger.md` (`<scratch>/projekt-ohne-dsgvo`) → Ausgang 1: `FAIL applicability/dsgvo.md fehlt, das Register ist bewertet (BEWERTETE_REGISTER)`, `1 Befunde`. Das belegt, dass `main()` den Projekttest aufruft und nicht nur die Selbstprobe.
+  - Ledger-Kopie mit Frage 02 = „beantwortet (Probe)“ (`<scratch>/ledger-02-beantwortet.md`, per `sed`), `--datei …/applicability/bdsg.md --ledger <kopie>` → Ausgang 1, 16 Befunde `Frage 02 hat in ledger.md den Stand „beantwortet (Probe)“, nicht „offen“ – Zeile neu bewerten` (BDSG-022-01 bis -022-15 und BDSG-026-06). Die Zahl stammt aus der Ausgabe („16 Befunde“). Die Schätzung „14 BDSG-Zeilen“ im Review war nicht nachgezählt.
+  - `--datei …/applicability/bdsg.md` ohne `--ledger` → letzte Zeile `TEILWEISE – 1 Datei(en) ohne Befund – Fragennummern und ihr Stand NICHT gegen ledger.md geprueft (--ledger fehlt)`, Ausgang 0.
+- **`pruefe.mjs`** mit der Docker-Attrappe aus Durchgang 1 (`<scratch>/fake-bin/docker` druckt `DOCKER-ERREICHT` und endet mit 97) vorn im `PATH`. Stack und Docker sind nicht angefasst.
+  - `--bericht=/Users/lukaslue/.localgit/athlenergy-records/hg/compliance` → Ausgang 2, `FAIL --bericht: die Form --bericht=<ordner> gilt nicht, bitte --bericht <ordner> (mit Leerzeichen) – nichts gemessen, nichts geschrieben.` Kein `DOCKER-ERREICHT`.
+  - `--bericht=` → Ausgang 2, gleiche Meldung, kein `DOCKER-ERREICHT`.
+  - Wiederholung `--bericht .` → Ausgang 2, `… ath-pz74 liegt im App-Repo …`, kein `DOCKER-ERREICHT`.
+  - Gegenprobe mit erlaubtem Ziel, `--bericht <scratch>/storage` → `DOCKER-ERREICHT exec -i supabase_db_athlenergy psql …`, Status 97 in `fingerabdruck`. Die Wache lässt also durch; das erste SQL geht an die Attrappe.
+  - Danach war `git -C …/athlenergy-records status --short hg/compliance athlenergy/compliance` leer.
+- **`npx tsc --noEmit`** → Ausgang 0, keine Ausgabe.
+- **`node scripts/check.mjs datenschutz`** → Ausgang 2: `Typen … ok`, `Kein Testskript enthaelt "datenschutz".` Grund: Das einzige passende Skript war `test-datenschutz-zitate.mjs`, und das hat der Lead in 35128fb entfernt. Der Filter läuft also ins Leere. Das ist kein roter Test. Die Feldprüfung ist bewusst kein `test-*`.
+- **`node scripts/check.mjs cod`** → `GRUEN – tsc und 1 Testskripte (2.4 s)`.
+- Vor den Läufen meldete `memory_pressure -Q` 58 % frei. Alles lief nacheinander.
+- Nicht gelaufen: der volle `check.mjs`, `next build` (kein App-Code geändert) und `pruefe.mjs` gegen den Stack (Brief).
+
+Questions raised:
+- An den Lead: Der Brief nennt `node scripts/check.mjs datenschutz` als Prüfung. Seit 35128fb trifft der Filter kein Skript mehr und endet mit Ausgang 2. Steht er noch in einem Plan, einem Skill oder im Profil, gehört er ersetzt, etwa durch `--selbstprobe` der Feldprüfung. Ich habe nicht nachgesehen, wo er steht; das liegt außerhalb meiner Pfade.
+- An Compliance und Lead: Mit dieser Änderung wird ein Stand ungleich `offen` im Ledger sofort rot. Wer eine Antwort einträgt, muss im selben Zug die betroffenen Zeilen neu bewerten, sonst bleibt der Gate-Lauf rot.
+- Sensible Daten: keine berührt. Keine Datenbank, nur Kopien der Records-Dateien (Anwendbarkeit und Ledger, ohne Gesundheitswerte) im Scratch.
+
+Blockers: none
+
+Blocked tool calls: none
+
+Zurückgelassen im Scratch `/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-pz74/storage/`, von mir angelegt und nicht gelöscht (der Scratch gehört dem Lead): `mutiere-2.mjs`, `mut2-kopfdoppelt.mjs`, `mut2-kopfzeilen.mjs`, `mut2-stand.mjs`, `mut2-projekt.mjs`, `mut2-letzte-zelle.mjs`, `projekt-ohne-dsgvo/` (Kopien von `applicability/bdsg.md` und `ledger.md`), `ledger-02-beantwortet.md`, dieser Bericht. Im Worktree sind nur die zwei Skripte geändert.
+
+
+## Compliance applicability — register/dsgvo.md und register/bdsg.md (ath-pz7.4, Durchgang 3: Korrekturen nach critical Runde 1)
+Pack: compliance-eu-de 1.0.0-rc.1 — register SHA-256 dsgvo 75aae62247ada16a, bdsg 43252cb827cf55b0 (beide unverändert, Kopf unverändert)
+Rows written: 35 neu bewertet im Wortlaut (DSGVO 23, BDSG 12), 0 neu, 269 unverändert (DSGVO 206, BDSG 63); dazu je ein Absatz „Durchgang 3" unter `## Hinweise`
+Class distribution: unverändert. dsgvo.md: binding 111, conditional 9, undetermined 88, excluded 21. bdsg.md: binding 9, conditional 17, undetermined 36, excluded 13. **Keine Klasse geändert**: Keine Korrektur verlangte es. BDSG-042-01/-02 und BDSG-001-03 bleiben `binding` (die Vorschriften gelten heute), verlangen aber nur noch, was ihr Zitat trägt.
+
+Geschrieben habe ich nur `applicability/dsgvo.md` und `applicability/bdsg.md` im Records-Repo. `ledger.md` habe ich nicht angefasst, ebenso wenig App-Repo, Datenbank oder Git. `git -C …/athlenergy-records diff --stat athlenergy/compliance`: nur diese zwei Dateien, 199 Zeilen hinzu, 120 entfernt.
+
+### Was je Befund geändert ist
+
+**F1 (`cycle_access_log` ist kein Leseprotokoll)**: Quelle gelesen. 0086:34-42 „Audit-Log der Freigabe-Änderungen", `staff_id` ist die Person, der freigegeben wird. 0133:93-94 `action in ('grant','revoke','auto_revoke')`, 0133:100-110 schreibt der Trigger `auto_revoke`. In `src` gibt es genau einen Schreiber (`training/zyklus/actions.ts:84`, die Athletin) und keinen Leser. Staff liest Zyklusdaten über Akte-Seiten und Kurzakte (`getStaffCycleFlag`, nur mittelbar als Akte-`view` in `akte_access_log`), über die Übersicht (`lib/cycle/freigabeServer.ts:80-84`), den VBG-Export (`export-actions.ts:286, 306`) und direkt über PostgREST. Keiner dieser Wege schreibt eine Zeile „gelesen".
+- Die fünf Zeilen der Prüfung sind umgeschrieben, jede nennt die Lücke ausdrücklich: DSGVO-A33-04, DSGVO-A33-08, BDSG-026-01, BDSG-026-02, BDSG-026-10.
+- Weitere Zeilen, die die Suche in beiden Dateien fand: DSGVO-A05-07 (Lücke genannt, Zyklusdaten in die Liste ohne Protokoll aufgenommen), BDSG-022-07 („für Änderungen der Zyklus-Freigaben, nicht für die Zyklusdaten selbst"), BDSG-034-03 („Freigaben und Entzüge, kein Leseprotokoll; kein Leser im App-Code"; der alte Satz „die Athletin liest eigene Zeilen" beschrieb eine Policy als Leseweg, den der Code nicht hat).
+- Unverändert, weil richtig: DSGVO-A07-03 Scope (Freigaben „protokolliert in `cycle_access_log`") und DSGVO-A09-01 (Protokolltabellen gehören in die Deklaration).
+
+**F2 (Frage 03)**: geprüft. Frage 03 fragt jetzt zuerst die Tatsache (angestellte Spieler?) und dann die Freiwilligkeit. `Settled-by:` mit Frage 03 steht bei BDSG-026-01, -026-03 bis -026-08, -026-10 und DSGVO-A09-03. Jede dieser Zeilen hängt zuerst an der Tatsache, BDSG-026-03 zusätzlich an der Freiwilligkeit. Das passt jetzt. Zwei Zeilen brauchten zusätzlich Frage 02 (siehe F4): BDSG-026-08 und DSGVO-A09-03.
+
+**F3, nur BDSG-026-09**: Der Scope sagt jetzt, dass der Tatsachenteil von Frage 18 Kollektivvereinbarungen für Betreuer **und** angestellte Spieler erfragt und die Antwort die Zeile klärt. „(Vorschlag im Bericht)" ist entfernt, auch in BDSG-026-01. `Settled-by: Frage 18` bleibt.
+
+**F4 (Widersprüche, `Settled-by:` enger als `Scope:`)**:
+- A08-01: Der falsche Satz ist ersetzt. Laut Code gibt es Verarbeitung auf lit. a (A06-01). Offen ist nur „directly" und die Prüftiefe, also Frage 04.
+- `Settled-by:` erweitert, mechanisch gesucht (Skript im Scratch, Fragen im `Scope:`/`Demands:` gegen `Settled-by:` aller `undetermined`-Zeilen):
+  - DSGVO: A06-02 → 01, 02; A06-06 → 02, 19; A09-03 → 02, 03; A09-09 → 02, 07; A30-12 → 01, 12; A35-02 → 10, 11; A37-02 → 01, 10, 11; A37-03 → 01, 11; A37-04 → 10, 11, 17 (Scope nannte „Folgenabschätzung" ohne Nummer); A39-03 → 10, 11.
+  - BDSG: 022-15 → 02, 15, 17; 026-08 → 02, 03; 038-01 → 01, 11.
+  - Bewusst nicht erweitert: DSGVO-A20-01. Frage 16 betrifft dort nur die Form der Kopie, nicht ob Art. 20 bindet; der Scope sagt das selbst.
+- Frage 19 statt 02, wo es um die Einordnung von Daten geht: A09-01 (Scope), A05-03 (Scope, `binding`, ohne `Settled-by:`), A06-06 (Scope und `Settled-by:`).
+- Weitere Widersprüche aus derselben Suche: In A09-03, A09-08 und A37-04 stand noch „das BDSG ist ein späterer Durchgang". Ersetzt durch die BDSG-IDs (BDSG-026-06, -022-04, -038-01/-02).
+
+**F5**:
+- A07-06: Die Demands sind keine Verbotsregel mehr. Sie verlangen jetzt, festzuhalten, warum die Einwilligung trotz Knüpfung freiwillig ist (Frage 05; bei Angestellten Frage 03). Der Scope nennt Art. 7(4) eine Abwägungsregel und sagt, dass die Zeile Frage 05 nicht entscheidet.
+- Am Code berichtigt:
+  - Der alte Satz „`vbg_consents` nur im VBG-Export, nirgends sonst" stimmte nicht. `lib/briefing/load.ts:424` liest den Stand für die Kurzakte, dazu Beleg-Route und VBG-Seiten, aber keiner sperrt damit eine Funktion.
+  - `/consent` gilt für jede Rolle außer `physio` (`lib/auth.ts:73-74`).
+- A07-01: „nachweislich" → „laut Code". Dazu die Kennzeichnung als Vermutung mit der Abfrage `select count(*) from public.vbg_export_log;`.
+
+**F6**:
+- BDSG-042-01/-02: „Keine eigene Anforderung an die App über DSGVO-A32-* hinaus". Der Text sagt, welche DSGVO-Zeilen das Audit stattdessen wertet. Die Tatsachen zu Exporten sind nach DSGVO-A32-06 (Scope) verschoben, die Probe „Zugang endet mit der Zuordnung" nach DSGVO-A32-03 (Demands).
+- Dabei ist `access_until` weggefallen. Es befristet Athleten, Mannschaften und Vereine; `lib/auth.ts:44-66` sperrt damit nur `role === "player"`, nicht die Zuordnung eines Betreuers. Das ist dasselbe Fehlerbild wie F1.
+- BDSG-001-03 verlangt jetzt nur, was § 1 Abs. 2 Satz 3 sagt: eine Vorrangregel. Keine BDSG-Erlaubnis hebt eine Schweigepflicht auf. Die Gleichsetzung „Physio-Bedingungen = Berufsgeheimnis" steht jetzt als offene Rechtsfrage im Scope und wird nicht mehr verlangt.
+- Den § 42-Text habe ich im Korpus gelesen (`compliance-pack text corpus/de_health_social/BDSG/BDSG.pdf`, Abs. 1 „gewerbsmäßig", Abs. 2 „gegen Entgelt oder in der Absicht …", Abs. 3 Antragsrecht).
+
+### Suche nach demselben Fehlerbild (`Demands:` nennt eine Tabelle, Funktion oder Kontrolle als wirkend, die Quelle zeigt es nicht)
+
+**Mechanisch:** Jeder `…`-Name in einem `Demands:`-Feld beider Dateien (Skript `namen.mjs` im Scratch) habe ich in `supabase/migrations`, `src`, `scripts` und `docs` dieses Worktrees gesucht. Alle Tabellen, Spalten, Funktionen und Routen gibt es.
+- Ohne Treffer waren nur Namen außerhalb des App-Repos (`compliance-pack verify`, `ledger.md`, `applicability/`, `/team:compliance-audit`) und das Muster `src/**/*actions*.ts`.
+- Pfade einzeln mit `ls` bestätigt, darunter `lib/vbg/consentText.ts`, `lib/auth.ts`, `lib/staff/loeschen.ts`, `admin/analyse/report-actions.ts`, die Komponenten und die Token-Seiten.
+
+**Inhaltlich geprüft (was die Zeile behauptet gegen Migration oder Code):**
+
+| Behauptung (Zeile) | Quelle | Ergebnis |
+|---|---|---|
+| `akte_access_log` hält fest, wer eine Akte geöffnet und geändert hat (A05-07, A33-04, A33-08, BDSG-022-07, -026-*) | 0077:34-55; Schreiber nur `physio/akte/*`, `admin/akte/*`, `admin/briefing-actions.ts:46`, `akte/actions.ts:29` (`audit()`, „best effort", Fehler verschluckt); andere Lesewege ohne Zeile, z. B. `lib/startseiteBetreuerLaden.ts:23, 143`, `hub/mannschaft/[teamId]/page.tsx:57` | **berichtigt**: nur protokollierte Wege |
+| `cycle_access_log` protokolliert Zugriffe (5 Zeilen + 3) | 0086, 0133 | **berichtigt** (F1) |
+| `vbg_export_log` hält VBG-Exporte fest (A05-07, A15-04, BDSG-022-15) | 0091:63-84, `export-actions.ts:568`; nur Zählung je Mannschaft und Halbjahr | stimmt, Zählung ergänzt in A05-07 |
+| `vbg_purge_consent_proof()` setzt die Frist für `proof_ip`/`proof_user_agent` um (A05-05) | 0093:110-133 (Kommentar „Regelmaessig aufrufen, z. B. per Cron"); 0139:134-135 nur `service_role`; kein Aufruf in `src`, keine Zeitplanung in Migrationen, nichts in `.github` | **berichtigt**: Funktion ohne Aufruf, als Lücke benannt |
+| `test-migrations.mjs` und `angriffe.mjs` schlagen bei neuer Tabelle ohne RLS an (A25-01) | `test-migrations.mjs:10-22` (Klammern, `grant`, `security definer`); kein `relrowsecurity` in `angriffe.mjs`; `pruefe.mjs` Q1 (Z. 117-131) nur deklarierte Tabellen | **berichtigt**: kein Werkzeug prüft alle Tabellen, als Lücke benannt |
+| `pruefe.mjs` meldet jede Tabelle oder Spalte mit Gesundheitsbezug außerhalb der Deklaration (A05-03, A09-01) | `pruefe.mjs:133-149`: Q2.1/Q2.2 nur über Namensliste `WORT`, Q2.3 vollständig | **berichtigt**: Wortliste genannt |
+| `access_until` beendet Zugang eines Betreuers (BDSG-042-02) | 0026:10-12; `lib/auth.ts:44-66` nur `player` | **entfernt** (siehe F6) |
+| `vbg_consents` nur im VBG-Export gelesen (A07-06) | Leser: `admin/progress/vbg/{consent-actions,export-actions,page,text-actions}`, Beleg-Route, `lib/briefing/load.ts:424` | **berichtigt** (F5) |
+| `material_change` setzt alte Einwilligungen außer Kraft (A09-02) | `export-actions.ts:171-197` (`supersededAfter`) | stimmt |
+| Ohne Angaben des Verantwortlichen kein Einwilligungslink (A13-01) | `lib/vbg/controller.ts:4-8`, `consent-actions.ts:509ff.` | stimmt laut Kommentar und Aktion; den Sperrpfad habe ich nicht bis ins Letzte verfolgt |
+| Beleg mit Wortlaut und Widerrufslink (BDSG-026-05) | `einwilligung/[token]/beleg/route.ts:61-98` | stimmt |
+| `consent_records` versioniert Physio-Zustimmung (BDSG-022-08) | 0077:14-31, `consent/physio/page.tsx:35` | stimmt |
+| `akte_access_log`/`vbg_export_log` lesen nur `is_strict_admin()`, nur Einfügungen (BDSG-026-02, -026-10, -034-03) | 0077:53-55, 0091:79-84; in `src` nur `insert` | stimmt |
+| `tracker_uploads` (Datei, Zeitpunkt, wer); `load_entries.upload_id` `on delete set null` (A14-12) | 0081:62-69, 0081:95 | stimmt |
+| FK ohne Regel `vbg_consents.created_by`, `vbg_consent_texts.created_by`; `report_snapshots.created_by` `set null` (A17-01) | 0091:38, 0092:23, 0112:203 | stimmt („etwa": es gibt weitere ohne Regel, u. a. 0078 Akte-Tabellen) |
+| 0136 Monitoring AUS, 0147 `athlete_gps_visible` Standard aus (A25-02) | 0136 vorhanden; 0147:51 `default false` | stimmt |
+| `can_treat_player` (0078), `lesbare_spieler` (0138), `betreute_spieler` (0153) | Migrationen | vorhanden |
+| `angriffe.mjs` in CI-Job `datenbank`, Schreibproben zurückgerollt (A32-03, A32-05, BDSG-022-14) | `ci.yml:78, 168`; `angriffe.mjs:58, 70` (`begin … rollback`) | stimmt (ob CI zurzeit läuft, ist Betrieb, nicht Quelltext) |
+| Server-Aktionen `setCycleAccess`, `toggleActive`, `resetPassword`, `saveBodyMetrics`, `createPlayer`, `deleteAccount` → `kontoLoeschen` → `deleteUser` | `src` | vorhanden |
+
+Die übrigen Namen habe ich nur auf Existenz geprüft, nicht auf ihr Verhalten. Das betrifft Demands, die eine Anforderung formulieren und nicht behaupten, dass etwas schon wirkt.
+
+### Gate output
+
+```
+compliance-eu-de 1.0.0-rc.1 at /Users/lukaslue/.claude/plugins/cache/claude-team/compliance-eu-de/1.0.0-rc.1
+OK     corpus: 13 shipped files match corpus/SHA256SUMS
+WARN   corpus/bsi/BSI TR-03161/BSI-TR-03161-1.pdf: fetch-only source not supplied; quotes from it stay UNVERIFIED (see sources.md)
+WARN   corpus/bsi/BSI TR-03161/BSI-TR-03161-2.pdf: fetch-only source not supplied; quotes from it stay UNVERIFIED (see sources.md)
+WARN   corpus/bsi/BSI TR-03161/BSI-TR-03161-3.pdf: fetch-only source not supplied; quotes from it stay UNVERIFIED (see sources.md)
+WARN   corpus/de_tax_accounting/Praxisleitfaden/34231-w_GoBD-Praxisleitfaden_2.2.pdf: fetch-only source not supplied; quotes from it stay UNVERIFIED (see sources.md)
+OK     register/bdsg.md: 75 entries, 75 found, 0 missing
+OK     register/dsgvo.md: 229 entries, 229 found, 0 missing
+OK     register/ehds.md: 32 entries, 32 found, 0 missing
+WARN   register/exclusions.md: 6 entries, 3 found, 0 missing, 3 unverified (source absent)   ([a] 2  [b] 1)
+OK     register/gobd.md: 121 entries, 121 found, 0 missing   ([a] 109  [b] 12)
+OK     register/mphg.md: 11 entries, 11 found, 0 missing   ([a] 7  [b] 4)
+OK     register/sgb_v.md: 34 entries, 34 found, 0 missing
+OK     register/sgb_x.md: 14 entries, 14 found, 0 missing
+OK     register/stgb.md: 15 entries, 15 found, 0 missing
+OK     register/ustg.md: 42 entries, 42 found, 0 missing
+OK     applicability/bdsg.md: 75 rows join the pack
+OK     applicability/dsgvo.md: 229 rows join the pack
+WARN   register/ehds.md: no applicability file — the whole source is unassessed
+WARN   register/exclusions.md: no applicability file — the whole source is unassessed
+WARN   register/gobd.md: no applicability file — the whole source is unassessed
+WARN   register/mphg.md: no applicability file — the whole source is unassessed
+WARN   register/sgb_v.md: no applicability file — the whole source is unassessed
+WARN   register/sgb_x.md: no applicability file — the whole source is unassessed
+WARN   register/stgb.md: no applicability file — the whole source is unassessed
+WARN   register/ustg.md: no applicability file — the whole source is unassessed
+-- ok: 0 stop, 13 warn
+```
+
+Feldprüfung `node /Users/lukaslue/orca/workspaces/athlenergy/ath-pz74/scripts/datenschutz/pruefe-anwendbarkeit.mjs --project /Users/lukaslue/.localgit/athlenergy-records/athlenergy/compliance` (lief ohne Fehler; das Skript, das der andere Durchgang ändert, hatte schon 36 Selbstprobefälle):
+
+```
+ok   Selbstprobe: 36 Faelle (heil still, kaputt mit genau dem erwarteten Befund)
+ok   bdsg.md: 75 Zeilen, 75 von 75 Pack-Eintraegen, 0 lokal · Klassen: binding 9, conditional 17, undetermined 36, excluded 13 · Settled-by: 36, Fragen 01 02 03 07 10 11 13 15 17 18
+ok   dsgvo.md: 229 Zeilen, 229 von 229 Pack-Eintraegen, 0 lokal · Klassen: binding 111, conditional 9, undetermined 88, excluded 21 · Settled-by: 88, Fragen 01 02 03 04 07 10 11 12 15 17 19
+ok – 2 Datei(en) ohne Befund
+```
+
+Open questions:
+- Keine neue Frage. Frage 19 ist jetzt benutzt (A06-06 `Settled-by:`), Fragen 15 und 17 neu in BDSG-022-15, Frage 12 neu in A30-12.
+- Nicht in meinem Auftrag, aus der Prüfung: `akte_access_log.actor_id`, `vbg_export_log.actor_id` und `cycle_access_log.staff_id` sind `on delete cascade` (0077:36, 0091:65, 0086:38). Laut Prüfung gehört das als begründete Ausnahme in DSGVO-A17-01 (Owner storage + compliance). Ich habe A17-01 nicht geändert; das wäre ein eigener Schritt, sobald storage entschieden hat.
+
+Register defects: none.
+
+Sensitive-data concerns:
+- **Kein Leseprotokoll für Zyklusdaten** (Art. 9, auch Minderjährige): Wer als Betreuer mit Freigabe, über den VBG-Export oder direkt über PostgREST Zyklusdaten liest, hinterlässt keine Zeile. Jetzt in acht Zeilen als Lücke benannt. Vorschlag: Befund-Bead.
+- **`vbg_purge_consent_proof()` wird nie aufgerufen.** IP-Adresse und Browserkennung von Sorgeberechtigten aus `vbg_consents` bleiben deshalb vermutlich unbegrenzt gespeichert. Das ist eine Vermutung, ich kann sie nicht prüfen. Diese Abfrage bestätigt oder widerlegt sie: `select count(*) from public.vbg_consents where (proof_ip is not null or proof_user_agent is not null) and granted_at < now() - interval '365 days';` (365 ist der Standard der Funktion; ein Verein kann in `vbg_controller_settings.proof_retention_days` anders eingestellt haben). Vorschlag: Befund-Bead (storage).
+- **Kein Werkzeug prüft RLS auf allen Tabellen** in `public` (A25-01). Eine neue Tabelle ohne RLS fiele lokal und in CI nicht auf. Vorschlag: Befund-Bead (storage).
+- Der Satz „Jeder Zugriff auf Verletzungsakten wird protokolliert" auf `/consent/physio` (Z. 112) stimmt laut Code nicht. Er ist schon als Hinweis an HG in der Prüfung; jetzt steht er auch im Scope von BDSG-001-03, ohne dort eine Anforderung zu sein.
+
+Blocked tool calls: none
+
+Zurückgelassen (von mir angelegt, außerhalb des Projekts, im Session-Scratchpad; `rm` ist im Auftrag nicht erlaubt): `/private/tmp/claude-501/s/299523528194/scratchpad/namen.mjs`, `/private/tmp/claude-501/s/299523528194/scratchpad/fragen.mjs`, `/private/tmp/claude-501/s/299523528194/scratchpad/bdsg.txt`. Im App-Repo und im Records-Repo nichts außer den zwei Dateien. Commit im Records-Repo steht aus (Lead).
+
+Vorschläge für den Tracker (Lead entscheidet): drei Befund-Beads, `source:compliance-audit`, Klasse h:
+1. Leseprotokoll Zyklusdaten fehlt.
+2. Löschlauf `vbg_purge_consent_proof` ohne Aufruf.
+3. Keine RLS-Prüfung über alle Tabellen.
+
+Optional ein vierter: Q2 in `pruefe.mjs` findet nur Spalten mit Namen aus der Wortliste.

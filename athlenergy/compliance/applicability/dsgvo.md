@@ -13,7 +13,12 @@ geprüft, dass die in `Demands:` genannten Tabellen, Funktionen und Routen exist
 Pflicht erfüllt ist. `Settled-by:` nennt die offenen Fragen in `ledger.md`. Wer der Verantwortliche
 ist (Frage 01), ist offen; Pflichten „des Verantwortlichen" binden, wer immer es ist, und
 `Flips-on:` nennt, was sich bei der Antwort ändert. Keine Zeile ist eine Rechtsberatung oder ein
-Urteil darüber, ob athlenergy eine Pflicht erfüllt.
+Urteil darüber, ob athlenergy eine Pflicht erfüllt. Durchgang 3 (2026-12-27, nach critical Runde 1)
+hat Wortlaut und `Settled-by:` berichtigt, keine Klasse: `cycle_access_log` hält nur Freigaben und
+Entzüge fest, ein Leseprotokoll für Zyklusdaten gibt es nicht; `Settled-by:` nennt jede Frage, die
+der `Scope:` braucht; die Einordnung von Leistungs- und Körperdaten ist Frage 19. Wo `Demands:` ein
+Werkzeug, eine Funktion oder ein Protokoll als wirkend nennt, ist am Quelltext geprüft, dass es tut,
+was dort steht (berichtigt: A05-03, A05-05, A05-07, A09-01, A25-01, A33-04, A33-08).
 
 ### DSGVO-A05-01
 Class:    binding
@@ -44,9 +49,11 @@ Flips-on: n/a
 ### DSGVO-A05-03
 Class:    binding
 Demands:  Jede Tabelle und jede Spalte mit Gesundheitsbezug steht mit ihrem Zweck in der Deklaration
-          `docs/datenschutz/gesundheitsdaten.md` (App-Repo); `scripts/datenschutz/pruefe.mjs` meldet
-          gegen die laufende Datenbank jede Tabelle oder Spalte mit Gesundheitsbezug außerhalb der
-          Deklaration. Kopien zählen als eigener Zweck und müssen benannt sein: `report_snapshots.payload`
+          `docs/datenschutz/gesundheitsdaten.md` (App-Repo). `scripts/datenschutz/pruefe.mjs` (Q2)
+          meldet gegen die laufende Datenbank nur Tabellen und Spalten außerhalb der Deklaration, deren
+          Name ein Wort seiner Liste trägt (`WORT`: injur, wellness, cycle, weight …); eine
+          Gesundheitsspalte mit anderem Namen findet es nicht, dort bleibt die Deklaration Handarbeit.
+          Kopien zählen als eigener Zweck und müssen benannt sein: `report_snapshots.payload`
           (jsonb mit den Zahlen eines Berichts), die PDF-Exporte (`lib/analytics/reportPdf`,
           `components/progress/PdfExportButton`), der ACWR-CSV-Export (`AcwrExportButton`) und die
           VBG-Datei (`lib/vbg/xlsx`). Prüfbar: Gibt es eine Spalte mit Gesundheitsbezug ohne Zweck in der
@@ -54,7 +61,7 @@ Demands:  Jede Tabelle und jede Spalte mit Gesundheitsbezug steht mit ihrem Zwec
 Scope:    Datensparsamkeit trifft athlenergy vor allem in den Kopien, die die App selbst erzeugt. Ob eine
           Spalte überhaupt erhoben werden soll, ist eine Produktentscheidung, die dieser Eintrag nicht
           trifft. Ob Leistungs- und Körperdaten (`diagnostics`, `profiles.weight_kg`) Gesundheitsdaten
-          sind, ist Frage 02.
+          sind, ist Frage 19.
 Flips-on: n/a
 
 ### DSGVO-A05-04
@@ -74,10 +81,13 @@ Flips-on: n/a
 Class:    binding
 Demands:  Für jede Tabelle der Deklaration und für die Kopien aus DSGVO-A05-03 gibt es eine benannte
           Speicherfrist und einen Mechanismus, der sie umsetzt (Funktion, Zeitplan oder dokumentierter
-          Handablauf mit Datum). Heute gibt es genau einen solchen Mechanismus,
-          `vbg_purge_consent_proof()` (0093) für `vbg_consents.proof_ip`/`proof_user_agent`, gesteuert
-          über `vbg_controller_settings.proof_retention_days`. Prüfbar je Tabelle: Frist genannt ja/nein,
-          Mechanismus vorhanden ja/nein. Ein auf `profiles.active = false` gesetztes Konto ist kein
+          Handablauf mit Datum). Heute gibt es dafür nur eine Funktion, `vbg_purge_consent_proof()`
+          (0093) für `vbg_consents.proof_ip`/`proof_user_agent`, gesteuert über
+          `vbg_controller_settings.proof_retention_days`; sie ist nur für `service_role` ausführbar
+          (0139), und nichts ruft sie auf: kein Zeitplan in den Migrationen, kein Aufruf in `src`, kein
+          Schritt in CI (ihr Kommentar sagt „Regelmaessig aufrufen, z. B. per Cron"). Ohne Aufruf setzt
+          sie keine Frist um; das ist eine Lücke. Prüfbar je Tabelle: Frist genannt ja/nein,
+          Mechanismus vorhanden und tatsächlich ausgelöst ja/nein. Ein auf `profiles.active = false` gesetztes Konto ist kein
           solcher Mechanismus: Seine Zeilen bleiben identifizierbar gespeichert.
 Scope:    Dass es Fristen geben muss, folgt aus dem Zitat; wie lang sie sind, ist Frage 13. Ausgeschiedene
           Athleten bleiben heute mit allen Zeilen im System, bis ein Admin `deleteAccount` ruft.
@@ -101,10 +111,16 @@ Flips-on: n/a
 ### DSGVO-A05-07
 Class:    binding
 Demands:  Die Einhaltung ist aus gespeicherten Daten nachweisbar, nicht aus Erinnerung: wer welche Akte
-          geöffnet und geändert hat (`akte_access_log`, `action` view/create/update/delete), wer welche
-          Zyklus-Freigabe erteilt oder entzogen hat (`cycle_access_log`), welche VBG-Exporte es gab
-          (`vbg_export_log`). Für Befinden, HRV, Diagnostik und Reha gibt es kein Lese- oder
-          Schreibprotokoll; das ist zu benennen oder zu bauen. Jede neue Gesundheitstabelle bekommt ihr
+          geöffnet und geändert hat (`akte_access_log`, `action` view/create/update/delete; heute nur
+          auf den Wegen, die eine Zeile schreiben: Akte-Seiten von Physio und Admin, Kurzakte
+          `admin/briefing-actions.ts`, Schreibaktionen über `audit()` in `akte/actions.ts`, ohne
+          Prüfung, ob der Eintrag gelang; Startseiten, Auswertungen, Exporte und direkte Abfragen über
+          PostgREST schreiben keine), welche Zyklus-Freigabe die Athletin erteilt oder entzogen hat
+          oder der Trigger entzog (`cycle_access_log`, `grant`/`revoke`/`auto_revoke`), welche
+          VBG-Exporte es gab (`vbg_export_log`, Zählung je Mannschaft und Halbjahr). Wer Zyklusdaten
+          gelesen hat, hält keine Tabelle fest: `cycle_access_log` protokolliert Freigaben, kein Lesen.
+          Für Zyklusdaten, Befinden, HRV, Diagnostik und Reha gibt es kein Lese- oder
+          Schreibprotokoll; das ist eine Lücke und zu benennen oder zu bauen. Jede neue Gesundheitstabelle bekommt ihr
           Protokoll mit, wenn sie entsteht. Prüfbar: Lässt sich für eine Person aus der Datenbank allein
           sagen, wer ihre Gesundheitsdaten gelesen und geschrieben hat?
 Scope:    Dazu gehören Verzeichnis (Art. 30) und Verträge (Art. 28), die keinen Code haben; dieser Eintrag
@@ -131,7 +147,7 @@ Demands:  Steht die Verarbeitung auf einem Vertrag mit der Person: Jedes Pflicht
 Scope:    Mit wem der Athlet einen Vertrag hat (Verein, athlenergy, keinen über die App), hängt an Frage 01;
           ob der Vertrag die Grundlage ist, an Frage 02.
 Flips-on: n/a
-Settled-by: Frage 02 (ledger.md)
+Settled-by: Fragen 01 und 02 (ledger.md)
 
 ### DSGVO-A06-03
 Class:    undetermined
@@ -166,10 +182,11 @@ Demands:  Steht eine Verarbeitung auf berechtigtem Interesse: Das Interesse ist 
           Abwägung dokumentiert, und bei Kindern ist sie besonders begründet (U19 in der App). Für
           Art.-9-Daten trägt lit. f allein nicht; dort braucht es zusätzlich eine Ausnahme nach Art. 9
           Abs. 2.
-Scope:    Kandidaten sind Leistungs- und Belastungsdaten ohne Gesundheitsbezug (`diagnostics`,
-          `load_entries`, `training_logs`); welche Grundlage gilt, ist Frage 02.
+Scope:    Kandidaten sind Leistungs- und Belastungsdaten (`diagnostics`, `load_entries`,
+          `training_logs`), soweit sie keine Gesundheitsdaten sind; ob sie es sind, ist Frage 19, welche
+          Grundlage gilt, Frage 02.
 Flips-on: n/a
-Settled-by: Frage 02 (ledger.md)
+Settled-by: Fragen 02 und 19 (ledger.md)
 
 ### DSGVO-A06-07
 Class:    undetermined
@@ -187,12 +204,13 @@ Demands:  Welche Tabellen und Spalten Gesundheitsdaten tragen, steht als Deklara
           `docs/datenschutz/gesundheitsdaten.md` (App-Repo), einschließlich der Gesundheitsspalten in
           anderen Tabellen (`profiles.injury_status`, `profiles.height_cm`, `profiles.weight_kg`) und
           der Protokolle mit Gesundheitsbezug (`akte_access_log`, `cycle_access_log`,
-          `cycle_access_grants`: wer wessen Zyklusdaten sehen darf). Prüfbar: `pruefe.mjs` meldet jede
-          Tabelle oder Spalte mit Gesundheitsbezug, die nicht deklariert ist, und jede deklarierte, die
-          es nicht mehr gibt.
+          `cycle_access_grants`: wer wessen Zyklusdaten sehen darf). Prüfbar: Fehlt eine Tabelle oder
+          Spalte mit Gesundheitsbezug in der Deklaration, oder steht dort eine, die es nicht mehr gibt?
+          `pruefe.mjs` (Q2) findet Letzteres vollständig, Ersteres nur, wenn der Name ein Wort seiner
+          Liste (`WORT`) trägt; der Rest ist Handarbeit.
 Scope:    athlenergy verarbeitet Gesundheitsdaten: Verletzungsakte (`injuries` und Folgetabellen),
-          Physio, Reha, Schmerz, Anamnese, Befinden, HRV, Zyklus (`cycle_*`). Ob Leistungstests und
-          Körpergewicht dazugehören, ist Frage 02. Die drei Protokolltabellen fehlen in der heutigen
+          Physio, Reha, Schmerz, Anamnese, Befinden, HRV, Zyklus (`cycle_*`). Ob Leistungstests (CMJ,
+          Sprint), RPE und Trainingslast, GPS-Werte und Körpergewicht dazugehören, ist Frage 19. Die drei Protokolltabellen fehlen in der heutigen
           Deklaration (B-07, nicht Teil dieser Aufgabe).
 Flips-on: n/a
 
@@ -214,10 +232,11 @@ Demands:  Steht die Verarbeitung von Gesundheitsdaten angestellter Spieler auf A
           Sozialrecht: Die Vorschrift ist benannt, und die App trennt angestellte von nicht angestellten
           Athleten dort, wo die Grundlage verschieden ist (heute kennt `profiles` keinen solchen Status).
           RLS beschränkt den Zugriff auf die, die die Vorschrift nennt.
-Scope:    Befund A1 nennt lit. b mit § 26 Abs. 3 BDSG als Kandidaten für Vertragsspieler; das BDSG ist ein
-          späterer Durchgang. Ob Spieler Beschäftigte sind und frei einwilligen können, ist Frage 03.
+Scope:    Befund A1 nennt lit. b mit § 26 Abs. 3 BDSG als Kandidaten für Vertragsspieler (gleiche Frage
+          wie BDSG-026-06). Ob es angestellte Spieler gibt, ist der Tatsachenteil von Frage 03; ob
+          Arbeits- oder Sozialrecht die Verarbeitung trägt, Frage 02.
 Flips-on: n/a
-Settled-by: Frage 03 (ledger.md)
+Settled-by: Fragen 02 und 03 (ledger.md)
 
 ### DSGVO-A09-04
 Class:    excluded
@@ -258,8 +277,8 @@ Settled-by: Frage 02 (ledger.md)
 Class:    undetermined
 Demands:  Stützt sich eine Verarbeitung auf ein erhebliches öffentliches Interesse nach nationalem Recht:
           Die Vorschrift ist benannt, und die dort verlangten Schutzmaßnahmen sind je Tabelle zugeordnet.
-Scope:    Das BDSG (§ 22) kann solche Grundlagen tragen; es ist ein späterer Durchgang. Welche Grundlage
-          gilt, ist Frage 02.
+Scope:    Das BDSG (§ 22 Abs. 1 Nr. 1 Buchst. d) kann solche Grundlagen tragen (BDSG-022-04). Welche
+          Grundlage gilt, ist Frage 02.
 Flips-on: n/a
 Settled-by: Frage 02 (ledger.md)
 
@@ -274,7 +293,7 @@ Demands:  Stützt sich die Verletzungsakte auf Art. 9 Abs. 2 lit. h: Akte, Anamn
 Scope:    Betrifft den Physio- und Akte-Bereich. Welche Grundlage gilt, ist Frage 02; ob Trainer und
           Athletiktrainer der Schweigepflicht unterliegen, ist Frage 07.
 Flips-on: n/a
-Settled-by: Frage 02 (ledger.md)
+Settled-by: Fragen 02 und 07 (ledger.md)
 
 ### DSGVO-A09-10
 Class:    undetermined
@@ -945,8 +964,10 @@ Demands:  Wo die App auf Einwilligung baut, ist je Person und Zweck nachweisbar,
           `profiles.consent_accepted_at`, einen Zeitpunkt ohne Fassung und ohne Zweck. Prüfbar: Lässt
           sich für jeden Einwilligungsweg der angenommene Wortlaut zu einem vergangenen Datum
           rekonstruieren?
-Scope:    Die App verarbeitet heute nachweislich auf Einwilligung: Der VBG-Export lässt Athleten ohne
-          erteilte Einwilligung aus (`vbg_export_log.excluded_count`). Ob Einwilligung für die übrigen
+Scope:    Die App verarbeitet laut Code heute auf Einwilligung: Der VBG-Export lässt Athleten ohne
+          erteilte Einwilligung aus (`vbg_export_log.excluded_count`). Ob er im echten Betrieb benutzt
+          wird, ist eine Vermutung, die kein Agent prüfen kann; diese Abfrage bestätigt oder widerlegt
+          sie: `select count(*) from public.vbg_export_log;`. Ob Einwilligung für die übrigen
           Gesundheitsdaten die Grundlage ist, ist Frage 02; die Altfassung hielt die ganze Zeile deshalb
           für ungeklärt, für den VBG-Weg ist der Auslöser aber schon erfüllt. `consent_records` (0077)
           dient der Zustimmung von Physios (`physio-v1`), nicht der der Athleten.
@@ -999,16 +1020,23 @@ Flips-on: Antwort auf Frage 02, dass die VBG-Weitergabe nicht auf Einwilligung s
 
 ### DSGVO-A07-06
 Class:    binding
-Demands:  Keine Funktion, die keine Gesundheitsdaten braucht (Trainingsplan, Einheiten, Fortschritt),
-          ist an eine Einwilligung geknüpft, die sie nicht braucht. Konkret: Die App prüft
-          `vbg_consents` nur im VBG-Export (`lib/vbg`, `admin/progress/vbg/export-actions`), nirgends
-          sonst; der Zugang zur App (`src/app/page.tsx`, `lib/auth.ts`, Sperre bei fehlendem
-          `profiles.consent_accepted_at`) hängt nicht an der Einwilligung in §4 (anonymisierte
-          Statistik) auf `/consent`. Prüfbar: Welche Lesestelle von `consent_accepted_at` oder
-          `vbg_consents` sperrt eine Funktion, und braucht diese Funktion die Daten?
-Scope:    `/consent` bündelt heute Nutzungsbedingungen, Haftungsausschluss und die Einwilligung in die
-          statistische Nutzung in einem Haken, und ohne ihn ist die App gesperrt. Ob angestellte Spieler
-          überhaupt frei einwilligen können, ist Frage 03.
+Demands:  Ist eine Funktion an eine Einwilligung in eine Verarbeitung geknüpft, die sie nicht braucht,
+          ist festgehalten, warum die Einwilligung trotzdem freiwillig ist (Frage 05; bei angestellten
+          Spielern auch Frage 03). Heute ist das der Fall: Der Zugang zur ganzen App (`lib/auth.ts`,
+          `src/app/page.tsx`: ohne `profiles.consent_accepted_at` Umleitung auf `/consent`, für Physios
+          auf `/consent/physio`) hängt für jede Rolle außer `physio` an
+          einem Haken, der die Einwilligung in die anonymisierte Statistik (§4) mit
+          Nutzungsbedingungen und Haftungsausschluss bündelt. `vbg_consents` lesen der VBG-Bereich
+          (`admin/progress/vbg/*`), der Beleg (`/einwilligung/[token]/beleg`) und die Kurzakte
+          (`lib/briefing/load.ts`, zeigt den Stand); keiner sperrt damit eine Funktion außerhalb des
+          VBG-Exports. Prüfbar: Ist für jede Lesestelle von `consent_accepted_at` oder `vbg_consents`,
+          die eine Funktion sperrt, festgehalten, ob die Funktion die Daten braucht, und wenn nicht,
+          warum die Einwilligung trotzdem freiwillig ist?
+Scope:    Art. 7 Abs. 4 ist eine Abwägungsregel („utmost account shall be taken"), kein Verbot. Ob der
+          gebündelte Haken auf `/consent` die Einwilligung unwirksam macht, ist Frage 05, bei
+          angestellten Spielern auch Frage 03 (Tatsache und Freiwilligkeit); diese Zeile entscheidet
+          das nicht. `binding`, weil der Auslöser laut Code erfüllt ist (Verarbeitung auf
+          Einwilligung, DSGVO-A07-01) und die Abwägung heute zu dokumentieren ist.
 Flips-on: Antwort auf Frage 02, dass keine Verarbeitung der App mehr auf Einwilligung steht.
 
 ### DSGVO-A08-01
@@ -1020,8 +1048,10 @@ Demands:  Steht eine Verarbeitung der App auf Art. 6 Abs. 1 lit. a und wird die 
           „die Einwilligung deiner/deines Erziehungsberechtigten"; der VBG-Weg verlangt Sorgeberechtigte
           (`vbg_consents.scope = 'guardian'`, `guardian2_*`, `sole_custody`). `profiles.birthdate` ist
           optional (0010).
-Scope:    Athleten nutzen die App selbst, darunter U19 und jünger. Ob überhaupt eine Verarbeitung auf
-          Art. 6 Abs. 1 lit. a steht, ist Frage 02.
+Scope:    Athleten nutzen die App selbst, darunter U19 und jünger. Verarbeitung auf Art. 6 Abs. 1 lit. a
+          gibt es laut Code heute (DSGVO-A06-01: VBG-Weitergabe, Statistik aus `/consent` §4); offen
+          ist, ob die App Athleten unter 16 im Sinne des Zitats „directly" angeboten wird und wie weit
+          die Prüfung der Zustimmung gehen muss: Frage 04.
 Flips-on: n/a
 Settled-by: Frage 04 (ledger.md)
 
@@ -1094,8 +1124,12 @@ Class:    binding
 Demands:  Datenschutz ist in die Verarbeitung eingebaut, schon bei der Planung: Jede neue Tabelle mit
           Personendaten hat ab ihrer Migration `enable row level security` und Policies über die Helfer
           (DSGVO-A05-06); Pseudonymisierung, wo Daten die App verlassen (`profiles.vbg_code` im
-          VBG-Export); Zyklus-Einzelheiten nur über Freigabe (`cycle_can_see`). Prüfbar:
-          `scripts/test-migrations.mjs` und `angriffe.mjs` schlagen bei einer neuen Tabelle ohne RLS an.
+          VBG-Export); Zyklus-Einzelheiten nur über Freigabe (`cycle_can_see`). Prüfbar: Hat jede
+          Tabelle in `public` `relrowsecurity = true`, und schlägt ein Werkzeug an, wenn eine neue
+          Tabelle ohne RLS entsteht? Heute prüft das keines für alle Tabellen:
+          `scripts/test-migrations.mjs` prüft Klammern, `grant` und `security definer`,
+          `scripts/sicherheit/angriffe.mjs` greift ausgewählte Tabellen an, `pruefe.mjs` (Q1) liest
+          RLS nur für die deklarierten Gesundheitstabellen. Das ist eine Lücke.
 Scope:    Gilt für jede Migration ab heute; eine nachträglich angehängte Regel genügt nicht.
 Flips-on: n/a
 
@@ -1386,7 +1420,7 @@ Demands:  Ist athlenergy Auftragsverarbeiter und gehen Daten in ein Drittland: D
           und Garantien.
 Scope:    Hängt an Frage 01 und an Frage 12.
 Flips-on: n/a
-Settled-by: Frage 01 (ledger.md)
+Settled-by: Fragen 01 und 12 (ledger.md)
 
 ### DSGVO-A30-13
 Class:    undetermined
@@ -1438,10 +1472,15 @@ Flips-on: n/a
 
 ### DSGVO-A32-03
 Class:    binding
-Demands:  Vertraulichkeit: wie DSGVO-A05-06, per Probe je Rolle belegt. Integrität: Keine Rolle schreibt
-          in Gesundheitstabellen von Athleten fremder Mannschaften, `anon` schreibt nirgends; belegt per
+Demands:  Vertraulichkeit: wie DSGVO-A05-06, per Probe je Rolle belegt; dazu endet der Zugang mit der
+          Zuordnung: Ein Betreuer, den ein Admin aus `staff_teams` oder `staff_clubs` entfernt, liest
+          danach keine Daten dieser Mannschaft mehr, und ein Konto mit `profiles.active = false` liest
+          nichts mehr (`lib/auth.ts` leitet in der App sofort um; ob ein noch gültiges Zugangstoken über
+          PostgREST weiter liest, zeigt nur eine Probe). Integrität: Keine Rolle schreibt in
+          Gesundheitstabellen von Athleten fremder Mannschaften, `anon` schreibt nirgends; belegt per
           Probe mit zurückgerolltem Schreibversuch (`scripts/sicherheit/angriffe.mjs`). Verfügbarkeit und
-          Belastbarkeit: DSGVO-A32-04.
+          Belastbarkeit: DSGVO-A32-04. Prüfbar per Probe auf dem lokalen Stack: Liest ein Betreuer nach
+          dem Entfernen aus `staff_teams` noch Gesundheitsdaten dieser Mannschaft?
 Scope:    Die Proben gegen den lokalen Stack sind der Beleg; das SQL zu lesen reicht nicht. Über die echte
           Datenbank sagen sie nur als Vermutung etwas.
 Flips-on: n/a
@@ -1471,7 +1510,13 @@ Demands:  Bei der Bewertung des Schutzniveaus sind die Risiken benannt, die athl
           Offenlegung durch Exporte (PDF, CSV, VBG-Datei), Offenlegung durch Token in URLs (Befund C4),
           Offenlegung in Protokollen und Fehlermeldungen (Vercel-Logs, `console.*` in Server-Code).
           Prüfbar: Gibt es zu jedem dieser Risiken eine benannte Maßnahme oder eine begründete Annahme?
-Scope:    Die Liste ist der Ausgangspunkt, nicht abschließend.
+Scope:    Die Liste ist der Ausgangspunkt, nicht abschließend. Zu den Exporten über viele Personen, laut
+          Code: VBG-Datei (`admin/progress/vbg/export-actions.ts`, protokolliert als Zählung in
+          `vbg_export_log`), ACWR-CSV (`admin/monitoring/export-actions.ts`), Team-Bericht
+          (`admin/analyse/report-actions.ts`) und Fortschritts-Export
+          (`admin/progress/export-actions.ts`) schreiben keine Protokollzeile. Ob ein Exportprotokoll
+          die Maßnahme ist, entscheidet diese Zeile nicht; sie verlangt, dass das Risiko eine Antwort
+          hat (aus BDSG-042-01 hierher verschoben, Durchgang 3).
 Flips-on: n/a
 
 ### DSGVO-A32-07
@@ -1511,9 +1556,14 @@ Flips-on: Antwort auf Frage 01 (athlenergy Auftragsverarbeiter): athlenergy meld
 ### DSGVO-A33-04
 Class:    binding
 Demands:  Bei einer Panne lassen sich Art und ungefähre Zahl der betroffenen Personen und Datensätze
-          bestimmen: je Tabelle und Mannschaft zählbar, ohne Personendaten offenzulegen; die Protokolle
-          (`akte_access_log`, `cycle_access_log`) zeigen Zugriffe auf Akte und Zyklus. Für Tabellen ohne
-          Protokoll ist der Umfang nur als Obergrenze bestimmbar, und das ist zu benennen.
+          bestimmen: je Tabelle und Mannschaft zählbar, ohne Personendaten offenzulegen. Was die
+          Protokolle dazu beitragen: `akte_access_log` zeigt, wer eine Akte auf einem protokollierten
+          Weg geöffnet oder geändert hat (Akte-Seiten von Physio und Admin, Kurzakte,
+          Schreibaktionen; nicht Startseiten, Auswertungen, Exporte, direkte Abfragen über
+          PostgREST); `cycle_access_log` zeigt nur Freigaben und Entzüge, kein Lesen. Lesezugriffe auf
+          Zyklusdaten protokolliert keine Tabelle; das ist eine Lücke. Für Zyklusdaten, für die Akte
+          außerhalb der protokollierten Wege und für Tabellen ohne Protokoll ist der Umfang nur als
+          Obergrenze bestimmbar (wer hätte lesen können), und das ist zu benennen.
 Scope:    Die Zählung läuft gegen die echte Datenbank, also durch HG.
 Flips-on: n/a
 
@@ -1543,8 +1593,10 @@ Flips-on: n/a
 Class:    binding
 Demands:  Jede Datenpanne wird dokumentiert (Fakten, Auswirkungen, Abhilfe), auch eine, die nicht gemeldet
           werden muss, an einem festen Ort außerhalb der Datenbank, die betroffen sein kann.
-          Zugriffsprotokolle (`akte_access_log`, `cycle_access_log`) helfen, den Umfang festzustellen;
-          für Befinden, HRV, Reha und Diagnostik gibt es keine.
+          `akte_access_log` hilft, den Umfang festzustellen, soweit der Weg protokolliert ist
+          (DSGVO-A33-04); `cycle_access_log` hält nur Freigaben und Entzüge fest. Für Lesezugriffe auf
+          Zyklusdaten und für Befinden, HRV, Reha und Diagnostik gibt es kein Zugriffsprotokoll; das ist
+          eine Lücke.
 Scope:    Gilt für den Verantwortlichen (Frage 01); die Dokumentation ist Betrieb, nicht Code.
 Flips-on: n/a
 
@@ -1586,7 +1638,7 @@ Demands:  Ist eine Beauftragte benannt und eine Folgenabschätzung nötig: Ihr R
           Folgenabschätzung festgehalten.
 Scope:    Hängt an Frage 11 und an Frage 10.
 Flips-on: n/a
-Settled-by: Frage 11 (ledger.md)
+Settled-by: Fragen 10 und 11 (ledger.md)
 
 ### DSGVO-A35-03
 Class:    undetermined
@@ -1742,7 +1794,7 @@ Demands:  Ob die Kerntätigkeit des Verantwortlichen oder Auftragsverarbeiters i
 Scope:    Für einen Sportverein ist Sport die Kerntätigkeit, für athlenergy die Verarbeitung selbst; wessen
           Kerntätigkeit zählt, hängt an Frage 01, der Umfang an Frage 10.
 Flips-on: n/a
-Settled-by: Frage 11 (ledger.md)
+Settled-by: Fragen 01, 10 und 11 (ledger.md)
 
 ### DSGVO-A37-03
 Class:    undetermined
@@ -1751,16 +1803,17 @@ Demands:  Ist eine Datenschutzbeauftragte zu benennen, ist sie benannt, und ihr 
 Scope:    Kerntätigkeit und Umfang sind die Kriterien; für einen Sportverein ist die Kerntätigkeit Sport,
           für athlenergy die Verarbeitung selbst. Wessen Kerntätigkeit zählt, hängt an Frage 01.
 Flips-on: n/a
-Settled-by: Frage 11 (ledger.md)
+Settled-by: Fragen 01 und 11 (ledger.md)
 
 ### DSGVO-A37-04
 Class:    undetermined
-Demands:  Verlangt nationales Recht eine Beauftragte (das BDSG regelt das, späterer Durchgang), oder wird
-          sie freiwillig benannt: Sie ist benannt und ihr Kontakt veröffentlicht (DSGVO-A37-06).
+Demands:  Verlangt nationales Recht eine Beauftragte (BDSG-038-01, -038-02), oder wird sie freiwillig
+          benannt: Sie ist benannt und ihr Kontakt veröffentlicht (DSGVO-A37-06).
 Scope:    Ob eine Pflicht nach nationalem Recht besteht, hängt an Tatsachen des Vereins (Zahl der Personen,
-          die regelmäßig Daten verarbeiten) und an der Folgenabschätzung; Frage 11.
+          die regelmäßig Daten verarbeiten; Frage 11), an der Folgenabschätzung (Frage 10) und daran, ob
+          anonymisierte Daten geschäftsmäßig übermittelt werden (Frage 17), wie in BDSG-038-02.
 Flips-on: n/a
-Settled-by: Frage 11 (ledger.md)
+Settled-by: Fragen 10, 11 und 17 (ledger.md)
 
 ### DSGVO-A37-05
 Class:    undetermined
@@ -1852,7 +1905,7 @@ Class:    undetermined
 Demands:  Ist eine Beauftragte benannt: Sie berät zur Folgenabschätzung und überwacht deren Durchführung.
 Scope:    Hängt an Frage 11 und an Frage 10.
 Flips-on: n/a
-Settled-by: Frage 11 (ledger.md)
+Settled-by: Fragen 10 und 11 (ledger.md)
 
 ### DSGVO-A39-04
 Class:    undetermined

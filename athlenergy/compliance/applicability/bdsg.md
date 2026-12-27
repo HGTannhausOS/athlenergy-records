@@ -13,7 +13,10 @@ Bewertet am 2026-12-27 für athlenergy (ath-pz7.4, Durchgang 2), alle 75 Einträ
 übernommen. Am Code ist nur geprüft, dass die in `Demands:` genannten Tabellen, Funktionen und Routen
 existieren, nicht, ob eine Pflicht erfüllt ist. `Settled-by:` nennt die offenen Fragen in `ledger.md`.
 Die DSGVO-Bewertung (`applicability/dsgvo.md`) ist die Grundlage; wo eine BDSG-Zeile eine DSGVO-Zeile
-ergänzt oder einschränkt, nennt sie deren ID.
+ergänzt oder einschränkt, nennt sie deren ID. Durchgang 3 (2026-12-27, nach critical Runde 1) hat
+Wortlaut und `Settled-by:` berichtigt, keine Klasse: `cycle_access_log` hält nur Freigaben und Entzüge
+fest, ein Leseprotokoll für Zyklusdaten gibt es nicht; BDSG-001-03 und -042-* verlangen nur noch, was
+ihr Zitat trägt.
 
 Anwendungsbereich, aus dem Text entschieden: Teil 2 gilt für nichtöffentliche Stellen (§ 1 Abs. 1 Satz 2,
 § 2 Abs. 4). Bei jeder Antwort auf Frage 01 (Verein, athlenergy, beide) ist der Verantwortliche eine
@@ -57,18 +60,22 @@ Flips-on: Ein Verein oder Verantwortlicher ohne Verarbeitung im Inland (Verein i
 
 ### BDSG-001-03
 Class:    binding
-Demands:  Schweigepflichten, die nicht auf Gesetz beruhen, gelten neben dem BDSG weiter. In athlenergy ist
-          das die Vertraulichkeit, die Physios mit den Bedingungen auf `/consent/physio` (Abschnitt 3,
-          versioniert in `consent_records`) übernehmen. Die App hält, was diese Bedingungen
-          zusichern: Abschnitt 2 sagt „Jeder Zugriff auf Verletzungsakten wird protokolliert", also
-          hinterlässt jedes Öffnen einer Akte durch jede Rolle eine Zeile in `akte_access_log`; Abschnitt
-          3 sagt, Informationen an Trainer und Athletiktrainer gehen nur „über die dafür vorgesehenen
-          Funktionen der App (z. B. Übergaben, Notizen)", also gibt es eine abschließende Liste dieser
-          Wege. Prüfbar: Gibt es einen Leseweg auf `injuries`, `injury_notes`, `physio_sessions` oder
-          `anamnesis_records`, der keine Zeile in `akte_access_log` schreibt (heute schreiben Seiten
-          und Aktionen die Zeile, kein Trigger)?
-Scope:    Gesetzliche Schweigepflichten (§ 203 StGB) bleiben ebenfalls unberührt; ob sie Physios,
-          Trainer oder Athletiktrainer treffen, ist Frage 07 und der StGB-Teil des Packs.
+Demands:  Keine eigene Anforderung an die App. § 1 Abs. 2 Satz 3 ist eine Vorrangregel: Gesetzliche
+          Geheimhaltungspflichten und Berufs- oder besondere Amtsgeheimnisse, die nicht auf Gesetz
+          beruhen, bleiben neben dem BDSG bestehen; keine Erlaubnis des BDSG (etwa § 22, § 26) hebt sie
+          auf. Für das Projekt heißt das nur: Wo eine solche Pflicht besteht, wird eine Zugriffsregel auf
+          Akte-Tabellen (`injuries`, `injury_notes`, `physio_sessions`, `anamnesis_records`) nicht allein
+          mit einer BDSG-Vorschrift begründet. Prüfbar: Begründet eine Zeile dieser Anwendbarkeit, eine
+          Policy oder ein Kommentar im Code den Zugriff einer Rolle auf diese Tabellen allein mit einer
+          BDSG-Erlaubnis, obwohl für die Rolle eine Schweigepflicht in Frage steht (Frage 07)?
+Scope:    Welche Schweigepflicht wen trifft (§ 203 StGB für Physios, Trainer, Athletiktrainer), ist
+          Frage 07 und der StGB-Teil des Packs, nicht diese Zeile. Ob die Vertraulichkeit, die Physios
+          auf `/consent/physio` (Abschnitt 3, versioniert in `consent_records`) übernehmen, ein
+          „Berufsgeheimnis, das nicht auf gesetzlichen Vorschriften beruht" ist, ist eine Rechtsfrage,
+          die diese Zeile nicht entscheidet; die Zeile verlangt deshalb nicht, dass die App diese
+          Bedingungen einhält (Durchgang 2 hatte das ohne Kennzeichnung angenommen). Dass deren Satz
+          „Jeder Zugriff auf Verletzungsakten wird protokolliert" laut Code nicht stimmt (nur Akte-Seiten,
+          Kurzakte und Schreibaktionen schreiben `akte_access_log`), steht im Bericht als Hinweis an HG.
 Flips-on: n/a
 
 ### BDSG-022-01
@@ -150,9 +157,11 @@ Settled-by: Frage 02 (ledger.md)
 Class:    undetermined
 Demands:  Gilt § 22 und ist Nr. 2 gewählt: Für jede Tabelle der Deklaration lässt sich nachträglich
           feststellen, wer eine Zeile eingegeben, geändert oder entfernt hat. Heute gibt es das für die
-          Akte (`akte_access_log`, geschrieben von Seiten und Server-Aktionen, z. B. `akte/actions.ts`,
-          nicht von einem Trigger) und für Zyklus-Freigaben (`cycle_access_log`); für `wellness_entries`,
-          `hrv_entries`, `cycle_checkins`, `diagnostics`, `rehab_*` und `pain_reports` nicht. Prüfbar:
+          Akte nur auf den Wegen, die eine Zeile in `akte_access_log` schreiben (Server-Aktionen über
+          `audit()` in `akte/actions.ts`, „best effort": ein fehlgeschlagener Eintrag bleibt still; kein
+          Trigger), und für Änderungen der Zyklus-Freigaben (`cycle_access_log`: `grant`, `revoke`,
+          `auto_revoke`), nicht für die Zyklusdaten selbst; für `wellness_entries`, `hrv_entries`,
+          `cycle_checkins`, `diagnostics`, `rehab_*` und `pain_reports` gar nicht. Prüfbar:
           Hinterlässt ein direkter Schreibzugriff über PostgREST auf `injuries` (ohne die Server-Aktion)
           eine Protokollzeile? Wird Nr. 2 nicht gewählt, ist begründet, warum nicht.
 Scope:    Gilt in den Fällen des § 22 Abs. 1. Dieselbe Nachweisbarkeit verlangt die DSGVO für die
@@ -247,7 +256,7 @@ Demands:  Gilt § 22 und ist Nr. 10 gewählt: Für jede Übermittlung und jede V
 Scope:    Gilt in den Fällen des § 22 Abs. 1; Berichte an Dritte hängen zusätzlich an Frage 15, die
           Statistik an Frage 17.
 Flips-on: n/a
-Settled-by: Frage 02 (ledger.md)
+Settled-by: Fragen 02, 15 und 17 (ledger.md)
 
 ### BDSG-024-01
 Class:    conditional
@@ -287,23 +296,30 @@ Demands:  Sind Athleten oder Betreuer Beschäftigte (§ 26 Abs. 8: Arbeitnehmer,
           Personen, Auszubildende, auch ehemalige): Ihre Daten werden für das Beschäftigungsverhältnis nur
           verarbeitet, soweit erforderlich, und die App trennt Beschäftigte von anderen dort, wo die
           Grundlage verschieden ist (heute kennt `profiles` keinen solchen Status). Betrifft auch die
-          Protokolle über Betreuer: `akte_access_log.actor_id` und `cycle_access_log.staff_id` halten
-          fest, was ein Betreuer getan hat; ist er Beschäftigter, ist ihr Zweck (Datenschutzkontrolle,
-          nicht Leistungskontrolle) benannt.
+          Protokolle mit Daten über Betreuer: `akte_access_log.actor_id` hält fest, wer eine Akte auf
+          einem protokollierten Weg geöffnet oder geändert hat; `cycle_access_log.staff_id` ist der
+          Betreuer, dem eine Athletin Zyklusdaten freigegeben oder entzogen hat (geschrieben von der
+          Athletin oder vom Trigger aus 0133), nicht der, der etwas getan hat. Ein Protokoll, das
+          festhält, welcher Betreuer Zyklusdaten gelesen hat, gibt es nicht; das ist eine Lücke. Ist
+          der Betreuer Beschäftigter, ist der Zweck dieser Protokolle (Datenschutzkontrolle, nicht
+          Leistungskontrolle) benannt.
 Scope:    Vertragsspieler sind nach dem VBG-Prüfbericht (Befund A1) Arbeitnehmer des Vereins; ob es sie
-          in den Vereinen der App gibt, ist Frage 03. Ob Trainer, Athletiktrainer, Physios und Admins
-          Beschäftigte sind oder ehrenamtlich bzw. selbstständig arbeiten, ist neu: Frage 18 (Vorschlag
-          im Bericht).
+          in den Vereinen der App gibt, ist der Tatsachenteil von Frage 03. Ob Trainer,
+          Athletiktrainer, Physios und Admins Beschäftigte sind oder ehrenamtlich bzw. selbstständig
+          arbeiten, ist Frage 18.
 Flips-on: n/a
 Settled-by: Fragen 03 und 18 (ledger.md)
 
 ### BDSG-026-02
 Class:    conditional
 Demands:  Werden Daten eines Beschäftigten zur Aufdeckung einer Straftat verarbeitet (etwa
-          `akte_access_log` oder `cycle_access_log` ausgewertet, um einem Betreuer unbefugtes Lesen
-          nachzuweisen, vgl. BDSG-042-02): Die tatsächlichen Anhaltspunkte des Verdachts sind vorher
-          dokumentiert, und die Auswertung bleibt auf den Anlass begrenzt. Lesen kann
-          `akte_access_log` heute nur `is_strict_admin()` (0077); diese Grenze bleibt.
+          `akte_access_log` ausgewertet, um einem Betreuer unbefugtes Öffnen einer Akte nachzuweisen,
+          vgl. BDSG-042-02): Die tatsächlichen Anhaltspunkte des Verdachts sind vorher dokumentiert, und
+          die Auswertung bleibt auf den Anlass begrenzt. Lesen kann `akte_access_log` heute nur
+          `is_strict_admin()` (0077); diese Grenze bleibt. `cycle_access_log` taugt für einen solchen
+          Nachweis nicht: Es hält nur Freigaben und Entzüge der Athletin fest. Lesezugriffe auf
+          Zyklusdaten protokolliert keine Tabelle; ein Verdacht auf unbefugtes Lesen von Zyklusdaten
+          ließe sich aus der App heute nicht belegen, und das ist eine Lücke.
 Scope:    Setzt voraus, dass der Betreuer Beschäftigter ist (Frage 18) und ein Verdacht besteht.
 Flips-on: Ein Verdacht gegen einen beschäftigten Betreuer oder Spieler, für dessen Aufklärung Daten aus
           der App ausgewertet werden sollen.
@@ -377,9 +393,9 @@ Settled-by: Frage 03 (ledger.md)
 Class:    undetermined
 Demands:  Gilt § 26 Abs. 3 für Gesundheitsdaten angestellter Spieler: Die Maßnahmen nach § 22 Abs. 2 sind
           benannt wie in BDSG-022-05 bis -15, und das Dokument nennt diesen Fall.
-Scope:    Hängt an BDSG-026-06 und -026-07.
+Scope:    Hängt an BDSG-026-06 (Fragen 02 und 03) und -026-07 (Frage 03).
 Flips-on: n/a
-Settled-by: Frage 03 (ledger.md)
+Settled-by: Fragen 02 und 03 (ledger.md)
 
 ### BDSG-026-09
 Class:    undetermined
@@ -388,19 +404,25 @@ Demands:  Regelt eine Kollektivvereinbarung (Tarifvertrag, Betriebs- oder Dienst
           im Verzeichnis (DSGVO-A30-01) als Grundlage genannt, und die App verarbeitet nicht mehr, als sie
           erlaubt.
 Scope:    Im Code und in den Texten der App ist keine solche Vereinbarung genannt. Ob es sie in einem
-          Verein gibt, ist eine Tatsache des Vereins: Frage 18 (Vorschlag im Bericht). Art. 88 Abs. 2
-          bindet die Verhandlungspartner, nicht die App.
+          Verein gibt, für Betreuer oder für angestellte Spieler, ist eine Tatsache des Vereins: der
+          Tatsachenteil von Frage 18, der seit Durchgang 3 beide nennt; die Antwort darauf klärt die
+          Zeile (gibt es keine Vereinbarung, entfällt sie). Art. 88 Abs. 2 bindet die
+          Verhandlungspartner, nicht die App.
 Flips-on: n/a
 Settled-by: Frage 18 (ledger.md)
 
 ### BDSG-026-10
 Class:    undetermined
 Demands:  Verarbeitet die App Daten von Beschäftigten: Die Grundsätze aus Art. 5 sind für sie umgesetzt
-          wie in DSGVO-A05-01 bis -07, ausdrücklich auch für die Protokolle über Betreuer
-          (`akte_access_log`, `cycle_access_log`, `vbg_export_log.actor_id`): Zweck benannt,
-          Speicherfrist benannt (heute keine), Leser begrenzt (`akte_access_log` nur
-          `is_strict_admin()`). Prüfbar: Haben diese Protokolle eine Frist und eine Leseregel, die ihrem
-          Zweck entspricht?
+          wie in DSGVO-A05-01 bis -07, ausdrücklich auch für die Protokolle mit Daten über Betreuer:
+          `akte_access_log.actor_id` (wer eine Akte auf einem protokollierten Weg geöffnet oder geändert
+          hat), `vbg_export_log.actor_id` (wer exportiert hat), `cycle_access_log.staff_id` (wem eine
+          Athletin Zyklusdaten freigegeben oder entzogen hat; kein Protokoll dessen, was der Betreuer
+          gelesen hat, ein solches gibt es nicht, und das ist eine Lücke). Je Protokoll: Zweck benannt,
+          Speicherfrist benannt (heute keine), Leser begrenzt (`akte_access_log` und `vbg_export_log`
+          nur `is_strict_admin()`; `cycle_access_log` über `cycle_access_log_player` `for all` für die
+          Athletin auf eigenen Zeilen, 0086). Prüfbar: Haben diese Protokolle eine Frist und eine
+          Leseregel, die ihrem Zweck entspricht?
 Scope:    Hängt daran, ob Spieler (Frage 03) oder Betreuer (Frage 18) Beschäftigte sind.
 Flips-on: n/a
 Settled-by: Fragen 03 und 18 (ledger.md)
@@ -640,9 +662,9 @@ Class:    binding
 Demands:  Für jede Protokoll- und Sicherungsablage ist festgelegt, ob sie ausschließlich der
           Datensicherung oder Datenschutzkontrolle dient, denn davon hängt ab, ob sie in die Kopie nach
           DSGVO-A15-11 gehört: `akte_access_log` und `vbg_export_log` (Lesen nur
-          `is_strict_admin()`, kein Leser im App-Code, nur Einfügungen), `cycle_access_log` (die
-          Athletin liest eigene Zeilen über `cycle_access_log_player`), die Backups der echten
-          Datenbank. Nur für eine Ablage, die ausschließlich diesem Zweck dient, deren andere Nutzung
+          `is_strict_admin()`, kein Leser im App-Code, nur Einfügungen), `cycle_access_log` (Freigaben
+          und Entzüge, kein Leseprotokoll; kein Leser im App-Code, die Policy `cycle_access_log_player`
+          ist `for all` für die Athletin auf eigenen Zeilen), die Backups der echten Datenbank. Nur für eine Ablage, die ausschließlich diesem Zweck dient, deren andere Nutzung
           technisch ausgeschlossen ist und deren Auskunft unverhältnismäßig wäre, darf die Auskunft
           unterbleiben. Prüfbar: Liest irgendein Code-Pfad, eine Policy oder eine Funktion eines dieser
           Protokolle für einen anderen Zweck (Briefing, Leistungskontrolle, Anzeige an Betreuer)?
@@ -768,7 +790,7 @@ Demands:  Beschäftigt der Verantwortliche oder Auftragsverarbeiter in der Regel
 Scope:    Eine Tatsache des Vereins und von athlenergy; wer zählt, hängt an Frage 01. Ergänzt
           DSGVO-A37-04.
 Flips-on: n/a
-Settled-by: Frage 11 (ledger.md)
+Settled-by: Fragen 01 und 11 (ledger.md)
 
 ### BDSG-038-02
 Class:    undetermined
@@ -814,26 +836,30 @@ Flips-on: Antwort auf Frage 01: Wessen Anlagen gemeint sind, hängt am Verantwor
 
 ### BDSG-042-01
 Class:    binding
-Demands:  Daten vieler Personen kann niemand ohne Befugnis abziehen, und ein solcher Abzug ist
-          nachweisbar. Die Wege, die Daten vieler Athleten auf einmal liefern, sind benannt und begrenzt:
-          VBG-Datei (`admin/progress/vbg/export-actions.ts`), ACWR-CSV (`AcwrExportButton`,
-          `admin/monitoring/export-actions.ts`), PDF-Berichte (`admin/progress/export-actions.ts`,
-          `lib/analytics/reportPdf`); jede Server-Aktion prüft Rolle und Mannschaft. Protokolliert ist
-          heute nur der VBG-Export (`vbg_export_log`). Prüfbar: Gibt es einen Export über viele Personen
-          ohne Prüfung der Mannschaft oder ohne Protokollzeile?
-Scope:    Die Strafvorschrift richtet sich an Personen, die gewerbsmäßig handeln; für das Projekt folgt
-          daraus, dass Massenzugriffe begrenzt sind und der Verantwortliche einen Strafantrag (§ 42 Abs. 3)
-          mit Belegen stützen kann.
+Demands:  Keine eigene Anforderung an die App über DSGVO-A32-* hinaus. § 42 Abs. 1 bedroht Personen mit
+          Strafe, die Daten einer großen Zahl von Personen unbefugt übermitteln oder zugänglich machen
+          und dabei gewerbsmäßig handeln; eine Pflicht des Verantwortlichen, Massenwege zu begrenzen oder
+          zu protokollieren, enthält die Vorschrift nicht. Was das Projekt dafür tun muss, verlangen
+          DSGVO-A32-03 (Vertraulichkeit je Rolle und Mannschaft), -A32-06 (Risiko „Offenlegung durch
+          Exporte") und -A05-07 (Nachweis); das Audit wertet diese Zeile nicht eigens, sondern dort.
+Scope:    Die Strafvorschrift gilt heute für jeden, der mit Daten der App arbeitet, daher `binding`; sie
+          bindet Personen, nicht den Code. Durchgang 2 hatte aus ihr Pflichten zu Exportprotokollen
+          abgeleitet, die das Zitat nicht trägt (critical Runde 1); die Tatsachen zu den Exporten stehen
+          jetzt bei DSGVO-A32-06. Antragsberechtigt ist nach § 42 Abs. 3 auch der Verantwortliche; das
+          ist ein Recht, keine Pflicht.
 Flips-on: n/a
 
 ### BDSG-042-02
 Class:    binding
-Demands:  Unbefugte Verarbeitung durch Einzelne ist verhindert und nachweisbar: Der Service-Role-Schlüssel
-          bleibt auf dem Server (`createAdminClient` nur nach Prüfung von Rolle und Mannschaft); ein
-          Betreuer, dessen Zuordnung endet (`staff_teams`, `staff_clubs`, `access_until`), liest keine
-          Daten seiner früheren Mannschaft mehr; ein ausgeschiedenes Konto (`profiles.active = false`)
-          meldet sich nicht mehr an. Prüfbar per Probe auf dem lokalen Stack: Liest ein Betreuer nach dem
-          Entfernen aus `staff_teams` noch Gesundheitsdaten dieser Mannschaft?
-Scope:    Die Strafvorschrift verlangt Entgelt oder Bereicherungs- oder Schädigungsabsicht; die App kann
-          die Absicht nicht sehen, nur den Zugang begrenzen und belegen.
+Demands:  Keine eigene Anforderung an die App über DSGVO-A32-* hinaus. § 42 Abs. 2 bedroht Personen mit
+          Strafe, die nicht allgemein zugängliche Daten unbefugt verarbeiten oder erschleichen und dabei
+          gegen Entgelt oder mit Bereicherungs- oder Schädigungsabsicht handeln; eine Pflicht des
+          Verantwortlichen, das technisch zu verhindern oder nachzuweisen, enthält die Vorschrift nicht.
+          Was das Projekt dafür tun muss, verlangen DSGVO-A32-03 (Zugang endet mit der Zuordnung, per
+          Probe), -A32-07 (Service-Role-Schlüssel nur nach Prüfung von Rolle und Mannschaft) und
+          -A05-07 (Nachweis); das Audit wertet diese Zeile nicht eigens, sondern dort.
+Scope:    Wie BDSG-042-01: Die Vorschrift bindet Personen. Durchgang 2 hatte hier Prüfungen verlangt,
+          die zu DSGVO Art. 32 gehören; sie stehen jetzt bei DSGVO-A32-03 und -A32-07. `access_until`
+          ist dabei weggefallen: Es befristet Konten von Athleten, Mannschaften und Vereinen
+          (`lib/auth.ts` sperrt damit nur die Rolle `player`), nicht die Zuordnung eines Betreuers.
 Flips-on: n/a
