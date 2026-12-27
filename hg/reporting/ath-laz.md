@@ -543,3 +543,6 @@ Lead, 28.12.2026, Browser gegen die lokale Demodatenbank (Stand 1f68402), Datenb
 - 3a Satz leeren: im Nummernfeld nicht erreichbar ("Fertig" ist bei leerem Feld gesperrt); nur durch die Tests an der Aktion belegt. 3b "-": match, nur der letzte Satz weg.
 - 4 Wahl der Alternative bleibt: match. 5 Widerspruch, zuletzt gespeichert gilt: match. 6 ohne Aenderung: match, auch kein neuer Maximalwert.
 - 7 beide legen Satz 4 an, 8 dasselbe mit Neuladen aus dem Entwurf: match, Meldung "auch angelegt".
+
+### CI
+GitHub startet keine Laeufe (HG 27.12.2026: vorerst lokal). Lokal an 62d57f6, 28.12.2026: tsc ok, 125 von 125 Testskripten gruen (drei Teile), next build ok. Keine Migration, daher kein Datenbanklauf noetig.

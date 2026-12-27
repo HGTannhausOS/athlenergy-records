@@ -54,3 +54,36 @@ Blockers: none
 Blocked tool calls: none. Hinweis: Der erste Lauf von `node scripts/check.mjs -q` überschritt die 600 s des Werkzeugs, wurde in den Hintergrund verschoben und lief dort zu Ende. Keine Weigerung, nur Laufzeit (1288.6 s). Der zweite Lauf lief gleich im Hintergrund.
 
 Leftovers: Keine Dateien im Worktree außer den vier geänderten und `scripts/test-vbg-export-protokoll.mjs`. `.next/` hat `next build` erzeugt (Prüfartefakt). Im Scratch-Ordner liegen `rot-heute.txt`, `typprobe.ts`, `typprobe-ausgabe.txt`, `check-2.txt`, `build.txt` und dieser Bericht. Der Testlauf legt je Lauf ein Verzeichnis `vbg-export-*` im System-Temp an, wie `test-einheit-datum.mjs`.
+
+#### Critical 1 (13260e7)
+
+## Critical review — ath-pz7.19
+Reviewing: diff at 13260e7, depth quick, round 1
+Verdict: pass
+Findings:
+  - scripts/test-vbg-export-protokoll.mjs:16-19 — Problem: Der Dateikopf beschreibt Teil C mit drei Gegenproben ("altes Verhalten, Datei bei ok: false, ungefangener Wurf"). Im Skript stehen vier: „Absage durchgereicht“ (Zeile 245) fehlt im Kopf, ebenso der Fall „fremde Mannschaft“ in der Aufzählung von Teil B (Zeile 12). · Trigger: Wer nur den Kopf liest, weiß nicht, dass die Absage der Mannschaftsprüfung mitgeprüft wird. · Fix: Kopf um den Fall „fremde Mannschaft“ und die vierte Gegenprobe ergänzen. · Owner: backend · Class: h — reine Beschreibung, keine Prüfung fehlt, nichts ist erreichbar. · In diff: yes
+Class closed: n/a
+Evidence:
+  - `buildVbgExport` (src/app/admin/progress/vbg/export-actions.ts), alle Rückgabewege nach `grep -n "return\|throw"` gelesen: Z. 90, 91, 100, 134, 212, 244 und 614 geben `ok: false` nur mit `message` zurück. Fehler beim Lesen werfen (Z. 122, 145, 160, 171, 188, 312), dann fängt das Panel mit fester Meldung. Daten gibt es nur in Z. 617 (`ok: true`). Dorthin kommt man nur, wenn `protokollFehler` null bleibt: Das Insert wird erwartet (`await`), `error` setzt den Code, ein Wurf führt in den `catch` mit "Wurf". Ein Rückgabeweg mit Daten ohne gespeicherten Eintrag existiert nicht.
+  - Meldung und Server-Protokoll: Die Meldung ist eine feste Konstante (Z. 28–30), gleich dem Wortlaut aus dem Plan. Das Server-Protokoll (Z. 613) enthält nur den festen Text, "buildVbgExport" und den Code, "ohne Code" oder "Wurf". Keine Datenbankmeldung, kein Name, kein Gesundheitswert.
+  - Typ (src/lib/vbg/types.ts): eine Unterscheidung, bei der `ok: false` die Datenfelder als `?: never` führt. Gegen die Panel-Lesestellen (`res?.summary`, `res?.keyList`) gelesen: Sie bleiben gültig. Die Typprobe des Backends habe ich nicht wiederholt, `tsc` durfte ich laut Brief nicht laufen lassen.
+  - Panel (src/components/monitoring/VbgExportPanel.tsx): `run()` setzt zuerst `setRes(null)` (Z. 36). Damit sind die Datei, die Schlüsselliste und die Zusammenfassung eines früheren Erfolgs weg, bevor die neue Antwort kommt. Bei einer Absage ist `s` undefined: Die Karte mit „Erstellt“ und dem Knopf für die Schlüsselliste erscheint nicht, gezeigt wird nur `res.message` in Rot (Z. 120–122). Herunterladen nur bei `r.ok && r.base64 && r.filename` (Z. 50). Der entfernte Hinweis-Zweig hat keinen Rest: Import und Verwendung sind beide weg.
+  - Test: `node scripts/test-vbg-export-protokoll.mjs` → `OK – 39 Pruefungen gruen` (Exit 0), die 39 aus dem Bericht stimmen. Der Test lädt die echte Aktionsdatei, Attrappen ersetzen nur Datenbank, Anmeldung und Lader. Die Attrappe liefert wirklich Namen („Berta Beispiel“ in `withoutConsent`, „Anna Attrappe“ in der Schlüsselliste), also beweist ihr Fehlen bei der Absage etwas. Bei „fehler“ und „wurf“ wird eine Positivliste geprüft (Schlüssel genau `message, ok`). Damit fängt der Test den Fehler, den er nennt: Gegenprobe 1 entfernt den Abbruch, der Lauf endet dann im Erfolg mit Datenfeldern, und die Positivliste wird rot. Gegenprobe 2 fängt eine Datei bei `ok: false`, Gegenprobe 3 den ungefangenen Wurf. Jede Gegenprobe verlangt die benannte Prüfung, nicht irgendein Rot, und eine Ersetzung, die nicht greift, ist selbst rot (Z. 250). Durchgedacht, nicht laufen lassen: Fehlt das `await` vor dem Insert, ist `error` undefined. Dann wird „Eintrag fehler: ok false“ rot. Wird der Wurf im `catch` verschluckt (`protokollFehler` bleibt null), wird „Eintrag wurf: ok false“ rot. Beides deckt Teil B ab, auch ohne eigene Gegenprobe.
+  - `git status --untracked-files=all --short` nach dem Lauf: leer.
+Not checked: `tsc`, `check.mjs`, `next build` (laut Brief verboten wegen Last). Gegenproben selbst laufen lassen habe ich nicht, die Ausgabe mit `ZEIGE=1` habe ich nur im Bericht gelesen. Den übrigen Diff außerhalb der Liste (`test-actionguard.mjs`) habe ich nur überflogen. Die Rückgabe Z. 246 gibt `codeErr.message` an den Browser. Das stand schon vorher so, liegt nicht im Diff und ist eine Postgres-Meldung ohne Gesundheitswert, deshalb kein Befund. Device ist laut Plan nicht nötig. Ob die Absage im Panel gut aussieht, müsste ein Device-Durchgang zeigen.
+Blocked tool calls: none
+
+### Documentation
+
+## Documentation report — ath-pz7.19
+Did: `docs/aenderungen.md`: eine Zeile für `task/ath-pz7.19-vbg-export-protokoll` (28.12., Stand `13260e7`), ohne Migration. Dazu der Kommentar im Kopf von `scripts/test-vbg-export-protokoll.mjs` (außerhalb meiner Pfade, vom Lead beauftragt): Fall „fremde Mannschaft“ und vierte Gegenprobe „Absage durchgereicht“ ergänzt, nur Kommentar.
+Why: Diff `13260e7` (`export-actions.ts`, `types.ts`, `VbgExportPanel.tsx`, Tests); der Plan nennt nur `docs/aenderungen.md`. Die Zeile nennt, was ein Trainer sieht: ohne gespeicherten Eintrag keine Datei, nur die Meldung (Wortlaut aus dem Plan; im Diff nicht gegengelesen), ebenso bei Absage der Mannschaftsprüfung. Der Kopfkommentar entspricht den Fällen im Test (Zeilen 197–208, 244–246 vor der Änderung vorhanden).
+Grep nach altem Verhalten in `docs/**`, `ARCHITEKTUR.md`, `README.md` (`vbg_export_log`, `VbgExportResult`, `buildVbgExport`, Hinweis zum Protokoll): kein Text beschreibt den alten Hinweis-Weg; keine Korrektur nötig. `docs/aenderungen.md` Zeile ath-pz7.15 erwähnt den VBG-Hinweis nicht. `ARCHITEKTUR.md` Z. 543/562 nennen `ActionResult.hinweis` allgemein, das bleibt richtig.
+Test: `node scripts/test-vbg-export-protokoll.mjs` → „OK – 39 Pruefungen gruen“.
+Left for the lead: nichts markiert. In der Zeile steht „Stand `13260e7`“; bei weiteren Commits nachziehen. Kein Ergebnis wie „CI grün“ geschrieben.
+Task summary (draft for the user): Ohne gespeicherten Protokolleintrag gibt es keinen VBG-Export mehr: Scheitert der Eintrag, sieht der Admin (VBG-Export, /admin/progress/vbg) nur „Nicht exportiert: Der Protokolleintrag konnte nicht gespeichert werden. Bitte erneut versuchen.“ – keine Datei, keinen Nachweis, keine Namensliste. Dasselbe gilt bei einer Absage der Mannschaftsprüfung. Der Typ lässt ohne Erfolg keine Daten mehr zu, der Hinweis-Zweig im Export-Fenster entfällt. Zum Klicken: Desktop, Admin, VBG-Export, mit scheiterndem Eintrag (nur lokal herstellbar, Testskript deckt es ab).
+Questions raised: Die Zahl „39 Prüfungen“ stammt aus dem Lauf eben; die Meldungswortlaut-Angabe in der Zeile stammt aus dem Plan, nicht aus dem Diff geprüft. Sonst none.
+Blocked tool calls: none
+
+### CI
+GitHub startet keine Laeufe (HG 27.12.2026: vorerst lokal). Lokal an f52f361, 28.12.2026: tsc ok, 126 von 126 Testskripten gruen (drei Teile), next build ok. Keine Migration.
