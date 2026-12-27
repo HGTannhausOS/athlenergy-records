@@ -5,17 +5,17 @@ Lücken, die Code-Arbeit brauchen, stehen nicht hier, sondern in Beads (`source:
 
 | Datum | Register-ID / Datei | Eintrag | Stand |
 |---|---|---|---|
-| 2026-12-23 | — | Ordner angelegt mit dem Team-Setup (ath-3ch). Noch keine Anwendbarkeit geschrieben. | offen |
+| 2026-12-23 | — | Ordner angelegt mit dem Team-Setup (ath-3ch). DSGVO und BDSG bewertet am 27.12.2026 (ath-pz7.4). | erledigt |
 
 ## Offene Fragen an die Beratung
 
-Übernommen am 27.12.2026 aus dem alten `docs/datenschutz/README.md` (ath-pz7.4), Nummern unverändert. Gründe und Folgen für die App: https://claude.ai/artifact/4JHTW7SdrPaSmeMfmnV2up (privat, HG). `Settled-by:` nennt diese Nummern; neue Fragen beginnen bei 17. Bis zur Antwort wird nichts gebaut, das eine Antwort vorwegnimmt.
+Übernommen am 27.12.2026 aus dem alten `docs/datenschutz/README.md` (ath-pz7.4), Nummern unverändert. Gründe und Folgen für die App: https://claude.ai/artifact/4JHTW7SdrPaSmeMfmnV2up (privat, HG). `Settled-by:` nennt diese Nummern; 17 bis 19 kamen am 27.12.2026 dazu, 03 wurde um die Tatsachenfrage ergänzt; neue Fragen beginnen bei 20. Bis zur Antwort wird nichts gebaut, das eine Antwort vorwegnimmt.
 
 | Nr. | Frage | Stand |
 |---|---|---|
 | 01 | Wer ist verantwortlich (Verein, athlenergy, gemeinsam)? | offen |
 | 02 | Rechtsgrundlage für Gesundheitsdaten? | offen |
-| 03 | Freiwilligkeit bei angestellten Spielern? | offen |
+| 03 | **Tatsache (HG/Verein):** Gibt es in den Vereinen angestellte Spieler? (aus dem alten Eintrag BDSG-026-03) **Rechtsfrage:** Wenn ja, ist ihre Einwilligung freiwillig? | offen |
 | 04 | Minderjährige, Eltern? | offen |
 | 05 | Form der Einwilligung, Widerruf? | offen |
 | 06 | Wer sieht was? | offen |
@@ -29,5 +29,12 @@ Lücken, die Code-Arbeit brauchen, stehen nicht hier, sondern in Beads (`source:
 | 14 | Datenpannen? | offen |
 | 15 | Weitergabe? | offen |
 | 16 | Auskunft, Kopie? | offen |
-| 17 | Findet die in `/consent` (Abschnitt 4) angekündigte Nutzung anonymisierter Daten für Statistik, Wissenschaft und Produktverbesserung statt, wer sind die beauftragten Dritten, und worauf stützt sich die Anonymisierung (selbst eine Verarbeitung)? (aus der DSGVO-Bewertung, 27.12.2026) | offen |
-| 18 | Sind Trainer, Athletiktrainer, Physios und Admins Beschäftigte im Sinne von § 26 Abs. 8 BDSG oder ehrenamtlich bzw. selbstständig tätig, und regelt eine Kollektivvereinbarung die Nutzung der App? (aus der BDSG-Bewertung, 27.12.2026; Frage 03 betrifft nur Spieler) | offen |
+| 17 | **Tatsache (HG):** Findet die in `/consent` (Abschnitt 4, Wortlaut unten) angekündigte Nutzung anonymisierter Daten statt, und wer sind die beauftragten Dritten? **Rechtsfrage:** Worauf stützt sich die Anonymisierung, die selbst eine Verarbeitung ist, und trägt der Text als Einwilligung? (aus der DSGVO-Bewertung, 27.12.2026) | offen |
+| 18 | **Tatsache (HG, je Verein):** Sind Trainer, Athletiktrainer, Physios und Admins beim Verein oder bei athlenergy angestellt, ehrenamtlich oder selbstständig tätig? Regelt eine Kollektivvereinbarung (Tarifvertrag, Betriebs- oder Dienstvereinbarung) die Nutzung der App, für Betreuer oder für angestellte Spieler? **Rechtsfrage:** Gelten Übungsleiter mit Aufwandsentschädigung als arbeitnehmerähnlich (§ 26 Abs. 8 BDSG)? Ist § 26 Abs. 1 BDSG nach dem EuGH-Urteil C-34/21 noch anwendbar (Hinweis aus der Prüfung, hier nicht nachgelesen)? (aus der BDSG-Bewertung, 27.12.2026) | offen |
+| 19 | **Rechtsfrage:** Gehören Leistungstests (CMJ, Sprint), RPE und Trainingslast, GPS-Werte und Körpergewicht zu den Gesundheitsdaten nach Art. 9 DSGVO? (bisher unter Frage 02 mitgeführt; aus der Prüfung am 27.12.2026) | offen |
+
+**Wortlaut zu Frage 17** (`src/app/consent/page.tsx`, Abschnitt 4 „Datenverarbeitung & anonymisierte Statistik“, Stand a58282d):
+
+> Du willigst ein, dass deine in der App erfassten Daten (u. a. Stamm-, Trainings-, Leistungs- und Diagnostikdaten) zum Zweck der Bereitstellung der App verarbeitet werden. Darüber hinaus willigst du ausdrücklich ein, dass diese Daten in anonymisierter bzw. aggregierter Form – ohne Personenbezug – dauerhaft und zeitlich unbegrenzt zu statistischen, wissenschaftlichen, produktverbessernden und sonstigen analytischen Zwecken durch den Betreiber und von ihm beauftragte Dritte genutzt, ausgewertet und weitergegeben werden dürfen. Diese Einwilligung umfasst die Erstellung von Vergleichs-, Benchmark- und Normwerten. Anonymisierte Daten gelten nicht als personenbezogen; eine Rücknahme bezüglich bereits anonymisierter Daten ist technisch ausgeschlossen und nicht möglich.
+
+Ohne den einen Haken unter diesem Text (er umfasst auch Nutzungsbedingungen und Haftungsausschluss) ist die App gesperrt.

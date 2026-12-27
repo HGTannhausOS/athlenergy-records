@@ -7,7 +7,7 @@ folgt, und die Prüfmittel, die gegen athlenergy laufen.
 ```
 compliance/
   README.md          diese Datei: athlenergys Compliance-Tatsachen
-  applicability/     je Register-ID: Klasse, Anforderung, Umfang, Kippt-bei, Geklärt-durch für athlenergy
+  applicability/     je Register-ID: Class, Demands, Scope, Flips-on, Settled-by für athlenergy
   mapping/           wo jede bindende Zeile im Code landet, und die Kontrolle, die sie beobachtet
   probes/            lesende Proben gegen den lokalen Stack (über scripts/stack-env.sh)
   ledger.md          Korrekturen an Register und Anwendbarkeit, offene Fragen
@@ -28,8 +28,9 @@ Verantwortlich: HG — nur er hebt einen STOP des Gates auf und entscheidet übe
   mit Freigabe der Athletin; ob die Zyklus-Ampel ohne Freigabe zulässig ist, ist **offen: Frage 08**.
 - **Weitergabe:** einwilligungsbasiert an die VBG (`docs/vbg-einwilligung-pruefbericht.md` im App-Repo:
   19 Befunde, Rechtsgrundlage A1 offen).
-- **Stand 2026-12-23:** Noch keine Anwendbarkeit nach dem Pack geschrieben. Die Anwendbarkeitsdateien
-  entstehen in Compliance-Durchgängen, die HG beschließt, eine Register-Datei nach der anderen.
+- **Stand 2026-12-27:** DSGVO (229 Einträge) und BDSG (75) sind eingeordnet, die übrigen Register des Packs
+  noch nicht. Prüfen: `compliance-pack verify` und im App-Repo `scripts/datenschutz/pruefe-anwendbarkeit.mjs`.
+  Die Anwendbarkeitsdateien entstehen in Compliance-Durchgängen, die HG beschließt, eine Register-Datei nach der anderen.
 
 ## Altbestand
 
