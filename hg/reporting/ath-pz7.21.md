@@ -336,3 +336,125 @@ Not checked:
 - `docs`/`ARCHITEKTUR.md`: Der docs-Durchgang folgt.
 
 Blocked tool calls: none. Kein Aufruf wurde verweigert. Neu angelegt habe ich `/Users/lukaslue/.localgit/athlenergy-records/hg/reporting/evidence/ath-pz7.21/probe-runde2.mjs` (Beleg, der Lead committet ihn) und diesen Bericht. Die Probe legt Kopien in `os.tmpdir()/probe-r2-*` ab.
+
+### Device check
+Lead, 28.12.2026, Browser gegen die lokale Demodatenbank, Stand 37cfce1 (Backend 3 arbeitete gleichzeitig an den Meldungen); Skript `evidence/ath-pz7.21/messung-knopf.mjs`. Probezeilen danach entfernt (0 Reste, 3 328 Werte wie vorher).
+- iPad quer und Handy: Seite laeuft nicht ueber, Knopf 128 x 44 px; am Handy liegt er rechts ausserhalb und ist nur durch Wischen in der Tabelle zu erreichen (Knopf bei x = 485 von 393). Ob das fuer Betreuer am Handy genuegt: Design-Durchgang.
+- „Werte nachziehen“: Rueckfrage nennt bis zu 2 Werte; danach liegen beide beim Ziel als Einheit 2 (das Ziel hatte am selben Tag eine andere Messung, sie bleibt); Meldung nennt Zahl und Tag; Knopf verschwindet: match.
+- Ein erster Lauf mit Grossbuchstaben im Dateinamen hing nichts um. Kein Fehler der App: Beide Schreibwege speichern den Namen seit v1.34.0 klein geschrieben (git-Verlauf gelesen); die Probezeile war falsch.
+- Nicht gesehen: Meldung nach einem Abbruch (nur im Test).
+
+#### Backend 3
+
+## Backend report — ath-pz7.21 (Durchgang 3, die vier h-Befunde aus Critical 2 an 37cfce1)
+
+Did:
+- **Befund 1, Satz nach einem Abbruch** (`src/app/admin/monitoring/tracker/zuordnung-actions.ts`):
+  - Die Konstante `ERNEUT` ist jetzt die Funktion `erneut(playerId, zielName)`. Sie gibt „ Im Auswahlfeld „<Name>“ erneut wählen: Das hängt den Rest um und speichert die Zuordnung.“ zurück.
+  - Ohne Namen (Kader nicht gelesen, Name leer) heißt es „denselben Athleten“, bei `playerId` null „„überspringen““.
+  - Der Name kommt aus der vorhandenen Kaderabfrage: `select("id, active, name")` statt `"id, active"`. Das ist keine zusätzliche Runde. Es ist dieselbe Spalte, die die Seite im Auswahlfeld zeigt (`page.tsx:69`, `profiles.name`), getrimmt.
+  - Der Satz nennt weder den Knopf „Werte nachziehen“ noch den alten Athleten.
+- **Befund 4 (Brief Punkt 2), gleiche Datei:**
+  - Neue Hilfsfunktion `tageSatz(tage, fertig)`. Nach einem Lauf ohne Abbruch lautet der Satz wie bisher: „n Tage bekamen dabei eine weitere Einheit: …“. Nach einem Abbruch: „n Tage sollten dabei eine weitere Einheit bekommen: …“ (bzw. „Ein Tag sollte …“). Beides über `tageListe`.
+  - `neueTage` steht jetzt außerhalb von `run`, damit `nachFehler` es kennt.
+  - Die Abbruchmeldung hängt den Satz an, wenn schon etwas geschrieben sein kann: `stand.erledigt.length > 0 || !(e instanceof SchrittFehler) || e.unbekannt`. Das ist dieselbe Bedingung wie bisher für ERNEUT, nur ohne `!wenigerZeilen`.
+    - Darum kommen die Tage auch bei „Teilweise gespeichert … schon weg oder keine Berechtigung“, dort aber ohne „erneut wählen“.
+    - Bei „Nicht gespeichert.“ (nichts geschrieben) kommen keine Tage: Der zweite Lauf nennt sie dann selbst.
+  - Der Satz zu den doppelten lautet jetzt „ N Werte fallen weg: Dieselbe Messung stand schon beim Ziel oder wanderte mit.“ (vorher: „N Werte standen beim Ziel schon genau so und fallen weg.“). Er stimmt für alle Fälle:
+    - 2a gegen eine Einheit des Ziels: Sie stand schon dort.
+    - 2a gegen die erste behaltene Gruppe derselben Nummer: Sie wanderte mit.
+    - 2b gegen eine Einheit des Ziels, eine behaltene oder eine neue Gruppe: Sie stand schon dort oder wanderte mit.
+    - Zweiter Lauf nach Abbruch: Was im ersten Lauf wanderte, steht jetzt beim Ziel.
+- **Befund 3, Dateikopf** `src/lib/tracker/umhaengen.ts` (Z. 49–55):
+  - Der falsche Grund „Gelöscht wird erst nach allem Umhängen …“ ist ersetzt durch critical's Wortlaut: „Die erste gleiche Messung in der Sortierung wird nie gelöscht; ob sie noch bei der Quelle oder schon beim Ziel steht, ändert nichts.“
+  - Ein Halbsatz hält fest, dass die alte Begründung nicht trug (Mutation „Löschaufrufe zuerst“ grün in `probe-runde2.mjs`).
+  - Kein Code geändert.
+- **Befund 2 („bis zu n“):** nichts getan (Brief Punkt 4).
+- **Test** `scripts/test-tracker-umhaengen.mjs`:
+  - Grundstand: Die Profile tragen erfundene Namen (Ziel B „ Bea Ziel “ mit Leerzeichen am Rand, alter Athlet A „Anna Alt“). Neue Option `nameB`.
+  - B7 prüft den neuen Satz zu den doppelten wörtlich.
+  - In B13 kommen je Abbruch (26 Fälle) neue Prüfungen dazu:
+    - k=1/„fehler“: „nichts geschrieben, also keine Tage und kein „erneut wählen““.
+    - Alle anderen 25 Fälle:
+      - „nennt das Ziel im Auswahlfeld beim Namen“: der wörtliche Satz mit „Bea Ziel“, kein „Anna Alt“, kein „nachziehen“;
+      - „nennt die geplanten Tage mit weiterer Einheit“: wörtlich „ 5 Tage sollten dabei eine weitere Einheit bekommen: Di, 01.12.26, Mi, 02.12.26, Sa, 05.12.26 und 2 weitere.“, dieselben fünf Tage wie B7b;
+      - „Meldung sagt, was steht …“ verlangt jetzt „erneut wählen“.
+  - B31b und B34 suchen jetzt „erneut wählen“ statt „erneut speichern“. Sonst wären sie still grün geworden.
+  - Neu B37: Ziel ohne Namen (nur Leerzeichen) → „Im Auswahlfeld denselben Athleten erneut wählen:“, kein leeres „„““.
+  - Gegenproben (Teil C):
+    - neu „Kader ohne Namen gelesen“ (`select("id, active")`) → B13 „nennt das Ziel im Auswahlfeld beim Namen“ wird rot (für Punkt 1);
+    - neu „Abbruchmeldung ohne die geplanten Tage“ (`const tage = "";`) → B13 „nennt die geplanten Tage …“ wird rot (für Punkt 2);
+    - „erneut speichern auch bei weniger Zeilen“ und „Meldung ohne die Tage“ an den neuen Text angepasst.
+
+Why:
+- Nach einem Abbruch steht die Zuordnung noch auf A (Zuordnung zuletzt). Die Seite zeigt dann „Werte nachziehen“, und der Knopf zieht zu A. Der Satz muss also auf das Auswahlfeld und B zeigen. Das Auswahlfeld ruft die Aktion bei einer Änderung, A → B ist eine. Den Namen liest die Aktion aus derselben Abfrage, die ohnehin den Kader prüft. Damit gibt es keine zweite Quelle für den Namen und keine weitere Runde.
+- Die Tage stehen vor dem ersten Schreiben fest (`verteileUmhaengen`). Nur die Abbruchmeldung des ersten Laufs kann sie vollständig nennen.
+- Ein Sonderfall, nach Lesen der Abläufe: Ging die Antwort beim letzten Schritt (Zuordnung) verloren und wurde er doch ausgeführt, zeigt das Auswahlfeld nach dem Neuladen schon B. „B erneut wählen“ geht dann nicht, ist aber auch nicht nötig, denn alles steht. Der Satz bleibt kurz, wie der Brief verlangt. Ob er auf dem Bildschirm verwirrt, zeigt nur device.
+
+Evidence:
+- `TZ=UTC node scripts/test-tracker-umhaengen.mjs` → „319 Pruefungen ok (Tracker umhaengen; 561 gewollte Abbrueche protokolliert)“. Gelaufen am Endstand nach der letzten (Kommentar-)Änderung.
+- `TZ=Europe/Berlin node scripts/test-tracker-umhaengen.mjs` → dieselbe Zeile.
+- **Rot gegen die alte Aktion** (`git show HEAD:…zuordnung-actions.ts` → Scratch `zuordnung-actions-37cfce1.ts`; `TZ=UTC AKTION=<die Datei> node scripts/test-tracker-umhaengen.mjs`, Exit 1): „81 von 319 Pruefungen fehlgeschlagen“, Ausgabe in `rot-alte-aktion-3.txt` im Scratch. Rot waren:
+  - B7 (alter Satz zu den doppelten);
+  - in B13 je 25 Abbrüche: „Meldung sagt, was steht …“, „nennt das Ziel im Auswahlfeld beim Namen“, „nennt die geplanten Tage …“ (3 × 25 = 75);
+  - B37;
+  - 4 × „Gegenprobe … greift nicht“ (die Gegenproben brauchen den neuen Text).
+  - Gerechnet: 1 + 75 + 1 + 4 = 81.
+  - Grün blieb B13 k=1/„fehler“ „keine Tage und kein ‚erneut wählen‘“. Das ist gewollt: Diese Prüfung schützt vor einer zu breiten Bedingung.
+- Die Gegenproben laufen am Endstand mit (in den 319 enthalten, alle grün). Jede verlangt, dass die genannte Prüfung rot wird.
+- `node scripts/test-actionguard.mjs` → „OK – 99 Pruefungen gruen“. Die zwei Zeilen „Server-Action fehlgeschlagen: unbenannt Error“ davor sind gewollte Abbrüche des Tests.
+- `node scripts/test-ladezeit.mjs` → „ok – Ladezeit-Ratsche haelt (88 Seiten, 274 Runden, 741 Abfragen, 336 ohne Riegel; …)“. Die Kaderabfrage bekam nur eine Spalte, keine Runde.
+- `npx tsc --noEmit`: ohne Ausgabe, Exit 0.
+- Leser und Aufrufer (grep über `src`, `scripts`):
+  - `setNameMapping` rufen nur `NameMappingTable.tsx:79` und `:94` sowie der Test. Signatur und `MapResult` sind unverändert, die Seite zeigt `message` unverändert an.
+  - `ERNEUT` gibt es nicht mehr. Es wurde nur in dieser Datei benutzt.
+  - Den alten Satz „standen beim Ziel schon genau so“ fand der grep nur in der Aktion und im Test.
+- Nicht gelaufen (Brief): `check.mjs`, `next build`, die lokale Datenbank, device. Auch `test-schreibpruefung.mjs` nicht (nicht im Brief; die Aktion hat keine neue Schreibstelle).
+
+Questions raised:
+- Für den Lead, device: Den Satz nach einem Abbruch auf dem Bildschirm sehen. Nur ein simulierter Abbruch zeigt, ob „Im Auswahlfeld „<Name>“ erneut wählen“ neben dem sichtbaren Knopf „Werte nachziehen“ klar genug ist. Den Knopf selbst habe ich nicht angefasst (frontend).
+- Für docs, `ARCHITEKTUR.md`: Der Vorschlag aus Backend 2 gilt weiter. Neu ist nur, dass die Abbruchmeldung die geplanten Tage und das Ziel beim Namen nennt.
+- Am Rand, nicht angefasst (älter als dieser Durchgang): Bei genau 1 Wert heißt es „1 bereits importierte Werte umgehängt“ und jetzt „1 Werte fallen weg“, ohne Einzahl. Falls gewünscht, eine Zeile je Satz. Class h, Wortlaut.
+- Gesundheitsdaten: keine. Neu ist nur der Athletenname in der Rückmeldung an den Athletiktrainer der Mannschaft, der ihn im Auswahlfeld ohnehin sieht. Ins Server-Protokoll kommen weiter nur Vorgang und Code (`guard`). Im Test stehen nur erfundene Namen.
+
+Blockers: none
+
+Blocked tool calls: none. Kein Aufruf wurde verweigert. In meinen Scratch-Ordner habe ich `zuordnung-actions-37cfce1.ts` (alte Aktion für den Rot-Nachweis) und `rot-alte-aktion-3.txt` gelegt, dazu diesen Bericht. Der Test legt Kopien wie bisher in `os.tmpdir()/tracker-umhaengen-*` ab. Im Worktree sind nur die drei Dateien geändert (`scripts/test-tracker-umhaengen.mjs`, `src/app/admin/monitoring/tracker/zuordnung-actions.ts`, `src/lib/tracker/umhaengen.ts`). Nichts ist committet.
+
+### Documentation
+
+## Documentation report — ath-pz7.21
+
+Did:
+- `ARCHITEKTUR.md`, Abschnitt „GPS und Wochenbelastung“ (nach „Ist das ein echtes Datum?“): zwei neue Zeilen. (1) Umhängen von Tracker-Werten: `lib/tracker/umhaengen` (`verteileUmhaengen`, `schreibaufrufe`, `tageListe`) mit „doppelt“ (Teilmenge ODER symmetrisch gleich), kleinste freie Einheit höchstens 9, Bündel höchstens 150, nie etwas beim Ziel löschen, Zuordnung zuletzt, `setNameMapping`/`forgetNameMapping`, benannte Grenzen. (2) `lib/tracker/zuordnungAnzeige` (`zeilenAnzeige`, `bisZuWerte`, `frageText`, `summe`).
+- `ARCHITEKTUR.md`, Zeile „Import: steht ein Wert der Datei schon so in der App“: `gleichGespeichert` und `waehleEinheit` ergänzt (Zeile galt sonst unvollständig, `gleichGespeichert` beantwortet jetzt auch das Umhängen).
+- `ARCHITEKTUR.md`, Prüfwerkzeuge: eine Zeile für `test-tracker-umhaengen.mjs` und `test-tracker-zuordnung-anzeige.mjs` mit Grenzen.
+- `docs/aenderungen.md`: eine Zeile (28.12.), Migration „nein“.
+- `docs/fehlerarchiv.md`: eine Zeile, Muster „Halb umgestellt; Behauptung statt Rechnung“ (beide vorhandene Namen).
+- `docs/grosses-update.md`: nicht geändert (siehe Why).
+
+Why:
+- Diff `b6546b7...HEAD`: 8 Dateien, keine unter `supabase/` → keine Migration, kein Schritt im Fahrplan. Die Berichte nennen nichts für die echte Datenbank außer Vermutungs-Abfragen (in den Berichten, keine Eingriffe).
+- `docs/grosses-update.md` Z. 470–472 sagt, ein Umhängen „kann beim Ziel-Athleten die andere Einheit des Tages löschen“. Das gilt dort für den **alten Code** im Rückweg-Abschnitt und bleibt richtig; nicht geändert.
+- Funktionsnamen gegen `src/lib/tracker/umhaengen.ts`, `zuordnungAnzeige.ts` und `lib/import/abgleich.ts` per grep geprüft (`MAX_EINHEIT` 9, `BUENDEL` 150, `gleichGespeichert`, `waehleEinheit` vorhanden).
+- Zahlen im Fehlerarchiv stammen aus den Berichten (9 243 von 20 000; 1 200 gegen 300 → 1500; 319 Prüfungen, 561 Abbrüche; 3 000 Fälle). Nicht neu gerechnet, kein Test gelaufen (Maschine ausgelastet).
+- Die „1 200 bei A, 300 beim Ziel“ ist ein Rechenbeispiel aus Critical 1, kein echter Datenstand.
+
+Left for the lead:
+- In `docs/aenderungen.md` steht „implementiert, wartet auf CI und Prüfung“ im Branch-Feld: nach Gate B bitte auf den Stand bringen (nur der Lead schreibt Ergebnis).
+- Die Teststand-Zahl im Fehlerarchiv (319 Prüfungen) ist der Stand von Backend 3; falls später Änderungen kommen, nachziehen.
+
+Task summary (draft for the user):
+1. Zuordnungsseite (Betreuer, iPad/Desktop): Ein Tracker-Name einem anderen Athleten zuordnen hängt jetzt alle Werte dieses Namens in der Mannschaft mit um, auch über 1 000 Zeilen.
+2. Hat das Ziel am selben Tag schon eine Einheit, bekommt die umgehängte eine zweite (höchstens 9); dieselbe Messung fällt als doppelt weg, beim Ziel wird nichts gelöscht.
+3. Die Meldung nennt Zahlen und Tage; nach einem Abbruch steht dort, was passiert ist, und erneutes Wählen des Athleten macht es fertig.
+4. Neu: Knopf „Werte nachziehen“ (Rückfrage „bis zu n“), „Vergessen“ nur bei gespeicherter Zuordnung, „unbekannt“ statt 0 bei Zählfehler. Keine Migration.
+5. Offen: Handy zeigt den Knopf nur durch Wischen; gleichzeitige Aufrufe nicht geklammert; Zählung liest den ganzen Kader (ungemessen).
+
+Questions raised:
+- `scripts/ladezeit/budget.json` hebt `/admin/live/[dayId]` von 20 auf 22 Abfragen ohne Quelländerung dieser Aufgabe (Critical 2: kein verdecktes Zurückweichen, da `abfragen` keine Ratsche ist). Der Lead soll im Commit sagen, woher die Änderung kommt.
+- `docs/befunde.md`: keine `B-…`-Zeile dieser Aufgabe geprüft; wenn eine Zeile zum Umhängen existiert, bitte Status dort nachtragen (nicht gesucht, da Brief es nicht nannte).
+
+Blocked tool calls: none
+
+Lead: Der hoehere Wert bei /admin/live/[dayId] in budget.json (20 auf 22 Abfragen) stammt aus ath-pz7.18; `--budget` schreibt den Ist-Stand aller Seiten.

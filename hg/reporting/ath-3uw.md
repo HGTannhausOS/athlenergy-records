@@ -441,3 +441,33 @@ Not checked:
 Leftovers: Mein Lauf von `test-akte-protokoll.mjs` hat einen Ordner `akte-protokoll-*` im System-tmpdir hinterlassen, außerhalb des Repos. Das ist schon als Hygiene gemeldet (Backend 2, Questions).
 
 Blocked tool calls: none
+
+#### Backend 3
+
+## Backend report — ath-3uw (Durchgang 3, die zwei h-Befunde aus Critical 2 an 816a4c2)
+Did:
+- Befund 1, Variante (a), ohne neue Prüfung. Die Grenze steht jetzt an drei Stellen: „bei der Kurzakte prüft der Test nur die Aktion; den Weg über Provider und Modal prüft nur der Bildschirm“.
+  - `scripts/test-akte-protokoll.mjs`, Kopf „WAS BLEIBT“ (Z. 35-40, dazu den Absatz neu umbrochen, ohne den Wortlaut zu ändern). `BriefingProvider` und `PlayerBriefingModal` sind mit Namen genannt.
+  - Derselbe Satz am Kommentar in `pruefeVerdrahtung` (vorher Z. 502-503, jetzt Z. 504-507), nach „prüft Teil B“: „Mehr nicht: …“.
+  - `ARCHITEKTUR.md`, Zeile „Protokolliert jeder Weg …“ (Z. 565), als letzte Grenze angehängt.
+- Befund 2: In `docs/grosses-update.md`, Schritt ath-3uw-B, heißt der Satz jetzt „Wer gerade etwas einträgt (Akte, Termine …), wird beim Speichern auf die Zustimmungsseite geschickt, und die Eingabe ist verloren.“ Er steht weiter vor dem Marker `<!-- abfrage: ath-3uw-b -->`. Marker und SQL sind unberührt.
+- 2.6: „Ausnahmen: 0133, 0136 und der Rückweg von ath-3uw (2.7, Schritt 2a) gehören zu 2.7 selbst; …“.
+Why:
+- Befund 1: Critical Runde 2 sagt, dass (a) genügt. Der alte Kommentar klang so, als decke Teil B die Kurzakte ganz ab.
+- Befund 2: `requireUser` leitet jeden Physio ohne `consent_accepted_at` auf `/consent/physio` um (`src/lib/auth.ts:76-77`, gelesen). Nach meinem grep rufen `src/app/physio/termine/actions.ts`, `src/app/physio/actions.ts` (`requirePhysio`) und `src/app/akte/actions.ts` die Wächter auf. Darum gilt die Umleitung für jeden Eintrag, nicht nur für die Akte. „Tests“ habe ich nicht in die Klammer geschrieben, weil ich keine Speicher-Aktion dazu geprüft habe.
+- 2.6: Ich habe den Abschnitt gelesen, der Satz stimmt. Die Tabellenzeile ath-3uw sagt „– (2.7, Schritt 2a …)“. 2.7 Schritt 2a verlangt den Rückweg **vor** „3. Code zurück“. Er gehört also wie 0133 und 0136 zu 2.7 selbst und nicht zu „erst Code zurück, dann Rückweg“.
+Evidence:
+- `node scripts/test-akte-protokoll.mjs` → `akte-protokoll: 88 Prüfungen bestanden (davon 20 Gegenproben).`
+- `node scripts/test-migrations.mjs` → `OK – 459 Pruefungen gruen (157 Migrationen)`
+- `node scripts/test-belege.mjs` → `ok – Belege-Ratsche haelt (unbelegt 0 von 61 Quellenangaben, 46 gelesene Quellen)`
+- Bei keinem der drei hat das Werkzeug einen Exitcode ungleich 0 gemeldet. Einen gesonderten `echo $?` habe ich nicht gefahren.
+- `git diff --stat`: `ARCHITEKTUR.md` 1 Zeile, `docs/grosses-update.md` +5/-4, `scripts/test-akte-protokoll.mjs` +7/-3. Unter `src/` ist nichts geändert.
+- Nicht gelaufen (Brief, Maschinenlast): `check.mjs`, `tsc`, `next build`.
+Questions raised:
+- Ein Hinweis, nicht geändert, weil der Brief „nichts sonst“ sagt: `docs/grosses-update.md`, 2.6, Satz zur Abfrage `rueckweg-vorher` (Z. 419): „(0133 und 0136 tun das nicht)“. Auch der Rückweg von ath-3uw entfernt keine Spalte. Er ändert nur `profiles.consent_accepted_at`, das die Abfrage nicht liest. Die Klammer ist also nicht falsch, aber unvollständig, gleiche Art wie Punkt 3. Ob ich sie nachziehe, entscheidet der Lead. Größe S, h.
+- Mein Lauf von `test-akte-protokoll.mjs` hat wie jeder Lauf einen Ordner `akte-protokoll-*` im System-tmpdir hinterlassen, außerhalb des Repos. Das ist schon gemeldet (Backend 2).
+Blockers: none
+Blocked tool calls: none
+
+### CI
+GitHub startet keine Laeufe (Abrechnung), darum lokal am Endstand ed250a4, 28.12.2026: `tsc` 0; Testskripte 42 + 42 + 42 = 126 von 126, 0 rot; `next build` 0. Keine Migration, darum kein neuer Lauf von `angriffe.mjs`.
