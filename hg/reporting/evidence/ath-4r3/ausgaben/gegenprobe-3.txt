@@ -1,0 +1,20 @@
+--- R0 heil (neuer Fahrplan): exit 0
+OK – 419 Pruefungen gruen (153 Migrationen)
+--- R1 Dateiname nur im Fliesstext (neuer Fahrplan): exit 1
+1 von 419 Pruefungen fehlgeschlagen
+FAIL Fahrplan: jede Migration auf main oder mit Schritt
+  0153_leserechte_messwerte.sql hat eine Zeile, aber keinen Schritt (Haken „- [ ]“) mit dem Dateinamen supabase/migrations/0153_leserechte_messwerte.sql
+--- R1 des Critical (Fahrplan 3eaa881): exit 1
+1 von 419 Pruefungen fehlgeschlagen
+FAIL Fahrplan: jede Migration auf main oder mit Schritt
+  0153_leserechte_messwerte.sql hat eine Zeile, aber keinen Schritt (Haken „- [ ]“) mit dem Dateinamen supabase/migrations/0153_leserechte_messwerte.sql
+--- K0 heil: exit 0
+OK – 419 Pruefungen gruen (153 Migrationen)
+--- K1 Dateiname irgendwo im Text (alte Pruefung): exit 1
+1 von 419 Pruefungen fehlgeschlagen
+FAIL Selbsttest Fahrplan: Dateiname nur im Fließtext
+  Meldungen: keine; erwartet „0004_d.sql hat eine Zeile, aber keinen Schritt“
+--- K2 nur erste Zeile des Hakens: exit 1
+1 von 419 Pruefungen fehlgeschlagen
+FAIL Selbsttest Fahrplan: Dateiname in der Fortsetzungszeile des Hakens
+  Meldungen: 0004_d.sql hat eine Zeile, aber keinen Schritt (Haken „- [ ]“) mit dem Dateinamen supabase/migrations/0004_d.sql; erwartet keine

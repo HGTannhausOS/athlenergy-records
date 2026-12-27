@@ -1,0 +1,62 @@
+### Rueckweg Vorher (Endstand): alter GPS-Upsert – exit 3 (erwartet 3) wie erwartet
+- Meldung: ERROR:  there is no unique or exclusion constraint matching the ON CONFLICT specification
+
+### Rueckweg 0153 – exit 0 (erwartet 0) wie erwartet
+- Regeln der neun Tabellen / for all / betreute_spieler = 26/5/1
+
+### Rueckweg 0152 mit Zeile einer zweiten Einheit (Sperre) – exit 3 (erwartet 3) wie erwartet
+- Meldung: ERROR:  Rueckweg 0152 abgebrochen, nichts geaendert: 1 GPS-Zeilen gehoeren zu einer zweiten oder spaeteren Einheit eines Tages. Erst entscheiden, was mit ihnen geschieht.
+
+### Rueckweg 0152 – exit 0 (erwartet 0) wie erwartet
+- Spalten da: load_entries.session_no = 0
+- Spalten da: monitoring_config.gps_referenz_ab/gps_min_minuten/gps_aufwaermen_zaehlen/gps_ersatz_referenz/gps_einstellung_geaendert_am/gps_einstellung_geaendert_von = 0
+- Spalten da: tracker_uploads.system/session_no = 0
+- GPS-Schluessel = load_entries_player_id_entry_date_parameter_key_key
+- alter GPS-Upsert (onConflict player_id,entry_date,parameter_key) = geht
+- athlet_gps_tag als AT (Fassung 0147) = true werte=4 session_no im Wert=false
+
+### Rueckweg 0147 vor 0152 (Sperre) – exit 3 (erwartet 3) wie erwartet
+- Meldung: ERROR:  Rueckweg 0147 abgebrochen, nichts geaendert: erst den Rueckweg zu 0152 einspielen.
+
+### Rueckweg 0152, dann 0147 – exit 0 (erwartet 0) wie erwartet
+- Funktionen da: athlet_gps_tag = 0
+- Spalten da: monitoring_config.athlete_gps_visible = 0
+- load_entries des GPS-Athleten als AT (Regel) = 96
+
+### Rueckweg 0151 – exit 0 (erwartet 0) wie erwartet
+- Funktionen da: setze_tageswerte_einrichtung = 0
+- Spalten da: monitoring_config.rpe_verdeckt = 0
+- monitoring_config als AT aendern (Regel) = 5
+
+### Rueckweg 0150 – exit 0 (erwartet 0) wie erwartet
+- Spalten da: diagnostics.cod_505_left/cod_505_right/pro_agility_left/pro_agility_right/t_test/illinois = 0
+- diagnostics select * = 410
+
+### Rueckweg 0149 – exit 0 (erwartet 0) wie erwartet
+- Spalten da: diagnostics.equipment_1_vendor/equipment_2_vendor = 0
+- diagnostics select * = 410
+
+### Rueckweg 0148 – exit 0 (erwartet 0) wie erwartet
+- profiles_select mit are_friends = 1
+
+### Rueckweg 0146 – exit 0 (erwartet 0) wie erwartet
+- Funktionen da: athlet_belastung = 0
+
+### Rueckweg 0134 vor 0145 (Sperre) – exit 3 (erwartet 3) wie erwartet
+- Meldung: ERROR:  Rueckweg 0134 abgebrochen, nichts geaendert: erst den Rueckweg zu 0145 einspielen (athlet_uebungen liest weight_left/weight_right).
+
+### Rueckweg 0145, dann 0134 – exit 0 (erwartet 0) wie erwartet
+- Funktionen da: athlet_uebungen, athlet_uebung_saetze = 0
+- Spalten da: training_logs.weight_left/weight_right = 0
+- Saetze / Pruefsumme grund = 55 / f9f4e7d79d1d3c8e2f8e153b6a57eb05
+
+### Rueckweg 0136 – exit 0 (erwartet 0) wie erwartet
+- Standardwerte = acwr_player_entry=true, collect_acwr=true, show_acwr=true
+- Zeilen monitoring_config (bleiben) = 6
+
+### Rueckweg 0135 – exit 0 (erwartet 0) wie erwartet
+- training_absences da = false
+- Spalten da: training_days.start_time = 0
+- match_days_select nennt player = false
+
+alle Faelle wie erwartet

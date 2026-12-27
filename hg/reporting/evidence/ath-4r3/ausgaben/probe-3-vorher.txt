@@ -1,0 +1,15 @@
+=== rueckweg-vorher am Stand
+mannschaften_ohne_einstellungen | saetze_mit_seitengewicht | absagen | tage_mit_uhrzeit | mannschaften_gps_fuer_athleten | tests_mit_hersteller | tests_mit_richtungswechsel | mannschaften_rpe_sichtbar | mannschaften_gps_einstellungen | gps_zeilen_zweite_einheit | gps_tage_zweite_einheit | uploads_mit_system_oder_einheit
+0 | 0 | 0 | 1476 | 0 | 410 | 410 | 0 | 0 | 0 | 0 | 0
+(1 row)
+exit 0
+=== rueckweg-vorher nach Rueckweg 0133 und 0136
+mannschaften_ohne_einstellungen | saetze_mit_seitengewicht | absagen | tage_mit_uhrzeit | mannschaften_gps_fuer_athleten | tests_mit_hersteller | tests_mit_richtungswechsel | mannschaften_rpe_sichtbar | mannschaften_gps_einstellungen | gps_zeilen_zweite_einheit | gps_tage_zweite_einheit | uploads_mit_system_oder_einheit
+0 | 0 | 0 | 1476 | 0 | 410 | 410 | 0 | 0 | 0 | 0 | 0
+(1 row)
+exit 0
+=== 0133-zaehlen am Stand
+freigaben | an_nicht_zustaendige
+7 | 0
+(1 row)
+exit 0

@@ -1,0 +1,22 @@
+                               pruefung                               |                             ist                              |                             soll                             | ok 
+----------------------------------------------------------------------+--------------------------------------------------------------+--------------------------------------------------------------+----
+ 0134 Spalten Gewicht je Seite                                        | 2                                                            | 2                                                            | t
+ 0135 Spalte Uhrzeit Trainingstag                                     | 1                                                            | 1                                                            | t
+ 0135 Regeln der Absagen                                              | 3                                                            | 3                                                            | t
+ 0135 Absagen: angemeldete Nutzer duerfen lesen                       | true                                                         | true                                                         | t
+ 0135 Spieltage: Athleten der Mannschaft lesen                        | 1                                                            | 1                                                            | t
+ 0136 Standardwerte AUS                                               | acwr_player_entry=false, collect_acwr=false, show_acwr=false | acwr_player_entry=false, collect_acwr=false, show_acwr=false | t
+ 0142 handle_new_user nicht aufrufbar                                 | false                                                        | false                                                        | t
+ 0145/0146/0147/0151 Funktionen: definer, authenticated ja, anon nein | 5                                                            | 5                                                            | t
+ 0147 Spalte Schalter GPS                                             | 1                                                            | 1                                                            | t
+ 0148 Regel Profile da, ohne Freunde                                  | 1/0                                                          | 1/0                                                          | t
+ 0149 Spalten Hersteller                                              | 2                                                            | 2                                                            | t
+ 0150 Spalten Richtungswechsel                                        | 6                                                            | 6                                                            | t
+ 0151 Spalte RPE verdeckt                                             | 1                                                            | 1                                                            | t
+ 0152 neue Spalten                                                    | 8                                                            | 8                                                            | t
+ 0152 GPS-Schluessel                                                  | load_entries_tag_einheit_kennzahl                            | load_entries_tag_einheit_kennzahl                            | t
+ 0152 athlet_gps_tag liefert die Einheit                              | 1                                                            | 1                                                            | t
+(16 rows)
+
+
+exit 0

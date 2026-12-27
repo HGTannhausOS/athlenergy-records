@@ -1,0 +1,80 @@
+exit 0 | 0153_rueckweg.sql | eigene Transaktion | 97 ms
+    psql:<stdin>:31: NOTICE:  policy "cmj_write" for relation "public.cmj_tests" does not exist, skipping
+    psql:<stdin>:33: NOTICE:  policy "daily_loads_write" for relation "public.daily_loads" does not exist, skipping
+    psql:<stdin>:35: NOTICE:  policy "submax_write" for relation "public.submax_hr_tests" does not exist, skipping
+    psql:<stdin>:37: NOTICE:  policy "diagnostics_write" for relation "public.diagnostics" does not exist, skipping
+    psql:<stdin>:39: NOTICE:  policy "load_entries_write" for relation "public.load_entries" does not exist, skipping
+exit 0 | 0153_rueckweg.sql | eigene Transaktion | 125 ms
+    psql:<stdin>:31: NOTICE:  policy "cmj_insert" for relation "public.cmj_tests" does not exist, skipping
+    psql:<stdin>:31: NOTICE:  policy "cmj_update" for relation "public.cmj_tests" does not exist, skipping
+    psql:<stdin>:31: NOTICE:  policy "cmj_delete" for relation "public.cmj_tests" does not exist, skipping
+    psql:<stdin>:33: NOTICE:  policy "daily_loads_insert" for relation "public.daily_loads" does not exist, skipping
+    psql:<stdin>:33: NOTICE:  policy "daily_loads_update" for relation "public.daily_loads" does not exist, skipping
+    psql:<stdin>:33: NOTICE:  policy "daily_loads_delete" for relation "public.daily_loads" does not exist, skipping
+    psql:<stdin>:35: NOTICE:  policy "submax_insert" for relation "public.submax_hr_tests" does not exist, skipping
+    psql:<stdin>:35: NOTICE:  policy "submax_update" for relation "public.submax_hr_tests" does not exist, skipping
+    psql:<stdin>:35: NOTICE:  policy "submax_delete" for relation "public.submax_hr_tests" does not exist, skipping
+    psql:<stdin>:37: NOTICE:  policy "diagnostics_insert" for relation "public.diagnostics" does not exist, skipping
+    psql:<stdin>:37: NOTICE:  policy "diagnostics_update" for relation "public.diagnostics" does not exist, skipping
+    psql:<stdin>:37: NOTICE:  policy "diagnostics_delete" for relation "public.diagnostics" does not exist, skipping
+    psql:<stdin>:39: NOTICE:  policy "load_entries_insert" for relation "public.load_entries" does not exist, skipping
+    psql:<stdin>:39: NOTICE:  policy "load_entries_update" for relation "public.load_entries" does not exist, skipping
+    psql:<stdin>:39: NOTICE:  policy "load_entries_delete" for relation "public.load_entries" does not exist, skipping
+exit 0 | 0133_rueckweg_aus_fahrplan.sql | -1 | 119 ms
+exit 0 | 0133_rueckweg_aus_fahrplan.sql | -1 | 122 ms
+    psql:<stdin>:1: NOTICE:  trigger "cycle_freigaben_profile_wechsel" for relation "public.profiles" does not exist, skipping
+    psql:<stdin>:2: NOTICE:  trigger "cycle_freigaben_staff_teams" for relation "public.staff_teams" does not exist, skipping
+    psql:<stdin>:3: NOTICE:  function public.cycle_freigaben_aufraeumen() does not exist, skipping
+exit 0 | 0152_rueckweg.sql | eigene Transaktion | 106 ms
+exit 0 | 0152_rueckweg.sql | eigene Transaktion | 103 ms
+    psql:<stdin>:86: NOTICE:  constraint "load_entries_tag_einheit_kennzahl" of relation "load_entries" does not exist, skipping
+    psql:<stdin>:87: NOTICE:  constraint "load_entries_session_no_check" of relation "load_entries" does not exist, skipping
+    psql:<stdin>:92: NOTICE:  column "session_no" of relation "load_entries" does not exist, skipping
+    psql:<stdin>:96: NOTICE:  column "system" of relation "tracker_uploads" does not exist, skipping
+    psql:<stdin>:96: NOTICE:  column "session_no" of relation "tracker_uploads" does not exist, skipping
+    psql:<stdin>:98: NOTICE:  constraint "monitoring_config_gps_min_minuten_check" of relation "monitoring_config" does not exist, skipping
+    psql:<stdin>:105: NOTICE:  column "gps_referenz_ab" of relation "monitoring_config" does not exist, skipping
+    psql:<stdin>:105: NOTICE:  column "gps_min_minuten" of relation "monitoring_config" does not exist, skipping
+    psql:<stdin>:105: NOTICE:  column "gps_aufwaermen_zaehlen" of relation "monitoring_config" does not exist, skipping
+    psql:<stdin>:105: NOTICE:  column "gps_ersatz_referenz" of relation "monitoring_config" does not exist, skipping
+    psql:<stdin>:105: NOTICE:  column "gps_einstellung_geaendert_am" of relation "monitoring_config" does not exist, skipping
+    psql:<stdin>:105: NOTICE:  column "gps_einstellung_geaendert_von" of relation "monitoring_config" does not exist, skipping
+exit 0 | 0151_rueckweg.sql | eigene Transaktion | 74 ms
+exit 0 | 0151_rueckweg.sql | eigene Transaktion | 89 ms
+    psql:<stdin>:16: NOTICE:  function public.setze_tageswerte_einrichtung(uuid,pg_catalog.bool,pg_catalog.bool) does not exist, skipping
+    psql:<stdin>:17: NOTICE:  column "rpe_verdeckt" of relation "monitoring_config" does not exist, skipping
+exit 0 | 0150_rueckweg.sql | eigene Transaktion | 89 ms
+exit 0 | 0150_rueckweg.sql | eigene Transaktion | 86 ms
+    psql:<stdin>:17: NOTICE:  column "cod_505_left" of relation "diagnostics" does not exist, skipping
+    psql:<stdin>:17: NOTICE:  column "cod_505_right" of relation "diagnostics" does not exist, skipping
+    psql:<stdin>:17: NOTICE:  column "pro_agility_left" of relation "diagnostics" does not exist, skipping
+    psql:<stdin>:17: NOTICE:  column "pro_agility_right" of relation "diagnostics" does not exist, skipping
+    psql:<stdin>:17: NOTICE:  column "t_test" of relation "diagnostics" does not exist, skipping
+    psql:<stdin>:17: NOTICE:  column "illinois" of relation "diagnostics" does not exist, skipping
+exit 0 | 0149_rueckweg.sql | eigene Transaktion | 87 ms
+exit 0 | 0149_rueckweg.sql | eigene Transaktion | 97 ms
+    psql:<stdin>:13: NOTICE:  column "equipment_1_vendor" of relation "diagnostics" does not exist, skipping
+    psql:<stdin>:14: NOTICE:  column "equipment_2_vendor" of relation "diagnostics" does not exist, skipping
+exit 0 | 0148_rueckweg.sql | eigene Transaktion | 102 ms
+exit 0 | 0148_rueckweg.sql | eigene Transaktion | 109 ms
+exit 0 | 0147_rueckweg.sql | eigene Transaktion | 98 ms
+exit 0 | 0147_rueckweg.sql | eigene Transaktion | 101 ms
+    psql:<stdin>:24: NOTICE:  function public.athlet_gps_tag(uuid,date) does not exist, skipping
+    psql:<stdin>:25: NOTICE:  column "athlete_gps_visible" of relation "monitoring_config" does not exist, skipping
+exit 0 | 0146_rueckweg.sql | eigene Transaktion | 94 ms
+exit 0 | 0146_rueckweg.sql | eigene Transaktion | 86 ms
+    psql:<stdin>:8: NOTICE:  function public.athlet_belastung(uuid,date,pg_catalog.int4) does not exist, skipping
+exit 0 | 0145_rueckweg.sql | eigene Transaktion | 94 ms
+exit 0 | 0145_rueckweg.sql | eigene Transaktion | 87 ms
+    psql:<stdin>:10: NOTICE:  function public.athlet_uebungen(uuid) does not exist, skipping
+    psql:<stdin>:11: NOTICE:  function public.athlet_uebung_saetze(uuid,uuid) does not exist, skipping
+exit 0 | 0136_rueckweg.sql | eigene Transaktion | 106 ms
+exit 0 | 0136_rueckweg.sql | eigene Transaktion | 103 ms
+exit 0 | 0135_rueckweg.sql | eigene Transaktion | 98 ms
+exit 0 | 0135_rueckweg.sql | eigene Transaktion | 90 ms
+    psql:<stdin>:27: NOTICE:  table "training_absences" does not exist, skipping
+    psql:<stdin>:29: NOTICE:  column "start_time" of relation "training_days" does not exist, skipping
+exit 0 | 0134_rueckweg.sql | eigene Transaktion | 91 ms
+exit 0 | 0134_rueckweg.sql | eigene Transaktion | 91 ms
+    psql:<stdin>:25: NOTICE:  column "weight_left" of relation "training_logs" does not exist, skipping
+    psql:<stdin>:26: NOTICE:  column "weight_right" of relation "training_logs" does not exist, skipping

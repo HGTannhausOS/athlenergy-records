@@ -1,0 +1,35 @@
+=== N2: 0152 nach ihrem Rueckweg erneut, Halt-Zweig
+was | n
+vorher: GPS-Zeilen | 3328
+(1 row)
+struktur
+16 von 16 true; false: -
+(1 row)
+was | n
+nach Rueckweg 0152 | 
+(1 row)
+struktur
+13 von 16 true; false: 0152 neue Spalten; 0152 GPS-Schluessel; 0152 athlet_gps_tag liefert die Einheit
+(1 row)
+mannschaften_ohne_einstellungen | einstellungen_zeilen | selbsterfassung_an | gps_zeilen | gps_schluessel | gps_alter_schluessel_name_stimmt | freundschaften
+0 | 5 | 0 | 3328 | 1 | 1 | 0
+(1 row)
+was | n
+Halt: alter Import, 3 neue Zeilen (zweimal geschrieben) | 3
+(1 row)
+was | n
+nach 0152 erneut | 
+(1 row)
+struktur
+16 von 16 true; false: -
+(1 row)
+mannschaften_ohne_einstellungen | einstellungen_zeilen | selbsterfassung_an | rpe_sichtbar | gps_zeilen | gps_nicht_einheit_1 | freundschaften
+0 | 5 | 0 | 0 | 3331 | 0 | 0
+(1 row)
+was | n
+Zeilen: alle alten Werte unveraendert da | true
+(1 row)
+was | n
+Zeilen: gesamt = vorher + 3 | true
+(1 row)
+exit 0

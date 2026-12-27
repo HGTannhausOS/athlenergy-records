@@ -1,0 +1,33 @@
+0136_rueckweg.sql: erste Anweisung begin, letzte commit: true
+=== N1: Mannschaft ohne Zeile bekommt AUS, bestehende Zeilen bleiben, zweiter Lauf aendert nichts
+was | n
+neue Mannschaften ohne Zeile | 2
+(1 row)
+mannschaften_ohne_einstellungen | saetze_mit_seitengewicht | absagen | tage_mit_uhrzeit | mannschaften_gps_fuer_athleten | tests_mit_hersteller | tests_mit_richtungswechsel | mannschaften_rpe_sichtbar | mannschaften_gps_einstellungen | gps_zeilen_zweite_einheit | gps_tage_zweite_einheit | uploads_mit_system_oder_einheit
+2 | 0 | 0 | 1476 | 0 | 410 | 410 | 0 | 0 | 0 | 0 | 0
+(1 row)
+was | n
+bestehende Zeilen vorher (AN/AUS) | 1/4
+(1 row)
+was | n
+Lauf 1: neue Mannschaften mit Zeile false | 2
+(1 row)
+was | n
+Lauf 1: bestehende Zeilen veraendert | 0
+(1 row)
+was | n
+Lauf 1: bestehende Zeilen weg | 0
+(1 row)
+was | n
+Lauf 1: Zeilen gesamt = vorher + neue | true
+(1 row)
+was | n
+Lauf 1: Standardwerte | acwr_player_entry=true, collect_acwr=true, show_acwr=true
+(1 row)
+mannschaften_ohne_einstellungen | saetze_mit_seitengewicht | absagen | tage_mit_uhrzeit | mannschaften_gps_fuer_athleten | tests_mit_hersteller | tests_mit_richtungswechsel | mannschaften_rpe_sichtbar | mannschaften_gps_einstellungen | gps_zeilen_zweite_einheit | gps_tage_zweite_einheit | uploads_mit_system_oder_einheit
+0 | 0 | 0 | 1476 | 0 | 410 | 410 | 0 | 0 | 0 | 0 | 0
+(1 row)
+was | n
+Lauf 2: Zeilen veraendert, neu oder weg | 0
+(1 row)
+exit 0

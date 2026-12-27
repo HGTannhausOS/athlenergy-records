@@ -9,7 +9,7 @@ Plan: `hg/implementation_plan/ath-4r3.md` · Branch: `task/ath-4r3-update-fahrpl
 - Critical: Diff Runde 1 an 0be5f60 · dispatch ctx_a787effbdc84 → concerns, 4 b, 5 h
 - Storage: Durchgang 2 (alle neun Befunde) · dispatch ctx_fde52b8af4f3 → fertig
 - Critical: Diff Runde 2 an 3eaa881 · dispatch ctx_cd6ad777a8e8 → concerns, 2 b, 3 h
-- Storage: Durchgang 3 (kleiner Durchgang nach Runde 2, Prüfung durch den Lead)
+- Storage: Durchgang 3 (kleiner Durchgang nach Runde 2, Prüfung durch den Lead) · dispatch ctx_aa7bd8929536 → fertig; Diff ganz gelesen, M1, M2, R1 rot, Rückweg 0136 selbst nachgespielt (neue Mannschaft → AUS), ein Satz zu den Standardwerten ergänzt
 - Docs: Durchgang 1, gleichzeitig zur Prüfung (getrennte Dateien, eigener Worktree der Prüfung) · dispatch ctx_1bbf6d078bcb → fertig
 
 ### Cross-agent adjustments
@@ -28,6 +28,7 @@ Plan: `hg/implementation_plan/ath-4r3.md` · Branch: `task/ath-4r3-update-fahrpl
 - Critical (Plan): `git grep` über Demo-Skripte bei 13555e0, die Ausgabe enthielt ein Demo-Passwort; nicht wiederholt, nicht zitiert.
 
 ### Findings routed
+- ath-4de (h, S): 0135 entzieht anon die Tabellenrechte nicht, RLS hält → Ledger.
 - ath-4jr (a, S): 0148 fehlte in der echten Datenbank → am selben Tag von HG behoben, geschlossen.
 
 ### Review
@@ -38,6 +39,7 @@ Diff Runde 2 an 3eaa881: **concerns**, 2 b, 3 h, keine a. Alle fünf in Storage 
 
 ### CI
 - 3eaa881: success (Lauf 52035726233)
+- b550c5f: **nicht gelaufen** (Lauf 52037554827, 0 Schritte). GitHub: „The job was not started because recent account payments have failed or your spending limit needs to be increased.“ Ersatz lokal an b550c5f, kein CI-Ergebnis: `check.mjs` grün (118 Skripte), `next build` exit 0, `angriffe.mjs` 107 Proben OK. Keine Migration seit 3eaa881 geändert; geändert sind nur `docs/grosses-update.md`, `scripts/test-migrations.mjs`, `supabase/rueckweg/0136_rueckweg.sql`.
 - 0be5f60: success, beide Jobs (Lauf 52033114860)
 
 ### Documentation
@@ -613,3 +615,99 @@ Not checked:
 Blocked tool calls: none
 
 Leftovers (von mir angelegt, im Scratch, nicht entfernt): `mutation-r2.mjs`, `fahrplan-R0.md`, `fahrplan-R1.md`, `fahrplan-R2.md`, dieser Bericht, alle in /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-4r3-crit/critical/. Im Worktree nichts.
+
+## Storage report — ath-4r3 (Durchgang 3: Befunde N1, N2, h1–h3 aus critical Runde 2)
+
+Did:
+- Geändert: `supabase/rueckweg/0136_rueckweg.sql`, `docs/grosses-update.md`, `scripts/test-migrations.mjs`. Keine Migration geändert. Uncommitted im Worktree, Basis 3eaa881.
+- **N1** (Mannschaften des neuen Codes ohne Zeile):
+  - `0136_rueckweg.sql`: vor dem `commit` steht jetzt `insert into public.monitoring_config (team_id, acwr_player_entry) select t.id, false from public.teams t where not exists (…) on conflict (team_id) do nothing;`, also der Wortlaut aus der Fix-Zeile. Der Kopf nennt das jetzt im Titel und in einem neuen Absatz „MANNSCHAFTEN OHNE ZEILE“ mit Anlass. Den alten Satz „fuer ihn aendert dieser Rueckweg nichts“ habe ich gestrichen, er stimmt nicht mehr. „Darf zweimal laufen“ ist jetzt begründet.
+  - `rueckweg-vorher`: Die erste Spalte heißt jetzt `mannschaften_ohne_einstellungen`. Die Unterabfrage ist dieselbe wie in `schritt-2-vorher`. Die Abfrage hat damit 12 Spalten.
+  - 2.6, Zeile 0136: „nichts; schreibt für Mannschaften ohne Einstellungen AUS fest. …“
+  - 2.7, Schritt 2: zwei Sätze dazu. Er schreibt für die Mannschaften, die der neue Code ohne Einstellungen angelegt hat, „Selbsterfassung AUS“ fest. Der neue Code zeigt sie so; der alte zeigte sie sonst still als AN. Der letzte Haken von 2.7 bleibt (Mannschaften, die der alte Code anlegt).
+- **N2 + h3** (Halt-Satz in 2.4): Er hat jetzt zwei Ergänzungen.
+  - Neu: „Neue Athleten werden bis dahin nicht nach Dauer und RPE gefragt (Standard aus 0136).“
+  - Nach „Rückweg 0152“ neu: „Dann vor Schritt 3 `supabase/migrations/0152_gps_einheiten.sql` noch einmal einspielen und `schritt-2-struktur` laufen lassen (erwartet: alle 16 Zeilen true).“
+- **h1** (Zurückholen der Zyklus-Freigaben):
+  - Die beiden Sätze aus der Fix-Zeile stehen wörtlich im Text vor der Abfrage.
+  - Neue Zählung mit der Marke `0133-zaehlen`, ändert nichts. Sie läuft vor und nach dem Zurückholen und hat zwei Spalten: `freigaben` (alle Freigaben) und `an_nicht_zustaendige`. Die zweite Spalte ist die Abfrage aus der Fix-Zeile, als `filter`.
+  - In Worten für HG: Der Unterschied von vorher zu nachher ist, was zurückkam, und wie viel davon an nicht Zuständige ging.
+  - Abweichung von der Fix-Zeile: Ich habe eine zweite Spalte und zwei Läufe statt eines Laufs nach dem Zurückholen gewählt. Grund: Die Abfrage aus der Fix-Zeile zählt **alle** Freigaben an nicht Zuständige, also auch solche, die seit Rückweg 0133 ruhen. Erst der Unterschied ergibt die Zahl der zurückgeholten. Außerdem zeigt der SQL-Editor die Zahl der eingefügten Zeilen vermutlich nicht an (ungeprüft); `freigaben` liefert die Zahl für „Datum und Zahl hier notieren“.
+- **h2** (`pruefeFahrplan`): Ein Dateiname zählt nur noch, wenn er in einem Haken steht. Ein Haken ist eine Zeile ab `- [ ]` (auch `[x]`) mit ihren Fortsetzungszeilen, bis zur nächsten Leerzeile, Überschrift oder zum nächsten Haken.
+  - Meldung: „… hat eine Zeile, aber keinen Schritt (Haken „- [ ]“) mit dem Dateinamen …“. Der Kopf beschreibt die Regel und nennt den Anlass (R1).
+  - Selbsttest: Die heile Fassung trägt ihre Dateinamen jetzt in Haken. Neu sind zwei Fälle:
+    - „Dateiname nur im Fließtext“ → rot, mit Meldungsprüfung;
+    - „Dateiname in der Fortsetzungszeile des Hakens“ → grün. Dieser Fall sichert die heile Seite, damit die Prüfung nicht zu eng wird.
+  - Jetzt 419 Prüfungen (vorher 417).
+
+Why:
+- N1: Die Entscheidung des Leads. Der Einschub steht vor dem `commit` und setzt `false` ausdrücklich, also unabhängig vom Standardwert, den dieselbe Datei gerade auf true stellt. Er trifft nur Mannschaften ohne Zeile. Zu Schritt 2 von 2.7 sind das die Mannschaften, die der neue Code angelegt hat: Alle älteren hat 0136 mit einer Zeile versehen, und Anlegen zwischen Schritt 2 und 3 verbietet die Fensterregel. Für sie ist AUS der Stand, den HG bis dahin gesehen hat.
+- h1: Siehe oben. Die eine Spalte aus der Fix-Zeile hätte eine Zahl gezeigt, die mehr enthält als das Zurückgeholte.
+- h2: Die Fix-Zeile verlangt, dass nur Nennungen im Haken zählen. Fortsetzungszeilen zählen mit, weil ein Dateiname dort umbrechen kann. Der grüne Fall dazu prüft das.
+
+Interface:
+- Für HG, `docs/grosses-update.md`:
+  - `rueckweg-vorher` hat jetzt 12 Spalten; neu ist die erste, `mannschaften_ohne_einstellungen`.
+  - Neue Marke `0133-zaehlen`. Die übrigen Marken sind unverändert.
+- `supabase/rueckweg/0136_rueckweg.sql` schreibt jetzt Daten: für jede Mannschaft ohne `monitoring_config`-Zeile eine Zeile mit `acwr_player_entry = false`. Die übrigen Spalten nehmen ihren Standard, darunter `rpe_verdeckt = true`.
+- `scripts/test-migrations.mjs`: Eine Migration mit Zeile in der Übersicht braucht ihren Dateinamen `supabase/migrations/<datei>` in einem Haken `- [ ]`. Im heutigen Fahrplan erfüllen das alle 14.
+- Kein Schema geändert, keine Tabelle, Spalte, Funktion oder Regel.
+
+Evidence (lokaler Stack 5532x, Container `supabase_db_athlenergy`, Stand HEAD mit Demodaten). Jede Probe ist eine Transaktion mit `rollback`. Rückweg-Dateien und 0152 sind wörtlich übernommen, nur ohne ihre Zeilen `begin;`/`commit;`; die Abfragen kommen wörtlich aus dem Fahrplan, über ihre Marken. Skript `probe-3.mjs`, Ausgaben `probe-3-*.txt` im Scratch.
+- **N1** (`probe-3-n1.txt`):
+  - Rahmen der Datei: erste Anweisung `begin;`, letzte `commit;`: true.
+  - Ausgangslage: Ich habe zwei Mannschaften angelegt, wie `createTeam` es tut: `club_id, name, sport, sports`, keine Zeile. Von den bestehenden Zeilen steht eine auf AN, vier auf AUS (`1/4`).
+  - `rueckweg-vorher` vorher: `mannschaften_ohne_einstellungen` = **2**.
+  - Lauf 1:
+    - neue Mannschaften mit Zeile `false`: **2**;
+    - bestehende Zeilen verändert: **0** (Vergleich `to_jsonb` der ganzen Zeile);
+    - bestehende Zeilen weg: 0;
+    - Zeilen gesamt = vorher + neue: true;
+    - Standardwerte: `acwr_player_entry=true, collect_acwr=true, show_acwr=true`;
+    - `rueckweg-vorher` danach: `mannschaften_ohne_einstellungen` = 0.
+  - Lauf 2: Zeilen verändert, neu oder weg: **0**. Exit 0.
+  - Gegenprobe mit der Fassung von 3eaa881 ohne Einschub (`RW0136_ALT=1` → `probe-3-n1-alt.txt`): neue Mannschaften mit Zeile `false` **0**, Zeilen gesamt = vorher + neue **false**. Die Probe kann also rot werden.
+- **N2** (`probe-3-n2.txt`), der Halt-Zweig nachgespielt:
+  - Vorher: `schritt-2-struktur` 16 von 16 true, 3328 GPS-Zeilen.
+  - Nach Rückweg 0152: 13 von 16. Auf false stehen „0152 neue Spalten“, „0152 GPS-Schluessel“ und „0152 athlet_gps_tag liefert die Einheit“. Die Prüfabfrage merkt den Rückweg also. `schritt-2-vorher`: `gps_schluessel` 1, `gps_alter_schluessel_name_stimmt` 1; der alte Schlüssel ist unter seinem Namen zurück.
+  - Im Halt importiert der alte Code GPS (nachgestellt): Upsert mit `on conflict (player_id, entry_date, parameter_key)`, zweimal je 3 Zeilen. Ergebnis: +3 Zeilen.
+  - 0152 erneut, wörtlich: ohne Fehler. `schritt-2-struktur` danach: **16 von 16 true**. `schritt-2-daten`: `gps_zeilen` 3331, `gps_nicht_einheit_1` **0**.
+  - Alle 3328 alten Zeilen stehen mit unverändertem Wert und `session_no = 1` da: true. Gesamt = vorher + 3: true. Exit 0.
+  - Verloren gehen wie in 2.6 angegeben die GPS-Einstellungen und System/Einheit je Upload; in den Demodaten waren alle 0.
+- **h1** (`probe-3-h1.txt`), Ablauf: `0133-zaehlen`, Rückweg 0133, dann drei synthetische `auto_revoke` (zwei Paare zuständig, eines nicht), `0133-zaehlen`, `0133-zurueckholen`, `0133-zaehlen`.
+  - Vorher: `7 | 0`; Demodaten ohne `auto_revoke`.
+  - Nach dem Zurückholen: `10 | 1`. Das Soll war +3 und +1, die Zählung zeigt den Unterschied also richtig. Exit 0.
+- **h2** (`gegenprobe-3.mjs` → `gegenprobe-3.txt`; Kopien im Scratch, nacheinander):
+  - R0, Fahrplan heil: exit 0, „OK – 419 Pruefungen gruen“.
+  - **R1** auf dem neuen Fahrplan (Dateiname nur aus dem Haken 0153-B entfernt, Fließtext :565 bleibt): **exit 1**, „0153_leserechte_messwerte.sql hat eine Zeile, aber keinen Schritt (Haken „- [ ]“) …“.
+  - **R1 des Critical** (`ath-4r3-crit/critical/fahrplan-R1.md`, Fahrplan von 3eaa881): **exit 1**, dieselbe Meldung. Vorher war das exit 0.
+  - Prüfung selbst mutiert (Kopie, `root` auf den Worktree):
+    - K0 heil: exit 0;
+    - **K1** alte Prüfung („irgendwo im Text“): exit 1, rot ist genau „Selbsttest Fahrplan: Dateiname nur im Fließtext“ (Meldungen: keine; erwartet „0004_d.sql hat eine Zeile, aber keinen Schritt“);
+    - **K2** zu eng (nur die erste Zeile des Hakens): exit 1, rot ist genau „Selbsttest Fahrplan: Dateiname in der Fortsetzungszeile des Hakens“.
+- **`rueckweg-vorher` und `0133-zaehlen` am Stand** (`probe-3-vorher.txt`):
+  - `rueckweg-vorher` am Stand: `0 | 0 | 0 | 1476 | 0 | 410 | 410 | 0 | 0 | 0 | 0 | 0`, exit 0.
+  - Nach Rückweg 0133 und 0136: dieselben Zahlen, exit 0.
+  - `0133-zaehlen`: `7 | 0`, exit 0.
+- Stack danach unverändert: 5 Mannschaften, 5 Einstellungszeilen, 0 Probe-Mannschaften, Standard `acwr_player_entry` false, beide 0133-Trigger da, GPS-Schlüssel `load_entries_tag_einheit_kennzahl`. Kein Reset.
+- **Prüfungen am Ende**:
+  - `npx tsc --noEmit`: exit 0, keine Ausgabe;
+  - `node scripts/check.mjs migrations`: „GRUEN – tsc und 1 Testskripte (3.0 s)“;
+  - `node scripts/check.mjs`: „GRUEN – tsc und 118 Testskripte (161.7 s)“.
+- **Nicht geprüft**:
+  - `0136_rueckweg.sql` mit seinem eigenen `commit` (er hätte den Stack geändert); geprüft sind der Rahmen per Text und der Inhalt ohne Rahmen, zweimal;
+  - der SQL-Editor;
+  - die echte Datenbank;
+  - ob der SQL-Editor bei einem `insert` die Zahl der Zeilen zeigt;
+  - die Mannschaftsanlage durch den echten Code: Die Zeile ist in SQL nachgestellt, nach der Spaltenliste von `createTeam` aus der Fundstelle des Critical, die ich nicht selbst gelesen habe.
+
+Questions raised: none
+
+Blockers: none
+
+Blocked tool calls: none
+
+Leftovers (von mir angelegt, im Scratch, nicht entfernt):
+- Skripte und Kopien: `probe-3.mjs`, `gegenprobe-3.mjs`, `0136_rueckweg-alt.sql`, `fahrplan-3-R0.md`, `fahrplan-3-R1.md`, `test-migrations-3-K0_heil.mjs`, `test-migrations-3-K1_irgendwo.mjs`, `test-migrations-3-K2_nur_erste_Zeile.mjs`.
+- Ausgaben: `probe-3-n1.txt`, `probe-3-n1-alt.txt`, `probe-3-n2.txt`, `probe-3-h1.txt`, `probe-3-vorher.txt`, `gegenprobe-3.txt`, dieser Bericht.
+- Im Worktree nur die drei genannten Dateien, uncommitted.

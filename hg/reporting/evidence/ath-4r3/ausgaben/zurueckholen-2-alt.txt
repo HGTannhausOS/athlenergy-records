@@ -1,0 +1,24 @@
+Rueckweg-Datei: erste Anweisung begin, letzte commit: true
+Soll Teil A: 1=true, 2=false, 3=true, 4=true, 5=true, 6=false, 7=false, 8=false, 9=false
+Spielerinnen fuer die Faelle | 9
+B: Zeiten in einer Transaktion gleich | true
+C: Betreuerin zustaendig fuer alle drei | true
+C: Freigaben der Betreuerin vorher | 3
+C: nach altem Speichern mit Trigger | 0
+Trigger und Aufraeum-Funktion nach Rueckweg | 0
+cycle_staff_zustaendig bleibt | 1
+A 1 | true (Freigaben: 1)
+A 2 | true (Freigaben: 1)
+A 3 | true (Freigaben: 1)
+A 4 | true (Freigaben: 1)
+A 5 | true (Freigaben: 1)
+A 6 | true (Freigaben: 1)
+A 7 | true (Freigaben: 1)
+A 8 | true (Freigaben: 1)
+A 9 | true (Freigaben: 1)
+B auto_revoke = revoke (gleiches now) | 1
+B nur auto_revoke | 1
+C: nach Rueckweg und Zurueckholen | 3
+C: die selbst entzogene ist weg | false
+
+exit 0

@@ -1,0 +1,36 @@
+Fahrplan M0: exit 0
+Fahrplan M1: exit 1
+    FAIL Fahrplan: jede Migration auf main oder mit Schritt
+      0145_uebungshistorie.sql steht weder in der Marke „auf main“ noch in der Übersicht
+Fahrplan M2: exit 1
+    FAIL Fahrplan: jede Migration auf main oder mit Schritt
+      die Überschrift „### 2.1 Übersicht“ fehlt im Fahrplan
+Fahrplan M8: exit 1
+    FAIL Fahrplan: jede Migration auf main oder mit Schritt
+      0145_uebungshistorie.sql steht weder in der Marke „auf main“ noch in der Übersicht
+Pruefung K0_heil: exit 0
+Pruefung K1_alle_Tabellen: exit 1
+    FAIL Selbsttest Fahrplan: heile Fassung
+      Meldungen: Übersicht: Zeile 0003 steht doppelt | Übersicht: Zeile 0004 steht doppelt; erwartet keine
+    FAIL Selbsttest Fahrplan: Zeile nur in einer anderen Tabelle
+      Meldungen: Übersicht: Zeile 0003 steht doppelt; erwartet „0004_d.sql steht weder in der Marke „auf main“ noch in der Übersicht“
+    FAIL Selbsttest Fahrplan: Bereich mit Bindestrich
+      Meldungen: Übersicht: Zeile 0003 steht doppelt | Übersicht: Zeile 0004 steht doppelt; erwartet keine
+Pruefung K2_ohne_Dateidoppel: exit 1
+    FAIL Selbsttest Fahrplan: zwei Dateien mit derselben Nummer
+      Meldungen: 0003_x.sql hat eine Zeile, aber keinen Schritt mit dem Dateinamen supabase/migrations/0003_x.sql; erwartet „Nummer 0003 doppelt: 0003_c.sql und 0003_x.sql“
+Pruefung K3_ohne_Zeilendoppel: exit 1
+    FAIL Selbsttest Fahrplan: Zeile doppelt in der Übersicht
+      Meldungen: keine; erwartet „Übersicht: Zeile 0004 steht doppelt“
+Pruefung K4_falsche_Meldung: exit 1
+    FAIL Selbsttest Fahrplan: Zeile fehlt überall
+      Meldungen: 0004_d.sql steht weder in der Marke „auf main“ noch im Fahrplan; erwartet „0004_d.sql steht weder in der Marke „auf main“ noch in der Übersicht“
+    FAIL Selbsttest Fahrplan: Zeile nur in einer anderen Tabelle
+      Meldungen: 0004_d.sql steht weder in der Marke „auf main“ noch im Fahrplan; erwartet „0004_d.sql steht weder in der Marke „auf main“ noch in der Übersicht“
+Pruefung K5_Ende_offen: exit 1
+    FAIL Selbsttest Fahrplan: heile Fassung
+      Meldungen: Übersicht: Zeile 0003 steht doppelt | Übersicht: Zeile 0004 steht doppelt; erwartet keine
+    FAIL Selbsttest Fahrplan: Zeile nur in einer anderen Tabelle
+      Meldungen: Übersicht: Zeile 0003 steht doppelt; erwartet „0004_d.sql steht weder in der Marke „auf main“ noch in der Übersicht“
+    FAIL Selbsttest Fahrplan: Bereich mit Bindestrich
+      Meldungen: Übersicht: Zeile 0003 steht doppelt | Übersicht: Zeile 0004 steht doppelt; erwartet keine

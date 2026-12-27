@@ -1,0 +1,37 @@
+exit 0 | 0134_gewicht_je_seite.sql | -1 | 93 ms
+    psql:<stdin>:31: NOTICE:  column "weight_left" of relation "training_logs" already exists, skipping
+    psql:<stdin>:33: NOTICE:  column "weight_right" of relation "training_logs" already exists, skipping
+exit 0 | 0135_athleten_start.sql | -1 | 201 ms
+    psql:<stdin>:41: NOTICE:  column "start_time" of relation "training_days" already exists, skipping
+    psql:<stdin>:64: NOTICE:  relation "training_absences" already exists, skipping
+    psql:<stdin>:69: NOTICE:  relation "idx_training_absences_date" already exists, skipping
+exit 0 | 0136_monitoring_standard_aus.sql | -1 | 154 ms
+exit 0 | 0142_trigger_nicht_ausfuehrbar.sql | -1 | 177 ms
+exit 0 | 0145_uebungshistorie.sql | -1 | 113 ms
+exit 0 | 0146_athlet_belastung.sql | -1 | 106 ms
+exit 0 | 0147_gps_fuer_athleten.sql | -1 | 108 ms
+    psql:<stdin>:51: NOTICE:  column "athlete_gps_visible" of relation "monitoring_config" already exists, skipping
+exit 0 | 0148_freunde_ohne_profilzeile.sql | -1 | 96 ms
+exit 0 | 0149_diagnostik_hersteller.sql | -1 | 87 ms
+    psql:<stdin>:42: NOTICE:  column "equipment_1_vendor" of relation "diagnostics" already exists, skipping
+    psql:<stdin>:44: NOTICE:  column "equipment_2_vendor" of relation "diagnostics" already exists, skipping
+exit 0 | 0150_richtungswechsel_tests.sql | -1 | 102 ms
+    psql:<stdin>:39: NOTICE:  column "cod_505_left" of relation "diagnostics" already exists, skipping
+    psql:<stdin>:39: NOTICE:  column "cod_505_right" of relation "diagnostics" already exists, skipping
+    psql:<stdin>:39: NOTICE:  column "pro_agility_left" of relation "diagnostics" already exists, skipping
+    psql:<stdin>:39: NOTICE:  column "pro_agility_right" of relation "diagnostics" already exists, skipping
+    psql:<stdin>:39: NOTICE:  column "t_test" of relation "diagnostics" already exists, skipping
+    psql:<stdin>:39: NOTICE:  column "illinois" of relation "diagnostics" already exists, skipping
+exit 0 | 0151_tageswerte_einrichtung.sql | -1 | 95 ms
+    psql:<stdin>:41: NOTICE:  column "rpe_verdeckt" of relation "monitoring_config" already exists, skipping
+exit 0 | 0152_gps_einheiten.sql | -1 | 113 ms
+    psql:<stdin>:67: NOTICE:  column "session_no" of relation "load_entries" already exists, skipping
+    psql:<stdin>:75: NOTICE:  constraint "load_entries_player_id_entry_date_parameter_key_key" of relation "load_entries" does not exist, skipping
+    psql:<stdin>:87: NOTICE:  column "system" of relation "tracker_uploads" already exists, skipping
+    psql:<stdin>:87: NOTICE:  column "session_no" of relation "tracker_uploads" already exists, skipping
+    psql:<stdin>:93: NOTICE:  column "gps_referenz_ab" of relation "monitoring_config" already exists, skipping
+    psql:<stdin>:99: NOTICE:  column "gps_min_minuten" of relation "monitoring_config" already exists, skipping
+    psql:<stdin>:121: NOTICE:  column "gps_aufwaermen_zaehlen" of relation "monitoring_config" already exists, skipping
+    psql:<stdin>:121: NOTICE:  column "gps_ersatz_referenz" of relation "monitoring_config" already exists, skipping
+    psql:<stdin>:121: NOTICE:  column "gps_einstellung_geaendert_am" of relation "monitoring_config" already exists, skipping
+    psql:<stdin>:121: NOTICE:  column "gps_einstellung_geaendert_von" of relation "monitoring_config" already exists, skipping

@@ -1,0 +1,17 @@
+## Lauf A – mit Trigger 0133, alter Code speichert
+Freigaben der Betreuerin vorher | 7
+Freigaben nach altem Speichern | 0
+staff_teams-Zeilen danach = vorher | 1
+
+exit 0
+
+## Lauf B – erst Rueckweg 0133, dann alter Code
+Freigaben der Betreuerin vorher | 7
+Trigger und Funktionen aus 0133 nach dem Rueckweg | 1
+Freigaben nach altem Speichern | 7
+staff_teams-Zeilen danach = vorher | 1
+t
+t
+psql:<stdin>:32: NOTICE:  cycle_can_see als Betreuerin: t
+exit 0
+

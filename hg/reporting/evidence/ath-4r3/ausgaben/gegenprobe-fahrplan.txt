@@ -1,0 +1,14 @@
+wie erwartet | heile Kopie | exit 0 (erwartet 0)
+wie erwartet | Zeilen von 0145 entfernt | exit 1 (erwartet 1)
+    FAIL Fahrplan: jede Migration auf main oder mit Schritt
+    0145_uebungshistorie.sql steht weder in der Marke „auf main“ noch im Fahrplan
+wie erwartet | 0145 in die Marke, Zeilen bleiben | exit 1 (erwartet 1)
+    FAIL Fahrplan: jede Migration auf main oder mit Schritt
+    0145_uebungshistorie.sql steht in der Marke „auf main“ UND im Fahrplan – eins von beiden stimmt nicht
+wie erwartet | Marke entfernt | exit 1 (erwartet 1)
+    FAIL Fahrplan: jede Migration auf main oder mit Schritt
+    die Zeile „**Marke „auf main“:**“ steht 0-mal im Fahrplan, erwartet genau einmal
+wie erwartet | Dateiname 0150 entfernt | exit 1 (erwartet 1)
+    FAIL Fahrplan: jede Migration auf main oder mit Schritt
+    0150_richtungswechsel_tests.sql hat eine Zeile, aber keinen Schritt mit dem Dateinamen supabase/migrations/0150_richtungswechsel_tests.sql
+wie erwartet | GRENZE: 0145 in die Marke UND Zeilen entfernt | exit 0 (erwartet 0)
