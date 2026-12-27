@@ -1,0 +1,10 @@
+Schritt 9 (Physio testerphysio, 1180x820), /physio/akte/12f4f94e-19a3-4625-9aaf-999a50f589b1 (Colin Jung)
+Akte oeffnen: direkt erreichbar (Round 1 hatte /physio/akte ohne Id 404). Ueberschrift "Colin Jung", "Außenverteidiger · Verletzungsakte", Status "Verletzt", Abschnitt Verletzungen "Keine aktive Verletzung – Spieler ist im Normalbetrieb." (Widerspruch zum Status "Verletzt" im Kopf, nur benannt).
+"+ Verletzung aufnehmen" → Schritt 1 Anamnese (Fragebogen "— ohne Fragebogen —"), "Weiter zum Befund".
+Schritt 2 Befund: Körperregion "Knie links", Diagnose "Probe Zerrung", Schweregrad "leicht", Mechanismus "Nicht-Kontakt", Kontext "Training", Datum 27.12.2026 (vorbelegt), Erwartete Rückkehr leer. "Verletzung anlegen & weiter" wurde aktiv; Klick, Schaltfläche "Anlegen…".
+Schritt 3 Maßnahmen: Status "Reha" (vorbelegt), "Aufnahme abschließen" geklickt.
+Ergebnis: Detailseite "Probe Zerrung", "Colin Jung · Knie links", Beginn So, 27.12.26, Schweregrad leicht, Nicht-Kontakt, Training, Status "Reha".
+Reload Akte: Abschnitt Verletzungen zeigt "Probe Zerrung · Knie links · seit So, 27.12.26 · Reha" genau einmal. Kopf weiter "Verletzt".
+Loeschen: Auf Übersicht und Doku-Reiter der Verletzung kein Loeschen-Element im Baum. Nicht geloescht.
+Meldungen: keine Erfolgs- oder Fehlermeldung im Seitentext nach "Verletzung anlegen & weiter" oder "Aufnahme abschließen".
+Screenshot (Scratch): device-2-9-a.png

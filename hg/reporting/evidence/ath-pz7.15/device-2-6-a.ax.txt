@@ -1,0 +1,5 @@
+Schritt 6 (Athletiktrainer, 1180x820, Block Probeblock 2)
+Aktion: Zelle So 27.12. Aaron Bauer (Probevorlage neu, ✓1) und Zelle So 27.12. Aaron Gruber markiert ("2 Zellen markiert"), "Leeren" geklickt.
+Meldung (Baum): "✓1 Einheit(en) geleert · 1 behalten, dort wurden bereits Werte erfasst."
+Nach Neuladen: Aaron Bauer So 27.12. "Probevorlage neu ✓ 1" (gefüllt), Aaron Gruber So 27.12. "–" (leer). Block: "21 Einheiten geplant", "1 von 21 geplanten Einheiten erledigt".
+Hinweis: Im Baum vor dem Neuladen war Aaron Bauers Zelle noch gefüllt; die Meldung stand im Seitentext.

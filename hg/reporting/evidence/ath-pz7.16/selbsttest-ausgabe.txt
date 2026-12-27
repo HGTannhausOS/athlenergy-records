@@ -1,0 +1,17 @@
+ok   0156 heil | exit 0 | 0156: heute in Berliner Zeit; Selbstpruefung ohne Abweichung.
+ok   0156 zweimal | exit 0 | 0156: athlet_belastung vorher schon Berliner Zeit
+ok   0156 vor 0155 (PUBLIC/anon mit Recht) | exit 0 | 0156: heute in Berliner Zeit; Selbstpruefung ohne Abweichung.
+ok   0156: Funktion fehlt | exit 3 | ERROR:  0156 abgebrochen: Funktion athlet_belastung fehlt (athlet_belastung kommt aus 0146: erst 0146). Nichts wurde geaendert.
+ok   0156: Live-Rumpf fremd | exit 3 | ERROR:  0156 abgebrochen: Der Rumpf von athlet_belastung weicht vom Repo (0146/0122) ab; 0156 wuerde eine fremde Fassung ueberschreiben. Nichts wurde geaendert, Ausgabe a
+ok   0156: Datei-Rumpf weicht ab | exit 3 | ERROR:  0156 abgebrochen: Der neue Rumpf von athlet_belastung weicht ausser dem Ausdruck vom Repo ab. Nichts wurde geaendert.
+ok   0156: ein current_date bleibt | exit 3 | ERROR:  0156 abgebrochen: set_player_meta liest noch current_date. Nichts wurde geaendert.
+ok   0156: Volatilitaet geaendert | exit 3 | ERROR:  0156 abgebrochen: Merkmale von athlet_belastung geaendert. Nichts wurde geaendert.
+ok   0156: Recht an anon dazu | exit 3 | ERROR:  0156 abgebrochen: Merkmale von athlet_belastung geaendert. Nichts wurde geaendert.
+ok   0156: search_path geaendert | exit 3 | ERROR:  0156 abgebrochen: Merkmale von set_player_meta geaendert. Nichts wurde geaendert.
+ok   Rueckweg heil (nach 0156) | exit 0 | 0156-Rueckweg: current_date wie nach 0146/0122; Selbstpruefung ohne Abweichung.
+ok   Rueckweg zweimal (auch ohne 0156) | exit 0 | 0156-Rueckweg: athlet_belastung vorher schon current_date
+ok   Rueckweg: Funktion fehlt | exit 3 | ERROR:  0156-Rueckweg abgebrochen: Funktion athlet_belastung fehlt (Rueckweg 0146 schon gelaufen? Dann bleibt set_player_meta in Berliner Zeit; Ausgabe an Claude). Nichts
+ok   Rueckweg: Live-Rumpf fremd | exit 3 | ERROR:  0156-Rueckweg abgebrochen: Der Rumpf von set_player_meta weicht vom Repo (0146/0122/0156) ab. Nichts wurde geaendert, Ausgabe an Claude.
+ok   Rueckweg: Datei-Rumpf weicht ab | exit 3 | ERROR:  0156-Rueckweg abgebrochen: Der neue Rumpf von set_player_meta weicht vom Repo ab. Nichts wurde geaendert.
+ok   Rueckweg: Berlin bleibt | exit 3 | ERROR:  0156-Rueckweg abgebrochen: athlet_belastung liest noch Berliner Zeit. Nichts wurde geaendert.
+alle 16 Faelle wie erwartet

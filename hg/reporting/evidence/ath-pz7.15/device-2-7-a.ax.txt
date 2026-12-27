@@ -1,0 +1,9 @@
+Schritt 7 (Athletiktrainer, Block Probeblock 2)
+Aktion: "Löschen" am Block. Dialog im Seiteninhalt (kein Browserdialog):
+  "Block löschen?"
+  "22 Pläne gehören zu diesem Block, 21 Einheiten sind befüllt."
+  Schaltflächen: "Nur den Rahmen auflösen · Pläne bleiben", "Block und Pläne löschen", "Abbrechen"
+  Fußzeile: "Pläne, in denen ein Athlet bereits Werte erfasst hat, bleiben in beiden Fällen erhalten."
+Gewählt: "Block und Pläne löschen". 5 s gewartet.
+Landung: /admin/planung?t=bloecke. Text: "Blöcke, Vorlagen und Einzelpläne an einem Ort." Dort: "Bitte eine Mannschaft über den Hub öffnen." Keine Erfolgsmeldung im Baum.
+Screenshot (Scratch): device-2-7-a.png

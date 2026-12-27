@@ -1,0 +1,211 @@
+src/app/admin/blocks/[blockId]/page.tsx:258	unarchiveBlock	await unarchiveBlock(block.id);
+src/app/admin/blocks/[blockId]/page.tsx:269	archiveBlock	await archiveBlock(block.id);
+src/app/admin/blocks/[blockId]/page.tsx:37	loadBlock	const detail = await loadBlock(params.blockId, week);
+src/app/admin/monitoring/import/page.tsx:33	messgeraetVorschlaege	messgeraetVorschlaege().catch(() => null),
+src/app/admin/planung/BlocksTab.tsx:30	listBlocks	listBlocks(teamId),
+src/app/einwilligung/[token]/page.tsx:16	getConsentByToken	const info = await getConsentByToken(params.token);
+src/app/widerruf/[token]/page.tsx:17	getRevokeInfo	const info = await getRevokeInfo(params.token);
+src/components/akte/AkteView.tsx:283	addInjuryHistory	const r = await addInjuryHistory(data.player.id, {
+src/components/akte/AkteView.tsx:431	deleteInjuryHistory	await deleteInjuryHistory(h.id, data.player.id);
+src/components/akte/AnamnesisPanel.tsx:137	saveAnamnesis	const r = await saveAnamnesis(playerId, templateId, answers, injuryId);
+src/components/akte/AnamnesisTemplateBuilder.tsx:131	deleteAnamnesisTemplate	await deleteAnamnesisTemplate(t.id);
+src/components/akte/AnamnesisTemplateBuilder.tsx:179	updateAnamnesisTemplate	? await updateAnamnesisTemplate(initial.id, name, clean)
+src/components/akte/AnamnesisTemplateBuilder.tsx:180	createAnamnesisTemplate	: await createAnamnesisTemplate(name, clean);
+src/components/akte/InjuryDetailView.tsx:1028	deleteRehabPlanItem	await deleteRehabPlanItem(i.id, injury.player_id);
+src/components/akte/InjuryDetailView.tsx:1073	addRehabPlanItem	await addRehabPlanItem(injury.id, injury.player_id, {
+src/components/akte/InjuryDetailView.tsx:1124	toggleInjuryTodo	await toggleInjuryTodo(t.id, injury.player_id, !t.done);
+src/components/akte/InjuryDetailView.tsx:1153	deleteInjuryTodo	await deleteInjuryTodo(t.id, injury.player_id);
+src/components/akte/InjuryDetailView.tsx:1184	addInjuryTodo	await addInjuryTodo(injury.id, injury.player_id, text, due || null);
+src/components/akte/InjuryDetailView.tsx:1265	toggleRehabGoal	await toggleRehabGoal(g.id, injury.player_id, !g.achieved);
+src/components/akte/InjuryDetailView.tsx:1293	deleteRehabGoal	await deleteRehabGoal(g.id, injury.player_id);
+src/components/akte/InjuryDetailView.tsx:1337	addRehabGoal	await addRehabGoal(injury.id, injury.player_id, {
+src/components/akte/InjuryDetailView.tsx:1399	setRecommendationActive	await setRecommendationActive(r.id, injury.player_id, !r.active);
+src/components/akte/InjuryDetailView.tsx:1424	addRecommendation	await addRecommendation(injury.id, injury.player_id, text);
+src/components/akte/InjuryDetailView.tsx:385	setInjuryPhase	await melde(() => setInjuryPhase(injury.id, injury.player_id, phase), {
+src/components/akte/InjuryDetailView.tsx:448	setValue	onChange={(e) => setValue(e.target.value)}
+src/components/akte/InjuryDetailView.tsx:453	updateInjury	await updateInjury(injury.id, injury.player_id, {
+src/components/akte/InjuryDetailView.tsx:501	addPhysioSession	const r = await addPhysioSession(injury.id, injury.player_id, {
+src/components/akte/InjuryDetailView.tsx:629	deletePhysioSession	await deletePhysioSession(s.id, injury.player_id);
+src/components/akte/InjuryDetailView.tsx:707	addInjuryNote	await addInjuryNote(injury.id, injury.player_id, kind, text);
+src/components/akte/InjuryDetailView.tsx:754	markUebergabeRead	await markUebergabeRead(n.id, injury.player_id);
+src/components/akte/InjuryDetailView.tsx:878	setValue	setValue("");
+src/components/akte/InjuryDetailView.tsx:917	setValue	onChange={(e) => setValue(e.target.value)}
+src/components/akte/InjuryDetailView.tsx:933	setValue	onChange={(e) => setValue(e.target.value)}
+src/components/akte/InjuryDetailView.tsx:942	addTestResult	await addTestResult(injury.id, injury.player_id, {
+src/components/akte/InjuryDetailView.tsx:962	deleteTestResult	await deleteTestResult(latest.id, injury.player_id);
+src/components/akte/IntakeWizard.tsx:114	saveAnamnesis	await saveAnamnesis(playerId, templateId, answers, r.id);
+src/components/akte/IntakeWizard.tsx:395	setInjuryPhase	await melde(() => setInjuryPhase(injuryId, playerId, p), { nurFehler: true });
+src/components/akte/IntakeWizard.tsx:420	addInjuryTodo	const r = await addInjuryTodo(injuryId, playerId, todoText, null);
+src/components/akte/IntakeWizard.tsx:455	addRehabPlanItem	const r = await addRehabPlanItem(injuryId, playerId, {
+src/components/akte/IntakeWizard.tsx:519	addRehabGoal	const r = await addRehabGoal(injuryId, playerId, {
+src/components/akte/IntakeWizard.tsx:92	createInjury	const r = await createInjury(playerId, {
+src/components/akte/TestDefsManager.tsx:51	createTestDef	const r = await createTestDef({
+src/components/akte/TestDefsManager.tsx:94	deleteTestDef	await deleteTestDef(d.id);
+src/components/akte/VbgInjuryPanel.tsx:76	updateVbgInjury	const res = await updateVbgInjury(injury.id, injury.player_id, f);
+src/components/blocks/BlockCreateForm.tsx:62	createBlock	const res = await createBlock({
+src/components/blocks/BlockDeleteButton.tsx:35	deleteBlock	const res = await deleteBlock(blockId, withPlans);
+src/components/blocks/BlockMatrix.tsx:1143	vorlageAnwenden	vorlageAnwenden(
+src/components/blocks/BlockMatrix.tsx:1293	clearCells	onClick={() => run(() => clearCells(block.id, refs()))}
+src/components/blocks/BlockMatrix.tsx:519	warmupAnwenden	run(() => warmupAnwenden(block.id, quelle.templateId, vorschauZellen()));
+src/components/blocks/BlockMatrix.tsx:523	warmupLoeschen	warmupLoeschen(
+src/components/blocks/BlockMatrix.tsx:547	vorlageAnwenden	vorlageAnwenden(
+src/components/blocks/BlockMatrix.tsx:747	reactivateBlockPlans	onClick={() => run(() => reactivateBlockPlans(block.id))}
+src/components/blocks/BlockMatrix.tsx:766	adoptPlansIntoBlock	onClick={() => run(() => adoptPlansIntoBlock(block.id))}
+src/components/blocks/BlockMatrix.tsx:781	setBlockWeeks	onWeeks={(w) => run(() => setBlockWeeks(block.id, w))}
+src/components/blocks/BlockMatrix.tsx:782	setBlockWeekdays	onWeekdays={(d) => run(() => setBlockWeekdays(block.id, d))}
+src/components/blocks/BlockMatrix.tsx:783	addBlockMembers	onAdd={(ids) => run(() => addBlockMembers(block.id, ids))}
+src/components/blocks/BlockMatrix.tsx:784	removeBlockMember	onRemove={(id) => run(() => removeBlockMember(block.id, id))}
+src/components/briefing/BriefingProvider.tsx:133	getPlayerLoadDetail	const res = await getPlayerLoadDetail(id);
+src/components/briefing/BriefingProvider.tsx:72	getPlayerBriefing	const res = await getPlayerBriefing(id);
+src/components/exercises/ExerciseRow.tsx:154	addAlternative	addAlternative(texId: string, exerciseId: string): Promise<ActionResult>;
+src/components/exercises/ExerciseRow.tsx:155	removeAlternative	removeAlternative(alternativeId: string): Promise<ActionResult>;
+src/components/groups/GroupsManager.tsx:157	createGroup	const r = await run(() => createGroup(selectedTeam, day, newName, newTime));
+src/components/groups/GroupsManager.tsx:184	updateGroup	run(() => updateGroup(g.id, { name: e.target.value })).then(refresh);
+src/components/groups/GroupsManager.tsx:192	updateGroup	run(() => updateGroup(g.id, { time: e.target.value })).then(refresh)
+src/components/groups/GroupsManager.tsx:210	updateGroup	updateGroup(g.id, {
+src/components/groups/GroupsManager.tsx:222	deleteGroup	run(() => deleteGroup(g.id)).then(refresh);
+src/components/groups/GroupsManager.tsx:267	setMembership	setMembership(a.id, selectedTeam, wd, e.target.value || null)
+src/components/hub/KaderStatusTable.tsx:145	setInjuryStatus	run(() => setInjuryStatus(r.id, e.target.value)).then(() =>
+src/components/hub/KaderStatusTable.tsx:39	setPlayerActiveAsAT	run(() => setPlayerActiveAsAT(id, false)).then(() => router.refresh());
+src/components/hub/KadersettingManager.tsx:182	renameTeamAsAT	run(() => renameTeamAsAT(team.id, e.target.value.trim()), {
+src/components/hub/KadersettingManager.tsx:224	setPlayerActiveAsAT	onClick={() => run(() => setPlayerActiveAsAT(p.id, !p.active)).then(onChange)}
+src/components/hub/KadersettingManager.tsx:243	deletePlayerAsAT	const r = await deletePlayerAsAT(p.id);
+src/components/hub/KadersettingManager.tsx:304	createPlayerAsAT	const r = await createPlayerAsAT(fd);
+src/components/hub/KadersettingManager.tsx:401	setPlayerBirthdate	const r = await setPlayerBirthdate(player.id, trimmed);
+src/components/hub/KadersettingManager.tsx:418	setValue	setValue(e.target.value);
+src/components/hub/KadersettingManager.tsx:70	createTeamAsAT	const r = await createTeamAsAT(name, sports);
+src/components/hub/MatchReferenceForm.tsx:25	setMatchReference	await setMatchReference(teamId, min ? parseInt(min, 10) : null);
+src/components/hub/MatchReferenceForm.tsx:26	setTopUpDistances	await setTopUpDistances(teamId, Number.isFinite(r) ? r : null);
+src/components/hub/PhysioManager.tsx:130	createPhysioAsAT	const r = await createPhysioAsAT(fd);
+src/components/hub/PhysioManager.tsx:231	setPhysioActiveAsAT	const r = await setPhysioActiveAsAT(physio.id, !physio.active);
+src/components/hub/PhysioManager.tsx:247	setPhysioTeams	const r = await setPhysioTeams(physio.id, Array.from(sel));
+src/components/hub/TopUpGroupCard.tsx:61	setTopupCompleted	setTopupCompleted(
+src/components/hub/TopUpGroupCard.tsx:72	setTopupCompletedForGroup	setTopupCompletedForGroup(
+src/components/live/LiveExerciseManager.tsx:100	removeExerciseFromDay	run(() => removeExerciseFromDay(s.id));
+src/components/live/LiveExerciseManager.tsx:130	addExerciseToDay	run(() => addExerciseToDay(dayId, adding)).then((r) => {
+src/components/live/LiveExerciseManager.tsx:85	changeExercise	onChange={(e) => run(() => changeExercise(s.id, e.target.value))}
+src/components/monitoring/TrackerConfig.tsx:155	saveTeamParamConfig	const res = await saveTeamParamConfig(teamId, payload, { low, high });
+src/components/monitoring/VbgExportPanel.tsx:31	buildVbgExport	r = await buildVbgExport(teamId, half, year);
+src/components/monitoring/import/ImportSeite.tsx:302	setzeReferenzAb	const k = ab ? await setzeReferenzAb(team, ab) : { ok: false, message: "kein Datum in der Datei" };
+src/components/monitoring/import/useGpsImport.tsx:279	saveTeamCorridor	const k = await saveTeamCorridor(team, { low: korridor.von, high: korridor.bis });
+src/components/monitoring/import/useGpsImport.tsx:282	importTrackerLoads	const res = await importTrackerLoads(team, dateiName, zeilenZuSchreiben, mapping, modusWirksam ?? "sum", syste
+src/components/monitoring/import/useGpsImport.tsx:289	registerTeamMetrics	const r = await registerTeamMetrics(team, neueKennzahlen).catch((e: unknown) => ({ ok: false, message: String(
+src/components/monitoring/tracker/RawDataView.tsx:163	setMatchDay	run(() => setMatchDay(teamId, day.date, !day.isMatch, day.einheiten > 1 ? day.sessionNo : null))
+src/components/monitoring/tracker/RawDataView.tsx:182	deleteDay	run(() => deleteDay(teamId, day.date, day.einheiten > 1 ? day.sessionNo : null));
+src/components/monitoring/tracker/RawDataView.tsx:270	setValue	setValue(r.playerId, day.date, p.key, num, day.sessionNo)
+src/components/monitoring/tracker/SpielReferenzEinstellungen.tsx:83	speichereGpsEinstellungen	const r = await speichereGpsEinstellungen(teamId, {
+src/components/monitoring/tracker/UploadHistory.tsx:67	undoUpload	const res = await undoUpload(u.id);
+src/components/plans/PlanEditor.tsx:1121	addExercise	const r = await melde(() => addExercise(planId, week, weekday, id, unitNo), {
+src/components/plans/PlanEditor.tsx:1330	copyDay	const r = await copyDay(
+src/components/plans/PlanEditor.tsx:1398	createDayTemplateFromPlanDay	createDayTemplateFromPlanDay(planId, week, weekday, unitNo, name)
+src/components/plans/PlanEditor.tsx:165	addUnitWeek	onClick={() => melde(() => addUnitWeek(plan.id)).then(refresh)}
+src/components/plans/PlanEditor.tsx:237	addUnit	onClick={() => melde(() => addUnit(plan.id, week)).then(refresh)}
+src/components/plans/PlanEditor.tsx:282	addPlanWeek	melde(() => addPlanWeek(plan.id)).then((r) => {
+src/components/plans/PlanEditor.tsx:306	loadWeekTemplate	const r = await loadWeekTemplate(templateId, plan.id, week);
+src/components/plans/PlanEditor.tsx:323	copyWeekToFollowing	melde(() => copyWeekToFollowing(plan.id, week, plan.weeks_count), {
+src/components/plans/PlanEditor.tsx:386	addWeekdayUnit	melde(() => addWeekdayUnit(plan.id, week, weekday), {
+src/components/plans/PlanEditor.tsx:411	updateTrainingGroup	update: (groupKey, fields) => melde(() => updateTrainingGroup(planId, groupKey, fields)),
+src/components/plans/PlanEditor.tsx:412	ungroupTrainingExercises	ungroup: (groupKey) => melde(() => ungroupTrainingExercises(planId, groupKey)),
+src/components/plans/PlanEditor.tsx:418	updateTrainingExercise	update: (id, fields) => melde(() => updateTrainingExercise(planId, id, fields)),
+src/components/plans/PlanEditor.tsx:420	changeTrainingExercise	change: (id, exerciseId) => changeTrainingExercise(planId, id, exerciseId),
+src/components/plans/PlanEditor.tsx:421	moveTrainingExercise	move: (id, direction) => melde(() => moveTrainingExercise(planId, id, direction)),
+src/components/plans/PlanEditor.tsx:422	removeTrainingExercise	remove: (id) => melde(() => removeTrainingExercise(planId, id)),
+src/components/plans/PlanEditor.tsx:424	addAlternative	melde(() => addAlternative(planId, id, exerciseId)),
+src/components/plans/PlanEditor.tsx:425	removeAlternative	removeAlternative: (altId) => melde(() => removeAlternative(planId, altId)),
+src/components/plans/PlanEditor.tsx:426	setExerciseKey	setKey: (id, isKey) => melde(() => setExerciseKey(planId, id, isKey)),
+src/components/plans/PlanEditor.tsx:492	setUnitRest	onBlur={() => melde(() => setUnitRest(dayId, v)).then(onChange)}
+src/components/plans/PlanEditor.tsx:525	updatePlanMeta	onBlur={() => melde(() => updatePlanMeta(plan.id, title, weeks)).then(onChange)}
+src/components/plans/PlanEditor.tsx:538	updatePlanMeta	onBlur={() => melde(() => updatePlanMeta(plan.id, title, weeks)).then(onChange)}
+src/components/plans/PlanEditor.tsx:549	deletePlan	melde(() => deletePlan(plan.id)).then((r) => {
+src/components/plans/PlanEditor.tsx:600	copyWeek	const r = await copyWeek(planId, currentWeek, target);
+src/components/plans/PlanEditor.tsx:703	groupTrainingExercises	const r = await groupTrainingExercises(planId, [...sel], kind);
+src/components/plans/PlanEditor.tsx:744	reorderTrainingExercises	melde(() => reorderTrainingExercises(planId, full)).then((r) => {
+src/components/plans/PlanEditor.tsx:790	setUnitLabel	melde(() => setUnitLabel(planId, week, weekday, unitNo, unitName)).then(
+src/components/plans/PlanEditor.tsx:812	setDayStartTime	setDayStartTime(planId, week, weekday, startZeit, unitNo)
+src/components/plans/PlanEditor.tsx:831	setDayNote	melde(() => setDayNote(planId, week, weekday, note, unitNo)).then(onChange)
+src/components/plans/PlanEditor.tsx:840	loadDayTemplate	const r = await loadDayTemplate(
+src/components/plans/PlanEditor.tsx:876	removeUnit	if (day) melde(() => removeUnit(planId, day.id)).then(onChange);
+src/components/plans/PlanEditor.tsx:892	clearDay	melde(() => clearDay(planId, week, weekday, unitNo)).then(onChange);
+src/components/plans/PlanEditor.tsx:931	insertWarmupIntoPlanDay	const r = await insertWarmupIntoPlanDay(
+src/components/plans/PlanEditor.tsx:956	addExercise	await melde(() => addExercise(planId, week, weekday, id, unitNo, true), {
+src/components/plans/PlanEditor.tsx:981	removeWarmupFromPlanDay	await melde(() => removeWarmupFromPlanDay(planId, week, weekday, unitNo), {
+src/components/plans/PlanEditor.tsx:991	removeTrainingExercise	await melde(() => removeTrainingExercise(planId, ex.id));
+src/components/plans/PlanList.tsx:193	deletePlans	const r = await run(() => deletePlans(selectedIds));
+src/components/plans/PlanList.tsx:217	restorePlans	const res = await run(() => restorePlans(restorable.map((p) => p.id), true), {
+src/components/plans/PlanList.tsx:234	archivePlans	const r = await run(() => archivePlans(selectedIds));
+src/components/plans/RosterDayClear.tsx:52	applyDayTemplateForRoster	? await applyDayTemplateForRoster(ids, date, templateId)
+src/components/plans/RosterDayClear.tsx:53	clearDayForRoster	: await clearDayForRoster(ids, date);
+src/components/plans/RosterWeekCopy.tsx:40	copyWeekForRoster	const r = await copyWeekForRoster(
+src/components/plans/SavePlanAsBlockButton.tsx:53	savePlanAsBlockTemplate	const r = await savePlanAsBlockTemplate(planId, name);
+src/components/players/CsvImport.tsx:80	importKader	const res = await importKader(rows);
+src/components/players/PlayersManager.tsx:232	deleteAccount	r = await deleteAccount(p.id);
+src/components/players/PlayersManager.tsx:460	toggleActive	onToggle={(p) => schalte(() => toggleActive(p.id, !p.active))}
+src/components/players/PlayersManager.tsx:468	toggleActive	onToggle={(p) => schalte(() => toggleActive(p.id, !p.active))}
+src/components/players/PlayersManager.tsx:847	resetPassword	const r = await resetPassword(player.id, newPw);
+src/components/progress/DiagnosticsImport.tsx:157	messgeraetVorschlaege	v = await messgeraetVorschlaege();
+src/components/progress/DiagnosticsImport.tsx:174	importDiagnostics	const res = await importDiagnostics(rows, {
+src/components/progress/ReferenceManager.tsx:100	createReferenceDataset	const r = await createReferenceDataset(name, sport || null);
+src/components/progress/ReferenceManager.tsx:116	importReferenceRows	const r = await importReferenceRows(datasetId, rows);
+src/components/progress/ReferenceManager.tsx:183	deleteReferenceDataset	run(() => deleteReferenceDataset(d.id)).then(() => router.refresh());
+src/components/progress/WeighIn.tsx:75	saveWeighIn	const res = await saveWeighIn(
+src/components/teams/TeamsManager.tsx:126	setClubCrest	return await setClubCrest(clubId, await fileToCrest(file));
+src/components/teams/TeamsManager.tsx:138	setClubCrest	onClick={() => run(() => setClubCrest(clubId, null))}
+src/components/teams/TeamsManager.tsx:186	renameTeam	run(() => renameTeam(t.id, e.target.value.trim()));
+src/components/teams/TeamsManager.tsx:197	setTeamAccessUntil	run(() => setTeamAccessUntil(t.id, e.target.value || null))
+src/components/teams/TeamsManager.tsx:238	setTeamSports	setTeamSports(
+src/components/teams/TeamsManager.tsx:255	setTeamSports	run(() => setTeamSports(t.id, [...sports, e.target.value]));
+src/components/teams/TeamsManager.tsx:274	setTeamReference	run(() => setTeamReference(t.id, e.target.value || null))
+src/components/teams/TeamsManager.tsx:35	setClubPhysioBooking	const r = await run(() => setClubPhysioBooking(clubId, next));
+src/components/teams/TeamsManager.tsx:484	setClubAccessUntil	run(() => setClubAccessUntil(club.id, e.target.value || null))
+src/components/teams/TeamsManager.tsx:497	deleteClub	loesche("club", club.id, () => deleteClub(club.id));
+src/components/teams/TeamsManager.tsx:528	deleteTeam	loesche("team", t.id, () => deleteTeam(t.id, alsoPlayers))
+src/components/templates/TemplateEditor.tsx:1000	insertWarmupIntoTemplateDay	() => insertWarmupIntoTemplateDay(id, templateId, weekday, unitNo, week),
+src/components/templates/TemplateEditor.tsx:1035	addTemplateExercise	const r = await addTemplateExercise(
+src/components/templates/TemplateEditor.tsx:1146	copyTemplateDay	const r = await copyTemplateDay(
+src/components/templates/TemplateEditor.tsx:132	renameTemplate	melde(() => renameTemplate(template.id, v)).then(refresh);
+src/components/templates/TemplateEditor.tsx:157	duplicateTemplate	const r = await duplicateTemplate(template.id);
+src/components/templates/TemplateEditor.tsx:171	deleteTemplate	melde(() => deleteTemplate(template.id)).then((r) => {
+src/components/templates/TemplateEditor.tsx:241	addTemplateWeekdayUnit	melde(() => addTemplateWeekdayUnit(template.id, wd, activeWeek), {
+src/components/templates/TemplateEditor.tsx:273	updateTemplateGroup	melde(() => updateTemplateGroup(templateId, groupKey, fields)),
+src/components/templates/TemplateEditor.tsx:274	ungroupTemplateExercises	ungroup: (groupKey) => melde(() => ungroupTemplateExercises(templateId, groupKey)),
+src/components/templates/TemplateEditor.tsx:280	updateTemplateExercise	update: (id, fields) => melde(() => updateTemplateExercise(templateId, id, fields)),
+src/components/templates/TemplateEditor.tsx:282	changeTemplateExercise	change: (id, exerciseId) => changeTemplateExercise(templateId, id, exerciseId),
+src/components/templates/TemplateEditor.tsx:283	moveTemplateExercise	move: (id, direction) => melde(() => moveTemplateExercise(templateId, id, direction)),
+src/components/templates/TemplateEditor.tsx:284	removeTemplateExercise	remove: (id) => melde(() => removeTemplateExercise(templateId, id)),
+src/components/templates/TemplateEditor.tsx:286	addTemplateAlternative	melde(() => addTemplateAlternative(templateId, id, exerciseId)),
+src/components/templates/TemplateEditor.tsx:288	removeTemplateAlternative	melde(() => removeTemplateAlternative(templateId, altId)),
+src/components/templates/TemplateEditor.tsx:340	addTemplateWeek	const r = await addTemplateWeek(templateId);
+src/components/templates/TemplateEditor.tsx:359	removeTemplateWeek	const r = await removeTemplateWeek(templateId, curWeek);
+src/components/templates/TemplateEditor.tsx:398	copyTemplateWeek	const r = await copyTemplateWeek(templateId, curWeek, safeTarget);
+src/components/templates/TemplateEditor.tsx:417	copyTemplateWeekToFollowing	const r = await copyTemplateWeekToFollowing(templateId, curWeek);
+src/components/templates/TemplateEditor.tsx:464	createPlansFromBlockTemplate	const r = await createPlansFromBlockTemplate(
+src/components/templates/TemplateEditor.tsx:485	createPlansFromWeekTemplate	? await createPlansFromWeekTemplate(
+src/components/templates/TemplateEditor.tsx:492	applyTemplateToAthletes	: await applyTemplateToAthletes(
+src/components/templates/TemplateEditor.tsx:741	groupTemplateExercises	const r = await groupTemplateExercises(templateId, [...sel], kind);
+src/components/templates/TemplateEditor.tsx:806	reorderTemplateExercises	melde(() => reorderTemplateExercises(templateId, full)).then((r) => {
+src/components/templates/TemplateEditor.tsx:822	removeTemplateDay	melde(() => removeTemplateDay(templateId, day.id)).then(onChange);
+src/components/templates/TemplateEditor.tsx:849	setTemplateUnitLabel	setTemplateUnitLabel(templateId, weekday, unitNo, unitName, week)
+src/components/templates/TemplateEditor.tsx:864	removeWarmupFromTemplateDay	() => removeWarmupFromTemplateDay(templateId, weekday, unitNo, week),
+src/components/templates/TemplateEditor.tsx:874	removeTemplateExercise	await melde(() => removeTemplateExercise(templateId, ex.id));
+src/components/templates/TemplateList.tsx:180	duplicateTemplate	const r = await duplicateTemplate(t.id);
+src/components/templates/TemplateVisibilityControl.tsx:23	setTemplateVisibility	await setTemplateVisibility(templateId, v);
+src/components/training/RehaHome.tsx:192	savePainReport	const r = await savePainReport(injuryId, pain, note);
+src/components/training/RehaHome.tsx:243	checkRehabToday	await checkRehabToday(injuryId);
+src/components/training/TrainingDayView.tsx:1676	saveDayLogsForPlayer	? await saveDayLogsForPlayer(targetPlayerId, dayId, logDate, entries, session)
+src/components/training/TrainingDayView.tsx:1677	saveDayLogs	: await saveDayLogs(dayId, logDate, entries, session);
+src/components/training/TrainingDayView.tsx:2358	setExerciseSelectionForPlayer	? setExerciseSelectionForPlayer(
+src/components/training/TrainingDayView.tsx:2363	setExerciseSelection	: setExerciseSelection(ex.training_exercise_id, wahl)
+src/components/training/TrainingDayView.tsx:2603	saveExerciseSetting	saveExerciseSetting(ex.exercise_id, v, targetPlayerId)
+src/components/training/TrainingDayView.tsx:3118	setExerciseSelection	await melde(() => setExerciseSelection(werkzeugEx.training_exercise_id, exId));
+src/components/training/TrainingDayView.tsx:3191	saveExerciseSetting	saveExerciseSetting(infoEx.exercise_id, v, targetPlayerId)
+src/components/training/TrainingDayView.tsx:930	setWarmupDone	const r = await melde(() => setWarmupDone(dayId, logDate, next, targetPlayerId));
+src/components/training/check/MorgenCheck.tsx:199	saveTagescheckin	saveTagescheckin({
+src/components/training/modus/Start.tsx:96	setWarmupDone	const r = await setWarmupDone(dayId, logDate, next).catch(() => ({ ok: false }));
+src/components/training/start/AbsageZeile.tsx:25	setAbsage	const r = await setAbsage(datum, neu).catch(() => ({ ok: false, message: "Keine Verbindung." }));
+src/components/vbg/ConsentForm.tsx:122	grantConsent	const r = await grantConsent({
+src/components/vbg/ConsentManager.tsx:46	requestConsent	const res = await requestConsent(r.playerId, r.evaluation.needed);
+src/components/vbg/ConsentManager.tsx:62	revokeConsent	const res = await revokeConsent(r.playerId);
+src/components/vbg/ControllerSettingsCard.tsx:52	saveControllerSettings	const r = await saveControllerSettings(clubId, v);
+src/components/vbg/RevokeForm.tsx:26	revokeByToken	const r = await revokeByToken(token, note);
+
+209 Treffer, 190 Aktionen

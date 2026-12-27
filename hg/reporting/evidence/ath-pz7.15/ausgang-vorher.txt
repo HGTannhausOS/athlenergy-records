@@ -1,0 +1,132 @@
+FAIL 127 verworfene(r) Schreibaufruf(e) in 18 Aktionsdatei(en):
+  src/app/admin/blocks/actions.ts:460  ensurePlanDays  – Anweisung ohne Auswertung
+  src/app/admin/blocks/actions.ts:468  archiveActivePlans  – gebunden, error nie gelesen
+  src/app/admin/blocks/actions.ts:650  reactivateBlockPlans  – gebunden, error nie gelesen
+  src/app/admin/blocks/actions.ts:806  adoptPlansIntoBlock  – Anweisung ohne Auswertung
+  src/app/admin/blocks/actions.ts:813  adoptPlansIntoBlock  – Anweisung ohne Auswertung
+  src/app/admin/blocks/actions.ts:889  setBlockWeeks  – Anweisung ohne Auswertung
+  src/app/admin/blocks/actions.ts:904  setBlockWeeks  – Anweisung ohne Auswertung
+  src/app/admin/blocks/actions.ts:908  setBlockWeeks  – Anweisung ohne Auswertung
+  src/app/admin/blocks/actions.ts:965  setBlockWeekdays  – Anweisung ohne Auswertung
+  src/app/admin/blocks/actions.ts:979  setBlockWeekdays  – Anweisung ohne Auswertung
+  src/app/admin/blocks/actions.ts:1049  addBlockMembers  – Anweisung ohne Auswertung
+  src/app/admin/blocks/actions.ts:1054  addBlockMembers  – Anweisung ohne Auswertung
+  src/app/admin/blocks/actions.ts:1064  addBlockMembers  – gebunden, error nie gelesen
+  src/app/admin/blocks/actions.ts:1263  deleteBlock  – Anweisung ohne Auswertung
+  src/app/admin/blocks/actions.ts:1271  deleteBlock  – Anweisung ohne Auswertung
+  src/app/admin/blocks/actions.ts:1661  zieleSchreiben  – gebunden, error nie gelesen
+  src/app/admin/blocks/actions.ts:1766  zieleSchreiben  – Anweisung ohne Auswertung
+  src/app/admin/blocks/actions.ts:1889  zieleSchreiben  – Anweisung ohne Auswertung
+  src/app/admin/blocks/actions.ts:2004  clearCells  – Anweisung ohne Auswertung
+  src/app/admin/briefing-actions.ts:46  getPlayerBriefing  – Anweisung ohne Auswertung
+  src/app/admin/groups/actions.ts:47  updateGroup  – Anweisung ohne Auswertung
+  src/app/admin/groups/actions.ts:55  deleteGroup  – Anweisung ohne Auswertung
+  src/app/admin/live/actions.ts:19  addExerciseToDay  – Anweisung ohne Auswertung
+  src/app/admin/live/actions.ts:43  removeExerciseFromDay  – Anweisung ohne Auswertung
+  src/app/admin/monitoring/tracker/actions.ts:108  importTrackerLoads  – Anweisung ohne Auswertung
+  src/app/admin/monitoring/tracker/actions.ts:134  importTrackerLoads  – Anweisung ohne Auswertung
+  src/app/admin/monitoring/tracker/actions.ts:153  importTrackerLoads  – Anweisung ohne Auswertung
+  src/app/admin/monitoring/tracker/daten-actions.ts:47  setMatchDay  – gebunden, error nie gelesen
+  src/app/admin/monitoring/tracker/daten-actions.ts:81  deleteDay  – gebunden, error nie gelesen
+  src/app/admin/monitoring/tracker/daten-actions.ts:159  undoUpload  – Anweisung ohne Auswertung
+  src/app/admin/plans/actions.ts:58  createPlan  – Anweisung ohne Auswertung
+  src/app/admin/plans/actions.ts:97  setUnitRest  – Anweisung ohne Auswertung
+  src/app/admin/plans/actions.ts:117  addUnit  – Anweisung ohne Auswertung
+  src/app/admin/plans/actions.ts:133  addUnitWeek  – Anweisung ohne Auswertung
+  src/app/admin/plans/actions.ts:137  addUnitWeek  – Anweisung ohne Auswertung
+  src/app/admin/plans/actions.ts:154  addPlanWeek  – Anweisung ohne Auswertung
+  src/app/admin/plans/actions.ts:164  deletePlan  – Anweisung ohne Auswertung
+  src/app/admin/plans/actions.ts:175  updatePlanMeta  – Anweisung ohne Auswertung
+  src/app/admin/plans/actions.ts:190  deletePlans  – Anweisung ohne Auswertung
+  src/app/admin/plans/actions.ts:221  archivePlans  – Anweisung ohne Auswertung
+  src/app/admin/plans/actions.ts:233  archivePlans  – Anweisung ohne Auswertung
+  src/app/admin/plans/actions.ts:238  archivePlans  – Anweisung ohne Auswertung
+  src/app/admin/plans/actions.ts:291  restorePlans  – gebunden, error nie gelesen
+  src/app/admin/plans/actions.ts:366  setDayNote  – Anweisung ohne Auswertung
+  src/app/admin/plans/actions.ts:409  setUnitLabel  – Anweisung ohne Auswertung
+  src/app/admin/plans/actions.ts:448  removeUnit  – Anweisung ohne Auswertung
+  src/app/admin/plans/actions.ts:592  updateTrainingExercise  – Anweisung ohne Auswertung
+  src/app/admin/plans/actions.ts:622  removeTrainingExercise  – Anweisung ohne Auswertung
+  src/app/admin/plans/actions.ts:664  ungroupTrainingExercises  – Anweisung ohne Auswertung
+  src/app/admin/plans/actions.ts:689  updateTrainingGroup  – Anweisung ohne Auswertung
+  src/app/admin/plans/actions.ts:722  setExerciseKey  – Anweisung ohne Auswertung
+  src/app/admin/plans/actions.ts:747  clearDay  – Anweisung ohne Auswertung
+  src/app/admin/plans/actions.ts:797  clearDayForRoster  – Anweisung ohne Auswertung
+  src/app/admin/plans/actions.ts:946  reorderTrainingExercises  – Anweisung ohne Auswertung
+  src/app/admin/plans/actions.ts:984  moveTrainingExercise  – Anweisung ohne Auswertung
+  src/app/admin/plans/actions.ts:1000  addAlternative  – Anweisung ohne Auswertung
+  src/app/admin/plans/actions.ts:1012  removeAlternative  – Anweisung ohne Auswertung
+  src/app/admin/players/actions.ts:102  createPlayer  – Anweisung ohne Auswertung
+  src/app/admin/players/actions.ts:111  createPlayer  – Anweisung ohne Auswertung
+  src/app/admin/players/actions.ts:116  createPlayer  – Anweisung ohne Auswertung
+  src/app/admin/players/actions.ts:131  createPlayer  – Anweisung ohne Auswertung
+  src/app/admin/players/actions.ts:136  createPlayer  – Anweisung ohne Auswertung
+  src/app/admin/players/actions.ts:141  createPlayer  – Anweisung ohne Auswertung
+  src/app/admin/players/actions.ts:349  toggleActive  – Anweisung ohne Auswertung
+  src/app/admin/players/actions.ts:351  toggleActive  – Anweisung ohne Auswertung
+  src/app/admin/players/import-actions.ts:179  importKader  – Anweisung ohne Auswertung
+  src/app/admin/progress/diagnostics-actions.ts:232  importDiagnostics  – Anweisung ohne Auswertung
+  src/app/admin/progress/reference-actions.ts:62  deleteReferenceDataset  – Anweisung ohne Auswertung
+  src/app/admin/progress/vbg/consent-actions.ts:494  revokeByToken  – Anweisung ohne Auswertung
+  src/app/admin/progress/vbg/export-actions.ts:226  buildVbgExport  – Anweisung ohne Auswertung
+  src/app/admin/progress/vbg/export-actions.ts:568  buildVbgExport  – Anweisung ohne Auswertung
+  src/app/admin/teams/actions.ts:62  createTeam  – Anweisung ohne Auswertung
+  src/app/admin/teams/actions.ts:77  setTeamSports  – Anweisung ohne Auswertung
+  src/app/admin/teams/actions.ts:91  setTeamAccessUntil  – Anweisung ohne Auswertung
+  src/app/admin/teams/actions.ts:102  setTeamReference  – Anweisung ohne Auswertung
+  src/app/admin/teams/actions.ts:116  setClubAccessUntil  – Anweisung ohne Auswertung
+  src/app/admin/teams/actions.ts:128  setClubPhysioBooking  – Anweisung ohne Auswertung
+  src/app/admin/teams/actions.ts:140  renameTeam  – Anweisung ohne Auswertung
+  src/app/admin/templates/actions.ts:66  createTemplate  – Anweisung ohne Auswertung
+  src/app/admin/templates/actions.ts:76  deleteTemplate  – Anweisung ohne Auswertung
+  src/app/admin/templates/actions.ts:107  renameTemplate  – Anweisung ohne Auswertung
+  src/app/admin/templates/actions.ts:255  setTemplateUnitLabel  – Anweisung ohne Auswertung
+  src/app/admin/templates/actions.ts:269  removeTemplateDay  – Anweisung ohne Auswertung
+  src/app/admin/templates/actions.ts:361  copyTemplateDay  – Anweisung ohne Auswertung
+  src/app/admin/templates/actions.ts:365  copyTemplateDay  – Anweisung ohne Auswertung
+  src/app/admin/templates/actions.ts:384  copyTemplateDay  – Anweisung ohne Auswertung
+  src/app/admin/templates/actions.ts:566  removeTemplateWeek  – Anweisung ohne Auswertung
+  src/app/admin/templates/actions.ts:577  removeTemplateWeek  – Anweisung ohne Auswertung
+  src/app/admin/templates/actions.ts:581  removeTemplateWeek  – Anweisung ohne Auswertung
+  src/app/admin/templates/actions.ts:664  updateTemplateExercise  – Anweisung ohne Auswertung
+  src/app/admin/templates/actions.ts:726  ungroupTemplateExercises  – Anweisung ohne Auswertung
+  src/app/admin/templates/actions.ts:746  updateTemplateGroup  – Anweisung ohne Auswertung
+  src/app/admin/templates/actions.ts:764  removeTemplateExercise  – Anweisung ohne Auswertung
+  src/app/admin/templates/actions.ts:778  changeTemplateExercise  – Anweisung ohne Auswertung
+  src/app/admin/templates/actions.ts:796  addTemplateAlternative  – Anweisung ohne Auswertung
+  src/app/admin/templates/actions.ts:811  removeTemplateAlternative  – Anweisung ohne Auswertung
+  src/app/admin/templates/actions.ts:824  reorderTemplateExercises  – Anweisung ohne Auswertung
+  src/app/admin/templates/actions.ts:861  moveTemplateExercise  – Anweisung ohne Auswertung
+  src/app/admin/templates/actions.ts:1200  insertWarmupIntoTemplateDay  – Anweisung ohne Auswertung
+  src/app/admin/templates/actions.ts:1410  createPlansFromWeekTemplate  – gebunden, error nie gelesen
+  src/app/admin/templates/actions.ts:1428  createPlansFromWeekTemplate  – Anweisung ohne Auswertung
+  src/app/admin/templates/actions.ts:1524  savePlanAsBlockTemplate  – gebunden, error nie gelesen
+  src/app/admin/templates/actions.ts:1559  savePlanAsBlockTemplate  – gebunden, error nie gelesen
+  src/app/admin/templates/actions.ts:1576  savePlanAsBlockTemplate  – Anweisung ohne Auswertung
+  src/app/admin/templates/actions.ts:1724  createPlansFromBlockTemplate  – Anweisung ohne Auswertung
+  src/app/admin/templates/actions.ts:1747  createPlansFromBlockTemplate  – gebunden, error nie gelesen
+  src/app/admin/templates/actions.ts:1782  createPlansFromBlockTemplate  – gebunden, error nie gelesen
+  src/app/admin/templates/actions.ts:1794  createPlansFromBlockTemplate  – Anweisung ohne Auswertung
+  src/app/akte/actions.ts:29  audit  – Anweisung ohne Auswertung
+  src/app/akte/actions.ts:56  syncInjuryStatus  – Anweisung ohne Auswertung
+  src/app/akte/actions.ts:112  createInjury  – Anweisung ohne Auswertung
+  src/app/akte/actions.ts:216  setInjuryPhase  – Anweisung ohne Auswertung
+  src/app/hub/actions.ts:139  createTeamAsAT  – Anweisung ohne Auswertung
+  src/app/hub/actions.ts:154  renameTeamAsAT  – Anweisung ohne Auswertung
+  src/app/hub/actions.ts:172  setMatchReference  – Anweisung ohne Auswertung
+  src/app/hub/actions.ts:190  setTopUpDistances  – Anweisung ohne Auswertung
+  src/app/hub/actions.ts:382  createPlayerAsAT  – Anweisung ohne Auswertung
+  src/app/hub/actions.ts:733  setInjuryStatus  – Anweisung ohne Auswertung
+  src/app/hub/actions.ts:773  setPlayerActiveAsAT  – Anweisung ohne Auswertung
+  src/app/hub/actions.ts:774  setPlayerActiveAsAT  – Anweisung ohne Auswertung
+  src/app/training/actions.ts:86  saveExerciseSetting  – Anweisung ohne Auswertung
+  src/app/training/actions.ts:168  coreSave  – Anweisung ohne Auswertung
+  src/app/training/actions.ts:183  coreSave  – Anweisung ohne Auswertung
+  src/app/training/actions.ts:200  coreSave  – Anweisung ohne Auswertung
+  src/app/training/actions.ts:217  coreSave  – Anweisung ohne Auswertung
+  src/app/training/actions.ts:254  coreSave  – Anweisung ohne Auswertung
+  src/app/training/actions.ts:259  coreSave  – Anweisung ohne Auswertung
+
+  Behebung: { error } lesen und melden, oder mussKlappen(...) in guard(...)
+  aus @/lib/actionGuard; Ausnahme nur mit Grund in AUSNAHMEN.
+1 von 29 Pruefungen fehlgeschlagen.

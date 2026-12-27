@@ -1,0 +1,9 @@
+Schritt 2-1 (admin, 1440x900, /admin/teams), Build 9dcf420, Stand nach Tab
+Aktion: Feld "Sperrprobe" mit fill auf "Sperrprobe X" gesetzt, Tab gedrueckt, 5 s gewartet
+Baum (Ausschnitt, Seitentext per read):
+- textbox [ref=e52]: Sperrprobe
+- textbox [ref=e49]: Abbruchprobe
+- Meldung (rot, unten, im Bild ohne Scrollen sichtbar):
+  "Nicht gespeichert. Mannschaft umbenennen fehlgeschlagen: Sperrprobe: abgelehnt."
+Server-Log: "Server-Aktion fehlgeschlagen: renameTeam P0001"
+Screenshot (Scratch): device-2-1-a.png

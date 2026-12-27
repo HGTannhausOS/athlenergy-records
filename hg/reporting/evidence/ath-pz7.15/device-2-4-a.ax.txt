@@ -1,0 +1,3 @@
+Schritt 4 (Athletiktrainer, Block Probeblock 2, Startseite des Blocks)
+Erste drei Zeilen des Kaders: 1 Aaron Bauer (Fluegel), 2 Aaron Gruber (Zentrales Mittelfeld), 3 Anton Gruber (Offensives Mittelfeld). Aaron Bauer steht in Zeile 1.
+Tree: siehe device-2-3-a.ax.txt (gleiche Seite, Stand nach Schritt 3)

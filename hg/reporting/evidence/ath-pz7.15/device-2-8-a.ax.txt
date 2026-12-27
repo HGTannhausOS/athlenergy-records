@@ -1,0 +1,5 @@
+Schritt 8 (Athlet demo_aaron.bauer61, 393x852)
+Start /training: Heute "HRV eintragen", Zeile "Athletiktraining erledigt". Sonntag 27.12. "Training, heute".
+Adresse aus Schritt 5 /training/d483d9a5-75bb-4f9c-893b-086df479c8ff: Titel "Sonntag, So, 27.12.26", "Sätze erledigt: 1", "Satz 2 von 3, 1 erledigt", Wdh 8, Gewicht 60 kg.
+Ergebnis: Training und eingetragener Satz nach dem Löschen des Blocks vorhanden (anders als in Runde 1, wo der Satz verschwand, weil das Training damals nicht abgeschlossen war).
+Screenshot (Scratch): device-2-8-a.png

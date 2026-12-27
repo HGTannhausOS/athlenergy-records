@@ -1,0 +1,309 @@
+src/app/admin/blocks/[blockId]/page.tsx:34	loadBlock	daten	gelesen:<ganz>,block,players
+src/app/admin/monitoring/import/page.tsx:33	messgeraetVorschlaege	daten	unklar:then (von Hand)
+src/app/admin/monitoring/tracker/einrichtung/page.tsx:101	listTrackerProfiles	daten	unklar:Array (Promise.all?)
+src/app/admin/planung/BlocksTab.tsx:30	listBlocks	daten	unklar:Array (Promise.all?)
+src/app/admin/progress/vbg/page.tsx:34	listConsentTexts	daten	gelesen:<ganz>
+src/app/admin/progress/vbg/page.tsx:35	getSupersededAfter	daten	gelesen:<ganz>
+src/app/change-password/page.tsx:59	setOwnUsername	ergebnis	gelesen:ok,message
+src/app/einwilligung/[token]/beleg/route.ts:51	getActiveConsentText	daten	gelesen:complete,body,<ganz>,versionLabel
+src/app/einwilligung/[token]/beleg/route.ts:55	getActiveConsentText	daten	gelesen:<ganz>,complete,body,versionLabel
+src/app/einwilligung/[token]/page.tsx:16	getConsentByToken	ergebnis	gelesen:revokeToken,ok,message,alreadyGranted,playerName,teamName,clubName,scope,missing
+src/app/einwilligung/[token]/page.tsx:19	getActiveConsentText	daten	gelesen:complete,body,versionLabel
+src/app/hub/mannschaft/[teamId]/page.tsx:65	getEnabledMethods	daten	unklar:Array (Promise.all?)
+src/app/hub/verein-waehlen/page.tsx:33	setActiveClub	?	verweis:PropertyAccessExpression
+src/app/nickname/page.tsx:17	setNickname	ergebnis	gelesen:ok,message
+src/app/physio/page.tsx:51	setPhysioTeam	?	verweis:PropertyAccessExpression
+src/app/physio/page.tsx:97	setPhysioTeam	?	verweis:PropertyAccessExpression
+src/app/widerruf/[token]/page.tsx:17	getRevokeInfo	ergebnis	gelesen:ok,message,alreadyRevoked,playerName,clubName
+src/components/akte/AkteView.tsx:290	addInjuryHistory	ergebnis	hook
+src/components/akte/AkteView.tsx:439	deleteInjuryHistory	ergebnis	hook
+src/components/akte/AnamnesisPanel.tsx:137	saveAnamnesis	ergebnis	gelesen:<ganz>,ok
+src/components/akte/AnamnesisTemplateBuilder.tsx:135	deleteAnamnesisTemplate	ergebnis	hook
+src/components/akte/AnamnesisTemplateBuilder.tsx:184	updateAnamnesisTemplate	ergebnis	gelesen:<ganz>,ok
+src/components/akte/AnamnesisTemplateBuilder.tsx:185	createAnamnesisTemplate	ergebnis	gelesen:<ganz>,ok
+src/components/akte/InjuryDetailView.tsx:397	setInjuryPhase	ergebnis	hook
+src/components/akte/InjuryDetailView.tsx:465	updateInjury	ergebnis	hook
+src/components/akte/InjuryDetailView.tsx:518	addPhysioSession	ergebnis	gelesen:ok,<ganz>
+src/components/akte/InjuryDetailView.tsx:647	deletePhysioSession	ergebnis	hook
+src/components/akte/InjuryDetailView.tsx:727	addInjuryNote	ergebnis	hook
+src/components/akte/InjuryDetailView.tsx:776	markUebergabeRead	ergebnis	hook
+src/components/akte/InjuryDetailView.tsx:967	addTestResult	ergebnis	hook
+src/components/akte/InjuryDetailView.tsx:990	deleteTestResult	ergebnis	hook
+src/components/akte/InjuryDetailView.tsx:1058	deleteRehabPlanItem	ergebnis	hook
+src/components/akte/InjuryDetailView.tsx:1104	addRehabPlanItem	ergebnis	hook
+src/components/akte/InjuryDetailView.tsx:1160	toggleInjuryTodo	ergebnis	hook
+src/components/akte/InjuryDetailView.tsx:1189	deleteInjuryTodo	ergebnis	hook
+src/components/akte/InjuryDetailView.tsx:1221	addInjuryTodo	ergebnis	hook
+src/components/akte/InjuryDetailView.tsx:1307	toggleRehabGoal	ergebnis	hook
+src/components/akte/InjuryDetailView.tsx:1335	deleteRehabGoal	ergebnis	hook
+src/components/akte/InjuryDetailView.tsx:1380	addRehabGoal	ergebnis	hook
+src/components/akte/InjuryDetailView.tsx:1448	setRecommendationActive	ergebnis	hook
+src/components/akte/InjuryDetailView.tsx:1474	addRecommendation	ergebnis	hook
+src/components/akte/IntakeWizard.tsx:92	createInjury	ergebnis	gelesen:id,message,ok,<ganz>
+src/components/akte/IntakeWizard.tsx:122	saveAnamnesis	ergebnis	gelesen:ok,message,<ganz>
+src/components/akte/IntakeWizard.tsx:412	setInjuryPhase	ergebnis	hook
+src/components/akte/IntakeWizard.tsx:438	addInjuryTodo	ergebnis	hook
+src/components/akte/IntakeWizard.tsx:474	addRehabPlanItem	ergebnis	hook
+src/components/akte/IntakeWizard.tsx:540	addRehabGoal	ergebnis	hook
+src/components/akte/TestDefsManager.tsx:55	createTestDef	ergebnis	gelesen:<ganz>,ok
+src/components/akte/TestDefsManager.tsx:98	deleteTestDef	ergebnis	hook
+src/components/akte/VbgInjuryPanel.tsx:77	updateVbgInjury	ergebnis	gelesen:ok,message,<ganz>
+src/components/analytics/PositionForm.tsx:89	savePlayerPositions	ergebnis	gelesen:ok,message
+src/components/analytics/ReportNote.tsx:84	saveReportNote	ergebnis	gelesen:message,ok
+src/components/analytics/ReportPdfButton.tsx:46	buildTeamReport	daten	unklar:Array (Promise.all?)
+src/components/analytics/ReportSetupForm.tsx:195	saveFocusExercises	ergebnis	gelesen:ok,message
+src/components/analytics/ReportSetupForm.tsx:201	saveReportSettings	ergebnis	gelesen:ok,message
+src/components/blocks/BlockArchiveButton.tsx:30	unarchiveBlock	ergebnis	hook
+src/components/blocks/BlockArchiveButton.tsx:30	archiveBlock	ergebnis	hook
+src/components/blocks/BlockCreateForm.tsx:62	createBlock	ergebnis	gelesen:message,ok,id
+src/components/blocks/BlockDeleteButton.tsx:35	deleteBlock	ergebnis	gelesen:ok,message
+src/components/blocks/BlockMatrix.tsx:519	warmupAnwenden	ergebnis	hook
+src/components/blocks/BlockMatrix.tsx:523	warmupLoeschen	ergebnis	hook
+src/components/blocks/BlockMatrix.tsx:547	vorlageAnwenden	ergebnis	hook
+src/components/blocks/BlockMatrix.tsx:727	copyBlockWeek	ergebnis	hook
+src/components/blocks/BlockMatrix.tsx:747	reactivateBlockPlans	ergebnis	hook
+src/components/blocks/BlockMatrix.tsx:766	adoptPlansIntoBlock	ergebnis	hook
+src/components/blocks/BlockMatrix.tsx:781	setBlockWeeks	ergebnis	hook
+src/components/blocks/BlockMatrix.tsx:782	setBlockWeekdays	ergebnis	hook
+src/components/blocks/BlockMatrix.tsx:783	addBlockMembers	ergebnis	hook
+src/components/blocks/BlockMatrix.tsx:784	removeBlockMember	ergebnis	hook
+src/components/blocks/BlockMatrix.tsx:907	toggleMatchDay	ergebnis	hook
+src/components/blocks/BlockMatrix.tsx:1143	vorlageAnwenden	ergebnis	hook
+src/components/blocks/BlockMatrix.tsx:1293	clearCells	ergebnis	hook
+src/components/briefing/BriefingProvider.tsx:72	getPlayerBriefing	ergebnis	gelesen:ok,data,message
+src/components/briefing/BriefingProvider.tsx:133	getPlayerLoadDetail	daten	gelesen:<ganz>
+src/components/cycle/CycleAccessManager.tsx:56	setCycleAccess	ergebnis	gelesen:ok,message
+src/components/cycle/CycleVbgConsent.tsx:23	setVbgExportConsent	ergebnis	hook
+src/components/exercises/ExerciseImport.tsx:91	importExercises	ergebnis	nurOk:ok,failed,messages
+src/components/exercises/ExercisesManager.tsx:224	deleteExercise	ergebnis	gelesen:ok,message
+src/components/exercises/ExercisesManager.tsx:251	saveExercise	?	verweis:CallExpression
+src/components/friends/FriendsManager.tsx:66	sendFriendRequest	ergebnis	gelesen:ok,<ganz>
+src/components/friends/FriendsManager.tsx:98	acceptFriendRequest	ergebnis	hook
+src/components/friends/FriendsManager.tsx:106	removeFriendship	ergebnis	hook
+src/components/friends/FriendsManager.tsx:148	removeFriendship	ergebnis	hook
+src/components/friends/FriendsManager.tsx:178	removeFriendship	ergebnis	hook
+src/components/groups/GroupsManager.tsx:157	createGroup	ergebnis	hook
+src/components/groups/GroupsManager.tsx:184	updateGroup	ergebnis	hook
+src/components/groups/GroupsManager.tsx:192	updateGroup	ergebnis	hook
+src/components/groups/GroupsManager.tsx:210	updateGroup	ergebnis	hook
+src/components/groups/GroupsManager.tsx:222	deleteGroup	ergebnis	hook
+src/components/groups/GroupsManager.tsx:267	setMembership	ergebnis	hook
+src/components/hub/KadersettingManager.tsx:70	createTeamAsAT	ergebnis	gelesen:ok,message
+src/components/hub/KadersettingManager.tsx:182	renameTeamAsAT	ergebnis	hook
+src/components/hub/KadersettingManager.tsx:222	setPlayerActiveAsAT	ergebnis	hook
+src/components/hub/KadersettingManager.tsx:241	deletePlayerAsAT	ergebnis	gelesen:ok,message
+src/components/hub/KadersettingManager.tsx:302	createPlayerAsAT	ergebnis	gelesen:message,ok
+src/components/hub/KadersettingManager.tsx:399	setPlayerBirthdate	ergebnis	gelesen:ok,message
+src/components/hub/KaderStatusTable.tsx:39	setPlayerActiveAsAT	ergebnis	hook
+src/components/hub/KaderStatusTable.tsx:145	setInjuryStatus	ergebnis	hook
+src/components/hub/MatchReferenceForm.tsx:30	setMatchReference	ergebnis	hook
+src/components/hub/MatchReferenceForm.tsx:34	setTopUpDistances	ergebnis	hook
+src/components/hub/PhysioManager.tsx:130	createPhysioAsAT	ergebnis	gelesen:<ganz>,ok
+src/components/hub/PhysioManager.tsx:231	setPhysioActiveAsAT	ergebnis	gelesen:message
+src/components/hub/PhysioManager.tsx:247	setPhysioTeams	ergebnis	gelesen:message
+src/components/hub/TopUpGroupCard.tsx:61	setTopupCompleted	ergebnis	hook
+src/components/hub/TopUpGroupCard.tsx:72	setTopupCompletedForGroup	ergebnis	hook
+src/components/live/LiveExerciseManager.tsx:85	changeExercise	ergebnis	hook
+src/components/live/LiveExerciseManager.tsx:100	removeExerciseFromDay	ergebnis	hook
+src/components/live/LiveExerciseManager.tsx:130	addExerciseToDay	ergebnis	hook
+src/components/monitoring/AcwrExportButton.tsx:18	getAcwrExport	daten	gelesen:<ganz>
+src/components/monitoring/cmj/CmjErfassung.tsx:144	speichereCmjTest	ergebnis	gelesen:ok,message
+src/components/monitoring/cmj/CmjErfassung.tsx:196	loescheCmjTest	ergebnis	gelesen:ok,message
+src/components/monitoring/einrichtung/EinrichtungTageswerte.tsx:70	setzeTageswerteEinrichtung	ergebnis	gelesen:ok,message
+src/components/monitoring/einrichtung/EinrichtungWeitere.tsx:108	setMonitoringMethod	ergebnis	weitergereicht:an tu(…)
+src/components/monitoring/einrichtung/EinrichtungWeitere.tsx:127	setTrackerEnabled	ergebnis	weitergereicht:an tu(…)
+src/components/monitoring/einrichtung/EinrichtungWeitere.tsx:138	setTrackerName	ergebnis	weitergereicht:an tu(…)
+src/components/monitoring/einrichtung/EinrichtungWeitere.tsx:143	setAthletGps	ergebnis	weitergereicht:an tu(…)
+src/components/monitoring/einrichtung/EinrichtungWeitere.tsx:156	setAcwrModel	ergebnis	weitergereicht:an tu(…)
+src/components/monitoring/import/ImportSeite.tsx:212	gespeicherteWerte	ergebnis	unklar:then (von Hand)
+src/components/monitoring/import/ImportSeite.tsx:302	setzeReferenzAb	ergebnis	gelesen:<ganz>,ok,message
+src/components/monitoring/import/ImportSeite.tsx:316	importiere	ergebnis	gelesen:ok,message
+src/components/monitoring/import/useGpsImport.tsx:96	getTrackerProfile	daten	unklar:then (von Hand)
+src/components/monitoring/import/useGpsImport.tsx:280	saveTeamCorridor	ergebnis	gelesen:<ganz>,ok
+src/components/monitoring/import/useGpsImport.tsx:283	importTrackerLoads	ergebnis	gelesen:ok,<ganz>,message
+src/components/monitoring/import/useGpsImport.tsx:290	registerTeamMetrics	ergebnis	unklar:then (von Hand)
+src/components/monitoring/import/useGpsImport.tsx:302	saveTrackerProfile	ergebnis	unklar:then (von Hand)
+src/components/monitoring/MonitoringNav.tsx:142	getEnabledMethods	?	verweis:TypeQuery
+src/components/monitoring/MonitoringNav.tsx:153	getEnabledMethods	daten	unklar:then (von Hand)
+src/components/monitoring/submax/SubmaxErfassung.tsx:204	speichereSubmaxTest	ergebnis	gelesen:ok,message
+src/components/monitoring/submax/SubmaxErfassung.tsx:226	loescheSubmaxTest	ergebnis	gelesen:ok,message
+src/components/monitoring/tageswerte/Kiosk.tsx:85	speichereKioskEintrag	ergebnis	gelesen:ok,message
+src/components/monitoring/tageswerte/Kiosk.tsx:112	speichereKioskEintrag	ergebnis	gelesen:ok,message
+src/components/monitoring/tageswerte/Kiosk.tsx:126	uebernehmeDauerFuerAlle	ergebnis	gelesen:ok,message,gefuellt
+src/components/monitoring/tageswerte/Kiosk.tsx:138	setzeEinheitFuerAlle	ergebnis	gelesen:ok,message
+src/components/monitoring/tageswerte/Kiosk.tsx:144	deleteDailyLoad	ergebnis	gelesen:ok,rpeVorhanden,message
+src/components/monitoring/tageswerte/MinutenListe.tsx:65	saveDailyLoads	ergebnis	gelesen:ok,message
+src/components/monitoring/tageswerte/MinutenListe.tsx:80	deleteDailyLoad	ergebnis	gelesen:ok,rpeVorhanden,message
+src/components/monitoring/TageswertModal.tsx:95	setTageswert	ergebnis	gelesen:ok,message
+src/components/monitoring/tracker/NameMappingTable.tsx:72	setNameMapping	ergebnis	hook
+src/components/monitoring/tracker/NameMappingTable.tsx:160	forgetNameMapping	ergebnis	hook
+src/components/monitoring/tracker/RawDataView.tsx:163	setMatchDay	ergebnis	hook
+src/components/monitoring/tracker/RawDataView.tsx:182	deleteDay	ergebnis	hook
+src/components/monitoring/tracker/RawDataView.tsx:270	setValue	ergebnis	hook
+src/components/monitoring/tracker/SpielReferenzEinstellungen.tsx:83	speichereGpsEinstellungen	ergebnis	gelesen:ok,message
+src/components/monitoring/tracker/TrackerProfileList.tsx:40	deleteTrackerProfile	ergebnis	gelesen:ok,message
+src/components/monitoring/tracker/UploadHistory.tsx:67	undoUpload	ergebnis	gelesen:message,ok
+src/components/monitoring/TrackerConfig.tsx:155	saveTeamParamConfig	ergebnis	gelesen:ok,message
+src/components/monitoring/VbgExportPanel.tsx:32	buildVbgExport	ergebnis	gelesen:<ganz>,ok,base64,filename
+src/components/physio/AppointmentList.tsx:76	bookSlotForPlayer	ergebnis	gelesen:ok,message
+src/components/physio/AppointmentList.tsx:202	setAppointmentStatus	ergebnis	hook
+src/components/physio/AppointmentList.tsx:210	setAppointmentStatus	ergebnis	hook
+src/components/physio/AppointmentList.tsx:225	setAppointmentStatus	ergebnis	hook
+src/components/physio/AvailabilityManager.tsx:60	saveAvailabilityRule	ergebnis	gelesen:ok,message
+src/components/physio/AvailabilityManager.tsx:79	saveException	ergebnis	gelesen:ok,message
+src/components/physio/AvailabilityManager.tsx:152	toggleAvailabilityRule	ergebnis	hook
+src/components/physio/AvailabilityManager.tsx:165	deleteAvailabilityRule	ergebnis	hook
+src/components/physio/AvailabilityManager.tsx:383	deleteException	ergebnis	hook
+src/components/plans/CreatePlanForm.tsx:22	createPlan	?	verweis:CallExpression
+src/components/plans/PlanEditor.tsx:165	addUnitWeek	ergebnis	hook
+src/components/plans/PlanEditor.tsx:237	addUnit	ergebnis	hook
+src/components/plans/PlanEditor.tsx:282	addPlanWeek	ergebnis	hook
+src/components/plans/PlanEditor.tsx:306	loadWeekTemplate	ergebnis	gelesen:ok,<ganz>
+src/components/plans/PlanEditor.tsx:323	copyWeekToFollowing	ergebnis	hook
+src/components/plans/PlanEditor.tsx:384	addWeekdayUnit	ergebnis	hook
+src/components/plans/PlanEditor.tsx:407	updateTrainingGroup	ergebnis	hook
+src/components/plans/PlanEditor.tsx:408	ungroupTrainingExercises	ergebnis	hook
+src/components/plans/PlanEditor.tsx:414	updateTrainingExercise	ergebnis	hook
+src/components/plans/PlanEditor.tsx:416	changeTrainingExercise	ergebnis	weitergereicht:Rückgabe
+src/components/plans/PlanEditor.tsx:417	moveTrainingExercise	ergebnis	hook
+src/components/plans/PlanEditor.tsx:418	removeTrainingExercise	ergebnis	hook
+src/components/plans/PlanEditor.tsx:420	addAlternative	ergebnis	hook
+src/components/plans/PlanEditor.tsx:421	removeAlternative	ergebnis	hook
+src/components/plans/PlanEditor.tsx:422	setExerciseKey	ergebnis	hook
+src/components/plans/PlanEditor.tsx:488	setUnitRest	ergebnis	hook
+src/components/plans/PlanEditor.tsx:521	updatePlanMeta	ergebnis	hook
+src/components/plans/PlanEditor.tsx:534	updatePlanMeta	ergebnis	hook
+src/components/plans/PlanEditor.tsx:545	deletePlan	ergebnis	hook
+src/components/plans/PlanEditor.tsx:596	copyWeek	ergebnis	gelesen:ok,message
+src/components/plans/PlanEditor.tsx:699	groupTrainingExercises	ergebnis	gelesen:ok,message
+src/components/plans/PlanEditor.tsx:740	reorderTrainingExercises	ergebnis	hook
+src/components/plans/PlanEditor.tsx:786	setUnitLabel	ergebnis	hook
+src/components/plans/PlanEditor.tsx:808	setDayStartTime	ergebnis	unklar:then (von Hand)
+src/components/plans/PlanEditor.tsx:827	setDayNote	ergebnis	hook
+src/components/plans/PlanEditor.tsx:836	loadDayTemplate	ergebnis	gelesen:ok,<ganz>
+src/components/plans/PlanEditor.tsx:872	removeUnit	ergebnis	hook
+src/components/plans/PlanEditor.tsx:888	clearDay	ergebnis	hook
+src/components/plans/PlanEditor.tsx:927	insertWarmupIntoPlanDay	ergebnis	gelesen:ok,<ganz>
+src/components/plans/PlanEditor.tsx:952	addExercise	ergebnis	hook
+src/components/plans/PlanEditor.tsx:975	removeWarmupFromPlanDay	ergebnis	hook
+src/components/plans/PlanEditor.tsx:983	removeTrainingExercise	ergebnis	hook
+src/components/plans/PlanEditor.tsx:1113	addExercise	ergebnis	hook
+src/components/plans/PlanEditor.tsx:1320	copyDay	ergebnis	gelesen:ok,<ganz>
+src/components/plans/PlanEditor.tsx:1388	createDayTemplateFromPlanDay	ergebnis	hook
+src/components/plans/PlanList.tsx:193	deletePlans	ergebnis	hook
+src/components/plans/PlanList.tsx:217	restorePlans	ergebnis	hook
+src/components/plans/PlanList.tsx:232	archivePlans	ergebnis	hook
+src/components/plans/RosterDayClear.tsx:52	applyDayTemplateForRoster	ergebnis	gelesen:ok,<ganz>
+src/components/plans/RosterDayClear.tsx:53	clearDayForRoster	ergebnis	gelesen:ok,<ganz>
+src/components/plans/RosterWeekCopy.tsx:40	copyWeekForRoster	ergebnis	gelesen:<ganz>,ok
+src/components/plans/SavePlanAsBlockButton.tsx:53	savePlanAsBlockTemplate	ergebnis	gelesen:ok,id,message
+src/components/players/CsvImport.tsx:80	importKader	daten	gelesen:<ganz>
+src/components/players/PlayersManager.tsx:206	createPlayer	?	verweis:CallExpression
+src/components/players/PlayersManager.tsx:232	deleteAccount	ergebnis	gelesen:<ganz>,ok,zeile
+src/components/players/PlayersManager.tsx:460	toggleActive	ergebnis	weitergereicht:an schalte(…)
+src/components/players/PlayersManager.tsx:468	toggleActive	ergebnis	weitergereicht:an schalte(…)
+src/components/players/PlayersManager.tsx:612	updatePlayer	?	verweis:CallExpression
+src/components/players/PlayersManager.tsx:847	resetPassword	ergebnis	gelesen:<ganz>,ok
+src/components/progress/DiagnosticReportButton.tsx:230	getDiagnosticReport	daten	unklar:Array (Promise.all?)
+src/components/progress/DiagnosticsImport.tsx:157	messgeraetVorschlaege	daten	gelesen:<ganz>,letzte
+src/components/progress/DiagnosticsImport.tsx:174	importDiagnostics	ergebnis	gelesen:<ganz>,ok,created
+src/components/progress/PdfExportButton.tsx:31	getProgressExport	daten	unklar:Array (Promise.all?)
+src/components/progress/ReferenceManager.tsx:102	createReferenceDataset	ergebnis	gelesen:ok,message
+src/components/progress/ReferenceManager.tsx:118	importReferenceRows	ergebnis	nurOk:ok,failed
+src/components/progress/ReferenceManager.tsx:189	deleteReferenceDataset	ergebnis	hook
+src/components/progress/WeighIn.tsx:75	saveWeighIn	ergebnis	gelesen:ok,message
+src/components/start/ErfassenKopf.tsx:24	getEnabledMethods	daten	unklar:Array (Promise.all?)
+src/components/teams/TeamsManager.tsx:35	setClubPhysioBooking	ergebnis	hook
+src/components/teams/TeamsManager.tsx:126	setClubCrest	ergebnis	hook
+src/components/teams/TeamsManager.tsx:138	setClubCrest	ergebnis	hook
+src/components/teams/TeamsManager.tsx:186	renameTeam	ergebnis	hook
+src/components/teams/TeamsManager.tsx:197	setTeamAccessUntil	ergebnis	hook
+src/components/teams/TeamsManager.tsx:238	setTeamSports	ergebnis	hook
+src/components/teams/TeamsManager.tsx:255	setTeamSports	ergebnis	hook
+src/components/teams/TeamsManager.tsx:274	setTeamReference	ergebnis	hook
+src/components/teams/TeamsManager.tsx:331	createClub	?	verweis:CallExpression
+src/components/teams/TeamsManager.tsx:335	createTeam	?	verweis:CallExpression
+src/components/teams/TeamsManager.tsx:484	setClubAccessUntil	ergebnis	hook
+src/components/teams/TeamsManager.tsx:497	deleteClub	ergebnis	weitergereicht:an loesche(…)
+src/components/teams/TeamsManager.tsx:528	deleteTeam	ergebnis	weitergereicht:an loesche(…)
+src/components/templates/CreateTemplateForm.tsx:21	createTemplate	?	verweis:CallExpression
+src/components/templates/TemplateEditor.tsx:132	renameTemplate	ergebnis	hook
+src/components/templates/TemplateEditor.tsx:157	duplicateTemplate	ergebnis	gelesen:ok,id,message
+src/components/templates/TemplateEditor.tsx:171	deleteTemplate	ergebnis	hook
+src/components/templates/TemplateEditor.tsx:241	addTemplateWeekdayUnit	ergebnis	hook
+src/components/templates/TemplateEditor.tsx:271	updateTemplateGroup	ergebnis	hook
+src/components/templates/TemplateEditor.tsx:272	ungroupTemplateExercises	ergebnis	hook
+src/components/templates/TemplateEditor.tsx:278	updateTemplateExercise	ergebnis	hook
+src/components/templates/TemplateEditor.tsx:280	changeTemplateExercise	ergebnis	weitergereicht:Rückgabe
+src/components/templates/TemplateEditor.tsx:281	moveTemplateExercise	ergebnis	hook
+src/components/templates/TemplateEditor.tsx:282	removeTemplateExercise	ergebnis	hook
+src/components/templates/TemplateEditor.tsx:284	addTemplateAlternative	ergebnis	hook
+src/components/templates/TemplateEditor.tsx:286	removeTemplateAlternative	ergebnis	hook
+src/components/templates/TemplateEditor.tsx:338	addTemplateWeek	ergebnis	gelesen:message,ok
+src/components/templates/TemplateEditor.tsx:357	removeTemplateWeek	ergebnis	gelesen:message,ok
+src/components/templates/TemplateEditor.tsx:396	copyTemplateWeek	ergebnis	gelesen:message,ok
+src/components/templates/TemplateEditor.tsx:415	copyTemplateWeekToFollowing	ergebnis	gelesen:message,ok
+src/components/templates/TemplateEditor.tsx:462	createPlansFromBlockTemplate	ergebnis	gelesen:needsConfirm,conflicts,message
+src/components/templates/TemplateEditor.tsx:483	createPlansFromWeekTemplate	ergebnis	gelesen:message
+src/components/templates/TemplateEditor.tsx:490	applyTemplateToAthletes	ergebnis	gelesen:message
+src/components/templates/TemplateEditor.tsx:739	groupTemplateExercises	ergebnis	gelesen:ok,message
+src/components/templates/TemplateEditor.tsx:804	reorderTemplateExercises	ergebnis	hook
+src/components/templates/TemplateEditor.tsx:820	removeTemplateDay	ergebnis	hook
+src/components/templates/TemplateEditor.tsx:847	setTemplateUnitLabel	ergebnis	hook
+src/components/templates/TemplateEditor.tsx:862	removeWarmupFromTemplateDay	ergebnis	hook
+src/components/templates/TemplateEditor.tsx:870	removeTemplateExercise	ergebnis	hook
+src/components/templates/TemplateEditor.tsx:996	insertWarmupIntoTemplateDay	ergebnis	hook
+src/components/templates/TemplateEditor.tsx:1029	addTemplateExercise	ergebnis	gelesen:ok,id,message
+src/components/templates/TemplateEditor.tsx:1140	copyTemplateDay	ergebnis	gelesen:message,ok
+src/components/templates/TemplateList.tsx:180	duplicateTemplate	ergebnis	gelesen:ok,message
+src/components/templates/TemplateVisibilityControl.tsx:29	setTemplateVisibility	ergebnis	hook
+src/components/training/AcwrRpeForm.tsx:78	saveAcwrRpe	ergebnis	gelesen:<ganz>,ok
+src/components/training/AcwrRpeForm.tsx:92	saveNichtTrainiert	ergebnis	gelesen:<ganz>,ok
+src/components/training/AcwrRpeForm.tsx:105	zurueckNichtTrainiert	ergebnis	gelesen:<ganz>,ok
+src/components/training/BodyMetricsForm.tsx:34	saveBodyMetrics	?	verweis:CallExpression
+src/components/training/check/BelastungEintragen.tsx:112	saveSpielUndLaeufe	ergebnis	gelesen:ok,message
+src/components/training/check/BelastungEintragen.tsx:114	saveTopupRpe	ergebnis	gelesen:ok,message
+src/components/training/check/BelastungEintragen.tsx:115	saveAcwrRpe	ergebnis	gelesen:ok,message
+src/components/training/check/BelastungEintragen.tsx:133	saveNichtTrainiert	ergebnis	gelesen:ok,message
+src/components/training/check/BelastungEintragen.tsx:167	zurueckNichtTrainiert	ergebnis	gelesen:ok,message
+src/components/training/check/BelastungEintragen.tsx:169	spielUndLaeufeZuruecknehmen	ergebnis	gelesen:ok,message
+src/components/training/check/BelastungEintragen.tsx:171	topupRpeZuruecknehmen	ergebnis	gelesen:ok,message
+src/components/training/check/BelastungEintragen.tsx:172	rpeZuruecknehmen	ergebnis	gelesen:ok,message
+src/components/training/check/MorgenCheck.tsx:199	saveTagescheckin	ergebnis	weitergereicht:Rückgabe
+src/components/training/check/MorgenCheck.tsx:228	saveHrv	ergebnis	gelesen:<ganz>,ok,message
+src/components/training/CycleFields.tsx:112	addCustomSymptom	ergebnis	gelesen:ok,id,label,message
+src/components/training/CycleSettings.tsx:33	saveCycleSettings	ergebnis	gelesen:ok,message
+src/components/training/fortschritt/FortschrittAnsicht.tsx:366	ladeAeltereBelastung	daten	gelesen:<ganz>,fehler,eintraege
+src/components/training/fortschritt/FortschrittAnsicht.tsx:435	ladeTagDetail	daten	unklar:then (von Hand)
+src/components/training/fortschritt/FortschrittAnsicht.tsx:1035	ladeUebungEinheiten	daten	unklar:then (von Hand)
+src/components/training/modus/Start.tsx:96	setWarmupDone	ergebnis	unklar:then (von Hand)
+src/components/training/PhysioBooking.tsx:43	bookSlot	ergebnis	gelesen:ok,message
+src/components/training/profil/SpitznameFeld.tsx:25	setNickname	ergebnis	gelesen:ok,message
+src/components/training/RehaHome.tsx:193	savePainReport	ergebnis	gelesen:<ganz>,ok
+src/components/training/RehaHome.tsx:247	checkRehabToday	ergebnis	hook
+src/components/training/start/AbsageZeile.tsx:25	setAbsage	ergebnis	unklar:then (von Hand)
+src/components/training/TrainingDayView.tsx:930	setWarmupDone	ergebnis	hook
+src/components/training/TrainingDayView.tsx:1676	saveDayLogsForPlayer	ergebnis	gelesen:<ganz>,ok
+src/components/training/TrainingDayView.tsx:1677	saveDayLogs	ergebnis	gelesen:<ganz>,ok
+src/components/training/TrainingDayView.tsx:2358	setExerciseSelectionForPlayer	ergebnis	hook
+src/components/training/TrainingDayView.tsx:2363	setExerciseSelection	ergebnis	hook
+src/components/training/TrainingDayView.tsx:2603	saveExerciseSetting	ergebnis	hook
+src/components/training/TrainingDayView.tsx:3118	setExerciseSelection	ergebnis	hook
+src/components/training/TrainingDayView.tsx:3191	saveExerciseSetting	ergebnis	hook
+src/components/vbg/ConsentForm.tsx:122	grantConsent	ergebnis	gelesen:ok,message,complete,missing
+src/components/vbg/ConsentManager.tsx:46	requestConsent	ergebnis	gelesen:ok,token,message
+src/components/vbg/ConsentManager.tsx:62	revokeConsent	ergebnis	gelesen:ok,message
+src/components/vbg/ConsentTextManager.tsx:38	downloadConsentTextDocx	ergebnis	gelesen:ok,base64,filename,message
+src/components/vbg/ConsentTextManager.tsx:61	publishConsentText	ergebnis	gelesen:ok,message
+src/components/vbg/ControllerSettingsCard.tsx:52	saveControllerSettings	ergebnis	gelesen:ok,message
+src/components/vbg/RevokeForm.tsx:29	revokeByToken	ergebnis	gelesen:ok,<ganz>,message
+
+267 Aktionen, 299 Stellen
+  ?/verweis: 12
+  daten/gelesen: 11
+  daten/unklar: 12
+  ergebnis/gelesen: 107
+  ergebnis/hook: 137
+  ergebnis/nurOk: 2
+  ergebnis/unklar: 6
+  ergebnis/weitergereicht: 12

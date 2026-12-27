@@ -1186,3 +1186,46 @@ Offene Punkte für den Lead:
 - **Abweichungen, keine davon aus diesem Task:** Hinweis zur Tagesvorlage und springendes Startdatum → ath-5a1; keine Auskunft nach dem Löschen eines Blocks → ath-76b; Sätze eines laufenden Trainings schützen nicht (Runde 1) → ath-kay. „Training speichern“ ohne Erfolgstext ist wie vorher: Die Startseite zeigt „erledigt“.
 - **Nicht am Gerät gesehen:** verlorene Antwort (Ergebnis unbekannt), Aufwärmen-Haken (kein Aufwärmen in der Vorlage). Die Fallen sind entfernt.
 - **Angriffsproben:** Der Task ändert keine Migration und keine Regel; gelaufen an 1b94f41 (115 Proben), nicht an diesem Branch.
+
+
+## Documentation report — ath-pz7.15
+
+Did:
+- `ARCHITEKTUR.md`
+  - § Trainingsblock und Vorlagen: neue Zeile `lib/blocks/belegung` (`tagesBelegung`, `tageDerPlaene`, `planeMitErfasstenWerten`, Regel `belegungAus`; vollständig über `selectIn`, höchstens 6 Stücke gleichzeitig; die zwei übrigen Antworten auf dieselbe Frage, `week-actions.lockedDayIds` und `applyTemplate.dayHasLogs`, benannt).
+  - § Löschen und Meldungen: drei neue Zeilen. (1) `lib/actionGuard` mit `schreibAktion`, `guard`, `Schritte` (`muss`, `lies`, `liesAlle`, `alle`, `angelegt`, `geloescht` mit `erwartet` nur bei Listen), den drei Zuständen, `hinweis`, Verweis von `lib/db/schreiben`. (2) `lib/staff/aktivSchalten`. (3) Wo ein Misserfolg erscheint: `useActionResult({ still })`, `StandFeld`, `useFolgtProp`, `Gemeldet`.
+  - § Prüfwerkzeuge: vier neue Zeilen `test-schreibpruefung` (Teil 2), `test-actionguard`, `test-belegung`, `test-aktiv-schalten`, jeweils mit ihren Grenzen.
+- `docs/aenderungen.md`: eine Zeile (sichtbar: ja, Migration: nein), mit dem, was sich für HG ändert.
+- `docs/befunde.md`: B-34 (behoben im Branch, wird mit dem Merge gültig) und B-43 (teils behoben; offen: `setHasInput`/`hasContent`).
+- `docs/fehlerarchiv.md`: zwei Zeilen. (a) Gekürzte Lesung vor dem Löschen (Muster „Leerwert als Messwert“) mit den gemessenen Zahlen von backend 2. (b) Prüfwerkzeug, das sich durch den Namen `error` selbst blendete (Muster „Prüfwerkzeug ohne Zähne“).
+
+Why:
+- Die Zeilen und Grenzen kommen aus den Berichten backend 1 bis 4 und frontend 1 bis 4 sowie dem Diff; Namen mit `grep` gegen `src/lib`, `src/components` und `scripts` bestätigt. `schreiben.ts` verweist im Kopfkommentar auf `schreibAktion`/`guard` (Zeile 35). Es gab keine Zeile zu `lib/db/schreiben`, die man hätte ergänzen können; der Plan sagt „ergänzen“, ich habe sie als Verweis in der Zeile zu `lib/actionGuard` geführt.
+- Zahlen im Archiv: 1 232 Einträge, 1 200 bzw. 1 056 nach altem Code, 176 verloren (backend 2, gemessen an einer In-Memory-Datenbank mit 1 000-Zeilen-Grenze, nicht an einer echten); 34 → 49 Prüfungen, 4 Proben unerkannt, jetzt 5 Funde (backend 3, critical Runde 1). 125 verworfene Schreibaufrufe in 18 Dateien: Zählung des Werkzeugs; die „136“ im Plan ist überholt (Regex), im Text nicht verwendet.
+- Dass die Aussage über Blöcke dieser Größe in der echten Datenbank nur Vermutung ist, steht im Archiv; die Abfrage steht im Bericht von backend 2.
+
+Left for the lead:
+- Merge-Konflikt erwartet: die andere Aufgabe hat Zeilen ans Ende von `docs/aenderungen.md`, `docs/fehlerarchiv.md` und der ARCHITEKTUR-Tabellen gehängt; meine Zeilen stehen ebenfalls am Ende (aenderungen, fehlerarchiv) bzw. am Ende der Abschnitte „Löschen und Meldungen“ und „Prüfwerkzeuge“. Beide Seiten behalten.
+- `docs/befunde.md` B-34: „wird mit der Zusammenführung in `entwicklung` gültig“. Stehen lassen oder nach dem Merge kürzen; Status gehört sonst nach Beads (Altzeile bis zur Migration).
+- Branchname `task/ath-pz7.15-schreibfehler-melden` und Datum 27.12. in `aenderungen.md` stimmen mit dem Branch; die Spalte „Datum“ ist das Datum der Arbeit, nicht des Merges. Der Lead korrigiert es beim Merge, falls nötig.
+- Keine Zeile in `docs/grosses-update.md` (keine Migration).
+
+Task summary (draft for HG):
+Wenn ein Speichern oder Löschen scheitert, sagst du es jetzt. Bisher schwiegen 125 Schreibaufrufe in 18 Aktionsdateien, die Oberfläche zeigte „gespeichert“ oder nichts. Jetzt steht der Misserfolg als rote Meldung unten im Bild, mit einem von drei Sätzen: „Nicht gespeichert.“, „Teilweise gespeichert: …“ oder „Ergebnis unbekannt. Bitte prüfen.“. Erfolg sieht aus wie vorher. Eine Löschung, die 0 Zeilen trifft, gilt nie als Erfolg, auch in der Akte. Beim Löschen einer Mannschaft kommt eine dritte Rückfrage (Athleten bleiben ohne Mannschaft); „Abbrechen“ löscht nie etwas. Konto aktiv/inaktiv schalten setzt erst die Anmeldesperre, dann die Anzeige und nimmt bei einem Fehler zurück (B-34). Im Block lesen Löschen und Leeren die erfassten Trainings jetzt vollständig und brechen bei einem Lesefehler ab; vorher hätten Werte hinter der 1 000. Zeile mitgehen können (gemessen an einer Attrappe, nicht an deiner Datenbank). Zum Klicken: Admin, „Vereine & Mannschaften“ (umbenennen, löschen); Athletiktrainer, Vorlagen und Gruppen (Erfolg bleibt still); Athlet am Handy, Training und Aufwärmen. Das Gerät lief in Runde 2 in Ordnung; verlorene Antwort und Aufwärmen-Haken wurden nicht am Gerät gesehen. GitHub-Läufe gibt es derzeit nicht; geprüft lokal (`check.mjs`, `next build`). Keine Migration.
+
+Questions raised:
+- Datenschutz (HG über den Lead, aus den Berichten): VBG-Export, Kurzakte und Aktenzugriff liefern bzw. speichern weiter, auch wenn ihr Protokolleintrag scheitert (nur Hinweis und Code im Server-Protokoll). Soll stattdessen abgebrochen werden? Die Entscheidung steht in keinem Bericht; sie fehlt in den Dokumenten.
+- `ARCHITEKTUR.md` Zeile 531 nennt `useActionResult` „Zweite Antwort … beim nächsten Umbau zusammenführen“; der Task hat ihn um `still` erweitert und `Feedback.tsx` um `type="hinweis"`. Die Zeile habe ich nicht umgeschrieben (Architekturaussage), nur eine neue Zeile daneben gesetzt. Der Lead entscheidet, ob die alte Zeile entfällt.
+- Offene Beads-Aufträge laut Bericht (nicht von mir geschrieben): ath-np3, ath-orw, ath-mup, ath-4dy, ath-6vc, ath-6j0, ath-6q1, ath-zdk, ath-5a1, ath-76b, ath-kay.
+
+Blocked tool calls: none
+
+
+### Zusammen mit entwicklung geprüft (27.12.2026)
+693e146 (entwicklung 1b94f41 + 830d0c7): `next build` Exit 0; `check.mjs` 119 von 120 Prüfungen inhaltlich grün, `test-belegung` rot (Runden 25 statt 22). Ursache: `selectIn` zählt seit ath-pz7.17 erst nach einer vollen ersten Seite, eine Runde mehr je Stück über 1 000 Zeilen. Erwartung und Kommentar nachgezogen in e390ebc, `test-belegung` 80/80. Dieser Commit gehört zur Zusammenführung.
+
+### Gate B (HG, 27.12.2026, Dialog)
+- Protokolleintrag scheitert → „VBG-Export abbrechen (Recommended)“: neue Aufgabe ath-pz7.19; Akte und Kurzakte gehen mit Hinweis weiter.
+- Vier Wege, auf denen Trainingsdaten verloren gehen (ath-np3, ath-orw, ath-kay, ath-mup) → „Direkt nach den Rechenfehlern (Recommended)“: neue Aufgabe ath-pz7.18.
+- Freigabe → „Freigeben (Recommended)“. Zusammengeführt als a502842.
+- Nicht im Browser gesehen: verlorene Antwort, Aufwärmen-Haken.

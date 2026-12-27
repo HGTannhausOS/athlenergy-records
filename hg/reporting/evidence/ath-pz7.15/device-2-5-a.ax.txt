@@ -1,0 +1,8 @@
+Schritt 5 (Athlet demo_aaron.bauer61, 393x852), Training Sonntag 27.12., Kniebeuge
+Aktion: Training geoeffnet, Satz 1: Wdh 8 (Tastatur), Gewicht 60 kg (Tastatur; vorher 97,5 vorbelegt), RIR 2 getippt. Satz-Anzeige danach "Satz 2/3".
+Menue "Übersicht öffnen", Ablauf: "Kniebeuge jetzt · 1 von 3", "Auf dem Gerät gesichert · gerade eben", Schaltfläche "Training abschließen".
+Dialog "Training abschließen": "1 von 3 Sätzen eingetragen · 2 offen – sie werden nicht gespeichert", Schaltfläche "Training speichern". Keine Felder fuer Anstrengung oder Dauer im Baum.
+"Training speichern" geklickt. Nach 5 s: Weiterleitung auf /training, Heute: "HRV eintragen", Zeile "Athletiktraining erledigt".
+Meldung "gespeichert": Kein Erfolgstext im Baum erfasst (Weiterleitung statt Meldung). Nicht bestaetigt.
+Reload /training/d483d9a5-75bb-4f9c-893b-086df479c8ff: "Sätze erledigt: 1", "Satz 2 von 3, 1 erledigt", Wdh 8, Gewicht 60 kg, kg-Wert der Satz-Anzeige 60. RIR von Satz 1 im Baum nicht getrennt sichtbar.
+Screenshot: nicht gemacht (Schritt 5 ohne Bild, Baum vorhanden).

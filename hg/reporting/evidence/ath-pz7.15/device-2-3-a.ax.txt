@@ -1,0 +1,10 @@
+Schritt 3 (Athletiktrainer, 1180x820, /admin/blocks/c5eec4af-...), Build 9dcf420
+Aktionen: Block "Probeblock 2", Team "1. Mannschaft", Startwoche per Datumsfeld: Tippen erst erratisch (Tag/Monat/Jahr sprangen auf 02.11., 26.0026, 0), Ergebnis nach fill auf input[type=date] 2026-12-27 -> Anzeige 2026-12-21 (Montag). 1 Woche, Trainingstage Mo Mi Fr plus So (88 = 22 x 4). Kein Athlet abgewaehlt (22 von 22). "Block anlegen".
+Block angelegt, Seite: "Probeblock 2 · ab Mo, 21.12.26 · 1 Woche · 22 Athleten · ueblich Mo Mi Fr So", "0 Einheiten geplant".
+Auswahl: keine Zelle markiert. Anzeige: "Keine Auswahl — eine Vorlage trifft den ganzen Kader.", "Vorlage wählen …".
+Vorlage "Probevorlage neu" gewaehlt: "Probevorlage neu · ganzer Kader", Hinweis: "Eine Tagesvorlage hat keinen eigenen Wochentag. Markiere die Zellen, in die sie soll."
+Spaltenkopf "So 27.12." angeklickt: je Athlet "Probevorlage neu übernehmen"; Leiste unten: "Probevorlage neu · 22 Zellen ändern", "Ersetzen · 22", "Nur Lücken · 22", "Abbrechen".
+"Ersetzen · 22" geklickt, 5 s gewartet. Meldung (Baum): "✓22 Einheit(en) gesetzt." Kopf: "22 Einheiten geplant". Jede Zeile zeigt in Spalte So 27.12. "Probevorlage neu 1 Übungen".
+Athleten Zeilen 1-3: Aaron Bauer (Flügel), Aaron Gruber (Zentrales Mittelfeld), Anton Gruber (Offensives Mittelfeld).
+Screenshot (Scratch): device-2-3-a.png
+Abweichung vom Schritt-Wortlaut: Die Vorlage füllt nicht allein mit der Wahl; es braucht den Spaltenkopf und "Ersetzen · 22". Die Meldung nach der Wahl lautet "Markiere die Zellen…".

@@ -1,0 +1,57 @@
+1. Ausdruck: alt = current_date (Zeitzone der Sitzung), neu = Berliner Tag
+   Zeitpunkt | Berliner Tag | alt TZ=UTC | alt TZ=Berlin | neu TZ=UTC | neu TZ=Berlin
+   Winter 00:30 Berlin (28.12.) | 2026-12-28 | 2026-12-27 | 2026-12-28 | 2026-12-28 | 2026-12-28
+   Winter 23:30 Berlin (28.12.) | 2026-12-28 | 2026-12-28 | 2026-12-28 | 2026-12-28 | 2026-12-28
+   Winter 12:00 Berlin (28.12.) | 2026-12-28 | 2026-12-28 | 2026-12-28 | 2026-12-28 | 2026-12-28
+   Sommer 00:30 Berlin (15.07.) | 2026-07-15 | 2026-07-14 | 2026-07-15 | 2026-07-15 | 2026-07-15
+   Sommer 01:30 Berlin (15.07.) | 2026-07-15 | 2026-07-14 | 2026-07-15 | 2026-07-15 | 2026-07-15
+   Sommer 23:30 Berlin (15.07.) | 2026-07-15 | 2026-07-15 | 2026-07-15 | 2026-07-15 | 2026-07-15
+   Sommer 12:00 Berlin (15.07.) | 2026-07-15 | 2026-07-15 | 2026-07-15 | 2026-07-15 | 2026-07-15
+
+2. athlet_belastung als Athlet P: steht die Einheit vom Berliner Tag in der Liste?
+   (eingefuegt in der Transaktion: daily_loads fuer P am Berliner Tag, 60 min; zurueckgerollt)
+   Zeitpunkt | Tag | alt: Tag drin / juengster Tag | neu: Tag drin / juengster Tag
+   Winter 00:30 Berlin (28.12.) | 2026-12-28 | f|2026-12-26 | t|2026-12-28
+   Winter 23:30 Berlin (28.12.) | 2026-12-28 | t|2026-12-28 | t|2026-12-28
+   Winter 12:00 Berlin (28.12.) | 2026-12-28 | t|2026-12-28 | t|2026-12-28
+   Sommer 00:30 Berlin (15.07.) | 2026-07-15 | f| | t|2026-07-15
+   Sommer 01:30 Berlin (15.07.) | 2026-07-15 | f| | t|2026-07-15
+   Sommer 23:30 Berlin (15.07.) | 2026-07-15 | t|2026-07-15 | t|2026-07-15
+   Sommer 12:00 Berlin (15.07.) | 2026-07-15 | t|2026-07-15 | t|2026-07-15
+
+3. set_player_meta als Athletiktrainer fuer P: Geburtsdatum genau 8 Jahre vor dem Berliner Tag
+   Zeitpunkt | Geburtsdatum | alt | neu
+   Winter 00:30 Berlin (28.12.) | 2018-12-28 | birthdate | ok
+   Winter 23:30 Berlin (28.12.) | 2018-12-28 | ok | ok
+   Winter 12:00 Berlin (28.12.) | 2018-12-28 | ok | ok
+   Sommer 00:30 Berlin (15.07.) | 2018-07-15 | birthdate | ok
+   Sommer 01:30 Berlin (15.07.) | 2018-07-15 | birthdate | ok
+   Sommer 23:30 Berlin (15.07.) | 2018-07-15 | ok | ok
+   Sommer 12:00 Berlin (15.07.) | 2018-07-15 | ok | ok
+   Winter 00:30 Berlin (28.12.) | 2026-12-28 (= Berliner Tag) | birthdate | birthdate
+
+4. Winter 12:00 Berlin (28.12.): alt und neu je Rolle (athlet_belastung fuer P: Eintraege, Tage, juengster Tag, md5 der Antwort; set_player_meta fuer P: Antwort, danach Geburtsdatum/Groesse geschrieben oder unveraendert)
+   gleich | Athlet P selbst | belastung 20|19|2026-12-28|1c9557aa6f68c956ddd6642e4ffb1777 | meta denied -> unveraendert
+   gleich | Athletiktrainer (Mannschaft von P) | belastung 20|19|2026-12-28|ac0031f893c5e2970be491e1c09819b7 | meta ok -> geschrieben
+   gleich | Trainer (Mannschaft von P) | belastung 20|19|2026-12-28|b2ddfc1a015bfda74b0643bb79f41207 | meta ok -> geschrieben
+   gleich | Physio | belastung 20|19|2026-12-28|98408dd5c24bc2b992dcbf5ac0086de3 | meta ok -> geschrieben
+   gleich | Admin | belastung 20|19|2026-12-28|3a838a1812898a4ff7f0305a663ca75c | meta ok -> geschrieben
+   gleich | Athlet Q, gleiche Mannschaft | belastung 0|0||d751713988987e9331980363e24189ce | meta denied -> unveraendert
+   gleich | Athlet Q als angenommener Freund | belastung 0|0||d751713988987e9331980363e24189ce | meta denied -> unveraendert
+   gleich | Athlet F, andere Mannschaft | belastung 0|0||d751713988987e9331980363e24189ce | meta denied -> unveraendert
+   gleich | service_role | belastung 0|0||d751713988987e9331980363e24189ce | meta denied -> unveraendert
+   gleich | anon | belastung FEHLER permission denied for schema probe_0156 | meta FEHLER permission denied for schema probe_0156
+
+4. Sommer 12:00 Berlin (15.07.): alt und neu je Rolle (athlet_belastung fuer P: Eintraege, Tage, juengster Tag, md5 der Antwort; set_player_meta fuer P: Antwort, danach Geburtsdatum/Groesse geschrieben oder unveraendert)
+   gleich | Athlet P selbst | belastung 2|2|2026-07-15|5b454e0f3f403a9af6456f5275b9d10d | meta denied -> unveraendert
+   gleich | Athletiktrainer (Mannschaft von P) | belastung 2|2|2026-07-15|8946c8468367925fed77e297f1130d14 | meta ok -> geschrieben
+   gleich | Trainer (Mannschaft von P) | belastung 2|2|2026-07-15|8a3332aef30dbbfcb1229368d6bf763b | meta ok -> geschrieben
+   gleich | Physio | belastung 2|2|2026-07-15|1767f83703a2021985b69d01ad374a81 | meta ok -> geschrieben
+   gleich | Admin | belastung 2|2|2026-07-15|42554c535c3a280fc5b65613a0b487d5 | meta ok -> geschrieben
+   gleich | Athlet Q, gleiche Mannschaft | belastung 0|0||d751713988987e9331980363e24189ce | meta denied -> unveraendert
+   gleich | Athlet Q als angenommener Freund | belastung 0|0||d751713988987e9331980363e24189ce | meta denied -> unveraendert
+   gleich | Athlet F, andere Mannschaft | belastung 0|0||d751713988987e9331980363e24189ce | meta denied -> unveraendert
+   gleich | service_role | belastung 0|0||d751713988987e9331980363e24189ce | meta denied -> unveraendert
+   gleich | anon | belastung FEHLER permission denied for schema probe_0156 | meta FEHLER permission denied for schema probe_0156
+
+alle Erwartungen erfuellt

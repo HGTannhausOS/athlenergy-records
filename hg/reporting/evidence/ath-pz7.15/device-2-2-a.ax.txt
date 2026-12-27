@@ -1,0 +1,8 @@
+Schritt 2-2 (admin, 1440x900, /admin/teams)
+Aktion: Sperrprobe erneut auf "Sperrprobe X", Tab; sofort Fokus in Abbruchprobe, type " Y"
+Baum:
+- textbox [ref=e49]: YAbbruchprobe (Fokus im Feld, Eingabe erhalten; Cursor am Anfang)
+- textbox [ref=e52]: Sperrprobe
+- Meldung weiter sichtbar: "Nicht gespeichert. Mannschaft umbenennen fehlgeschlagen: Sperrprobe: abgelehnt."
+Danach: Abbruchprobe per fill auf "Abbruchprobe", Klick auf Ueberschrift.
+Screenshot (Scratch): device-2-2-a.png
