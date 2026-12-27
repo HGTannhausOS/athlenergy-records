@@ -1,0 +1,20 @@
+import { createRequire } from "node:module"; import { pathToFileURL } from "node:url";
+const [wt, basis] = process.argv.slice(2); process.chdir(wt);
+const { konten, anmelden, nurLokal } = await import(pathToFileURL(`${wt}/scripts/ui/sitzung.mjs`));
+const { chromium } = createRequire(`${wt}/package.json`)("playwright"); nurLokal(basis);
+const b = await chromium.launch(); const { zustand } = await anmelden(b, konten(), basis, "athlet");
+const ctx = await b.newContext({ storageState: zustand, viewport: { width: 393, height: 852 } }); const p = await ctx.newPage(); const log = [];
+p.on("pageerror", (e) => log.push("pageerror " + e.message.slice(0, 150))); p.on("response", (r) => { if (r.status() >= 400) log.push(r.status() + " " + new URL(r.url()).pathname); }); p.on("dialog", (d) => { log.push("dialog " + d.message()); d.accept(); });
+await p.goto(basis + "/training", { waitUntil: "load" });
+const tag = (await p.$$eval("a[href]", (a) => a.map((x) => x.getAttribute("href")))).filter((h) => /^\/training\/[0-9a-f-]{36}$/.test(h)).at(-1);
+await p.goto(basis + tag, { waitUntil: "load" }); await p.waitForTimeout(1000);
+const felder = () => p.$$eval("input,select,textarea", (a) => a.map((x, i) => [i, x.type, x.ariaLabel ?? "", x.placeholder ?? "", x.value, x.offsetParent !== null]));
+const f = await felder(); console.log("Felder", f.length, JSON.stringify(f.slice(0, 14)));
+console.log("Knoepfe", JSON.stringify(await p.$$eval("button", (a) => a.map((x) => (x.innerText || x.ariaLabel || "").trim().replace(/\s+/g, " ").slice(0, 40)))));
+console.log("Text", (await p.locator("body").innerText()).replace(/\s+/g, " ").slice(0, 600));
+const zahl = f.filter((x) => x[5] && ["number", "text"].includes(x[1])).slice(0, 2);
+if (zahl.length === 2) { const alle = p.locator("input,select,textarea"); await alle.nth(zahl[0][0]).fill("7"); await alle.nth(zahl[1][0]).fill("43");
+  const s = p.locator("button", { hasText: /speichern|sichern|abschlie/i }).first(); console.log("Speichern:", await s.innerText().catch(() => "keiner")); await s.click({ timeout: 5000 }).catch((e) => log.push(e.message.slice(0, 80))); await p.waitForTimeout(800); await p.getByText("Trotzdem speichern").click({ timeout: 5000 }).catch((e) => log.push("trotzdem: " + e.message.slice(0, 80))); await p.waitForTimeout(3500);
+  console.log("Danach", (await p.locator("body").innerText()).replace(/\s+/g, " ").slice(-350));
+  await p.goto(basis + tag, { waitUntil: "load" }); await p.waitForTimeout(1000); await p.evaluate(() => { localStorage.clear(); sessionStorage.clear(); }); await p.goto("about:blank"); await p.goto(basis + tag, { waitUntil: "load" }); await p.waitForTimeout(1000); console.log("Neu geladen, Zwischenspeicher leer", JSON.stringify((await felder()).slice(0, 14))); }
+console.log("Meldungen", JSON.stringify(log)); await b.close();

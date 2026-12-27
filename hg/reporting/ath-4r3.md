@@ -9,6 +9,10 @@ Plan: `hg/implementation_plan/ath-4r3.md` · Branch: `task/ath-4r3-update-fahrpl
 ### Cross-agent adjustments
 - 27.12.2026, HG, echte Datenbank: 0148 fehlte (`freunde_lesen_profil` = true), Zählung 4 Freundschaften, 1 über Vereine, 0 mit Verletzungsstatus. HG hat 0148 eingespielt, danach `false`. Für den Fahrplan: 0148 ist schon da, die Unterlagen („HG 09.12. ‚jetzt'“) waren falsch.
 
+- 27.12.2026, Lead, Zwischenstand nach Schritt 2: alte App (13555e0, gebaut) gegen den lokalen Stack, sechs Rollen, 202 Seitenaufrufe, alle Seiten laden (5 Abbrüche im Schnelllauf, einzeln wiederholt in Ordnung), kein Seiten- oder Datenbankfehler. Ein Satz als Athlet gespeichert und in der Datenbank gefunden. Grenzen: Die Demodaten enthalten keine Sätze, die Fortschrittsseiten liefen also ohne; Seiten mit Kennung in der Adresse nur, soweit von der Startseite verlinkt; GPS-Import und -Korrektur nicht ausprobiert. Storage legt für den Rest synthetische Sätze an.
+
+- 27.12.2026, HG, echte Datenbank, Abfrage aus Schritt 1: `true` bei 0137–0141, 0143, 0144, 0148, 0150; `false` bei 0133–0136, 0142, 0145–0147, 0149, 0151–0153. Damit ist belegt, dass alle Migrationen von `main` da sind (plan review F1). 0150 war nicht erwartet, ist ungefährlich (nur leere Spalten, wiederholbar). An Storage weitergegeben.
+
 ### Blocked tool calls
 - Lead: Auftrag für Storage per Bash geschrieben, die Geheimnis-Sperre las eine Befehlsbeschreibung darin als Befehl → abgelehnt; Text nennt den Befehl nicht mehr, sondern verweist auf die Projektregeln.
 - Critical (Plan): `git grep` über Demo-Skripte bei 13555e0, die Ausgabe enthielt ein Demo-Passwort; nicht wiederholt, nicht zitiert.
