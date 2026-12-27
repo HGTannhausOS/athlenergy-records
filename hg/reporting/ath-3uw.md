@@ -376,3 +376,68 @@ Blockers: none
 Blocked tool calls: none
 
 Files (geändert im Worktree, unversioniert): `scripts/test-akte-protokoll.mjs`, `ARCHITEKTUR.md`, `docs/grosses-update.md`. Scratch: dieser Bericht. Keine Prozesse laufen. Außerhalb des Repos: sechs Ordner `akte-protokoll-*` im System-tmpdir aus meinen Läufen (siehe Questions).
+
+### Documentation
+
+## Documentation report — ath-3uw
+
+Did:
+- `docs/aenderungen.md`: eine Zeile `task/ath-3uw-zusage-physio` (28.12.) am Ende der Tabelle: neuer Satz wörtlich, Fassung `physio-v2`, bestehende Physios bestätigen einmal (Befehl nach dem Code, keine Migration, Verweis auf Abschnitt „ath-3uw“ in `docs/grosses-update.md`), Hinweis bei gescheitertem Eintrag, Zustimmen nach Teilerfolg, Grenze „Lesen direkt über die Schnittstelle wird nicht protokolliert“. Sichtbar: ja. Migration: nein.
+- `docs/datenschutz/gesundheitsdaten.md`, Zeile `akte_access_log`: genau, was protokolliert wird (Öffnen von Akte, Verletzung, Kurzakte als `view`; schreibende Aktionen der Akte), die Grenze (Lesen an der App vorbei nicht), der Hinweis bei Fehler, Kurzakte schreibt schon beim Vorladen, Export steht nicht in dieser Tabelle (VBG-Export: `vbg_export_log`). `subject`-Liste um `kurzakte` erweitert.
+- `docs/fehlerarchiv.md`: eine Zeile am Ende (vier von fünf Wegen lasen das Ergebnis des Eintrags nicht; Zustimmung nach Teilerfolg nie möglich; Kontrolle ohne Zähne in Runde 1). Muster: „Halb umgestellt“ und „Prüfwerkzeug ohne Zähne“ (beide vorhanden).
+- `ARCHITEKTUR.md`: nicht geändert. Beide Backend-Zeilen stimmen mit dem Stand überein (geprüft: `lib/akteProtokoll`, `ansichtProtokollieren`, `PROTOKOLL_FEHLT_SATZ`, `BriefingResult`, „zwanzig Gegenproben“ = Lauf „88 Prüfungen, davon 20 Gegenproben“ aus Backend 2).
+
+Why:
+- Diff `b6546b7...HEAD`, Plan „Documentation“, Berichte Backend 1/2, Frontend 1, Storage 1, Critical 1, Device check des Leads. Die Frontend-Frage zu `gesundheitsdaten.md:49` („angesehen“ ungenauer als der neue Satz) ist damit beantwortet. Alle Zahlen (88, 20, Fassung, Sätze) stammen aus den Berichten; neu gerechnet habe ich nichts (kein Lauf erlaubt). Die Aussage über das Fehlerarchiv-Datum „am Stand `b6546b7`“ ist die Basis der Planprüfung laut Bericht.
+- Aussage „Export einer Verletzungsakte steht nicht in `akte_access_log`“ stützt sich auf Frontend 1 (kein `action: "export"` in `src` gefunden) und Critical 1 (`vbg_export_log`); ob es einen Export einer einzelnen Akte gibt, ist dort Vermutung, nicht belegt.
+
+Left for the lead:
+- Kein Statuswort markiert. Die Zeile in `aenderungen.md` nennt keinen Stand von CI oder Freigabe; „Stand `<sha>`“ wie in anderen Zeilen fehlt, der Lead ergänzt ihn, wenn er es will.
+
+Task summary (draft for the user):
+- Der Satz in der Zustimmung der Physios lautet jetzt wörtlich „Das Öffnen und das Exportieren einer Verletzungsakte werden protokolliert.“ (Fassung `physio-v2`).
+- Bestehende Physios bestätigen einmal neu: ein Befehl nach dem Code beim großen Update, vorher eine Zählabfrage (`docs/grosses-update.md`, Abschnitt „ath-3uw“), keine Migration.
+- Scheitert der Protokolleintrag, öffnen Akte, Verletzung und Kurzakte trotzdem und zeigen oben „Dieser Zugriff konnte nicht protokolliert werden.“ (Physio und Athletiktrainer am iPad quer geprüft; Kurzakte am Handy und Pfeiltaste nicht gesehen).
+- Zustimmen gelingt auch nach einem Teilerfolg. Grenze: Lesen direkt über die Schnittstelle wird nicht protokolliert.
+
+Questions raised:
+- Der Satz verspricht auch das Exportieren einer Verletzungsakte; ob es einen solchen Einzel-Export gibt, ist ungeklärt (Frontend 1, Vermutung). Gehört in die Frage an die Rechtsberatung (Lead, `ledger.md`).
+- `docs/grosses-update.md` 2.6 sagt im Fließtext „Ausnahmen: 0133 und 0136 gehören zu 2.7 selbst“; ath-3uw gehört jetzt auch dazu (Storage hat es gemeldet, nicht mein Pfad im Auftrag, nicht geändert).
+- `docs/befunde.md`: kein Eintrag des Tasks gefunden, den ich hätte nachtragen müssen; nicht gesucht über die B-Nummern hinaus (der Plan nennt keine).
+
+Blocked tool calls: none
+
+#### Critical 2 (816a4c2)
+
+## Critical review — ath-3uw
+Reviewing: diff at 816a4c2e90e3754b342abbdff6142a59d134393a (`git show HEAD`), depth quick, round 2
+Verdict: pass — die Korrekturen aus Runde 1 halten. Die neuen Prüfungen werden genau an dem Label rot, das sie nennen. Der Satz in ath-3uw-B ist richtig. Eine Achse bleibt offen und ist nicht ausdrücklich benannt: der Weg des Hinweises in der Kurzakte von der Aktion bis zum Bildschirm. Class h.
+
+Findings:
+  - scripts/test-akte-protokoll.mjs:502-505 (Kommentar und `form === "jsx"`), Kopf Z. 18-25 und 35-38, ARCHITEKTUR.md Zeile „Protokolliert jeder Weg …“ — Problem: Bei der Kurzakte prüft der Test nur die Aktion, also dass `getPlayerBriefing` den Hinweis mit `message: PROTOKOLL_FEHLT_SATZ` zurückgibt (Teil B, Gegenproben). Der weitere Weg hat keine Prüfung: Aktion → `BriefingProvider.tsx:86` (`hinweis: res.hinweis ? res.message : null`) → `:168` → `PlayerBriefingModal.tsx:152` → `:293-295` (`{hinweis && <Feedback … message={hinweis} />}`). Der Kommentar an Z. 502 sagt „zeigt den Hinweis im Provider aus dem Ergebnis der Aktion; … prüft Teil B“. Das klingt, als sei die Kurzakte ganz abgedeckt. Teil B prüft aber nur die Aktion. Kopf und ARCHITEKTUR-Zeile nennen als Grenze nur „ob der Hinweis sichtbar ist, prüft nur der Bildschirm“, nicht diese Lücke im Code. · Trigger: Mutation `hinweis: null` in `BriefingProvider.tsx:86` oder `{false && (` in `PlayerBriefingModal.tsx:293`. Die Kurzakte zeigt dann nie einen Hinweis, alle 88 Prüfungen bleiben grün. Das habe ich aus dem Code gelesen und nicht gefahren: Die Tiefe ist quick, und ich habe keine Kopie gemacht. Der device-Durchgang hat den Hinweis nach Überfahren und Klick am Stand bdaf13d gesehen. Heute ist der Weg also richtig. · Fix: entweder (a) die Grenze benennen: im Kopf unter „WAS BLEIBT“, am Kommentar Z. 502 und in ARCHITEKTUR („bei der Kurzakte prüft der Test nur die Aktion; den Weg über Provider und Modal prüft nur der Bildschirm“), oder (b) eine Prüfung im Syntaxbaum: `Feedback message={hinweis}` unter `hinweis && …`, und `hinweis` aus `res.hinweis ? res.message : null`. Dazu eine Gegenprobe. Nach der Regel für Runde 2 reicht (a). · Owner: backend (Kopf, Kommentar), docs (ARCHITEKTUR) · Class: h — heute richtig verdrahtet und am Bildschirm gesehen, nur die Kontrolle fehlt · In diff: yes (Kopf, Kommentar und ARCHITEKTUR-Zeile sind geändert)
+  - docs/grosses-update.md, Schritt ath-3uw-B, neuer Satz — Problem: „Wer gerade ein Formular der Akte ausfüllt“ ist enger als richtig. Jede Server-Aktion eines Physios läuft über `requireUser` (`src/lib/auth.ts:76-77`) und leitet nach `/consent/physio` um. Das gilt auch für `src/app/physio/termine/actions.ts` und `src/app/physio/actions.ts`, nicht nur für die Akte. Die Anweisung selbst („in einer ruhigen Minute, nicht während Physios arbeiten“) deckt alle Fälle ab und ist richtig. Sie steht vor dem Marker `<!-- abfrage: ath-3uw-b -->`, Marker und SQL-Block bleiben also unberührt. · Trigger: HG liest „nur die Akte“ und lässt den Befehl laufen, während ein Physio einen Termin einträgt. · Fix: „ein Formular (Akte, Termine …)“ oder „gerade etwas einträgt“. · Owner: docs/storage · Class: h — Wortlaut, die Anweisung davor schützt schon · In diff: yes
+
+Class closed: nein, für „eine Seite öffnet eine Akte, und niemand merkt den fehlenden Eintrag“. Geschlossen sind die vier Seiten (Hilfe, Satz, Bedingung `!protokolliert`, Herkunft aus `ansichtProtokollieren(`), die Kurzakten-Aktion und ein sechster Weg über die fünf bekannten Bausteine. Offen bleiben:
+  (1) Kurzakte, Provider und Modal (Befund 1). Nicht ausdrücklich benannt.
+  (2) Ein Weg über einen anderen Baustein. Dazu gehören ein Wrapper oder ein Barrel, das als AUSNAHME eingetragen ist und dann von einer Route importiert wird, eine eigene Abfrage auf `injuries` oder ein API-Route. Benannt im Kopf (Z. 36-38), an der Prüfung (Z. 439-441) und in ARCHITEKTUR.
+  (3) Sichtbarkeit, also Lage, Farbe oder ein Elternteil, das nie rendert. Dazu gehört auch die Form `{false && (!protokolliert && …)}` mit expliziter Klammer, denn die Prüfung sieht nur die nächste Bedingung. Benannt im Kopf, an der Prüfung (Z. 362-365) und in ARCHITEKTUR.
+  (4) Ein Tabellenname aus einer Variable. Benannt an allen drei Stellen.
+
+Evidence:
+- Gelesen: `git show HEAD` ganz (ARCHITEKTUR.md, docs/grosses-update.md, scripts/test-akte-protokoll.mjs). Außerdem den Bericht „Critical 1“ und „Backend 2“ in `../athlenergy-records/hg/reporting/ath-3uw.md`, `src/app/{admin,physio}/akte/[playerId]/page.tsx` um `protokolliert`, `src/lib/auth.ts:60-95` und die Hinweis-Kette per grep in `BriefingProvider.tsx` und `PlayerBriefingModal.tsx`.
+- `node scripts/test-akte-protokoll.mjs` → `akte-protokoll: 88 Prüfungen bestanden (davon 20 Gegenproben).`, ohne weitere Ausgabe. Den Exitcode habe ich nicht gesondert gelesen. Der Pfad `fail` → `process.exit(1)` steht in Z. 675-678.
+- Zählung im Kopf nachgezählt: Hilfe 5 (G[0..4]), Kurzakten-Aktion 3 (G[5..7]), Verdrahtung 8 (1 „am Helfer vorbei“ + 3 Satz + 4 Bedingung/Bindung), Importeure 4 (3 Routen + 1 Ausnahme). Das sind 20 und stimmt mit Ausgabe und ARCHITEKTUR („zwanzig“) überein.
+- Rot aus dem genannten Grund: `gegenprobe` verlangt, dass die Ersetzung genau einmal greift (`n !== 1` ist rot) und dass genau das erwartete Label im roten Satz steht (`rot.includes(erwartet)`). Die vier Bedingungs-Gegenproben erwarten `bedingungLabel(datei)`. Dieses Label deckt beide Teilwerte ab (`bedingungen`, `bindung`). Welcher Teil rot wurde, hat Backend 2 mit Werten belegt: `protokolliert &&`, `false &&`, `nicht als { protokolliert }: …`, `Promise.all[1]: …`. Die Importeur-Gegenproben erwarten das eindeutige `IMPORTEURE_LABEL` bzw. die Rückrichtung. Dass die alte Prüfung gegen die sieben neuen Mutationen grün blieb (`rot: []`, Exit 1 mit „7 von 81“), hat Backend 2 gefahren. Ich habe es nicht wiederholt.
+- `hinweisBedingung` am Code nachvollzogen. Der Aufstieg endet an der nächsten `&&`/`||`/`??`/`? :`. Verlangt werden `&&`, das Attribut im rechten Teil und links `!protokolliert` (Klammern und `await` werden abgezogen). Ohne Bedingung → rot. Ein Hinweis in einer Hilfskomponente ohne Bedingung → rot, die sichere Richtung. `(false && !protokolliert) && …` ohne Klammer ist linksassoziativ, links steht dann nicht `!protokolliert` → rot. Bindung: genau eine Bindung, keine Neuzuweisung, als `{ protokolliert }` aus `ansichtProtokollieren(` direkt oder an derselben Stelle in `Promise.all([…])`, mit Spread-Schutz. Ein fehlendes `await` vor dem direkten Aufruf würde die Prüfung durchlassen. Das fängt `tsc`, denn die Destrukturierung eines Promise ist ein Typfehler. Hier nicht gefahren.
+- `importiertAktenbaustein`: benannt (auch `as`), Standard (nur die Views), `* as`, `export … from` / `export *`, `import("…")`. Die Pfade werden über `@/` oder relativ aufgelöst. Die Rückrichtung schützt davor, dass die Erkennung stumpf wird.
+- grosses-update: Der Satz steht vor dem Marker. Die Aussage stimmt mit `src/lib/auth.ts:76-77` überein (Weiche nur über `consent_accepted_at`). Physio-Aktionen außerhalb der Akte stehen in Befund 2.
+- Repo unberührt: keine Datei geändert, keine Kopie, keine Mutation.
+
+Not checked:
+- Keine Mutation gefahren (Tiefe quick). Die Mutationen zu Befund 1 sind aus dem Code gelesen.
+- `check.mjs`, `tsc`, `next build`, `test-migrations.mjs` und `test-belege.mjs` liefen nicht (Brief, Maschinenlast). `test-migrations` liest grosses-update; Backend 2 meldet es grün.
+- Keine Datenbank, kein Browser. Statistik und Ladezeit treffen diesen Diff nicht.
+
+Leftovers: Mein Lauf von `test-akte-protokoll.mjs` hat einen Ordner `akte-protokoll-*` im System-tmpdir hinterlassen, außerhalb des Repos. Das ist schon als Hygiene gemeldet (Backend 2, Questions).
+
+Blocked tool calls: none

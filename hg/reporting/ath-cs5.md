@@ -393,3 +393,6 @@ Questions raised:
 - Offene Punkte aus den Berichten, deren Einordnung als Befund noch beim Lead liegt: Storage (a), (c), (d), (e), (f) und critical Runde 2, zwei h-Befunde (Rückweg 0158 mit `grant` an `can_manage_player`; `PLANT_NICHT` sieht `fehler 23505` nicht). Ich habe keinen davon als offen in ein Dokument geschrieben.
 
 Blocked tool calls: none
+
+### CI
+GitHub startet keine Laeufe (Abrechnung), darum lokal am Endstand 00d4e5a, 28.12.2026: `tsc` 0; Testskripte in drei Teilen 42 + 42 + 41 = 125 von 125, 0 rot; `angriffe.mjs` OK, 278 Proben; `datenschutz/pruefe.mjs` 0, Fingerabdruck gleich; `next build` 0 (mit Warnungen).

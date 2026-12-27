@@ -267,3 +267,72 @@ Questions raised:
 Blockers: none
 
 Blocked tool calls: none. Der Test legt Kopien der lib-Datei in `os.tmpdir()/zuordnung-anzeige-*` ab (wie die anderen Testskripte). Im Worktree geändert/neu (nichts committet): `src/lib/tracker/zuordnungAnzeige.ts` (neu), `scripts/test-tracker-zuordnung-anzeige.mjs` (neu), `src/components/monitoring/tracker/NameMappingTable.tsx`, `src/app/admin/monitoring/tracker/zuordnung/page.tsx`.
+
+#### Critical 2 (37cfce1)
+
+## Critical review — ath-pz7.21
+Reviewing: diff `7464299...HEAD` an 37cfce1 (zwei Commits: e1b1f5e, 37cfce1), depth standard, round 2
+Verdict: pass (vier Befunde, alle h, keiner blockiert)
+
+Findings:
+  - `src/app/admin/monitoring/tracker/zuordnung-actions.ts:54` (ERNEUT) mit `src/lib/tracker/zuordnungAnzeige.ts:84-90` und `NameMappingTable.tsx:186-196` — Problem: Nach einem Abbruch steht die Zuordnung noch auf dem alten Athleten A (Zuordnung zuletzt), ein Teil der Werte liegt schon beim Ziel B. Die Zeile erfüllt damit genau die Bedingung des neuen Knopfs (gespeichert, A wählbar, `bisZu(A) > 0`) und zeigt „Werte nachziehen“. Dieser Knopf zieht zu **A** zurück. Die Meldung daneben sagt „Mit demselben Athleten erneut speichern hängt den Rest um …“ und meint B im Auswahlfeld. Der sichtbare Knopf führt also in die Gegenrichtung des Satzes. Die Rückfrage nennt zwar „auf A nachziehen?“, und nichts geht verloren: Ein erneutes Wählen von B führt wieder zum selben Stand. · Trigger: jeder Abbruch nach dem ersten Umhängeschritt (Fehler oder verlorene Antwort), danach lädt die Seite neu (`danach: neuLaden`). · Fix: Der ERNEUT-Satz nennt den Weg: „Im Auswahlfeld <Name> erneut wählen …“. Der Name ist in der Aktion nicht gelesen; `name` in der Kaderabfrage (Z. 139) ergänzen, oder die Seite merkt sich nach einem Fehlschlag das Ziel. Ob es auf dem Bildschirm verwirrt, zeigt nur ein device-Schritt (Lead). · Owner: backend (Satz) / frontend · Class: h — Wortlaut und Bedienweg, der Datenstand bleibt erreichbar und richtig; nur nach einem Abbruch. · In diff: yes
+  - `src/lib/tracker/zuordnungAnzeige.ts:121-122` mit `NameMappingTable.tsx:78` — Problem: „Bis zu n“ ist eine Obergrenze **zum Zeitpunkt des Ladens**. Hat ein Import seitdem Werte bei einem anderen Athleten abgelegt, wird mehr umgehängt als genannt. Ist n beim Laden 0, kommt gar keine Rückfrage, und die Aktion hängt die neu angekommenen Werte trotzdem um. Danach meldet sie die Zahl richtig („N bereits importierte Werte umgehängt“). Das Umhängen selbst ist gewollt (HG Gate A; die Fußzeile sagt es), und vorher gab es bei 0 auch keine Rückfrage. · Trigger: Import in einem zweiten Tab zwischen Laden der Seite und Wahl des Athleten. · Fix: keiner nötig. Höchstens „bis zu n (Stand beim Laden der Seite)“. · Owner: frontend · Class: h — veraltete Seite. Die Zahl danach stimmt, kein Wert geht verloren. · In diff: yes
+  - `src/lib/tracker/umhaengen.ts:49-53` (Dateikopf, Begründung 2b) — Problem: Der Kopf begründet die Wiederholbarkeit von 2b mit „Gelöscht wird erst nach allem Umhängen (schreibaufrufe), also steht sie im zweiten Lauf sicher noch irgendwo“. Die Mutation „Löschaufrufe zuerst“ bleibt in meiner Probe auf allen Achsen grün (3 000 Fälle, 7 420 einfache und 16 663 doppelte Abbrüche, 0 abweichend, 0 Verlust). Die Reihenfolge trägt es also nicht. Es trägt etwas anderes: Die erste gleiche Messung in der Sortierung ist nie „doppelt“ und wird darum in keinem Lauf gelöscht. Ein falscher Grund im Kopf einer Kontrolle überlebt den Bericht (Konventionen D). · Trigger: — · Fix: den Satz ersetzen: „Die erste gleiche Messung in der Sortierung wird nie gelöscht; ob sie noch bei der Quelle oder schon beim Ziel steht, ändert nichts.“ · Owner: backend · Class: h — Kommentar, das Verhalten stimmt. · In diff: yes
+  - `src/app/admin/monitoring/tracker/zuordnung-actions.ts:197-226` — Problem: Nach einem Abbruch und einem zweiten Lauf nennt keine Meldung die Tage, an denen der **erste** Lauf schon eine weitere Einheit vergeben hat. Die Meldung beim Abbruch nennt nur Zahlen. Der zweite Lauf sieht diese Gruppen schon beim Ziel und meldet nur seine eigenen `neueTage`. Ebenso „N Werte standen beim Ziel schon genau so“: Nach 2b oder 2a gegen eine Gruppe, die erst in diesem Lauf wanderte, standen sie vorher nicht beim Ziel. Die Lead-Entscheidung „die Meldung nennt die Tage“ gilt damit nur für einen Lauf ohne Abbruch. · Trigger: Abbruch nach dem Schreibaufruf einer „neu“-Gruppe, dann erneut speichern. · Fix: Die Abbruchmeldung nennt die geplanten Tage mit weiterer Einheit (sie stehen vor dem ersten Schreiben fest: `neueTage`). Den Satz zu den doppelten in „… standen beim Ziel oder bei einem anderen Athleten schon genau so“ ändern. · Owner: backend · Class: h — Wortlaut. Der Endstand stimmt, und die Tage lassen sich auf der Datenseite finden. · In diff: yes
+
+Class closed: Regel 2 (Kombination 2a ODER 2b): **yes** für das, was der Brief nennt. Kein Wert geht verloren, der beim Ziel nicht anderswo steht. Keine Messung steht beim Ziel zweimal an einem Tag. Ein zweiter (und dritter) Lauf nach Abbrüchen bringt denselben Endstand. Offen bleiben nur die zwei schon benannten Grenzen, keine neue Achse: (1) Die Toleranz von `gleichGespeichert` ist nicht transitiv. Sie ist relativ 1e-9 (`abgleich.ts:81`) und trifft auf gespeicherte Werte praktisch nie (geschätzt, ungeprüft); sie steht im Dateikopf. (2) Gleichzeitige Aufrufe (Plangrenze, steht im Kopf der Aktion).
+
+Evidence:
+- **`umhaengen.ts` (Regel 2, gelesen Z. 151–227):**
+  - 2a prüft die Teilmenge gegen den Halter der eigenen Nummer (Ziel, sonst die erste behaltene Gruppe). 2b prüft symmetrische Gleichheit gegen `gehalten` (Ziel-Einheiten, behaltene Gruppen und die Plätze offener Gruppen); doppelte Gruppen kommen nie in `gehalten`.
+  - Warum das wiederholbar ist, von Hand nachgegangen:
+    - Eine im ersten Lauf behaltene Gruppe E belegt `E.von`, also landet dort keine neue Nummer. Im zweiten Lauf hat E keinen anderen Halter.
+    - Eine offene Gruppe hat im zweiten Lauf denselben Halter.
+    - Eine spätere Gruppe, die E gleich wäre, wäre schon im ersten Lauf doppelt gewesen, weil der Platz von E vor der Vergabe in `gehalten` steht.
+    - Darum wird die „erste gleiche“ Messung in keinem Lauf doppelt.
+  - `nach` wird nachgetragen und nur bei einem vollen Tag nicht. Dann lehnt die Aktion den ganzen Lauf ab.
+- **Probe Runde 2** (neu): `/Users/lukaslue/.localgit/athlenergy-records/hg/reporting/evidence/ath-pz7.21/probe-runde2.mjs`, gegen die echte Datei geladen. Sie ist breiter als die Probe aus Runde 1: bis 3 Quell-Athleten, 2 Tage, Einheiten 1–5, 1–3 Kennzahlen, Abbruch vor jedem Aufruf, **zwei** Abbrüche hintereinander, dann ein dritter Lauf. Sie prüft (V) Verlust und Eingriff beim Ziel, (D) neue Doppelmessung, (K) Schlüssel und 1–9, (W) Endstand. `node …/probe-runde2.mjs <worktree> 3000` gab wörtlich aus:
+  - `umhaengen.ts: {"faelle":3000,…,"verlust":0,"doppelt":0,"einAbbruch":7420,"einAbweichend":0,"zweiAbbrueche":16663,"zweiAbweichend":0,"schluessel":0,"verlustNachAbbruch":0}`
+  - Gegenprobe ohne 2b: `"doppelt":995` → rot. Die Probe hat Zähne für 2b.
+  - Gegenprobe ohne 2a: alles 0, also grün. 2a ist eine Regelentscheidung, keine dieser Invarianten. Geschützt ist sie durch A3: echte Teilmenge unter gleicher Nummer, erwartet `doppelt:1`; ohne 2a würde daraus `neu:2`. Das ist gelesen, nicht mutiert.
+  - Gegenprobe „Löschen zuerst“: alles 0, also grün. Daraus folgt Befund 3.
+  - Exit 1 kommt nur von diesen beiden Gegenproben ohne Zähne, nicht vom echten Stand.
+- **Proben Runde 1** gegen HEAD:
+  - `probe-doppelt.mjs` → P1 `["A|2>doppelt:1"]`, P2 `["A|1>doppelt:2"]`, P3 `["A|1>neu:2"]` (wie entschieden), P4 `["A|1>doppelt:1"]`.
+  - `probe-konvergenz.mjs` habe ich nicht erneut laufen lassen. Backend 2 berichtet 0/40 232 abweichend und 0 Doppelmessungen; meine Probe deckt dieselben Achsen breiter ab.
+- **Tests:**
+  - `node scripts/test-tracker-umhaengen.mjs` → „265 Pruefungen ok (Tracker umhaengen; 477 gewollte Abbrueche protokolliert)“.
+  - `node scripts/test-tracker-zuordnung-anzeige.mjs` → „ok – 41 Pruefungen (Zuordnungsseite), 9 Gegenproben rot“.
+  - Teil C (gelesen, Z. 867–919): Jede Gegenprobe verlangt eine benannte Prüfung, und eine Ersetzung mit ≠ 1 Treffer ist selbst ein Fehler. Die Gegenproben der Anzeige verlangen, dass die Mutation kompiliert.
+- **`zuordnung-actions.ts`, Meldungen je Fall (gelesen mit `actionGuard.ts:149-304`):**
+  - Lesefehler → „Nicht gespeichert. …“, ohne ERNEUT.
+  - Verlorene Antwort → „Ergebnis unbekannt …“ + ERNEUT.
+  - Weniger umgehängte Zeilen: 0 im ersten Schritt → „Nicht gespeichert: 0 von k …“; später → „Teilweise gespeichert: x von N Werten umgehängt. n von k …“. Beides ohne ERNEUT.
+  - Weniger gelöschte Zeilen → der Satz aus `geloescht` („n von m gelöscht …“). `entfernt` zählt erst nach dem Erfolg, die Zahlen stimmen also.
+  - `gesamt` zählt ohne die doppelten.
+  - Nichts mehr umzuhängen → „Bei anderen Athleten der Mannschaft lagen keine Werte dieses Namens mehr.“
+  - Tage: `tageListe`, höchstens drei, danach „und n weitere“.
+  - Ablehnung über 9: alle Tage, „Es wurde nichts geändert“. Das stimmt, weil alles Lesen vor dem ersten Schreiben liegt.
+- **`forgetNameMapping`:**
+  - `darfSchreiben`, `schreibAktion` mit `art: "loeschen"`, `geloescht` mit `count: "exact"`.
+  - Ohne Zeile → „Zuordnung wurde nicht gelöscht: schon weg oder keine Berechtigung. Bitte die Seite neu laden und prüfen.“
+  - Fehler → „Nicht gelöscht.“ bzw. „Ergebnis unbekannt.“
+  - `load_entries` bleibt unberührt.
+- **Anzeige (`zuordnungAnzeige.ts`, `NameMappingTable.tsx`, `page.tsx:58-158`):**
+  - Die Zählung läuft über den ganzen Kader (auch inaktive) per `selectIn`. Das ist dieselbe Menge wie die Quelle der Aktion. Darum ist `bisZu = Summe − Werte beim Ziel = |Quelle|` beim Laden, eine Obergrenze für umgehängt + gelöscht.
+  - Unbekannt (`null`) zeigt „unbekannt“, keinen Knopf, kein Abzeichen und eine Rückfrage ohne Zahl. Bekannte 0 zeigt „–“.
+  - Der Knopf erscheint nur gespeichert ∧ Athlet ∧ wählbar (aktiv) ∧ `bisZu > 0`. Das ist genau der Fall, den die Aktion umhängen kann: Ein inaktives Ziel lehnt sie ab, bei unbekannter Zählung bleibt er bewusst weg.
+  - „Vergessen“ erscheint nur bei gespeicherter Zuordnung.
+  - Die Verdrahtung im JSX hat kein Test (das Skript kompiliert kein JSX). Gelesen: `pull` ruft `setNameMapping(teamId, r.csvName, r.playerId)`, die Rückfrage kommt aus `frageText`.
+- **Outside the list, geprüft und kein Befund:** `scripts/ladezeit/budget.json` hebt `/admin/live/[dayId]` von `abfragen` 20 auf 22, ohne Quelländerung in dieser Aufgabe (`git diff --stat b6546b7 HEAD`). `test-ladezeit.mjs:258` prüft aber nur `runden` und `ohneRiegel`; `abfragen` ist keine Ratsche, und `--budget` schreibt den Ist-Stand ganz. Damit ist das kein verdecktes Zurückweichen.
+- **Repo unberührt:** `git status --untracked-files=all --short` → keine Ausgabe. Keine Mutation im Repo. Die mutierten Kopien legt die Probe nur in `os.tmpdir()/probe-r2-*` ab.
+
+Not checked:
+- `check.mjs`, `tsc`, `next build` (Brief: Maschine ausgelastet).
+- `test-ladezeit.mjs` und `zaehle.mjs`: nicht im Brief. Die Budgetzeile ist nur gelesen.
+- `test-design.mjs`.
+- Das Aussehen der Seite, der Knopf auf iPad quer und der Zweig „unbekannt“ im Browser: device. Für Befund 1 wäre ein device-Schritt nach einem simulierten Abbruch der einzige Beleg.
+- Echte Zeilenrechte (keine lokale Datenbank).
+- `docs`/`ARCHITEKTUR.md`: Der docs-Durchgang folgt.
+
+Blocked tool calls: none. Kein Aufruf wurde verweigert. Neu angelegt habe ich `/Users/lukaslue/.localgit/athlenergy-records/hg/reporting/evidence/ath-pz7.21/probe-runde2.mjs` (Beleg, der Lead committet ihn) und diesen Bericht. Die Probe legt Kopien in `os.tmpdir()/probe-r2-*` ab.
