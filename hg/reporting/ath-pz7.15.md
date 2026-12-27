@@ -5,7 +5,9 @@ Plan: `hg/implementation_plan/ath-pz7.15.md`. Planprüfung: `evidence/ath-pz7.15
 ### Dispatched
 - critical Planprüfung, 27.12.2026: concerns (4 b, 10 h), eingearbeitet
 - backend 1, 27.12.2026: fertig, 3c66f75
-- frontend 1 und backend 2 (Zeilengrenze vor dem Löschen), 27.12.2026: gestartet, getrennte Pfade
+- frontend 1, 27.12.2026: fertig
+- backend 2 (Zeilengrenze vor dem Löschen, Feld `hinweis`), 27.12.2026: gestartet, eigener Worktree
+- frontend 2 (Akte und übrige stumme Aufrufer, Befunde 1 bis 3 aus frontend 1), 27.12.2026: gestartet. Grund: Ziel des Plans „Keine Aktion meldet durch Schweigen Erfolg“
 
 ### Specialist reports
 
@@ -189,3 +191,83 @@ Blocked tool calls:
 - `kopie/` (Kopie von `src`, die drei Testskripte, ein Symlink `node_modules` auf den Worktree; alle Mutationen zurückgesetzt);
 - `head/` (48 HEAD-Aktionsdateien), `head-kopie.mjs`, `rueckgabe.mjs`, `aufrufer.mjs`.
 - `test-actionguard` legt wie bisher Ordner `guard-*` im System-Temp an, `test-aktiv-schalten` Ordner `aktiv-*`.
+
+
+## Frontend report — ath-pz7.15 (Durchgang 1)
+
+Did:
+
+**Bauteile (nichts Neues in Größe, Farbe, Anordnung)**
+- `src/components/useActionResult.ts`: Option `still`. Erfolg bleibt unsichtbar: keine Meldung, kein `onSuccess`, kein Wartezustand (`busy` bleibt aus, damit große Editoren nicht zweimal neu zeichnen). Danach gilt:
+  - `ok:false` zeigt die Meldung des Servers, zählt `fehler` hoch und ruft `router.refresh()`.
+  - Ein Wurf (Netz weg) wird gefangen: „Ergebnis unbekannt. Bitte prüfen.“ (`ERGEBNIS_UNBEKANNT`), ebenfalls mit `refresh`.
+  - Umleitungen von Next (`isNextControlFlow` aus `lib/actionGuard`) werden weitergeworfen. Eine Aktion, die umleitet, löst am Client mit `undefined` auf (`server-action-reducer.js`, Zeile 115); das gilt als Durchlauf, nicht als Fehler.
+  - `ok:true` zeigt nur dann etwas, wenn `hinweis === true` und ein Text da ist. Ein Erfolgstext ohne dieses Feld bleibt still (Antwort des Leads, msg_f1975f3a4ab0).
+  - Der alte Modus (ohne `still`) ist unverändert, auch sein Wurf-Text.
+  - Neu zurück: `meldung` (in der Form von `FesteMeldung`), `fehler` (Zähler fürs Neuaufbauen von Feldern mit `defaultValue`) und der Typ `MeldeFn` für Unterkomponenten.
+- `src/components/Feedback.tsx`: `Feedback` kennt `type="hinweis"` mit den Klassen aus `WeighIn.tsx:124` (Bernstein, vorhanden). Dazu `hatHinweis(r)` und `meldungsArt(r)`. Beide lesen das Feld `hinweis` über die Form, damit `tsc` in meinem Stand ohne das Feld in den Aktionstypen grün bleibt. `MeldungsInhalt` hat das optionale `hinweis`.
+
+**Aufrufer, die jetzt über den Hook laufen (Erfolg still, Misserfolg im Bild, `FesteMeldung` unten)**
+- `GroupsManager` (`updateGroup` ×3, `deleteGroup`, `setMembership`, `createGroup`). Felder mit `defaultValue` bauen sich über `fehler` neu auf; die Felder „Neue Gruppe“ behalten den Text, wenn das Anlegen scheitert.
+- `LiveExerciseManager` (ersetzt die eigene `fehler`-Fassung; Meldung außerhalb des `<details>`).
+- `PlanList` (`deletePlans`, `archivePlans`, `restorePlans`). Die Auswahl bleibt nach einem Misserfolg stehen. Der `window.alert` bei `restorePlans` entfällt.
+- `PlanEditor`: ein Hook im Editor, `melde` geht an `PlanHeader`, `UnitRest`, `DayCard`, `planRowActions` und `planGroupActions`. `reorderTrainingExercises` rollt die optimistische Reihenfolge bei Misserfolg zurück (`setOrder(null)`). `deletePlan` leitet nur bei `ok` weiter. `addPlanWeek` springt nur bei `ok` in die neue Woche.
+- `TemplateEditor`: dieselbe Bauart. `deleteTemplate` leitet nur bei `ok` weiter. Das Namensfeld baut sich über `fehler` neu auf.
+- `ExerciseRow` und `GroupBlock`: `RowActions` und `GroupActions` geben `Promise<ActionResult>` zurück (Typ aus `lib/actionGuard`). `tsc` zwingt damit jeden Weg durch die Einbindung der Editoren. `change` bleibt unverpackt, weil `ExerciseRow` seinen Fehler selbst zeigt (`tauschFehler`).
+- `TeamsManager`:
+  - Ein Hook für `renameTeam`, `setTeamAccessUntil`, `setTeamSports`, `setTeamReference`, `setClubAccessUntil`, `setClubCrest` (beide Aufrufe, auch ein nicht lesbares Bild) und `setClubPhysioBooking`.
+  - `ModuleToggle` rollt jetzt auch bei `ok:false` zurück, nicht nur beim Wurf.
+  - Die Lösch-Meldung (ath-6b9) hat Vorrang vor der Verwaltungsmeldung; es gibt nur einen Platz.
+  - **ath-1ow:** drei Fragen. (1) „Mannschaft „X“ löschen?“. (2) „Auch ALLE Athletenprofile von „X“ endgültig löschen – inkl. Logins, Trainings- und Gesundheitsdaten? OK = mitlöschen · Abbrechen = Athleten behalten (es folgt eine letzte Frage)“. (3) nur nach Abbrechen in (2): „Nur die Mannschaft „X“ löschen? Die Athleten bleiben ohne Mannschaft. OK = löschen · Abbrechen = nichts löschen“. Abbrechen in (1) und (3) löscht nichts. Schlusszeichen sind „…“ (U+201C), nicht ASCII.
+- `KadersettingManager` (`renameTeamAsAT`, `setPlayerActiveAsAT`; nur das Namensfeld baut sich neu auf, damit ein offenes „Athlet hinzufügen“ nicht verloren geht). `createTeamAsAT` zeigte `r.message` immer grün; jetzt rot bei `ok:false`, und die Liste wird auch nach „angelegt, aber …“ neu gelesen.
+- `KaderStatusTable` (`setInjuryStatus`, `setPlayerActiveAsAT`), `PlayersManager` (`toggleActive`), `ReferenceManager` (`deleteReferenceDataset`).
+- `MatchReferenceForm`: `setMatchReference` und `setTopUpDistances` wurden verworfen, und „Gespeichert.“ stand auch nach einem Fehler da. Jetzt kommt es nur, wenn beide ok sind. Scheitert die erste, wird die zweite nicht geschrieben (kleine Verhaltensänderung, damit nichts halb dasteht).
+- `TrainingDayView`:
+  - Die Übungswahl (☰, ⓘ und das Blatt, `setExerciseSelection` und `…ForPlayer`) zeigt ihren Misserfolg. Die frühere `wahlFehler`-Meldung (nur für Würfe) entfällt.
+  - `saveExerciseSetting` (Chip und ⓘ-Blatt) zeigt ihn ebenfalls. Das ✓ kommt nur noch bei Erfolg (vorher auch nach einem Fehler).
+  - „Aufwärmen erledigt“ (`WarmupBlock`): Der Haken rollt zurück wie bisher, und die Meldung steht gleich darunter (`SchliessbareMeldung`).
+  - Die Meldung steht als `FesteMeldung` in beiden Rückgabezweigen (z-60 liegt über dem Blatt, z-50).
+- `IntakeWizard`: `createInjury` mit `ok:false` **und** `id`: Es geht weiter wie nach Erfolg (`setInjuryId`, Anamnese, Schritt 3), die Meldung bleibt in Schritt 3 stehen. Ohne `id` bleibt man in Schritt 2. `setInjuryPhase` (Wizard und `PhaseStepper` in `InjuryDetailView`) meldet über den Hook.
+
+**Hinweise (`hinweis:true`), schon gelesen, sobald Backend 2 das Feld liefert**
+`VbgExportPanel` (neue Zeile in Bernstein), `RevokeForm` (im „Widerruf erfasst“-Block), `saveDayLogs`/`…ForPlayer` (`TrainingDayView`, `meldungsArt`), Tracker-Import (`useGpsImport`: `warnung` auch bei Hinweis, die vorhandene Bernstein-Anzeige in `ImportSeite`), `AnamnesisPanel`, `VbgInjuryPanel`, `createInjury` im Wizard, alle Aufrufer im `still`-Modus (`setInjuryPhase`). Ohne das Feld bleibt der Erfolg wie heute.
+
+Why:
+- Ein Hook, keine zweite Fassung. Die Unterkomponenten der Editoren bekommen `melde` als Prop, damit nur **eine** Meldung im Bild steht und nicht eine je Karte.
+- `FesteMeldung` ist der vorhandene Bauteil für „im Bild ohne Scrollen“ (unten, mittig, mit Schließen). Beim Warm-up-Haken sitzt sie dagegen direkt unter dem Knopf (`SchliessbareMeldung`), weil man dort schon hinsieht.
+- Nach einem Misserfolg lesen die Hooks neu (`router.refresh()`), und Felder mit `defaultValue` bauen sich über `fehler` neu auf. Felder mit gesteuertem Zustand behalten den getippten Text (der Auftrag nennt das so). Das gilt für `ExerciseRow`, die Notizfelder und das Namensfeld von `PlanHeader`.
+
+Evidence:
+- `npx tsc --noEmit` → keine Ausgabe (nach der letzten Änderung).
+- `node scripts/check.mjs design` → `GRUEN – tsc und 2 Testskripte (4.9 s)`.
+- `scripts/stack-env.sh npx next build` → „Compiled successfully“, 71/71 Seiten, Exit 0. First Load JS (vorher beim ersten Buildlauf gleich bis auf Rundung): `/admin/plans/[planId]` 110 kB, `/admin/templates/[templateId]` 106 kB, `/training/[dayId]` 134 kB, `/admin/teams` 94 kB, `/admin/planung` 113 kB. Die Hinweis-Komponenten sind klein, die Seiten wuchsen nicht messbar.
+- `node scripts/check.mjs` (ganz, einmal, am Ende) → `GRUEN – tsc und 119 Testskripte (210.8 s)`.
+- `npx next lint`: **nicht gelaufen.** Es gibt keine ESLint-Konfiguration im Repo; `next lint` fragt interaktiv danach und bricht ab (nichts angelegt, `git status` danach ohne neue Dateien). Dasselbe stand schon in der Planprüfung.
+- **Eigener Blick im Browser: nicht gemacht.** Im Worktree gibt es kein `.lokal/konten.json` (`ls .lokal` → „No such file“), `scripts/device-sign-in.sh` kann also keine Rolle anmelden, und die Konten legt der Lead mit `lokal-aufsetzen.mjs` an. Der Stack läuft (`scripts/stack-status.sh`). Den Dev-Server habe ich deshalb nicht gestartet, nichts zu stoppen, kein Zustand zum Zurücknehmen (`git diff` zeigt nur die 23 Dateien unten). Was ich nicht gesehen habe: ob `FesteMeldung` auf dem Handy die untere Leiste des Athleten verdeckt und wie der z-Wert im Vollbild des Trainings wirkt.
+- Geänderte Dateien (`git diff --stat`, 23): `Feedback.tsx`, `useActionResult.ts`, `akte/{AnamnesisPanel,InjuryDetailView,IntakeWizard,VbgInjuryPanel}.tsx`, `exercises/{ExerciseRow,GroupBlock}.tsx`, `groups/GroupsManager.tsx`, `hub/{KaderStatusTable,KadersettingManager,MatchReferenceForm}.tsx`, `live/LiveExerciseManager.tsx`, `monitoring/VbgExportPanel.tsx`, `monitoring/import/useGpsImport.tsx`, `plans/{PlanEditor,PlanList}.tsx`, `players/PlayersManager.tsx`, `progress/ReferenceManager.tsx`, `teams/TeamsManager.tsx`, `templates/TemplateEditor.tsx`, `training/TrainingDayView.tsx`, `vbg/RevokeForm.tsx`.
+
+**Aufruferliste** (alle Aufrufer der 19 Aktionsdateien außerhalb der Aktionsdateien; Werkzeug `aufrufer.mjs` im Scratch, Rohausgabe `aufrufer-ausgabe.txt`, 209 Treffer, davon ein Teil Namensgleichheit mit `setValue`). „Ausgewertet: wie“, nach Gruppen:
+- **über `useActionResult({still:true})`**: alle Zeilen oben unter „Aufrufer, die jetzt über den Hook laufen“.
+- **werten selbst aus und zeigen `message` bei `!ok`** (unverändert, geprüft): `BlockCreateForm`, `BlockDeleteButton`, `BlockMatrix` (alter Hook-Modus), `RosterDayClear` (Hook), `RosterWeekCopy`, `SavePlanAsBlockButton`, `CsvImport`, `UploadHistory`, `RawDataView` (`run`), `DiagnosticsImport`, `PhysioManager`, `TemplateList`, `ConsentForm`, `ConsentManager`, `ControllerSettingsCard`, `WeighIn`, `MorgenCheck` (`saveTagescheckin`: `!r.ok` → `setFehler(r.message)`, Wurf → eigener Satz), `Start.tsx` (Warm-up: rollt zurück und setzt `fehler`), `AbsageZeile`, `PlanEditor` (`copyWeek`, `copyDay`, `loadWeekTemplate`, `loadDayTemplate`, `insertWarmupIntoPlanDay`, `setDayStartTime`, `groupTrainingExercises`), `TemplateEditor` (`addTemplateExercise`, `addTemplateWeek`, `removeTemplateWeek`, `copyTemplateDay`, `copyTemplateWeek…`, `createPlansFrom…`, `duplicateTemplate`, `groupTemplateExercises`), `KadersettingManager` (`deletePlayerAsAT`, `createPlayerAsAT`, `setPlayerBirthdate`), `IntakeWizard` (`createInjury`, `saveAnamnesis`-Ergebnis wird nicht gelesen, siehe Befund 2), `AkteView.addInjuryHistory`, `TestDefsManager.createTestDef`, `RehaHome` (nicht geändert).
+- **Seitenaufrufe von Lesern** (`loadBlock`, `listBlocks`, `getConsentByToken`, `getRevokeInfo`, `messgeraetVorschlaege`, `getPlayerBriefing`, `getPlayerLoadDetail`): keine Schreibaktion, nichts zu tun.
+- **Offen, nicht gebaut** (siehe Befunde): `blocks/[blockId]/page.tsx` (`archiveBlock`/`unarchiveBlock`), Akte-Aufrufer ohne Auswertung.
+
+Questions raised:
+- Wie erkenne ich einen Hinweis? → Lead: Feld `hinweis: true` im Ergebnis, kein Textvergleich; Backend 2 ergänzt es in `ActionResult`, `AkteResult`, `VbgExportResult`, Tracker-Ergebnis, `saveDayLogs`/`…ForPlayer`, `revokeByToken`. Umgesetzt wie gesagt (`hatHinweis`, `meldungsArt`, `still`-Modus).
+- Datenschutz (Hinweis): Ein Hinweis zu einem fehlenden Zugriffsprotokoll erscheint für Betreuer nur, wo ich ihn anzeigen konnte (VBG-Export, VBG-Panel, Anamnese, Wizard, Phase). Für die übrigen Akte-Schreibstellen (Befund 1) sieht eine Person ihn nicht; das Protokoll fehlt dort weiter still, wie vor diesem Task.
+
+Blockers: none
+
+Befunde (nicht gebaut, Vorschlag für Beads):
+1. **Akte-Aufrufer verwerfen ihr Ergebnis** (class h, domain physio): `InjuryDetailView` (`deletePhysioSession`, `addInjuryNote`, `markUebergabeRead`, `addTestResult`, `deleteTestResult`, `deleteRehabPlanItem`, `addRehabPlanItem`, `toggleInjuryTodo`, `deleteInjuryTodo`, `addInjuryTodo`, `toggleRehabGoal`, `deleteRehabGoal`, `addRehabGoal`, `setRecommendationActive`, `addRecommendation`, `updateInjury`), `AkteView.deleteInjuryHistory`, `AnamnesisTemplateBuilder` (3), `TestDefsManager.deleteTestDef`, `IntakeWizard` (`addInjuryTodo`/`addRehabPlanItem`/`addRehabGoal` fügen bei `!ok` nur nichts zur Liste hinzu, ohne Meldung; `saveAnamnesis` im Wizard wird nicht gelesen). Diese Aktionen waren schon `ActionResult`, ihre Rückgabe hat sich nicht geändert; ein Misserfolg bleibt dort stumm.
+2. `blocks/[blockId]/page.tsx:258, 269`: `archiveBlock`/`unarchiveBlock` laufen als Formular-Aktion im Seitencode und verwerfen das Ergebnis. Es bräuchte ein Client-Bauteil (wie `BlockDeleteButton`); Ersatz nicht ohne Auftrag gebaut.
+3. `ReferenceManager.add()` und `importReferenceRows`: zeigen `message` immer als Erfolg (`Feedback type="success"`), auch bei `ok:false`. Nicht angefasst, da keine geänderte Aktion; einzeiliger Fix.
+4. `PhaseStepper`/Wizard: Bei `setInjuryPhase` mit `ok:false` („Teilweise gespeichert: Status der Verletzung …“) ist der Status schon geändert. Der Wizard rollt die gewählte Phase deshalb **nicht** zurück; die Meldung nennt den Zustand. Der `PhaseStepper` liest über `refresh` den gespeicherten Stand.
+5. `KadersettingManager`: Nach einem Fehler beim Umbenennen bleibt der Text im Namensfeld nicht stehen (es baut sich neu auf und zeigt den gespeicherten Namen). Der Auftrag sagt „Text, den jemand gerade getippt hat, bleibt“; bei `defaultValue`-Feldern gilt aber das Neuaufbauen, wie er es auch nennt. Gleiches gilt für Namen und Datumsfelder in `GroupsManager`, `TeamsManager`, `TemplateEditor`. Falls HG dort lieber den getippten Wert stehen lassen will, ist das eine Zeile je Feld (Key weglassen).
+
+Blocked tool calls:
+- `next lint --file …` → keine ESLint-Konfiguration; der Aufruf fragt interaktiv nach einer Einrichtung und bricht ab (Exit 1). Nicht umgangen, nichts angelegt.
+- `sed -i.bak … && rm ….bak` (Import in `VbgInjuryPanel.tsx`) → Hook: `rm` steht unter Rückfrage und ist im Auftrag ausgeschlossen. Der ganze Aufruf lief nicht; ich habe den Import mit dem Edit-Werkzeug gesetzt. `git status --untracked-files=all` danach zeigt keine `.bak`-Datei.
+- `orca tab list --json` / Anmeldung für den eigenen Blick → kein `.lokal/konten.json` im Worktree, `device-sign-in.sh` kann nicht anmelden. Nicht umgangen; kein Dev-Server gestartet.
+
+Übrig gebliebene Dateien: im Scratch `aufrufer.mjs`, `aufrufer-ausgabe.txt` (Stand vor den letzten Änderungen, 209 Treffer), dieser Bericht. Im Worktree nichts außer den 23 geänderten Dateien.
