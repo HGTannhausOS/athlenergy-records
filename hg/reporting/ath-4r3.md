@@ -4,7 +4,7 @@ Plan: `hg/implementation_plan/ath-4r3.md` · Branch: `task/ath-4r3-update-fahrpl
 
 ### Dispatched
 - Critical: Plan Runde 1 an 23f1240 · dispatch ctx_d7332bc9edf1 · worktree ath-4r3-plan → concerns, 13 Befunde, alle eingearbeitet
-- Storage: Durchgang 1 (Fahrplan, Probe, Prüfung) · dispatch ctx_fe40d5c15899
+- Storage: Durchgang 1 (Fahrplan, Probe, Prüfung) · dispatch ctx_fe40d5c15899 → fertig, Probe grün
 
 ### Cross-agent adjustments
 - 27.12.2026, HG, echte Datenbank: 0148 fehlte (`freunde_lesen_profil` = true), Zählung 4 Freundschaften, 1 über Vereine, 0 mit Verletzungsstatus. HG hat 0148 eingespielt, danach `false`. Für den Fahrplan: 0148 ist schon da, die Unterlagen („HG 09.12. ‚jetzt'“) waren falsch.
@@ -89,3 +89,187 @@ Not checked:
 - Ladezeit und Statistik: keine Kennzahl und keine Seite im Plan.
 
 Blocked tool calls: `git grep` auf `scripts/lokal-aufsetzen.mjs`, `seed-demo.mjs`, `lokal-env.mjs` bei 13555e0 → die Ausgabe enthielt einen Zugangswert (Muster #9 der Projektregeln, Demo-Passwort) → nicht wiederholt, nicht zitiert, nicht verwendet. Sonst keine. Ein `bd list` mit falscher Syntax scheiterte am Aufruf selbst, das war keine Sperre.
+
+## Storage report — ath-4r3
+
+**Stand: fertig (Teil 1–6). Ersetzt den Zwischenstand.**
+
+Did:
+- `docs/grosses-update.md`, Abschnitt 2 neu geschrieben:
+  - Marke „auf main“ (0001–0132, 0137–0141, 0143, 0144; v2.1.5, 13555e0).
+  - Übersicht der 14 Migrationen: Schritt, Rückweg und Verlust je Zeile.
+  - Schritt 1: eine Abfrage über alle 21 (0133–0153), wörtlich ausführbar. Erwartet: **9 true, 12 false**. Dazu der Stand der echten Datenbank vom 27.12.2026 (0148 und 0150 schon true, Lead-Nachricht msg_4dd39a2abfbe) und eine Was-tun-Tabelle (0133 true → Halt).
+  - Schritt 2: eine Zählabfrage vorher, 12 Haken mit vollem Dateinamen. 0148 und 0150 laufen mit, der zweite Lauf ändert nichts; 0150 hat in allen sechs Zeilen `add column if not exists`, geprüft in der Datei, Zeilen 34–39. Danach eine Strukturabfrage (16 Zeilen ist/soll/ok) und eine Datenabfrage.
+  - Schritt 3: Code live, in derselben Sitzung, kein GPS-Import, keine GPS-Korrektur und keine neue Mannschaft dazwischen. Dazu die Beobachtung des Leads.
+  - Schritt 4: 0133, dann 0153.
+  - 2.6 Rückwege: Reihenfolge, Voraussetzungen, Verluste und eine Verlust-Zählabfrage.
+  - 2.7 Code zurück.
+  - Abschnitt 3: Haken „Marke nachziehen“.
+  - Jede Abfrage steht hinter `<!-- abfrage: … -->`; die Probe liest sie von dort, wörtlich.
+- **Fahrplan korrigiert, Rückweg 0133:** Die Zeile `drop function if exists public.cycle_staff_zustaendig(uuid, uuid);` ist gestrichen, mit Begründung im Text. Die Funktion gehört seit 0141 zum Stand von `main`, und `cycle_can_see` ruft sie. Belegt unter Evidence.
+- **Marke 0153 in Schritt 1 geändert:** Früher hieß es „Funktion `betreute_spieler` da“, jetzt „Regel `load_entries_select` nennt `betreute_spieler`“. Grund: Der Rückweg 0153 lässt die Funktion stehen, die Marke hätte nach dem Rückweg also weiter true gezeigt. Für die echte Datenbank vom 27.12. ändert sich nichts (beide Fassungen: false).
+- Der Einleitungssatz zum Schemavergleich ist nach den Messungen in Teil 6 neu geschrieben: Er stimmt jetzt, samt der Spaltenfolge von `diagnostics` (siehe Evidence).
+- `supabase/rueckweg/` (neu): 0134, 0135, 0136, 0145, 0146, 0147, 0148, 0149, 0150, 0151, 0152 `_rueckweg.sql`.
+  - Jede Datei hat `begin; … commit;` und darf zweimal laufen.
+  - Sperren mit Abbruch, ohne etwas zu ändern:
+    - 0134 bricht ab, solange 0145 da ist;
+    - 0147 bricht ab, solange 0152 da ist;
+    - 0152 bricht ab, solange GPS-Zeilen einer zweiten Einheit da sind.
+  - 0142 „bleibt drin“, begründet im Fahrplan. 0133 und 0153 haben ihre Rückwege im Fahrplan.
+- `scripts/test-migrations.mjs`, Abschnitt 4 „Fahrplan“, ohne git:
+  - genau eine Marke;
+  - jede Nummer der Marke hat eine Datei;
+  - jede andere Migration hat eine Zeile in der Übersicht;
+  - keine Nummer steht in Marke und Zeile zugleich;
+  - jede Zeilennummer hat ihren vollen Dateinamen im Text;
+  - eingebauter Selbsttest mit 8 Fällen (heil, 6 kaputte, Bindestrich-Bereich).
+- Keine Migration geändert.
+
+Why:
+- Bisher nannte der Fahrplan 2 von 14 Migrationen. HG spielt von Hand ein, und der alte Code läuft zwischen Schritt 2 und 3 weiter. Deshalb ist für jede Migration geprüft:
+  - Darf sie zweimal laufen? 0136 nach dem neuen Code nicht: Sie setzt die Schalter aus.
+  - Was tut der alte Code mit ihr?
+  - Wie geht es zurück?
+- Die Marke macht „was ist schon auf main“ prüfbar, statt es aus dem Gedächtnis zu nehmen. `test-migrations` wird rot, sobald eine neue Migration weder in der Marke noch in der Übersicht steht.
+- Altcode 13555e0, mechanisch mit `git grep … 13555e0 -- src`:
+  - 0133: `src/app/admin/players/actions.ts:278` löscht alle `staff_teams` der Betreuerin, `:284` fügt sie neu ein. Mit dem Trigger verliert dabei jede Speicherung die Zyklus-Freigaben. Deshalb erst der Code, dann die Migration.
+  - 0134: `src/app/training/actions.ts:127`, ein Upsert ohne `weight_left`/`weight_right`.
+  - 0135:
+    - `match_days` lesen nur Betreuerwege: `admin/blocks/actions.ts:362`, `:1391`, `matchday-actions.ts`, `week-actions.ts:53`, `lib/blocks/blockMonitoring.ts:75`;
+    - 0 Treffer für `training_absences` und `training_days.start_time` (die `start_time`-Treffer gehören zu `hub_events` und Physio).
+  - 0136:
+    - `collect_acwr`/`show_acwr` werden ausdrücklich gesetzt: `admin/players/actions.ts:146`, `:149`, `:257`, `:260`;
+    - `lib/trainingDay.ts:105` nimmt `?? true`;
+    - `acwr_player_entry` wird mit `!== false` gelesen.
+  - 0145, 0146, 0147, 0151, 0153: keine RPC-Aufrufe im alten Code.
+  - 0147, 0151, 0152 (`monitoring_config`): Upserts in `tracker/actions.ts:404`, `:464`. Die neuen Spalten haben Standardwerte.
+  - 0148: Freundesseiten lesen über den Admin-Client.
+  - 0149, 0150: Diagnostik-Upsert in `diagnostics-actions.ts:394`, `:542`. Die Spalten dürfen leer sein.
+  - 0152: `tracker/actions.ts:198-199` und `tracker/daten-actions.ts:123-130` nutzen `onConflict "player_id,entry_date,parameter_key"`. Ab 0152 scheitert das (siehe Evidence): GPS-Import und -Korrektur gehen zwischen Schritt 2 und 3 nicht. **Aus dem Code gelesen, nicht in der App ausprobiert.** So steht es im Fahrplan. `zuordnung-actions.ts` läuft weiter.
+
+Interface:
+- Für HG: `docs/grosses-update.md` Abschnitt 2. Abfrage-Marken:
+  - `schritt-1`
+  - `schritt-2-vorher`, `schritt-2-struktur`, `schritt-2-daten`
+  - `rueckweg-vorher`
+  - `0133-b`, `0133-d`, `0133-rueckweg`, `0133-zurueckholen`
+  - `0153-a1`, `0153-a2`, `0153-a3`
+- Rückweg-Dateien `supabase/rueckweg/NNNN_rueckweg.sql`, Reihenfolge im Fahrplan 2.6 (0145 vor 0134, 0152 vor 0147).
+- Für jede künftige Migration: `scripts/test-migrations.mjs` verlangt eine Zeile `| NNNN |` in der Übersicht und den Dateinamen `supabase/migrations/<datei>`, oder ihre Nummer in der Marke. Nach jedem großen Update ist die Marke nachzuziehen (Abschnitt 3).
+- Kein neues Schema, keine neue Tabelle, Spalte oder Funktion.
+
+Evidence (lokaler Stack 5532x, Container `supabase_db_athlenergy`; Dateien im Scratch):
+- **Marke:**
+  - `git ls-tree 13555e0` listet 0001–0132, 0137–0141, 0143 und 0144.
+  - `git diff --stat 13555e0 HEAD -- supabase/migrations/` zeigt nur die 14 neuen Dateien.
+  - Gegenprobe Fahrplan (`gegenprobe-fahrplan.txt`): die heile Kopie gibt exit 0. Exit 1 bei: 0145-Zeilen entfernt; 0145 zusätzlich in der Marke; Marke entfernt; Dateiname von 0150 entfernt.
+  - **Grenze:** 0145 in die Marke genommen und ihre Zeilen entfernt gibt exit 0. Die Prüfung kann nicht wissen, was wirklich auf main ist (kein git, so verlangt).
+- **Ausgangsstand main:**
+  - Reset bis 0132 (132 Migrationen), dann 0137–0144 ohne 0142, jede exit 0.
+  - Demodaten von 13555e0 (die Seed-Datei kam ungelesen aus `git show`), Konten aus HEAD.
+  - Dazu eine synthetische Mannschaft ohne Einstellungen.
+  - Schritt 1 zeigte **7 true, 14 false**.
+- **Kaputte 0135** (`0135_kaputt.sql`): exit 3, nichts blieb stehen.
+- **Schritt 2:**
+  - Zählabfrage vorher: `1 | 5 | 5 | 3264 | 1 | 1 | 0`.
+  - Drei Läufe, jeder 12× exit 0. Schemaabdruck nach Lauf 1 = nach Lauf 2 (diff leer).
+  - Struktur 16/16 ok.
+  - Daten nachher `0 | 6 | 6 | 0 | 3264 | 0 | 0`, nach jedem Lauf gleich.
+  - Schritt 1 danach: 19 true, 0133 und 0153 false.
+- **Schritt 2 mit 0148 und 0150 vorab** (wie in der echten Datenbank am 27.12.):
+  - Nach allen Rückwegen 0148 und 0150 eingespielt; Schritt 1 zeigte genau 0137–0144, 0148, 0150 true (9/12).
+  - Dann alle 12 aus Schritt 2: 12× exit 0, Struktur 16/16 ok (0150 zählt 6 Spalten), Daten wie oben (`schritt2-lauf4-mit-0148-0150.txt`).
+- **Sätze** (Lead, Punkt 2):
+  - 54 synthetische Sätze angelegt (`saetze-anlegen.sql`), mit dem Satz des Leads 55. Davon haben 18 Seitengewichte.
+  - Prüfsumme `grund` `f9f4e7d79d1d3c8e2f8e153b6a57eb05` (Spalten vor 0134). Gleich geblieben nach dem dritten Lauf von Schritt 2, nach allen Rückwegen und nach dem Neuaufbau.
+  - Die Seitengewichte gehen mit dem Rückweg 0134 verloren, wie im Fahrplan angekündigt: nach dem Neuaufbau 0 Sätze mit Seitengewicht.
+  - `uebungen-probe.sql`: Der Athlet selbst bekommt 2 Übungen / 12 Sätze / 6 mit Seitengewicht (= soll). Ein fremder Athlet bekommt 0/0, der AT 2/12.
+- **Schritt 4:**
+  - 0133-b vorher: AT werden_entfernt 0, bleiben 7.
+  - 0133 exit 0, danach 0133-d `2 | 2 | f | 0 | 0`.
+  - 0153-a1 vorher `2 | 0 | 26 | 5`, a2 zeigt zwei Zeilen `t | t | t | f | t`, a3 `86 | 4 | 5 | 0`.
+  - 0153 exit 0 („29 Konten geprüft, keine Abweichung“), a1 nachher `2 | 1 | 36 | 0`.
+  - Schritt 1 danach: 21/21 true.
+- **Angriffsproben** `angriffe.mjs`: „OK – 107 Proben“ auf allen drei Ständen, je exit 0: main, nach Schritt 2, nach Schritt 4 (`angriffe-1/2/3-*.txt`).
+- **Rechte je Rolle** (`rollen-1-main.md`, `rollen-2-nach-schritt2.md`, `rollen-3-nach-schritt4.md`; Rollen: anon, drei Spieler, trainer, at, physio, admin, at ohne GPS-Mannschaft):
+  - kein Zwischenstand gibt mehr frei als die Zeilenrechte;
+  - die Spielerin liest die Profilzeile ihres Freundes am Stand main (1/1, B-85), ab 0148 nicht mehr (0/0);
+  - `athlet_gps_tag` mit Schalter AUS: nur at, physio und admin sehen etwas; anon bekommt 42501;
+  - `setze_tageswerte_einrichtung`: der Trainer nur für die eigene Mannschaft, Spieler P0001.
+  - „Absagen 2/…“ kommt vom erfolgreichen Eintrag der Spielerin weiter oben in derselben Transaktion (Folge der Probenreihenfolge).
+- **Rückweg 0133, Fehler belegt** (`code-zurueck.mjs`, erster Lauf vor der Korrektur):
+  - Mit dem alten `drop function cycle_staff_zustaendig` endete `cycle_can_see` als Betreuerin mit `FEHLER 42883 – function public.cycle_staff_zustaendig(uuid, uuid) does not exist`.
+  - Nach der Korrektur (`code-zurueck-nachher.txt`): `cycle_can_see` = t.
+- **Code zurück** (`code-zurueck-nachher.txt`, zurückgerollt):
+  - Lauf A, mit Trigger, alter Code speichert: 7 Freigaben, danach 0.
+  - Lauf B, erst der Rückweg 0133 aus dem Fahrplan: 7 Freigaben, danach 7.
+  - Zurückholen aus dem Protokoll (`zurueckholen.mjs`): 7 → 0 (7 `auto_revoke`), nach Rückweg und Zurückholen wieder 7.
+- **Rückwege einzeln am Endstand** (`rueckwege-einzeln.txt`; jeder Fall zurückgerollt, jeder Rückweg zweimal):
+  - alle 15 Fälle wie erwartet;
+  - Sperren: 0134 vor 0145, 0147 vor 0152 und 0152 mit einer Zeile `session_no = 2` brechen jeweils mit exit 3 ab und ändern nichts;
+  - der alte GPS-Upsert scheitert am Endstand („no unique or exclusion constraint matching the ON CONFLICT“) und geht nach dem Rückweg 0152 wieder;
+  - `athlet_gps_tag` (Fassung 0147) als AT gibt true, werte=4;
+  - nach den Rückwegen 0151 und 0152+0147 liest und ändert der AT über die Zeilenrechte weiter (96 Zeilen, 5 Einstellungen).
+- **Alle Rückwege rückwärts, eingespielt** (`rueckwege-alle.txt`):
+  - 0153, 0133 (Fahrplan-Fassung), 0152 … 0134, jeder zweimal: 26× exit 0.
+  - Schemaabdruck gegen main (`abdruck-s0-main.tsv` gegen `abdruck-r-alle-rueckwege.tsv`): genau 4 Unterschiede, alle im Fahrplan als „bleibt“ genannt:
+    - die Kommentare an `equipment_1`/`equipment_2` (aus 0149);
+    - die Prüfregel von `cycle_access_log` mit `auto_revoke`;
+    - die Funktion `betreute_spieler()`;
+    - `handle_new_user` ohne execute für public, anon und authenticated (0142 bleibt).
+  - Schritt 1 danach: wieder 7 true, 14 false.
+- **Neuaufbau** nach den Rückwegen (0148 und 0150 vorab, Schritt 2, 0133, 0153): Abdruck gegen den ersten Endstand (`abdruck-s4b-neu-aufgebaut.tsv`). Unterschied nur in der **Spaltenfolge** von `diagnostics`: die Spalten aus 0150 stehen vor denen aus 0149, mit gleichen Typen, Kommentaren und Standardwerten. Sonst gleich.
+- **Jede Marke einzeln** (`marken-einzeln.mjs`):
+  - Reset bis 0132 (Ausgabe in `reset-0132-b.log`), dann 0133–0153 in Nummernfolge.
+  - Vor 0133 steht keine Marke auf true. Nach jeder Datei stehen genau die eingespielten auf true, 21 von 21.
+- **Schemavergleich mit Gegenprobe:**
+  - Vollständiger `supabase db reset --local` (153 Migrationen) gegen den Endstand in echter Reihenfolge: `abdruck-b-nummernfolge.tsv` gleich `abdruck-s4-echte-reihenfolge.tsv` (diff leer, je 1863 Zeilen).
+  - Gegenprobe (`gegenprobe-schema.mjs`, zurückgerollt): mit execute für public, anon und authenticated auf `handle_new_user` (also ohne 0142) weicht genau die Zeile `handle_new_user()` ab. Der Vergleich kann also scheitern.
+- **Wiederherstellung:**
+  - `supabase db reset --local` (Ausgabe in `reset-head.log`): 153 „Applying migration“, „Finished“.
+  - `scripts/stack-env.sh node scripts/lokal-aufsetzen.mjs`: 4 Betreuerkonten, Demodaten aus HEAD, Physio-Buchung, `.lokal/konten.json`.
+  - `scripts/stack-status.sh`: „stack: up (athlenergy, API-Port 55321 …)“.
+  - Schritt 1: 21/21 true.
+  - Der Satz des Leads und die geänderte Einheit vom 25.12. sind damit weg (wie angekündigt).
+- **Prüfungen am Ende:**
+  - `npx tsc --noEmit` exit 0.
+  - `node scripts/check.mjs migrations`: „GRUEN – tsc und 1 Testskripte“.
+  - `node scripts/check.mjs`: „GRUEN – tsc und 118 Testskripte (165.7 s)“.
+- **Nicht geprüft:**
+  - wie der SQL-Editor bei einem Fehler mitten in einer Datei reagiert (steht im Fahrplan als ungeprüft);
+  - GPS-Import und -Korrektur in der laufenden App, nur gelesen;
+  - die echte Datenbank, außer dem, was HG am 27.12. gemeldet hat;
+  - `scripts/datenschutz/pruefe.mjs` lief nicht: Keine Migration ist geändert, Rechte sind nur geprobt.
+
+Questions raised:
+- Antwort des Leads vom 27.12. (msg_a9c465b92ac9): umgesetzt. 0148 schon eingespielt, Sätze angelegt und geprüft, das alte Verhalten des GPS-Weges im Fahrplan als „gelesen“ benannt.
+- Lead-Nachricht msg_4dd39a2abfbe (Ergebnis von Schritt 1, 27.12.: 0148 und 0150 true):
+  - in Schritt 1, Übersicht und Schritt 2 eingetragen;
+  - `add column if not exists` in 0150 bestätigt (alle 6 Spalten);
+  - ein eigener Lauf mit 0148 und 0150 vorab ist gelaufen (siehe Evidence), nicht nur über Lauf 2 begründet.
+- **Befund, für den Fahrplan behoben:** Der bisherige Rückweg 0133 hätte `cycle_staff_zustaendig` gelöscht, und danach scheitert jede Zyklus-Abfrage (42883). Behoben im Fahrplan, nicht in einer Migration. Vorschlag für `docs/fehlerarchiv.md` (docs-Durchgang): Familie „Halb umgestellt“. Ein Rückweg, geschrieben vor 0141, löschte eine Funktion, die 0141 danach zum Stand von `main` gemacht hat.
+- Befund (h, vom Lead bestätigt, nur im Bericht): 0135 schreibt „anon bekommt nichts“, entzieht anon aber nichts. Lokal (`auto_expose_new_tables = true`) hat anon `select`/`insert` auf `training_absences`. Die Zeilenrechte halten: 0 Zeilen, Einfügen 42501. Die Prüfabfrage fragt deshalb nur noch, ob authenticated lesen darf.
+- Hinweis: Die Spaltenfolge von `diagnostics` weicht in der echten Datenbank von einer frischen Datenbank ab, weil 0150 dort vor 0149 lief. Die App liest Spalten beim Namen. Ich halte das für folgenlos, geprüft habe ich es nicht über `select *`-Leser in `src/`.
+
+Blockers: none
+
+Blocked tool calls:
+- `test -e` auf eine `.env.local` neben der Seed-Kopie im Scratch → Hook `bash-waechter` (env-datei) → nicht wiederholt, nicht anders geprüft. Der Ordner `alt/` entstand in diesem Durchgang und enthält nur die Seed-Kopie und den Link auf `node_modules`.
+
+Leftovers (nicht entfernt):
+- Scratch `alt/scripts/seed-demo.mjs` (Seed von 13555e0, ungelesen, enthält Demo-Zugangsdaten: nicht als Beleg ablegen) und `alt/node_modules` (Link).
+- Scratch `fahrplan-kopie-1..6.md` (Kopien für die Gegenprobe).
+- `.lokal/konten.json` im Worktree, neu geschrieben von `lokal-aufsetzen.mjs` (git-ignoriert, nicht geöffnet).
+- Der lokale Stack läuft weiter mit den HEAD-Demodaten, wie verlangt.
+
+Belegdateien im Scratch (ohne Passwort, Schlüssel oder URL):
+- Skripte: `probe.mjs`, `kette.mjs`, `rollen.mjs`, `code-zurueck.mjs`, `zurueckholen.mjs`, `rueckwege-einzeln.mjs`, `marken-einzeln.mjs`, `gegenprobe-schema.mjs`, `gegenprobe-fahrplan.mjs`, `alter-seed-haken.mjs`.
+- SQL: `saetze-anlegen.sql`, `pruefsumme.sql`, `uebungen-probe.sql`, `0135_kaputt.sql`, `0133_rueckweg_aus_fahrplan.sql`.
+- Ausgaben:
+  - `gegenprobe-fahrplan.txt`
+  - `reset-0132.log`, `reset-0132-b.log`, `reset-head.log`
+  - `abdruck-s0-main.tsv`, `abdruck-s2-lauf1.tsv`, `abdruck-s2-lauf2.tsv`, `abdruck-s4-echte-reihenfolge.tsv`, `abdruck-r-alle-rueckwege.tsv`, `abdruck-s4b-neu-aufgebaut.tsv`, `abdruck-b-nummernfolge.tsv`, `abdruck-gegenprobe-ohne-0142.tsv`
+  - `rollen-1-main.md`, `rollen-2-nach-schritt2.md`, `rollen-3-nach-schritt4.md`
+  - `angriffe-1-main.txt`, `angriffe-2-nach-schritt2.txt`, `angriffe-3-nach-schritt4.txt`
+  - `schritt2-lauf1-struktur.txt`, `schritt2-lauf3.txt`, `schritt2-lauf4-mit-0148-0150.txt`
+  - `code-zurueck-nachher.txt`, `rueckwege-einzeln.txt`, `rueckwege-alle.txt`
