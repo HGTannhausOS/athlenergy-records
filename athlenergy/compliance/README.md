@@ -22,8 +22,10 @@ Verantwortlich: HG — nur er hebt einen STOP des Gates auf und entscheidet übe
 - **Daten:** Gesundheitsdaten nach Art. 9 DSGVO — Zyklus, Wellness, HRV/CMJ und andere Diagnostik,
   Verletzungsakte, Physio-Notizen und -Tests — von Athletinnen und Athleten im Vereinssport, teils
   **minderjährig** (U19: Einwilligung, Sorgerecht).
-- **Verantwortlicher:** ein Sportverein (kein Leistungserbringer im Gesundheitswesen); Betreuer sehen nur
-  ihre Mannschaften (RLS nach Rolle **und** Mannschaft), Zyklusdaten nur mit Freigabe der Athletin.
+- **Verantwortlicher:** Annahme: ein Sportverein, kein Leistungserbringer im Gesundheitswesen. **Offen: Frage 01**
+  (`ledger.md`).
+- **Zugriff:** Betreuer sehen nur ihre Mannschaften (RLS nach Rolle **und** Mannschaft). Einzelheiten zum Zyklus nur
+  mit Freigabe der Athletin; ob die Zyklus-Ampel ohne Freigabe zulässig ist, ist **offen: Frage 08**.
 - **Weitergabe:** einwilligungsbasiert an die VBG (`docs/vbg-einwilligung-pruefbericht.md` im App-Repo:
   19 Befunde, Rechtsgrundlage A1 offen).
 - **Stand 2026-12-23:** Noch keine Anwendbarkeit nach dem Pack geschrieben. Die Anwendbarkeitsdateien
@@ -31,8 +33,7 @@ Verantwortlich: HG — nur er hebt einen STOP des Gates auf und entscheidet übe
 
 ## Altbestand
 
-Bis zur Aufgabe **ath-pz7.4** liegt im App-Repo unter `docs/datenschutz/` ein selbst gebautes Register
-(DSGVO, BDSG mit Zitaten), der Korpus mit Prüfsummen, die Liste der Gesundheitsdaten-Tabellen
-(`gesundheitsdaten.md`) und Prüfläufe (`pruefungen/2026-11-08`, `-09`). `check.mjs` prüft ihn
-(`scripts/test-datenschutz-zitate.mjs`). ath-pz7.4 zieht ihn hierher um und ersetzt die eigene
-Zitatprüfung durch das Gate des Packs.
+`altbestand/` ist der eingefrorene Stand von `docs/datenschutz/` aus dem App-Repo (a58282d, übernommen am 27.12.2026,
+ath-pz7.4, Prüfsummen verglichen): selbst gebautes Register, Korpus, Prüfläufe vom 08. und 09.11.2026. Er wird nicht
+mehr geändert. Gültig sind das Register des Packs und `applicability/`; die **gültige** Liste der Tabellen mit
+Gesundheitsdaten liegt im App-Repo (`docs/datenschutz/gesundheitsdaten.md`), nicht hier.
