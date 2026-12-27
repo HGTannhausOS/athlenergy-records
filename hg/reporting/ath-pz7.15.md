@@ -6,7 +6,7 @@ Plan: `hg/implementation_plan/ath-pz7.15.md`. Planprüfung: `evidence/ath-pz7.15
 - critical Planprüfung, 27.12.2026: concerns (4 b, 10 h), eingearbeitet
 - backend 1, 27.12.2026: fertig, 3c66f75
 - frontend 1, 27.12.2026: fertig
-- backend 2 (Zeilengrenze vor dem Löschen, Feld `hinweis`), 27.12.2026: gestartet, eigener Worktree
+- backend 2 (Zeilengrenze vor dem Löschen, Feld `hinweis`), 27.12.2026: fertig, f9e9d41 auf review/ath-pz715-b2; kommt nach frontend 2 per cherry-pick auf den Task-Branch
 - frontend 2 (Akte und übrige stumme Aufrufer, Befunde 1 bis 3 aus frontend 1), 27.12.2026: gestartet. Grund: Ziel des Plans „Keine Aktion meldet durch Schweigen Erfolg“
 
 ### Specialist reports
@@ -271,3 +271,188 @@ Blocked tool calls:
 - `orca tab list --json` / Anmeldung für den eigenen Blick → kein `.lokal/konten.json` im Worktree, `device-sign-in.sh` kann nicht anmelden. Nicht umgangen; kein Dev-Server gestartet.
 
 Übrig gebliebene Dateien: im Scratch `aufrufer.mjs`, `aufrufer-ausgabe.txt` (Stand vor den letzten Änderungen, 209 Treffer), dieser Bericht. Im Worktree nichts außer den 23 geänderten Dateien.
+
+
+## Backend report — ath-pz7.15 (Pass 2: class-a-Befund „1 000 Zeilen vor dem Löschen", dazu Ergänzung `hinweis`)
+
+Did:
+
+**1. Eine Antwort auf „welche Tage tragen erfasste Werte": `src/lib/blocks/belegung.ts` (neu)**
+- `belegungAus(uebungen, eintraege)`: die Regel als reine Funktion. Ein Tag ist **belegt**, wenn eine Übung an ihm hängt, und **erfasst**, wenn an einer seiner Übungen eine `training_logs`-Zeile hängt.
+- `tagesBelegung(sb, tagIds)` liefert `{ belegt, erfasst }`, `tageDerPlaene(sb, planIds)` die Tage der Pläne, `planeMitErfasstenWerten(sb, planIds)` die gesperrten Pläne.
+- Die drei Lader lesen alles über `selectIn` mit eindeutiger Sortierung `["id"]` (gestückelt zu 150 Werten, geblättert). Bei einem Lesefehler werfen sie.
+- Die Definition von „erfasst" ist unverändert: Logs wie in `block_week_cells.has_logs` (0107) und `copyBlockWeek`. Siehe dazu Questions raised.
+- `src/lib/supabase/selectIn.ts` ist unverändert.
+
+**2. `src/lib/actionGuard.ts`: `Schritte.liesAlle(promise, was)` (Z. 200)**
+- Macht aus dem Wurf eines Lesehelfers (`selectIn`, `belegung`) einen Leseschritt: `SchrittFehler`, `unbekannt=false`.
+- Ohne diese Hülle kam ein Lesefehler als „Ergebnis unbekannt." an, obwohl nur gelesen wurde. Mit ihr heißt es „Nicht gelöscht./Nicht gespeichert. … fehlgeschlagen: …" bzw. „Teilweise gespeichert: …".
+- Next-Steuerfluss und fertige `SchrittFehler` lässt sie unverändert durch.
+
+**3. `src/app/admin/blocks/actions.ts`: Jede Lesestelle, die über Löschen oder Überschreiben entscheidet, ist umgestellt**
+- `deleteBlock` (Z. 1375): Die drei Lesungen (Tage, Übungen, Logs) ohne Seitengrenze sind ersetzt durch `planeMitErfasstenWerten` in `liesAlle`. `memberPlans` liest jetzt innerhalb der Aktion und mit Prüfung.
+- `clearCells` (Z. 2137): Tage über `tageDerPlaene`, die Sperre über `tagesBelegung`. Die Zieltage stehen jetzt in einer Menge: dieselbe Zelle doppelt gewählt zählte in der Meldung doppelt. Das ist eine kleine Nebenänderung in denselben Zeilen.
+- `setBlockWeeks` (Z. 924) und `setBlockWeekdays` (Z. 1035):
+  - Tage über `selectIn`, gefiltert nach `week`/`weekday` in JS.
+  - Die Inhaltsprüfung lief vorher über `count` mit `.in("day_id", …)` über alle Tage; ab rund 1 000 Kennungen wird die URL zu lang. Jetzt läuft sie über `tagesBelegung(...).belegt`.
+  - Damit entfällt der Zweig „count === null" mit eigener Meldung. Ein Lesefehler meldet jetzt „Nicht gespeichert. … fehlgeschlagen".
+- `adoptPlansIntoBlock` / `uebernehmenSchritte` (Z. 808): Tage und Übungen des fremden Plans über `selectIn`. Vorher fehlten ab der 1 001. Übung ganze Einheiten: nicht übertragen, der fremde Plan trotzdem archiviert, und die Meldung zählte sie nicht. `id` steht bewusst nicht in der Spaltenliste (die Zeilen werden eingefügt); sortiert wird trotzdem nach `id`.
+- Sperrprüfung in `zieleSchreibenSchritte` (Z. 1886, vormals um Z. 1905): `belegteDays`/`lockedDays` kommen aus einem Aufruf von `tagesBelegung`. Die übrigen drei `selectIn`-Lesungen dort laufen jetzt in `liesAlle`.
+- `zielTageOhneErfasste` (Warm-up): über `tageDerPlaene`/`tagesBelegung`. Vorher wurden die Logs nach `training_exercise_id` sortiert geblättert. Das ist nicht eindeutig: Laut 0001_init.sql gibt es eine Zeile je Satz.
+
+**4. `src/lib/plans/applyTemplate.ts`: `dayHasLogs` (Z. 113)**
+- Vorher `return (count ?? 0) > 0` ohne Blick auf `error`. Ein Lesefehler hieß „keine Einträge", der Zieltag wurde geleert und die Logs gingen per Cascade mit.
+- Jetzt wirft die Funktion bei einem Fehler und auch ohne Anzahl. Die Aufrufer `loadDayTemplate`/`loadWeekTemplate` stehen in `guarded`; `applyTemplateToAthletes` nicht (siehe Befunde).
+
+**5. `scripts/test-belegung.mjs` (neu, 33 Prüfungen)**
+- Die Attrappe setzt die Grenze wie PostgREST durch: ohne `range()` höchstens 1 000 Zeilen in Ablageordnung, 416 hinter dem Ende, Zählabfragen per `head`.
+- Testfall: ein Block mit 30 Plänen × 60 Tagen × 8 Übungen. Die erfassten Werte liegen hinter der 1 000. Zeile jeder Tabelle.
+- Die alte Leseform aus HEAD (`deleteBlock`, `clearCells`) steht als Gegenprobe im Skript und **muss** den gesperrten Plan bzw. Tag übersehen. Sonst hat die Attrappe keine Zähne.
+- Weitere Fälle:
+  - die Grenzen 1 000 und 1 001 Übungen;
+  - 1 201 Logs in einem Stück (es wird geblättert);
+  - der Lesefehler mit allen drei Meldungszuständen;
+  - `liesAlle` mit Umleitung und SchrittFehler;
+  - `dayHasLogs`.
+- Das Skript prüft auch, dass jede Zeilenanfrage eine Seitengrenze hat, eindeutig nach `id` sortiert und höchstens 150 Werte je `in()` sendet.
+
+**6. Ergänzung des Leads (msg_738c0ab8c903): `hinweis?: true`**
+- `actionGuard.ts`:
+  - `ActionResult` bekommt `hinweis?: true`;
+  - neuer Typ `MitHinweis`;
+  - `hinweisWenn(gescheitert)` liefert `{ hinweis: true }` oder `{}`, nie `false`;
+  - `erfolgMitHinweis(message, ...nebensaetze)`: Ist ein Nebensatz nicht leer, gilt `hinweis: true`.
+- Typen:
+  - `AkteResult` (akte/actions.ts);
+  - `VbgExportResult` und `ConsentResult` (`src/lib/vbg/types.ts`; diese Datei war nicht genannt, ist aber backend-eigen und für das Feld nötig);
+  - `SaveResult` in `tracker/actions.ts` und damit `TrackerImportResult`;
+  - `SaveResult` in `training/actions.ts`.
+- Stellen:
+  - `buildVbgExport` (`hinweisWenn(!!logErr)`);
+  - `revokeByToken` (`!!nachweisErr`);
+  - `coreSave`, also `saveDayLogs` und `saveDayLogsForPlayer` (`!datumOk`; `schreibAktion` reicht das Ergebnis unverändert durch);
+  - `importTrackerLoads` (`mapHinweis !== ""`);
+  - Akte: alle 13 Erfolgsrückgaben mit `${prot}`/`${ampel}` laufen über `erfolgMitHinweis`. Das sind `createInjury`, `updateInjury`, `updateVbgInjury`, `setInjuryPhase`, `addPhysioSession`, `deletePhysioSession`, `addInjuryNote`, `addInjuryHistory`, `deleteInjuryHistory`, `saveAnamnesis`, `addTestResult`, `addRehabPlanItem` und `addRecommendation`.
+  - Die beiden `ok:false` mit diesen Sätzen bleiben ohne Feld.
+- `scripts/test-actionguard.mjs`: +17 Prüfungen, zusammen 80.
+  - Die Regel selbst: Feld fehlt bei glattem Erfolg, auch nicht als `undefined`; die Sätze stehen in Reihenfolge.
+  - Je genannter Stelle ein Quelltextmuster. Die Aktionen selbst brauchen eine Datenbank.
+  - Akte: Kein `ok: true` trägt einen rohen Protokoll- oder Ampelsatz, und die Zahl der `erfolgMitHinweis` ist gleich der Zahl der `const prot = await`.
+
+Why:
+- Die Kette ist laut 0001_init.sql: `training_logs` hängt mit `on delete cascade` an `training_exercises`, das an `training_days`, das an `training_plans`. Jede gekürzte Lesung vor dem Löschen kann also erfasste Werte mitlöschen. Gegenmittel ist die eine Antwort mit vollständigem Lesen.
+- Die Frage stand fünfmal in der Datei: zweimal ohne `selectIn`, einmal mit nicht eindeutiger Sortierung, zweimal richtig. Deshalb das Modul statt fünf Einzelreparaturen (Satz 1).
+- `liesAlle` statt `try/catch` an jeder Stelle: Die drei Meldungszustände bleiben in `actionGuard` und werden nicht nachgebaut.
+- `dayHasLogs` hat dieselbe Folge über den anderen Weg (Lesefehler statt Kürzung). Die Funktion ist backend-eigen und die Änderung klein.
+
+Evidence:
+- `node scripts/test-belegung.mjs` → `belegung: 33/33 Prüfungen bestanden` (zuletzt nach allen Änderungen). Gegenproben am Modul, je einzeln, danach zurückgenommen (`grep -rn MUTATION src scripts` leer):
+  - **M1**: Logs ohne `selectIn` gelesen → 19/33. Rot unter anderem „tagesBelegung: der letzte Tag ist erfasst" (erwartet true, erhalten false), „planeMitErfasstenWerten: genau der erste und der letzte Plan" (erhalten nur plan-00000) und „1 201 Einträge zu zwei Übungen".
+  - **M2**: Tage ohne `selectIn` gelesen → 28/33, rot „tageDerPlaene: alle 1 800 Tage" (erhalten 1000).
+  - **M3**: `liesAlle` mit `unbekannt=true` → 30/33, rot „Meldung beim Löschen" (erhalten „Ergebnis unbekannt. …").
+- **Aktionsebene, HEAD gegen Worktree.**
+  - Aufbau: Harness im Scratch (`aktionen-vergleich.cjs`) lädt die echte `admin/blocks/actions.ts` über sucrase gegen eine In-Memory-Datenbank mit 1 000-Zeilen-Grenze und Cascade. Nur `next/cache`, `createClient` und `requireManagerWrite` sind Attrappen.
+  - Daten: 30 Pläne, 1 800 Tage, 14 400 Übungen, 1 232 Logs (1 200 auf Plan 0, 32 auf dem letzten Tag von Plan 29).
+  - HEAD (`git show HEAD:…` nach `head-blocks-actions.ts`):
+    - `deleteBlock(withPlans)` → „29 Plan/Pläne entfernt · 1 behalten". Logs 1232 → **1200**, Plan 29 gelöscht.
+    - `clearCells` (120 Zellen aus Plan 0 und Plan 29) → „28 Einheit(en) geleert · 32 behalten". Logs 1232 → **1056**, also 176 verloren; die Zellen von Plan 29 wurden still übergangen.
+  - Worktree:
+    - `deleteBlock` → „28 … entfernt · 2 behalten". Logs 1232 → **1232**, Plan 29 erhalten mit 32 Logs.
+    - `clearCells` → „81 geleert · 39 behalten". Logs **1232 → 1232**, der letzte Tag hat noch 8 Übungen.
+  - Worktree mit Lesefehler auf `training_logs`:
+    - beide Aktionen → `{"ok":false,"message":"Nicht gelöscht. Erfasste Werte … lesen fehlgeschlagen: training_logs: statement timeout."}`;
+    - nichts gelöscht;
+    - Server-Protokoll `deleteBlock lesen` bzw. `clearCells lesen`, ohne Meldung.
+- `node scripts/test-actionguard.mjs` → `OK – 80 Pruefungen gruen`. Gegenproben:
+  - **M4** (`erfolgMitHinweis` setzt das Feld immer) → 3 von 80 rot, darunter „glatter Erfolg: Feld fehlt";
+  - **M5** (eine Akte-Rückgabe zurück auf den rohen Satz) → 2 von 80 rot: „Akte: kein ok:true mit rohem …" und „… erfolgMitHinweis" (erwartet 13, erhalten 12).
+  - Beide zurückgenommen.
+- `npx tsc --noEmit` → ohne Ausgabe (Exit 0), nach dem letzten Edit.
+- `node scripts/check.mjs schreibpruefung` → `GRUEN – tsc und 1 Testskripte (2.7 s)`.
+- `node scripts/check.mjs ladezeit` → `GRUEN – tsc und 1 Testskripte (4.1 s)`.
+- `node scripts/check.mjs -q` → `GRUEN – tsc und 120 Testskripte (231.6 s)`, nach allen Änderungen. Ein früherer Lauf vor der `hinweis`-Ergänzung ergab 260.0 s, ebenfalls grün.
+- Nicht gelaufen: `next build`, device, die lokale Datenbank (laut Brief nicht anfassen). Ob die echte Datenbank Blöcke mit mehr als 1 000 Übungen oder Logs hat, ist eine Vermutung, die ich nicht prüfen kann. Diese Abfrage bestätigt oder widerlegt sie:
+  ```sql
+  select b.id, count(distinct d.id) as tage, count(distinct e.id) as uebungen, count(l.id) as eintraege
+  from public.training_blocks b
+  join public.training_plans p on p.block_id = b.id
+  join public.training_days d on d.plan_id = p.id
+  left join public.training_exercises e on e.day_id = d.id
+  left join public.training_logs l on l.training_exercise_id = e.id
+  group by b.id order by uebungen desc limit 10;
+  ```
+
+**Suche nach derselben Form in allen `src/**/*actions*.ts` und den gerufenen `lib`-Funktionen.** Die Form ist ein Lesen ohne Riegel, dessen Ergebnis über Löschen, Überschreiben oder Sperren entscheidet. Hilfsskript: Scratch `lesestellen.mjs`, dazu `grep` auf `.delete(`/`.in(`.
+- **Behoben, weil erfasste Werte verloren gehen konnten:** die sechs Stellen in `admin/blocks/actions.ts` (oben) und `lib/plans/applyTemplate.dayHasLogs`.
+- **Nicht behoben: 1 000 Zeilen erreichbar, aber kein Verlust erfasster Werte.**
+  - `admin/monitoring/tracker/zuordnung-actions.ts:68`: `load_entries` eines Athleten unter einem CSV-Namen, ohne Riegel.
+    - Erreichbar: Eine Saison hat rund 200 Einheiten × 8 Kennzahlen = 1 600 (angenommene Größen).
+    - Folge: Nur die ersten 1 000 Werte werden umgehängt, der Rest bleibt beim falschen Athleten, und die Meldung nennt n als vollständig. Falsche Daten, kein Verlust.
+  - `zuordnung-actions.ts:78`: die Werte des Zielathleten an diesen Tagen, ohne Riegel. Gekürzt kann `doppelt` nur seltener wahr werden, also wird nicht mehr gelöscht. `naechste` (session_no) kann aber auf eine belegte Einheit zeigen; dann lehnt der Unique-Schlüssel ab (0152), und es gibt eine Fehlermeldung. Kein Verlust.
+  - `admin/progress/diagnostics-actions.ts:195` (`importDiagnostics`, Benutzernamen) und `:252` (Namenszuordnung): Admin-Client, also **alle** Profile aller Vereine, ohne Sortierung und ohne Riegel.
+    - Ob es mehr als 1 000 Profile gibt, ist eine Vermutung, die ich nicht prüfen kann. Prüfabfrage: `select count(*) as alle, count(*) filter (where role = 'player') as athleten from public.profiles;`
+    - Folgen über 1 000: (a) Ein vergebener Name wird nicht erkannt. `createUser` scheitert dann sichtbar an der doppelten E-Mail; kein Verlust. (b) Ein Athlet wird nicht gefunden, und mit `autoCreate` entsteht ein **zweites Konto**, auf dem die Messwerte landen: eine geteilte Historie. (c) Bei gleichen Namen in zwei Vereinen kann der einzige verbleibende Treffer der falsche sein, also Werte am falschen Athleten. Für Athletiktrainer filtert `allowedTeams`, für Admins nicht.
+    - Mein Urteil: erreichbar nur über 1 000 Profile, dann falsche Zuordnung, aber kein Löschen. Gleiche Form in `admin/players/import-actions.ts:53` (Benutzernamen, nur Folge a).
+  - `admin/templates/actions.ts:1686/1703` (Plan als Blockvorlage speichern): Tage und Übungen eines Plans ohne `selectIn`. Ein langer Plan (über 1 000 Übungen, etwa 26 Wochen × 5 Tage × 8) ergibt eine unvollständige Vorlage. Kein Verlust.
+  - `admin/progress/export-actions.ts:67`: Logs eines Athleten zu einer Übung, für den Export. Über 1 000 (4 Sätze × 250 Einheiten) wird der Export unvollständig. Nur Lesen.
+  - `admin/monitoring/tracker/daten-actions.ts:82` (`deleteDay`) und `:170` (`undoUpload`): Löschen mit `.select("id")`. Gelöscht wird alles; ob PostgREST die **zurückgegebenen** Zeilen bei 1 000 kappt und die Meldung „n Werte gelöscht" damit zu klein ausfällt, habe ich nicht geprüft. Ein Import hat laut `selectIn.ts` rund 10 096 Zeilen.
+- **Nicht dieselbe Form, aber erfasste Werte ohne jede Prüfung gelöscht** (kein Lesen, das entscheidet; Vorschlag Befund-Bead, Entscheidung HG):
+  - `admin/plans/actions.ts:971` `clearDayForRoster` („Training fällt aus"): leert den Tag aller Athleten auch dort, wo schon erfasst wurde. Die Logs gehen per Cascade mit.
+  - `:1039` `applyDayTemplateForRoster` und `:1290` `copyDayCore` (`copyDay`): überschreiben den Zieltag ohne Sperre. `copyDayCore` liest dazu die Quellübungen ohne Fehlerprüfung; ein Lesefehler leert den Zieltag und meldet „Tag kopiert.". Beide sind nicht abgesichert.
+- **Kein Riegel nötig** (höchstens ein Kader oder Plan, deutlich unter 1 000):
+  - `memberPlans`/`training_plans` je Block;
+  - Kaderabfragen `profiles … eq("team_id")`;
+  - `tageswerte-actions.ts:115` (ein Tag × Kader);
+  - `plans/actions.ts` mit Tag je Plan, Woche und Wochentag;
+  - `week-actions.ts` (`lockedDayIds` liest schon über `selectIn`).
+
+**Befunde (nicht behoben, Vorschlag für Beads):**
+1. **class a?** Was „erfasst" heißt, ist enger als das, was per Cascade mitgeht. An `training_days` hängen auch `training_sessions` (0003, selbst erfasste Einheit) und `warmup_completions` (0074), an `training_exercises` auch `training_notes` (0003) und `exercise_selections` (0009).
+   - Die Sperre prüft nur `training_logs`. `setBlockWeeks` und `setBlockWeekdays` löschen „leere" Tage (ohne Übung); hat ein solcher Tag eine `training_sessions`-Zeile, geht sie mit.
+   - `clearCells` und `vorlageAnwenden` löschen Übungen von Tagen ohne Logs; daran hängende Notizen und Übungswahlen gehen mit.
+   - Grund für a: Ein Athlet, der eine Einheit ohne Satz-Logs erfasst hat (nur Dauer und RPE), verliert sie, wenn der Trainer den Wochentag streicht. Ob das heute vorkommt, ist eine Vermutung.
+   - Files: `src/lib/blocks/belegung.ts`, `src/app/admin/blocks/actions.ts`, Migration 0107 (`block_week_cells.has_logs`).
+   - Size: M (die Regel an einer Stelle; die RPC muss storage nachziehen).
+2. **class a (HG-Entscheidung):** `clearDayForRoster`, `applyDayTemplateForRoster` und `copyDay` löschen bzw. überschreiben erfasste Werte ohne Sperre (siehe oben). Files: `src/app/admin/plans/actions.ts`. Size: S–M.
+3. class b/h: `zuordnung-actions` liest `load_entries` ohne Riegel. Ab 1 001 Werten wird teilweise umgehängt und die Meldung behauptet Vollständigkeit. Files: `src/app/admin/monitoring/tracker/zuordnung-actions.ts`. Size: S.
+4. class h, a nur über 1 000 Profile: `importDiagnostics` und `players/import-actions` lesen `profiles` vereinsübergreifend ohne Riegel (Folgen siehe oben). Files: `src/app/admin/progress/diagnostics-actions.ts`, `src/app/admin/players/import-actions.ts`. Size: S.
+5. class h: `admin/templates/actions.ts:1686/1703` (Plan → Vorlage) und `admin/progress/export-actions.ts:67` lesen ohne `selectIn`. Size: S.
+6. class h: Zweite Antwort auf dieselbe Frage. `week-actions.lockedDayIds` (`copyBlockWeek`) und `lib/plans/applyTemplate.dayHasLogs` beantworten dieselbe Frage wie `lib/blocks/belegung`. Sie rechnen heute gleich (Logs), nicht über das Modul. Nicht umgestellt, weil nicht dieselbe Kürzung und nicht in meinen Pfaden (`week-actions`). Size: S.
+7. class h: `setBlockWeeks`, `setBlockWeekdays` und `clearCells` löschen mit **einer** `.in(...)`-Liste. Über rund 1 000 Kennungen wird die URL zu lang, die Aktion bricht dann sauber mit „Nicht gelöscht." ab (kein Verlust), ist für sehr große Blöcke aber unbenutzbar. Das war vorher genauso; `vorlageAnwenden` stückelt zu 150.
+8. class h: Nicht abgesichert. `warmupAnwenden`/`warmupLoeschen` (`zielTageOhneErfasste` wirft jetzt bei einem Lesefehler) und `templates/applyTemplateToAthletes` (`dayHasLogs` wirft jetzt) laufen bei einem Fehler als „Application error" bis zu Next. Vorher galt hier „keine Einträge" und es wurde überschrieben; jetzt wird nichts geschrieben. Gehört zu Befund 4 aus Pass 1.
+9. class h: `setBlockWeeks` wählt die wegfallenden Tage über die Altspalte `week`, nicht über `date` (laut 0102 die Wahrheit). Unverändert übernommen.
+10. class h: In `uebernehmenSchritte` heißt `count ?? 0` beim Zieltag ohne Anzahl „leer"; dann würde in einen belegten Tag eingefügt. Nur ohne Fehler und ohne Zahl. Unverändert.
+11. Ergänzung `hinweis`: Eine weitere Stelle mit `ok: true` und gescheitertem Nebenschritt ist `src/app/admin/monitoring/import-actions.ts:163` („Zuordnungen nicht gemerkt"). Nicht angefasst, weil die Datei nicht in den genannten Pfaden steht; eine Zeile `...hinweisWenn(true)`. `briefing-actions` (fehlender Zugriffseintrag) hat keine Meldung, also auch kein Feld.
+
+**Vorschlag für die Zeile in `ARCHITEKTUR.md`** (gehört docs; nicht selbst geschrieben, weil nicht in meinen Pfaden), Abschnitt „Trainingsblock und Vorlagen":
+`| Welche Tage tragen schon erfasste Werte (für Massenvorgänge gesperrt), welche sind belegt? | lib/blocks/belegung — tagesBelegung, planeMitErfasstenWerten, tageDerPlaene; Regel belegungAus. Vollständig über selectIn. **Einzige Stelle** für die Blockansicht (week-actions.lockedDayIds und plans/applyTemplate.dayHasLogs noch daneben, Befund 6). |`
+Außerdem zu `lib/actionGuard`: `Schritte.liesAlle` für Lesehelfer, die werfen; `erfolgMitHinweis`/`hinweisWenn` für Erfolg mit gescheitertem Nebenschritt.
+
+Questions raised:
+- Befund 1 an HG über den Lead: Sollen `training_sessions` (selbst erfasste Einheit: Dauer und RPE) und gegebenenfalls `warmup_completions`, `training_notes` und `exercise_selections` einen Tag ebenso sperren wie `training_logs`? Heute gehen sie bei „Wochen kürzen", „Wochentag entfernen", „Zellen leeren" und „Vorlage ersetzen" per Cascade still mit. Die Antwort ändert `belegungAus` an einer Stelle; die RPC `block_week_cells` (storage) müsste folgen, sonst zeigt die Matrix etwas anderes, als der Server sperrt.
+- Befund 2 an HG: Soll „Training fällt aus" (`clearDayForRoster`) Tage mit erfassten Werten behalten wie `clearCells`?
+- Ergänzung `hinweis` → umgesetzt wie verlangt. `src/lib/vbg/types.ts` musste dafür mitgeändert werden (dort stehen `VbgExportResult` und `ConsentResult`).
+- Datenschutz: Die Testdaten sind synthetisch (Kennungen und Zahlen), keine Gesundheitswerte echter Personen. Die Server-Protokollzeilen von `liesAlle` tragen nur Vorgang und Code `lesen`.
+
+Blockers: none
+
+Blocked tool calls:
+- `sed -i '' 's/  return erfolgMitHinweis("Einheit gelöscht.", prot);/…MUTATION M5/' src/app/akte/actions.ts` (eine Gegenprobe) → abgelehnt vom Hook `worker_guard.py` des team-Plugins („file-writing command on an unresolvable path"). Ich bin wie in Pass 1 vorgegangen: Mutation und Rücknahme mit dem regulären Edit-Werkzeug, mit dem auch alle übrigen Änderungen dieses Passes entstanden sind. Danach kein `sed -i` mehr. Der Lead prüft am besten `git diff -- src/app/akte/actions.ts` (keine `MUTATION`-Marke; `grep -rn MUTATION src scripts` war leer).
+
+Übrig gebliebene Dateien:
+- Im Scratch (`/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-pz715-b2/backend/`): `lesestellen.mjs`, `head-blocks-actions.ts` (HEAD-Kopie), `aktionen-vergleich.cjs`, dieser Bericht.
+- `scripts/test-belegung.mjs` legt wie die übrigen Testskripte Ordner `belegung-*` im System-Temp an.
+- Im Worktree nur die genannten Code- und Testdateien:
+  - geändert: `src/app/admin/blocks/actions.ts`, `src/lib/actionGuard.ts`, `src/lib/plans/applyTemplate.ts`, `src/app/akte/actions.ts`, `src/app/admin/progress/vbg/export-actions.ts`, `src/app/admin/progress/vbg/consent-actions.ts`, `src/app/admin/monitoring/tracker/actions.ts`, `src/app/training/actions.ts`, `src/lib/vbg/types.ts`, `scripts/test-actionguard.mjs`;
+  - neu: `src/lib/blocks/belegung.ts`, `scripts/test-belegung.mjs`.
+
+
+### Findings routed (Stand nach backend 2)
+
+- ath-np3 a Tag leeren, Tag ersetzen und Tag kopieren loeschen erfasste Trainings ohne Sperre 
+- ath-orw a Selbst erfasste Einheiten (Dauer, RPE), Notizen und Uebungswahl sperren einen Tag nicht 
+- ath-mup a Umhaengen von Tracker-Werten nimmt nur die ersten 1000 mit 
+- ath-4dy h Weitere Lesestellen ohne Zeilenriegel: Import nach Namen, Plan als Vorlage, Export 
+- ath-6vc h Reste der Blockaktionen: Altspalte week, lange in-Listen, zweite Sperrantwort, count ohne Zahl 
+- ath-6j0 h Reste der Schreibpruefung: 0 Zeilen gelten als Erfolg, Aktionen ohne guard, src/lib ungezaehlt 
+- ath-6q1 b Plan-Aktionen pruefen nur die Rolle, nicht die Mannschaft
