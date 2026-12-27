@@ -1475,3 +1475,8 @@ Blocked tool calls: `orca exec --command "set viewport 1180 820"` → Orca lehnt
 Server gestoppt, Tab geschlossen. Keine Emulator-Sitzung, nichts sonst offen.
 
 Lead zu Runde 2: „Verfahren werden geladen …“ steht in `MonitoringNav` (nicht im Diff). Nachgemessen mit `evidence/ath-pz7.16/nav.mjs`, 1180×820, vier frische Aufrufe der Übersicht als Athletiktrainer: Text weg nach 3195, 695, 677 und 690 ms, keine Konsolenfehler, kein seitlicher Überlauf. Das Stehenbleiben ließ sich bei direktem Aufruf nicht nachstellen; der Weg über den Link der Teamseite ist nicht nachgemessen.
+
+
+### Gate B
+
+HG 27.12.2026: „Freigeben (Recommended)“. Merge bbc2ae4 (Baum gleich c6a08b8), auf origin bestätigt.
