@@ -6,7 +6,8 @@ Plan: `hg/implementation_plan/ath-pz7.4.md`. Planprüfung: `evidence/ath-pz7.4/p
 - critical Planprüfung, 27.12.2026: concerns (5 b, 6 h), eingearbeitet
 - storage 1, 27.12.2026: fertig (App-Repo e51ae91, Entfernen 35128fb)
 - compliance DSGVO, 27.12.2026: fertig, 229 von 229
-- compliance BDSG, 27.12.2026: gestartet
+- compliance BDSG, 27.12.2026: fertig, 75 von 75; Frage 18 im Ledger
+- critical Diff-Prüfung Runde 1, 27.12.2026: gestartet
 
 ### Specialist reports
 
@@ -204,5 +205,113 @@ Beobachtungen beim Benennen der Teile, kein Urteil über Erfüllung. Zur Weiterg
 - `report_snapshots.payload` (jsonb) hängt an der Mannschaft, nicht an der Person, und überlebt eine Kontolöschung. Laut `grep` schreibt heute kein Code in die Tabelle (A17-01).
 - `load_entries.upload_id` ist `on delete set null`: Mit dem Upload geht die Herkunft importierter Werte verloren (A14-12).
 - Bekannt und nicht neu: Athletiktrainer lesen und schreiben die Akte (`can_treat_player`), Trainer lesen `injuries` (B-114), die Zyklus-Ampel in der Akte ist ohne Freigabe sichtbar (Frage 08).
+
+Blocked tool calls: none
+
+
+## Compliance applicability — register/bdsg.md
+Pack: compliance-eu-de 1.0.0-rc.1 — register SHA-256 43252cb827cf55b0
+Rows written: 75 (75 neu, davon 7 aus dem Altbestand neu bewertet; 0 neu bewertet nach Registeränderung, 0 unverändert)
+Class distribution: binding 9 · conditional 17 · undetermined 36 · excluded 13 · binding-not-built 0 · watch 0 (gezählt von `pruefe-anwendbarkeit.mjs`; 9 + 17 + 36 + 13 = 75)
+
+Datei: `/Users/lukaslue/.localgit/athlenergy-records/athlenergy/compliance/applicability/bdsg.md` (im Records-Repo ungetrackt, `?? athlenergy/compliance/applicability/bdsg.md`; der Commit ist Sache des Leads). Kopf zuletzt gesetzt, `Register-SHA-256` mit `shasum -a 256` über das Pack-Register gerechnet. Der Entwurf liegt noch im Scratch (`entwurf/bdsg.md` + `entwurf/teil2.md`, `voll/bdsg.md` = Kopie der fertigen Datei).
+
+### Was ich getan habe
+- Skills geladen: `team:compliance`, `athlenergy-compliance`, `compliance-eu-de:pack`, `datenschutz`, `team:conventions`. Gelesen: Plan ath-pz7.4 (mit den Änderungen nach der Planprüfung), `planpruefung-1.md`, `method/applicability.md`, `method/register-shape.md`, Pack-Register `register/bdsg.md` (alle 75 Einträge), `altbestand/register/bdsg.md` (7), Records-`README.md`, `ledger.md`, die DSGVO-Anwendbarkeit (Kopf, A05–A09, A15–A18, A32, A35–A38 und Stichproben), den VBG-Prüfbericht.
+- Den Korpus `corpus/de_health_social/BDSG/BDSG.pdf` mit `compliance-pack text` extrahiert und dort § 1, § 2, § 6, §§ 22–29, §§ 32–42 und § 45 im Wortlaut gelesen, nicht nur die Zitate.
+- Am Code (nur lesend, Worktree `ath-pz74-dsgvo`) geprüft, dass jede in `Demands:` genannte Tabelle, Spalte, Funktion, Policy und Route existiert: unter anderem `akte_access_log`, `cycle_access_log` (+ Policy `cycle_access_log_player`, 0086), `vbg_export_log` (Spalte heißt `actor_id`, nicht `created_by`: im Entwurf korrigiert), `consent_records`, `vbg_controller_settings.dpo_contact`/`transmission_route`, `profiles.vbg_code`, `access_until`, `clubs`, `staff_teams`, `staff_clubs`, die Helfer `can_view_player`, `can_coach_player`, `can_treat_player`, `cycle_can_see`, `coaches_team`, `is_strict_admin`, die Routen `/consent`, `/consent/physio`, die Exporte `admin/progress/vbg/export-actions.ts`, `admin/monitoring/export-actions.ts`, `admin/progress/export-actions.ts`, `AcwrExportButton`, `lib/analytics/reportPdf`, `deleteAccount`/`kontoLoeschen`. Nicht geprüft, ob eine Pflicht erfüllt ist.
+- In zwei Teilen geschrieben (37 + 38 Zeilen), zuerst als Entwurf im Scratch, Kopf zuletzt, dann nach `applicability/bdsg.md` übertragen.
+
+### Die 7 Einträge aus dem Altbestand
+Alle 7 sind wieder `undetermined`, keiner ist weggefallen, keiner wurde als geklärt übernommen: BDSG-022-02 (Fragen 02, 07), -022-05, -022-07, -022-10 (je Frage 02), -026-03, -026-07 (je Frage 03), -038-02 (jetzt Fragen 10, 11 **und 17**: `/consent` §4 kündigt an, anonymisierte Daten „weiterzugeben"; ob das eine geschäftsmäßige anonymisierte Übermittlung nach § 38 Abs. 1 Satz 2 ist, hängt an Frage 17). Die `Demands:` nennen jetzt die heutigen Tabellen und Policies; der alte Hinweis „Gibt es angestellte Spieler?" ohne Nummer steht jetzt unter Frage 03.
+
+### Anwendungsbereich, aus dem Text entschieden
+- **Teil 2** gilt für nichtöffentliche Stellen (§ 1 Abs. 1 Satz 2, § 2 Abs. 4). Bei jeder Antwort auf Frage 01 ist der Verantwortliche privat (wie DSGVO-A06-05). Zeilen nur für öffentliche Stellen sind `excluded` mit Auslöser.
+- **Teil 3** (§§ 45–84) hat im Register keinen Eintrag (Reading notes: nicht extrahiert). Nach § 45 Satz 1 gilt er für „die für die Verhütung, Ermittlung, Aufdeckung, Verfolgung oder Ahndung von Straftaten oder Ordnungswidrigkeiten zuständigen öffentlichen Stellen", nach § 45 Satz 5 auch für deren Auftragsverarbeiter. Keiner der möglichen Verantwortlichen ist eine solche Stelle, und athlenergy verarbeitet nicht in deren Auftrag: **Teil 3 bindet athlenergy nicht.** Auslöser, im Kopfabschnitt der Datei festgehalten: athlenergy verarbeitet für eine Polizei- oder Ordnungsbehörde. Keine lokale Zeile geschrieben (der Brief verlangt keine).
+- Aus dem Wortlaut entschieden: BDSG-032-05/-06 `excluded`, weil § 32 Abs. 2 Satz 3 die Ersatzmaßnahmen für Nr. 4 und 5 ausschließt und Nr. 1 bis 3 athlenergy nicht erreichen; § 33 Abs. 2 kennt diese Ausnahme nicht, daher BDSG-033-03 `conditional`.
+- Als Rechtsfrage offen gelassen, nicht entschieden: ob § 35 Abs. 2 und 3 mit ihrem Verweis „entsprechend" auf Abs. 1 auch für automatisierte Verarbeitung gelten (BDSG-035-03 bis -05, Frage 13).
+
+### Widersprüche zur DSGVO-Datei
+Keinen gefunden. Zwei Stellen, die zusammen zu lesen sind:
+- DSGVO-A17-01 (binding: Löschen über Cascade auf allen Tabellen) gegen BDSG-035-03 (undetermined: unter Umständen einschränken statt löschen). Kein Widerspruch, solange Frage 13 offen ist; danach bekommt der Löschweg eventuell einen Prüfschritt.
+- Wie weit die Kopie nach DSGVO-A15-11 reicht, hängt an BDSG-034-03 (binding): Für `akte_access_log`, `vbg_export_log`, `cycle_access_log` und die Backups ist festzulegen, ob sie ausschließlich der Datenschutzkontrolle dienen.
+
+### Gate output
+```
+compliance-eu-de 1.0.0-rc.1 at /Users/lukaslue/.claude/plugins/cache/claude-team/compliance-eu-de/1.0.0-rc.1
+OK     corpus: 13 shipped files match corpus/SHA256SUMS
+WARN   corpus/bsi/BSI TR-03161/BSI-TR-03161-1.pdf: fetch-only source not supplied; quotes from it stay UNVERIFIED (see sources.md)
+WARN   corpus/bsi/BSI TR-03161/BSI-TR-03161-2.pdf: fetch-only source not supplied; quotes from it stay UNVERIFIED (see sources.md)
+WARN   corpus/bsi/BSI TR-03161/BSI-TR-03161-3.pdf: fetch-only source not supplied; quotes from it stay UNVERIFIED (see sources.md)
+WARN   corpus/de_tax_accounting/Praxisleitfaden/34231-w_GoBD-Praxisleitfaden_2.2.pdf: fetch-only source not supplied; quotes from it stay UNVERIFIED (see sources.md)
+OK     register/bdsg.md: 75 entries, 75 found, 0 missing
+OK     register/dsgvo.md: 229 entries, 229 found, 0 missing
+OK     register/ehds.md: 32 entries, 32 found, 0 missing
+WARN   register/exclusions.md: 6 entries, 3 found, 0 missing, 3 unverified (source absent)   ([a] 2  [b] 1)
+OK     register/gobd.md: 121 entries, 121 found, 0 missing   ([a] 109  [b] 12)
+OK     register/mphg.md: 11 entries, 11 found, 0 missing   ([a] 7  [b] 4)
+OK     register/sgb_v.md: 34 entries, 34 found, 0 missing
+OK     register/sgb_x.md: 14 entries, 14 found, 0 missing
+OK     register/stgb.md: 15 entries, 15 found, 0 missing
+OK     register/ustg.md: 42 entries, 42 found, 0 missing
+OK     applicability/bdsg.md: 75 rows join the pack
+OK     applicability/dsgvo.md: 229 rows join the pack
+WARN   register/ehds.md: no applicability file — the whole source is unassessed
+WARN   register/exclusions.md: no applicability file — the whole source is unassessed
+WARN   register/gobd.md: no applicability file — the whole source is unassessed
+WARN   register/mphg.md: no applicability file — the whole source is unassessed
+WARN   register/sgb_v.md: no applicability file — the whole source is unassessed
+WARN   register/sgb_x.md: no applicability file — the whole source is unassessed
+WARN   register/stgb.md: no applicability file — the whole source is unassessed
+WARN   register/ustg.md: no applicability file — the whole source is unassessed
+-- ok: 0 stop, 13 warn
+```
+Für `applicability/bdsg.md`: kein STOP, kein WARN „not assessed"; `75 rows join the pack` = 75 Register-Einträge.
+
+Feldprüfung gegen das echte `ledger.md`, `node /Users/lukaslue/orca/workspaces/athlenergy/ath-pz74/scripts/datenschutz/pruefe-anwendbarkeit.mjs --project /Users/lukaslue/.localgit/athlenergy-records/athlenergy/compliance`, Ausgang 1:
+```
+ok   Selbstprobe: 30 Faelle (heil still, kaputt mit genau dem erwarteten Befund)
+FAIL bdsg.md BDSG-026-01: Frage 18 steht nicht in ledger.md
+FAIL bdsg.md BDSG-026-09: Frage 18 steht nicht in ledger.md
+FAIL bdsg.md BDSG-026-10: Frage 18 steht nicht in ledger.md
+ROT  bdsg.md: 75 Zeilen, 75 von 75 Pack-Eintraegen, 0 lokal · Klassen: binding 9, conditional 17, undetermined 36, excluded 13 · Settled-by: 36, Fragen 02 03 07 10 11 13 17 18
+ok   dsgvo.md: 229 Zeilen, 229 von 229 Pack-Eintraegen, 0 lokal · Klassen: binding 111, conditional 9, undetermined 88, excluded 21 · Settled-by: 88, Fragen 01 02 03 04 07 10 11 12 15 17
+3 Befunde
+```
+Rot ist sie **nur**, weil die neue Frage 18 (unten) noch nicht im Ledger steht; der Brief legt das Eintragen beim Lead. Zum Beleg derselbe Lauf gegen eine Scratch-Kopie des Ledgers mit Frage 18 angehängt (`--ledger /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-pz74-dsgvo/compliance/ledger-mit-18.md`), Ausgang 0:
+```
+ok   Selbstprobe: 30 Faelle (heil still, kaputt mit genau dem erwarteten Befund)
+ok   bdsg.md: 75 Zeilen, 75 von 75 Pack-Eintraegen, 0 lokal · Klassen: binding 9, conditional 17, undetermined 36, excluded 13 · Settled-by: 36, Fragen 02 03 07 10 11 13 17 18
+ok   dsgvo.md: 229 Zeilen, 229 von 229 Pack-Eintraegen, 0 lokal · Klassen: binding 111, conditional 9, undetermined 88, excluded 21 · Settled-by: 88, Fragen 01 02 03 04 07 10 11 12 15 17
+ok – 2 Datei(en) ohne Befund
+```
+Sobald der Lead Frage 18 in `ledger.md` einträgt, muss der erste Lauf grün sein; danach bitte noch einmal laufen lassen.
+
+Open questions:
+- **18 (neu):** „Sind Trainer, Athletiktrainer, Physios und Admins Beschäftigte des Vereins oder von athlenergy im Sinne von § 26 Abs. 8 BDSG (Arbeitnehmer, arbeitnehmerähnlich, Auszubildende) oder ehrenamtlich bzw. selbstständig tätig, und regelt eine Kollektivvereinbarung (Tarifvertrag, Betriebs- oder Dienstvereinbarung) die Nutzung der App?" Warum: `akte_access_log.actor_id`, `cycle_access_log.staff_id` und `vbg_export_log.actor_id` halten fest, was ein Betreuer getan hat; ist er Beschäftigter, gilt dafür § 26 (Zweck, Frist, Leser). Frage 03 betrifft nur Spieler. Geklärt wird das durch eine Tatsache je Verein (Vertragsart der Betreuer), nicht durch Code. Genannt in BDSG-026-01, -026-09, -026-10 (Settled-by) und -026-02 (Scope).
+- Gezählt: 36 Zeilen haben `Settled-by:`, und jede nennt mindestens eine Nummer. Vorkommende Nummern: 02, 03, 07, 10, 11, 13, 17, 18. Nur 18 fehlt im Ledger.
+
+Register defects (Vorschlag an das Pack, hier nicht geändert):
+- Mehrere Zitate brechen dort ab, wo die PDF-Seite umbricht oder ein Satz in Nummern übergeht, und lassen eine Bedingung weg, die zum Lesen nötig ist:
+  - BDSG-027-01 beginnt mitten im Satz und lässt „Abweichend von Artikel 9 Absatz 1 … auch ohne Einwilligung" weg, also genau das, was die Vorschrift erlaubt.
+  - BDSG-029-04 beginnt mit „benachrichtigen, wenn …"; es fehlt „Abweichend von der Ausnahme nach Satz 3 ist die betroffene Person nach Artikel 34 … zu".
+  - BDSG-034-02/-034-03 lassen den gemeinsamen Schluss von § 34 Abs. 1 Nr. 2 weg („und die Auskunftserteilung einen unverhältnismäßigen Aufwand erfordern würde sowie eine Verarbeitung zu anderen Zwecken durch geeignete technische und organisatorische Maßnahmen ausgeschlossen ist").
+  - BDSG-024-01/-024-02 lassen die Abwägung „sofern nicht die Interessen der betroffenen Person an dem Ausschluss der Verarbeitung überwiegen" weg.
+  - BDSG-042-01/-042-02 enden vor den Tathandlungen und vor „gewerbsmäßig" bzw. „gegen Entgelt …".
+  
+  In der Anwendbarkeit habe ich jeweils aus dem Korpus gelesen und die fehlende Bedingung in `Demands:` oder `Scope:` genannt.
+- § 32 Abs. 2 Satz 3 (die Ersatzmaßnahmen gelten nicht für Nr. 4 und 5) hat keinen eigenen Eintrag. Wer nur BDSG-032-05/-06 liest, übersieht ihn.
+- Teil 3 und § 4 (Videoüberwachung) sind laut Reading notes nicht extrahiert. Für athlenergy ist das ohne Folge (siehe oben). Für ein Projekt mit öffentlicher Stelle wäre es eine Lücke.
+
+Sensitive-data concerns (Hinweise für critical und den Lead, nicht von mir bewertet oder klassiert; Code nur gelesen):
+1. **`cycle_access_log`:** Die Policy `cycle_access_log_player` (Migration 0086) ist `for all using (player_id = auth.uid()) with check (player_id = auth.uid())`. Vermutung aus dem SQL: Die Athletin kann eigene Zeilen des Protokolls über Zugriffe auf ihre Zyklusdaten ändern oder löschen. Ob ein Grant das verhindert, zeigt nur eine Probe auf dem lokalen Stack (storage). Ein Protokoll, das die protokollierte Person ändern kann, trägt als Nachweis nicht (BDSG-022-07, DSGVO-A05-07).
+2. **`akte_access_log`** wird von Seiten und Server-Aktionen geschrieben (`physio/akte/...`, `admin/akte/...`, `akte/actions.ts`, `admin/briefing-actions.ts`), nicht von einem Trigger. `/consent/physio` Abschnitt 2 sichert Physios zu: „Jeder Zugriff auf Verletzungsakten wird protokolliert". Ungeprüft ist, ob jeder Leseweg auf `injuries`/`injury_notes`/`physio_sessions`/`anamnesis_records` eine Zeile schreibt, etwa Trainer, die `injuries` lesen (B-114), oder ein direkter PostgREST-Zugriff. Wenn nicht, stimmt eine Zusage im Text nicht (BDSG-001-03).
+3. **Massenexporte ohne Protokoll:** Nur der VBG-Export schreibt eine Zeile (`vbg_export_log`). ACWR-CSV und PDF-Berichte über viele Athleten hinterlassen keine (BDSG-042-01).
+4. **`/consent`** speichert für Athleten nur `profiles.consent_accepted_at`, ohne Fassung. `/consent/physio` versioniert in `consent_records`. §4 nennt keine Gesundheitsdaten ausdrücklich, obwohl die App sie verarbeitet (BDSG-026-04, -026-07).
+5. **Mapping und Proben nicht geschrieben:** `mapping/` und `probes/` sind leer, wie nach dem DSGVO-Durchgang. Folgende bindende BDSG-Zeilen brauchen eine Probe, die es nicht gibt: BDSG-001-03 (schreibt jedes Öffnen einer Akte eine Zeile?), BDSG-034-03 (liest jemand die Protokolle zu einem anderen Zweck?), BDSG-042-02 (liest ein aus `staff_teams` entfernter Betreuer noch Gesundheitsdaten?). Ich habe keine Probe geschrieben, weil Proben gegen den lokalen Stack laufen und der Brief „Do not touch the database" sagt. Vorschlag: eine eigene Aufgabe für storage oder compliance.
+
+Vorschläge für den Tracker (der Lead entscheidet, ich schreibe nichts in Beads): Punkte 1 bis 3 oben als Befund-Beads mit Probe, `source:compliance-audit`. Frage 18 ins Ledger.
+
+Leftovers: Im Scratch liegen von mir `bdsg-korpus.txt` (Korpustext), `entwurf/bdsg.md`, `entwurf/teil2.md`, `voll/bdsg.md`, `ledger-mit-18.md` (nur für den Beleglauf, **nicht** das echte Ledger). Nichts gelöscht (kein `rm` laut Brief). Worktree unverändert (`git status --short` leer). Das echte `ledger.md`, `README.md` und `applicability/dsgvo.md` habe ich nicht angefasst.
 
 Blocked tool calls: none

@@ -30,3 +30,4 @@ Lücken, die Code-Arbeit brauchen, stehen nicht hier, sondern in Beads (`source:
 | 15 | Weitergabe? | offen |
 | 16 | Auskunft, Kopie? | offen |
 | 17 | Findet die in `/consent` (Abschnitt 4) angekündigte Nutzung anonymisierter Daten für Statistik, Wissenschaft und Produktverbesserung statt, wer sind die beauftragten Dritten, und worauf stützt sich die Anonymisierung (selbst eine Verarbeitung)? (aus der DSGVO-Bewertung, 27.12.2026) | offen |
+| 18 | Sind Trainer, Athletiktrainer, Physios und Admins Beschäftigte im Sinne von § 26 Abs. 8 BDSG oder ehrenamtlich bzw. selbstständig tätig, und regelt eine Kollektivvereinbarung die Nutzung der App? (aus der BDSG-Bewertung, 27.12.2026; Frage 03 betrifft nur Spieler) | offen |
