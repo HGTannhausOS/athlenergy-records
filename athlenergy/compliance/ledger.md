@@ -29,3 +29,4 @@ Lücken, die Code-Arbeit brauchen, stehen nicht hier, sondern in Beads (`source:
 | 14 | Datenpannen? | offen |
 | 15 | Weitergabe? | offen |
 | 16 | Auskunft, Kopie? | offen |
+| 17 | Findet die in `/consent` (Abschnitt 4) angekündigte Nutzung anonymisierter Daten für Statistik, Wissenschaft und Produktverbesserung statt, wer sind die beauftragten Dritten, und worauf stützt sich die Anonymisierung (selbst eine Verarbeitung)? (aus der DSGVO-Bewertung, 27.12.2026) | offen |
