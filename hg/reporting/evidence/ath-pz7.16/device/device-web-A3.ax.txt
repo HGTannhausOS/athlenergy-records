@@ -1,0 +1,8 @@
+URL: http://localhost:3116/training/473fa947-40d0-4785-99ee-77e3a2fad874 (Konto Charlotte Lang)
+- main: heading "Montag"; "Mo, 07.12.26"
+  - dialog "Training": progressbar "Sätze erledigt": 3
+  - heading "Kniebeuge"
+  - button "Satz 1 von 4, 0 erledigt"; "5 Wdh."; "112,5 kg"; RIR 0 bis 4+
+- alert
+Erwartet: Schulterdrücken, 3 Sätze 40 kg × 8. Gesehen: Kniebeuge, 4 Sätze, 112,5 kg × 5. Mismatch.
+Hinweis: der Tag zeigt dieselbe Ansicht wie der 30.11. (Tree bleibt nach zweitem Abruf gleich, Konsole ohne Fehler).

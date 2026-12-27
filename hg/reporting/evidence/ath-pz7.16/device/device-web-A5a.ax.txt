@@ -1,0 +1,7 @@
+URL: http://localhost:3116/training/2e5df6b9-473a-45fe-a645-d8bedd5ba789 (Konto Charlotte Lang)
+- main: heading "Montag"; "Mo, 23.11.26"
+  - dialog "Training": progressbar "Sätze erledigt": 3
+  - heading "Kniebeuge"
+  - button "Satz 1 von 4, 0 erledigt"; "5 Wdh."; "112,5 kg"; RIR 0 bis 4+
+- alert
+Erwartet: Schulterdrücken, 3 Sätze 38 kg × 8, Auswahlfeld mit Schulterdrücken. Gesehen: Kniebeuge 112,5 kg × 5, 4 Sätze, keine Auswahl. Mismatch. Nicht geschrieben.

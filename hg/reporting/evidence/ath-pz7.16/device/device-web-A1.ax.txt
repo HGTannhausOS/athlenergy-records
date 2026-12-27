@@ -1,0 +1,19 @@
+URL: http://localhost:3116/training/f01fae9d-7c09-4f40-b94f-1911f0b47c71
+Konto: Charlotte Lang (athletin), 393x852 mobil
+- main
+  - button "Übersicht"
+  - heading "Montag" [level=1]
+  - paragraph: "Mo, 30.11.26"
+  - dialog "Training"
+    - link "Training verlassen, zur Übersicht"
+    - progressbar "Sätze erledigt": 3
+    - button "Übersicht öffnen"
+    - heading "Kniebeuge" [level=1]
+    - button "Hinweise zur Übung"
+    - button "Satz 1 von 4, 0 erledigt. Antippen: Sätze, Notiz und Übungswahl"
+      - "1/4"
+    - button "Wiederholungen ändern": "5 Wdh."
+    - button "Gewicht ändern": "112,5 kg"
+    - "RIR · halten für ,5"
+    - buttons RIR 0 / 1 / 2 (Ziel) / 3 / 4+
+- alert

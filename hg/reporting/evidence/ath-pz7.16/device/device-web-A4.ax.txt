@@ -1,0 +1,9 @@
+URL: http://localhost:3116/training/054591de-2037-4129-bc17-6fbeb14667b8 (Konto Charlotte Lang)
+- main: heading "Montag"; "Mo, 14.12.26"
+  - dialog "Training": progressbar "Sätze erledigt": 0
+  - heading "Das steht heute an"
+  - Warm-up: "Warm-up abschließen" (Lauf-ABC, Hüftmobilisation, Glute Bridge, Unterarmstütz, Steigerungsläufe)
+  - Training (Vorschau): Kniebeuge 4×5, Schulterdrücken 4×5, Wall Sit, Nordic Hamstring Curl, Countermovement Jump, Sprint 30 m, Intervallläufe, Medizinball-Stoß
+  - "Freigeschaltet, sobald das Warm-up abgeschlossen ist"; button "Los geht’s" [disabled]
+- alert
+Erwartet: Trainingsansicht mit Satzeingabe und zwei Übungen (Bankdrücken, Schulterdrücken). Gesehen: Vorschau ohne Satzeingabe; Warm-up ist Voraussetzung; Übungsliste ohne Bankdrücken. Mismatch, Schritt nicht gelaufen (Warm-up nicht abgeschlossen, nicht geschrieben).

@@ -1,0 +1,14 @@
+page: eea77353-e7a1-4ab0-b7e8-cc0150337074 (web, headless, iPhone 16 Pro 393x852, role athletin = Charlotte Lang)
+URL: http://localhost:3116/training/physio
+- heading "Physio" (level 1)
+- "Freie Behandlungszeiten der nächsten Wochen. Belegte Zeiten sind durchgestrichen – wer dort gebucht hat, siehst du nicht."
+- "Di · Di, 29.12.26" | "8 frei von 8" | buttons 14:00, 14:30, 15:00, 15:30, 16:00, 16:30, 17:00, 17:30
+- "Do · Do, 31.12.26" | "8 frei von 8" | buttons 14:00 … 17:30 (8)
+- "Di · Di, 05.01.27" | "8 frei von 8" | buttons 14:00 … 17:30 (8)
+- "Do · Do, 07.01.27" | "8 frei von 8" | buttons 14:00 … 17:30 (8)
+- "Di · Di, 12.01.27" | "8 frei von 8" | buttons 14:00 … 17:30 (8)
+- "Do · Do, 14.01.27" | "8 frei von 8" | buttons 14:00 … 17:30 (8)
+- "Di · Di, 19.01.27" | "8 frei von 8" | buttons 14:00 … 17:30 (8)
+- "Do · Do, 21.01.27" | "8 frei von 8" | buttons 14:00 … 17:30 (8)
+- navigation "Bereiche": Start, Leistung, Zyklus, Freunde, Profil
+- no booking-off sentence on the page

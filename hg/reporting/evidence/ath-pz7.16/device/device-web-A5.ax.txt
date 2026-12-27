@@ -1,0 +1,9 @@
+URL: http://localhost:3116/training (Konto Charlotte Lang, 393x852)
+- main
+  - "Dezember · KW 52"
+  - list "Diese Woche": Mo 21 (Training) · Di 22 · Mi 23 (Training) · Do 24 · Fr 25 (Training) · Sa 26 (Spiel gegen SC Union) · So 27 "heute"
+  - "Nächstes Spiel" "6 Tage · Sa 2.1. · FV Grün-Weiß · Heim"
+  - link "Physio Kein Termin Termin planen ›"
+  - region "Heute": heading "Kein Athletiktraining"
+- navigation "Bereiche": Start, Leistung, Zyklus, Freunde, Profil
+- alert

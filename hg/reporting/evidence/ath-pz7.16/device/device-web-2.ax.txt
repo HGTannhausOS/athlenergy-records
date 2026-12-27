@@ -1,0 +1,19 @@
+page: dab64e8b / eea77353-e7a1-4ab0-b7e8-cc0150337074 (web, headless, iPad Pro preset 1024x1366 — 1180x820 not settable, role athletic_trainer = lokal.at)
+Team chosen on /hub: "1. Mannschaft" (22 Athleten), /hub/mannschaft/c4c2a4d9-927f-470d-97d3-ea44ab1dcef9
+URL: http://localhost:3116/admin/monitoring/uebersicht?team=c4c2a4d9-927f-470d-97d3-ea44ab1dcef9
+(first direct open of /admin/monitoring/uebersicht without team: "Bitte eine Mannschaft über den Hub öffnen.")
+
+- heading "Gesamtübersicht" (level 1)
+- tabs: Überblick, Belastung, Readiness, Setup, Gesamt, Team-Wochen
+- paragraph "Verfahren werden geladen …"   (still present in tree and screenshot after ~12 s)
+- "Alle aktiven Verfahren je Athlet zusammengeführt. Gesamt = konservativster Marker (schlechtester zählt), disaggregiert dargestellt."
+- athlete buttons (26 shown in tree): Aaron Gruber (ACWR 0.82), Felix Wolf (ACWR –), Levi Jung (0.78), Linus Albrecht (–), Moritz Lorenz (0.72), Nico Bauer (1.08), Paul Lorenz (0.88), Paul Simon (0.33), Aaron Bauer (0.88), Bruno Ludwig (0.84), Colin Jung (–), Kilian Haas (0.88), Mika Hartmann (0.42), Mika Krause (1.25), Simon Scholz (0.82), Tom Bauer (0.73), Anton Gruber (1.08), Felix Richter (1.03), Kilian Vogt (1.17), Linus Hartmann (0.91), Robin Wagner (1.14), Timo Marx (0.80)
+  each with chips: ACWR, Well, HRV, CMJ, Submax
+- chart "Wellness – Ø Team-Total" — "niedriger = besser · letzte 28 Tage" — x-labels 30.11., 04.12., 08.12., 12.12., 16.12., 20.12., 27.12.; y 11.0 … 13.2
+- chart "HRV – Ø RMSSD" — "höher = besser · letzte 28 Tage" — x 30.11. … 27.12.; y 66 … 78
+- chart "CMJ – Ø Sprunghöhe (cm)" — "höher = besser · je Testtag" — x 01.11., 15.11., 29.11., 13.12., 27.12.; y 38.5 … 40.5
+- chart "Submax – Ø HRex (bpm)" — "niedriger = besser · je Testtag" — x 01.11., 15.11., 29.11., 13.12., 27.12.; y 152 … 160
+- heading "Intensität über die Wochen" — buttons Raster, Woche — "Mannschafts-Ø der Session-RPE je Tag (Mannschaftstraining und Spiele)."
+  table columns: WOCHE | MO | DI | MI | DO | FR | SA | SO | Ø
+  rows (week label = Monday of the week): 21.12. (all "·") · 14.12. (SA 7.7, Ø 7.7) · 07.12. (SA 7.6, Ø 7.6) · 30.11. (SA 7.5, Ø 7.5) · 23.11. (SA 7.7, Ø 7.7) · 16.11. (SA 7.7, Ø 7.7)
+- "Farbskala fest von 0 bis 10, damit sich Wochen vergleichen lassen. Umrandet = Spieltag."
