@@ -6,6 +6,10 @@ Plan: `hg/implementation_plan/ath-4r3.md` · Branch: `task/ath-4r3-update-fahrpl
 - Critical: Plan Runde 1 an 23f1240 · dispatch ctx_d7332bc9edf1 · worktree ath-4r3-plan → concerns, 13 Befunde, alle eingearbeitet
 - Storage: Durchgang 1 (Fahrplan, Probe, Prüfung) · dispatch ctx_fe40d5c15899 → fertig, Probe grün
 
+- Critical: Diff Runde 1 an 0be5f60 · dispatch ctx_a787effbdc84 → concerns, 4 b, 5 h
+- Storage: Durchgang 2 (alle neun Befunde)
+- Docs: Durchgang 1, gleichzeitig zur Prüfung (getrennte Dateien, eigener Worktree der Prüfung) · dispatch ctx_1bbf6d078bcb → fertig
+
 ### Cross-agent adjustments
 - 27.12.2026, HG, echte Datenbank: 0148 fehlte (`freunde_lesen_profil` = true), Zählung 4 Freundschaften, 1 über Vereine, 0 mit Verletzungsstatus. HG hat 0148 eingespielt, danach `false`. Für den Fahrplan: 0148 ist schon da, die Unterlagen („HG 09.12. ‚jetzt'“) waren falsch.
 
@@ -13,7 +17,11 @@ Plan: `hg/implementation_plan/ath-4r3.md` · Branch: `task/ath-4r3-update-fahrpl
 
 - 27.12.2026, HG, echte Datenbank, Abfrage aus Schritt 1: `true` bei 0137–0141, 0143, 0144, 0148, 0150; `false` bei 0133–0136, 0142, 0145–0147, 0149, 0151–0153. Damit ist belegt, dass alle Migrationen von `main` da sind (plan review F1). 0150 war nicht erwartet, ist ungefährlich (nur leere Spalten, wiederholbar). An Storage weitergegeben.
 
+- Lead: Herkunft von 0142 geklärt (im Merge-Commit 4681c8a angelegt), Zeile in `aenderungen.md` berichtigt.
+
 ### Blocked tool calls
+- Critical (Diff) und Docs: `git branch -a …` zum Nachsehen → Git-Sperre für Arbeiter; nicht wiederholt.
+- Storage: `test -e` auf eine Umgebungsdatei im Scratch → Projektsperre; nicht wiederholt.
 - Lead: Auftrag für Storage per Bash geschrieben, die Geheimnis-Sperre las eine Befehlsbeschreibung darin als Befehl → abgelehnt; Text nennt den Befehl nicht mehr, sondern verweist auf die Projektregeln.
 - Critical (Plan): `git grep` über Demo-Skripte bei 13555e0, die Ausgabe enthielt ein Demo-Passwort; nicht wiederholt, nicht zitiert.
 
@@ -23,9 +31,13 @@ Plan: `hg/implementation_plan/ath-4r3.md` · Branch: `task/ath-4r3-update-fahrpl
 ### Review
 Plan Runde 1: **concerns**, 1 bedingt a (0148 in der echten Datenbank, Frage an HG), 8 b, 4 h.
 
+Diff Runde 1 an 0be5f60: **concerns**, 4 b, 5 h, alle in Storage 2. Bericht unten.
+
 ### CI
+- 0be5f60: success, beide Jobs (Lauf 52033114860)
 
 ### Documentation
+`aenderungen.md` (43 Branches, 14 Migrationen: Skript, 0 fehlen), `ARCHITEKTUR.md` (neue Zeile), `fehlerarchiv.md` (2 Zeilen), B-85. Bericht unten.
 
 ### Specialist reports
 ## Critical review — ath-4r3
@@ -273,3 +285,146 @@ Belegdateien im Scratch (ohne Passwort, Schlüssel oder URL):
   - `angriffe-1-main.txt`, `angriffe-2-nach-schritt2.txt`, `angriffe-3-nach-schritt4.txt`
   - `schritt2-lauf1-struktur.txt`, `schritt2-lauf3.txt`, `schritt2-lauf4-mit-0148-0150.txt`
   - `code-zurueck-nachher.txt`, `rueckwege-einzeln.txt`, `rueckwege-alle.txt`
+
+## Documentation report — ath-4r3
+
+Did:
+- `docs/aenderungen.md`: neue Zeilen wie folgt.
+  - 13 `feat/` und 3 `fix/` je mit eigener Zeile (16 Zeilen, gegen `fehlend.txt` gezählt).
+  - 27 `chore/` in 4 Zeilen: 17 Branches (Dokumente, Entscheidungen, `chore/tuerkis-raus`, `chore/aenderungen-fortschritt`), 7 `design-kritik*`, `chore/lokal-ports`, `chore/quellen-kommentare` (zusätzlich vermerkt: enthielt `fix/kleinkram` und `fix/vbg-export`). Dazu `chore/freunde-befund` als eigene Zeile (Ausnahme vom Bündeln, siehe Why) = 17 + 7 + 1 + 1 + 1 = 27.
+  - Zeile für `task/ath-4r3-update-fahrplan` am Ende, ohne Status.
+  - Zeile „Merge `main` (v2.0.2)“ für 0142.
+  - Spalte Migration: 0134 (trainingsmodus-satz), 0135 (athlet-start), 0136 (athlet-alltag), 0142 (Merge-Zeile), 0148 und 0149 (freunde-befund), 0150 (cod-tests), 0151 (erfassen). 0133, 0145–0147, 0152, 0153 standen schon richtig, nichts geändert.
+  - Platziert nach Datum zwischen den vorhandenen Zeilen; Branches mit Datum 14.–16.12. vor `feat/import`.
+- `ARCHITEKTUR.md`, Abschnitt „Prüfwerkzeuge“: **neue** Zeile zu `test-migrations.mjs` (es gab keine zum Erweitern), mit Runbook-Prüfung und der Grenze (kennt nicht, was auf der echten `main` oder Datenbank liegt).
+- `docs/fehlerarchiv.md`: zwei Zeilen (Rückweg 0133 → „Halb umgestellt“; 0148 als „behoben“ notiert → „Behauptung statt Rechnung“).
+- `docs/befunde.md`: B-85, Satz zur echten Datenbank (HG spielte 0148 am 27.12.2026 ein, Abfrage danach `false`).
+
+Why:
+- Branchzeilen aus den Commits des jeweiligen Merges (`git log <merge>^1..<merge>^2`, `git diff --stat`) und aus den Migrationsköpfen (0134, 0135, 0136, 0142, 0149, 0150, 0151; Spaltennamen mit grep geprüft), nicht aus den Namen.
+- `chore/freunde-befund` trägt trotz Namens Code und zwei Migrationen (ebf73e3: 0148; 7dd6b86: 0149; dazu Netzdiagramm und Nach-oben-Knopf). Deshalb eigene Zeile.
+- „Ersetzt“-Vermerke nur dort, wo der Diff es belegt: `feat/erfassen` ersetzt die Karten und das Tageslast-Formular, `feat/erfassen-cmj` `CmjEntryForm`, `feat/erfassen-submax` `SubmaxEntryForm` (Aufbau B am selben Tag durch A ersetzt), `fix/freunde-ui` die Waagen-Stufen aus `feat/freunde-seite`. Kein späterer Branch hat Arbeit dieser 16 ersetzt (`git log` auf den Pfaden bis 23f1240).
+- Eine Idee („Wochenplan schaltet Fragebögen frei“) stand nur in `docs/ideen.md`, nicht im Code; nicht aufgenommen.
+- Fehlerarchiv/B-85 nach Bericht des Leads (HG-Abfrage 27.12.: 4 Freundschaften, 1 über Vereine, 0 mit Verletzungsstatus; danach `false`) und Storage-Bericht (42883).
+
+Prüfung (Skript `docs/pruefe.mjs` im Scratch; es wurde einmal rot, siehe unten):
+```
+Branches: 43 gelesen, 0 fehlen
+Migrationen: 14 geprueft, 0 fehlen
+```
+Erster Lauf: 1 fehlt (`chore/aenderungen-fortschritt`), nachgetragen. `node scripts/check.mjs`: „GRUEN – tsc und 118 Testskripte (166.1 s)“.
+
+Left for the lead:
+- Die Zeile von ath-4r3 in `aenderungen.md` nennt keinen Ausgang (CI, Freigabe); Datum 27.12. ist das Datum der Arbeit.
+- `docs/grosses-update.md` nicht angefasst.
+
+Task summary (draft for the user):
+- Die Änderungsliste (`docs/aenderungen.md`) ist vollständig: alle 43 bisher fehlenden Branches stehen drin (16 mit eigener Zeile, 27 `chore/` gebündelt bzw. `chore/freunde-befund` einzeln), jede der 14 Migrationen steht in mindestens einer Zeile.
+- Neu zugeordnet: 0134 (Trainingsmodus), 0135 (Athleten-Startseite), 0136 (Monitoring Standard aus), 0148/0149 (Freunde, Hersteller), 0150 (Richtungswechsel-Tests), 0151 (Tageswerte-Einrichtung), 0142 (Rechte, kam mit dem Merge von `main` v2.0.2).
+- `chore/freunde-befund` ist kein reiner Doku-Branch: er brachte B-85 (0148) und 0149.
+- `ARCHITEKTUR.md` nennt jetzt die Fahrplan-Prüfung in `test-migrations.mjs` samt Grenze.
+- Fehlerarchiv: zwei neue Zeilen (Rückweg 0133, Notiz zu 0148). B-85 vermerkt, dass HG 0148 am 27.12.2026 eingespielt hat.
+- Zum Klicken: nichts Sichtbares, nur Dokumente. `check.mjs` grün (118 Testskripte).
+
+Questions raised:
+1. 0142 kam mit dem Merge `4681c8a` (`main` v2.0.2) nach `entwicklung`, liegt aber nicht in `13555e0` (`git ls-tree`: 0137–0141, 0143, 0144, nicht 0142). Woher die Datei stammt und warum sie auf `main` fehlt, habe ich nicht geklärt; die Zeile sagt „ungeklärt“. Der Lead sollte das streichen oder präzisieren.
+2. Die Aufgabe nannte eine vorhandene Zeile zu `test-migrations.mjs` in `ARCHITEKTUR.md`; es gab keine. Ich habe eine neue angelegt.
+3. Fahrplan-Abschnitt in `grosses-update.md` kennt 0142 als „bleibt drin“; die Zeile in `aenderungen.md` nennt sie „frei gegenüber dem Code“ (aus dem Kopf der Migration: „kommt mit dem großen Update, keine Eile“). Bitte beim Review der beiden Dateien abgleichen.
+4. In `aenderungen.md` stehen ältere Zeilen mit Aussagen wie „noch nicht eingespielt“ (`feat/fortschritt`, `fix/fortschritt-anzeige`, `feat/belastung-reiter`); ich habe sie nicht geändert (Auftrag: nur Nummern). Für 0148 gilt dort nichts davon, für 0145–0147 ist der Stand der echten Datenbank laut HGs Abfrage vom 27.12. „fehlt“.
+
+Blocked tool calls:
+- `git branch -a --contains …` → Hook `git_lead_only` (Schreibverb „branch“) → nicht wiederholt, stattdessen `git log <merge>^1..<merge>^2`.
+
+## Critical review — ath-4r3
+Reviewing: diff 23f1240..0be5f60 at 0be5f60 (alter Stand 13555e0), depth standard, round 1
+Verdict: concerns
+
+Kurz: Die elf Rückweg-Dateien stellen den Stand von `main` her, und die Sperren zwischen ihnen halten. Belegt ist das durch einen Textvergleich, durch Storages Fingerabdruck (Regeln, Rümpfe, ACL, Spalten samt Standard und Folge, Schlüssel, Trigger, Indizes) und durch meine Gegenlesung. Der korrigierte Rückweg 0133 ist richtig. Schritt 1 und die Erwartungswerte passen zum Stand der echten Datenbank vom 27.12. (9 true, 12 false, nachgezählt). Die Lücken liegen woanders:
+- **„Code zurück“ (2.7)** verspricht mit zwei Einschränkungen zu viel. Der alte Code verhält sich mit 0136 anders als auf `main` (F1). Mit GPS-Zeilen einer zweiten Einheit zeigt er still falsche Werte (F2).
+- **Das Zurückholen der Zyklus-Freigaben** kann eine Freigabe wiederherstellen, die die Athletin selbst entzogen hat (F3).
+- **Für „Schritt 3 klappt nicht“** fehlt ein Zweig (F4).
+- **Abschnitt 4 der Prüfung** bleibt grün, wenn die Übersicht fehlt, weil die Rückweg-Tabelle ihre Zeilen mitliefert (F5, mutiert).
+
+Findings:
+  - docs/grosses-update.md:351-367 (2.7 Code zurück) und :129-135 (Fenster Schritt 2→3) — Problem: 2.7 sagt: „Die übrigen Migrationen bleiben drin. Der alte Code läuft mit ihnen, mit zwei Einschränkungen.“ Mit 0136 drin gelten aber deren Standardwerte AUS (`collect_acwr`, `show_acwr`, `acwr_player_entry`). Der alte Code verlässt sich an mehreren Stellen auf die Standardwerte von `main` (true, true, true: 0031/0040/0071, nachgelesen).
+    (a) Neue Athleten setzen die Schalter nicht ausdrücklich. Betroffen sind `createPlayerAsAT` (13555e0 `src/app/hub/actions.ts:514-527`, nur `team_id, gender, birthdate`), der Kader-Import (`src/app/admin/players/import-actions.ts:170-186`) und die Auto-Anlage im Diagnostik-Import (`src/app/admin/progress/diagnostics-actions.ts:225-240`). Der Trigger `handle_new_user` (0140) setzt sie auch nicht. Nur `admin/players/actions.ts:146/149` setzt sie ausdrücklich. Folge: Neue Athleten bekommen `collect_acwr = false`, und der alte Code (`lib/trainingDay.ts:105`) fragt beim Abschluss keine Dauer und keine RPE ab. Das ist eine stille Lücke in der Belastung, die Familie „Leerwert als Messwert“.
+    (b) Der alte Code schreibt Einstellungen per Upsert ohne `acwr_player_entry`: `wellness/actions.ts:31-35, 55-65, 83-92, 137-146` und `tracker/actions.ts:404, 464`. Für eine Mannschaft ohne Zeile legt das erste Speichern einer beliebigen Monitoring-Einstellung eine Zeile mit `acwr_player_entry = false` an. Die Selbsterfassung springt dann still von AN auf AUS. Damit stimmt der dritte Haken in 2.7 („alter Code: AN“) nur bis zum ersten Speichern.
+    (c) Im Fenster zwischen Schritt 2 und 3 ist (a) folgenlos, weil der neue Code ohnehin AUS will. Der Kader-Import legt aber Mannschaften stillschweigend an (`import-actions.ts:84-99`, `getTeamId` fügt ein). Die Fensterregel „keine neue Mannschaft anlegen“ erkennt HG daran nicht.
+    · Trigger: HG rollt den Code nach dem Update zurück, und ein Athletiktrainer legt danach Athleten an oder speichert eine Monitoring-Einstellung einer neuen Mannschaft. Oder im Fenster läuft ein Kader-Import mit einer neuen Mannschaft. · Fix: In 2.7 als zweiten Haken „Rückweg 0136 einspielen“ aufnehmen. Er verliert nichts (Datei und Tabelle 2.6 sagen das selbst) und stellt die drei Standardwerte von `main` her, das heilt (a) und (b). Den dritten Haken entsprechend umschreiben. In die Fensterregel 2.3 „kein Kader-Import“ aufnehmen, oder „keine neue Mannschaft, auch nicht über den Kader-Import“. · Owner: storage (Fahrplan) · Class: b — das große Update (ath-pz7.2) fährt nach diesem Fahrplan, und sein Rückfallweg ändert sonst still, wessen Belastung erfasst wird · In diff: yes
+
+  - docs/grosses-update.md:359-365 (2.7, „mit zwei Einschränkungen“) — Problem: Nach dem Update schreibt der neue Code GPS-Zeilen mit `session_no = 2`. Der alte Code liest `load_entries` ohne `session_no` und legt je Tag einen Wert in eine Map: 13555e0 `src/lib/trackerLoad.ts`, `getParameterLoadMap`, `m.set(r.entry_date, …)`. Bei zwei Einheiten an einem Tag überschreibt die zweite Zeile die erste. Wochensummen, Matchload-Referenz und Korridor-Ampel rechnen dann still mit einer Einheit statt zwei, ohne Hinweis. Das ist falsch angezeigte Belastung, nicht nur ein gescheiterter Import. 2.7 nennt nur „GPS-Import und -Korrektur scheitern“. Den Rückweg 0152 sperrt genau dieser Fall (gewollt), dort ist er also kein Ausweg. · Trigger: Code zurück, nachdem eine zweite GPS-Datei für einen Tag importiert wurde (`rueckweg-vorher`: `gps_zeilen_zweite_einheit > 0`). · Fix: In 2.7 eine dritte Einschränkung: „Gibt es GPS-Zeilen einer zweiten Einheit (Abfrage `rueckweg-vorher`, Spalte `gps_zeilen_zweite_einheit`), zeigt der alte Code für diese Tage nur eine Einheit; Wochenwerte und Ampeln sind dort zu niedrig. HG entscheidet.“ Die Leser sind mechanisch zu suchen: `git grep 'from("load_entries")' 13555e0 -- src` ergibt 19 Stellen, ich habe nur `trackerLoad.ts` gelesen. · Owner: storage · Class: b — der Rückfallweg des großen Updates zeigt sonst falsche Belastungszahlen, ohne dass der Fahrplan es sagt · In diff: yes
+
+  - docs/grosses-update.md:457-466 (Abfrage `0133-zurueckholen`) — Problem: Das Zurückholen setzt jede Freigabe wieder ein, die je mit `auto_revoke` protokolliert wurde. Ob die Athletin danach selbst entschieden hat, prüft es nicht. Das Protokoll kennt `grant`, `revoke` und `auto_revoke` (0133:94), und der Code schreibt jedes Entziehen hinein (13555e0 `src/app/training/zyklus/actions.ts:78`). Fall: 0133 entzieht beim Wechsel automatisch. Die Betreuerin kommt zurück, die Athletin gibt neu frei und entzieht später selbst (`revoke`). Nach Rückweg und Zurückholen steht die Freigabe wieder da. Ist die Betreuerin zuständig, zeigt `cycle_can_see` (0141:51-68) ihr die Zyklusdaten (Art. 9) wieder, gegen den zuletzt erklärten Willen der Athletin. Der Block ist vorbestehend, im Diff kam nur die Marke dazu. Er gehört aber zum Rückweg 0133, den der Brief nennt. · Trigger: Zwischen Schritt 4 und einem späteren Rückweg 0133 entzieht eine Athletin eine Freigabe selbst, die vorher automatisch entzogen und danach neu erteilt worden war. · Fix: nur zurückholen, was zuletzt automatisch entzogen wurde: `insert into public.cycle_access_grants (player_id, staff_id, category) select distinct l.player_id, l.staff_id, l.category from public.cycle_access_log l where l.action = 'auto_revoke' and not exists (select 1 from public.cycle_access_log s where s.player_id = l.player_id and s.staff_id = l.staff_id and s.category = l.category and s.created_at > l.created_at) on conflict (player_id, staff_id, category) do nothing;`. Dazu im Text ein Satz: Zurückgeholte Freigaben wirken wieder, sobald die Betreuerin die Mannschaft erneut betreut (Stand `main`). Belegen in einer zurückgerollten Transaktion mit den Fällen „nur auto_revoke“ (zurück) und „auto_revoke, grant, revoke“ (bleibt weg). · Owner: storage · Class: b — das große Update bringt 0133 samt diesem Rückweg; der Fehler öffnet Gesundheitsdaten gegen eine Einwilligung, erreichbar erst nach Schritt 4 · In diff: no (vorbestehender Block, Abschnitt im Brief)
+
+  - docs/grosses-update.md:288-292 (2.4 Schritt 3) — Problem: Es fehlt der Zweig „Code geht nicht live“. Fälle sind ein Vercel-Build, der scheitert, ein Merge, der hängt, oder ein HG, der „Ready“ nicht bestätigen kann. Dann läuft der alte Code auf unbestimmte Zeit mit Schritt 2. GPS-Import und -Korrektur scheitern, und eine neue Mannschaft bekommt AUS statt AN. 2.3 regelt das Fenster nur als „eine Sitzung“, 2.7 nur „nach dem Update“. Für den Halt zwischen Schritt 2 und 3 steht nirgends, was gilt und wann es aufhört. · Trigger: Der Deploy scheitert nach Schritt 2. · Fix: In 2.4 ein Satz: „Geht der Code in dieser Sitzung nicht live: die Regeln aus 2.3 gelten weiter, bis er live ist; Meldung an mich. Muss GPS vorher wieder gehen: Rückweg 0152 (der alte Code läuft ja). Kein Rückweg der übrigen nötig.“ · Owner: storage · Class: b — ein fehlender Halt im Ablauf, den das große Update fährt · In diff: yes
+
+  - scripts/test-migrations.mjs:207 — Problem: `zeilen` sammelt jede Tabellenzeile `| NNNN |` im ganzen Fahrplan. Die Rückweg-Tabelle in 2.6 (grosses-update.md:317-332) enthält alle 14 Nummern. Die Übersicht 2.1 kann also fehlen, und die Prüfung bleibt grün. Die Aussage im Fahrplan (:35-36, „steht … in der Übersicht unten“), der Kopf des Skripts und der Storage-Bericht („jede andere Migration hat eine Zeile in der Übersicht“) versprechen mehr. Storages Gegenprobe entfernte „0145-Zeilen“, also beide, und zeigte das deshalb nicht. Kleinere Lücken: Zwei Dateien mit derselben Nummer überdecken sich in `vorhanden` (Z. 181-183), die erste wird nie geprüft. Der Selbsttest prüft nur `n >= 1`, nicht welche Meldung kommt (`team:conventions` § C). · Trigger: Beim Zurücksetzen nach dem Update (Abschnitt 3) bleibt die Rückweg-Tabelle stehen, oder die Übersicht verliert eine Zeile. · Fix: Zeilen nur zwischen `### 2.1 Übersicht` und der nächsten `###`-Überschrift zählen. Selbsttestfall „Zeile nur in einer anderen Tabelle → rot“. Doppelte Nummern als eigener Fehler. Meldungstext im Selbsttest prüfen. · Owner: storage · Class: h — Stärke eines Riegels; die Abnahme („weder Marke noch Fahrplan → rot“) hält (M8 unten) · In diff: yes
+
+  - docs/grosses-update.md:137-140, :305, :359-360 — Problem: Behauptungen, die die Probe nicht oder nur enger belegt.
+    (a) „jede Seite lud ohne Datenbank- oder Seitenfehler“: Der Bericht des Leads nennt 5 Abbrüche im Schnelllauf (einzeln wiederholt in Ordnung), Seiten mit Kennung nur soweit verlinkt und Demodaten ohne Sätze. Der Fahrplan lässt diese Grenzen weg.
+    (b) „Der alte Code läuft mit ihnen“ (2.7): Beobachtet ist nur der Stand nach Schritt 2. Mit 0153 und nach Rückweg 0133 lief die alte App nie.
+    (c) „Jeder [Rückweg] läuft in einer Transaktion (alles oder nichts)“: Belegt ist das mit `psql -1 -v ON_ERROR_STOP=1`. Für den SQL-Editor ist es so ungeprüft wie in :49-52 gesagt. Der Rückweg 0133 im Fahrplan (:443-448) ist keine Datei, hat kein `begin/commit` und kein `lock_timeout`. Ein `drop trigger … on public.profiles` kann hinter Lesern warten und dabei alle Profil-Leser blockieren.
+    · Trigger: HG liest die Sätze als geprüft. · Fix: (a) die Grenzen in einem Halbsatz; (b) „beobachtet am Stand nach Schritt 2“; (c) „mit psql geprobt, im Editor ungeprüft“; Rückweg 0133 in `begin; set local lock_timeout = '5s'; … commit;` fassen oder als Datei ablegen. · Owner: storage · Class: h — Wortlaut und Belegstärke, kein Ablauf bricht · In diff: yes
+
+  - docs/grosses-update.md:487-489, :379-384, :624-632 — Problem: Stellen, die halb umgestellt sind.
+    (a) Der Abschnitt 0153 sagt weiter, ob 0138 auf der echten Datenbank ist, sei „ungeprüft“. Schritt 1 vom 27.12. hat 0138 = true gezeigt.
+    (b) Abschnitt „0133 Schritt A – Code live“ hat einen eigenen Haken, obwohl Schritt 3 (2.4) dasselbe ist. Wer von oben nach unten abhakt, trifft ihn ein zweites Mal und kann einen zweiten Deploy vermuten.
+    (c) Nach Schritt 4 fehlt der Schlusscheck „Schritt 1 noch einmal, erwartet 21 true“. Die Abfrage kann das (Storage: 21/21 lokal).
+    · Trigger: HG folgt dem Text am Tag. · Fix: (a) auf den Stand vom 27.12. ändern; (b) in Schritt A „= Schritt 3, schon erledigt“; (c) Haken in 2.5 oder Abschnitt 3. · Owner: storage · Class: h — Genauigkeit des Fahrplans · In diff: yes (a/b: vorbestehender Text, den die neue Schritt-1-Abfrage überholt hat)
+
+  - docs/grosses-update.md:334-349 (`rueckweg-vorher`) — Problem: Die Verlustabfrage zählt nicht alles, was 2.6 als verloren nennt. Es fehlen die GPS-Einstellungen aus 0152 (`gps_referenz_ab`, `gps_min_minuten`, `gps_ersatz_referenz`, `gps_aufwaermen_zaehlen = false`) und `tracker_uploads.session_no`. Außerdem läuft sie nur auf dem vollen Stand. Hat HG einen Rückweg schon gefahren, scheitert sie an der ersten fehlenden Spalte. · Trigger: HG will vor dem zweiten Rückweg wissen, was der kostet. · Fix: die fehlenden Zähler ergänzen. Je Zähler mit `to_regclass`/`information_schema` absichern oder sagen: „nur vor dem ersten Rückweg“. · Owner: storage · Class: h — Hilfsabfrage · In diff: yes
+
+  - supabase/rueckweg/0134…0152 (Kopfzeilen „SETZT VORAUS: Der alte Code läuft wieder“) — Problem: Diese Voraussetzung steht nur im Text. Keine Datei bricht ab, wenn der neue Code noch läuft, und es gibt auch kein Kennzeichen, an dem sie es sehen könnte. Läuft z. B. Rückweg 0135 bei laufendem neuem Code, verschwinden Absagen, und die Startseite bricht. Läuft Rückweg 0136, legen neue Mannschaften und Athleten mit AN an, gegen HGs Entscheidung vom 27.11. · Trigger: Ein Rückweg wird in falscher Reihenfolge zu 2.7 gefahren. · Fix: In 2.6 oben fett „Erst Code zurück (2.7), dann ein Rückweg; HG bestätigt, dass Vercel den alten Stand ausliefert“. Eine Sperre in SQL ist nicht möglich, ein Satz genügt. · Owner: storage · Class: h — Verfahren, nichts bricht ohne Fehlbedienung · In diff: yes
+
+Class closed: n/a
+
+Evidence:
+- **Fahrplan** `docs/grosses-update.md` bei 0be5f60 ganz gelesen, als Ablauf von oben nach unten. Dazu der Diff 23f1240..0be5f60 aller 13 Dateien.
+  - Schritt 1, nachgezählt: true = 0137–0141 (5) + 0143, 0144 (2) + 0148, 0150 = 9; false = 0133–0136 (4) + 0142 + 0145–0147 (3) + 0149 + 0151–0153 (3) = 12. Das passt zum Stand vom 27.12.
+  - Schritt 2 hat 12 Haken (0134, 0135, 0136, 0142, 0145–0152).
+  - Die Strukturabfrage hat 16 Zeilen, nachgezählt. Jede liefert auf jedem Teilstand eine Zeile (`to_regclass`, Unterabfrage → null → ok false).
+  - Datenerwartungen gegen die Migrationen geprüft:
+    - `rpe_sichtbar = 0`: 0151:41 setzt Standard true, und 0136 fügt vor 0151 ein;
+    - `selbsterfassung_an = vorher + ohne_einstellungen`: 0136:46-49;
+    - `gps_nicht_einheit_1 = 0`: 0152:67.
+- **Rückwege, Text gegen Quelle:**
+  - 0135 `match_days_select` wörtlich gleich 0103:47-53.
+  - 0148 `profiles_select` wörtlich gleich 0043:58-64.
+  - 0152 `athlet_gps_tag`: Rumpf gleich 0147:56-97, per Node verglichen: `true 1441 1441`.
+  - Signaturen gleich den Migrationen: 0145 (uuid; uuid, uuid), 0146 (uuid, date, int), 0147 (uuid, date), 0151 (uuid, boolean, boolean).
+  - 0136: Standardwerte auf `main` sind true/true/true (0031:13, 0040:10, 0071:12).
+- **Sperren zwischen den Rückwegen:** `grep` über alle Migrationen nach den entfernten Spalten (`weight_left`, `athlete_gps_visible`, `rpe_verdeckt`, `training_absences`, Hersteller, Richtungswechsel, `gps_*`). Sie lesen nur 0145 (→ Sperre in 0134) und 0147/0152 (→ Sperre in 0147). `session_no` in 0146 ist `daily_loads.session_no` (0098), nicht `load_entries`. Weitere Sperren sind nicht nötig.
+- **Storages Fingerabdruck** (`storage/probe.mjs:49-79`, gelesen): Er deckt Regeln (cmd, roles, qual, with_check), Funktionen (md5 Rumpf, definer, volatil, config, ACL, Ergebnis, Sprache), Tabellen-ACL und RLS-Schalter, Spalten (Folge, Typ, not null, Standard, ACL, Kommentar), Schlüssel, Trigger und Indizes ab.
+  - Nicht abgedeckt sind Tabellen- und Funktionskommentare, Typen und Publikationen.
+  - Die vier gemeldeten Unterschiede nach allen Rückwegen stehen im Fahrplan.
+- **Rückweg 0133:** `cycle_can_see` ruft seit 0141:67 `cycle_staff_zustaendig`, das Streichen des `drop` ist also richtig. Die Prüfregel mit `auto_revoke` bleibt, sonst wären die Protokollzeilen ungültig. Die Akte (13555e0 `physio/akte/[playerId]/page.tsx`) prüft Sichtbarkeit über `buildAkte` mit Zeilenrechten. Zurückgeholte Freigaben öffnen also nichts über `main` hinaus, außer im Fall von F3.
+- **Alter Code 13555e0** mechanisch durchsucht (Ergebnisse in F1, F2):
+  - `git grep collect_acwr|show_acwr`, `createUser`, `from("monitoring_config")`, `from("load_entries")`, `cycle_access_grants`, `cycle_access_log`;
+  - ganz gelesen: `import-actions.ts`, `hub/actions.ts`, `diagnostics-actions.ts`, `wellness/actions.ts`, `trackerLoad.ts`, `freigabeServer.ts`.
+- **Mutation von Abschnitt 4**, nur Kopien des Fahrplans im Scratch: `mutation-fahrplan.mjs`, Läufe `node scripts/test-migrations.mjs` mit `FAHRPLAN=<kopie>`, nacheinander. Ergebnisse:
+  - M0 heil: exit 0;
+  - **M1** nur Zeile 0145 der Übersicht entfernt: **exit 0**;
+  - **M2** ganze Übersicht 2.1 entfernt: **exit 0**;
+  - M3 Haken 0145 in Schritt 2 entfernt: exit 1, „hat eine Zeile, aber keinen Schritt mit dem Dateinamen“;
+  - M4 unlesbarer Teil in der Marke: exit 1, „ist weder eine Nummer noch ein Bereich“;
+  - M5 Rückwärts-Bereich: exit 1, „laeuft rueckwaerts“;
+  - M6 Zeile für 0199: exit 1, „Tabellenzeile 0199, die Migration gibt es nicht“;
+  - M7 Marke umbrochen: exit 1 (0143/0144 „weder … noch“, fällt also sicher rot aus);
+  - M8 Übersicht **und** 2.6 ohne 0145: exit 1, „steht weder in der Marke … noch im Fahrplan“.
+  - Jeder Zweig von `pruefeFahrplan` kann also rot werden. Die Zeilenprüfung sieht aber nicht die Übersicht, sondern jede Tabelle (F5).
+- `node scripts/check.mjs migrations` an 0be5f60: „GRUEN – tsc und 1 Testskripte (13.1 s)“.
+- Projekt unberührt: `git rev-parse HEAD` = 0be5f6096e5b…; `git diff --exit-code --stat` ohne Ausgabe (exit 0); `git status --untracked-files=all --porcelain` ohne Ausgabe.
+
+Not checked:
+- Der SQL-Editor bei Fehler, mehreren Anweisungen und `begin/commit` (nicht erreichbar, steht im Fahrplan als ungeprüft).
+- Die echte Datenbank, außer dem gemeldeten Ergebnis von Schritt 1.
+- Ob jede Spalte einer 0136-Zeile dem entspricht, was der alte Code für „Zeile fehlt“ annimmt. Übernommen aus der Planprüfung (Runde 1, F4), nicht neu gelesen.
+- Die übrigen 18 Leser von `load_entries` im alten Code (F2 nennt nur `trackerLoad.ts`).
+- Die alte App mit 0153 und nach Rückweg 0133 (kann ich nicht starten).
+- Abschnitt 0153 selbst und `0153_rueckweg.sql`: nicht in diesem Diff, nur die neuen Sätze dazu.
+- `docs/aenderungen.md` (Docs-Durchgang folgt), Ladezeit und Statistik (kein Bezug).
+- Abschnitt 1 „Vorher“ (vorbestehend, nennt `integration/2026-11-07`). Ob der Branch noch existiert, konnte ich nicht nachsehen (siehe unten).
+
+Blocked tool calls: `git branch -a --list "*integration*"` (wollte prüfen, ob der in Abschnitt 1 genannte Branch existiert) → Hook `git_lead_only` (team-Plugin, „branch“ gilt als Schreibbefehl) → nicht wiederholt, nicht anders geprüft; der Punkt steht unter „Not checked“. Sonst keine.
+
+Leftovers (im Scratch, von mir angelegt, nicht entfernt): `mutation-fahrplan.mjs` und die Kopien `fahrplan-M0.md` … `fahrplan-M8.md` in /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-4r3-crit/critical/. Im Worktree nichts.
