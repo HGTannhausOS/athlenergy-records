@@ -1172,3 +1172,7 @@ GitHub startet keine Läufe (Entscheidung HG 27.12.2026: vorerst nur lokal teste
 ### Blocked tool calls
 
 Alle Berichte tragen das Feld; keine Sperre. Zwei Verstöße gegen den Brief, beide selbst gemeldet und ohne Folge: `sed -i` an einer Importzeile (Backend 2), ein lesender `git diff --stat` mit Namen des Sammelzweigs (Backend 3).
+
+### Gate B
+
+HG 27.12.2026: „Freigeben (Recommended)“. ath-laz als Nächstes; ath-cs5 Datenbank verbietet es (eigene Aufgabe); ath-a13 Entwürfe beim Abmelden löschen, mit Warnung (eigene Aufgabe).
