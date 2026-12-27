@@ -695,3 +695,222 @@ Blocked tool calls: none
 - **Colin Jung:** `injury_status = injured`, 0 Zeilen in `injuries` (Demodaten). Der Text in `AkteView.tsx:174` ist älter als dieser Task → ath-xq9.
 - **Konto anlegen über die App (Schritt 9):** nicht am Gerät gelaufen, das Gerät tippt kein Passwort. Beleg bleibt die Konten-Probe über die Auth-Schnittstelle (18 von 18). **Wochenmatrix (6e):** kein Block in den Demodaten; kommt im Gerätedurchgang von ath-pz7.15 mit, auf derselben Datenbank mit 0155.
 - **F7, Tempo:** `messe-browser.mjs` erreichte die Wochenansicht nicht. Eigene Messung (`evidence/ath-pz7.17/tempo.mjs`, als Athletiktrainer, `load_entries` der 1. Mannschaft, zwölf Wochen, 1 920 Zeilen, je 25 Läufe abwechselnd, Median): ohne Zusatzweg alt 17 ms, neu 23 ms; mit 30 ms Zusatzweg je Anfrage alt 93 ms, neu 135 ms. Kleine Abfrage (256 Zeilen): 1 statt 2 Anfragen, 44 gegen 42 ms. Bedingung aus F12 erfüllt: keine deutliche Verlangsamung.
+
+
+### Review, Runde 2
+
+## Critical review — ath-pz7.17
+Reviewing: diff at 3a70dc6 (`git diff 6542e3b..3a70dc6`: 250383b Storage-Korrekturen, 3a70dc6 Doku), depth deep, round 2
+Verdict: concerns
+
+Kurzfassung: Die Befunde F1 bis F6, F9 und F10 aus Runde 1 sind geschlossen. Bei F10 (e) ist nur der Wortlaut uneinheitlich. Keine der neuen Bedingungen lässt einen Verlust von `authenticated`, `service_role` oder `postgres` durch, und keine gibt einer Rolle wirksam mehr. Jeden Gewinn fängt 5a über den vollen Vergleich (full join). Der Rückweg nimmt genau zurück, was 0155 genommen und gegeben hat. Ein Fehler, den heute jemand erreicht, ist nicht dabei. Offen bleibt eine Achse der Klasse „eine andere Rolle verliert unbemerkt“: Die Ausnahme in 5a gilt für jede Rolle außer drei, und der Fahrplan sagt HG, genau diese Zeilen nicht zu melden (N1, b). Dazu kommen drei h-Punkte: Die Schlussprüfung des Rückwegs hat noch niemand rot gesehen (N2). `test-migrations` übersieht eine statische Vergabe in einem do-Block, per Mutation belegt (N3). Und der Fahrplan hat kleine Lücken bei Halt-Regeln und Vorab-Abfragen (N4).
+
+### Stand der Befunde aus Runde 1
+
+- **F1 (Fahrplan) — geschlossen.** `docs/grosses-update.md` @3a70dc6:
+  - (1) Abfragen a, b und c (Hook) stehen in 0155-A als `<!-- abfrage -->`-Blöcke, mit Halt-Regel „ich ≠ postgres / ich_superuser t“ und Nachher-Erwartung in 0155-C (a: 0 Zeilen; b: 28 Zeilen mit globaler Zeile `{postgres=X/postgres}`).
+  - (2) Die Liste der Meldungen steht in 0155-B, je Meldung mit „melden / nicht melden“.
+  - (3) Die 0154-Zählabfrage hat Soll vorher `1|19|2|0|0` und nachher `1|23|0|0|6`, dazu die Dauerformel. Die Beispiele habe ich mit Node nachgerechnet: 490,2 / 3762 / 9120 / 26790 / 9462 ms, Faktor 485/(30·86) = 0,188.
+  - (4) 0153-a2 hat den Satz zu `anon_exec f` nach 0155 und die Ausnahme in der Halt-Tabelle.
+  - (5) Schritt 1 hat die Zeilen 0154 und 0155 und den Satz „23 Zeilen, 9 true, 14 false“ (nachgezählt: 4+1+3+1+5 = 14). 2.6 hat die Zeilen 0154 und 0155, die Zahl 16 steht an allen vier Stellen, die Überschrift von 2.5 ist neu.
+- **F2 (Schritt 3 nie gelaufen) — geschlossen.** Storage hat in `f2-probe.txt` alle vier Zweige zurückgerollt durchgespielt: 4 Vergaben, 5a ohne Abweichung, s0 = s2 („weg 0, neu 0“). Den Aufbau `f2-aufbau.sql` habe ich gelesen: authenticated hat jedes der vier Rechte wirksam und ist „genannt: 0“. Das überflüssige Spaltenrecht aus Runde 1 kommt nicht mehr vor: Spaltenrechte auf teams 0, und die Bedingung `not has_table_privilege` steht in `0155_anon_ohne_rechte.sql:328`.
+- **F3 (Ausnahme in 5a) — geschlossen** für das, was Runde 1 verlangte:
+  - `genannt_vorher` steht in `0155:289-294`, die Ausnahme in `0155:423-426`.
+  - Für drei Rollen nennt die Meldung die Funktionen mit Namen (`0155:439-442`).
+  - Der Hook-Abbruch steht in `0155:405-413`.
+  - Abfrage c und der Blick ins Dashboard stehen in 0155-A.
+  - Mutation M4 (Storage, `f3-probe.txt`): alte Fassung EXIT 0, neue bricht ab, heile Fassung EXIT 0.
+  - Die weitere Achse dazu steht unter N1.
+- **F4 (Rückweg fasst alle Rollen an) — geschlossen.** Der Unterschied und die Prüfung gelten nur noch für `grantee in (0, anon)` (`0155_rueckweg.sql`, Schleife „Unterschied bei anon und PUBLIC“ und Schlussprüfung). Die Zeilen aus `gegeben_0155` werden gezielt zurückgenommen. Storage `f4-probe.txt`: Drei spätere Änderungen an authenticated bleiben stehen (weg 3, neu 1 = genau diese drei). Der alte Rückweg hatte zwei davon still zurückgenommen.
+- **F5 (test-migrations) — geschlossen** für (a) bis (c), mit eigener Mutation belegt (unten). Eine weitere Form auf derselben Achse ist offen: N3.
+- **F6 (Fehler auf späterer Seite ungetestet) — geschlossen.** Mutation M1 aus Runde 1 gegen den neuen Test: 3 von 120 rot, genau „<fn>: Fehler auf Seite 2 oder 3 wird geworfen, keine Teilmenge“ für alle drei Funktionen.
+- **F9 — geschlossen.** In `selectIn.ts` steht der Abschnitt „GRENZE: KEIN SCHNAPPSCHUSS“ (doppelt, fehlt, 416, eine Runde länger offen, Abhilfe). Der Code ist unverändert, laut Diff nur Kommentar.
+- **F10 — geschlossen.** (a) Neuer „geht“-Fall für die neue Funktion, Gegenprobe 7 rot (Storage). (b) MAINTAIN im W-Teil, Gegenprobe 8 rot (Storage). (c) Text und Prüfung zählen 4 Objekte (`probe === "4"`, gelesen). (d) Ohne `quote_ident`, in 0155 und im Rückweg. (e) Im Kopf von 0155 steht „an mich“, die neuen Stellen im Fahrplan sagen „an Claude“, ältere „an mich“. Gemeint ist beide Male dasselbe, ohne Folge. Die Frage hat Docs an den Lead gestellt.
+
+### Neue Befunde
+
+Findings:
+  - N1 · `supabase/migrations/0155_anon_ohne_rechte.sql:423-426` (Ausnahme in 5a), `docs/grosses-update.md` 0155-B (Meldung „Ausnahme: …“: „in Ordnung, **nicht** melden“) und 0155-C (Nachher-Abfragen nur für anon/PUBLIC)
+    Problem: Die Ausnahme duldet den Verlust von EXECUTE (nur über PUBLIC oder anon) bei **jeder** Rolle außer `authenticated`, `service_role` und `postgres`, nicht nur bei den 25 Systemrollen, die lokal vorkommen. Gibt es auf der echten Datenbank eine weitere Rolle, die HG oder ein Dienst angelegt hat und die eine Funktion in `public` über PUBLIC ausführt, verliert sie das Recht. Man sieht es dann nur als NOTICE-Zeile. Ob der Editor sie anzeigt, ist ungeprüft. Wenn ja, sagt der Fahrplan „nicht melden“. Die Nachher-Abfragen a und b sehen nur anon und PUBLIC. Ein verwandter Fall, nur wenn es den Hook gibt: Ruft ein Auth-Hook mit `security invoker` eine Hilfsfunktion in `public` auf, die `supabase_auth_admin` nur über PUBLIC hatte, fällt das unter dieselbe stille Ausnahme. Abfrage c prüft nur die Funktionen der Form `f(jsonb) returns jsonb`.
+    Trigger: Die echte Datenbank hat eine Rolle außerhalb dieser Liste. Lokal gibt es genau 15 Rollen ohne `pg_`-Präfix, alle bekannt (gelesen, `pg_roles`). Vermutung, ich kann sie nicht prüfen: Live gibt es keine weitere Rolle, die Funktionen in `public` nutzt. Diese Abfrage bestätigt oder widerlegt es: `select rolname from pg_roles where rolname !~ '^pg_' and rolname not in ('anon','authenticated','authenticator','dashboard_user','pgbouncer','postgres','service_role','supabase_admin','supabase_auth_admin','supabase_etl_admin','supabase_functions_admin','supabase_privileged_role','supabase_read_only_user','supabase_replication_admin','supabase_storage_admin') order by 1;` Lokal ergibt sie 0 Zeilen, abgeleitet aus der Rollenliste.
+    Fix (eins von beidem):
+    - (a) In 5a die Ausnahme auf `v.rolname ~ '^pg_'` oder die zehn genannten Supabase-Rollen beschränken. Jede andere Rolle bricht dann mit Namen ab, wie jeder Verlust heute auch.
+    - (b) Die Abfrage oben als Haken in 0155-A: erwartet 0 Zeilen, sonst Ausgabe an Claude. Dazu in 0155-B: „Ausnahme-Zeile einer Rolle, die nicht in der Liste der 25 steht: melden.“ Bei einem Hook (Abfrage c mit Zeilen): Ausgabe an Claude, damit jemand die Funktionen prüft, die der Hook ruft.
+    Owner: storage (a) oder docs (b) · Class: b — das große Update, der nächste geplante Schritt, spielt 0155 auf der echten Datenbank ein, und der Fahrplan weist HG an, genau die Zeilen zu übergehen, die einen solchen Verlust zeigen würden · In diff: yes
+
+  - N2 · `supabase/rueckweg/0155_rueckweg.sql`, Abschnitte „Prüfung: anon und PUBLIC wieder wie gesichert“ und „keine Vergabe aus Schritt 3 steht noch“
+    Problem: Gelesen ist die Prüfung dicht. Sie läuft über jedes gesicherte Objekt, das es noch gibt, vergleicht in beide Richtungen mit `except`, auch das Weitergaberecht, und ist nicht leer erfüllbar: `ist` ist nur bei fehlenden Objekten NULL. Rot gesehen hat sie aber noch niemand. Der einzige Fehlschlag in `f2-probe.txt` war ein ERROR („g.art is ambiguous“), also ein Absturz und kein Urteil. Nach Konvention A und C zählt eine Kontrolle erst, wenn eine Mutation sie rot macht. Ich durfte auf der lokalen Datenbank nichts schreiben und habe die Mutation deshalb nicht selbst laufen lassen.
+    Trigger: Eine spätere Änderung am Rückweg stellt anon nicht mehr her, und die Prüfung meldet trotzdem „wieder wie vor 0155“.
+    Fix: Storage lässt zurückgerollt zwei Mutationen laufen: (1) In der Unterschied-Schleife nur `y.grantee in (0)` geben, also anon nicht. Erwartet: Abbruch „Stand nicht wiederhergestellt“ mit Zeilen `proc … anon` bzw. `rel … anon`. (2) Den Block „Was Schritt 3 gegeben hat“ auslassen, nach dem F2-Aufbau. Erwartet: vier Zeilen „gegeben … steht noch“. Die Ausgaben gehören zu den Belegen.
+    Owner: storage · Class: h — Kontrolle unbewiesen, das Verhalten selbst ist gelesen richtig und per s0 = s2 belegt · In diff: yes
+
+  - N3 · `scripts/test-migrations.mjs:378-383` (`vergabenAnAnon`)
+    Problem: Eine statische Vergabe in einem do-Block oder Funktionsrumpf wird nicht erkannt. Der Filter verlangt, dass das Stück nach dem Teilen an `;` mit `grant` beginnt, und `do $$ begin grant select on public.profiles to anon; end $$;` beginnt mit `do`. Der Kopf nennt nur dynamisches SQL als Lücke. Mutation V3 auf der Kopie (0156 mit genau diesem Block, sonst heil): „OK – 445 Pruefungen gruen (156 Migrationen)“, Exitcode 0.
+    Trigger: Eine Migration ab 0156 vergibt in einem do-Block an anon. Fangen würde das `angriffe.mjs` Abschnitt 0, aber nur, wenn ihn jemand laufen lässt. Der CI-Job `datenbank` startet derzeit nicht, laut Beads-Notiz vom 27.12. (GitHub-Limit).
+    Fix: Vor dem Prüfen `begin`/`do $… $` abschneiden, also jedes Stück ab dem letzten `\bgrant\b` prüfen. Oder `grant … to … anon|public` irgendwo im Stück als Fund werten. Dazu ein Selbsttestfall „Vergabe im do-Block“. Oder die Lücke im Kopf neben dem dynamischen SQL benennen.
+    Owner: storage · Class: h — Prüfwerkzeug könnte stärker sein; die Rechteprobe deckt den Fall, sobald sie läuft · In diff: yes
+
+  - N4 · `docs/grosses-update.md` 0155-A/B, Schritt 1 (Zeile 0155); kleine Lücken, keine davon lässt einen falschen Stand durch
+    - (a) Abfrage a, erster Teil, erwartet `postgres | f | 0`, aber für `erweiterungsobjekte_in_public` ≠ 0 steht keine Regel da. Die Halt-Regel nennt nur `ich` und `ich_superuser`. Vorschlag: „≠ 0: Ausgabe an Claude, nicht einspielen“.
+    - (b) Hatte `authenticated` ein Tabellen-, Spalten- oder Sequenzrecht nur über **PUBLIC**, dann hatten es auch alle Systemrollen und die pg_-Rollen so. Die verlieren es, und dieser Verlust ist keine Ausnahme. 0155 bricht dann sicher ab. Storage musste den Systemrollen im F2-Aufbau deshalb das Recht ausdrücklich geben (`f2-aufbau.sql:10-35`). Der Tabellenzweig von Schritt 3 kommt also live nie zum Ende eines Laufs, wenn PUBLIC der Weg war. Der Fahrplan nennt diesen Abbruch unter „Bekannt“ nicht. Vorab erkennbar wäre er an Zeilen `tabelle|…|PUBLIC|…` oder `spalte|…|PUBLIC|…` in Abfrage a, aber dafür steht dort keine Regel. Folge: HG hält erst an, wenn 0155 abbricht (sicher, nichts geändert). Vorschlag: In Abfrage a „eine Zeile `tabelle` oder `spalte` mit `PUBLIC`: Ausgabe an Claude, 0155 bräche ab“. Und die Frage aus dem Storage-Bericht entscheiden: die Ausnahme auch auf Tabellen ausdehnen, ja oder nein.
+    - (c) Hook-Haken: „Steht eine Zeile mit `ausdruecklich` = `f`: vor 0155 `grant execute … to supabase_auth_admin`“. Das gilt auch bei `auth_admin_darf` = `f`. Dann gewinnt `supabase_auth_admin` ein Recht, das es vorher nicht hatte, und 0155 bräche dort gar nicht ab: Ein Verlust setzt `auth_admin_darf` t voraus (`0155:409`). Vorschlag: „Zeile mit `auth_admin_darf` t und `ausdruecklich` f“.
+    - (d) Schritt 1, Zeile 0155, prüft `lesbare_spieler()`, aber nicht `betreute_spieler()`. Nach einem erneuten 0153 steht sie weiter auf true, obwohl anon EXECUTE auf `betreute_spieler()` wieder hat (Storage, `wiederholung-0153.txt`). Die Regel „danach 0155 noch einmal“ steht im Text, Schritt 1 erinnert aber nicht daran. Vorschlag: `and not has_function_privilege('anon', 'public.betreute_spieler()', 'execute')` ergänzen, aber erst, wenn 0153 sicher da ist. Sonst bricht die Abfrage an der fehlenden Funktion ab, also besser über `to_regprocedure` absichern.
+    - (e) (outside the list, 5b unverändert seit Runde 1) 5b bricht ab, wenn PUBLIC oder anon `CREATE` auf das Schema `public` hat (`0155:471-473`), und 0155 entzieht das nicht. Lokal ist das nicht so (`=U/pg_database_owner`, gelesen). Bei einem Projekt, das von Postgres 14 hochgezogen wurde, kann es noch so sein. Vermutung, ungeprüft. Diese Abfrage bestätigt oder widerlegt es: `select nspowner::regrole, nspacl from pg_namespace where nspname = 'public';` Ein `=UC/` oder `anon=UC/` im Ergebnis heißt: 0155 bricht ab. Vorschlag: als dritte Spalte in Abfrage a, erster Teil, mit Regel.
+    Owner: docs (a–e), storage (Entscheidung zu b) · Class: h — jede führt zu einem sicheren Halt oder einer fehlenden Erinnerung, keine lässt einen falschen Stand durch. (c) gäbe einer Systemrolle ein Recht, aber nur, wenn es live überhaupt eine solche Funktion gibt (lokal 0; die Migrationen enthalten keine Funktion mit einem jsonb-Argument und Rückgabe jsonb, `git grep`) · In diff: yes
+
+Class closed: nein. Für die Klasse „eine Rolle außer anon verliert oder gewinnt unbemerkt ein Recht“ gilt:
+- **Geschlossen:**
+  - jeder Gewinn: 5a vergleicht wirksame Rechte aller Rollen über einen full join;
+  - jeder Verlust bei `authenticated`, `service_role` und `postgres`: keine Ausnahme;
+  - jeder Verlust auf Tabellen, Spalten, Sequenzen, dem Schema und Typen: keine Ausnahme;
+  - jeder Verlust, bei dem die Rolle selbst in der Rechteliste stand: M4;
+  - der Hook selbst: Abbruch;
+  - der Rückweg bei anderen Rollen: F4-Probe.
+- **Offen:**
+  - (1) Rollen außerhalb der bekannten 25 verlieren EXECUTE nur über PUBLIC, ohne Abbruch und mit der Anweisung „nicht melden“ (N1);
+  - (2) Hilfsfunktionen eines Auth-Hooks, nur wenn es einen gibt (N1);
+  - (3) künftige Funktionen, die `postgres` in anderen Schemata anlegt, haben kein PUBLIC-EXECUTE mehr. Das ist benannt und eine Entscheidung zu Gate B, keine unbemerkte Änderung.
+
+Evidence:
+  - **Punkt 2, 0155** (gelesen @3a70dc6, `git show`):
+    - Schritt 3, vier Zweige (`0155:304-366`): Jeder gibt nur, wenn (i) `has_*_privilege` t, (ii) die Rolle mit dem Recht nicht in der ACL steht und (iii) PUBLIC oder anon mit genau dem Recht dort steht. Spalten zusätzlich nur bei `attacl is not null` und `not has_table_privilege`. Die Eigentümer sind ausgenommen.
+    - Wirksam mehr gibt keiner der Zweige. Eine Vergabe aus Schritt 3 an eine Rolle, die das Recht vorher über eine dritte Mitgliedschaft hatte, ist nur ein überflüssiger Eintrag, und einen wirksamen Gewinn irgendeiner Rolle fängt 5a.
+    - Scheitert ein `grant` still (fremder Eigentümer, WARNING), bricht 5a oder 5b ab.
+    - `gegeben_0155`: Der Primärschlüssel mit `on conflict do nothing` hält einen zweiten Lauf ohne doppelte Zeilen. RLS ist an, `revoke` von public, anon, authenticated und service_role.
+    - Der Hook-Abbruch steht vor der allgemeinen 5a-Prüfung und greift nur bei `v.hat and not h.hat`, also nur bei einem echten Verlust.
+    - Nebenbefund zu N4 (b): Die PUBLIC-Fälle der drei Relationszweige führen live immer in den 5a-Abbruch.
+  - **Punkt 3, Rückweg** (gelesen):
+    - Unterschied und Prüfung gelten nur für PUBLIC und anon. Entzogen wird vor dem Geben (`order by 1 desc`: „weg“ vor „dazu“). Das Weitergaberecht ist beachtet.
+    - Die Vergaben aus Schritt 3 werden erst nach dem Wiederherstellen zurückgenommen.
+    - Objekte, die fehlen, werden übersprungen und gezählt.
+    - Zweiter Lauf von 0155: Die Sicherung bleibt beim Stand vor dem ersten Lauf, neue Objekte werden beim zweiten Lauf mitgesichert. Die Zeilen in `gegeben_0155` bleiben nach dem Rückweg stehen und werden bei einem neuen Lauf wieder getroffen (`on conflict`). Das ist folgerichtig.
+    - Rückweg 0153/0138: Beide enthalten kein `grant`, kein `revoke` und kein `drop function` (`git grep`). `betreute_spieler()` bleibt also bestehen, und die Sicherung passt.
+    - Den Beleg für s0 = s2 hat Storage geliefert (`f2-probe.txt`, `f4-probe.txt`, gelesen), aber keine Mutation der Schlussprüfung (N2).
+  - **Punkt 4, Fahrplan:** Den ganzen Diff des Fahrplans gelesen. Die Erwartungen habe ich gegen die Messungen von Storage und lokal mit einzelnen `select` geprüft (`begin read only … rollback`, über `docker exec … psql -U postgres`, ohne URL):
+    - Abfrage b vorher 27 / nachher 28 Zeilen: in `abfragen-0155.txt` gezählt (Zeilen 15–41 / 47–74). Die globale Zeile `postgres|(alle Schemata)|f|{postgres=X/postgres}` ist da.
+    - Abfrage a vorher: 10 Zeilen wie im Fahrplan; nachher 0 Zeilen (`abfragen-0155.txt`).
+    - Lokal jetzt: Schritt-1-Zeilen 0154 = t und 0155 = t; Hook-Abfrage 0 Zeilen; `gegeben_0155` 0 Zeilen; `vor_0155` 142 Zeilen.
+    - 0154-Zählabfrage lokal jetzt `1|23|0|0|6` (Soll nachher).
+    - 0153-a2 lokal jetzt `t|t|f|f|t` für beide Funktionen (Fahrplan: „lokal nach 0155 gelaufen“).
+    - Meldungen: `reset-2.log:254-286` hat 25 Ausnahme-Zeilen mit N = 33 und Namen bei den drei Rollen, die zwei „außerhalb“-Zeilen und keinen „Hinweis“. Der zweite Lauf (`wiederholung-0153.txt`) hat 0 Ausnahme-Zeilen. Der Fahrplan verlangt keine bestimmte Zahl, also kein falscher Halt.
+    - In beiden Läufen kommen zusätzliche NOTICE vor („schema pg_temp does not exist, skipping“, „relation … already exists, skipping“), die der Fahrplan nicht nennt. Harmlos, nur zur Kenntnis.
+    - Reihenfolge 2.1/2.5 (0133, 0153, 0154, 0155), Wiederholungsweg und 2.6 („nur mit 0155 vorher“, „Rückweg 0154 und 0155 unabhängig“): stimmig mit 0155 und den Rückwegen.
+  - **Punkt 5, Prüfungen.** Eigene Mutationen auf einer Kopie von 3a70dc6 (`git archive` → `kopie2/`, `node_modules` verlinkt), je ein Lauf, zurückgenommen per Edit:
+    - Basis `test-migrations`: „OK – 443 Pruefungen gruen (155 Migrationen)“.
+    - TM-a (fehlende Entzugsdatei → `return []`): Exit 1, genau „FAIL Selbsttest anon: Entzugsdatei fehlt“.
+    - TM-d (Prüfung „entzieht anon nicht mehr“ aus): Exit 1, genau „… Entzugsdatei entzieht anon nichts mehr“.
+    - TM-c (`nurCode` statt `nurCodeOhneQuotes` in `vergabenAnAnon`): Exit 1, genau „… neue Vergabe an "anon" in Anfuehrungszeichen“.
+    - TM-b (`public.` wieder Pflicht): Exit 1, genau „… neue Funktion ohne Schema, ohne grant“.
+    - Mit Probe-Zeile und Haken für `0156_probe.sql` im Fahrplan der Kopie: heile 0156 mit Funktion und grant → „OK – 445“. V3 (statische Vergabe an anon im do-Block) → „OK – 445“, Exit 0 → N3.
+    - `test-selectall`: heil „OK – 120 Pruefungen gruen“. Mit `SELECTIN=selectIn_m1.ts` (Runde 1, spätere Seiten verschlucken Fehler; der Code von `selectIn.ts` ist seit 6542e3b unverändert): Exit 1, 3 von 120, genau die drei neuen „Fehler auf Seite 2 oder 3 …“. Die zweite neue Prüfung („erste Seite kam an“) stellt sicher, dass die Attrappe wirklich erst ab Offset 1000 versagt.
+    - `angriffe.mjs` Abschnitt 0: den Diff maskiert gelesen (in eine Datei im Scratch-Ordner umgeleitet, URLs gezählt: 0, dann `sed` mit ausgeblendeten URLs). Den neuen „geht“-Fall `authNeuFn`, MAINTAIN ab 170000 und `probe === "4"` habe ich gelesen. Nicht laufen lassen (Auftrag). Für Gegenprobe 7 und 8 gilt der Storage-Bericht (`angriffe-gegen-7.txt`, `angriffe-gegen-8.txt`, nicht geöffnet).
+  - **Repo unverändert:** `git -C <worktree> diff --exit-code` ohne Ausgabe, Exit 0. `git -C <worktree> status --untracked-files=all --short` ohne Ausgabe.
+
+Not checked:
+  - Keine Schreibprobe auf der lokalen Datenbank (Auftrag). Deshalb keine eigene Mutation der Schlussprüfung des Rückwegs (N2), des Hook-Abbruchs, von 5a und Schritt 3. Dafür gelten die Proben von Storage (`f2`, `f3`, `f4`), die ich gelesen und nicht wiederholt habe.
+  - `angriffe.mjs`, `messwerte-rechte.mjs`, `pruefe.mjs`: nicht laufen lassen (Auftrag).
+  - Die echte Datenbank: Rollen, Hooks, Schema-ACL, Postgres-Version, ob der SQL-Editor NOTICE anzeigt.
+  - F7 (Gerät) und F8 (ath-9ys): nicht noch einmal (Auftrag). Außerdem nicht geprüft: `ARCHITEKTUR.md`, `docs/aenderungen.md`, `docs/befunde.md`, `docs/fehlerarchiv.md`. Sie gehören nicht zu Punkt 4.
+
+Blocked tool calls:
+  - Read von `.claude/skills/migration/SKILL.md` Zeilen 1–109 (Skill `migration`, §5 ausgelassen) → die Ausgabe enthielt eine Zugangsangabe (Verbindungs-URL mit lokalem Passwort, Zeile 40 in §2) → nicht wiederholt, nicht verwendet, nicht zitiert.
+  - Sonst wurde kein Aufruf verweigert.
+  - Abweichung ohne Verweigerung: Mein erster Basislauf von `test-migrations.mjs` lief versehentlich im Worktree (Stand 96cff9b), nicht in der Kopie, und war mit `; echo` verkettet. Ausgabe in `r2-tm-basis.txt`, Exit 0. Nur lesend, ohne Wirkung auf das Repo (siehe Nachweis oben). Gewertet habe ich ihn nicht.
+
+Leftovers (alle im Scratch-Ordner `/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-pz717-crit/critical/`):
+  - `r2-3a70dc6.tar`, das Archiv der Kopie;
+  - `kopie2/`, die Kopie von 3a70dc6 mit Symlink `node_modules`. Darin `supabase/migrations/0156_probe.sql` in der Form V3 und zwei Probe-Zeilen in `docs/grosses-update.md`. `scripts/test-migrations.mjs` ist wieder heil;
+  - `r2-angriffe-diff.txt`, der Diff mit lokaler Probe; 0 Zeilen mit `://`;
+  - `r2-tm-basis.txt`.
+  - Dazu ein `selall-*`-Ordner je Lauf von `test-selectall.mjs` in `$TMPDIR` (so verhält sich das Skript).
+  - Die Shell steht zuletzt in `kopie2/`.
+
+
+### Entscheidung des Leads nach Runde 2
+Kein Befund der Klasse a. N1 bis N4 gehen in einen kleinen Durchgang (storage 3), den der Lead gegen Diff und Prüfungen abnimmt; keine Runde 3. N1 auf beiden Wegen (Ausnahme nur für bekannte Rollen, Abfrage im Fahrplan). N4 (b): Die Ausnahme wird nicht auf Tabellen erweitert, ein sicherer Abbruch ist richtig.
+
+
+## Storage report — ath-pz7.17 (Durchgang 3, nach Review-Runde 2: N1–N4)
+
+Did:
+- **N1, Weg (a)** in `supabase/migrations/0155_anon_ohne_rechte.sql`:
+  - Die Ausnahme in 5a gilt nur noch für `v.rolname ~ '^pg_'` und die zehn genannten Supabase-Rollen: authenticator, dashboard_user, pgbouncer, supabase_auth_admin, supabase_etl_admin, supabase_functions_admin, supabase_privileged_role, supabase_read_only_user, supabase_replication_admin, supabase_storage_admin. Bisher galt sie für alle außer `authenticated`, `service_role` und `postgres`.
+  - Jede andere Rolle läuft in den allgemeinen Abbruch von 5a, mit Rolle und Funktion je Zeile. Der Abbruchtext sagt jetzt auch, was zu tun ist: Ausgabe an Claude, HG entscheidet, dann `grant execute … to <rolle>` und 0155 noch einmal.
+  - Kopf korrigiert: Abschnitt AUSNAHMEN und Kommentar zu 5a. Der Kopf nennt die drei Abbrüche, die bleiben: eine fremde Rolle, eine Rolle in der Rechteliste und Tabellen-, Spalten- oder Sequenzrechte nur über PUBLIC. Die Ausnahme gilt bewusst nicht für Tabellen (Entscheidung des Leads).
+- **N1, Weg (b), und N4** in `docs/grosses-update.md` (Abschnitt 0155):
+  - Neue Abfrage d (`<!-- abfrage: 0155-rollen -->`): Rollen außerhalb der bekannten. Dazu ein Haken in 0155-A: erwartet 0 Zeilen, sonst Halt und Ausgabe an Claude.
+  - Abfrage c: Jede Zeile heißt Halt und Ausgabe an Claude, damit jemand die Funktionen prüft, die der Hook aufruft. Das grant braucht nur eine Zeile mit `auth_admin_darf` t **und** `ausdruecklich` f (N4 c). Bei `auth_admin_darf` f kein grant.
+  - (a) Regel für `erweiterungsobjekte_in_public` ≠ 0: Halt, Ausgabe an Claude.
+  - (b) Regel für Zeilen `tabelle` (auch Typ `S`) oder `spalte` mit PUBLIC in Abfrage a: Halt, weil 0155 abbräche. Unter „Bekannt“ in 0155-B steht jetzt eine Liste mit fünf sicheren Abbrüchen, darunter dieser.
+  - (d) Schritt 1, Zeile 0155: zusätzlich `not coalesce(has_function_privilege('anon', to_regprocedure('public.betreute_spieler()'), 'execute'), false)`. Fehlt die Funktion, bricht die Abfrage nicht ab. Dazu ein Satz unter Schritt 1.
+  - (e) Neue Spalte `create_auf_public` in Abfrage a, erster Teil: CREATE auf das Schema public für PUBLIC oder anon. Erwartung jetzt `postgres | f | 0 | 0`, Regel: ≠ 0 heißt Halt.
+  - Meldungen in 0155-B: Ausnahme-Zeilen stehen nur noch für die zehn Rollen und die `pg_`-Rollen.
+  - Der Kopf von 0155 hat jetzt die Abfragen a, b, c und d mit denselben Regeln. Die Texte von a, Hook und Rollen sind wortgleich mit dem Fahrplan (Präfix `--   `), maschinell verglichen (unten).
+- **N3** in `scripts/test-migrations.mjs` (`vergabenAnAnon`):
+  - Jedes an `;` geteilte Stück wird ab seinem **letzten** `\bgrant\b` geprüft, nicht mehr nur Stücke, die mit `grant` beginnen. So wird auch eine Vergabe in einem do-Block oder Funktionsrumpf erkannt.
+  - Vorher fallen `with grant option`/`with admin option` und `granted by …` weg. Steht direkt vor diesem `grant` ein `revoke` (`revoke grant option for`), zählt das Stück nicht. Ein Stück ohne `to` zählt nicht.
+  - Kopf: Die do-Block-Form ist jetzt abgedeckt, die Grenze „dynamisches SQL“ ist mit `execute 'grant …'` genauer benannt.
+  - Fünf neue Selbsttestfälle: „Vergabe im do-Block“ und „Vergabe im Funktionsrumpf“ (müssen melden), „revoke grant option fuer anon ist keine Vergabe“, „with grant option an authenticated“ und „Vergabe nur in dynamischem SQL (benannte Grenze)“ (dürfen nicht melden).
+- `supabase/rueckweg/0155_rueckweg.sql`: **unverändert**. N2 verlangte nur die Mutationen, die Datei hielt beiden stand.
+- Lokale Datenbank: kein Reset. Die neue 0155 lief ein zweites Mal (nicht zurückgerollt), siehe Evidence.
+
+Why:
+- N1 (a) statt nur (b): Ein Verlust bei einer unbekannten Rolle wird so zum Abbruch, der nichts ändert, statt zu einer NOTICE, die der Fahrplan überging. Abfrage d (b) zeigt dieselbe Rolle schon vor dem Einspielen. So hält HG an, bevor 0155 abbricht.
+- Tabellen: Die Ausnahme bleibt bewusst auf EXECUTE beschränkt (Entscheidung des Leads). Der Abbruch ist sicher. Abfrage a macht ihn jetzt vorab sichtbar.
+- N3: Der do-Block war die einzige statische Form, die die Prüfung noch übersah. Die Rechteprobe in `angriffe.mjs` fängt den Fall auch, aber nur, wenn sie läuft, und die CI startet derzeit nicht.
+
+Interface: keine Änderung für backend oder frontend. Keine Tabelle, keine Spalte, keine Funktion neu oder anders. 0155 wirkt auf der lokalen Datenbank genau wie vorher (Abzug byte-gleich). Neu ist nur, wann sie abbricht, dazu kommen Abfrage d und die Spalte `create_auf_public` im Fahrplan.
+
+Evidence (lokal, Demo-Daten, Postgres 17, als postgres, Superuser f. Proben über `probe.mjs`: eine Transaktion, am Ende rollback, `docker exec … psql -U postgres`, keine URL. Ausgaben im Scratch-Ordner):
+- **N1, Probe mit erfundener Rolle** (`n1-neu-mit-rolle.txt`). Ablauf: Rückweg (Stand vor 0155), `create role zz_dienst nologin`, dann `VORHER zz_dienst darf are_friends: true, genannt: 0`, dann die neue 0155:
+  `ERROR: 0155 abgebrochen: 33 Rechte anderer Rollen haetten sich geaendert. Nichts wurde geaendert. (Verliert eine Rolle ausserhalb …)`, darunter 20 Zeilen `zz_dienst proc public.<funktion> EXECUTE: vorher t, nachher f`. Die 33 Abweichungen gehören alle zu zz_dienst, die 25 bekannten Rollen erscheinen nicht. EXIT 3.
+- **N1, Gegenprobe mit der alten 0155** (`0155-vor-p3.sql` = Stand 3a70dc6, `n1-alt-mit-rolle.txt`): gleicher Aufbau, dann `NOTICE: 0155: Ausnahme: zz_dienst fuehrt 33 Funktionen in public nicht mehr aus …`, „Selbstpruefung ohne Abweichung“ und `ALT NACHHER zz_dienst darf are_friends: false`, EXIT 0. Das ist genau der Befund N1.
+- **N1, ohne die Rolle** (`n1-neu-ohne-rolle.txt`): Abzug s0, Rückweg, neue 0155, Abzug s1. Ergebnis: 25 Ausnahme-Zeilen (10 Supabase-Rollen und 15 `pg_`-Rollen, je 33), „Selbstpruefung ohne Abweichung“, EXIT 0, **s0 → s1: weg 0, neu 0** bei 25 756 Zeilen.
+- **N2, Mutation R1** (`rueckweg-r1.sql`, erzeugt von `mut-rueckweg.mjs`, jede Ersetzung genau einmal geprüft): Im Zweig „dazu“ steht `y.grantee in (0)`. Ergebnis (`n2-r1.txt`): „34 Rechte … zurueckgestellt“, dann `ERROR: 0155-Rueckweg abgebrochen: Stand nicht wiederhergestellt. Nichts wurde geaendert.` mit **124 Zeilen: 83 `rel`, 38 `proc`, 3 `defacl`**. Das sind genau die Objekte, bei denen `anon` in der Sicherung steht (83 Tabellen, 38 Funktionen, Standardrechte in public für r, S und f). Beispiel: `proc public.analytics_attendance(…): ist {postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres,=X/postgres}, soll {=X/postgres,postgres=X/postgres,anon=X/postgres,…}`. EXIT 3.
+- **N2, Mutation R2** (`rueckweg-r2.sql`: `if false and …` vor dem Block „Was Schritt 3 gegeben hat“), nach dem F2-Aufbau (`n2-r2.txt`). Ablauf: Rückweg, `f2-aufbau.sql` (`AUFBAU wirksam: true true true true | genannt: 0`), neue 0155 mit vier `grant … to authenticated` und „4 Rechte ausdruecklich gegeben“, `GEGEBEN_0155: 4`, dann R2. Ergebnis: „753 … zurueckgestellt, 0 Vergaben … zurueckgenommen“, dann `ERROR: … Stand nicht wiederhergestellt` mit genau vier Zeilen:
+  `gegeben rel public.teams  an authenticated SELECT steht noch`,
+  `gegeben att public.profiles consent_accepted_at an authenticated UPDATE steht noch`,
+  `gegeben seq public.zz_f2_seq  an authenticated USAGE steht noch`,
+  `gegeben proc public.are_friends(uuid,uuid)  an authenticated EXECUTE steht noch`. EXIT 3.
+- **N2, heiler Rückweg im selben Aufbau** (`n2-heil.txt`): „753 … zurueckgestellt, 4 Vergaben aus Schritt 3 zurueckgenommen“, „anon und PUBLIC wieder wie vor 0155 …“, EXIT 0, **s0 → s2: weg 0, neu 0** bei 31 682 Zeilen.
+- **N3, Test** (`node scripts/test-migrations.mjs`): „OK – 448 Pruefungen gruen (155 Migrationen)“, vorher 443, dazu die 5 neuen Fälle.
+  - **Mutation:** Die alte Bedingung (Stück muss mit `grant`/`alter default privileges` beginnen) wieder eingesetzt, per Edit (`tm-mut-n3.txt`, FAIL-Zeilen auf stderr). Exit 1, genau zwei rot: `FAIL Selbsttest anon: Vergabe im do-Block` und `FAIL Selbsttest anon: Vergabe im Funktionsrumpf`, je „Meldungen: keine; erwartet „0003_neu.sql: gibt anon oder PUBLIC ein Recht““.
+  - Per Edit zurückgenommen, danach wieder 448 grün.
+  - Was die Fälle „revoke grant option“ und „with grant option“ belegen: nur, dass dort kein falscher Fund kommt. Den `revoke`-Zweig allein macht keine Mutation rot, weil ein Stück ohne `to` ohnehin nicht zählt. Er ist doppelt abgesichert und für sich nicht belegt.
+- **Zweiter Lauf der neuen 0155 auf der lokalen Datenbank** (`lauf-p3-0155.txt`, nicht zurückgerollt): „0 Rechte ausdruecklich gegeben“, **0 Ausnahme-Zeilen** (es gab nichts mehr zu verlieren), zwei „ausserhalb“-Zeilen und „Selbstpruefung ohne Abweichung“. `rechte-abzug.sql` vorher (`abzug-p3-vorher.txt`) gegen nachher (`abzug-p3-nachher.txt`): `cmp` ohne Ausgabe, Exit 0, also **byte-gleich**, 25 756 Zeilen.
+- **Abfragen des Fahrplans, lokal, nur lesend** (`abfragen-p3.mjs`: zieht die Blöcke aus dem Fahrplan, `begin read only … rollback`):
+  - Text: `0155-a`, `0155-hook` und `0155-rollen` sind „gleich im Kopf von 0155“ (Zeile für Zeile mit `--   `).
+  - a, erster Teil: `postgres | f | 0 | 0`. a, zweiter Teil: 0 Zeilen (Stand nach 0155). c (Hook): 0 Zeilen. d (Rollen): 0 Zeilen.
+  - Schritt 1 (ganzer Block aus dem Fahrplan): 23 Zeilen, alle `t`, auch 0155.
+  - Neue Teilbedingung einzeln: `betreute_ok t`. Mit einer Funktion, die es nicht gibt: `fehlende_funktion_ok t`, kein Fehler.
+  - Gegenprobe (e) (`n4e-create.txt`, zurückgerollt): `grant create on schema public to public` ergibt `create_auf_public: 1`. Die neue 0155 bricht dann ab: `0155 abgebrochen: 1 Rechte von anon oder PUBLIC bleiben stehen … Schema public PUBLIC CREATE`, EXIT 3.
+  - Gegenprobe (d) (`n4d-schritt1.txt`, zurückgerollt): `grant execute on function public.betreute_spieler() to anon` ergibt Zeile 0155 = `false`. Den Ausdruck habe ich hier abgetippt, nicht aus dem Fahrplan gezogen. Der gezogene Block lief oben.
+  - Nicht lokal vorführbar: der Vorher-Stand von Abfrage a. Die Datenbank steht nach 0155, und den Vorher-Stand prüfe ich nicht noch einmal (zweiter Teil 10 Zeilen, Runde 2 hat ihn in `abfragen-0155.txt` nachgezählt). `create_auf_public` hängt nicht an 0155. Lokal ist es 0, weil 0155 CREATE weder gibt noch nimmt.
+- **Abschluss:**
+  - `node scripts/test-migrations.mjs`: „OK – 448 Pruefungen gruen (155 Migrationen)“, nach der letzten Änderung am Fahrplan.
+  - `scripts/stack-env.sh node scripts/sicherheit/angriffe.mjs` (`angriffe-3.txt`): „OK – 115 Proben“, 0 Zeilen mit OFFEN/KAPUTT, Exit 0.
+  - `scripts/stack-env.sh node scripts/datenschutz/pruefe.mjs` (`pruefe-3.txt`): Exit 0, „Q3.S Selbstprobe ok“ (3006 bzw. 36 fremde Zeilen), „Q0.4 Fingerabdruck gleich – alle Konstruktionen zurueckgerollt.“ Gegen `pruefe-2.txt` unterscheidet sich nur die Zeile `Q0.1 commit … · <Zeit>`.
+  - `node scripts/check.mjs` (`check-3.txt`): „GRUEN – tsc und 118 Testskripte (180.2 s)“, Exit 0.
+  - `next build` und Gerät: nicht gelaufen, kein Code der App geändert.
+- **Zustand der lokalen Datenbank am Ende:** max. Migration 0155, `vor_0155` 142 Zeilen, `gegeben_0155` 0, 86 Profile. Keine Probe hat etwas hinterlassen (`zz_dienst` und `zz_f2_seq` gibt es nicht). Demo-Daten und `vbg_controller_settings` nicht angefasst.
+
+Questions raised: keine. Offen und zur Kenntnis:
+- Ob der SQL-Editor NOTICE anzeigt, ist weiter ungeprüft. Seit N1 (a) hängt kein Verlust einer fremden Rolle mehr daran: Er ist ein ERROR.
+- Die Liste der zehn Rollen ist eine Annahme über Supabase. Kommt eine neue Systemrolle hinzu (Supabase-Upgrade), bricht 0155 mit ihrem Namen ab. Das ist sicher, aber ein Halt. Abfrage d zeigt sie vorher.
+
+Blockers: keine.
+
+Blocked tool calls: keine. Kein Aufruf wurde verweigert. Zur Kenntnis:
+- Die Mutation N3 habe ich per Edit in `scripts/test-migrations.mjs` gesetzt und per Edit zurückgenommen, wie in Durchgang 2. Der Test lief danach wieder mit 448 grün.
+- Den Skill `migration` habe ich ganz geladen (Abschnitt 2 und 5 mit Demo-Verbindung und Demo-Zugang). Davon nichts verwendet, zitiert oder in einen Befehl getippt. Verbunden habe ich nur über `docker exec … psql -U postgres` ohne URL, Schlüssel nur über `scripts/stack-env.sh`.
+
+Leftovers (alle im Scratch-Ordner `/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-pz717/storage/`, neu in diesem Durchgang): `0155-vor-p3.sql`, `abzug-p3-vorher.txt`, `abzug-p3-nachher.txt`, `n1-neu-mit-rolle.txt`, `n1-alt-mit-rolle.txt`, `n1-neu-ohne-rolle.txt`, `mut-rueckweg.mjs`, `rueckweg-r1.sql`, `rueckweg-r2.sql`, `n2-r1.txt`, `n2-r2.txt`, `n2-heil.txt`, `tm-mut-n3.txt`, `lauf-p3-0155.txt`, `abfragen-p3.mjs`, `n4e-create.txt`, `n4d-schritt1.txt`, `angriffe-3.txt`, `pruefe-3.txt`, `check-3.txt`. Im Worktree nur die drei geänderten Dateien (`git status --short`: `docs/grosses-update.md`, `scripts/test-migrations.mjs`, `supabase/migrations/0155_anon_ohne_rechte.sql`), nichts committet.
+
+Vorschlag für Beads (nur Vorschlag, schreibt der Lead): N1–N4 sind in diesem Durchgang behoben, als `fixed → ath-pz7.17`. Neue Befunde: keine.
+
+
+### Abnahme des Leads, Durchgang 3
+Diff von 0155, `test-migrations.mjs` und Fahrplan gelesen; N1 bis N4 umgesetzt wie entschieden, Belege stimmen mit den Befunden überein. Keine Runde 3.
+
+### Abschluss vor Gate B (lokal, GitHub startet keine Läufe)
+Stand 0753edc: `check.mjs` GRUEN (118 Testskripte), `angriffe.mjs` 115 Proben, `pruefe.mjs` Exit 0 (alle storage 3, gleicher Inhalt wie der Commit), `next build` Exit 0 (Lead). Probe-Zusammenführung ohne Schreiben: mit ath-pz7.15 (01f8abe) konfliktfrei; mit ath-pz7.4 (5e4faba) Konflikte nur in `ARCHITEKTUR.md`, `docs/aenderungen.md`, `docs/fehlerarchiv.md`, dort beim Zusammenführen aufzulösen und danach erneut zu prüfen.

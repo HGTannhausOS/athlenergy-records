@@ -640,3 +640,253 @@ Vorgeschlagene Beads: keine neuen; alle Befunde liegen im Diff und gehen nach de
 
 ### Dispatched (Fortsetzung)
 - 27.12.2026: backend 3 (F1, F2, F4, F7, F8, F9) und frontend 3 (F3, F5, F6 und Reste aus frontend 2) gestartet, getrennte Worktrees. Entscheidung Lead zu F3: Das gescheiterte Feld zeigt wieder den gespeicherten Wert, andere Felder bleiben unberührt.
+
+
+## Frontend report — ath-pz7.15 (Durchgang 3: Befunde der Review, Runde 1)
+
+Did:
+
+**F3 – Misserfolg baut nur das Feld der gescheiterten Aktion neu auf**
+- `src/components/useActionResult.ts`: Der Zähler `fehler` (einer je Hook) entfällt. `run(fn, feld?)` nimmt einen optionalen Feldnamen und zählt Misserfolge (Rückgabe `ok:false` und Wurf) je Feld; neu zurück: `fehlerFuer(feld)`. Ohne `feld` wird kein Feld neu gebaut, die Meldung und `router.refresh()` bleiben wie zuvor.
+- Jede Stelle, die `fehler` in einem `key` hatte (vier Dateien, `grep` über `src` plus `tsc` nach dem Entfernen, das jede übersehene Stelle rot machte):
+  - `TeamsManager.tsx`: Name, „Zugang bis" und Referenz je Mannschaft (`<id>:name`, `:bis`, `:ref`) und „Zugang bis" je Verein (`<clubId>:bis`). `TeamRow` bekommt `fehlerFuer` statt `fehler`.
+  - `GroupsManager.tsx`: Der Schlüssel der ganzen Zeile (`${g.id}:${fehler}`) ist jetzt `g.id`; Name, Uhrzeit und Dauer haben je einen eigenen Schlüssel (`<id>:name`, `:zeit`, `:dauer`).
+  - `KadersettingManager.tsx` (`TeamCard`): Namensfeld mit `<teamId>:name`.
+  - `TemplateEditor.tsx`: das eine Namensfeld, `fehlerFuer("name")`.
+- Entscheidung des Leads gilt: Das Feld der gescheiterten Aktion zeigt wieder den gespeicherten Wert, wie bisher. Felder in anderen Zeilen und anderen Feldern derselben Zeile behalten ungesendeten Text und Fokus.
+
+**F5 – Anzeige folgt dem Stand, den die Seite nach „Ergebnis unbekannt" neu liest**
+- Neu: `src/components/useFolgtProp.ts` (ein Hook, 25 Zeilen). Er verhält sich wie `useState(wert)`, übernimmt aber einen geänderten Wert der Seite vor dem Zeichnen (React-Muster „State bei Prop-Änderung"), ohne Aufblitzen des alten Werts. Ein Zurückrollen nach echtem Misserfolg bleibt stehen, weil die Seite denselben Wert wie vorher liefert.
+- `CycleVbgConsent.tsx` (die Befundstelle): `ok` kommt aus `useFolgtProp(initialOk)`.
+- **Dieselbe Form in den anderen Bauteilen, die dieser Task auf den Hook gelegt hat** (Liste; geprüft habe ich jede Datei mit `useActionResult` auf `useState`, das aus einer Prop startet):
+  1. `TeamsManager.ModuleToggle` (Physio-Termine an/aus, `useState(initial)`): geändert. Nach einem Wurf rollte er zurück, obwohl gespeichert sein kann.
+  2. `TemplateVisibilityControl` (`useState(visibility)`): geändert, gleiche Folge bei der Sichtbarkeit einer Vorlage.
+  3. `TrainingDayView.WarmupBlock` (`useState(initialDone)`, „Aufwärmen erledigt"): geändert. Der Haken des Athleten rollte nach einem Wurf zurück. (Die Übersicht `warmupFertig` im selben File hat schon einen `useEffect`, der der Prop folgt.)
+  - Nicht geändert, mit Grund:
+    - Textfelder aus Props (`PlanEditor` `UnitRest`/`PlanHeader`/Notiz/Einheitsname/Startzeit, `MatchReferenceForm`, `InjuryDetailView.ExpectedReturn`, `AnamnesisTemplateBuilder`): Es ist getippter Text, der nach Plan Frontend 3 stehen bleibt; er ist keine Anzeige eines gespeicherten Zustands.
+    - `PlayersManager` `editRole`, Dialog-Zustand (Auswahl, `open`, `week`): lokale Eingabe, nicht der gespeicherte Stand.
+    - `modus/Start.tsx` (Aufwärmen im Trainingsmodus): läuft nicht über den Hook, sondern mit eigenem `.catch`. Dort kann nach einem Wurf derselbe Rückroll-Fehler stehen. Nicht angefasst, weil nicht auf den Hook gelegt; Vorschlag für einen Bead unten.
+
+**F6 – eine rohe Aktion in `RowActions`/`GroupActions` übersetzt nicht mehr**
+- Gewählt: der Markentyp (kleiner als `ExerciseRow` selbst anzeigen zu lassen). `useActionResult.ts` exportiert `Gemeldet<T>` (`T & { readonly __gemeldet: true }`), `run` liefert diesen Typ. Der Marker existiert nur im Typ, nie zur Laufzeit (kein Cast auf ein Feld, nur `as`).
+- `ExerciseRow.tsx` (`RowActions`: `update`, `move`, `remove`, `addAlternative`, `removeAlternative`, `setKey`) und `GroupBlock.tsx` (`GroupActions`: `update`, `ungroup`) geben `Promise<Gemeldet>` zurück. `change` bleibt `Promise<ActionResult>`, weil `ExerciseRow` den Tausch selbst anzeigt (`tauschFehler`); der Kommentar am Typ sagt das.
+- **Probe:** In `PlanEditor.planRowActions` habe ich `remove` zeitweise auf die rohe Aktion gestellt (`remove: (id) => removeTrainingExercise(planId, id)`). `npx tsc --noEmit` → Exit 2: `src/components/plans/PlanEditor.tsx(418,21): error TS2322: Type 'Promise<ActionResult>' is not assignable to type 'Promise<Gemeldet>'. … Property '__gemeldet' is missing in type 'ActionResult' but required in type '{ readonly __gemeldet: true; }'.` Zurückgestellt (Edit), `git diff --stat` für `PlanEditor.tsx` leer, `tsc` wieder ohne Ausgabe. Alle bisherigen Aufrufer (PlanEditor, TemplateEditor) übersetzen unverändert, weil sie alle über `melde` laufen.
+- Der Satz im Bericht frontend 1 („`tsc` zwingt damit jeden Weg durch die Einbindung der Editoren") stimmte damit erst jetzt; vorher erzwang `tsc` nur den Rückgabetyp.
+
+**Reste aus Durchgang 2 (klein, dieselben Dateien)**
+- Würfe (Netz weg vor der Antwort) werden gefangen und zeigen den vorhandenen Satz `ERGEBNIS_UNBEKANNT` („Ergebnis unbekannt. Bitte prüfen."), `isNextControlFlow` kommt weiter durch:
+  - `IntakeWizard.createAndAdvance`: Wurf bei `createInjury` → bleibt in Schritt 2, Meldung rot (ob die Verletzung angelegt wurde, ist unbekannt; der Satz sagt, zu prüfen). Wurf bei `saveAnamnesis` → der Wizard geht weiter, Schritt 3 zeigt „Anamnese: Ergebnis unbekannt. Bitte prüfen." (nicht „nicht gespeichert").
+  - `ReferenceManager.add` und `upload`: Wurf → rote Meldung, `router.refresh()`, `busy` wird zurückgesetzt (vorher blieb der Knopf gesperrt).
+  - `ExerciseImport.run`: Wurf → rote Meldung, `busy` aus, die geladenen Zeilen werden geleert (ein zweiter Versuch legte Doppelte an) und die Liste neu gelesen.
+  - `TemplateEditor` Dialog „Anwenden" (`runBlock`, `submit`): ein Helfer `ausfuehren` fängt den Wurf, `busy` aus, rote Meldung.
+- `EinrichtungWeitere.tu`: Ein Misserfolg steht in der vorhandenen Fehlerform (`Feedback type="error"`) in der Karte, nicht grau im Titel. Der Erfolgstext im Titel bleibt grau wie heute. Auch hier wird ein Wurf gefangen und ein Neulesen angestoßen. Dafür hat `Karte` einen Parameter `fehler`; neue Klassen gibt es nicht (nur `my-1.5` als Abstand).
+- `PhysioManager` (`PhysioItem`): `tu` bündelt beide Aufrufe; Misserfolg erscheint als `Feedback type="error"`, Erfolg bleibt der graue Satz. Auch ein Wurf wird dort gefangen, damit der Knopf nicht auf „Speichern…" hängen bleibt (über den Auftrag hinaus, selbe Stelle).
+- Acht `useFormState`-Stellen lesen `meldungsArt(state)`: `PlayersManager` (2), `TeamsManager` (2), `BodyMetricsForm`, `CreatePlanForm`, `ExercisesManager`, `CreateTemplateForm`. Ein Erfolg mit `hinweis` erscheint damit als Hinweis, nicht als Erfolg.
+
+Kein neues Bauteil, keine neue Schriftgröße, Farbe oder Anordnung. Erfolg sieht aus wie heute. Neu im Baum: `src/components/useFolgtProp.ts`.
+
+Why:
+- F3: Der Zähler war ein Zähler je Hook, der Hook gehört der ganzen Ansicht. Ein Zähler je Feld ist die kleinste Änderung, die den Befund schließt, ohne die Editoren auf mehrere Hooks aufzuteilen (das gäbe mehrere Meldungen im Bild).
+- F5: Ein Hook statt vier Kopien derselben Regel (Satz 1). Ein `useEffect` hätte den alten Wert für einen Zeichenvorgang gezeigt.
+- F6: `tsc` kontrolliert jetzt, was der Bericht frontend 1 behauptet hatte.
+
+Evidence:
+- `npx tsc --noEmit` → keine Ausgabe, nach der letzten Änderung.
+- `node scripts/check.mjs design` → `GRUEN – tsc und 2 Testskripte (3.3 s)`.
+- `scripts/stack-env.sh npx next build` → „Compiled successfully", 71/71 Seiten, Exit 0. First Load JS: `/admin/teams` 94,2 kB, `/admin/groups` 102 kB, `/admin/plans/[planId]` 110 kB, `/admin/templates/[templateId]` 106 kB, `/admin/exercises` 95,4 kB, `/hub/kadersetting` 94,7 kB, `/training/[dayId]` 135 kB (Durchgang 1 nannte 134 kB; das eine kB mehr kommt nicht aus einem geprüften Anlass, ich habe es nicht aufgeschlüsselt. Die Zahlen in Durchgang 1 standen ohne Nachkommastelle).
+- `node scripts/check.mjs` (ganz, einmal, am Ende) → `GRUEN – tsc und 120 Testskripte (181.2 s)`.
+- F6-Probe: siehe oben (rot mit genau einer Fehlermeldung, danach zurückgestellt).
+- Ein Browser-Test von F3 und F5 fehlt (laut Auftrag kein Blick in diesem Durchgang). **Nicht geprüft** ist, dass im Browser das Feld in Zeile B bei einem Fehler in Zeile A seinen Text behält und dass die Plakette von `CycleVbgConsent` nach einem Wurf umspringt; das gehört in den Gerätedurchgang. Die Vermutung stützt sich auf den Quelltext: `key` je Feld, `useFolgtProp` vor dem Zeichnen.
+- `npx next lint`: nicht gelaufen (keine ESLint-Konfiguration im Repo, wie in den früheren Durchgängen).
+
+Questions raised: none
+
+Blockers: none
+
+Vorschlag für Beads (nicht gebaut):
+- `modus/Start.tsx`: Aufwärmen-Haken rollt nach einem Wurf zurück, ohne den gespeicherten Stand neu zu lesen. Gleiche Form wie F5, class h, S. Entweder auf den Hook legen oder `useFolgtProp` und ein `router.refresh()` im `.catch`.
+- Gerät: Schritt „Sperrprobe umbenennen, dann sofort in eine andere Mannschaft tippen" prüft F3 am echten Gerät (Text in Mannschaft B bleibt, Mannschaft A zeigt den alten Namen).
+
+Blocked tool calls: none
+
+Übrig gebliebene Dateien: im Scratch dieses Berichts nichts außer ihm; im Worktree 20 geänderte Dateien und die neue `src/components/useFolgtProp.ts`. Meine Hilfsskripte (Ersetzungen) liegen im Scratchpad der Sitzung (`/private/tmp/claude-501/s/231098769396/scratchpad/`: `ed*.mjs`, `build.txt`, `check.txt`), nicht im Repo. Nichts gestartet, nichts zu stoppen.
+
+
+Lead: Vorschlag `modus/Start.tsx` → ath-zdk.
+
+
+## Backend report — ath-pz7.15 (Pass 3: Befunde F1, F2, F4, F7, F8, F9 aus critical Runde 1)
+
+Worktree `ath-pz715-b2` auf f9e9d41 (backend 1 und 2), nichts committet. Geändert: 11 Dateien (`git diff --stat`: 945 Zeilen dazu, 136 weg).
+
+Did:
+
+**F1 – `scripts/test-schreibpruefung.mjs`: Leser über das Symbol, nicht über den Namen**
+- Je Aktionsdatei ein TypeScript-Programm im Speicher (`ts.createProgram`, ohne Bibliotheken und ohne Importe). Ob ein Bezeichner das gebundene `error` meint, entscheidet jetzt `checker.getSymbolAtLocation` (bei der Kurzform `{ error }` `getShorthandAssignmentValueSymbol`).
+  - Folge: Ein zweites `const { error }`, ein `catch (error)` oder das `error` eines späteren Lesens decken keine Schreibung mehr.
+  - Neu: `programmFuer`, `symbolVon`, `leser(fn, decl)`.
+- Rückrufe werden verfolgt statt nach Text geprüft (`rueckrufPrueft`): `.then(cb)`, `.find/.some/.filter/…(cb)` und `for (const x of r)` gelten nur als geprüft, wenn der Rückruf das `error` seines Parameters liest. Vorher genügte das Wort „error“ irgendwo im Text (P4).
+- Die Bauer-Regel (`q = q.eq(…)`) gilt nur noch für eine nicht abgewartete Bindung: `schicksal` merkt sich `erwartet`, `bindungGeprueft(name, fn, bauer)`.
+  - Grund: Bei einem abgewarteten Ergebnis zählte vorher jedes `res.find(…)` als Fortsetzung der Abfrage. Gefunden über die neue Gegenprobe `findText`.
+- Selbsttest:
+  - neue kaputte Formen: P1_geschwister, P2_catch, P3_spaeteresLesen, P4_thenText, findText, forOfText, aeussererName;
+  - neue heile Formen: geschwisterGeprueft, catchUndGelesen, kurzform, imInnerenBlockGelesen, thenMitError, thenMitName, forOfGeprueft, someZerlegt;
+  - zusammen 49 Prüfungen (vorher 34).
+- Der Kopfkommentar nennt die tatsächlichen Grenzen:
+  - Jeder Bezug auf `error` zählt als Prüfung, auch `void error`.
+  - `return r` gilt als weitergereicht.
+  - Benannte Rückrufe gelten als verworfen.
+  - `.rpc(…)` zählt nicht als Schreibaufruf.
+  - `src/lib/**` deckt nur Teil 1 ab, und der arbeitet über den Text.
+- **Funde im echten Code mit der strengeren Prüfung: keine.** 0 verworfene Schreibaufrufe in 48 Aktionsdateien, `AUSNAHMEN` bleibt leer.
+
+**F2 – `scripts/test-belegung.mjs`, Abschnitt 8: Verdrahtung auf dem Syntaxbaum**
+- `verdrahtung(quelle)` prüft `src/app/admin/blocks/actions.ts` in vier Punkten:
+  - `planeMitErfasstenWerten` und `tagesBelegung` sind aus `@/lib/blocks/belegung` importiert und nicht in der Datei selbst definiert.
+  - `deleteBlock` ruft `planeMitErfasstenWerten`.
+  - `clearCells`, `setBlockWeeks`, `setBlockWeekdays`, `zieleSchreibenSchritte` und `zielTageOhneErfasste` rufen `tagesBelegung`.
+  - Keine dieser sechs Funktionen enthält ein Zeichenkettenliteral mit `training_logs`.
+- Vier Gegenproben, aus dem echten Text abgeleitet. Greift eine Ersetzung nicht, ist der Test rot.
+  - K1: `deleteBlock` liest wieder selbst.
+  - K2: `clearCells` liest neben `tagesBelegung` selbst.
+  - K3: eine der sechs Funktionen umbenannt.
+  - K4: `tagesBelegung` in der Datei nachgebaut.
+  - Jede prüft den Wortlaut der Abweichung.
+
+**F4 – 0 Zeilen beim Löschen nach Kennung**
+- `src/app/akte/actions.ts`, 8 Aktionen auf `schreibAktion` + `s.geloescht(… delete({ count: "exact" }) …)`:
+  - `deletePhysioSession` („Einheit“), `deleteInjuryHistory` („Eintrag“), `deleteAnamnesisTemplate` („Vorlage“), `deleteTestDef` („Test“), `deleteTestResult` („Testergebnis“), `deleteRehabPlanItem` („Übung“), `deleteInjuryTodo` („To-do“), `deleteRehabGoal` („Ziel“).
+  - `audit(…, "delete", …)` steht nach `s.geloescht`. Bei 0 Zeilen wirft der Schritt vorher, also entsteht kein Protokolleintrag.
+  - Die Erfolgsmeldungen sind unverändert.
+- Die vier Stellen außerhalb der Akte, gleich umgestellt. **Bei keiner ist eine 0 legitim:**
+  - `physio/termine/actions.ts` `deleteAvailabilityRule` und `deleteException` filtern zusätzlich nach `physio_id = me.id`. 0 heißt: eine fremde oder schon entfernte Regel. Vorher hieß beides „Behandlungszeit entfernt.“ bzw. „Ausnahme entfernt.“.
+  - `training/freunde/actions.ts` `removeFriendship`: Hier lag die Frage am nächsten. Der Zielzustand „keine Freundschaft“ ist auch bei 0 erreicht, wenn die andere Seite schon entfernt hat. Die Aktion kann das aber nicht von „fremde Zeile, Zeilenregel lehnt ab“ unterscheiden, und der Satz nennt beides („schon weg oder keine Berechtigung“). Das ist dieselbe Abwägung wie beim Doppeltipp im Plan.
+  - `admin/monitoring/tracker/profile-actions.ts` `deleteTrackerProfile`: 0 nach `darfProfilAendern` heißt inzwischen entfernt oder von der Zeilenregel abgelehnt.
+- **Neue Kontrolle** in `scripts/test-actionguard.mjs`: Jedes `.delete(…)` mit `.eq("id", …)` in einer Aktionsdatei steht in `s.geloescht(…)`.
+  - Ausnahmen stehen mit Datei, Funktion und Grund in `AUSNAHMEN_ID`, und jede muss genau eine Stelle treffen:
+    - `tracker/actions.ts` `ruecknahme` (Rücknahme im Fehlerweg, laut Planprüfung ausgenommen);
+    - `admin/exercises/actions.ts` `deleteExercise` (prüft `count` selbst, mit genauerer Meldung, B-55);
+    - `admin/teams/actions.ts` `deleteTeam` und `deleteClub` (`lib/staff/loeschen.entfernen` prüft die zurückgegebenen Zeilen).
+  - Diese drei Stellen hat die Kontrolle beim ersten Lauf selbst gefunden. Sie waren schon richtig und sind deshalb als Ausnahmen eingetragen.
+  - Dazu eine Prüfung, dass in der Akte jedes `audit(…, "delete")` nach einem `s.geloescht` steht, mit Gegenprobe.
+
+**F7 – `src/lib/blocks/belegung.ts`: Stücke begrenzt gleichzeitig**
+- Neu im Modul, nicht exportiert: `stueckweise(werte, lies)` stückelt zu 150 Werten (`STUECK`, dieselbe Zahl wie `CHUNK` in `selectIn`). Es lässt höchstens `GLEICHZEITIG = 6` Stücke gleichzeitig laufen, jedes über `selectIn`.
+  - Mit höchstens 150 Werten teilt `selectIn` nicht weiter, sondern blättert wie bisher.
+  - Ein Fehler setzt `gescheitert`. Danach nimmt kein Arbeiter ein neues Stück, und der Wurf geht an den Aufrufer.
+  - Die Reihenfolge der Zeilen bleibt die der Stücke (`ergebnisse[k]`, `.flat()`).
+- Umgestellt sind `tagesBelegung` (Übungen und Einträge) und `tageDerPlaene` (bei 30 Plänen ein Stück, also gleich wie vorher). `src/lib/supabase/selectIn.ts` ist unverändert.
+- `scripts/test-belegung.mjs`:
+  - Neuer Takt `takt()`: Er zählt Runden, nicht Anfragen. Alle Anfragen, die vor den Antworten gestellt sind, gehören zu einer Runde.
+  - Abschnitt 7 prüft:
+    - die Runden für den Block mit 1 800 Tagen und 14 400 Übungen;
+    - höchstens 2 × GLEICHZEITIG Anfragen je Runde;
+    - dasselbe Ergebnis wie ohne Takt;
+    - jedes der 96 Stücke mit Einträgen genau einmal;
+    - einen Fehler im dritten Stück: Er wirft, und nach der Runde des Fehlers beginnt kein Stück mehr.
+  - Die Attrappe kennt dafür `fehlerBei` und `uhr`.
+
+**F8 – `src/lib/actionGuard.ts` `Schritte.geloescht`**
+- `erwartet` ist jetzt optional (`erwartet?: number`) und steht nur bei einer Liste von Kennungen.
+  - Ohne `erwartet`: wie bisher, „<X> wurde nicht gelöscht: schon weg oder keine Berechtigung.“.
+  - Mit `erwartet` und 0 Zeilen: „<X>: 0 von m gelöscht – schon weg oder keine Berechtigung.“. Das gilt auch für m = 1, also kein „Pläne wurde …“ mehr.
+  - Der Satz „n von m“ für 0 < n < m ist unverändert.
+- Alle Plural-Aufrufer geben `erwartet` schon mit:
+  - blocks:993 „Tage der wegfallenden Wochen“, :1100 „Gestrichene Tage“, :1414 „Pläne“;
+  - plans:270 „Pläne“.
+  - Am Code dieser Stellen musste nichts geändert werden.
+- `scripts/test-actionguard.mjs`:
+  - Satzprüfungen für m = 3 und m = 1;
+  - eine Prüfung auf dem Syntaxbaum aller Aktionsdateien: `geloescht` über `.in(` hat `erwartet`, über `.eq(` nicht (29 Aufrufe in 11 Dateien, gezählt mit grep; der Test verlangt mehr als 10), mit zwei Gegenproben.
+
+**F9 – ein angelegter Tag ist ein erledigter Schritt**
+- `src/lib/plans/applyTemplate.ts` `getOrCreatePlanDayByDate(…, unitNo, s?: Schritte)`, nach dem Vorbild von `getOrCreateDay` in admin/plans:
+  - Mit `s` liest der Helfer über `s.lies("Trainingstag lesen")`. Ein Lesefehler bricht ab, statt einen zweiten Tag anzulegen.
+  - Das Anlegen läuft über `s.muss("Trainingstag <Datum> anlegen")`.
+  - Ohne `s` ist alles wie bisher, Wortlaut eingeschlossen.
+  - Eingebunden nur als `import type`.
+- `src/app/admin/blocks/actions.ts` `uebernehmenSchritte` (Z. 876) reicht `s` hinein. Scheitert danach das Übertragen, heißt die Meldung „Teilweise gespeichert: Trainingstag 2027-01-05 anlegen. Nicht: Einheit 1 übertragen …“.
+- `scripts/test-belegung.mjs` Abschnitt 6b, 8 Prüfungen: vorhandener Tag, angelegter Tag, gescheitertes Übertragen danach, Lesefehler, Anlegefehler, ohne `s` unverändert und die Aufrufstelle (Regex auf den Aufruf mit `s`).
+- **Weitere Helfer derselben Form** (Scratch `helfer.mjs`, Syntaxbaum). Gesucht waren schreibende Funktionen aus der Datei selbst oder aus `src/lib`, gerufen in einem `schreibAktion`/`guard`-Rückruf oder in einer Funktion mit Parameter `s`:
+  - Mit `s`: `ensurePlanDays` (6×), `archiveActivePlans` (3×), `uebernehmenSchritte`, `zieleSchreibenSchritte`, `getOrCreatePlanDayByDate` (neu), `getOrCreateDay` (plans, 2×), `getOrCreateTemplateDay` (templates, 3×), `coreSave` (2×), `checkinSchreiben`.
+  - **Ohne `s`:** nur `waehleUebung` (`lib/training/e1rmNachTausch`), in `training/actions.ts:63` und `:81`. Nicht dieselbe Fehlerform: Danach folgt in der Aktion kein Schritt mehr, und ein Wurf des Helfers kommt als „Ergebnis unbekannt.“ an, nie als „Nicht gespeichert.“. Nicht geändert.
+  - Grenze der Suche: Sie erkennt nur Aufrufe über einen Bezeichner und schreibende Funktionen erster Stufe. Eine `lib`-Funktion, die nur über eine andere `lib`-Funktion schreibt, sieht sie nicht.
+
+Why:
+- F1: Die Kontrolle ist Satz 4. Ein Prüfwerkzeug, das sich mit zwei ungelesenen `error` selbst blendet, ist schlimmer als keines. Das Symbol ist die Antwort, die der Typprüfer schon hat; ein eigener Gültigkeitsbereich wäre eine zweite Antwort gewesen. Die Textregel in Rückrufen hatte dieselbe Form und stand ein paar Zeilen weiter: zweite Aufrufstelle, Familie „Halb umgestellt“.
+- F2: „A unit-tested helper never proves its consumer is wired up.“ Die Gegenproben kommen aus dem echten Text. So prüft die Kontrolle genau die Rückkehr der alten Form und läuft nicht still ins Leere, wenn sich die Datei ändert.
+- F4: Die 0-Zeilen-Regel steht einmal in `Schritte.geloescht`. Ein zweiter `if (count === 0)`-Zweig an zwölf Stellen wäre eine zweite Antwort gewesen.
+  - Folge: Fehlermeldungen dieser zwölf Aktionen beginnen jetzt mit „Nicht gelöscht. <X> löschen fehlgeschlagen: …“ statt mit der rohen Datenbankmeldung (Plan Backend 3).
+  - Die Akte revalidiert jetzt auch nach einem Fehler (Plan Backend 5).
+- F7: Begrenzt gleichzeitig statt alles auf einmal. 96 gleichzeitige Anfragen gegen eine Datenbank, die auch die Seiten anderer Nutzer bedient, wären eine neue Last. 6 folgt dem Vorschlag aus dem Review und ist eine Konvention, nicht gemessen. Den Join-Weg (`training_exercises!inner`) habe ich nicht genommen: Er hätte die Definition „erfasst“ in eine zweite Form gebracht.
+- F8: Ein Plural-Wort mit einem Einzahl-Verb lässt sich nur durch einen Satz ohne Verb, das sich nach dem Wort richtet, sicher vermeiden. Die Zahl ist dort ohnehin die nützlichere Auskunft.
+- F9: Das Schrittprotokoll ist die eine Stelle, die über „Nicht gespeichert“ entscheidet. Ein Helfer, der schreibt, muss darin stehen.
+
+Evidence:
+- `node scripts/test-schreibpruefung.mjs` → `OK – 49 Pruefungen gruen (573 Dateien, 1626 Funktionen; 48 Aktionsdateien, 0 Ausnahmen).`
+  - Gegenproben als mutierte Kopie im Scratch (`mutiere-schreib.mjs <name>`, dann `node mutant-<name>.mjs --wurzel <worktree>`). Jede ist rot genau an der gemeinten Form:
+    - M1 Leser wieder über den Namen → `FAIL … „P1_geschwister"`, `„P2_catch"`, `„P3_spaeteresLesen"`, `„aeussererName"` → `4 von 49 Pruefungen fehlgeschlagen.`
+    - M2 `.then` wieder über den Text → `FAIL … „P4_thenText"` → `1 von 49`.
+    - M3 Bauer-Regel auch für abgewartete Ergebnisse → `FAIL … „findText"` → `1 von 49`.
+    - M4 for-of wieder über den Text → `FAIL … „forOfText"` → `1 von 49`.
+  - Die Probedatei des Reviews (`--wurzel …/ath-pz715-crit/critical/probe-schreib`) gibt 5 Funde, vorher keine:
+    - `actions.ts:6 p1Geschwister – gebunden, error nie gelesen`
+    - `:8 p1Geschwister – gebunden, error nie gelesen`
+    - `:15 p2Catch – gebunden, error nie gelesen`
+    - `:26 p3SpaeteresLesen – gebunden, error nie gelesen`
+    - `:37 p4ThenText – then ohne error`
+- `node scripts/test-belegung.mjs` → `belegung: 55/55 Prüfungen bestanden` (vorher 33). Gegenproben am Modul mit dem Edit-Werkzeug, danach zurückgenommen:
+  - **F7a**, alte Form (`stueckweise` gibt alle Werte an ein `selectIn`): `FAIL Runden: … erwartet 22  erhalten 122`. **Runden vorher 122, nachher 22**, beide vom Takt gezählt, gleicher Block. Das Review hatte 121 gerechnet. Der Unterschied: Die 1 800 Tage brauchen 2 Runden, nicht 1. Die Aufteilung 2 + 24 + 96 bzw. 2 + 4 + 16 ist hergeleitet, die Summen sind gemessen.
+  - **F7b**, letztes Stück fällt weg: 21 Prüfungen rot, u. a. `tageDerPlaene: alle 1 800 Tage … erhalten 0`, `tagesBelegung: der letzte Tag ist erfasst … erhalten false`.
+  - **F7c**, Fehler verschluckt: 8 rot, u. a. `Fehler im dritten Stück der Einträge: wirft … erhalten undefined`, `Lesefehler: tagesBelegung wirft …`.
+  - **F7d**, nach dem Fehler weiter: Zuerst blieb das **grün**. Der Test zählte die Anfragen, sobald der Wurf ankam, und die übrigen Arbeiter liefen danach weiter. Ich habe den Test korrigiert (`uhr.ruhig()`, Zählung nach Runden).
+    - Die heile Fassung beginnt dann 8 Stücke, nicht 6. Die Erwartung war zu eng: In der Fehlerrunde kommen auch die Antworten der Stücke 1 und 2 an, und deren Arbeiter nehmen sich je ein Stück, bevor der Fehler bekannt ist. Die Prüfung heißt jetzt „nach der Runde des Fehlers beginnt kein Stück mehr“ und „höchstens 11 Stücke begonnen statt 96“.
+    - Danach F7d → `FAIL nach der Runde des Fehlers beginnt kein Stück mehr … erwartet 0  erhalten 85`, `FAIL höchstens 11 Stücke begonnen statt 96`.
+  - **F2 am echten Code** (`clearCells` liest selbst statt über `tagesBelegung`): `FAIL Verdrahtung: … erhalten ["clearCells:2183: liest training_logs selbst","clearCells: ruft tagesBelegung nicht"]`. Die abgeleiteten Gegenproben K2–K4 wurden dabei ebenfalls rot, weil ihre Grundlage nicht mehr heil war. Zurückgenommen; `git diff` an der Datei zeigt danach nur die F9-Zeilen.
+  - **F9**, Helfer ohne Schritt (`if (angelegt.error) throw` statt `s.muss`): `FAIL F9: angelegter Tag steht im Protokoll … erhalten ["neu",[]]`, `FAIL F9: danach gescheitert – Teilweise gespeichert …`, `FAIL F9: Anlegen scheitert – Nicht gespeichert …` → `52/55`.
+  - **F9b**, Aufrufstelle ohne `s`: `FAIL F9: uebernehmenSchritte reicht s an getOrCreatePlanDayByDate` → `54/55`.
+- `node scripts/test-actionguard.mjs` → `OK – 99 Pruefungen gruen` (vorher 80; zwei erwartete Protokollzeilen `unbenannt Error` wie bisher).
+  - **F8**, Satz immer in der Einzahl: `FAIL Liste mit 0 Zeilen (m = 3): Satz ohne Einzahl-Verb … erhalten "Pläne wurde nicht gelöscht: …"`, ebenso für m = 1 → `2 von 88`.
+  - **F4 am echten Code** (`deleteRehabGoal` zurück auf die Form vor F4): `FAIL Löschen nach Kennung: jedes in s.geloescht … erhalten ["src/app/akte/actions.ts:843 deleteRehabGoal"]` → `1 von 96`.
+  - Erster Lauf der neuen Kontrolle ohne Ausnahmen: `deleteExercise`, `deleteTeam` und `deleteClub` gefunden, geprüft und als begründete Ausnahmen eingetragen (siehe oben).
+- Nach allen Mutationen: `grep -rn MUTATION src scripts` → leer.
+- `npx tsc --noEmit` → ohne Ausgabe (Exit 0), nach den Code-Änderungen.
+- `node scripts/check.mjs -q` → `GRUEN – tsc und 120 Testskripte (206.1 s)`, einmal am Ende; vorher `memory_pressure -Q` → 63 % frei.
+- Nicht gelaufen: `next build`, `next lint`, Gerät, `angriffe.mjs`, die lokale Datenbank (laut Brief nicht anfassen).
+  - Die Runden in F7 sind Runden der Attrappe. Wie lange eine Runde gegen die echte Datenbank dauert, ist nicht gemessen, und die Zahl 6 auch nicht.
+  - Die zwölf F4-Aktionen sind nur über Quelltext und Regeltest geprüft, nicht im laufenden System.
+
+Aufrufer der geänderten Aktionen (Familie „Halb umgestellt“; Rückgabetypen unverändert, `tsc` grün):
+- F4:
+  - `components/akte/AkteView.tsx` und `InjuryDetailView.tsx` (Akte-Löschungen);
+  - `physio/AvailabilityManager.tsx:165, :383` und `friends/FriendsManager.tsx:106, :148, :178` (über `run`);
+  - `monitoring/tracker/TrackerProfileList.tsx:40` (liest `r`).
+  - **Ohne Auswertung:** `components/akte/AnamnesisTemplateBuilder.tsx:131` (`await deleteAnamnesisTemplate(t.id)`) und `components/akte/TestDefsManager.tsx:94` (`await deleteTestDef(d.id)`). Dort bleibt ein `ok:false` still, jetzt auch bei 0 Zeilen. Das gehört frontend; nicht angefasst.
+- F9: `getOrCreatePlanDayByDate` ohne `s` an `admin/blocks/week-actions.ts:211` und `lib/plans/applyTemplate.ts:164`, dazu über `getOrCreatePlanDay` an `applyTemplate.ts:151` und `admin/templates/actions.ts:1342`. Verhalten dort unverändert.
+
+Vorschlag ARCHITEKTUR.md (docs-Durchgang):
+- Zeile `lib/blocks/belegung`: „gestückelt, höchstens 6 Stücke gleichzeitig (`GLEICHZEITIG`)“.
+- Zeile `lib/actionGuard`: „`Schritte.geloescht(antwort, x, erwartet?)` – `erwartet` nur bei Listen“.
+
+Befunde (nicht behoben, Vorschlag für Beads):
+1. class h: Ohne `s` verwirft `getOrCreatePlanDayByDate` weiter den Lesefehler des vorhandenen Tages. Dann entsteht ein zweiter Tag derselben Einheit, an `week-actions.ts:211` (`copyBlockWeek`) und `applyTemplate.ts:151/:164`. Dasselbe gilt für `planStart` (nur Altspalten `week`/`weekday`, Folge: Woche 1). Mit `s` ist es behoben. Files: `src/lib/plans/applyTemplate.ts`, `src/app/admin/blocks/week-actions.ts`. Size: S. Passt zu ath-6j0.
+2. class h: `test-schreibpruefung` zählt `.rpc(…)` nicht als Schreibaufruf. In den Aktionsdateien stehen 9 `.rpc(`-Aufrufe (blocks 3, fortschritt 2, exercises 1, einrichtung 1, tageswerte 1, hub 1); ob sie schreiben, habe ich nicht geprüft. Size: S. Passt zu ath-6j0.
+3. class h, frontend: `AnamnesisTemplateBuilder.tsx:131` und `TestDefsManager.tsx:94` werten das Ergebnis nicht aus (siehe oben). Size: S.
+4. class h: Der Abschnitt „Löschen nach Kennung“ erfasst nur `.eq("id", …)`. Listen mit `.in("id", …)` ohne `geloescht` sieht er nicht, z. B. `zuordnung-actions.ts:111`; dort gehört das Löschen zum Umhängen und meldet `n` selbst. Size: S.
+
+Questions raised:
+- Datenschutz (F4): Das Zugriffsprotokoll der Akte schreibt „delete“ jetzt nur noch nach einer gelöschten Zeile, damit behauptet der Nachweis nach Art. 5 Abs. 2 DSGVO keine Löschung mehr, die nicht stattfand. Offen bleibt die Frage aus Pass 1: Soll eine Löschung abbrechen oder zurückgenommen werden, wenn ihr Protokolleintrag scheitert? Heute: gelöscht, mit Hinweis.
+- Die Testdaten sind synthetisch (Kennungen, Datumsangaben), keine Gesundheitswerte. Ins Server-Protokoll gehen bei den neuen `schreibAktion`-Stellen nur Vorgang und Code.
+
+Blockers: none
+
+Blocked tool calls: none
+
+Übrig gebliebene Dateien:
+- Im Scratch (`/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-pz715-b2/backend/`), neu in diesem Pass: `mutiere-schreib.mjs`, `mutant-name.mjs`, `mutant-thenText.mjs`, `mutant-bauer.mjs`, `mutant-forOfText.mjs`, `helfer.mjs`, dieser Bericht.
+- Die Testskripte legen wie bisher Ordner `belegung-*` und `guard-*` im System-Temp an.
+- Im Worktree nur die 11 geänderten Dateien aus `git status`; keine neue Datei.
+
+
+### Zusammenführung (Lead, 27.12.2026)
+frontend 3 = 6f115cf, backend 3 per cherry-pick = 01f8abe. `tsc` ohne Ausgabe, `check.mjs` GRUEN (120 Testskripte). Der Punkt „frontend muss AnamnesisTemplateBuilder und TestDefsManager auswerten“ (backend 3, Befund 3) ist auf dem Task-Branch schon erledigt: beide laufen über `melde`.
