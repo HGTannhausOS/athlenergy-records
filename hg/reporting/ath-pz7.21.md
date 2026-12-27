@@ -458,3 +458,6 @@ Questions raised:
 Blocked tool calls: none
 
 Lead: Der hoehere Wert bei /admin/live/[dayId] in budget.json (20 auf 22 Abfragen) stammt aus ath-pz7.18; `--budget` schreibt den Ist-Stand aller Seiten.
+
+### CI
+GitHub startet keine Laeufe (Abrechnung), darum lokal am Endstand 7b15d8a, 28.12.2026: `tsc` 0; Testskripte 43 + 42 + 42 = 127 von 127, 0 rot; `next build` 0. Keine Migration.
