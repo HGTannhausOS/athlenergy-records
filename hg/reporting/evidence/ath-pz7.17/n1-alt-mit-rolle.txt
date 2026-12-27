@@ -1,0 +1,41 @@
+ALT NACHHER zz_dienst darf are_friends: false
+NOTICE:  0155-Rueckweg: 747 Rechte von anon und PUBLIC zurueckgestellt, 0 Vergaben aus Schritt 3 zurueckgenommen, 0 gesicherte Objekte gibt es nicht mehr.
+NOTICE:  0155-Rueckweg: anon und PUBLIC wieder wie vor 0155, keine Vergabe aus Schritt 3 steht mehr.
+NOTICE:  0155: spielt ein als postgres (superuser f)
+NOTICE:  schema "rechte_sicherung" already exists, skipping
+NOTICE:  relation "vor_0155" already exists, skipping
+NOTICE:  relation "gegeben_0155" already exists, skipping
+NOTICE:  schema "pg_temp" does not exist, skipping
+NOTICE:  table "genannt_vorher" does not exist, skipping
+NOTICE:  0155: 0 Rechte ausdruecklich gegeben, die bisher nur ueber PUBLIC bestanden.
+NOTICE:  table "eff_nachher" does not exist, skipping
+NOTICE:  0155: Ausnahme: authenticator fuehrt 33 Funktionen in public nicht mehr aus (hatte sie nur ueber PUBLIC oder anon): public.analytics_attendance(uuid[],date,date,numeric), public.analytics_bucket_field(text), public.analytics_completed_sessions(uuid[],date,date), public.analytics_exercise_best(uuid[]), public.analytics_exercise_intro(uuid[],uuid[],integer), public.analytics_focus_e1rm(uuid[],uuid[],date,date), public.analytics_load_buckets(uuid[],date,date,text), public.analytics_planned_sessions(uuid[],date,date), public.analytics_player_buckets(uuid[],date,date,text), public.analytics_player_load(uuid[],date,date), public.analytics_wellness(uuid[],date,date), public.are_friends(uuid,uuid), public.block_day_fill(uuid), public.block_fill_counts(uuid), public.block_week_cells(uuid,date,date), public.can_coach_player(uuid), public.can_manage_player(uuid), public.can_read_template(uuid), public.can_treat_player(uuid), public.can_view_player(uuid), public.can_write_template(uuid), public.coaches_team(uuid), public.current_team(), public.cycle_can_see(uuid,text), public.cycle_staff_zustaendig(uuid,uuid), public.friendships_freeze_parties(), public.is_admin(), public.is_athletic_trainer(), public.is_strict_admin(), public.is_trainer(), public.physio_appt_fest(), public.set_player_meta(uuid,date,boolean,integer,boolean), public.set_player_position(uuid,text)
+NOTICE:  0155: Ausnahme: dashboard_user fuehrt 33 Funktionen in public nicht mehr aus (hatte sie nur ueber PUBLIC oder anon).
+NOTICE:  0155: Ausnahme: pg_checkpoint fuehrt 33 Funktionen in public nicht mehr aus (hatte sie nur ueber PUBLIC oder anon).
+NOTICE:  0155: Ausnahme: pg_create_subscription fuehrt 33 Funktionen in public nicht mehr aus (hatte sie nur ueber PUBLIC oder anon).
+NOTICE:  0155: Ausnahme: pg_database_owner fuehrt 33 Funktionen in public nicht mehr aus (hatte sie nur ueber PUBLIC oder anon).
+NOTICE:  0155: Ausnahme: pg_execute_server_program fuehrt 33 Funktionen in public nicht mehr aus (hatte sie nur ueber PUBLIC oder anon).
+NOTICE:  0155: Ausnahme: pg_maintain fuehrt 33 Funktionen in public nicht mehr aus (hatte sie nur ueber PUBLIC oder anon).
+NOTICE:  0155: Ausnahme: pg_monitor fuehrt 33 Funktionen in public nicht mehr aus (hatte sie nur ueber PUBLIC oder anon).
+NOTICE:  0155: Ausnahme: pg_read_all_data fuehrt 33 Funktionen in public nicht mehr aus (hatte sie nur ueber PUBLIC oder anon).
+NOTICE:  0155: Ausnahme: pg_read_all_settings fuehrt 33 Funktionen in public nicht mehr aus (hatte sie nur ueber PUBLIC oder anon).
+NOTICE:  0155: Ausnahme: pg_read_all_stats fuehrt 33 Funktionen in public nicht mehr aus (hatte sie nur ueber PUBLIC oder anon).
+NOTICE:  0155: Ausnahme: pg_read_server_files fuehrt 33 Funktionen in public nicht mehr aus (hatte sie nur ueber PUBLIC oder anon).
+NOTICE:  0155: Ausnahme: pg_signal_backend fuehrt 33 Funktionen in public nicht mehr aus (hatte sie nur ueber PUBLIC oder anon).
+NOTICE:  0155: Ausnahme: pg_stat_scan_tables fuehrt 33 Funktionen in public nicht mehr aus (hatte sie nur ueber PUBLIC oder anon).
+NOTICE:  0155: Ausnahme: pg_use_reserved_connections fuehrt 33 Funktionen in public nicht mehr aus (hatte sie nur ueber PUBLIC oder anon).
+NOTICE:  0155: Ausnahme: pg_write_all_data fuehrt 33 Funktionen in public nicht mehr aus (hatte sie nur ueber PUBLIC oder anon).
+NOTICE:  0155: Ausnahme: pg_write_server_files fuehrt 33 Funktionen in public nicht mehr aus (hatte sie nur ueber PUBLIC oder anon).
+NOTICE:  0155: Ausnahme: pgbouncer fuehrt 33 Funktionen in public nicht mehr aus (hatte sie nur ueber PUBLIC oder anon).
+NOTICE:  0155: Ausnahme: supabase_auth_admin fuehrt 33 Funktionen in public nicht mehr aus (hatte sie nur ueber PUBLIC oder anon): public.analytics_attendance(uuid[],date,date,numeric), public.analytics_bucket_field(text), public.analytics_completed_sessions(uuid[],date,date), public.analytics_exercise_best(uuid[]), public.analytics_exercise_intro(uuid[],uuid[],integer), public.analytics_focus_e1rm(uuid[],uuid[],date,date), public.analytics_load_buckets(uuid[],date,date,text), public.analytics_planned_sessions(uuid[],date,date), public.analytics_player_buckets(uuid[],date,date,text), public.analytics_player_load(uuid[],date,date), public.analytics_wellness(uuid[],date,date), public.are_friends(uuid,uuid), public.block_day_fill(uuid), public.block_fill_counts(uuid), public.block_week_cells(uuid,date,date), public.can_coach_player(uuid), public.can_manage_player(uuid), public.can_read_template(uuid), public.can_treat_player(uuid), public.can_view_player(uuid), public.can_write_template(uuid), public.coaches_team(uuid), public.current_team(), public.cycle_can_see(uuid,text), public.cycle_staff_zustaendig(uuid,uuid), public.friendships_freeze_parties(), public.is_admin(), public.is_athletic_trainer(), public.is_strict_admin(), public.is_trainer(), public.physio_appt_fest(), public.set_player_meta(uuid,date,boolean,integer,boolean), public.set_player_position(uuid,text)
+NOTICE:  0155: Ausnahme: supabase_etl_admin fuehrt 33 Funktionen in public nicht mehr aus (hatte sie nur ueber PUBLIC oder anon).
+NOTICE:  0155: Ausnahme: supabase_functions_admin fuehrt 33 Funktionen in public nicht mehr aus (hatte sie nur ueber PUBLIC oder anon).
+NOTICE:  0155: Ausnahme: supabase_privileged_role fuehrt 33 Funktionen in public nicht mehr aus (hatte sie nur ueber PUBLIC oder anon).
+NOTICE:  0155: Ausnahme: supabase_read_only_user fuehrt 33 Funktionen in public nicht mehr aus (hatte sie nur ueber PUBLIC oder anon).
+NOTICE:  0155: Ausnahme: supabase_replication_admin fuehrt 33 Funktionen in public nicht mehr aus (hatte sie nur ueber PUBLIC oder anon).
+NOTICE:  0155: Ausnahme: supabase_storage_admin fuehrt 33 Funktionen in public nicht mehr aus (hatte sie nur ueber PUBLIC oder anon): public.analytics_attendance(uuid[],date,date,numeric), public.analytics_bucket_field(text), public.analytics_completed_sessions(uuid[],date,date), public.analytics_exercise_best(uuid[]), public.analytics_exercise_intro(uuid[],uuid[],integer), public.analytics_focus_e1rm(uuid[],uuid[],date,date), public.analytics_load_buckets(uuid[],date,date,text), public.analytics_planned_sessions(uuid[],date,date), public.analytics_player_buckets(uuid[],date,date,text), public.analytics_player_load(uuid[],date,date), public.analytics_wellness(uuid[],date,date), public.are_friends(uuid,uuid), public.block_day_fill(uuid), public.block_fill_counts(uuid), public.block_week_cells(uuid,date,date), public.can_coach_player(uuid), public.can_manage_player(uuid), public.can_read_template(uuid), public.can_treat_player(uuid), public.can_view_player(uuid), public.can_write_template(uuid), public.coaches_team(uuid), public.current_team(), public.cycle_can_see(uuid,text), public.cycle_staff_zustaendig(uuid,uuid), public.friendships_freeze_parties(), public.is_admin(), public.is_athletic_trainer(), public.is_strict_admin(), public.is_trainer(), public.physio_appt_fest(), public.set_player_meta(uuid,date,boolean,integer,boolean), public.set_player_position(uuid,text)
+NOTICE:  0155: Ausnahme: zz_dienst fuehrt 33 Funktionen in public nicht mehr aus (hatte sie nur ueber PUBLIC oder anon).
+NOTICE:  0155: nicht geaendert (ausserhalb): Standardrecht von postgres in storage, Arten f,r,S, gibt anon oder PUBLIC Rechte.
+NOTICE:  0155: nicht geaendert (ausserhalb): Standardrecht von supabase_admin in public, Arten f,r,S, gibt anon oder PUBLIC Rechte.
+NOTICE:  0155: anon und PUBLIC ohne Rechte in public; Selbstpruefung ohne Abweichung.
+EXIT 0

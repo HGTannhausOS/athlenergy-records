@@ -945,3 +945,6 @@ Im Projekt und im Records-Repo nichts.
 Vorschläge für den Tracker (Lead entscheidet):
 - B1, B2 und B3 sind je ein kleiner Edit im Records-Repo (compliance bzw. Lead) und können vor dem Merge in einem Zug erledigt werden, ohne weitere Runde.
 - B4 (Kommentarform) und B5 (c) sowie (d) sind je ein kleiner Edit in `pruefe-anwendbarkeit.mjs` (storage). B4 (Umbau) und B5 (a) und (b) gehören als ein Befund-Bead ins Hygiene-Ledger: Klasse h, Size S, `group:compliance-werkzeug`, `Files: scripts/datenschutz/pruefe-anwendbarkeit.mjs`.
+
+### Gate B und Zusammenführung (27.12.2026)
+HG: Prüfung der Unterlagen von Hand „Ja, von Hand genügt (Recommended)“; Freigabe „Freigeben (Recommended)“. Physio-Satz (ath-3uw) und Löschfrist (ath-dh4) sind noch nicht entschieden. Merge 1b94f41 nach e385739 (ath-pz7.17); Konflikte in `ARCHITEKTUR.md`, `docs/aenderungen.md`, `docs/fehlerarchiv.md` durch Übernehmen beider Einträge gelöst. Prüfungen an 1b94f41: siehe Bericht ath-pz7.17.

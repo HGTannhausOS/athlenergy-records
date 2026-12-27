@@ -1,0 +1,37 @@
+##### Rueckweg: /Users/lukaslue/orca/workspaces/athlenergy/ath-pz717/supabase/rueckweg/0155_rueckweg.sql
+===== Rueckweg (Stand vor 0155)
+s0: 31294 Zeilen
+===== 0155
+===== spaetere Aenderung an authenticated
+SPAETER: athlet_uebungen authenticated genannt 0
+===== Rueckweg im Test
+s2: 31292 Zeilen
+===== vor 0155 gegen nach Rueckweg
+diff s0 -> s2: weg 3, neu 1
+WEG A|proc|public.athlet_uebungen(uuid)|authenticated|EXECUTE|false
+WEG D|postgres|public|r|authenticated|SELECT
+WEG W|authenticated|proc|public.athlet_uebungen(uuid)|EXECUTE
+NEU A|att|public.vbg_consents.id|authenticated|SELECT|false
+NOTICE:  0155-Rueckweg: 747 Rechte von anon und PUBLIC zurueckgestellt, 0 Vergaben aus Schritt 3 zurueckgenommen, 0 gesicherte Objekte gibt es nicht mehr.
+NOTICE:  0155-Rueckweg: anon und PUBLIC wieder wie vor 0155, keine Vergabe aus Schritt 3 steht mehr.
+NOTICE:  0155: 0 Rechte ausdruecklich gegeben, die bisher nur ueber PUBLIC bestanden.
+NOTICE:  0155-Rueckweg: 747 Rechte von anon und PUBLIC zurueckgestellt, 0 Vergaben aus Schritt 3 zurueckgenommen, 0 gesicherte Objekte gibt es nicht mehr.
+NOTICE:  0155-Rueckweg: anon und PUBLIC wieder wie vor 0155, keine Vergabe aus Schritt 3 steht mehr.
+EXIT 0
+##### Rueckweg: /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-pz717/storage/rueckweg-0155-alt.sql
+===== Rueckweg (Stand vor 0155)
+s0: 31294 Zeilen
+===== 0155
+===== spaetere Aenderung an authenticated
+SPAETER: athlet_uebungen authenticated genannt 0
+===== Rueckweg im Test
+s2: 31295 Zeilen
+===== vor 0155 gegen nach Rueckweg
+diff s0 -> s2: weg 0, neu 1
+NEU A|att|public.vbg_consents.id|authenticated|SELECT|false
+NOTICE:  0155-Rueckweg: 747 Rechte von anon und PUBLIC zurueckgestellt, 0 Vergaben aus Schritt 3 zurueckgenommen, 0 gesicherte Objekte gibt es nicht mehr.
+NOTICE:  0155-Rueckweg: anon und PUBLIC wieder wie vor 0155, keine Vergabe aus Schritt 3 steht mehr.
+NOTICE:  0155: 0 Rechte ausdruecklich gegeben, die bisher nur ueber PUBLIC bestanden.
+NOTICE:  0155-Rueckweg: 749 Rechte zurueckgestellt, 0 gesicherte Objekte gibt es nicht mehr.
+NOTICE:  0155-Rueckweg: alle gesicherten Objekte wieder wie vor 0155.
+EXIT 0

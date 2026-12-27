@@ -914,3 +914,6 @@ Diff von 0155, `test-migrations.mjs` und Fahrplan gelesen; N1 bis N4 umgesetzt w
 
 ### Abschluss vor Gate B (lokal, GitHub startet keine Läufe)
 Stand 0753edc: `check.mjs` GRUEN (118 Testskripte), `angriffe.mjs` 115 Proben, `pruefe.mjs` Exit 0 (alle storage 3, gleicher Inhalt wie der Commit), `next build` Exit 0 (Lead). Probe-Zusammenführung ohne Schreiben: mit ath-pz7.15 (01f8abe) konfliktfrei; mit ath-pz7.4 (5e4faba) Konflikte nur in `ARCHITEKTUR.md`, `docs/aenderungen.md`, `docs/fehlerarchiv.md`, dort beim Zusammenführen aufzulösen und danach erneut zu prüfen.
+
+### Gate B und Zusammenführung (27.12.2026)
+HG: Neue Funktionen nur mit ausdrücklicher Erlaubnis „Ja, nur mit Erlaubnis (Recommended)“; ath-9ys und ath-xq9 „Ja, beide mitbeheben (Recommended)“ (in ath-pz7.16); Freigabe „Freigeben (Recommended)“. Merge e385739, zusammen mit ath-pz7.4 (1b94f41) auf GitHub. An 1b94f41 lokal: 117 Testskripte grün, `tsc` grün (im ersten Lauf rot, weil der gleichzeitige Build `.next/types` neu schrieb; allein wiederholt, ohne Ausgabe), `next build` Exit 0, `angriffe.mjs` 115 Proben, `pruefe.mjs` Exit 0.

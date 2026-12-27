@@ -1,0 +1,34 @@
+VORHER zz_dienst darf are_friends: true, genannt: 0
+NOTICE:  0155-Rueckweg: 747 Rechte von anon und PUBLIC zurueckgestellt, 0 Vergaben aus Schritt 3 zurueckgenommen, 0 gesicherte Objekte gibt es nicht mehr.
+NOTICE:  0155-Rueckweg: anon und PUBLIC wieder wie vor 0155, keine Vergabe aus Schritt 3 steht mehr.
+NOTICE:  0155: spielt ein als postgres (superuser f)
+NOTICE:  schema "rechte_sicherung" already exists, skipping
+NOTICE:  relation "vor_0155" already exists, skipping
+NOTICE:  relation "gegeben_0155" already exists, skipping
+NOTICE:  schema "pg_temp" does not exist, skipping
+NOTICE:  table "genannt_vorher" does not exist, skipping
+NOTICE:  0155: 0 Rechte ausdruecklich gegeben, die bisher nur ueber PUBLIC bestanden.
+NOTICE:  table "eff_nachher" does not exist, skipping
+ERROR:  0155 abgebrochen: 33 Rechte anderer Rollen haetten sich geaendert. Nichts wurde geaendert. (Verliert eine Rolle ausserhalb der genannten Systemrollen EXECUTE: Ausgabe an Claude; ob sie das Recht braucht, entscheidet HG, dann `grant execute on function <name> to <rolle>;` und 0155 noch einmal.)
+  zz_dienst proc public.analytics_attendance(uuid[],date,date,numeric) EXECUTE: vorher t, nachher f
+  zz_dienst proc public.analytics_bucket_field(text) EXECUTE: vorher t, nachher f
+  zz_dienst proc public.analytics_completed_sessions(uuid[],date,date) EXECUTE: vorher t, nachher f
+  zz_dienst proc public.analytics_exercise_best(uuid[]) EXECUTE: vorher t, nachher f
+  zz_dienst proc public.analytics_exercise_intro(uuid[],uuid[],integer) EXECUTE: vorher t, nachher f
+  zz_dienst proc public.analytics_focus_e1rm(uuid[],uuid[],date,date) EXECUTE: vorher t, nachher f
+  zz_dienst proc public.analytics_load_buckets(uuid[],date,date,text) EXECUTE: vorher t, nachher f
+  zz_dienst proc public.analytics_planned_sessions(uuid[],date,date) EXECUTE: vorher t, nachher f
+  zz_dienst proc public.analytics_player_buckets(uuid[],date,date,text) EXECUTE: vorher t, nachher f
+  zz_dienst proc public.analytics_player_load(uuid[],date,date) EXECUTE: vorher t, nachher f
+  zz_dienst proc public.analytics_wellness(uuid[],date,date) EXECUTE: vorher t, nachher f
+  zz_dienst proc public.are_friends(uuid,uuid) EXECUTE: vorher t, nachher f
+  zz_dienst proc public.block_day_fill(uuid) EXECUTE: vorher t, nachher f
+  zz_dienst proc public.block_fill_counts(uuid) EXECUTE: vorher t, nachher f
+  zz_dienst proc public.block_week_cells(uuid,date,date) EXECUTE: vorher t, nachher f
+  zz_dienst proc public.can_coach_player(uuid) EXECUTE: vorher t, nachher f
+  zz_dienst proc public.can_manage_player(uuid) EXECUTE: vorher t, nachher f
+  zz_dienst proc public.can_read_template(uuid) EXECUTE: vorher t, nachher f
+  zz_dienst proc public.can_treat_player(uuid) EXECUTE: vorher t, nachher f
+  zz_dienst proc public.can_view_player(uuid) EXECUTE: vorher t, nachher f
+CONTEXT:  PL/pgSQL function inline_code_block line 252 at RAISE
+EXIT 3

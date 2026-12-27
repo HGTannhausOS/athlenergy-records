@@ -890,3 +890,260 @@ Blocked tool calls: none
 
 ### Zusammenführung (Lead, 27.12.2026)
 frontend 3 = 6f115cf, backend 3 per cherry-pick = 01f8abe. `tsc` ohne Ausgabe, `check.mjs` GRUEN (120 Testskripte). Der Punkt „frontend muss AnamnesisTemplateBuilder und TestDefsManager auswerten“ (backend 3, Befund 3) ist auf dem Task-Branch schon erledigt: beide laufen über `melde`.
+
+
+### Review, Runde 2
+
+## Critical review — ath-pz7.15
+Reviewing: diff fe631f5..01f8abe (6f115cf frontend 3, 01f8abe backend 3), Tiefe standard, Runde 2
+Verdict: concerns
+
+Kurzfassung:
+- F1 bis F9 aus Runde 1 sind an ihren Stellen geschlossen. Kein Befund der Klasse a oder b.
+- F7 hält: Kein Stück geht verloren oder wird doppelt gelesen. Nach einem Fehler wird kein neues Stück begonnen, und der Wurf erreicht den Aufrufer vor dem ersten Löschen. Ich habe vier eigene Mutationen laufen lassen, jede wurde rot.
+- F4 hält an allen zwölf Stellen: Eine legitime 0 wird nicht zum Fehler, auch nicht in `removeFriendship`. Der Protokolleintrag „delete" steht erst nach einer echten Löschung. Die Rechteprüfungen sind unverändert.
+- Offen sind vier h-Befunde. Zwei davon sind Achsen der neuen Kontrollen (N1, N2), zwei liegen in der Oberfläche nach einer verlorenen Antwort (N3, N4).
+
+Findings:
+  - scripts/test-belegung.mjs:523-574 (`VERDRAHTUNG`/`verdrahtung`, Abschnitt 8) — Problem: Die Kontrolle prüft, dass die sechs Funktionen `tagesBelegung` bzw. `planeMitErfasstenWerten` aufrufen und kein Literal `training_logs` enthalten. Ob das Ergebnis das Löschen tatsächlich sperrt, prüft sie nicht. · Trigger: Mutation im Scratch, `clearCells` (actions.ts:2191): `const free = targetDays.filter((d) => !locked.has(d));` → `const free = targetDays;`. `node scripts/test-belegung.mjs` → `belegung: 55/55 Prüfungen bestanden`. Damit würden Tage mit erfassten Werten wieder geleert, und die Einträge gingen per Cascade mit. Eine zweite Mutation (`erfasst: locked` → `belegt: locked`) wurde nur rot, weil der Ankertext der Gegenprobe K2 nicht mehr passte (`FAIL Gegenprobe greift nicht: 0 Treffer …`). Die Hauptprüfung „Verdrahtung" blieb grün. Das ist also kein Fang. · Fix: Am Syntaxbaum je Funktion prüfen, dass der Wert, der aus dem Lesen kommt (`erfasst`/`locked`/`gesperrt`), in der Bedingung vor dem Löschen steht. Oder die Aktionsprobe aus backend 2 (`aktionen-vergleich.cjs`) ohne Netz gegen die Attrappe einchecken; sie prüft das Verhalten statt des Aufrufs. · Owner: backend · Class: h — heute sperren alle sechs Stellen richtig (gelesen); es fehlt die Kontrolle, die das hält · In diff: ja
+
+  - src/app/admin/monitoring/actions.ts:161, src/app/admin/monitoring/cmj/actions.ts:88, src/app/admin/monitoring/submax/actions.ts:73, src/app/admin/blocks/matchday-actions.ts:57, src/app/admin/monitoring/tracker/zuordnung-actions.ts:150 (Achse der Kontrolle in scripts/test-actionguard.mjs, `loeschNachId`) — Problem: Der Abschnitt „Löschen nach Kennung" erfasst nur `.eq("id", …)`. Diese fünf Aktionen löschen ein bestimmtes Objekt über einen natürlichen Schlüssel, zum Beispiel `player_id` + `log_date` + `session_no` oder `player_id` + `test_date`. Sie lesen `error`, aber nicht die Zahl der Zeilen. Bei 0 Zeilen melden sie „Test entfernt." bzw. „Spieltag entfernt.". Zweite Achse derselben Kontrolle: Ein Abfrage-Bauer in einer Variable wird nicht erkannt (`const t = supabase.from(…); await t.delete().eq("id", id)`). Probe im Scratch an `deleteTestDef` mit dieser Form und `s.muss` statt `s.geloescht` → `OK – 99 Pruefungen gruen`. Im echten Code kommt die Form beim Löschen nach `id` heute nicht vor (grep über alle `.delete(` in `src/app/**/*actions*.ts`). · Trigger: Zum Beispiel löscht `deleteCmjTest` einen schon entfernten Test oder eine Zeile, die die Zeilenregel (`cmj_delete`: `can_coach_player`) ablehnt. Die Antwort ist trotzdem „Test entfernt.". · Fix: Die fünf Stellen auf `s.geloescht` mit `{ count: "exact" }` stellen. In der Kontrolle als „ein Objekt" jede `.delete()`-Kette zählen, die nur `.eq` hat (kein `.in`, `.gt` usw.), mit Ausnahmeliste. Oder die Stellen ausdrücklich als Ausnahmen mit Grund eintragen. · Owner: backend · Class: h — falsche Erfolgsmeldung, kein Verlust; dieselbe Abwägung wie F4 · In diff: nein (die Stellen sind älter; die Kontrolle ist im Diff). Vorschlag: an ath-6j0 anhängen, neben backend 3 Befund 4 (`.in("id")`).
+
+  - src/components/teams/TeamsManager.tsx:279-284 (`<select key={`ref:${fehlerFuer(…)}`} defaultValue={t.reference_dataset_id}>`) — Problem: Nach einem Wurf („Ergebnis unbekannt") geschieht dies: Der Hook erhöht den Zähler und baut das Feld neu auf, noch bevor `router.refresh()` die Antwort hat. Das neue Feld startet also mit dem alten Wert. Kam das Speichern trotzdem an, liefert die Seite danach den neuen Wert, aber nur als `defaultValue`. Ein `<select>` übernimmt einen geänderten `defaultValue` nach dem Mounten nicht: React setzt die Optionen aus `defaultValue` nur beim Mounten oder wenn `multiple` umspringt. So steht dort die alte Referenz, gespeichert ist die neue. Bei den `<input>`-Feldern (Name, „Zugang bis", Gruppenzeit, Dauer) hängt es daran, ob React den Wert beim Mounten über `node.value` setzt; das habe ich nicht geprüft. Die Herleitung stammt aus dem Verhalten von React DOM, nicht aus einer Beobachtung am Bildschirm. · Trigger: Admin wählt eine Referenz, die Antwort geht verloren, gespeichert ist sie trotzdem. Die Meldung sagt „Bitte prüfen". Die Auswahl zeigt die alte Referenz, bis die Seite ganz neu geladen wird. · Fix: Den gespeicherten Wert in den Schlüssel nehmen, etwa `key={`ref:${t.reference_dataset_id ?? ""}:${fehlerFuer(…)}`}`, ebenso bei den anderen Feldern mit `fehlerFuer`. Dann baut sich das Feld neu auf, sobald die Seite einen anderen Stand liefert. · Owner: frontend · Class: h — braucht eine verlorene Antwort, und die Meldung sagt „prüfen"; keine falschen Daten gespeichert · In diff: ja (die Schlüssel stehen im Diff; das Verhalten bestand schon mit dem alten Zähler)
+
+  - src/components/akte/IntakeWizard.tsx:93-112 (`createAndAdvance`, Wurf bei `createInjury`) — Problem: Nach einem Wurf bleibt der Assistent in Schritt 2, der Knopf wird wieder frei, und die Meldung lautet „Ergebnis unbekannt. Bitte prüfen.". Wo zu prüfen ist, sagt sie nicht, und die Seite liest nicht neu. Der Kommentar in derselben Funktion (Z. 113-116) nennt die Folge eines zweiten Klicks selbst: „Ein zweiter Klick legte eine zweite Verletzung an". Vor frontend 3 blieb der Knopf gesperrt. Jetzt ist ein zweiter Versuch möglich, und war die erste Verletzung angelegt, entsteht eine doppelte Akte-Eintragung (Art. 9). Der Satz „Ergebnis unbekannt" selbst stimmt. · Trigger: Physio legt eine Verletzung an, die Antwort geht verloren, angelegt ist sie trotzdem. „Weiter" ein zweites Mal → zwei Verletzungen mit derselben Diagnose. · Fix: Nach dem Wurf nicht einfach erneut anlegen lassen. Etwa den Satz „Ergebnis unbekannt. Bitte in der Akte prüfen, bevor du sie noch einmal anlegst." mit `router.refresh()`, oder den Knopf durch einen Verweis auf die Akte ersetzen. · Owner: frontend · Class: h — braucht eine verlorene Antwort; ein doppelter Eintrag lässt sich löschen, kein Verlust · In diff: ja
+
+Class closed (Runde 2, je Kontrolle):
+- `test-schreibpruefung.mjs` (F1): **class closed** für die genannte Klasse, also dafür, dass ein fremdes `error` eine Schreibung deckt (P1 bis P4, äußerer Name). Was offen bleibt, steht ehrlich im Kopf: jeder Bezug zählt als Prüfung (`void error`), benannte Rückrufe, `.rpc` (backend 3 Befund 2), `src/lib`. Keine neue Achse.
+- `test-belegung.mjs` Abschnitt 7 (F7): **class closed**. Runden, Gleichzeitigkeit, verlorene, doppelte und falsch einsortierte Stücke, ein verschluckter Fehler und Weiterlesen nach einem Fehler werden jeweils rot (Mutationen unten).
+- `test-belegung.mjs` Abschnitt 6b (F9): **class closed**. Die Prüfung der Aufrufstelle ist ein Regex auf genau diese Argumentform und wird bei einer Umformatierung rot, nicht grün.
+- `test-belegung.mjs` Abschnitt 8 (F2): offen ist die Achse „Ergebnis sperrt das Löschen" (N1). Geschlossen ist die Achse „wer liest": eigene Lesung, Nachbau, fehlende Funktion.
+- `test-actionguard.mjs` (F4, F8): F8 **class closed**. F4 offen auf zwei Achsen: Löschen eines Objekts über einen natürlichen Schlüssel und Abfrage-Bauer in einer Variable (N2). Dazu kommt `.in("id")` aus backend 3 Befund 4, schon erfasst.
+- F6 (`Gemeldet`): **class closed** für `RowActions`/`GroupActions`. Eigene Probe: `remove: async (id) => removeTrainingExercise(planId, id)` → `npx tsc --noEmit` Exit 2, `TS2322 … Property '__gemeldet' is missing`. Zurückgestellt.
+
+Evidence:
+- **Punkt 1, F1 bis F9 aus Runde 1:**
+  - F1: geschlossen in `scripts/test-schreibpruefung.mjs:333-366` (`programmFuer`, `symbolVon`, `leser`) und `:372-377` (`rueckrufPrueft`). Meine Probedatei aus Runde 1 gibt jetzt 5 Funde statt 0 (`node scripts/test-schreibpruefung.mjs --wurzel …/critical/probe-schreib` → `actions.ts:6, :8 p1Geschwister`, `:15 p2Catch`, `:26 p3SpaeteresLesen`, `:37 p4ThenText – then ohne error`, Exit 1). Am echten Code: `OK – 49 Pruefungen gruen (575 Dateien, 1629 Funktionen; 48 Aktionsdateien, 0 Ausnahmen)`. Mutation: `leser` wieder über den Namen (`&& symbolVon(n) === sym` gestrichen) → `FAIL … „P1_geschwister"`, `„P2_catch"`, `„P3_spaeteresLesen"`, `„aeussererName"`, `4 von 49`.
+  - F2: geschlossen für den Aufruf, `test-belegung.mjs` Abschnitt 8. Achse offen (N1).
+  - F3: geschlossen, `useActionResult.ts` (`fehlerJeFeld`, `run(fn, feld)`, `fehlerFuer`). Alle früheren `fehler`-Schlüssel sind umgestellt: grep über `src` nach `fehlerFuer` und nach dem alten `fehler` aus dem Hook. Es bleiben nur fremde, lokale `fehler`-Variablen. Umgestellt sind TeamsManager (Name, bis, ref je Mannschaft, bis je Verein), GroupsManager (Zeilenschlüssel `g.id`, drei Feldschlüssel), KadersettingManager und TemplateEditor. Jeder Schlüssel nutzt dieselbe Zeichenkette wie sein `run(…, feld)`, verglichen Zeile für Zeile. Den Rest nach einem Wurf beschreibt N3.
+  - F4: geschlossen an den zwölf Stellen (Punkt 3).
+  - F5: geschlossen, `useFolgtProp.ts`. Nur `CycleVbgConsent` war der Befund; ModuleToggle, TemplateVisibilityControl und WarmupBlock wurden mitgezogen (Punkt 5).
+  - F6: geschlossen (siehe oben).
+  - F7: geschlossen (Punkt 2).
+  - F8: geschlossen, `actionGuard.ts:245-262`. `erwartet?` ist optional, und der 0-Satz einer Liste lautet „<X>: 0 von m gelöscht – …". Der Test hat Satzprüfungen für m = 3 und m = 1 und eine Prüfung am Syntaxbaum: `.in(` mit `erwartet`, `.eq(` ohne.
+  - F9: geschlossen (Punkt 4).
+- **Punkt 2, `stueckweise` (belegung.ts:96-118).** Gelesen:
+  - `k = naechstes++` läuft synchron, also nimmt jeder Arbeiter jedes Stück genau einmal.
+  - `ergebnisse[k]` behält die Reihenfolge.
+  - `Promise.all` löst nur auf, wenn kein Arbeiter geworfen hat. Dann sind alle Plätze gesetzt, und `.flat()` überspringt keine Lücke.
+  - Ein Wurf setzt `gescheitert` und verwirft `Promise.all`. Laufende Nachbarn lesen zu Ende, ihre Ergebnisse gehen verloren. Ein zweiter Wurf ist von `Promise.all` schon behandelt, also gibt es keine unbehandelte Ablehnung.
+  - Doppelte Zeilen sind ausgeschlossen: Die Tage sind entdoppelt (`new Set`), jede Übung hat genau einen `day_id`, jeder Eintrag genau eine `training_exercise_id`. Damit liegt jede Zeile in genau einem Stück.
+  - `selectIn` mit höchstens 150 Werten teilt nicht weiter (`CHUNK = 150`, selectIn.ts:23) und blättert nach `id`.
+  - „Erfasst" heißt weiter eine Zeile in `training_logs` zu einer Übung des Tages (`belegungAus` unverändert).
+  - Ich habe die Runden für den Block nachgerechnet: Tage 2 (1 800 Zeilen, erste Seite mit Zählung, dann Seite 2). Übungen 12 Stücke, also 2 Wellen zu je 2 Runden = 4. Einträge 96 Stücke, also 16 Wellen zu je 1 Runde = 16. Summe 22. Der Test misst 22, vorher 122.
+  - Mutationen auf der Kopie, je eine pro Lauf: (a) `!gescheitert` gestrichen → `FAIL nach der Runde des Fehlers beginnt kein Stück mehr … erhalten 85`, `FAIL höchstens 11 Stücke`. (b) Fehler verschluckt (`return` statt `throw`) → 7 rot, u. a. `FAIL Lesefehler: tagesBelegung wirft statt „nichts erfasst"`, `FAIL Meldung beim Löschen … erhalten "Ergebnis unbekannt …"`, `FAIL Fehler im dritten Stück der Einträge: wirft … erhalten undefined`. (c) keine Grenze (`length: stuecke.length`) → `FAIL Runden … erwartet 22 erhalten 5`, `FAIL dabei höchstens zwei Anfragen je Stück`. (d) Ergebnis am falschen Platz (`ergebnisse[naechstes - 1]` nach dem `await`, das lässt Lücken) → `FAIL tagesBelegung: genau die Tage mit Einträgen` (19 statt 39 Tage), `FAIL jedes der 96 Stücke … erhalten 56`. Jede Mutation wurde rot an der gemeinten Prüfung.
+- **Punkt 3, F4 (zwölf Löschungen).** Diff gelesen: akte (8), physio/termine (2), freunde (1), tracker/profile-actions (1).
+  - Rollen- und Rechteprüfungen stehen unverändert vor `schreibAktion`: `canTreatRole`, `requirePhysio` mit `.eq("physio_id", me.id)`, `requireUser`, `darfProfilAendern`.
+  - `audit(…, "delete")` folgt in `deletePhysioSession` und `deleteInjuryHistory` erst auf `s.geloescht`; `audit` wirft nie (akte:29-51).
+  - Legitime 0: Für `removeFriendship` erlaubt `friendships_delete` (0043:53-54) beiden Seiten das Löschen. Eine 0 heißt also nur „schon weg" (die andere Seite oder ein Doppeltipp) oder „fremde Zeile". Der Satz nennt beides. `FriendsManager.run` zeigt `r.message`, und die Aktion revalidiert auch im Fehlerfall (`danach`).
+  - Ausnahmen: `deleteExercise` prüft `count` selbst (exercises:197-211), `deleteTeam`/`deleteClub` prüfen über `.select("name")`.
+  - Meldungen und Protokoll: In den Meldungen stehen nur der Gegenstand und `KEINE_ZEILE`/`NEU_LADEN`. Ins Protokoll gehen Vorgang und Code. Kein Gesundheitswert in einer Meldung oder einer Protokollzeile.
+  - `node scripts/test-actionguard.mjs` → `OK – 99 Pruefungen gruen`. Mutation `deletePhysioSession` `s.geloescht` → `s.muss` → `FAIL Löschen nach Kennung … ["src/app/akte/actions.ts:319 deletePhysioSession"]`, `FAIL Akte: audit „delete" erst nach s.geloescht … ["deletePhysioSession"]`, `2 von 99`. Probe mit einem Bauer in einer Variable: grün (N2).
+- **Punkt 4, F9.** Diff von `applyTemplate.ts`:
+  - Ohne `s` ist alles wie vorher: Lesefehler verworfen, Anlegefehler mit demselben Satz. Die Aufrufer `week-actions.ts:211`, `applyTemplate.ts:151/164` und `templates:1342` sind unverändert.
+  - Mit `s`: `s.lies` für das Lesen, `s.muss("Trainingstag <Datum> anlegen")` für das Anlegen. In `uebernehmenSchritte` (blocks:876-899) folgt danach „Zieltag prüfen" und „Einheit n übertragen". Scheitert einer davon, war der Tag wirklich angelegt, „Teilweise gespeichert: Trainingstag … anlegen" stimmt also. Ein vorhandener Tag erzeugt keinen Schritt.
+  - Anmerkung, kein neuer Befund: `planStart` (applyTemplate.ts:24-31) verwirft seinen Lesefehler auch MIT `s` (Folge: Altspalte `week` = 1). Der Kopfkommentar („mit `s` … ein Lesefehler bricht ab") und der Satz „Mit `s` ist es behoben" in backend 3 Befund 1 stimmen also nur für das Lesen des Tages. Bitte beim Anlegen des Beads für Befund 1 mitschreiben.
+- **Punkt 5, F3 und F5.**
+  - `useFolgtProp`: Es setzt den Zustand während des Zeichnens nur, wenn sich die Prop ändert (`Object.is`). Danach ist `gesehen === wert`, es gibt also keine Schleife.
+  - Optimistisch: ModuleToggle und WarmupBlock rollen bei `!r.ok` zurück. Nach einem Wurf liefert die Seite neu (`router.refresh` im Hook). Ist die Prop anders, folgt die Anzeige, sonst bleibt der zurückgerollte Stand. Beides stimmt mit der Datenbank überein, solange `gesehen` dem letzten gespeicherten Stand entspricht.
+  - Diese Voraussetzung, dass die Seite nach jedem Erfolg neu liest, habe ich je Stelle geprüft:
+    - `CycleVbgConsent`: `router.refresh()` nach Erfolg.
+    - `TemplateVisibilityControl`: `router.refresh()` nach Erfolg.
+    - `setClubPhysioBooking`: `revalidatePath` in `danach`, immer.
+    - `setWarmupDone`: `revalidatePath("/training")` nach Erfolg (training/actions.ts:410). Ob Next damit auch `/training/[dayId]` in der Antwort der Aktion neu liefert, habe ich nicht am laufenden System geprüft.
+    - Liest eine künftige Stelle mit `useFolgtProp` nach dem Erfolg nicht neu, bleibt nach einer späteren verlorenen Antwort ein falscher Stand stehen. Heute erreicht das keine Stelle, deshalb kein Befund. Ein Satz dazu im Kopf von `useFolgtProp` wäre billig.
+  - Keine `router.refresh`-Schleife: `fehlerFuer` steht nur in `key`s, in keinem `useEffect` (grep).
+  - Text, der in anderen Feldern getippt wurde, bleibt, weil jedes Feld seinen eigenen Schlüssel hat.
+- **Punkt 6, gefangene Würfe.** Diffs gelesen.
+  - Jeder `catch` wirft `isNextControlFlow` weiter.
+  - Nichts bleibt gesperrt:
+    - IntakeWizard: `setBusy(false)` vor `return`, und der Anamnese-Zweig läuft zu `setBusy(false)` durch.
+    - ReferenceManager: `add` setzt `busy` zurück, `upload` hat keins.
+    - ExerciseImport: `busy` aus, die Zeilen werden geleert.
+    - TemplateEditor: `ausfuehren` mit `setBusy(false)`.
+    - EinrichtungWeitere läuft über eine Transition.
+    - PhysioManager: `tu` mit `setBusy(false)`.
+  - „Ergebnis unbekannt" steht nur im Zweig eines Wurfs, der Satz stimmt dort also. „Anamnese: Ergebnis unbekannt" unterscheidet sich korrekt von „Anamnese nicht gespeichert". Die Lücke beim zweiten Versuch beschreibt N4.
+  - `isNextControlFlow` kommt aus `@/lib/actionGuard`, das ohnehin schon `useActionResult` (Client) importiert. Der Build von frontend 3 ist laut Bericht grün.
+- **Punkt 7, Kontrollen:** siehe „Class closed". Die Berichte frontend 3 und backend 3 tragen beide `Blocked tool calls`.
+- **Repo unberührt.** Alle Mutationen liefen in der entpackten Kopie `…/critical/r2` (`git archive 01f8abe`). Danach habe ich sie mit einem frisch entpackten `r2-ref` verglichen: `diff -rq -x node_modules r2-ref r2` → nur `tsconfig.tsbuildinfo` in r2 (von meinem `tsc`-Lauf), sonst gleich. Worktree: `git status --untracked-files=all --short` → keine Ausgabe. `git diff --exit-code --stat` → keine Ausgabe, Exit 0.
+
+Not checked:
+- `check.mjs` ganz, `next build` und `tsc` am Worktree (Sache des Leads). `tsc` lief nur einmal auf der Kopie, für die F6-Probe.
+- Kein Gerät und kein laufendes System. Ob `<input>`-Felder nach einem Wurf dem neuen `defaultValue` folgen (N3) und ob `revalidatePath("/training")` die Tagesseite in der Antwort der Aktion erneuert, ist am Bildschirm zu bestätigen. Eine verlorene Antwort lässt sich auf dem Gerät schwer erzeugen.
+- Die acht `useFormState`-Stellen mit `meldungsArt` (nicht in der Liste).
+- `ExerciseRow`/`GroupBlock` über die Typprobe hinaus.
+- Ob es im echten Bestand Konten oder Zeilen gibt, die eine der 0-Zeilen-Lagen erreichen (Vermutung, ich kann sie nicht prüfen).
+
+Blocked tool calls: none
+
+Questions raised:
+- Datenschutz (N4): Nach einem Wurf beim Anlegen einer Verletzung kann ein zweiter Klick einen doppelten Akte-Eintrag (Art. 9) erzeugen. Er ist löschbar, und sein Löschen steht jetzt auch richtig im Zugriffsprotokoll.
+
+Vorgeschlagene Beads:
+- N1, N3, N4 liegen im Diff. Nach den Runden-Regeln entscheidet der Lead: ein kleiner Durchgang oder Ledger (class:h, Size S je Befund).
+- N2: an ath-6j0 anhängen (Files: die fünf Aktionsdateien, `scripts/test-actionguard.mjs`; Size S).
+
+Übrig gebliebene Dateien (alle im Scratch `/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-pz715-crit/critical/`): `r2.tar` (Archiv von 01f8abe), `r2/` (entpackte Kopie mit Symlink `node_modules` und `tsconfig.tsbuildinfo`), `r2-ref/` (frisch entpackte Vergleichskopie), dieser Bericht. Im Worktree nichts. Nichts gestartet, nichts zu stoppen.
+
+
+### Entscheidung des Leads nach Runde 2
+Kein Befund a oder b. N1 (backend 4), N3 und N4 (frontend 4) in einem kleinen Durchgang, vom Lead abgenommen; N2 an ath-6j0 angehängt, zusammen mit den Befunden 1, 2 und 4 aus backend 3 und `planStart`. Keine Runde 3.
+
+
+## Frontend report — ath-pz7.15 (Durchgang 4: N3, N4, Satz in useFolgtProp)
+
+Did:
+
+**N3 – Felder mit `fehlerFuer` folgen dem gespeicherten Stand, ohne Text und Fokus zu verlieren**
+- Der Schlüssel allein reicht nicht für beides. Ein `key` mit dem gespeicherten Wert baut das Feld nach JEDEM erfolgreichen Speichern neu auf. Betroffen wäre vor allem „Zugang bis" und die Uhrzeit: Ein Datum stellt man in mehreren Schritten, jeder speichert (`onChange`), und jedes Mal ginge Fokus und weitergetippter Text verloren. Darum eine andere kleine Form: neue Datei `src/components/StandFeld.tsx` mit `StandInput` und `StandSelect` (ein Hook `useStand` darin). Das Feld bleibt unkontrolliert (`defaultValue={gespeichert}`), der Hook setzt den Wert am Element, ohne es neu zu bauen:
+  - Misserfolg (`fehler` zählt hoch): Das Feld zeigt immer wieder den gespeicherten Stand (wie der bisherige Neuaufbau).
+  - Die Seite liefert einen anderen gespeicherten Stand (auch nach einem Wurf, dessen Speichern doch ankam): Das Feld folgt, wenn es unberührt ist (zeigt noch den alten Stand) oder gerade nicht den Fokus hat. Ein Feld, in dem jemand tippt, behält Text und Fokus. Das schließt auch das `<select>` ein, das einen geänderten `defaultValue` selbst nicht übernimmt.
+- Umgestellt (kein `key={…fehlerFuer…}` bleibt, `grep` über `src` leer): `TeamsManager` (Name, „Zugang bis", Referenz je Mannschaft; „Zugang bis" je Verein), `GroupsManager` (Name, Uhrzeit, Dauer; die Dauer als `String(g.duration_min ?? "")`), `KadersettingManager` (Name), `TemplateEditor` (Name). Aussehen, Klassen, Anordnung unverändert. Kommentare in `useActionResult.ts` und `GroupsManager.tsx` nennen jetzt die neue Form statt des `key`.
+
+**N4 – `IntakeWizard`: ein Wurf beim Anlegen der Verletzung**
+- Wurf bei `createInjury`: bleibt in Schritt 2, `router.refresh()`, der Satz lautet „Ergebnis unbekannt. Bitte prüfen. Die Verletzung kann schon angelegt sein: Sieh in der Akte nach, bevor du sie noch einmal anlegst." Der Knopf „Verletzung anlegen & weiter" ist dann ersetzt durch zwei vorhandene Knopfformen: `btn-primary` als Verweis „Akte öffnen und prüfen" (`${basePath}/${playerId}`, beide Routen existieren: `/physio/akte/[playerId]`, `/admin/akte/[playerId]`) in einem neuen Tab, damit die Eingaben dieses Schritts stehen bleiben; daneben `btn-secondary` „Trotzdem noch einmal anlegen". Ein zweites Anlegen ist damit ein eigener, benannter Schritt; derselbe Knopf, auf den man eben getippt hat, legt nichts mehr an. Ein Neustart des Assistenten (Seite neu laden) setzt den Zustand zurück.
+- Die anderen Stellen nach einem Wurf, je Stelle:
+  - `ReferenceManager.add`: Ein zweiter Klick **verdoppelt** (die Aktion hat keinen Doppelschutz, `reference-actions.ts:32`). Gefixt, so klein wie oben: Satz nennt die Liste unten („Sieh in der Liste unten nach, bevor du ihn noch einmal anlegst"); die Liste wird bereits neu gelesen. Der Knopf bleibt derselbe; **offen**: kein eigener Knopf wie im Wizard (ein Datensatz gleichen Namens ist ohne Gesundheitsbezug und löschbar).
+  - `ReferenceManager.upload`: Ein zweiter Upload derselben Datei **verdoppelt** die Zeilen (reines `insert`, `reference-actions.ts:52`). Der Weg ist aber schon ein eigener Schritt (Datei erneut wählen). Gefixt als Satz: „Sieh bei „Datensätze" in der Liste nach, bevor du die Datei noch einmal hochlädst" (die Liste zeigt je Datensatz die Zeilenzahl, `rowCount`). **Offen**: Es gibt keine Möglichkeit, doppelte Zeilen einzeln zu entfernen, nur den ganzen Datensatz zu löschen.
+  - `TemplateEditor` „Anwenden", je Art:
+    - Wochen-Template (`createPlansFromWeekTemplate`): Ein zweiter Klick **verdoppelt** (neuer Plan je Athlet, keine Prüfung auf vorhandene). Gefixt: Satz nennt die Athleten („Sieh bei den Athleten nach …"), der Knopf heißt danach „Trotzdem noch einmal erstellen".
+    - Block-Template: **verdoppelt nicht still.** Ein zweiter Klick stößt bei den schon angelegten aktiven Plänen auf die vorhandene Rückfrage „Aktiver Plan vorhanden bei …" (`actions.ts:1935`). Ein Plan ohne `archived_at` wäre der Auslöser; war der erste Plan nicht angelegt, geht der zweite Klick normal durch. Nicht geändert.
+    - Tag-Template (`applyTemplateToAthletes`, `"day"`): **verdoppelt nicht**, es überschreibt denselben Ziel-Tag im bestehenden Plan. Hierzu habe ich nur den Anfang der Aktion gelesen (`actions.ts:1154-1193`), nicht, ob es bei keinem vorhandenen Plan einen anlegt; dann gäbe es beim zweiten Klick einen Plan (`loadActivePlan` fände ihn aber). Geschätzt, nicht an der Aktion zu Ende gelesen.
+
+**`useFolgtProp.ts`**: Ein Absatz im Kopf: Wer den Hook benutzt, muss die Seite nach jedem Erfolg neu lesen (`router.refresh()` oder `revalidatePath` in der Aktion), sonst bleibt nach einer späteren verlorenen Antwort ein falscher Stand stehen.
+
+Why:
+- N3: Die Aufgabe nannte die Falle selbst. Ein `key` mit gespeichertem Wert hätte N3 geschlossen und dafür bei „Zugang bis" und der Uhrzeit Fokus und Text nach jedem Speichern verworfen. Die Komponente ist die kleinste Form, die beides hält, und ersetzt elf Stellen mit einem Muster (Satz 1).
+- N4: Der Satz allein („prüfen") ließ den Weg offen, derselbe Knopf legte erneut an. Der Auftrag verlangte einen Weg in die Akte und einen bewussten zweiten Schritt.
+
+Evidence:
+- `npx tsc --noEmit` → keine Ausgabe (nach der letzten Änderung).
+- `node scripts/check.mjs design` → `GRUEN – tsc und 2 Testskripte (3.3 s)`.
+- `grep -rn "key={.*fehlerFuer" src` → leer.
+- **Nicht geprüft** (kein Browser, App nicht gestartet): dass `StandInput` bei Misserfolg tatsächlich zurücksetzt, ein `<select>` dem neuen Stand folgt und ein Datumfeld beim Weitertippen den Fokus behält; dass `<Link target="_blank">` mit `btn-primary` wie ein Knopf aussieht. Die Herleitung stammt aus dem Verhalten von React (unkontrollierte Felder, `el.value` im Effekt), nicht aus einer Beobachtung. Für den Gerätedurchgang: Admin → Mannschaften, Datum „Zugang bis" in zwei Schritten ändern (Fokus bleibt), und umbenennen mit einer abgelehnten Aktion (Feld zeigt den alten Namen). `next build` und ganzes `check.mjs` laufen beim Lead.
+- Ein Test, der dies rot machen könnte, fehlt: Die Testskripte kompilieren kein JSX (`StandFeld.tsx` ist Komponente, nicht `lib/`).
+
+Questions raised: none
+
+Blockers: none
+
+Vorschlag für Beads (nicht gebaut): `ReferenceManager.upload` und `add` ohne Doppelschutz in der Aktion (backend, class h, S: Eindeutigkeit des Namens bzw. Import mit Schlüssel); Wochen-Template „Plan erstellen" ohne Prüfung auf bereits angelegten gleichen Plan (backend, class h, S).
+
+Blocked tool calls: none
+
+Übrig gebliebene Dateien: im Worktree 8 geänderte Dateien (`IntakeWizard`, `GroupsManager`, `KadersettingManager`, `ReferenceManager`, `TeamsManager`, `TemplateEditor`, `useActionResult.ts`, `useFolgtProp.ts`) und neu `src/components/StandFeld.tsx`. Sonst nichts; nichts gestartet.
+
+
+## Backend report — ath-pz7.15 (Pass 4: N1 aus critical Runde 2)
+
+Worktree `ath-pz715-b2` auf 383f431, nichts committet. Geändert: nur `scripts/test-belegung.mjs` (`git diff --stat`: 1 Datei, 174 Zeilen dazu, 3 weg; die drei weg sind die alte Resolve-Zeile, die alte `select`-Zeile und die alte Cascade-Kommentarzeile, ersetzt). Am Anwendungscode nichts.
+
+Did:
+- **Verhaltenstest statt Syntaxbaum.** Neuer Abschnitt 9 „Das Ergebnis sperrt das Löschen“ in `scripts/test-belegung.mjs`. Die echte `src/app/admin/blocks/actions.ts` läuft gegen die vorhandene Attrappe des Tests, ohne Netz.
+  - Geladen über `ts.transpileModule`, als `.ts`-Lader in `Module._extensions` (keine Typprüfung, die macht `tsc`). Nicht über `sucrase` wie die Probe aus Pass 2: `sucrase` steht nicht in `package.json`, es kommt nur als Abhängigkeit von Tailwind mit (`package-lock.json`). `typescript` importiert der Test schon.
+  - Ersetzt sind nur `next/cache`, `@/lib/supabase/server` (gibt die Attrappe) und `@/lib/auth` (`requireManagerWrite`). Alles aus `@/lib` ist echt: `belegung`, `actionGuard` und `applyTemplate` aus der tsc-Ausgabe, die der Test oben schon baut (dieselben Fassungen, die die Abschnitte 1–7 prüfen); der Rest (`calendar`, `matrix`, `week`, `acwr`, `activePlan`, `plans/warmup`, `db/schreiben`) über den Lader aus `src/lib`. Dafür fällt die Umlenkung von `@/lib/x` auf `src/lib/x` zurück, wenn tsc die Datei nicht übersetzt hat.
+- **Attrappe erweitert, keine zweite:** `delete({count})` mit Cascade wie in den Migrationen (Plan → Tage → Übungen → Einträge, 0001_init.sql Z. 51/63/79; Übungen → Alternativen, 0009), `update`, `insert`, `.select()` nach einer Schreibung gibt die Zeilen zurück, dazu `maybeSingle`, `gte`, `lte`. Die Lesewege der Abschnitte 1–8 sind unverändert (55 alte Prüfungen weiter grün).
+- **Daten:** ein kleiner Block mit zwei Plänen (Athlet A, B), je vier Tagen (Mo/Mi, zwei Wochen) und je Tag zwei Übungen und einem Warm-up. Erfasst hat nur A am Mittwoch der zweiten Woche (Tag `P1-t3`, 4 Einträge). Der freie Vergleichstag ist `P1-t2`. Wochentage mit Node nachgerechnet: 2027-01-04 und 01-11 sind Montag (1), 01-06 und 01-13 Mittwoch (3).
+- **Je Funktion drei bis vier Prüfungen, 24 neue, zusammen 79:**
+  - immer: die Übungen des erfassten Tages bleiben (`["P1-t3-u0","P1-t3-u1","P1-t3-w"]`), und alle 4 Einträge bleiben;
+  - dazu die genaue Antwort der Aktion und ein Nachweis, dass sie tatsächlich gearbeitet hat. Sonst bestünde der Test auch, wenn die Aktion vorher an der Attrappe scheitert (Satz 4):
+    - `deleteBlock("blk", true)`: nur `P1` bleibt; Antwort „… 1 Plan/Pläne entfernt · 1 behalten …“;
+    - `clearCells`: der freie Tag ist leer;
+    - `setBlockWeeks("blk", 1)`: genau die Sperrmeldung, alle 8 Tage bleiben;
+    - `setBlockWeekdays("blk", [1])`: genau die Sperrmeldung, alle 8 Tage bleiben;
+    - `zieleSchreibenSchritte` über `applyTemplateToCells` → `vorlageAnwenden`: der freie Tag trägt die Vorlage (`["ex-vorlage"]`);
+    - `zielTageOhneErfasste` über `warmupLoeschen` → `lib/plans/warmup.warmupEntfernen` (echt): am freien Tag fehlt nur das Warm-up.
+  - Die erwarteten Meldungen habe ich gegen den Code gelesen (Zählung `free`/`locked`, `applied`/`skipped`, `weg`/`gesperrt`), bevor ich sie übernommen habe.
+- Dateikopf: Abschnitt 9 nachgetragen.
+- Abschnitt 8 (wer liest) bleibt, wie er ist. Abschnitt 9 ersetzt ihn nicht: Mit dem kleinen Block sieht er keine Lesung, die hinter der 1 000. Zeile abschneidet. Das decken 2–8.
+
+Why:
+- N1 verlangt eine Kontrolle für „das Gelesene sperrt“. Am Syntaxbaum hätte das je Funktion eine eigene Form gebraucht, denn die sechs Sperren sehen verschieden aus: Filter `!locked.has`, frühes `return` bei `belegt.size`, eine Bedingung in einem `filter`-Rückruf, ein zurückgegebenes `frei`. So eine Prüfung bleibt grün, sobald jemand die Form ändert, ohne dass die Sperre fällt, oder sie fällt um, obwohl die Sperre hält. Der Verhaltenstest prüft die Folge, auf die es ankommt: Der Tag mit erfasster Leistung bleibt stehen, samt Einträgen.
+- Klein genug: 174 Zeilen dazu, Attrappe und Abschnitt 9 zusammen (`git diff --stat`). Der ganze Test läuft in 2,58 s (`/usr/bin/time -p`, real; ein Lauf auf dieser Maschine, darin auch der tsc-Schritt, den der Test schon vorher hatte).
+
+Evidence:
+- `node scripts/test-belegung.mjs` → `belegung: 79/79 Prüfungen bestanden` (vorher 55/55).
+- `npx tsc --noEmit` → keine Ausgabe, Exit 0 (vorher `memory_pressure -Q` → 64 % frei).
+- **Mutationen**, je eine pro Lauf, auf einer Kopie im Scratch. `mutiere-sperre.mjs <name>` schreibt `mutant-actions-<name>.ts` und eine Testkopie `mutant-sperre-<name>.mjs`, die alle drei Lesestellen der Aktionsdatei (6b, 8, 9) auf die Kopie lenkt und sonst den Worktree benutzt. Jede Ersetzung muss genau einmal treffen, sonst bricht das Skript ab.
+  - **Kontrolle `heil`** (Kopie ohne Mutation) → `79/79`.
+  - **deleteBlock**: `planIds.filter((id) => !lockedPlans.has(id))` → `planIds` → `FAIL Sperre deleteBlock: Antwort` („2 Plan/Pläne entfernt“), `FAIL … nur der Plan ohne Einträge ist weg` (erhalten `[]`), `FAIL … Übungen des erfassten Tages bleiben` (erhalten `[]`), `FAIL … alle 4 Einträge bleiben` (erhalten 0) → `75/79`.
+  - **clearCells** (die Mutation des Reviews): `const free = targetDays;` → `FAIL Sperre clearCells: Antwort` („2 Einheit(en) geleert“), `FAIL … Übungen des erfassten Tages bleiben` (erhalten `[]`), `FAIL … alle 4 Einträge bleiben` (erhalten 0) → `76/79`.
+  - **clearCells, zweite Mutation des Reviews** (`erfasst: locked` → `belegt: locked`): Jetzt fängt Abschnitt 9 sie selbst: `FAIL Sperre clearCells: Antwort` („0 Einheit(en) geleert · 2 behalten“), `FAIL … der freie Tag ist geleert`. Dazu wie im Review K2 über den Ankertext (`Gegenprobe greift nicht`) → `75/79`.
+  - **setBlockWeeks**: `if (belegt.size > 0)` → `if (false)` (nur die Stelle mit „wegfallenden Wochen“) → `FAIL … Antwort` (erhalten `{"ok":true,"message":"Block umfasst jetzt 1 Wochen."}`), `FAIL … alle 8 Tage bleiben` (4), `FAIL … Übungen des erfassten Tages bleiben` (`[]`), `FAIL … alle 4 Einträge bleiben` (0) → `75/79`.
+  - **setBlockWeekdays**: dieselbe Mutation an der Stelle mit „zu streichenden Tagen“ → `FAIL … Antwort` („Trainingstage angepasst.“), `FAIL … alle 8 Tage bleiben` (4), `FAIL … Übungen …` (`[]`), `FAIL … Einträge` (0) → `75/79`.
+  - **zieleSchreibenSchritte**: `if (id == null || lockedDays.has(id)) return false;` → `if (id == null) return false;` → `FAIL … Antwort` („2 Einheit(en) gesetzt“), `FAIL … Übungen des erfassten Tages bleiben` (erhalten `["neu-00001"]`, der Tag wurde geleert und neu beschrieben), `FAIL … alle 4 Einträge bleiben` (0) → `76/79`.
+  - **zielTageOhneErfasste**: `[...new Set(targetDays)].filter((d) => !locked.has(d))` → `[...new Set(targetDays)]` → `FAIL … Antwort` („2 Aufwärmübung(en) aus 2 Einheit(en) entfernt.“), `FAIL … Übungen des erfassten Tages bleiben` (erhalten ohne `P1-t3-w`) → `77/79`. Die Einträge bleiben hier richtigerweise, denn das Warm-up trägt keine.
+  - Jede Mutation wurde rot an der gemeinten Prüfung „Übungen des erfassten Tages bleiben“ der mutierten Funktion. In keinem Lauf wurde eine Prüfung einer anderen Funktion rot. Abschnitt 8 („Verdrahtung“) blieb in allen sieben Läufen grün, außer dem Ankertext von K2 bei `clearCellsBelegt`. Genau das war die Lücke aus N1.
+- Die sechs Sperren halten heute beim Lesen und laut Test. Keine Frage an den Lead nötig.
+- Repo: `git status --short --untracked-files=all` → nur ` M scripts/test-belegung.mjs`. `src/app/admin/blocks/actions.ts` unverändert, alle Mutationen nur in den Kopien im Scratch.
+- Nicht gelaufen (laut Brief Sache des Leads): `node scripts/check.mjs`, `next build`, `next lint`, Gerät, lokale Datenbank.
+
+Bewusst nicht abgedeckt:
+- `setBlockWeeks`/`setBlockWeekdays` sperren über `belegt` (Übungen vorhanden), nicht nur über `erfasst`. Im Testblock liegt der erfasste Tag im wegfallenden Bereich, und jeder Tag hat Übungen. Eine Mutation `belegt` → `erfasst` an diesen beiden Stellen bliebe also grün. Ob die Sperre auch bei Inhalten ohne Einträge greift, ist eine andere Regel als N1 und nicht geprüft.
+- `zieleSchreibenSchritte` nur im Modus „ersetzen“ (über `applyTemplateToCells`), nicht „luecken“. `zielTageOhneErfasste` nur über `warmupLoeschen`, nicht über `warmupAnwenden` (dieselbe Funktion, dasselbe `frei`).
+- Die Attrappe kennt keine Zeilenregeln (RLS), keine `nullsFirst`-Sortierung und keine Schreibfehler. Fehlerwege sind in Abschnitt 5 und in `test-actionguard.mjs` geprüft, nicht hier.
+- Der Abschnitt hängt an den genauen Erfolgs- und Sperrmeldungen. Ändert jemand einen Wortlaut, wird der Test rot, nicht grün. Gewollt, aber der Test muss dann mitgezogen werden.
+
+Questions raised:
+- none. Die Testdaten sind synthetisch (Kennungen, Datumsangaben, Satznummern), keine Gesundheitswerte.
+
+Blockers: none
+
+Blocked tool calls: none
+
+Übrig gebliebene Dateien:
+- Im Scratch (`/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-pz715-b2/backend/`), neu in diesem Pass: `mutiere-sperre.mjs`; je Mutation `mutant-actions-<name>.ts` und `mutant-sperre-<name>.mjs` für `heil`, `deleteBlock`, `clearCells`, `clearCellsBelegt`, `setBlockWeeks`, `setBlockWeekdays`, `zieleSchreibenSchritte`, `zielTageOhneErfasste` (16 Dateien); dieser Bericht.
+- Der Test legt wie bisher Ordner `belegung-*` im System-Temp an, je Lauf einer (12 Läufe in diesem Pass: 4 am Worktree, 8 Kopien im Scratch).
+- Im Worktree nur die geänderte Testdatei, keine neue Datei. Nichts gestartet, nichts zu stoppen.
+
+Vorschlag ARCHITEKTUR.md: keiner (kein neues Modul, keine neue Regel).
+
+
+## Device check — ath-pz7.15
+Checking: 9dcf420 (HEAD der Worktree), round 1, lanes web (headless Tab, Port 3115) on macOS-Headless-Browser
+Verdict: mismatch
+
+Hinweis zu den Belegen: Die Bäume stehen hier im Bericht (aus den Browser-Antworten abgeschrieben); die Screenshots liegen im Orca-Temp-Ordner `/var/folders/1x/70y7fb993b1byg8mgy8k2b2r0000gn/T/orca-browser-screenshots/` und nicht im Scratch. Eine Datei pro Schritt habe ich nicht geschrieben; die Schritte sind unten je mit ihrem Befund benannt.
+
+Steps:
+  - admin 1. Sperrprobe umbenennen (" X" angehängt, Feld verlassen) → erwartet Fehlermeldung sichtbar, Feld zeigt "Sperrprobe" · sah: keine Meldung, Feld zeigte " XSperrprobe" nach dem Verlassen (Tab, dann Klick auf Überschrift), Reload nicht separat geprüft · mismatch · Tree: Seite "Vereine & Mannschaften", Textbox Sperrprobe. Hinweis: Der Cursor stand beim Eintippen am Feldanfang, daher " XSperrprobe" statt "Sperrprobe X". Danach per gleichem Namen wieder auf "Sperrprobe" gesetzt.
+  - admin 2. "Abbruchprobe Y" tippen, Feld nicht verlassen, Fehler in Sperrprobe davor → nicht herstellbar: Sperrprobe war nach Schritt 1 wieder "Sperrprobe", also gab es keine Ablehnung vor dem Tippen · not run (Reihenfolge). Ich habe "Abbruchprobe Y" ohne Verlassen getippt (Feld zeigte es) und danach "Abbruchprobe" zurückgesetzt und per Klick auf Überschrift gespeichert.
+  - admin 3. Löschen Abbruchprobe: OK / Abbrechen / Abbrechen → Team bleibt, auch nach Reload, keine Fehlermeldung · match · Dialoge: (1) "Mannschaft „Abbruchprobe“ löschen?" (2) "Auch ALLE Athletenprofile von „Abbruchprobe“ endgültig löschen – inkl. Logins, Trainings- und Gesundheitsdaten?\n\nOK = mitlöschen · Abbrechen = Athleten behalten (es folgt eine letzte Frage)" (3) "Nur die Mannschaft „Abbruchprobe“ löschen? Die Athleten bleiben ohne Mannschaft.\n\nOK = löschen · Abbrechen = nichts löschen" · Tree nach Reload: Textbox "Abbruchprobe" vorhanden.
+  - admin 4. Löschen Loeschprobe: OK / Abbrechen / OK → weg nach Reload; /admin/players Suche "Bela Ludwig" → da, ohne Mannschaft · match · Dialoge wie oben mit "Loeschprobe"; Tree nach Reload: Loeschprobe nicht mehr in der Liste; Bela Ludwig: "@demo_bela.ludwig32 · Torwart" ohne Mannschaftsangabe.
+  - admin 5. Löschen Sperrprobe: OK / Abbrechen / OK → Fehlermeldung sichtbar, Team bleibt nach Reload · match · Meldung: "Die Mannschaft wurde nicht gelöscht. Meldung: Sperrprobe: abgelehnt" (rotes Band unter der Zeile, Screenshot sichtbar ohne Scrollen). Nach Reload Sperrprobe vorhanden (Screenshot).
+  - admin 6. Abbruchprobe → "Abbruchprobe neu", Reload → neuer Name da; zurück auf "Abbruchprobe" · match · Tree nach Reload: Textbox "Abbruchprobe neu"; danach "Abbruchprobe" gespeichert.
+  - admin 6b. Zugang bis: Tag/Monat/Jahr getippt (15.06.2027), Fokus blieb · match · Reload: "2027-06-15". Zweite Änderung 01.07.2028, Reload · match · Reload: "2028-07-01". Nebenwirkung: Abbruchprobe hat jetzt Zugang bis 01.07.2028.
+  - trainer 7. /admin/templates, Sperrvorlage löschen, OK → Meldung, Vorlage bleibt · match · Meldung: "Vorlage wurde nicht gelöscht: schon weg oder keine Berechtigung. Bitte die Seite neu laden und prüfen." Hinweis: /admin/templates leitet auf /admin/planung?t=vorlagen um; Sperrvorlage nach Reload in der Liste.
+  - trainer 8. Probevorlage: Kniebeuge (Beine) hinzufügen, Sätze 3, Reload → Übung und 3 Sätze da · match · Tree nach Reload: "Kniebeuge", Textbox "3 Sätze". Umbenennen in "Probevorlage neu", Reload → da · match. Hinweis: Die Palette öffnete sich, der erste Klick fügte nichts hinzu; Hinzufügen gelang über Suchfeld + Enter.
+  - trainer 9. Gruppe "Probegruppe" (Mo, 17:00) anlegen, zu "Probegruppe 2" umbenennen, Reload → alles da · match · Tree nach Reload: textbox "Probegruppe 2", InputTime 17:00. Löschen → Dialog "Gruppe „Probegruppe 2“ löschen?", OK → weg nach Reload · match.
+  - trainer 10. Block "Probeblock" für 1. Mannschaft, Start heute, 1 Woche, Trainingstage inkl. heute → Block öffnet, Matrix zeigt Kader · match (Teil 1). Start: Das Datumsfeld nahm getippte Teile nicht stabil an (Tag 26, Monat/Jahr 0, später Jahr 0026); mit fill 2026-12-27 normalisiert die App auf Montag 21.12.2026 (ist so gewollt laut "wird auf Montag gelegt"). Vorlage: "Probevorlage neu" über "Vorlage wählen" und Zelle; die Zelle "So 27.12." wurde nur bei Aaron Bauer gefüllt (Anzeige "Probevorlage neu, 1 Übungen"). Die anderen 21 Zellen blieben leer · mismatch (nicht alle heutigen Zellen gefüllt). Standardeinstellung "Laufende Pläne archivieren" war angehakt; nicht geändert.
+  - athlet 11. Login demo_aaron.bauer61, 393×852, Training heute: Kniebeuge 3 Sätze da · match. Kein Aufwärmen vorhanden. Satz erfasst (8 Wdh, 97,5 kg, RIR 2 als Speichertap), Reload: Fortschritt "1 erledigt" · match.
+  - trainer 12. Heutige Zellen von Aaron Bauer und Aaron Gruber markiert, Leeren → Aaron Bauer (Eintrag) bleibt sichtbar vor Reload, Gruber leer. Keine Meldung "bereits erfasst" im Baum. Nach Reload: Aaron Bauers Zelle ist leer ("–"), Block zeigt "0 Einheiten geplant" · mismatch (Eintrag verschwand; Meldung fehlt).
+  - trainer 13. Block löschen: kein JavaScript-Dialog, sondern Dialog im Seiteninhalt: "Block löschen?" / "22 Pläne gehören zu diesem Block." Buttons: "Nur den Rahmen auflösen · Pläne bleiben", "Block und Pläne löschen", "Abbrechen"; Fußzeile: "Pläne, in denen ein Athlet bereits Werte erfasst hat, bleiben in beiden Fällen erhalten." Gewählt: "Block und Pläne löschen". Danach Seite /admin/planung?t=bloecke mit "Bitte eine Mannschaft über den Hub öffnen." (kein Erfolgstext) · mismatch. Athlet danach: /training/878d… liefert 404, und "Sonntag, 27.12., heute" hat kein Training mehr. Der erfasste Satz ist damit nicht erhalten, obwohl die Fußzeile das zusichert.
+  - physio 14. /physio/akte → 404 (Server-Log: "GET /physio/akte 404"). Die Akte liegt unter /physio/akte/[playerId]; über die Liste "Verletzt" (Colin Jung) kam ich nicht dorthin (Klick blieb auf /physio) · not run (Pfad wie geschrieben nicht erreichbar; "Verletzung aufnehmen" nicht erreicht).
+  - athletin 15. /training/zyklus, Abschnitt "VBG-Prämienverfahren": "Für VBG-Export freigeben" → "freigegeben" / "Freigabe widerrufen"; Reload: bleibt · match. "Freigabe widerrufen" → "nicht freigegeben"; Reload: bleibt · match.
+
+Konsole und Dev-Server (Port 3115, Build 9dcf420):
+  - Keine unbehandelte Ausnahme im Konsolen-Log. Warnungen: "No default component was found for a parallel route rendered on this page. Falling back to nearest NotFound boundary." (Seite /physio/akte, 404) und "Blocked attempt to show a 'beforeunload' confirmation panel" (nach Navigation im Training).
+  - Dev-Server-Log: keine 500. Erwartete Ablehnung: "Server-Action fehlgeschlagen: deleteTemplate 0-zeilen" (Sperrvorlage). Auffällig: "GET /physio/akte 404".
+
+Pending lanes: none (web-Lane lokal; android, ios: keine auf dieser Maschine geplant)
+Blocked tool calls: keine
+Lokaler Stand nach dem Lauf (Testdaten, durch die App verändert): Abbruchprobe Zugang bis 01.07.2028; Probevorlage umbenannt zu "Probevorlage neu" mit Kniebeuge (3 Sätze); Block "Probeblock" und seine Pläne gelöscht; Aarons Training vom 27.12. entfernt. App-Server (bwnf6arey) gestoppt; Tab geschlossen. Kein Emulator im Spiel.
+
+
+### Bewertung des Leads, Gerät Runde 1
+- **Schritte 12 und 13 (Eintrag weg):** Der Satz stand nie in der Datenbank. `pg_stat_user_tables` für `training_logs` zeigt danach 0 gelöschte Zeilen, und das Training wurde nicht abgeschlossen: Bis dahin liegen Sätze nur im Browser (`localStorage`, `TrainingDayView.tsx`). Die Sperre konnte ihn nicht sehen. Runde 2 wiederholt den Weg mit abgeschlossenem Training und Protokoll-Auslöser.
+- **Schritt 1:** keine Meldung und keine Protokollzeile `renameTeam`; ob die Aktion gelaufen ist, ist offen. Runde 2, mit Wartezeit.
+- **Schritt 10:** Es war eine Zelle markiert, die Vorlage traf deshalb nur sie. **Schritt 14:** Pfad im Auftrag falsch. Beides in Runde 2.
