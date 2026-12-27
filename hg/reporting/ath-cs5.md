@@ -211,3 +211,185 @@ Not checked:
 - check.mjs, tsc, next build: laut Auftrag nicht.
 
 Blocked tool calls: none
+
+#### Storage 2
+
+## Storage report — ath-cs5 (Durchgang 2: Befunde critical Runde 1)
+
+Did:
+- **F1** (`supabase/migrations/0158_physio_plant_nicht.sql`, `supabase/rueckweg/0158_rueckweg.sql`):
+  - Die Vorprüfung verlangt bei `setze_tageswerte_einrichtung` nur noch ein ausdrückliches EXECUTE für `authenticated`. Bei `can_manage_player` verlangt sie weiter `authenticated` und `service_role`. Bei beiden gilt weiter: kein EXECUTE für PUBLIC oder anon. Die Abfrage nennt jetzt Paare aus Funktion und Rolle statt eines Kreuzprodukts.
+  - 0158 und ihr Rückweg geben bei `setze_tageswerte_einrichtung` nur `grant execute … to authenticated`, wie 0151.
+  - Kopf, Abschnitt REIHENFOLGE: neu geschrieben. Er sagt, welcher Stand je Funktion verlangt wird und warum `service_role` bei `setze_…` fehlen darf. Die falsche Aussage „0155 gibt beiden Funktionen service_role ausdrücklich“ ist entfernt.
+  - Die Rümpfe sind unverändert, die md5-Konstanten bleiben also. Nachgerechnet mit `rumpf-md5.mjs`: can_plan_team 1f40f762…, can_manage_player fc0fb763…, setze_ bc781376…; Rückweg 858326d4… und 258ff499…; alle gleich den Konstanten.
+- **F2** (`docs/grosses-update.md`, Kopf von 0158 und des Rückwegs):
+  - 2.1: Zeile 0158 „nach jedem erneuten 0151 noch einmal“, Rückweg „vor dem von 0151“. Der Absatz unter der Tabelle ist berichtigt (Rechte wie oben) und erklärt, dass ein erneutes 0151 die Funktion still zurücksetzt.
+  - Schritt 1: Die Zeile 0158 ist nur noch true, wenn `can_plan_team` existiert **und** `setze_tageswerte_einrichtung` `can_plan_team` im Rumpf hat. Dazu ein Absatz unter „Erwartet“.
+  - Die Tabelle „Was tun“ zu Schritt 1: Der Satz „ein zweiter Lauf ändert nichts“ hat jetzt die Ausnahme 0151 nach 0158.
+  - 2.5: „Läuft 0151 später noch einmal, danach 0158 noch einmal.“
+  - 2.6: „Vier Paare“, das vierte Paar ist erst `0158_rueckweg.sql`, dann `0151_rueckweg.sql`, mit dem geprobten Ausweg. Tabelle: 0151 setzt „Rückweg 0158“ voraus, 0158 „vor Rückweg 0151“. Schlussabsatz: nach erneutem 0151 noch einmal 0158.
+  - Abschnitt 0158: Reihenfolge ergänzt; 0158-C sagt, dass `service_role` bei `setze_…` fehlen darf und `anon`/PUBLIC nirgends stehen dürfen; die Schritt-1-Zeile prüft auch den Rumpf.
+- **h-Befunde:**
+  - 0158 Kopf: „Abschnitte 8 und 9, 76 Physio-Proben offen (75 in Abschnitt 9, der Trainingstag in Abschnitt 8)“ und „Alle 13 Regeln sind `for all`“.
+  - 0158-A (Fahrplan und Kopf der Migration): `admin` ist in Ordnung. Halt nur bei einer Rolle außer `admin`, `athletic_trainer` und `physio`.
+  - 0158-B: Bei „lock timeout“ oder „deadlock detected“ wurde nichts geändert, noch einmal ausführen; 13 Tabellen kurz gesperrt, also eine ruhige Minute. Der Wortlaut stammt aus den Abschnitten **0153 und 0154**. Abschnitt 0155 hat keinen solchen Satz, anders als der Auftrag annimmt.
+  - `scripts/sicherheit/messwerte-rechte.mjs`: neues Konto `at_team` (Athletiktrainer, `profiles.team_id` = Mannschaft von ziel1, ohne staff_teams).
+    - Leseerwartung aus den Regeln gelesen, nicht aus dem Lauf: Spielertabellen „teil“ (nur die eigene Zeile über `can_view_player`), `load_entries` „nichts“ (`can_coach_player` verlangt die Rolle trainer), Gruppen und Gruppenmitglieder „teil“ (`groups_select`/`gm_select` fragen `current_team()` ohne Rolle), alle anderen Mannschaftstabellen „nichts“.
+    - Neue Prüfung `PLANT_NICHT`: Für Konten in dieser Liste darf keine Schreibprobe auf eine fremde Zeile greifen (n=1), in allen 33 Tabellen. Ausgenommen sind Proben, deren Ziel das Konto selbst ist. Die Prüfung gilt ohne `--vergleichen`, vor und nach 0158.
+  - `scripts/test-migrations.mjs`: Vor der Musterprüfung „prüft die Rechte selbst“ entfernt das Skript den eigenen Namen der Funktion aus dem Block. Keine ältere Migration wird rot, also keine Ausnahme nötig.
+- **Lokale Datenbank:** Die geänderte 0158 ist wie in Durchgang 1 eingespielt (`docker exec -i supabase_db_athlenergy psql -U postgres -X -v ON_ERROR_STOP=1 -f - < supabase/migrations/0158_physio_plant_nicht.sql`). Meldungen: „schon wie 0158 (zweiter Lauf)“ für beide Funktionen, Selbstprüfung ohne Abweichung. Katalog vorher und nachher Byte für Byte gleich, und gleich dem Stand nach 0158 aus Durchgang 1. Kein Reset. Alles andere lief in Transaktionen, die zurückgerollt wurden. Der Katalog am Ende ist gleich dem nach dem Einspielen (`cmp` leer).
+
+Why:
+- F1: `create or replace` behält die Rechteliste. Wenn 0158 nur gibt, was 0151 ausdrücklich gegeben hat, bleibt die Selbstprüfung (Merkmale vorher = nachher) in beiden möglichen Ständen der echten Datenbank grün. Das gilt mit und ohne `service_role` über Standardrechte. Den Rückweg habe ich mitgezogen: Der Beleg zeigt, dass sein altes `grant … service_role` im F1-Stand ebenfalls abgebrochen wäre („Merkmale geaendert“). Das hatte critical nicht genannt.
+- F2: Die Schritt-1-Zeile prüft jetzt den Teil von 0158, den ein erneutes 0151 still aufhebt. Damit sieht HG den Zustand in derselben Abfrage, die er ohnehin fährt.
+- `at_team` deckt den zweiten Zuordnungsweg des Athletiktrainers ab. Eine Leseerwartung allein hätte eine falsche Planungsregel nur in den Mannschaftstabellen gesehen, nicht in den 12 Tabellen über `can_manage_player`. Deshalb gibt es die Schreibprüfung (siehe Mutante unten).
+
+Interface:
+- Unverändert gegenüber Durchgang 1: `public.can_plan_team(uuid)`, `public.can_manage_player(uuid)`, `public.setze_tageswerte_einrichtung(uuid, boolean, boolean)` und die 13 Schreibregeln. Gleiche Signaturen, gleiche Rümpfe.
+- Einzige Änderung: 0158 und der Rückweg geben `service_role` kein EXECUTE mehr auf `setze_tageswerte_einrichtung`. Wo es lokal da ist (Standardrechte), bleibt es. Die App ruft die Funktion nur über den Nutzer-Client (`src/app/admin/monitoring/tageswerte-actions.ts:167-168`, `createClient` aus `@/lib/supabase/server`). Für backend und frontend ändert sich nichts.
+
+Evidence:
+- **F1, lokal in einer Transaktion, zurückgerollt** (`f1-beleg.mjs`, Ausgabe `f1-beleg.txt`). Vorher jeweils `revoke execute on setze_… from service_role`. Damit ist die Rechteliste `{postgres=X/postgres,authenticated=X/postgres}`. Die Rechteliste umfasst jede Funktion und jede Relation in public sowie alle Standardrechte, 378 Einträge.
+  - neue 0158: Exit 0, setze danach unverändert, **0 Einträge weg, 0 neu**;
+  - alte 0158 (Commit 7a52b8d, Gegenprobe): Exit 3, „0158 abgebrochen: … (setze_tageswerte_einrichtung(uuid,boolean,boolean) service_role). Erst 0155, dann 0158.“, also genau F1;
+  - neue 0158 → neuer Rückweg → neue 0158: Exit 0, 0 weg, 0 neu;
+  - neue 0158 → alter Rückweg (Gegenprobe): Exit 3, „0158-Rueckweg abgebrochen: Merkmale geaendert: setze_tageswerte_einrichtung“.
+  - Datenbank danach: setze wieder mit `service_role` wie vorher, also zurückgerollt.
+- **F2, lokal in einer Transaktion, zurückgerollt** (`f2-beleg.mjs`, `f2-beleg.txt`; die Zeile 0158 liest das Skript wörtlich aus `docs/grosses-update.md`):
+  - A vorher: Zeile 0158 true (setze fragt can_plan_team: true);
+  - B nach erneutem 0151: **false** (false);
+  - C nach erneutem 0158: **true** (true), Meldung „setze_tageswerte_einrichtung vorher wie 0151“, Selbstprüfung ohne Abweichung;
+  - Datenbank danach: true.
+- **Viertes Paar** (`f2-rueckwege.txt`, zurückgerollt):
+  - Rückweg 0151 → Rückweg 0158: Exit 3, „can_manage_player oder setze_tageswerte_einrichtung fehlt“.
+  - Ausweg Rückweg 0151 → 0151 → Rückweg 0158 → Rückweg 0151: Exit 0.
+  - Richtige Folge Rückweg 0158 → Rückweg 0151: Exit 0. Weg sind danach genau can_plan_team und setze_.
+- **`node scripts/test-migrations.mjs`:** „OK – 464 Pruefungen gruen (158 Migrationen)“, Exit 0, am Endstand.
+  - Mutation auf einer Kopie im Scratch (`mut/`): eine Migration 0159 mit `security definer`-Funktion `mutant_coaches_team_liste()` ohne Prüfung im Rumpf.
+  - Alte Fassung des Tests: „prueft die Rechte selbst“ grün; rot nur „Fahrplan: jede Migration auf main oder mit Schritt“, eine fremde Zusicherung.
+  - Neue Fassung: **rot an „0159_mutant.sql: mutant_coaches_team_liste prueft die Rechte selbst“**, dazu dieselbe Fahrplan-Zusicherung.
+  - Ohne Mutante sind beide Fassungen auf der Kopie grün (464).
+- **Rechtevergleich mit `at_team`**: ein Lauf dauerte 106 s (gemessen, `/usr/bin/time`, eine Messung), also unter fünf Minuten; deshalb gelaufen.
+  - Nach 0158 (`--aufnehmen nach-0158-at-team.json`): GRÜN, 16 Rollen, 33 Tabellen, 36 968 Proben. at_team: 2 320 Schreibproben, 0 auf fremde Zeilen gegriffen; Leseerwartung erfüllt (Gruppen 4/17, Gruppenmitglieder 43/209, sonst Mannschaftstabellen 0, load_entries 0, Spielertabellen je 1).
+  - Stand vor 0158 (Rückweg ohne begin/commit als `--zusatz`, `vor-0158-at-team.json`): GRÜN, at_team ebenso 0 von 2 320.
+  - Vergleich nach gegen vor (`vergleich-nach-0158-at-team.txt`, Exit 1 wie erwartet), ausgewertet mit `abweichungen.mjs` aus Durchgang 1: 528 Lesemengen, 36 440 Schreibproben, **1 548 Abweichungen, alle physio_mit oder trainer_staff, alle in den 25 Tabellen, „Unerwartet: 0“**. Die Aufteilung ist dieselbe wie in Durchgang 1. **at_team: keine Abweichung.**
+  - Mutante (`zusatz-mutante-at-team.sql`: `can_plan_team` lässt den Athletiktrainer auch über `profiles.team_id` planen), Exit 1, `mutante-at-team.txt`:
+    - **„72 Schreibproben eines Kontos, das nicht plant, greifen auf fremde Zeilen, z. B. at_team|diagnostics|anlegen|ziel1 …“**, also die neue Prüfung selbst;
+    - dazu 11 verletzte Leseerwartungen in den Mannschaftstabellen (über die `for all`-Regeln).
+    - Die Treffer in diagnostics, estimated_1rm, exercise_selections usw. (über `can_manage_player`) sieht **nur** die neue Schreibprüfung, keine Leseerwartung.
+- **`scripts/stack-env.sh node scripts/sicherheit/angriffe.mjs`:** „OK – 278 Proben“, Exit 0 (`angriffe-durchgang-2.txt`). Das Skript ist in diesem Durchgang unverändert. Jede Probe läuft in `begin … rollback`.
+- **Katalog** (`katalog.sql`): vor dem erneuten Einspielen = nach = Ende dieses Durchgangs = nach 0158 aus Durchgang 1 (`cmp` jeweils leer). Funktionen in der Datenbank: can_manage_player fc0fb763…, can_plan_team 1f40f762…, setze_ bc781376…; die Rechte jeweils postgres, authenticated, service_role.
+- **Nicht gelaufen** (Auftrag: Maschine belastet): `check.mjs`, `tsc`, `next build`, `datenschutz/pruefe.mjs`. Ob die neue Prüfung in `messwerte-rechte.mjs` rot werden kann, zeigt nur der Lauf mit der Mutante oben (ein Mutant, eine Achse: Athletiktrainer über `team_id`).
+
+Questions raised:
+- Für die Einordnung als Befund, nicht bearbeitet (Umfang):
+  - (d) `scripts/test-migrations.mjs:96`: Funktionen mit `can_`, `is_` oder `coaches_` am Anfang überspringt die Prüfung ganz. `can_plan_team` war also nicht „durch den eigenen Namen grün“, wie critical schrieb, sondern gar nicht geprüft. Dasselbe gilt für alle Hilfsfunktionen. Außerdem reicht `block` bis zur nächsten `create or replace function` oder bis zum Dateiende. Text hinter dem Rumpf (Selbstprüfungen, Regeln, Kommentare) kann die Prüfung also erfüllen. Die Entfernung des eigenen Namens schließt nur die Lücke, die die Mutante zeigt. Vorschlag: h, Gruppe Prüfwerkzeuge.
+  - (e) `supabase/rueckweg/0151_rueckweg.sql:7-10`: Der Kopf sagt, danach ändere `acwr_player_entry` nur noch, „wer die Mannschaft ueber staff_teams betreut“. Nach 0158 sind das nur Admin und zugeordneter Athletiktrainer. Nur Wortlaut. Man könnte den Rückweg 0151 auch abbrechen lassen, solange `can_plan_team` existiert, damit die falsche Reihenfolge gar nicht erst entsteht. Das habe ich nicht gemacht; der Fahrplan nennt die Reihenfolge und den Ausweg. Vorschlag: h.
+  - (f) Skill `migration` §3 nennt bei 0155 die Wiederholungsregel („nach jedem erneuten 0138 oder 0153“). Eine gleichartige Zeile „0158 nach jedem erneuten 0151“ fehlt dort. Der Pfad gehört nicht storage.
+- Keine Frage an den Lead während des Durchgangs.
+
+Blockers: none
+
+Blocked tool calls: none. Kein Aufruf wurde abgewiesen. Zwei Läufe meines eigenen Scratch-Skripts `f1-beleg.mjs` scheiterten an Fehlern im Skript, nicht an einer Sperre: einmal ein Typfehler (`"char"` ohne `::text`), einmal Vorrang von EXCEPT vor UNION ALL. Beide sind im Skript berichtigt und neu gelaufen; gezählt sind nur die berichtigten Läufe. Eine Abfrage an den Katalog scheiterte an `order by 1,2` und lief berichtigt erneut. Alle Befehle waren Einzelbefehle.
+
+Reste im Scratch (`/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-cs5/storage/`), neu in diesem Durchgang:
+- Belege: f1-beleg.mjs, f1-beleg.txt, f2-beleg.mjs, f2-beleg.txt, f2-rueckwege.txt, 0158-alt.sql, 0158-rueckweg-alt.sql.
+- Rechtevergleich: zusatz-bauen.mjs, zusatz-vor-0158.sql, zusatz-mutante-at-team.sql, nach-0158-at-team.json, vor-0158-at-team.json, vergleich-nach-0158-at-team.txt, mutante-at-team.json, mutante-at-team.txt.
+- Katalog: katalog-vor-0158-neu.txt, katalog-nach-0158-neu.txt, katalog-ende.txt.
+- angriffe-durchgang-2.txt.
+- `mut/`: Kopie von supabase/migrations, src und docs/grosses-update.md, zwei Fassungen von test-migrations.mjs und die Mutante 0159_mutant.sql. Keine env-Datei, keine Zugangsdaten.
+
+Im Worktree geändert, nicht committet:
+- docs/grosses-update.md
+- scripts/sicherheit/messwerte-rechte.mjs
+- scripts/test-migrations.mjs
+- supabase/migrations/0158_physio_plant_nicht.sql
+- supabase/rueckweg/0158_rueckweg.sql
+
+Tracker: Ich schlage vor, (d) und (e) als h-Befund-Beads festzuhalten. Ob (f) in den Skill gehört, entscheidet der Lead.
+
+### Device check
+Lead, 28.12.2026, Browser iPad quer gegen die lokale Demodatenbank mit 0158 (Stand be47832), Datenbank nach jedem Schreiben gelesen; Skript `evidence/ath-cs5/messung-app.mjs`; Probezeilen danach entfernt.
+- Physio: Mannschaft waehlen, Akte und Verletzung oeffnen, Behandlung eintragen, Notiz schreiben, Sprechzeit anlegen: match (je genau eine neue Zeile).
+- Physio auf `/admin/plans`, `/admin/live/<Tag>`, `/admin/blocks`: landet nicht auf der Seite, match.
+- Athletiktrainer: Training mit Satz und Notiz in Live speichern, Plaene und Bloecke oeffnen: match.
+- Nicht im Browser geklickt: Termin durch einen Athleten buchen, Uebung in einen Plan setzen, Block anlegen. Die Rechte dazu belegen der Rechtevergleich und angriffe.mjs.
+
+#### Critical 2 (be47832)
+
+## Critical review — ath-cs5
+Reviewing: diff at be47832 (`git show HEAD`, die Fixes aus Runde 1), depth standard, round 2
+Verdict: pass
+
+Kurz: F1 und F2 sind behoben. 0158 und ihr Rückweg laufen in beiden möglichen Ständen von `service_role` auf `setze_tageswerte_einrichtung` durch und brechen weiter ab, wenn 0155 fehlt. Ein halb aufgehobenes 0158 kann nur durch ein erneutes 0151 entstehen, und genau das zeigt die Zeile 0158 in Schritt 1 jetzt als false. Die sechs h-Befunde sind erledigt wie berichtet. Eine meiner Aussagen aus Runde 1 war falsch (test-migrations, siehe unten). Zwei neue h-Befunde, keiner blockiert.
+
+Findings:
+  - supabase/rueckweg/0158_rueckweg.sql:112 (Achse F1, die Zeile ist seit Runde 1 unverändert) — Problem: Der Rückweg gibt `grant execute on can_manage_player to authenticated, service_role`. Seine Vorprüfung prüft die Rechte aber nicht (anders als 0158 selbst, :173-190), und die Selbstprüfung verlangt die Rechteliste vorher gleich nachher. Das `grant` ändert nur dann nichts, wenn beide Rollen das Recht schon ausdrücklich haben. · Trigger: Erst Rückweg 0155, dann Rückweg 0158, auf einer Datenbank, auf der 0155 Schritt 3 (0155:395-405) diese beiden Rechte an `can_manage_player` ausdrücklich gegeben hat. Das tut 0155 nur, wenn sie vorher bloß über PUBLIC bestanden. Rückweg 0155 nimmt sie dann zurück (0155_rueckweg.sql:165-179), das `grant` legt sie neu an, und der Rückweg 0158 bricht ab mit „Merkmale geaendert: can_manage_player“. Es wird nichts geändert, ein halber Zustand entsteht also nicht. Die Meldung nennt aber die Ursache nicht, und der Fahrplan (2.6) kennt für 0155 und 0158 keine feste Reihenfolge. Ob die echte Datenbank so steht, ist eine Vermutung, ich kann sie nicht prüfen. Wahrscheinlich steht sie nicht so: Mit den Supabase-Standardrechten zur Zeit von 0015 stehen beide Rollen ausdrücklich in der Liste. Diese Abfrage bestätigt oder widerlegt es, sie ändert nichts: `select proacl from pg_proc where oid = to_regprocedure('public.can_manage_player(uuid)');`. Stehen dort `authenticated=X/postgres` und `service_role=X/postgres`, kann der Fall nicht eintreten. Lokal tritt er vermutlich nicht ein, aus demselben Grund (ungeprüft); auch deshalb hätte ihn kein lokaler Lauf gezeigt. · Fix: Im Rückweg die beiden `grant`-Zeilen streichen. `create or replace` behält die Rechteliste, wie der Kommentar in 0158:351-352 selbst sagt. Oder im Fahrplan 2.6 „erst Rückweg 0158, dann Rückweg 0155“ ergänzen. · Owner: storage (Fahrplan: docs) · Class: h — Es entsteht nichts Falsches: Der Rückweg bricht nur ohne Änderung ab, in einer Reihenfolge, die der Fahrplan nicht verlangt, und nur auf einer Rechteliste, die vermutlich nicht vorliegt. · In diff: yes (die Datei; die Zeile selbst nicht)
+
+  - scripts/sicherheit/messwerte-rechte.mjs:471-474 (`PLANT_NICHT`) — Problem: Als „gegriffen“ zählt nur `n=1`. Bei den beiden Tabellen mit `vorhanden: true` (monitoring_config, report_config, :160-161) endet ein erlaubtes `anlegen` oder `verschieben` aber in `fehler 23505`: Postgres prüft WITH CHECK der Zeilenregel vor dem eindeutigen Index. Diesen Fehler lässt `kaputt` (:464) bei `vorhanden` absichtlich durch, und `PLANT_NICHT` sieht ihn nicht. Heute schadet das nicht: Beide Regeln sind `for all`, `upsert`, `aendern` und `loeschen` derselben Tabelle ergäben bei einem Loch `n=1`. Der Text sagt aber „keine Schreibprobe auf eine fremde Zeile darf greifen“. · Trigger: Eine künftige Regel, die bei einer der beiden Tabellen nur INSERT erlaubt und `team_id` ohne Rolle fragt. · Fix: In `fremdGegriffen` auch `v === "fehler 23505"` zählen (bei `PLANT_NICHT` ist jeder Treffer an der Zeilenregel vorbei ein Treffer), oder den Text auf „n=1“ einengen. · Owner: storage · Class: h — eine Kontrolle, die stärker sein könnte; heute deckt sie jede Tabelle über die anderen Wege. · In diff: yes
+
+Class closed: yes. Das gilt für die Frage, ob ein Physio über die Schnittstelle (mit seinem eigenen Zugang) eine der 25 Tabellen schreiben kann, auf der Ebene der Datenbank. F1 ist zu: beide Stände laufen, und der Abbruch ohne 0155 bleibt. F2 ist zu: Den Rückfall kann nur ein erneutes 0151 auslösen, und Schritt 1 zeigt ihn an. `PLANT_NICHT` hat Zähne auf seiner Achse (Athletiktrainer über `team_id`), mit der engen Lücke oben (h).
+
+Evidence:
+- **F1, beide Stände, gelesen an 0158:163-190, :353, 0151:83-84, 0155:395-419 und Rückweg :100-112:**
+  - Stand mit `service_role` (Standardrechte): Die Vorprüfung verlangt bei `setze_…` nur `authenticated` ausdrücklich, und das gibt 0151 immer. Das `grant … to authenticated` in 0158:353 und im Rückweg :101 ändert nichts, die Rechteliste bleibt, die Selbstprüfung hält. Belegt durch Storage: Erneutes Einspielen auf der lokalen Datenbank mit `service_role`, „zweiter Lauf“, Selbstprüfung ohne Abweichung (Storage 2, Katalog).
+  - Stand ohne `service_role`: gleiche Logik. Belegt durch `f1-beleg.txt` (gelesen): Die neue 0158 endet mit Exit 0 und `setze={postgres=X/postgres,authenticated=X/postgres}` vor und nach dem Lauf, 378 Rechte, 0 weg, 0 neu. 0158 → Rückweg → 0158 endet mit Exit 0, 0 weg, 0 neu. Die alte 0158 und der alte Rückweg enden beide mit Exit 3, mit genau der F1-Meldung bzw. „Merkmale geaendert“. Danach wurde zurückgerollt (`service_role` wieder da).
+  - 0155 fehlt: Vor 0155 hat `can_manage_player` EXECUTE für PUBLIC. Kein `revoke` an dieser Funktion vor 0155: grep über alle Migrationen findet `grant`/`revoke` daran nur in 0158:263. Erst 0155:419 entzieht PUBLIC. Der Zweig „PUBLIC oder anon hat EXECUTE“ (0158:181-186) ist unverändert, also bricht 0158 weiter ab. Neu und richtig: Fehlt `authenticated`, nennt die Meldung Funktion und Rolle; 0158-B im Fahrplan (:1346-1352) sagt das.
+  - `can_manage_player` bleibt verlangt mit `authenticated` und `service_role`. Das ist richtig: Vor 0155 stehen beide über PUBLIC, und 0155 Schritt 3 macht sie dann ausdrücklich (:396-405).
+- **F2, keine Reihenfolge lässt 0158 unbemerkt halb aufgehoben:**
+  - Was 0158 ändert, ändert außer ihr und ihrem Rückweg nur 0151. grep nach den 13 Regelnamen und `function public.can_manage_player` über `supabase/migrations` und `supabase/rueckweg`: nur 0015, 0020, 0030, 0059, 0081, 0096, 0101, 0103, 0112 (alle auf `main`, laufen im Fahrplan nicht erneut), 0151 (Kommentar und `setze_…`), 0158 und die Rückwege 0151 und 0158.
+  - 0138, 0153, 0154 und ihre Rückwege legen Schreibregeln der 25 Tabellen nur über `can_manage_player` an (gelesen: 0138:218-305, 0153:429-436, Rückweg 0153:38-40). Ein erneuter Lauf oder Rückweg erbt also `can_plan_team`.
+  - Zeile 0158 in Schritt 1 (:144): true nur, wenn `can_plan_team` da ist und der Rumpf von `setze_…` sie nennt. Weder 0151 noch der Rückweg 0158 enthalten „can_plan_team“ im Rumpf (grep: nur Kommentarzeilen und Selbstprüfung im Rückweg, außerhalb des Rumpfs). Daraus folgt: erneutes 0151 → false; Rückweg 0151 → false (coalesce); Rückweg 0158 → false (nichts mehr da). Belegt durch Storage `f2-beleg` (A true, B false, C true), dabei wurde die Zeile wörtlich aus dem Fahrplan gelesen.
+  - Fahrplan gelesen: 2.1 Zeile 0158 und Absatz (:86, :99-108), Schritt 1 (:144, :166-170, :178), 2.5 (:376), 2.6 (Paarliste :410-413, Tabelle :428 und :435, Schluss :440-441), 0158-B/-C (:1335-1392). Die Texte stimmen untereinander und mit Storage `f2-rueckwege.txt` überein (Ausweg: 0151, Rückweg 0158, Rückweg 0151).
+- **Die sechs h-Befunde, im Diff gelesen:** „Alle 13 Regeln sind `for all`“ (0158:67). „Abschnitte 8 und 9, 76“ (0158:12-13). `admin` in 0158-A (Fahrplan :1305-1310, Migration :126-129). Lock timeout in 0158-B (:1353-1355); Storage hat richtig angemerkt, dass der Wortlaut aus 0153/0154 stammt, nicht aus 0155, wie ich in Runde 1 schrieb. `at_team` (messwerte-rechte.mjs:229-236, Erwartung :259-261 und :271-274). Eigener Name in test-migrations (:101-110).
+- **Berichtigung zu Runde 1 (test-migrations):** Meine Aussage „`can_plan_team` ist nur durch den eigenen Namen grün“ war falsch. `scripts/test-migrations.mjs:96` überspringt jede Funktion, deren Name mit `can_`, `is_` oder `coaches_` beginnt. Die Änderung schließt also nur den Fall eines Namens, der ein Musterwort enthält, ohne mit diesen Silben zu beginnen. Das zeigt die Mutante von Storage (`mutant_coaches_team_liste`, rot an „prueft die Rechte selbst“). Storages Frage (d) trifft zu, dazu kommt, dass `block` bis zur nächsten Funktion oder bis zum Dateiende reicht. Ich unterstütze die Einordnung als h-Befund (Gruppe Prüfwerkzeuge). `node scripts/test-migrations.mjs`: „OK – 464 Pruefungen gruen (158 Migrationen)“, Exit 0 (selbst gelaufen).
+- **`PLANT_NICHT` (messwerte-rechte.mjs:466-476, Probenbau :330-353, Probe :369-401):**
+  - Schlüssel `rolle|tabelle|weg|ziel`. Ausgenommen sind nur Ziele, die das Konto selbst nennen, auch bei `verschieben a>b`. In den Mannschaftstabellen heißen die Ziele `team1…`/`team_allein`, dort ist nichts ausgenommen. Das deckt sich mit dem Text.
+  - Jede erfolgreiche Probe trifft genau eine Zeile über den Primärschlüssel, also ist `n=1` der Erfolgswert. Ausnahme: der 23505-Fall oben.
+  - Es gilt ohne `--vergleichen`. Zähne: Storage-Mutante (`can_plan_team` über `team_id`) mit „72 Schreibproben … greifen auf fremde Zeilen“, und die Treffer über `can_manage_player` sieht nur diese Prüfung.
+  - Die Zahl 2 320 habe ich nachgerechnet: 5 Mannschaften, je Spielertabelle 7 Ziele × (5 Wege + 6 Verschiebungen) = 77, je Mannschaftstabelle 6 × 10 = 60, 20 × 77 + 13 × 60 = 2 320 (Node). Das gilt unter der Annahme, dass es lokal 5 Mannschaften mit Spielern gibt (Profil: 5 Kader).
+  - Enge Form des Urteils: `PLANT_NICHT` belegt für das eine Konto `at_team`, dass in 33 Tabellen keine Probe auf ein fremdes Ziel `n=1` ergab. Für physio_mit und trainer_staff belegt es nichts. Für sie sprechen nach 0158 `angriffe.mjs` und der Vergleich mit `abweichungen.mjs`.
+- **Klasse geschlossen (Physio, 25 Tabellen):** Die Ableitung aus Runde 1 bleibt, Runde 2 fügt keine neue Funktion und keine neue Regel hinzu (Diff gelesen). Neu ist nur der Schutz gegen ein erneutes 0151 (F2). Stichprobe der App-Seite, nicht vollständig: Wo der Admin-Client in eine der 25 Tabellen schreibt, steht `requireManagerWrite` davor (`admin/groups/actions.ts:17,39,68,91`, `admin/progress/diagnostics-actions.ts:166,468`), oder es geht um den eigenen Tag des Athleten (`training/actions.ts:494-498`, `player_id` laut Kommentar vorher geprüft), oder der Weg verlangt `role === "player"` (`training/acwr/actions.ts`).
+
+Not checked:
+- Keine Mutation, kein eigener Lauf gegen die lokale Datenbank (Auftrag). Die Laufzeitbelege für F1/F2 und `at_team` stammen aus Storages abgelegten Ausgaben, die ich gelesen habe (`f1-beleg.txt` ganz; zu F2 und dem Rechtevergleich nur die zitierten Zahlen im Bericht).
+- Der Fall Rückweg 0155 → Rückweg 0158 ist nur gelesen, nicht gelaufen.
+- Die App-Wege mit Admin-Client nicht vollständig: 75 Dateien greifen auf die 25 Tabellen zu. Ich habe nur die Schnittmenge mit den Dateien angesehen, die den Admin-Client nutzen, und davon die Schreibstellen. Der Plan behandelt die Schnittstelle mit eigenem Zugang. Storages Punkt 1 aus Durchgang 1 deckt den Nutzer-Client ab.
+- `check.mjs`, `tsc`, `next build`, `angriffe.mjs`, `messwerte-rechte.mjs`: laut Auftrag nicht.
+
+Blocked tool calls: none. Ein `grep -l` ohne `-r` auf zwei Ordner meldete „is a directory“ (kein Guard, mein Fehler); mit `-r` noch einmal gelaufen. Keine Datei im Repo geschrieben; die einzige geschriebene Datei ist dieser Bericht.
+
+### Documentation
+
+## Documentation report — ath-cs5
+
+Did:
+- `ARCHITEKTUR.md`:
+  - Neue Zeile in „Wer ist das, und was darf er?“: „Wer darf in der Datenbank planen?“ → `can_plan_team` (0158). Sie nennt die Aufrufer (`can_manage_player`, 13 Schreibregeln, `setze_tageswerte_einrichtung`) und den Unterschied zu `coaches_team` (bleibt für Lesen und die drei Physio-Regeln). `PLANT_NICHT` steht in enger Form: ein Konto (`at_team`), 33 Tabellen, keine fremde Zeile mit n=1. Die Grenzen (`can_coach_player`-Wege, `vbg_consents`) stehen dabei.
+  - Zeile 129 (Belegung): „Betreuer dürfen es per Zeilenrecht“ stimmte nicht mehr. Jetzt: Admin und zugeordneter Athletiktrainer, der Physio seit 0158 nicht mehr.
+- `docs/aenderungen.md`: eine Zeile vom 28.12. Was ein Physio über die Schnittstelle nicht mehr kann, was bleibt (Lesen, Akte-Notiz, Behandlung, Sprechzeit, Termin) und Migration **0158 nach 0151 und 0155, zum Code frei, nach jedem erneuten 0151 noch einmal**. Zahlen aus dem Storage-Bericht (495 Lesemengen, 0 anders; 34 120 Schreibproben, 1 548 anders).
+- `docs/fehlerarchiv.md`: eine Zeile, Muster „Halb umgestellt“. Ein Physio konnte über die Schnittstelle Pläne schreiben, weil Lesen und Schreiben denselben Helfer fragten.
+- `docs/grosses-update.md`, nur 2.6: Paar 5 „erst `0158_rueckweg.sql`, dann `0155_rueckweg.sql`“ mit Grund und dem Hinweis „nur gelesen, nicht gelaufen“. „Vier“ wurde zu „Fünf Paare“. In der Tabelle steht bei 0158 jetzt „vor Rückweg 0151 und vor Rückweg 0155“.
+- `docs/datenschutz/**`: nichts geändert. `gesundheitsdaten.md` nennt nur Tabellen und Spalten, keine Schreibrechte des Physios.
+
+Why:
+- Diff (`b6546b7...HEAD`), Storage-Berichte 1 und 2, critical Runde 1 und 2. Das Paar 0158/0155 stammt aus dem ersten Befund von critical Runde 2.
+- Zahlen und Namen sind aus den Berichten übernommen, nicht neu gerechnet. `node scripts/test-migrations.mjs`: „OK – 464 Pruefungen gruen (158 Migrationen)“, Exit 0.
+- Die Namen in ARCHITEKTUR.md habe ich mit `git grep` geprüft: `can_plan_team` in Migration und Skripten, `PLANT_NICHT` und `at_team` in `messwerte-rechte.mjs`. Dass es `can_manage_player`, `setze_tageswerte_einrichtung` und `can_coach_player` gibt, steht in den Migrationen.
+
+Left for the lead:
+- Kein Statuswort markiert. Ich habe weder „CI grün“ noch „genehmigt“ geschrieben. Die Zeile in `aenderungen.md` trägt keinen Stand-SHA. Den setzt der Lead, wie bei den Zeilen davor.
+- `docs/aenderungen.md`: Vor meiner Zeile steht eine Leerzeile zwischen den 0156- und 0157-Zeilen (schon vorher). Ich habe sie nicht verändert.
+
+Task summary (draft for the user):
+- Ein Physio kann über die Schnittstelle keine Pläne, Tage, Übungen, Sätze, Diagnostik, Blöcke, Gruppen und Einstellungen mehr ändern. Das betrifft 25 Tabellen und die Funktion „RPE anzeigen“. Die App hat es ihm nie angeboten.
+- Planen dürfen in der Datenbank nur Admin und der zugeordnete Athletiktrainer. Der Trainer behält seine Mannschaft, der Athlet seine Einträge.
+- Der Physio liest, notiert, behandelt und plant Termine und Sprechzeiten wie vorher. Das ist lokal im Browser geprüft.
+- Migration 0158 kommt nach 0151 und 0155, zum Code frei, und nach jedem erneuten 0151 noch einmal. Zählabfrage und Rückweg stehen im Fahrplan. Auf der echten Datenbank ist alles Vermutung, bis HGs Abfrage 0158-A gelaufen ist.
+- Nicht Teil: die Wege über `can_coach_player` und `vbg_consents`, eigene Befunde.
+
+Questions raised:
+- Die Aufgabe nennt als Dokumente `ARCHITEKTUR.md`, `aenderungen.md`, `grosses-update.md` und `fehlerarchiv.md`. Sonst fehlt in der Dokumentation eine Stelle, die sagt, wer in der Datenbank schreiben darf. `docs/datenschutz/gesundheitsdaten.md` gibt die Rechte nicht an. Ob sie dort hingehören, entscheidet der Lead. Ich habe nichts ergänzt.
+- Offene Punkte aus den Berichten, deren Einordnung als Befund noch beim Lead liegt: Storage (a), (c), (d), (e), (f) und critical Runde 2, zwei h-Befunde (Rückweg 0158 mit `grant` an `can_manage_player`; `PLANT_NICHT` sieht `fehler 23505` nicht). Ich habe keinen davon als offen in ein Dokument geschrieben.
+
+Blocked tool calls: none

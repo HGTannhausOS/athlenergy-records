@@ -1,0 +1,9 @@
+Zeile 0158 aus dem Fahrplan: ('0158', exists (select 1 from pg_proc where oid = to_regprocedure('public.can_plan_team(uuid)')) and coalesce((select position('can_plan_team' in prosrc) > 0 from pg_proc where oid = to_regprocedure('public.setze_tageswerte_einrichtung(uuid, boolean, boolean)')), false))
+exit 0
+  A vorher schritt1_0158=true setze_fragt_can_plan_team=true
+  B nach erneutem 0151 schritt1_0158=false setze_fragt_can_plan_team=false
+  C nach erneutem 0158 schritt1_0158=true setze_fragt_can_plan_team=true
+  NOTICE:  0158: can_manage_player vorher schon wie 0158 (zweiter Lauf)
+  NOTICE:  0158: setze_tageswerte_einrichtung vorher wie 0151
+  NOTICE:  0158: Planen nur Admin und zugeordneter Athletiktrainer (can_plan_team); 13 Regeln und 2 Funktionen umgestellt, alle anderen Regeln unveraendert; Selbstpruefung ohne Abweichung.
+Datenbank danach (zurueckgerollt), Zeile 0158: true

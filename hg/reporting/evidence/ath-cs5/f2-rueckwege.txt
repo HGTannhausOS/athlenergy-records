@@ -1,0 +1,14 @@
+== 0151_rueckweg.sql -> 0158_rueckweg.sql (exit 3)
+  VOR setze={postgres=X/postgres,authenticated=X/postgres}
+  ERROR:  0158-Rueckweg abgebrochen: can_manage_player oder setze_tageswerte_einrichtung fehlt. Nichts wurde geaendert, Ausgabe an Claude.
+== 0151_rueckweg.sql -> 0151_tageswerte_einrichtung.sql -> 0158_rueckweg.sql -> 0151_rueckweg.sql (exit 0)
+  VOR setze={postgres=X/postgres,authenticated=X/postgres}
+  RECHTE vorher=378 nur_vorher=2 nur_nachher=0
+  WEG f can_plan_team(uuid) {postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}
+  WEG f setze_tageswerte_einrichtung(uuid,boolean,boolean) {postgres=X/postgres,authenticated=X/postgres}
+== 0158_rueckweg.sql -> 0151_rueckweg.sql (exit 0)
+  VOR setze={postgres=X/postgres,authenticated=X/postgres}
+  RECHTE vorher=378 nur_vorher=2 nur_nachher=0
+  WEG f can_plan_team(uuid) {postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}
+  WEG f setze_tageswerte_einrichtung(uuid,boolean,boolean) {postgres=X/postgres,authenticated=X/postgres}
+== Datenbank nach beiden Laeufen (zurueckgerollt): setze={postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}

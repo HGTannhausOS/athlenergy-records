@@ -133,3 +133,137 @@ Blocked tool calls: none
 - "Doppelt" wird die Kombination (c) von critical (gleiche Nummer mit Teilmenge ODER gleiche Kennzahlen und Werte unter irgendeiner Nummer des Tages).
 - Teilweise gleiche Gruppen bleiben eine eigene Einheit; die Meldung nennt die Tage.
 - Zaehlung ueber den ganzen Kader (Zeilenmenge): Befund h, mit Zaehlabfrage an HG.
+
+#### Backend 2
+
+## Backend report — ath-pz7.21 (Durchgang 2, Befunde aus Critical 1)
+
+Did:
+- **Regel 2 ist jetzt die Kombination (c)** (`src/lib/tracker/umhaengen.ts`, Befund 1):
+  - Eine Gruppe ist doppelt, wenn (2a) jede ihrer Zeilen beim Halter IHRER Nummer gleich steht (Teilmenge, wie bisher) ODER (2b) sie dieselben Kennzahlen mit gleichen Werten hat wie irgendeine Einheit, die das Ziel an dem Tag hat oder in diesem Lauf bekommt. Das schließt behaltene und neue Gruppen aus demselben Lauf ein.
+  - „Gleich“ geht über `gleichGespeichert` (neue Hilfe `gleicheEinheit`, symmetrisch).
+  - Bei „doppelt“ nach 2b ist `nach` die Nummer der gleichen Einheit. Hat die gleiche Gruppe noch keine Nummer, wird `nach` nachgetragen, sobald sie eine bekommt.
+  - Den Dateikopf habe ich berichtigt. Die alte Begründung („nur gleiche Nummer ist wiederholbar“) war falsch. Richtig ist: Die Teilmenge (2a) ist nur gegen einen festen Halter wiederholbar. Die symmetrische Gleichheit (2b) lässt immer die erste gleiche Messung in der Sortierung stehen, egal ob sie noch bei der Quelle oder schon beim Ziel liegt. Gelöscht wird erst nach allem Umhängen.
+  - Der Kopf nennt die selbst gemessenen Zahlen des Simulators und eine Grenze: Die Toleranz von `gleichGespeichert` ist nicht transitiv. Für Ketten knapp gleicher Werte ist die Wiederholbarkeit ungeprüft.
+- **Meldung mit Tagen** (Befund 8, Lead): neue Funktion `tageListe` in `umhaengen.ts`. Die Tage stehen wie in der Ablehnung über 9 (`formatDateDE`, durch Komma getrennt), sortiert, höchstens drei, danach „und n weitere“ bzw. „und 1 weiterer“. Die Aktion meldet zum Beispiel „5 Tage bekamen dabei eine weitere Einheit: Di, 01.12.26, Mi, 02.12.26, Sa, 05.12.26 und 2 weitere.“ Die Ablehnung über 9 habe ich nicht gekürzt: Dort muss man jeden Tag kennen, um ihn zu bereinigen.
+- **`gesamt` und ERNEUT** (`zuordnung-actions.ts`, Befund 6):
+  - `gesamt` ist jetzt die Summe der Kennungen aus behaltenen und neuen Gruppen, ohne die doppelten.
+  - Bei `SchrittFehler` mit Code `0-zeilen` oder `teil-zeilen` fehlt jetzt der Satz „erneut speichern“. Das gilt für weniger umgehängte und für weniger gelöschte Zeilen.
+- **`forgetNameMapping`** (Befund 7): läuft unter `schreibAktion` (also `guard`), mit `art: "loeschen"`. Gelöscht wird über `s.geloescht(… .delete({ count: "exact" }).eq().eq(), "Zuordnung")`. Ohne Zuordnung lautet die Meldung „Zuordnung wurde nicht gelöscht: schon weg oder keine Berechtigung. Bitte die Seite neu laden und prüfen.“ Ein Fehler kommt mit „Nicht gelöscht.“ bzw. „Ergebnis unbekannt.“ davor statt als rohe Meldung. Neu geladen wird über `danach`.
+- **„Werte nachziehen“** (Punkt 5): Die Aktion tat schon, was sie soll (B14). Neu ist nur eine Meldung, wenn nichts mehr umzuhängen war: „Zuordnung gespeichert. Bei anderen Athleten der Mannschaft lagen keine Werte dieses Namens mehr.“ Vorher stand dort nur „Zuordnung gespeichert.“ Der Doc-Kommentar von `setNameMapping` nennt den Knopf und Regel 2 neu.
+- **Grenze bei gleichzeitigen Aufrufen** (Punkt 6): Ein Satz steht im Kopf von `zuordnung-actions.ts`. In `ARCHITEKTUR.md` gibt es noch **keine Zeile** für das Umhängen (grep nach „umhaengen“/„Tracker“), deshalb habe ich dort nichts geändert. Die Zeile schreibt der docs-Durchgang, Vorschlag siehe Questions raised.
+- **Test `scripts/test-tracker-umhaengen.mjs`** (265 Prüfungen statt 209):
+  - Teil A:
+    - A22 P1 und A23 P2 (die Proben von critical);
+    - A24 gleich einer im Lauf behaltenen Gruppe, A25 gleich einer neuen Gruppe (`nach` nachgetragen);
+    - A26 andere Nummer mit Gleitkomma-Rauschen;
+    - A27/A28: Teilgleich bzw. Teilmenge unter anderer Nummer bleibt eine eigene Einheit (Lead-Entscheidung);
+    - A29–A32 `tageListe` mit 1, 3, 4 und 5 Tagen.
+  - Fixture, neue Tage:
+    - 10.12. P1: A hat eine eigene 1 unter anderem Namen, der falsche Name liegt bei A als 2, bei B als 1;
+    - 11.12. P2;
+    - 12.12.: C ist gleich einer Gruppe von A, die neu nummeriert wird;
+    - 13.12.: nur Teilmenge unter anderer Nummer.
+    - Alle Tage laufen damit auch durch die B13-Schleife über alle 13 Schreibstellen × {Fehler, Antwort verloren}.
+  - Teil B:
+    - `pruefeEndstand` prüft neu „keine Messung zweimal an einem Tag beim Ziel“;
+    - B6b/B6c: Nummern und Zeilenzahl an den neuen Tagen;
+    - B7b: Tage in der Meldung;
+    - B13 „von N ohne die doppelten“ an jeder Abbruchmeldung mit „x von N“, dazu B13b, damit das mindestens einmal greift;
+    - B14b „Werte nachziehen“: Endstand und Meldung wie die Referenz;
+    - B32/B32b: nichts mehr umzuhängen, nur die Zuordnung wird geschrieben, die Meldung sagt es;
+    - B31b/B34: kein „erneut speichern“ bei weniger umgehängten bzw. gelöschten Zeilen;
+    - B35 Vergessen ohne Zuordnung, B36 Vergessen mit Fehler bzw. verlorener Antwort.
+  - Teil C, neue Gegenproben (jede verlangt, dass eine genannte Prüfung rot wird):
+    - alte Regel 2 ohne 2b → A22 und unter der Aktion „B2 … keine Messung zweimal an einem Tag beim Ziel“;
+    - 2b als Teilmenge statt symmetrisch → A28 und unter der Aktion „B2 … weggefallen sind genau die doppelten“;
+    - Vergessen mit `s.muss` statt `s.geloescht` → B35;
+    - `gesamt = quelle.length` → B13 „von N“;
+    - ERNEUT auch bei weniger Zeilen → B31b;
+    - Meldung ohne Tage → B7b;
+    - die Gegenprobe „forgetNameMapping ohne darfSchreiben“ habe ich an den neuen Text angepasst.
+
+Why:
+- 2b allein (critical „Variante“) würde den Fall A3 nicht mehr abdecken: Die Quelle ist dort Teilmenge der Einheit derselben Nummer. Deshalb die Kombination, wie der Lead entschieden hat.
+- Die Teilmenge gegen „irgendeine“ Einheit ist genau die nicht wiederholbare Form: 1 045 abweichende Endstände im Simulator. Darum ist 2b symmetrisch. Die Gegenprobe „2b als Teilmenge“ hält das fest (A28/B6c).
+- Bei weniger Zeilen kein ERNEUT: Bei fehlendem Recht hilft ein zweiter Lauf nicht. Die Meldung „schon weg oder keine Berechtigung … Seite neu laden und prüfen“ stimmt in beiden Fällen.
+
+Evidence:
+- **Rot vorher** (neue Tests, Regel und Aktion von HEAD 7464299; TZ=UTC): „43 von 253 Pruefungen fehlgeschlagen“, Ausgabe in `rot-vorher-2.txt` im Scratch. Rot waren:
+  - A22–A26, A29 (`tageListe` fehlte);
+  - B2 („weggefallen sind genau die doppelten“, „keine Messung zweimal an einem Tag beim Ziel“ u. a.), B6b, B7, B7b;
+  - B13 „von N ohne die doppelten“ an allen 24 Stellen 2–13;
+  - B32, B35, B36 (beide), B31b, B34.
+  - Grün blieben, wie es sein soll, A27/A28 und B14b: Sie schützen vor einer zu breiten neuen Regel.
+- **Endfassung des Tests gegen die alte Aktion** (`git show HEAD:…` → `zuordnung-actions-head.ts`, `AKTION=…`, neue Regel; TZ=UTC): „36 von 265 Pruefungen fehlgeschlagen“, Ausgabe in `rot-alte-aktion-2.txt`.
+  - Rot: B7b, B13 „von N“ (24), B32, B35, B36 (2), B31b, B34.
+  - Dazu 5 × „Gegenprobe … greift nicht“: Diese Gegenproben brauchen den neuen Text, am alten finden sie ihn nicht.
+  - Dass die alte Regel 2 rot wird, belegt die Gegenprobe in Teil C am Endstand. Sie ist grün, also wurden A22 und unter der Aktion „B2 … keine Messung zweimal“ rot.
+- **Grün am Endstand:** `TZ=UTC node scripts/test-tracker-umhaengen.mjs` → „265 Pruefungen ok (Tracker umhaengen; 477 gewollte Abbrueche protokolliert)“; `TZ=Europe/Berlin` → dieselbe Zeile.
+- **Proben von critical gegen die neue Regel:**
+  - `node …/evidence/ath-pz7.21/probe-doppelt.mjs <worktree>` → P1 `["A|2>doppelt:1"]`, P2 `["A|1>doppelt:2"]`, P3 `["A|1>neu:2"]` (teilgleich, eigene Einheit, wie entschieden), P4 `["A|1>doppelt:1"]` (2a, unverändert).
+  - `probe-konvergenz.mjs`: „umhaengen.ts: 20000 Faelle, 40232 Abbrueche; zweiter Lauf anders als Referenz: 0; Schluesselfehler: 0; abgelehnt: 0; Referenz mit neuer Doppelmessung beim Ziel: 0“. Das ist dieselbe Zahl Abbrüche wie bei critical's „Kombination“ (40 232). „Gegenprobe Variante mit Teilmenge: … 1045“.
+  - Die Zeile „Gegenprobe alte Verteilung“ läuft jetzt auf der neuen Datei und zeigt 1 607 abweichende Endstände und 5 088 Schlüsselfehler. Der Simulator kann also weiter rot werden.
+- `npx tsc --noEmit`: ohne Ausgabe, Exit 0 (zweimal, zuletzt am Endstand).
+- Weitere Skripte, je einzeln:
+  - `test-actionguard.mjs` „OK – 99 Pruefungen gruen“;
+  - `test-schreibpruefung.mjs` „OK – 49 Pruefungen gruen (583 Dateien, 1708 Funktionen; 48 Aktionsdateien, 0 Ausnahmen)“;
+  - `test-tracker-baseline` „OK – 122“, `-board` „34 Tests OK“, `-columns` „94 Tests bestanden“, `-combine` „82 Tests OK“, `-einheiten` „ok – 8“, `-headline` „42 Tests bestanden“, `-importzeilen` „ok – 26“, `-units` „58 Tests OK“;
+  - `test-import-abgleich` „ok – 37“.
+- Leser und Aufrufer (grep über `src`, `scripts`):
+  - `setNameMapping`/`forgetNameMapping` ruft nur `NameMappingTable.tsx`. `MapResult` ist unverändert, `forgetNameMapping` gibt weiter `Promise<MapResult>` zurück (tsc).
+  - `tageListe` ist neu und wird nur in der Aktion gerufen.
+  - `verteileUmhaengen`/`schreibaufrufe` rufen nur die Aktion, der Test und die Proben.
+- Nicht gelaufen (Brief): `check.mjs`, `next build`, die lokale Datenbank, Device. Die Aktion ist nur gegen die Attrappe geprüft, nicht gegen echte RLS.
+
+Questions raised:
+- **Für docs, `ARCHITEKTUR.md`** (Zeile gibt es noch nicht), Vorschlag: „Werte eines Tracker-Namens zu einem anderen Athleten umhängen: welche Gruppe (Athlet, Tag, Einheit) behält ihre Einheit, welche ist doppelt (gleich unter derselben Nummer als Teilmenge, oder dieselbe Messung unter irgendeiner Einheit des Tages), welche bekommt welche neue (kleinste freie, höchstens 9), in welchen Schreibaufrufen? | `lib/tracker/umhaengen` — `verteileUmhaengen`, `schreibaufrufe`, `tageListe` (gleich über `abgleich.gleichGespeichert`); Aktion `zuordnung-actions.setNameMapping` (Quelle aus dem Zustand über `selectIn`, Zuordnung zuletzt; auch „Werte nachziehen“). Test `test-tracker-umhaengen.mjs`. **Grenze:** zwei Aufrufe gleichzeitig sind nicht geklammert. Zwei Namen zum selben Ziel können sich an einem Tag dieselbe Nummer nehmen (Abbruch bzw. stilles Verschmelzen). Was ein Import währenddessen nach der alten Zuordnung schreibt, holt erst ein zweiter Lauf.“
+- **Für frontend („Werte nachziehen“):** Der Knopf ruft `setNameMapping(teamId, csvName, r.playerId)`. Die Meldungen kann die Seite unverändert anzeigen. Ist nichts mehr umzuhängen, sagt die Aktion das selbst (B32). „Vergessen“ an einer Zeile ohne Zuordnung meldet jetzt `ok: false` mit „Zuordnung wurde nicht gelöscht: schon weg oder keine Berechtigung …“. Die Seite sollte den Knopf dort besser gar nicht zeigen (Befund 7, Teil frontend).
+- Gesundheitsdaten: keine. `load_entries` sind GPS-Trainingswerte; ins Server-Protokoll kommen weiter nur Vorgang und Code.
+- Die Grenze zur Toleranz (nicht transitiv) steht im Dateikopf. Ein Test dafür fehlt bewusst: Der Simulator rechnet exakt, und eine Kette a≈b≈c mit a≉c ist bei GPS-Werten mit ihren Nachkommastellen nur gebaut zu erreichen (geschätzt, ungeprüft).
+
+Blockers: none
+
+Blocked tool calls: none. Kein Aufruf wurde verweigert. In meinen Scratch-Ordner habe ich `zuordnung-actions-head.ts` (alte Aktion für den Rot-Nachweis), `rot-vorher-2.txt` und `rot-alte-aktion-2.txt` gelegt. Der Test legt Kopien wie bisher in `os.tmpdir()/tracker-umhaengen-*` ab, die Probe in `os.tmpdir()/probe-konv-*`. Im Worktree sind nur die drei Dateien dieser Aufgabe geändert (`git status`: `scripts/test-tracker-umhaengen.mjs`, `src/app/admin/monitoring/tracker/zuordnung-actions.ts`, `src/lib/tracker/umhaengen.ts`), nichts ist committet.
+
+#### Frontend 2
+
+## Frontend report — ath-pz7.21 (Durchgang 2, Befunde aus Critical 1)
+
+Did:
+- **Neue Regel `src/lib/tracker/zuordnungAnzeige.ts`** (reine Funktionen, kein JSX): `zeilenAnzeige(...)` entscheidet je Zeile `werte`, `athleten`, `bisZu`, `nachziehen`, `vergessen`; `bisZuWerte(werteJeAthlet, zielId)` = alle Werte des Namens minus die, die schon beim Ziel liegen; `frageText(...)` baut die Rückfrage (Art `aendern`, `nachziehen`, `ueberspringen`) oder gibt `null` zurück, wenn nichts zu fragen ist.
+- **`NameMappingTable.tsx`:**
+  1. Knopf „Werte nachziehen“ (nur `a.nachziehen`): ruft nach Rückfrage `setNameMapping(teamId, csvName, r.playerId)`, `disabled={pending}`, zeigt die Meldung der Aktion unverändert (`run` → `setMsg(res.message)`, wie bisher). Vorhandener Rand-Stil (`border-hairline`, neutral, `text-xs`), `min-h-[44px]`, Druckzustand `active:`; Hover hinter `@media(hover:hover)`. Nur für `canEdit`. Der Knopf erscheint nur, wenn die Zuordnung gespeichert ist, ein wählbarer (aktiver) Athlet gewählt ist und `bisZu` bekannt und > 0 ist, also nie bei unbekannter Zählung.
+  2. Rückfrage nach (Name, Athlet): „Bis zu n bereits importierte Werte, die noch nicht bei diesem Athleten liegen, werden auf ihn umgehängt.“ (Einzahl bei 1). Bei unbekannter Zählung: Satz „… ließ sich nicht zählen …“, keine Zahl. Bei n = 0: keine Rückfrage, also auch kein Satz, der ein Umhängen behauptet.
+  3. „Vergessen“ nur noch bei `r.saved` (Zeile steht in `tracker_name_map`; auch ein gespeichertes „überspringen“ zählt). Das Aussehen von „Vergessen“ ist unverändert; beide Knöpfe stehen in einer Zeile (`flex-wrap`, rechtsbündig).
+  4. `MappingRow`: `values`/`playerCount` ersetzt durch `saved` und `valuesByPlayer: Record<string, number> | null`; Spalte „Werte“ und Abzeichen „n Athleten“ kommen aus `zeilenAnzeige`, nicht aus einer zweiten Rechnung.
+  5. „unbekannt“ in der Spalte „Werte“: `text-[10px]` → `text-stufe-12` (siehe Evidence, Design-Ratsche).
+- **`zuordnung/page.tsx`:** Zählung je (Name, Athlet) statt je Name (`Map<csv_name, Record<spieler_id, n>>`), gleiche Abfrage (`selectIn`, keine neue Runde). Hinweis nach gescheiterter Zählung nennt jetzt auch: „Namen ohne gespeicherte Zuordnung fehlen deshalb in der Liste.“ Zeilen aus `tracker_name_map` bekommen `saved: true`, Namen nur aus den Werten `saved: false`.
+- **Neues Testskript `scripts/test-tracker-zuordnung-anzeige.mjs`**: 41 Prüfungen und 9 Gegenproben.
+
+Why:
+- Lead-Entscheidung nach Critical 1: „Werte nachziehen“ ist der Weg für Plan-Fehler (1); die Zahl in der Rückfrage war „Behauptung statt Rechnung“ (1 200 bei A + 300 beim Ziel → „1500“, bewegt werden höchstens 1 200). „Bis zu“, weil die doppelten erst die Aktion kennt.
+- Regel in `lib/`, weil die Testskripte kein JSX kompilieren; die Entscheidung „Knopf ja/nein, welche Zahl“ ist so ohne Browser prüfbar.
+- Der Knopf verlangt zusätzlich ein wählbares Ziel (`roster`): `setNameMapping` lehnt ein inaktives oder fremdes Ziel ab, der Knopf liefe dann nur in eine Fehlermeldung.
+- Keine Rückfrage bei n = 0 beim Ändern: Es würde nichts umgehängt, und es gab schon vorher keine Rückfrage bei 0 Werten (weniger Reibung, Skill design-system 1b: Rückgängig statt Rückfrage). Falls HG auch dort fragen will: Der Eingriff ist eine Zeile in `frageText`.
+- Der Knopf zeigt sich bei einem Athleten mit Werten, die noch bei genau einem anderen liegen, auch ohne Abzeichen „n Athleten“ (Ziel ohne eigene Werte) – bewusst: Auch dann sind „Werte, die noch nicht beim Ziel liegen“ vorhanden.
+
+Evidence:
+- `npx tsc --noEmit`: ohne Ausgabe, Exit 0 (nach den Änderungen an Seite, Komponente und lib; die letzte Klassenänderung `text-stufe-12` berührt keine Typen).
+- `node scripts/test-tracker-zuordnung-anzeige.mjs` → „ok – 41 Pruefungen (Zuordnungsseite), 9 Gegenproben rot“. Die Gegenproben ändern den echten Quelltext, kompilieren ihn neu und verlangen, dass mindestens eine Prüfung rot wird (eine Mutation, die nicht kompiliert, zählt als Fehler, nicht als rot): alte Zahl (alle Werte statt „nicht beim Ziel“); unbekannt als 0; Knopf bei n = 0; Knopf bei unbekannter Zahl; Knopf ohne gespeicherte Zuordnung; Knopf bei nicht wählbarem Ziel; „Vergessen“ ohne gespeicherte Zuordnung; Rückfrage bei n = 0; „Bis zu null“ bei unbekannter Zahl. Beim ersten Lauf war eine Gegenprobe grün (Knopf ohne gespeicherte Zuordnung): mein Test hatte den Fall nur mit `playerId` null, der ohnehin keinen Knopf bekommt. Ergänzt um den Fall `gespeichert: false` mit Athlet, danach rot.
+- `node scripts/test-tracker-umhaengen.mjs` → „265 Pruefungen ok (Tracker umhaengen; 477 gewollte Abbrueche protokolliert)“.
+- `node scripts/test-design.mjs`:
+  - Erster Lauf ROT: „text-[…] Vorkommen: 492, Basis 491“ und „unter 11px: 124, Basis 123“. Ursache: Das `text-[10px]` an „unbekannt“ stammt aus Frontend 1 (7464299), nicht aus diesem Durchgang (meine neuen Elemente nutzen `text-xs`, `text-gray-300`, kein `text-[…]`). Ich habe es auf `text-stufe-12` gestellt; das ist 2 px größer als vorher (sichtbar, klein).
+  - Nach der Änderung: „ok – Design-Ratsche haelt (text-[…] Vorkommen 491, … unter 11px 123 …)“.
+- `node scripts/test-ladezeit.mjs` → **ROT, aber als Verbesserung**: „/admin/monitoring/tracker/zuordnung: ohneRiegel 3, Budget 4 – besser. Budget nachziehen: node scripts/ladezeit/…`--budget`“. Das stammt aus Frontend 1 (die rohe Zählung ohne Riegel fiel weg, jetzt `selectIn`); dieser Durchgang ändert keine Abfrage. `scripts/ladezeit/budget.json` liegt nicht in meinen Pfaden, ich habe `--budget` nicht gelaufen. Der Lead soll das Budget auf 3 ziehen.
+- Nicht gelaufen (Brief): `check.mjs`, `next build`, Dev-Server, die lokale Datenbank. Die Seite habe ich nicht im Browser gesehen. Nie ausgeführt: der Zweig „unbekannt“ in der Komponente und der Knopf selbst (nur die Regel dahinter ist geprüft, nicht die Verdrahtung in JSX). Die Verdrahtung ist von `tsc` typgeprüft.
+
+Questions raised:
+- Zur Ansicht für den Lead beim Aufrufen der Seite: (a) Knopf erscheint z. B. in der Zeile mit Abzeichen „2 Athleten“ und bei „Zuordnung steht, Werte liegen noch beim alten“; (b) bei „überspringen“ und bei Namen ohne Zuordnung gibt es keinen Knopf; (c) „Vergessen“ fehlt bei Namen ohne Zuordnung (Zeilen unten in der Liste). Die Spalte der Knöpfe ist mit zwei Knöpfen breiter (Tabelle hat `min-w-[560px]`, scrollt seitlich); auf dem iPad quer nicht gemessen, das ist ein device-Punkt.
+- Der Tooltip am Abzeichen „n Athleten“ sagt noch „… ohne die alten Werte umzuhängen“. Das stimmt weiter (beschreibt, wie es dazu kam), verweist aber nicht auf den Knopf. Nicht angefasst.
+- Für docs (`ARCHITEKTUR.md`), Vorschlag: „Welche Zeile der Zuordnungsseite einen Knopf „Werte nachziehen“ bekommt, welche Zahl („bis zu n“) die Rückfrage nennt, wo „Vergessen“ steht | `lib/tracker/zuordnungAnzeige` — `zeilenAnzeige`, `bisZuWerte`, `frageText`; Seite `admin/monitoring/tracker/zuordnung`. Test `test-tracker-zuordnung-anzeige.mjs`.“
+- Gesundheitsdaten: keine (GPS-Trainingswerte, Namen aus Importdateien); im Test nur erfundene Namen („Mueller“, „Bob“, Kennungen „A“/„B“).
+
+Blockers: none
+
+Blocked tool calls: none. Der Test legt Kopien der lib-Datei in `os.tmpdir()/zuordnung-anzeige-*` ab (wie die anderen Testskripte). Im Worktree geändert/neu (nichts committet): `src/lib/tracker/zuordnungAnzeige.ts` (neu), `scripts/test-tracker-zuordnung-anzeige.mjs` (neu), `src/components/monitoring/tracker/NameMappingTable.tsx`, `src/app/admin/monitoring/tracker/zuordnung/page.tsx`.

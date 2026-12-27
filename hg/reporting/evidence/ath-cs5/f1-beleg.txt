@@ -1,0 +1,20 @@
+== 0158_physio_plant_nicht.sql (exit 0)
+  VOR setze={postgres=X/postgres,authenticated=X/postgres}
+  NACH setze={postgres=X/postgres,authenticated=X/postgres}
+  RECHTE vorher=378 nur_vorher=0 nur_nachher=0
+== 0158-alt.sql (exit 3)
+  VOR setze={postgres=X/postgres,authenticated=X/postgres}
+  ERROR:  0158 abgebrochen: Die Ausfuehrrechte sind nicht wie nach 0155 (setze_tageswerte_einrichtung(uuid,boolean,boolean) service_role). Erst 0155, dann 0158. Nichts wurde geaendert, Ausgabe an Claude.
+== 0158_physio_plant_nicht.sql -> 0158_rueckweg.sql -> 0158_physio_plant_nicht.sql (exit 0)
+  VOR setze={postgres=X/postgres,authenticated=X/postgres}
+  NACH setze={postgres=X/postgres,authenticated=X/postgres}
+  RECHTE vorher=378 nur_vorher=0 nur_nachher=0
+== 0158_physio_plant_nicht.sql -> 0158-rueckweg-alt.sql (exit 3)
+  VOR setze={postgres=X/postgres,authenticated=X/postgres}
+  NOTICE:  0158: can_manage_player vorher schon wie 0158 (zweiter Lauf)
+  NOTICE:  0158: setze_tageswerte_einrichtung vorher schon wie 0158 (zweiter Lauf)
+  NOTICE:  0158: Planen nur Admin und zugeordneter Athletiktrainer (can_plan_team); 13 Regeln und 2 Funktionen umgestellt, alle anderen Regeln unveraendert; Selbstpruefung ohne Abweichung.
+  NOTICE:  0158-Rueckweg: can_manage_player vorher wie 0158
+  NOTICE:  0158-Rueckweg: setze_tageswerte_einrichtung vorher wie 0158
+  ERROR:  0158-Rueckweg abgebrochen: Merkmale geaendert: setze_tageswerte_einrichtung(uuid,boolean,boolean). Nichts wurde geaendert.
+== Datenbank nach beiden Laeufen (zurueckgerollt): setze={postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}
