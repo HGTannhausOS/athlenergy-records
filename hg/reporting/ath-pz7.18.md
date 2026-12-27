@@ -805,3 +805,370 @@ Questions raised:
 Blocked tool calls: none
 
 Lead zu 2B: Alle drei Befunde der Klasse a werden behoben. Entwurf und offene Seite bekommen EINE Regel statt zweier: Die Seite kennzeichnet Sätze und Notizen, die seit dem Laden unverändert sind; der Server legt einen so gekennzeichneten Satz nicht neu an, wenn seine Zeile inzwischen fehlt. Neu Getipptes wird immer gespeichert. Backend 3 (Zusatz 9–11), dann Frontend 3, dann Runde 3 nur für diese Behebungen.
+
+### Backend 3 (010f65e)
+
+## Backend report — ath-pz7.18 (Pass 3: Hygiene aus critical 2A, Zusatz 9–11 aus 2B)
+
+Did:
+1. **Rücknahme in Stücken, `unvollstaendig` in Phase 1** (`src/lib/training/e1rmNachTausch.ts`): `lege` liest die vorhandenen Kennungen über `selectIn`, also zu 150 gestückelt. `tauscheMitUmzug(…, zurueck, mehrereSchritte = false)`: Scheitert die Rücknahme schon in der ersten Phase und ist `mehrereSchritte` gesetzt (nur `loescheEintraegeMitUmzug`), wird `unvollstaendig` geworfen statt nur protokolliert. Die Meldung in `src/app/admin/live/actions.ts` (`loescheEintraegeDerUebung`) lautet jetzt: „Einträge evtl. nur zum Teil gelöscht oder der Maximalwert nicht nachgeführt, und die Rücknahme ist gescheitert. Bitte melden.“
+2. **Nachzügler-Satz zwischen Lesen und Löschen**: NICHT gebaut, sondern im Kopf von `e1rmNachTausch.ts` als „GRENZE, BENANNT (critical ath-pz7.18 2A)“ beschrieben. Grund: Nach dem Löschen neu lesen und den Maximalwert neu planen hätte `planeUmzug`/`tauscheMitUmzug` umgebaut. Das sind mehr als ein paar Zeilen.
+3. **Verhaltenstests** (`scripts/test-belegung.mjs` Abschnitt 14): `removeWarmupFromPlanDay` (gesperrt und frei), `removeExerciseFromDay` (mit Satz abgelehnt, ohne entfernt), die innere Sperre von `applyTemplateToDayId` über `loadDayTemplate` und `loadWeekTemplate` (Tag ohne `week`, nur innen gesperrt), dazu `warmupAnwenden` in Abschnitt 9.
+4. **Blockwege nennen die Tage** (`src/app/admin/blocks/actions.ts`, `week-actions.ts`, `src/lib/blocks/belegung.ts`): Neu ist `tagMitDatum(iso)` → „Mi 13.01.“, dazu der Helfer `namenMitDaten` über `mitTagen`. Die Tage stehen nur dabei, wenn mehr als ein Datum betroffen ist. Zellwege zeigen „Anna (Mi 13.01.)“, `copyBlockWeek` zeigt „Anna (Mo)“ (nur Wochentag, Ziel ist eine Woche).
+5. **Leere Einheit am gesperrten Datum** (`clearCells`): `behalten = locked.filter(id => belegt.has(id) || erfasst.has(id))`. Meldung, Namen und `hinweis` laufen über `behalten`, `ok` bleibt unverändert. Bewusst „Übungen ODER Erfasstes“ statt nur „Übungen“: Die Vorschau (`summarizeClear`) zählt `logged`/`filled`. Ein Tag mit Erfasstem, aber ohne Übungen (Notiz oder Dauer am Tag) wäre sonst in der Vorschau „behalten“ und auf dem Server „geleert“. Beide Fälle hat Abschnitt 9 („nur Notiz“, „nur Dauer“). Leere Tage an freien Daten zählt der Server weiter unter „geleert“ (vorbestehend, nicht geändert).
+6. **`planeUmzug` blättert**: Sätze des Slots, Sätze der Tage, `estimated_1rm`, Alternativen und `exercise_selections` laufen über `selectIn` (Helfer `blaettere`, orderBy `id`). `exercises` liest weiter mit `alle`. `loescheEintraegeMitUmzug` liest Sätze und Notizen ebenso geblättert.
+7. **Meldung zählt nur Notizen mit Text** (`loescheEintraegeMitUmzug`: `notizen.filter(n => n.note != null && n.note !== "").length`).
+8. **`loadWeekTemplate` zählt, was geschrieben wurde** (`src/app/admin/templates/actions.ts`: `geschriebenAnzahl` aus den Rückgaben von `applyTemplateDay`).
+9. **`coreSave` legt Gelöschtes nicht neu an** (neu: `src/lib/training/geloeschtBleibt.ts`, Aufruf in `src/app/training/actions.ts`).
+   - **Genaue Feldform** (für den Frontend-Durchgang): `SetEntry.unveraendert?: true` und `ExerciseEntry.notizUnveraendert?: true`. Beide sind optional, gesetzt wird nur `true`, ein nicht angefasster Wert lässt das Feld weg. Das Kennzeichen gilt genau dann, wenn der Wert seit dem Laden gespeichert ist und nicht angefasst wurde.
+   - Gelesen wird in der ersten Runde (parallel zu Tag und Slots, keine zusätzliche Runde). `liesBestand` holt für die Slots mit gekennzeichnetem Satz `training_exercise_id, set_nr` aus `training_logs` und für die Slots mit gekennzeichneter Notiz mit Text `training_exercise_id` aus `training_notes` (`neq note ""`, kein Notiztext). Beides über `selectIn` mit `player_id` und `log_date` gefiltert. Ohne Kennzeichen kommt `null` zurück, ohne Lesung.
+   - Danach (nach der Datumsprüfung, vor allen anderen Prüfungen) entfernt `ohneGeloeschte` aus `entries`, was gekennzeichnet ist und fehlt: den Satz bzw. die Notiz, die zu `""` wird. Damit zählt es weder für die Slot- und Übungsprüfung noch für die Wahl (`wahlNachEintrag`), den Maximalwert oder `logged_date`. Was nicht gekennzeichnet ist, wird immer gespeichert.
+   - Ein Lesefehler läuft über `s.liesAlle` → Abbruch vor dem ersten Schreiben (Code `lesen`).
+   - Ergebnis bei Auslassung: `ok: true`, `hinweis: true`, Meldung z. B. „Training gespeichert. 2 Sätze wurden inzwischen gelöscht und nicht wieder angelegt.“ bzw. „… 1 Satz und 1 Notiz wurden …“ (`ausgelassenSatz`, ohne Werte).
+   - Neue Zeile in `ARCHITEKTUR.md`.
+10. **`buildTrainingDay` wirft bei einem Lesefehler der Notizen** (`src/lib/trainingDay.ts`), wie bei `logsErr`.
+11. **`eintraegeDerSlots` zählt Notizen**: Neue Form `SlotEintraege = { saetze: number; notizen: number }` (vorher `notiz: boolean`), Notizen nur mit Text, über alle Daten. In `src/app/admin/live/[dayId]/page.tsx` eine Zeile: `notiz: gezaehlt ? gezaehlt.notizen > 0 : (am?.notiz ?? false)`. `LiveExerciseManager.tsx` bekommt weiter `notiz: boolean`. Die Zahl nachzuziehen, ist Sache des Frontend-Durchgangs.
+
+Nebenbei nötig (Satz „zum Ziel nötig“):
+- `scripts/test-einheit-datum.mjs`: Beide Attrappen können jetzt `neq`, `order` und `range`. Seit Punkt 6 blättert `planeUmzug`, und ohne diese Methoden wurden 18 Prüfungen rot (`q.order is not a function`).
+- `scripts/test-actionguard.mjs`: Den Textanker `...hinweisWenn(!datumOk)` habe ich auf `...hinweisWenn(!datumOk || ausgelassen !== "")` umgestellt (gleiche Prüfung, der Ausdruck ist erweitert).
+
+Why: Jeder Punkt folgt dem Brief bzw. der Koordinator-Nachricht. Bei 9 sitzt die Filterung vor den Prüfungen, damit ein ausgelassener Satz nirgends mitzählt (Vorgabe: „zaehlt nicht fuer den Maximalwert und nicht fuer die Uebungswahl“). Folge: Ein Eintrag, dessen einziger Inhalt gelöschte, unveränderte Sätze waren, löst auch kein „Plan geändert“ mehr aus, weil nichts zu schreiben bleibt.
+
+Evidence:
+- `node scripts/test-e1rm-tausch.mjs`: „OK – 172 Pruefungen gruen.“ (TZ=UTC und TZ=Europe/Berlin)
+- `node scripts/test-belegung.mjs`: „belegung: 249/249 Prüfungen bestanden“ (beide TZ; die Zeile „Server-Action fehlgeschlagen: copyWeek lesen“ kommt aus dem beabsichtigten Lesefehler-Test)
+- `node scripts/test-einheit-datum.mjs`: „einheit-datum: 166 Prüfungen bestanden“ (beide TZ; „saveDayLogs lesen“ kommt aus dem beabsichtigten Lesefehler-Test). Vor diesem Pass waren es 140.
+- `node scripts/test-actionguard.mjs`: „OK – 99 Pruefungen gruen“
+- `node scripts/check.mjs -q`: „GRUEN – tsc und 125 Testskripte (363.3 s)“. Der Lauf davor war ROT, 1 Prüfung (der actionguard-Anker oben).
+- `scripts/stack-env.sh npx next build`: „✓ Compiled successfully“, Typprüfung ok, 71/71 Seiten.
+- Mutationen, jede einzeln eingesetzt, rot gesehen und mit Edit zurückgenommen:
+  - lege mit einer einzelnen in()-Liste → rot an „zweites Löschstück scheitert …“
+  - `false && mehrereSchritte` → rot an „… Rücknahme scheitern: unvollstaendig“
+  - alle Notizen gezählt → rot an „leere Notiz“
+  - Tages-Sätze ohne Blättern → rot an „1 200 Sätze an einem Tag“
+  - Slot-Sätze ohne range → rot an „1 200 Sätze: alle gelöscht“
+  - M7 (`removeWarmupFromPlanDay` ohne Sperre) → rot an removeWarmupFromPlanDay
+  - M8 (`removeExerciseFromDay`) → rot
+  - M9 (`applyTemplate` `false && dayHasLogs`) → rot an der inneren Sperre und an beiden loadWeekTemplate-Fällen
+  - altes `geschrieben` → rot an „alles nur innen gesperrt“
+  - `behalten = locked` → rot
+  - `zielTageOhneErfasste` mit `frei = alle` → rot an warmupLoeschen und warmupAnwenden
+  - 9/M-a: `coreSave` ignoriert die Filterung → rot an „kein Satz, kein Maximalwert, keine Wahl“ ([2,1,1]), „nur der getippte Satz“ und „Notiz gelöscht“
+  - 9/M-b: Regel lässt auch ungekennzeichnete Sätze weg → rot an den reinen Tests und „E gemischt“
+  - 9/M-c: Lesefehler verschluckt (`.catch(() => null)`) → rot an „E Lesefehler: nicht gespeichert, nichts geschrieben“
+  - 9/M-d: liest alle Slots ohne Kennzeichen → rot an „ohne Kennzeichen nichts zu prüfen“ und „Zahl der Lesungen wie vorher“ (erwartet 2, erhalten 3)
+  - 10: Die Gegenprobe im Test entfernt die `notesErr`-Zeile aus dem Text und verlangt, dass dann nichts geworfen wird; sie läuft bei jedem Testlauf mit.
+- Halb umgestellt, per grep geprüft: `SetEntry`/`ExerciseEntry` nutzen nur `training/actions.ts` und `TrainingDayView.tsx` (Felder optional, tsc grün). `eintraegeDerSlots` nutzt nur die Live-Seite. `.notiz` in `LiveExerciseManager.tsx` ist die eigene Prop.
+- Nicht gelaufen: Ansicht im Gerät, lokale Datenbank (laut Brief), CI.
+
+Questions raised: none. Für den Frontend-Durchgang:
+- (a) `TrainingDayView` (und Live, falls es über `saveDayLogsForPlayer` speichert) muss `unveraendert: true` und `notizUnveraendert: true` setzen. Ohne Kennzeichen wirkt Punkt 9 nicht.
+- (b) `LiveExerciseManager` kann `notizen` als Zahl übernehmen.
+- (c) Benannte Grenzen von 9: Wird genau zwischen dem Lesen in `coreSave` und dem Schreiben gelöscht, kommt der Satz zurück. Eine Seite aus dem Cache ohne die neuen Felder speichert wie vorher.
+
+Blockers: none
+
+Blocked tool calls: Nichts wurde verweigert. Ein Verstoß gegen den Brief muss trotzdem hier stehen: Vor der Zusammenfassung habe ich `git diff --stat entwicklung...HEAD` ausgeführt, einen Git-Befehl, der `entwicklung` nennt. Er war nur lesend und lief ohne Rückfrage durch. Danach habe ich keinen solchen Befehl mehr benutzt. Die Testskripte hinterlassen temporäre Ordner im System-tmp (belegung-*, e1rmtausch-*, einheit-datum-*). Die habe ich nicht entfernt.
+
+Lead: Diff von Speichern, Löschen und Tagesaufbau gelesen; die neuen Sortierspalten (`id`) gibt es an allen fünf Tabellen (lokale Datenbank).
+
+### Frontend 3 (9ff0d30)
+
+## Frontend report — ath-pz7.18 (Durchgang 3, Klasse a aus critical 2B)
+
+Did:
+
+Alles ungespeichert im Worktree `ath-pz718` auf `task/ath-pz7.18-eintraege-schuetzen` (HEAD `010f65e`), nichts committet.
+
+**1. Befund 1: Eingabe nach „Einträge löschen“ neu bauen** (`src/components/training/TrainingDayView.tsx`)
+- Neuer Zustand `leerZaehler` (Übung → Zahl). Der Rücksetz-Effekt (`[exercises]`) erhöht ihn für jede geleerte Übung. Er steht im `key` von `SetFocus` (`…:${stop.round}:${Zähler}`) und von `SatzEingabe` (`…:${Satz}:${Zähler}`). Nur die Instanz der geleerten Übung wird neu gebaut, die anderen Übungen behalten ihre Eingabe (Zähler je Übung, nicht einer für alle).
+- Im selben Effekt: `werkzeugFuer` und `versuchBlatt` schließen, wenn sie die geleerte Übung zeigen. Die anderen Blätter mit Zustand je Übung (Info, Pause-Leiste) halten keinen eigenen Eingabezustand und sind nicht angefasst.
+
+**2. Befund 2: eine Regel für Entwurf und offene Seite** (Rechnung in `src/components/training/slotStand.ts`, Verdrahtung in `TrainingDayView.tsx`, Anzeige in `modus/Abschluss.tsx`)
+- **Basis.** Die Seite hält je Übung den Stand, von dem sie ausging (`Basis`: gespeicherte Sätze nach Satznummer, wie das Formular sie hält, und die gespeicherte Notiz). Sie kommt aus `exercises` (`basisVon`, Ref `basis`), wird bei jedem neuen `exercises` neu gesetzt und nach einem erfolgreichen Speichern aus dem Gespeicherten gebaut (`basisNachSpeichern`, bis die Seite neu geladen hat).
+- **Speichern kennzeichnet.** `handleSave` setzt `unveraendert: true` an jedem Satz, der der Basis noch Feld für Feld gleicht (`satzUnveraendert`), und `notizUnveraendert: true` an der Notiz (`notizUnveraendert`), mit genau den Feldnamen aus backend 3. Gleichheit: alle Felder des Satzes, ein fehlendes Feld gilt wie `""`. Damit zählen einseitige Sätze mit getrennten kg (`weightLeft`/`weightRight`) und der RPE mit. Ein neu getippter oder geänderter Satz bekommt kein Kennzeichen.
+- **Entwurf trägt die Basis.** Der Sichern-Effekt schreibt `basis: basis.current` in den localStorage-Entwurf (Stand beim Schreiben). Beim Wiederherstellen fällt ein Satz (oder eine Notiz) heraus, der der Basis des Entwurfs gleicht und nicht mehr in `exercises` steht (`saetzeOhneGeloeschtes`, `notizenOhneGeloeschtes`). Alles Getippte bleibt. Ein Entwurf ohne Basis behält alles (dasselbe Objekt zurück). `hasInput` (wiederhergestellt/dirty) zählt jetzt nach dem Aussortieren: Ein Entwurf, dessen Einträge gelöscht sind, ist keiner mehr.
+- **Nach dem Speichern ist die Basis der neue Stand.** Ohne das hätte der Entwurf, der gleich nach dem Speichern wieder geschrieben wird (`curIdx !== 0`), die alte Basis getragen: Die 200 kg aus dem Befund wären als „getippt“ zurückgekommen. Test dazu mit Gegenprobe.
+- **Dieselbe Regel nach dem Neuladen der offenen Seite** (Erweiterung, siehe Why): Der Rücksetz-Effekt nimmt auch einzelne Sätze und Notizen heraus, die der alten Basis gleichen und im neuen `exercises` fehlen (außer bei Übungen, die `ersetzeSlots` ganz zurücksetzt). Das schließt auch den Fall nach einem Speichern mit `hinweis`: Die ausgelassenen Sätze stehen danach nicht mehr im Formular.
+- **`hinweis` nach dem Speichern.** Live (Trainer-Erfassung): lief schon über `Feedback type={meldungsArt(result)}`, bernsteinfarben und bis zum nächsten Speichern stehend. Ich habe den Typ von `result` um `hinweis` ergänzt und es so gelassen. Athlet im Trainingsmodus: `Abschluss` bekommt `hinweis` (Text der Servermeldung). Mit Hinweis zeigt `Fertig` den Text in `text-amber-300/90` unter „Training gespeichert“, der Selbstlauf nach `/training` entfällt, und ein Knopf „Weiter“ (vorhandene Klassen `relief min-h-[56px] rounded-[22px]`) führt zurück. Kein neues Muster, aber ein neues Element: der Knopf, ohne den es keinen Weg aus dem Bild gäbe.
+
+**3. Befund 4** (`src/app/admin/live/[dayId]/page.tsx`, `src/components/live/LiveExerciseManager.tsx`): `Slot.notiz: boolean` → `notizen: number`; Seite nimmt `gezaehlt.notizen`, ersatzweise 1 bzw. 0 aus dem angezeigten Datum. Zeile und Rückfrage sagen „eine Notiz“ / „2 Notizen“; „Anna hat bei dieser Übung …“ statt „hier“.
+
+**4. Befund 5**: Die Rückfrage endet mit „Ungespeicherte Eingaben bei dieser Übung können verloren gehen.“ Immer, weil die Liste nicht weiß, was die Erfassung darunter hält (die Übung wird nur geleert, wenn am angezeigten Datum etwas gespeichert war: „können“).
+
+**5. Befund 6**: `scripts/test-slot-stand.mjs` räumt den Temp-Ordner in einem `finally` auf (`rmSync`). Nachgezählt: `slotstand-*` im System-tmp bleibt nach mehreren Läufen bei 9 (die stammen aus früheren Durchgängen, nicht von diesem).
+
+**6. Befund 7** (`src/components/blocks/BlockMatrix.tsx`): `gesperrteTage = useMemo(gesperrteDaten(matrix))` einmal; `gesperrteNamen` und der Geist in `DayCell` (neue Prop) fragen beide `datumGesperrt`. `list.some(state === "logged")` ist weg.
+
+Why:
+- Befund 1 und 2 sind Datenverlust bzw. ein gelöschter Eintrag, der ohne Fehlbedienung zurückkommt. Der Server schützt (backend 3), aber nur, wenn die Seite kennzeichnet; der Entwurf braucht die Basis, weil sonst nicht unterscheidbar ist, ob ein Satz getippt oder nur geladen war.
+- **Erweiterung (nicht ausdrücklich im Brief):** das Aussortieren auch nach dem Neuladen der offenen Seite. Ohne sie bliebe nach einem Speichern mit `hinweis` die Zeile im Formular stehen, die der Server eben ausgelassen hat, und ein zweites „Speichern“ legte sie (ohne Kennzeichen, weil nicht mehr in der Basis) wieder an. Dieselbe Rechnung, ein Aufruf mehr; wenn der Lead das für zu weit hält, ist es der Block „Dieselbe Regel für einzelne Sätze“ im Effekt.
+- Die Rechnung steht in `slotStand.ts` ohne React-Import, damit das Testskript sie wie bisher kompiliert (`SetState` wird nur strukturell gebraucht, die Funktionen sind generisch).
+
+Evidence (nacheinander gelaufen):
+- `node scripts/test-slot-stand.mjs`: `OK – 91 Pruefungen gruen` (vorher 31). Neu u. a.: unangefasst, ein Feld geändert (kg, RPE), neu getippt (Satz 3), einseitig mit getrennten kg (eine Seite geändert / unangefasst), Entwurf mit und ohne Basis, kaputte Basis, „zwischendurch gelöscht“, nach dem Speichern 200 kg + Gegenprobe mit alter Basis, Notiz unangefasst/geändert/geleert, Basis im localStorage-Entwurf fällt mit der Übung heraus.
+- Mutationen, je mit Edit gesetzt, rot gesehen (Exit 1) und mit Edit zurückgenommen:
+  - `saetzeOhneGeloeschtes` ohne Gleichheitsprüfung: rot an „ein Satz geändert: bleibt“, „einseitig, RPE geändert“, „einseitig, kg einer Seite geändert“ (und an einer Prüfung, die ich danach umbenannt habe, weil sie einen geänderten statt einen neuen Satz meinte);
+  - `basisNachSpeichern` ohne Übungen: rot an „nach dem Speichern: Zeilen mit Inhalt“ und mit Absturz an der nächsten Prüfung;
+  - `satzUnveraendert` ohne Gleichheitsprüfung: rot an vier Prüfungen (kg, RPE, einseitig kg rechts, einseitig Wdh. links).
+- `npx tsc --noEmit`: ohne Ausgabe.
+- `node scripts/check.mjs -q`: `GRUEN – tsc und 125 Testskripte (177.3 s)`.
+- `scripts/stack-env.sh npx next build`: `✓ Compiled successfully`, `✓ Generating static pages (71/71)`. `/training/[dayId]` 197 B / 136 kB First Load (Durchgang 2: 135 kB), `/admin/live/[dayId]` 2,43 kB / 138 kB (2,39 kB / 137 kB), `/admin/blocks/[blockId]` 17,5 kB / 119 kB. Etwa 1 kB mehr First Load an den beiden Erfassungsseiten, nicht weiter untersucht.
+- Nicht gelaufen: Browser/Device, `zaehle.mjs`, CI.
+
+Was die Tests NICHT belegen (Device-Schritte, Komponenten haben keinen Test, die Textprüfungen am Ende von `test-slot-stand.mjs` sind nur Textstellen, nicht Verdrahtung):
+1. Live, Athlet mit gespeichertem Satz 1 in einer Lauf-/Conditioning-Übung: Distanz korrigieren, „Einträge löschen“ bestätigen → großes Feld leer bzw. Plan-Vorschlag; RPE antippen + „Speichern“ legt nichts zurück. Dasselbe mit kg/Wdh. (Kraft, `SatzEingabe`). Eingabe an einer zweiten Übung bleibt stehen.
+2. Zwei Geräte: Athletin speichert 200 kg auf der letzten Folie, Betreuer löscht, sie öffnet den Tag neu → Formular leer, nichts „wiederhergestellt“. Offene Seite ohne Neuladen, „Speichern“ → Hinweis „… wurden inzwischen gelöscht und nicht wieder angelegt“; im Trainingsmodus steht er unter „Training gespeichert“ mit „Weiter“, in Live bernsteinfarben über dem Speichern-Knopf.
+3. Live-Seite: „2 Notizen“ bei Notizen an zwei Terminen; Rückfrage mit dem neuen letzten Satz (Länge auf dem Handy).
+4. Matrix: Geist an einer leeren Einheit neben einer erfassten Einheit desselben Tages zeigt „gesperrt“.
+
+Questions raised:
+- Lead (aus Durchgang 2, weiter offen): `slotStand.ts` und `test-slot-stand.mjs` liegen in `src/components/training/` bzw. `scripts/`, die Rechnung gehört eigentlich nach `lib/training/` (backend). Jetzt mehr Rechnung dort; so lassen oder an backend geben?
+- Backend/Lead: Die Basis nach dem Speichern zählt eine Zeile als gespeichert, wenn `setHasInput` wahr ist; der Server entscheidet mit `hasContent` (z. B. `weight > 0`). Eine Zeile mit nur „0 kg“ wäre in der Basis, aber nie gespeichert; sie fiele nach dem Neuladen still heraus (harmlos), nur ein zweites Speichern vor dem Neuladen meldete sie fälschlich als „gelöscht“. Ich habe die Server-Regel nicht nachgebaut (Satz 1); falls das zählt, müsste `hasContent` aus `actions.ts` in `lib/` stehen.
+- Datenschutz: Der localStorage-Entwurf trägt jetzt zusätzlich die Basis, also die gespeicherten Werte noch einmal (Gesundheitsdaten Art. 9, unter Umständen Minderjährige, auf dem Gerät des Betreuers oder Athleten). Vorher standen sie dort schon als Formular; neu ist nur die Kopie. Beim Löschen einer Übung fällt auch ihre Basis aus dem Entwurf (`entwurfOhneSlots`). Darüber sollte HG einmal entscheiden (wie schon in critical 2B genannt).
+
+Blockers: none
+
+Blocked tool calls: none. Das Arbeitsverzeichnis der Shell blieb im Worktree; kein `rm`, kein `sed -i`, keine Git-Befehle außer `git status --short` (leer zu Beginn).
+
+Leftovers: Geändert: `src/components/training/TrainingDayView.tsx`, `src/components/training/slotStand.ts`, `src/components/training/modus/Abschluss.tsx`, `src/components/live/LiveExerciseManager.tsx`, `src/app/admin/live/[dayId]/page.tsx`, `src/components/blocks/BlockMatrix.tsx`, `scripts/test-slot-stand.mjs`. Der Build hat `.next/` neu erzeugt (ignoriert). Alte Ordner `slotstand-*` (9) im System-tmp aus früheren Läufen, nicht von mir entfernt. Zeile für `ARCHITEKTUR.md` (docs) aus Durchgang 2 gilt weiter, dazu: „Was ist seit dem Laden gespeichert und unangefasst (Kennzeichen, Aussortieren)?“ → `src/components/training/slotStand.ts`. Tracker: kein Eintrag von mir; Befund 4/5/6/7 aus critical 2B sind damit im Code erledigt, der Lead schließt sie.
+
+Lead: Die Erweiterung (Aussortieren nach dem Neuladen der offenen Seite) bleibt, sie schließt denselben Weg. `slotStand.ts` bleibt bei der Komponente.
+
+### Review Runde 3 (9ff0d30): concerns (2a, 2h)
+
+## Critical review — ath-pz7.18 (Runde 3: nur die Fixes der drei Klasse-a-Befunde aus 2B)
+Reviewing: diff `7a3b920...9ff0d30` (Pfade laut Brief) at 9ff0d305db1eecbb3d6c8718d2a27a58f818bb67, depth standard, round 3
+Verdict: concerns
+
+Kurz: Die drei Fixes halten für das, was 2B beschrieben hat: Eingabe nach dem Löschen neu bauen, Entwurf mit Basis, Server lässt gekennzeichnete und gelöschte Sätze aus, Notiz-Lesefehler bricht ab. Ich habe keinen Weg gefunden, auf dem ein gekennzeichneter Satz eine echte Eingabe ist, die still verloren geht. Offen bleiben zwei Klasse-a-Wege an denselben Stellen: Entwürfe ohne Basis aus der Zeit vor diesem Release, und ein *korrigierter* statt gelöschter Satz, der über Entwurf oder offene Seite zurückkommt.
+
+Findings:
+  - `src/components/training/TrainingDayView.tsx:1305-1317` mit `src/components/training/slotStand.ts:218` (`if (!basen …) return form`) und `:248` — Problem: Ein Entwurf **ohne** `basis` behält alles. `DRAFT_VERSION` ist unverändert 2 (`:660`). Entwürfe werden nie aufgeräumt: `atapp:draft` steht nur an `:1287`. Nach jedem Speichern auf einer Folie ≠ 0 wird der Entwurf neu geschrieben, im Trainingsmodus also nach jedem abgeschlossenen Training. Deshalb liegt für fast jeden Tag, der vor diesem Release im Trainingsmodus gespeichert wurde, ein Entwurf ohne Basis auf dem Gerät, und er enthält die gespeicherten Sätze. Löscht ein Betreuer nach dem Release die Einträge eines solchen Tages, kommt genau der Weg aus 2B, Befund 2, zurück. Beim Öffnen gilt `hasInput` als wahr, also „wiederhergestellt“ und `dirty`. Die gelöschten Zeilen stehen nicht in der frischen Basis und bekommen kein `unveraendert`. „Speichern“ legt sie samt Maximalwert neu an. · Trigger: Die Athletin hat vor dem Release 200 kg statt 20 kg gespeichert (Trainingsmodus). Nach dem Release fällt das im Monitoring auf, und der Betreuer löscht in Live die Einträge der Übung. Die Athletin öffnet den alten Tag, um die Dauer nachzutragen, und tippt „Speichern“: Die 200 kg stehen wieder in der Datenbank. · Fix: Für Entwürfe ohne `basis` muss jemand entscheiden. (1) `DRAFT_VERSION` auf 3 heben und aus älteren Entwürfen nur Position, Dauer und Anstrengung übernehmen, keine Sätze und keine Notizen. Kosten: Eine vor dem Release getippte und nie gespeicherte Eingabe geht einmalig verloren. (2) Es so lassen und als benannte Grenze in den Bericht und `ARCHITEKTUR.md` schreiben. Das entscheiden HG oder der Lead, nicht der Code. · Owner: frontend · Class: a — eine Athletin erreicht es nach dem Release auf dem gewöhnlichen Weg (alten Tag öffnen, speichern): Ein ausdrücklich gelöschter Eintrag kommt still zurück. · In diff: yes (die Regel „ohne Basis behält alles“ steht in diesem Diff)
+  - `src/components/training/slotStand.ts:228` (`i + 1 in (ex.existing ?? {})` → Zeile bleibt), `:254` (Notiz nur, wenn `ex.note === ""`), `src/lib/training/geloeschtBleibt.ts:79-80` (prüft nur, ob die Zeile **da** ist, nicht ihren Wert) — Problem: Die Regel schützt nur gegen **gelöschte** Sätze, nicht gegen **korrigierte**. Ein Entwurf, dessen Satz seiner Basis gleicht (also unangefasst ist), wird wiederhergestellt, solange an dieser Satznummer irgendeine Zeile steht, auch wenn sie inzwischen einen anderen Wert hat. Der alte Wert kommt dann als „getippt“ ins Formular: Er ist ungleich der frischen Basis und bekommt deshalb kein Kennzeichen, und „Speichern“ überschreibt die Korrektur. Auf der offenen Seite ohne Neuladen ist es dasselbe. Dort trägt die Zeile sogar `unveraendert`, `coreSave` findet die Zeile vor und schreibt per Upsert den alten Wert. Für Notizen gilt dasselbe. Das gab es schon vor ath-pz7.18 (zuletzt gewinnt). Es ist aber derselbe Weg wie 2B, Befund 2, mit „korrigieren“ statt „löschen“, und genau die Live-Korrektur ist der Anlass von `korrekturSchreibtSofort` (HG 05.12.2026: 25 kg auf 10 kg). · Trigger: Die Athletin speichert 25 kg im Trainingsmodus, der Entwurf hält 25 kg mit Basis 25. Der Betreuer korrigiert in Live auf 10 kg. Sie öffnet den Tag und sieht 25 kg als „wiederhergestellt“, ohne Kennzeichen. „Speichern“ schreibt 25 kg und den e1RM daraus. Probe (unten): Fall „korrigiert auf 20 kg“ → Formular 200 kg, Kennzeichen `false`. · Fix: (a) Entwurf, S, in diesem Diff: In `saetzeOhneGeloeschtes` beim Wiederherstellen die Bedingung `i + 1 in existing` weglassen. Eine Zeile, die der Entwurfsbasis gleicht, nimmt dann immer den frischen Stand (gelöscht → leer, geändert → neuer Wert). Für die Notiz ebenso: Gleicht sie der Basis, gilt `ex.note`. Im Rücksetz-Effekt nach dem Neuladen gilt dieselbe Regel gegen `altBasis`. Die Zeile nur ersetzen, wenn sie sich vom frischen Stand unterscheidet, damit kein neues Objekt bei jedem Neuladen entsteht. (b) Offene Seite ohne Neuladen, M: Die Seite schickt zu `unveraendert` die Werte der Basis mit, und `coreSave` überschreibt eine Zeile nicht, deren Datenbankwert davon abweicht (Hinweis wie bei „inzwischen gelöscht“). Das wird ein eigener Befund. · Owner: frontend (a); backend + frontend (b) · Class: a — Athletin oder zweites Gerät erreicht es heute auf dem gewöhnlichen Weg (Tag öffnen bzw. offen lassen, speichern): Die Korrektur des Betreuers wird still mit dem alten Wert überschrieben. · In diff: teils (die Wiederherstellungsregel und das Kennzeichen sind neu; der Fehler selbst ist älter als ath-pz7.18; (a) passt in den Diff, (b) nicht)
+  - `src/components/training/TrainingDayView.tsx:1796-1802` (`basisNachSpeichern(…, setHasInput)`) mit `src/lib/training/geloeschtBleibt.ts:78-82` — Problem: Die Basis nach dem Speichern zählt eine Zeile mit `setHasInput`, der Server speichert nach `hasContent`. Eine Zeile mit nur „0“ (kg oder Distanz) steht dann in der Basis, wurde aber nie gespeichert. Ein zweites Speichern vor dem Neuladen kennzeichnet sie, und `ohneGeloeschte` zählt sie als ausgelassen, ohne Rücksicht auf ihren Inhalt. Die Meldung „1 Satz wurde inzwischen gelöscht …“ ist dann falsch. Ein Datenverlust ist das nicht, der Server legt die Zeile so oder so nicht an. Frontend 3 hat es unter „Questions raised“ genannt. · Trigger: Satz nur mit „0 kg“, zweimal schnell „Speichern“. · Fix: In `ohneGeloeschte` nur Sätze mit Inhalt zählen, oder `hasContent` nach `lib/` legen und an beiden Stellen nutzen. · Owner: backend · Class: h — nur die Meldung, kein Wert betroffen. · In diff: yes
+  - `src/lib/trainingDay.ts:249` mit `src/app/training/error.tsx` — Problem: Ein Lesefehler der Notizen wirft jetzt. Bei einem `router.refresh` mitten im Training (Übungswahl `:3256`, Warm-up) ersetzt die Fehlerbox die Seite. Erfasste Sätze stehen im localStorage-Entwurf und kommen nach „Erneut versuchen“ oder Neuladen zurück. Verloren geht nur ein offener Satz-Entwurf (ein Feld getippt, noch keine RPE), der nur in `entwuerfe.current` bzw. im Zustand von `SetFocus` lebt. Das ist dasselbe Verhalten wie seit jeher bei `logsErr`. · Fix: keiner nötig; allenfalls `entwuerfe` mit in den localStorage-Entwurf. · Owner: frontend · Class: h — höchstens ein ungetipptes Feld, und nur bei einem Lesefehler; nichts Gespeichertes ist betroffen. · In diff: yes (der Wurf ist neu)
+
+Class closed: n/a (Runde 3, keine Kontrolle im Sinne von C; die Textprüfungen in `test-slot-stand.mjs` bleiben Findable statt Wired, wie in 2B, Befund 6)
+
+Evidence:
+- **`coreSave` / `geloeschtBleibt`** (`src/app/training/actions.ts:188-230, 356-451, 505-509`; `src/lib/training/geloeschtBleibt.ts`). `liesBestand` liest mit demselben Nutzer-Client wie `buildTrainingDay` für die Seite (`src/app/training/[dayId]/page.tsx:20`, `src/app/admin/live/[dayId]/page.tsx:21`). Was die Seite als Basis sah, sieht auch die Prüfung, für Athlet und Betreuer, also keine RLS-Lücke, die alles als „gelöscht“ meldet. `ohneGeloeschte` läuft vor Slot-Prüfung, Wahl, e1RM und `logged_date`. Sind alle Sätze einer Übung ausgelassen, ist `filled` leer: kein Upsert, kein „entfernte löschen“, kein e1RM. Eine ausgelassene Notiz wird zu `""`. Dann löscht `coreSave` die Notiz des Slots, und an der stand nach Voraussetzung keine. Die Fälle aus dem Brief:
+  - Laden → Speichern → zweites Speichern vor dem Refresh: Die Basis ist das Gesendete (`basisNachSpeichern`). Die Zeilen sind gespeichert, also da, und gehen durch. Eine ausgelassene Zeile wird beim zweiten Mal wieder ausgelassen, das ist folgerichtig.
+  - Übung auf eine Alternative gewechselt: Sätze hängen am Slot, nicht an der Übung (`trainingDay.ts:196-207`). Der Wechsel ändert weder `existing` noch das Kennzeichen, nichts geht verloren.
+  - Datum nach dem ersten Speichern fixiert: Die Seite lädt `existing` und `logDate` aus derselben `datumDerEinheit` (`trainingDay.ts:73`). `liesBestand` filtert auf das `logDate` des Clients, also dasselbe Datum. Kein Fall gefunden, in dem Basis und Prüfung verschiedene Daten meinen.
+  - Satz vom Athleten entfernt und gleich wieder getippt: Ungespeichert steht die Zeile noch in der Datenbank, wird gekennzeichnet und gespeichert. Gespeichert (also gelöscht) ist die neue Basis ohne sie, die neue Zeile bekommt kein Kennzeichen und wird gespeichert. Der Grenzfall: Nach einem Speichern, das ihn auslassen musste, tippt die Athletin noch vor dem Refresh dieselben Werte. Dann wird er wieder ausgelassen, aber **mit** Hinweis, und nach dem Refresh ist die Zeile leer. Nicht still.
+  - Zwei Geräte: ein gelöschter Satz → ausgelassen. Ein auf dem anderen Gerät korrigierter Satz → Befund 2.
+  - 0-kg-Zeilen: nie mit Inhalt gespeichert. Nur die Meldung ist betroffen (Befund 3).
+- **Markierung in `TrainingDayView`** (`:1132-1141, 1291-1354, 1507-1541, 1707-1819`). `basis` ist ein Ref aus `initState(exercises)`. Die Wiederherstellung ändert ihn nicht, also wird gegen den frischen Stand gekennzeichnet.
+  - Entwurf mit Basis: Getippte Zeilen stehen nicht in der Basis und bleiben. Gelöschte Zeilen, die der Basis gleichen, fallen heraus.
+  - Entwurf ohne Basis: Befund 1.
+  - Nach einem gescheiterten Speichern bleibt die Basis die geladene (nur `r.ok` setzt sie neu). Getippte Zeilen bleiben ohne Kennzeichen.
+  - Refresh mitten im Tippen: `saetzeOhneGeloeschtes` ersetzt nur Zeilen, die der alten Basis gleichen **und** nicht mehr in `existing` stehen. Getippte Zeilen und Zeilen anderer Übungen bleiben. Beim Mount gleicht die alte Basis `existing`, es ändert sich nichts.
+  - Reihenfolge Refresh ↔ `basisNachSpeichern` in beiden Richtungen gelesen: In jeder Reihenfolge landen die ausgelassenen Zeilen nicht wieder im Formular.
+- **Wege aus 2B:**
+  - Offene Satzeingabe und „Vorschlag übernehmen“: `leerZaehler` steht im `key` von `SatzEingabe` (`:2763`) und `SetFocus` (`:2852`), dazu schließen `werkzeugFuer` und `versuchBlatt`. Beides sind die einzigen Einbaustellen (`grep "<SetFocus\|<SatzEingabe"`: je eine). `VersuchsLeiste`/`Pause` lesen `rowsOf` live und halten keinen Eingabezustand. Der Einzelsatz-Weg (ohne `weg`) erhöht den Zähler nicht. Er greift aber nur an Zeilen, die der Basis gleichen, also an solchen, die keine Korrektur trugen. Eine Korrektur schreibt bei einem erfassten Satz sofort ins Formular (`korrekturSchreibtSofort`), und dann gleicht die Zeile nicht mehr.
+  - Offene Seite: über das Server-Kennzeichen zu.
+  - Entwurf auf anderem Gerät: zu für Entwürfe mit Basis, offen für ältere (Befund 1).
+  - Trainingsmodus: Der Abschluss zeigt den Hinweis.
+- **Notiz-Lesefehler:** `if (notesErr) throw` (`trainingDay.ts:249`). Beim ersten Laden zeigt die Fehlerbox „Zur Übersicht“ (`src/app/training/error.tsx`; Live hat eine eigene) statt einer leeren Notiz, die ein Speichern löschen würde. Beim Refresh siehe Befund 4. Gespeichertes geht nicht verloren, weil vor dem Schreiben kein Speichern mit leerer Notiz mehr möglich ist.
+- **`Abschluss` mit `hinweis`** (`modus/Abschluss.tsx:300-371`): Mit Hinweis kein Selbstlauf, der Text als `role="status"`, „Weiter“ → `router.replace("/training")`. Das ist der einzige Ausgang, er funktioniert dem Code nach. Ohne Hinweis ist `hinweis` `null` (`hatHinweis` verlangt `ok && hinweis === true`), Selbstlauf wie vorher, die zusätzliche Abhängigkeit bleibt konstant. `setResult(null)` kommt nur beim nächsten Speichern, der Hinweis verschwindet also nicht vorzeitig. Nebenwirkung: Auch „Datum der Einheit nicht gesichert“ wartet jetzt auf „Weiter“. Das ist richtig so.
+- **Probe** `/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-pz718-crit5/critical/probe-slotstand.cjs` (transpiliert `slotStand.ts` im Speicher, ruft `saetzeOhneGeloeschtes`, `basisVon` und `satzUnveraendert` wie die Wiederherstellung). Aufruf `node <probe> <worktree>`, Ausgabe:
+  ```
+  geloescht: Formular Satz 1 = (leer) kg, Server = (keiner), unveraendert-Kennzeichen = false
+  unveraendert: Formular Satz 1 = 200 kg, Server = 200 kg, unveraendert-Kennzeichen = true
+  korrigiert auf 20 kg (anderes Geraet / Live): Formular Satz 1 = 200 kg, Server = 20 kg, unveraendert-Kennzeichen = false
+  ```
+  Zeile 1 belegt den Fix aus 2B. Zeile 3 belegt Befund 2: Der alte Wert kommt ohne Kennzeichen zurück und würde gespeichert.
+- Projekt unberührt: `git status --short --untracked-files=all` ohne Ausgabe. Keine Kopie, keine Mutation; die Probe liest nur und schreibt nichts ins Projekt.
+
+Not checked:
+- Bildschirm (Device-Schritte aus frontend 3 gelten weiter). Dazu für Befund 2: Tag im Trainingsmodus speichern, in Live korrigieren, Tag neu öffnen, und es darf kein „wiederhergestellt“ mit dem alten Wert erscheinen. Für Befund 1 lässt sich ein Entwurf ohne Basis nur von Hand im localStorage nachstellen.
+- `check.mjs`, `tsc`, `next build`, Testskripte: nicht gelaufen. Kein Befund brauchte sie; die Läufe in backend 3 und frontend 3 habe ich nicht wiederholt.
+- Teil A, BlockMatrix, LiveExerciseManager und die Befunde 4 bis 7 aus 2B: nicht im Auftrag dieser Runde.
+- Der Wettlauf „gelöscht zwischen `liesBestand` und Upsert“ (benannte Grenze in `geloeschtBleibt.ts`): nicht weiter verfolgt.
+
+Questions raised:
+- Lead/HG: Befund 1 braucht eine Entscheidung (alte Entwürfe ohne Sätze übernehmen oder als Grenze benennen).
+- Befund 2 (b) wird ein eigener Befund-Bead, als erster vorgeschlagen. (a) passt in diese Aufgabe.
+- Datenschutz (wie 2B, frontend 3): Der localStorage-Entwurf hält gespeicherte Gesundheitswerte ohne Ablauf auf dem Gerät, jetzt zweimal (Formular und Basis), und Entwürfe werden nie aufgeräumt (`atapp:draft` nur an `TrainingDayView.tsx:1287`). Auf einem geteilten Betreuer-iPad liegen sie für jeden Athleten und jeden Tag. HG sollte das einmal entscheiden.
+
+Blocked tool calls: none
+
+Lead: Befund 1 und 2a in Frontend 4, vom Lead geprüft. Befund 1: Aus einem Entwurf ohne Basis gelten Sätze und Notizen nur, wenn am Tag nichts gespeichert ist. Befund 2b und 3 sind älter als die Aufgabe bzw. klein: Befund-Bead ath-laz, Vorschlag bei Gate B. Befund 4 bleibt, wie er ist.
+
+### Device check, Runde 1 (9ff0d30): 9 Schritte passen, 6e/6g/11 vom Lead nachgemessen
+
+## Device check — ath-pz7.18
+Checking: HEAD des Worktrees (9ff0d30), Runde 1, Lane web (headless, Port 3118) auf Chromium-Tab; Viewport 1041×917 statt 1180×820 (nicht einstellbar), Rolle athletic_trainer (U19), danach admin, athletin
+Verdict: mismatch
+
+Steps:
+  - web 1. Block-Seite Woche 2 (28.12.): Aaron, Bela, Ben gefüllt/gesperrt, Colin und Fabian offen · saw Aaron/Bela/Ben: Zelle hellgrüner Rahmen und Tönung, Titel "… · 28.12. · bereits ausgefüllt – wird nicht überschrieben", Text "–"; Colin/Fabian: grauer Rahmen, Titel "… · 28.12. · geplant" · match · Tree: DOM-Auszug (Zell-Titel) im Lauf; Screenshot device-web-1.png (scratch only)
+  - web 2. "− Woche" → abgelehnt, Name Bela Schön; Block bleibt 4 Wochen; Meldung und Leiste gleichzeitig · saw "Nicht gekürzt: In den wegfallenden Wochen ist schon etwas eingetragen, bei Bela Schön." (vollständig sichtbar, über der Leiste; überdeckt Zeilen Ben/Colin teilweise); danach Woche 1 gewählt: Meldung bleibt, Leiste "Keine Auswahl — eine Vorlage trifft den ganzen Kader. Vorlage wählen …" gleichzeitig sichtbar · match · Screenshots device-web-2a.png, Woche-1-Ansicht (scratch only)
+  - web 3. Kader-Tag leeren: 28.12., ohne Vorlage, alle Athleten → Meldung "Nicht geändert bei: Aaron Reinhardt, Bela Schön, Ben Berger …"; Karte bleibt offen mit gelber Meldung; Block-Ansicht: 28.12. bei Colin und Fabian leer ("Trainingstag, noch ohne Inhalt"), bei den drei anderen unverändert · saw Dialog "Montag, Mo, 28.12.26 für 16 Athlet(en) leeren? Bestehende Übungen dieses Tages werden ersetzt. Tage mit Einträgen bleiben unverändert." (akzeptiert) · Meldung "2 Trainingstage geleert. Nicht geändert bei: Aaron Reinhardt, Bela Schön und Ben Berger – dort ist schon etwas eingetragen." · Einheiten-Zähler 39 → 37 · match · device-web-3.png
+  - web 4. Woche kopieren Woche 1 → 3, Mo und Mi → Bela (Mo) und Ben (Mi) nicht geändert, Meldung nennt beide · FEHLLAUF beim ersten Versuch: meine zwei Klicks schalteten Mo und Mi AUS (Standard war alle sieben Tage). Kopiert wurde Di, Do, Fr, Sa, So; Dialog "Woche 1 → Woche 3 für 16 Athlet(en) kopieren? Zielinhalte an den gewählten Tagen werden überschrieben. Tage mit Einträgen bleiben unverändert." (akzeptiert) · Meldung "Woche 1 → 3: 5 Tage in 5 Plänen kopiert. Nicht geändert bei: Henri Frei (Fr), Jonas Ludwig (Fr), Julian Hofmann (Fr) und 3 weiteren – dort ist schon etwas eingetragen." · NICHT ERWARTET, ungewollte Änderung an Woche 3 (Di/Do/Fr/Sa/So). Auf Anweisung des Leads (ohne Reset) wiederholt, diesmal nur Mo und Mi: Dialog gleicher Text, akzeptiert · Meldung "Woche 1 → 3: 12 Tage in 9 Plänen kopiert. Nicht geändert bei: Bela Schön (Mo), Ben Berger (Mi), Henri Frei (Mo, Mi) und 10 weiteren – dort ist schon etwas eingetragen." · match für die zweite Kopie · Hinweis: Die Namen-Liste ist mit "und 10 weiteren" gekürzt
+  - web 5a. Plan Aaron, Woche 2, Mo 28.12.: Einheit löschen → abgelehnt · Dialog "Alle 3 Übungen von „Montag\" entfernen? Hat der Athlet an diesem Tag schon etwas eingetragen, bleibt der Tag unverändert." (akzeptiert) · Meldung "Nicht geleert: Aaron Reinhardt hat an diesem Tag schon etwas eingetragen." · match
+  - web 5b. Übung Bankdrücken löschen → abgelehnt, Hinweis Live · Dialog gab es hier nicht; über Details → "Entfernen" · Meldung "Nicht gelöscht: Aaron Reinhardt hat bei dieser Übung schon etwas eingetragen. Falsch eingetragen? In der Live-Erfassung lassen sich die Einträge löschen." · match
+  - web 5c. Aufwärm-Übung Klimmzug entfernen → weg · keine Meldung; Montag zeigt danach 2 Übungen (Bankdrücken, Kniebeuge) · match. Hinweis: das Menü "Weitere Aktionen" blieb offen und überdeckte den Bereich, bis Escape gedrückt wurde.
+  - web 6-0. Zweiter Tab, Live Aaron 28.12., vor dem Eingriff geöffnet · saw 3 Sätze bei Bankdrücken · ok
+  - web 6-Zeile. Zeile bei Bankdrücken "Aaron Reinhardt hat bei dieser Übung 3 Sätze eingetragen." mit Button "Einträge löschen" · match
+  - web 6a. Übung entfernen Bankdrücken → abgelehnt · Dialog "\"Bankdrücken\" vom Tag entfernen?" (akzeptiert) · Meldung "Nicht entfernt: Aaron Reinhardt hat bei dieser Übung schon etwas eingetragen. Erst die Einträge löschen, dann die Übung entfernen." · match
+  - web 6b. Kniebeuge Satz 1: 82 kg, 5 Wdh., nicht speichern · Gewicht 82 kg über Tastatur gesetzt, Wdh. über Tastatur (⌫, 5) gesetzt; Tree danach: "82 kg", "5 Wdh." · match. Hinweis: Beim Öffnen des Gewichtsfelds erschien "3/6 Sätze · ✓ gesichert gerade eben" (Auto-Speicherung oder Zwischenspeicherung, nicht von mir ausgelöst; nicht geprüft)
+  - web 6c. Einträge löschen Bankdrücken, Abbruch → nichts geändert · Dialog "3 Sätze von Aaron Reinhardt bei „Bankdrücken“ endgültig löschen? Das lässt sich nicht rückgängig machen. Gelöscht werden alle Einträge bei dieser Übung, auch an anderen Terminen. Dauer und Anstrengung des Tages bleiben. Ungespeicherte Eingaben bei dieser Übung können verloren gehen." (abgebrochen) · 3 Sätze und 82/5 unverändert · match
+  - web 6d. Einträge löschen, bestätigt → "Gelöscht: 3 Sätze …"; Bankdrücken-Sätze leer; Kniebeuge 82 und 5 · Meldung "Gelöscht: 3 Sätze von Aaron Reinhardt bei dieser Übung. Die Übung lässt sich jetzt entfernen." · Bankdrücken "0/6 Sätze" · match
+  - web 6e. Speichern ohne Neuladen, dann Neuladen → Bankdrücken leer; Kniebeuge 82 × 5; Dauer 50 min · Speichern: Meldung von 6d blieb stehen · NACH Neuladen: Banner "Nicht gespeicherte Eingaben wiederhergestellt." (Verwerfen), Bankdrücken leer, Kniebeuge Satz 1 erledigt mit 82 kg, aber "8 Wdh." (nicht 5) · Dauer: kein Eingabefeld für die Dauer auf der Seite gefunden; nicht geprüft · mismatch (Wdh. 8 statt 5; Dauer nicht prüfbar) · device-web-6e-reload.png
+  - web 6g. Zweiter Tab (nicht neu geladen, zeigte 3 Sätze): Dauer auf 55, Speichern → gelbe Meldung "3 Sätze … gelöscht … nicht wieder angelegt" · Dauer-Feld gibt es nicht. Beim Speichern dieses Tabs erschien stattdessen eine gelbe RIR-Meldung "3 Sätze sind ohne Anstrengung erfasst: Bankdrücken. … [Zu den fehlenden] [Trotzdem speichern]". Ich habe nicht "Trotzdem speichern" gedrückt und den Tab danach geschlossen · mismatch · device-web-6g-stale.png
+  - web 6f. Übung entfernen Bankdrücken → weg · Dialog "\"Bankdrücken\" vom Tag entfernen?" (akzeptiert) · Übung ist entfernt, "Übung 1 von 1" · match
+  - web 7. Ben 06.01.27: Zeile Bankdrücken "2 Sätze" bei leerem Formular; Einträge löschen, bestätigen → Meldung, Zeile weg · Zeile "Ben Berger hat bei dieser Übung 2 Sätze eingetragen." · Dialog "2 Sätze von Ben Berger bei „Bankdrücken“ endgültig löschen? …" (akzeptiert) · Meldung "Gelöscht: 2 Sätze von Ben Berger bei dieser Übung. Die Übung lässt sich jetzt entfernen." · match
+  - web 8. Plan Bela: Plan löschen → abgelehnt mit Hinweis Archivieren · Dialog "Plan wirklich löschen? Hat der Athlet schon etwas eingetragen, wird der Plan nicht gelöscht – dann lässt er sich archivieren." (akzeptiert) · Meldung "Nicht gelöscht: In diesem Plan stehen schon Einträge. Du kannst ihn archivieren." · match
+  - web 9. Einzelpläne: Ben und Fabian auswählen, Löschen → Fabian weg, Meldung nennt Ben, bleibt stehen · Dialog "2 Plan/Pläne endgültig löschen? Das lässt sich nicht rückgängig machen. Pläne, in denen der Athlet schon etwas eingetragen hat, bleiben stehen. Die Meldung nennt sie; sie lassen sich archivieren." (akzeptiert) · Meldung "1 Plan gelöscht. Nicht gelöscht bei: Ben Berger – dort ist schon etwas eingetragen. Dieser Plan lässt sich archivieren." (gelb, sichtbar, bleibt) · match · device-web-9.png
+  - web 10. Admin (lokal.admin, Anmeldung über Helfer und Benutzername-Eingabe): Probeübung mit Maximalwert löschen → abgelehnt; nach Neuladen noch da (23 Übungen) · Dialog "„Probeübung mit Maximalwert“ wirklich löschen? … Hat ein Athlet diese Übung schon gemacht … wird sie auch vom Admin nicht gelöscht." (akzeptiert) · JS-Meldung "Nicht gelöscht: Diese Übung haben Athleten schon gemacht. Mit ihr gingen ihre Sätze, Notizen und Maximalwerte verloren." · match
+  - web 11. Athletin (demo_charlotte.lang79), 393×852: Training öffnen, einen Satz tippen ohne zu speichern, neu laden → Entwurf zurück · NICHT AUSGEFÜHRT: Der Trainingstag nach der Übersicht (Mi 23.12.; heute 27.12. ohne Training; das nächste Training ist nicht in der Wochenliste zu sehen) sperrt "Los geht’s" bis "Warm-up abschließen" gedrückt ist. Das Warm-up habe ich nicht abgeschlossen, weil das Daten ändert. Viewport 393×852 nicht einstellbar.
+
+Pending lanes: none (android, ios: keine Lane, Epic ath-9oj)
+Blocked tool calls: Keine Sperre durch Hooks. Auffällig: Der Helfer scripts/device-sign-in.sh füllt nur das Passwort; Benutzername und Anmelden habe ich selbst eingetragen bzw. geklickt. Der Browser-Tab zeigte beim Start schon die Rolle athletic_trainer (aktive Sitzung); ich habe nicht neu angemeldet. Konsolenhinweis beim Seitenwechsel: "Blocked attempt to show a 'beforeunload' confirmation panel" (eine Meldung, keine Seite).
+
+Hinweise an den Lead (Befunde, nicht bewertet):
+  - Step 4: ungewollte Kopie (Di, Do, Fr, Sa, So) in Woche 3 für 16 Athleten, bevor die richtige Kopie lief. Die Datenlage ist danach nicht mehr die aus dem Brief; Wiederholung ohne Reset wie angewiesen.
+  - Step 6e: Nach dem Neuladen steht Kniebeuge Satz 1 mit 8 Wdh., obwohl "5 Wdh." vor dem Speichern angezeigt war; Banner "Nicht gespeicherte Eingaben wiederhergestellt" erscheint.
+  - Step 6g: Keine Dauer-Eingabe auf der Live-Seite gefunden; die Meldung "3 Sätze … nicht wieder angelegt" erschien nicht, stattdessen RIR-Warnung.
+  - Step 6b: "✓ gesichert gerade eben" ohne Speichern durch mich.
+  - Viewport weicht ab (1041×917 statt 1180×820); Athletin-Viewport 393×852 nicht gesetzt.
+  - Dev-Server-Ausgabe liegt in der Task-Datei unter /private/tmp, nicht im Scratch-Ordner.
+  - Schritt 11 nicht gelaufen (Warm-up-Sperre).
+
+Tracker: keine Änderung durch mich. Befunde für den Lead: Schritt 6e (Wdh. 8 statt 5 nach Neuladen), 6g (fehlende Meldung), 4 (Fehlkopie durch Bedienfehler, nicht Produkt).
+
+Lead zu 6e: Kein Fehler. Das Bildschirmfoto zeigt nach dem Neuladen Satz 1 erledigt und Satz 2 als aktuellen; die „8 Wdh.“ sind die Vorgabe für Satz 2. Gespeichert war nichts, weil die Rückfrage nach der Anstrengung nicht bestätigt wurde (Datenbank geprüft).
+
+Lead, eigene Messung im Browser (1180×820, Skript `evidence/ath-pz7.18/m2.mjs`, Datenbankstand nach jedem Schritt gelesen), Stand 9ff0d30:
+1. Einträge löschen, ohne Neuladen speichern: bleibt gelöscht, Dauer 50 bleibt.
+2. Zweiter Tab, vor dem Löschen geöffnet, speichert: „Training gespeichert. 3 Sätze wurden inzwischen gelöscht und nicht wieder angelegt.“, bleibt gelöscht.
+3. Drittes Gerät mit Entwurf dieser Version: bleibt gelöscht.
+4. Entwurf ohne Basis: Sätze und Maximalwert kommen zurück (Befund 1 aus Runde 3, wird in Frontend 4 behoben).
+5. Korrektur 25 → 10 kg auf anderem Gerät, Entwurf hält 25: wird überschrieben (Befund 2a, wird in Frontend 4 behoben).
+Neu gefunden: Die Meldung „Gelöscht: …“ liegt über dem Knopf „Training speichern“ (Zusatz an Frontend 4).
+
+### Frontend 4 (753e99b)
+
+## Frontend report — ath-pz7.18 (Durchgang 4, critical Runde 3: Befund 1, Befund 2 Fix a, Zusatz 3)
+
+Did:
+Ungespeichert im Worktree `ath-pz718` auf `task/ath-pz7.18-eintraege-schuetzen`, nichts committet. Geändert: `src/components/training/slotStand.ts`, `src/components/training/TrainingDayView.tsx`, `src/components/live/LiveExerciseManager.tsx`, `scripts/test-slot-stand.mjs`.
+
+**1. Entwurf ohne Basis** (`slotStand.ts` `entwurfSaetzeGelten`, Verdrahtung `TrainingDayView.tsx` im Wiederherstellen-Effekt)
+- Neue Funktion `entwurfSaetzeGelten(basen, exercises)`: ein Entwurf mit Basis (Objekt) bringt Sätze und Notizen wie bisher mit (die Regel sortiert aus); ein Entwurf OHNE Basis (fehlt, `null`, Text, Liste) nur, wenn an diesem Tag nichts gespeichert ist (an keiner Übung ein Satz, an keiner eine Notiz; `hatGespeichertes`). Sonst gewinnt der gespeicherte Stand.
+- Die Ansicht ruft sie einmal (`saetzeGelten`) und setzt Formular und Notizen nur dann aus dem Entwurf (`if (d.form && saetzeGelten)`, `if (d.notes && saetzeGelten)`). Position, Dauer, Anstrengung und Startzeit kommen weiter aus dem Entwurf. `hasInput` (wiederhergestellt/dirty) zählt nur, was nach dem Aussortieren im Formular steht, also bei ignorierten Sätzen nichts (`restForm` bleibt `null`).
+- Grund und Grenze stehen im Kommentar an der Funktion: Ein solcher Entwurf wurde meist nach einem Speichern geschrieben und trägt die gespeicherten Sätze; ohne Basis ist nicht zu sehen, ob sie angefasst wurden. Grenze: Eine damals getippte, nie gespeicherte Eingabe an einem Tag mit Gespeichertem geht einmalig verloren. `DRAFT_VERSION` blieb 2 (nicht angefasst).
+
+**2. Korrigiert statt gelöscht, Fix (a)** (`slotStand.ts`)
+- `saetzeOhneGeloeschtes`: die Bedingung „Zeile steht noch in `existing` → bleibt“ ist weg. Gleicht ein Satz seiner Basis, nimmt er immer den frischen Stand (`neuerZustand`, sonst leer): gelöscht → leer, korrigiert → neuer Wert. Ersetzt wird nur, wenn er sich vom frischen Stand unterscheidet, sonst bleibt dasselbe Objekt. Getippte Sätze (ungleich Basis) bleiben.
+- `notizenOhneGeloeschtes`: ebenso, die Bedingung `ex.note === ""` ist weg; gleicht die Notiz der Basis, gilt der frische Text, bei Gleichheit kein neues Objekt.
+- Dieselben zwei Funktionen laufen im Rücksetz-Effekt gegen `altBasis` (offene Seite nach Neuladen), also gilt die Regel dort ohne weitere Änderung. Fix (b) nicht gebaut.
+
+**3. Zusatz 3 (Nachricht des Leads): Meldung in Live** (`LiveExerciseManager.tsx`)
+- `FesteMeldung` (fest am unteren Rand, deckte die Mitte von „Training speichern“) ist ersetzt durch `SchliessbareMeldung` im Fluss, direkt unter der Karte „Übungen anpassen“ (`mt-2 rounded-lg bg-bg-card p-1 shadow-card`). Erfolg und Ablehnung stehen, bis sie geschlossen werden (Schließen-Knopf wie vorher). Keine feste Höhe. `FesteMeldung` selbst nicht geändert.
+- Abweichung von „in der Karte“: Ich habe sie unter die Karte gesetzt, nicht hinein, weil die Karte ein `details` ist und eine Meldung darin verschwände, sobald jemand sie zuklappt. Direkt darunter steht sie an derselben Stelle, im Fluss.
+
+Why:
+- Befund 1: Ein alter Entwurf mit den gespeicherten Sätzen brachte einen gelöschten Eintrag über „Speichern“ zurück. Entscheidung (1) aus critical in der vom Lead gewählten, engeren Form: nur Sätze/Notizen betroffen, Rest des Entwurfs bleibt; nur bei Tagen mit Gespeichertem.
+- Befund 2a: Derselbe Weg mit „korrigiert“ statt „gelöscht“ (HG 05.12.2026: 25 kg auf 10 kg). Ohne den Fix kam der alte Wert ohne Kennzeichen zurück und das Speichern überschrieb die Korrektur.
+
+Evidence (nacheinander, auf dem Endstand):
+- `node scripts/test-slot-stand.mjs`: `OK – 110 Pruefungen gruen` (vorher 91 vor Durchgang 3 gemeldet, 109 nach Fix 1/2a, 110 mit Zusatz 3). Neu: Satz korrigiert nimmt neuen Wert (Entwurf und offene Seite), getippter Satz bleibt, neu getippter Satz bleibt, Wert gleich frisch → dasselbe Objekt, Eingabe rein, Notiz korrigiert / getippt / gleich; `entwurfSaetzeGelten` in 8 Fällen (Sätze, nur Notiz, andere Übung, leerer Tag, keine Übungen, `null`/Text/Liste, mit Basis, leere Basis); Textprüfung Verdrahtung; Textprüfung Live. Ein bestehender Test („Satz noch gespeichert: bleibt“) musste angepasst werden: Er gab einen leeren frischen Stand mit, der echte trägt die gespeicherten Sätze.
+- Gegenproben, je mit Edit gesetzt, rot gesehen (Exit 1) und mit Edit zurückgenommen:
+  - Alte Bedingung `i + 1 in existing` in `saetzeOhneGeloeschtes` zurück: rot an „korrigiert: Satz … nimmt den neuen Wert“ und „korrigiert, offene Seite nach dem Neuladen: neuer Wert“ (2 von 109).
+  - Alte Bedingung `ex.note === ""` in `notizenOhneGeloeschtes` zurück: rot an „Notiz korrigiert: nimmt den neuen Text“ (1 von 109).
+  - `entwurfSaetzeGelten` liefert immer `true`: rot an vier Prüfungen (Sätze gespeichert, nur Notiz, andere Übung, `null`/Text/Liste).
+  - Live: das Wort `FesteMeldung` in `LiveExerciseManager.tsx` wieder eingefügt: rot an „Live: Meldung im Fluss …“.
+- Critical-Probe `probe-slotstand.cjs <worktree>`: Zeile 3 jetzt „korrigiert auf 20 kg: Formular Satz 1 = 20 kg, Server = 20 kg, unveraendert-Kennzeichen = true“ (vorher 200 kg, `false`). Zeile 1 und 2 unverändert (leer / 200 kg).
+- `npx tsc --noEmit`: ohne Ausgabe.
+- `node scripts/check.mjs -q`: `GRUEN – tsc und 125 Testskripte (248.7 s)`. Auch vor Zusatz 3 einmal grün gelaufen (222.1 s); die Zahl oben ist der Endstand.
+- `scripts/stack-env.sh npx next build`: `✓ Compiled successfully`, `✓ Generating static pages (71/71)`. `/training/[dayId]` 197 B / 136 kB First Load (wie Durchgang 3), `/admin/live/[dayId]` 2,46 kB / 138 kB (Durchgang 3: 2,43 kB / 138 kB).
+- Nicht gelaufen: Browser/Device (keine Komponententests; Text- und Funktionsprüfungen belegen keine Verdrahtung), `zaehle.mjs`, CI.
+
+Was die Tests NICHT belegen (Device):
+1. Zusatz 3: Live, 1180x820: „Einträge löschen“ bestätigen; die Meldung steht unter der Karte, „Training speichern“ ist in der Mitte klickbar (Erfolg und Ablehnung). Auf dem Handy zugeklappte Karte: Meldung bleibt sichtbar.
+2. Befund 2a: Tag im Trainingsmodus speichern (25 kg), in Live auf 10 kg korrigieren, Tag neu öffnen: 10 kg, kein „wiederhergestellt“ mit 25 kg. Offene Seite: Tag offen lassen, in Live korrigieren, `router.refresh` (z. B. Übungswahl): Formular zeigt 10 kg.
+3. Befund 1: nur von Hand im localStorage nachstellbar (Entwurf mit `v: 2`, ohne `basis`, an einem Tag mit gespeicherten Sätzen): Sätze erscheinen nicht, Position kommt zurück.
+
+Questions raised:
+- Datenschutz (aus critical Runde 3, weiter offen für HG): Der localStorage-Entwurf hält gespeicherte Gesundheitswerte ohne Ablauf, jetzt Formular und Basis, und wird nie aufgeräumt. Nicht angefasst.
+- Befund 2 (b) (offene Seite ohne Neuladen, Basiswerte zum Server schicken) bleibt ein eigener Befund-Bead; nicht Teil dieses Durchgangs.
+- Befund 3 aus critical Runde 3 (`hasContent` nach `lib/`, Meldung bei „0 kg“) und Befund 4 (Notiz-Lesefehler wirft): nicht im Auftrag, nicht angefasst.
+
+Blockers: none
+
+Blocked tool calls: none. Kein `rm`, kein `sed -i`, keine Git-Befehle außer `git status --short`; je ein schwerer Lauf zur Zeit (check.mjs und next build nacheinander, tsc getrennt davon).
+
+Leftovers: Der Build hat `.next/` neu erzeugt (ignoriert). Keine eigenen Dateien angelegt außer diesem Bericht. Tracker: kein Eintrag von mir. Für `ARCHITEKTUR.md` (docs): die Zeile „Was ist seit dem Laden gespeichert und unangefasst?“ → `src/components/training/slotStand.ts` gilt weiter; dazu: „Entwurf ohne Basis: nur an leerem Tag“ → `entwurfSaetzeGelten` (benannte Grenze: einmaliger Verlust einer alten, ungespeicherten Eingabe an einem Tag mit Gespeichertem).
+
+Lead: Diff gelesen; Messung im Browser folgt unten.
+
+### Device check, Runde 2 (753e99b, vom Lead gemessen): match
+
+Skripte `evidence/ath-pz7.18/m2.mjs` (1180×820) und `m3.mjs` (393×852), Datenbankstand nach jedem Schritt gelesen:
+1. Einträge löschen, ohne Neuladen speichern: bleibt gelöscht, Dauer 50 bleibt; „Training speichern“ ist trotz offener Meldung klickbar.
+2. Zweiter Tab, vor dem Löschen geöffnet: Hinweis „3 Sätze wurden inzwischen gelöscht und nicht wieder angelegt.“, bleibt gelöscht.
+3. Entwurf dieser Version: bleibt gelöscht. 4. Entwurf ohne Basis: bleibt gelöscht (vorher zurückgekommen).
+5. Korrektur 25 → 10 kg, Entwurf hält 25: Formular zeigt 10, gespeichert bleibt 10 (vorher überschrieben).
+6. Getippt und nicht gespeichert (RIR 0 an einem Satz), neu geladen: Eingabe ist wieder da.
+7. Handy: Zeile, Knopf und Ablehnung vollständig lesbar, kein Überlauf, Konsole ohne Fehler, Serverprotokoll ohne Fehler.
+Nicht gesehen: Hinweis im Trainingsmodus des Athleten („Weiter“), nur aus dem Quelltext geprüft (critical Runde 3).
+Am selben Quellstand: angriffe.mjs 122 Proben OK, datenschutz/pruefe.mjs Fingerabdruck gleich.
+
+### Documentation (04a0cf1)
+
+## Documentation report — ath-pz7.18
+
+Did:
+- `ARCHITEKTUR.md`:
+  - Zeile „Welche Tage tragen schon erfasste Werte …“ ersetzt durch eine Zeile zur Sperre (Regel Satz/Einheit/Notiz, Übungsregel, `katalogUebungErfasst`, `eintraegeDerSlots`, Sperre je Athlet und Datum, `gesperrteEinheiten`, Meldungshelfer, Lesen vor dem ersten Schreiben, `lockedDayIds` und `dayHasLogs` rufen jetzt `tagesBelegung`). Die benannten Grenzen (Zeitfenster, direkter Weg über die Schnittstelle, keine Sperre in der Datenbank), die Invariante zum Leserecht und „bewusst nicht Teil“ stehen in der Zeile.
+  - `lib/blocks/matrix`: `gesperrteDaten`/`datumGesperrt` (Sperre je Athlet und Datum, auch in der Vorschau) und 0157 an der bestehenden Zeile ergänzt.
+  - `lib/training/e1rmNachTausch`: neue Zeile für `loescheEintraegeMitUmzug` und die Aktion `loescheEintraegeDerUebung`, mit der benannten Grenze (Nachzügler-Satz).
+  - `lib/training/geloeschtBleibt`: die Zeile gab es schon (Commit 010f65e) und stimmte mit dem Code überein; nur die benannten Grenzen aus dem Dateikopf ergänzt, plus Verweis auf ath-laz.
+  - Neue Zeile für `components/training/slotStand` (Kennzeichen, Basis, Entwurf, `entwurfSaetzeGelten`, benannte Grenze).
+  - `lib/supabase/selectIn`: Parameter `filter { eq, neq }` an der bestehenden Zeile.
+  - Testzeile zu `test-belegung.mjs` neu gefasst (Abschnitte 9–14, Verdrahtung auf allen `src/**`, Grenzen).
+- `docs/aenderungen.md`: eine Zeile für den Task, ohne Fachwörter, mit sichtbar „ja“ und Migration 0157 (nach dem Code).
+- `docs/grosses-update.md`: Abschnitt 0157 gegen die Datei geprüft (Reihenfolge Code zuerst: Zeile 75 der Migration und Abschnitt stimmen überein; Zählabfrage hat die Marke `abfrage: 0157`, Storage hat sie maschinell mit dem Kopf verglichen; Dateien 0133–0157 gezählt: 25, davon 7 auf `main`, also 18 Migrationen, wie im Fahrplan). Neu: ein Absatz, dass Entwürfe der alten Version Sätze und Notizen nur an Tagen ohne Gespeichertes liefern, mit dem einmaligen Verlust als Grenze.
+- `docs/fehlerarchiv.md`: zwei Zeilen, beide „Halb umgestellt“: (1) Sperre nur in der Blockansicht, 20 andere Wege löschten ohne Frage; (2) gelöschte Sätze kamen über Formular, Entwurf, offene Seite zurück (critical 1B, 2B, 3, Messung des Leads).
+- `docs/befunde.md`: B-55 mit einer Ergänzung (der Admin löscht benutzte Übungen jetzt auch nicht mehr, wenn Sätze, Notiz oder Maximalwert hängen). Sonst keine Zeile, die dieser Task erledigt.
+- `node scripts/check.mjs -q` einmal am Ende: `GRUEN – tsc und 125 Testskripte (210.8 s)`.
+
+Why:
+- Der Plan nennt Zeilen 126 und 560; sie standen inzwischen bei 127 und 561 (Backend 1 und 2 haben davor eine Zeile eingefügt). Gelesen habe ich die Zeilen, nicht die Nummern.
+- Wo Plan und Bericht abwichen, gewann der Code: Der Plan nannte `lockedDayIds` und `dayHasLogs` als zu ändernde Antworten, beide gibt es noch und rufen jetzt `tagesBelegung` (grep). Den Satz „daneben noch zwei Antworten auf dieselbe Frage“ habe ich entfernt.
+- Die Namen in `ARCHITEKTUR.md` habe ich gegen `export` in den Dateien geprüft (grep): alle genannten Funktionen stehen in `belegung.ts`, `e1rmNachTausch.ts`, `geloeschtBleibt.ts`, `slotStand.ts`, `matrix.ts`.
+- Zahlen: 20 Löschungen und 6 von 13 / 1 192 von 1 479 aus Backend 1 und Storage 1, 25/7/18 von mir gezählt, 125 Testskripte und 210,8 s aus dem Lauf.
+
+Left for the lead:
+- In `docs/aenderungen.md` steht „Stand `753e99b`“ (HEAD zur Zeit der Dokumentation); der Lead setzt nach dem letzten Commit den richtigen Stand.
+- Der Eintrag „Grenzen … Entwurf aus der Zeit vor dieser Version“ in `aenderungen.md` und der Absatz in `grosses-update.md` beruhen auf Frontend 4; ist der Zusatz 3 (Meldung in Live, Messung des Leads nach 753e99b) noch nicht abgeschlossen, bitte prüfen.
+- Kein Statuswort „fertig/grün/gemergt“ geschrieben.
+
+Task summary (draft for the user):
+- Hat ein Athlet an einem Trainingstag Sätze, Dauer, Anstrengung oder eine Notiz eingetragen, kann kein Weg der App diesen Tag, die Einheit, die Übung oder den Plan mehr leeren, löschen oder überschreiben (auch Kopieren, Vorlagen, Block kürzen). Ein Warm-up-Haken oder eine Übungswahl allein sperren nicht.
+- Bei Vorgängen für viele Athleten („Training fällt aus“, Woche kopieren, Vorlage anwenden) werden die Athleten mit Einträgen ausgelassen, alle anderen geändert; die Meldung nennt, bei wem nicht und warum. Pläne mit Einträgen lassen sich archivieren statt löschen.
+- Neu in der Live-Erfassung: „Einträge löschen“ bei einer Übung entfernt falsch eingetragene Sätze und die Notiz; danach lässt sich die Übung entfernen. Dauer und Anstrengung bleiben.
+- Ein gelöschter Satz kommt nicht mehr über eine offene Seite oder einen alten Entwurf zurück.
+- Zum Durchklicken: Athletiktrainer, iPad quer und Desktop: Block (Training fällt aus, „− Woche“), Planeditor (Einheit/Übung/Plan löschen), Live-Erfassung („Einträge löschen“). Athlet, iPhone: alten Tag öffnen und speichern.
+- Datenbank: Migration 0157 erst nach dem Code, Zählabfrage und Rückweg im Fahrplan.
+- Offen: ein auf anderem Gerät korrigierter Satz kann eine offene Seite ohne Neuladen überschreiben (ath-laz).
+
+Questions raised:
+- Datenschutz (aus den critical-Berichten, für HG): Der Entwurf im `localStorage` hält gespeicherte Gesundheitswerte (Art. 9, evtl. Minderjährige) ohne Ablauf, jetzt Formular und Basis, und wird nie aufgeräumt. Ob das so bleiben soll, ist HGs Entscheidung; ich habe nichts angefasst.
+- Physio darf laut Storage Trainingstage löschen (`can_manage_player`); Frage an HG, nicht in der Doku entschieden.
+- `deleteExercise` verliert Maximalwerte ohne Satz nicht mehr (Admin sperrt auch bei Maximalwert); dagegen gehen Cascade-Daten wie `exercise_settings` weiter mit. Backend 1 nannte das als Grenze, es steht nicht in `ARCHITEKTUR.md`; der Lead entscheidet, ob es dorthin soll.
+- `docs/befunde.md`/`docs/ideen.md` sind laut Profil noch nicht migriert; ich habe nur B-55 ergänzt, keinen Status geändert.
+
+Blocked tool calls: none
+
+### CI
+
+GitHub startet keine Läufe (Entscheidung HG 27.12.2026: vorerst nur lokal testen, ath-ruq). Lokal an 04a0cf1: `tsc --noEmit` 0; alle 125 Testskripte grün (drei Teile, 42+42+41, 0 rot); `next build` 0, 71/71 Seiten (Arbeitskopie mit gleichem `src/`, per `diff -rq` geprüft). An 753e99b, gleicher Quellstand: `angriffe.mjs` 122 Proben OK, `datenschutz/pruefe.mjs` Fingerabdruck gleich.
+
+### Blocked tool calls
+
+Alle Berichte tragen das Feld; keine Sperre. Zwei Verstöße gegen den Brief, beide selbst gemeldet und ohne Folge: `sed -i` an einer Importzeile (Backend 2), ein lesender `git diff --stat` mit Namen des Sammelzweigs (Backend 3).

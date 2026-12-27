@@ -1,0 +1,14 @@
+import { createRequire } from "node:module"; import { pathToFileURL } from "node:url";
+const [,,W,T,S]=process.argv, basis="http://localhost:3118";
+const { chromium } = createRequire(W+"/package.json")("playwright");
+const { anmelden, konten } = await import(pathToFileURL(W+"/scripts/ui/sitzung.mjs"));
+const b=await chromium.launch();
+const lauf=async(rolle,vp,fn)=>{const { zustand }=await anmelden(b,konten(),basis,rolle); const c=await b.newContext({viewport:vp,storageState:zustand}); c.setDefaultTimeout(8000); const p=await c.newPage(); const kons=[]; p.on("console",m=>{if(m.type()==="error"||/hydrat/i.test(m.text()))kons.push(m.text().slice(0,160))}); p.on("pageerror",e=>kons.push("PAGEERROR "+e.message.slice(0,160))); p.on("dialog",d=>d.accept().catch(()=>{})); try{await fn(p)}catch(e){console.log(rolle,"ABBRUCH",e.message.slice(0,200))} console.log(`${rolle} ${vp.width}: Konsole ${kons.length} ${[...new Set(kons)].slice(0,3).join(" / ")}; Ueberlauf ${await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth)}`)};
+await lauf("athletic_trainer",{width:393,height:852},async p=>{ await p.goto(`${basis}/admin/live/${T}`,{waitUntil:"networkidle"}); await p.waitForTimeout(1000);
+ const basisRpe=()=>p.evaluate(()=>{const e=Object.entries(localStorage).find(([k])=>k.includes("draft")); if(!e) return "kein Entwurf"; const d=JSON.parse(e[1]); return Object.values(d.form).map(z=>z.map(s=>`${s.weight||"-"}x${s.reps||"-"}@${s.rpe||"-"}`).join(" ")).join(" | ")});
+ await p.getByRole("button",{name:"Kniebeuge"}).first().click(); await p.waitForTimeout(800);
+ const karte=p.locator("button:visible").filter({hasText:/^0$/}); console.log("RIR-0-Knoepfe",await karte.count()); await karte.last().click(); await p.waitForTimeout(800); const vor=await basisRpe(); await p.reload({waitUntil:"networkidle"}); await p.waitForTimeout(1200);
+ console.log("Getippt (RIR 0 an Kniebeuge), Entwurf vor Neuladen:",vor); console.log("nach Neuladen:                                  ",await basisRpe(),"; wiederhergestellt:",await p.getByText("wiederhergestellt").count());
+ await p.getByText("Übungen anpassen").click(); await p.waitForTimeout(500); await p.getByRole("button",{name:/Einträge löschen/}).first().scrollIntoViewIfNeeded(); await p.screenshot({path:S+"/m3-live.png"});
+ const q=p.getByRole("button",{name:"Übung entfernen"}); console.log("Knoepfe entfernen:",await q.count()); await q.last().click(); await p.waitForTimeout(2500); console.log((await p.locator("body").innerText()).split("\n").filter(z=>/Nicht entfernt/.test(z)).join()); await p.screenshot({path:S+"/m3-abgelehnt.png"}); });
+await b.close();
