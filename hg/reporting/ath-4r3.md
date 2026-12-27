@@ -7,7 +7,8 @@ Plan: `hg/implementation_plan/ath-4r3.md` · Branch: `task/ath-4r3-update-fahrpl
 - Storage: Durchgang 1 (Fahrplan, Probe, Prüfung) · dispatch ctx_fe40d5c15899 → fertig, Probe grün
 
 - Critical: Diff Runde 1 an 0be5f60 · dispatch ctx_a787effbdc84 → concerns, 4 b, 5 h
-- Storage: Durchgang 2 (alle neun Befunde)
+- Storage: Durchgang 2 (alle neun Befunde) · dispatch ctx_fde52b8af4f3 → fertig
+- Critical: Diff Runde 2
 - Docs: Durchgang 1, gleichzeitig zur Prüfung (getrennte Dateien, eigener Worktree der Prüfung) · dispatch ctx_1bbf6d078bcb → fertig
 
 ### Cross-agent adjustments
@@ -428,3 +429,101 @@ Not checked:
 Blocked tool calls: `git branch -a --list "*integration*"` (wollte prüfen, ob der in Abschnitt 1 genannte Branch existiert) → Hook `git_lead_only` (team-Plugin, „branch“ gilt als Schreibbefehl) → nicht wiederholt, nicht anders geprüft; der Punkt steht unter „Not checked“. Sonst keine.
 
 Leftovers (im Scratch, von mir angelegt, nicht entfernt): `mutation-fahrplan.mjs` und die Kopien `fahrplan-M0.md` … `fahrplan-M8.md` in /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-4r3-crit/critical/. Im Worktree nichts.
+
+## Storage report — ath-4r3 (Durchgang 2: Befunde F1–F9 aus critical Runde 1)
+
+Did:
+- Geändert: `docs/grosses-update.md`, `scripts/test-migrations.mjs`, `supabase/rueckweg/0136_rueckweg.sql` (nur Kopf). Neu: `supabase/rueckweg/0133_rueckweg.sql`. Keine Migration geändert.
+- **F1** (0136 bei „Code zurück“): 2.7 hat jetzt drei nummerierte Schritte, direkt hintereinander, ohne neue Athleten oder Mannschaften dazwischen: 1. Rückweg 0133, 2. **Rückweg 0136** (stellt die Standardwerte von `main` her), 3. Code in Vercel zurück. Begründung im Haken: Der alte Code fragt neue Athleten sonst nicht nach Dauer und RPE, und das erste Speichern einer Monitoring-Einstellung stellt die Selbsterfassung still auf AUS. Der alte dritte Haken ist umgeschrieben: Kommt der neue Code später wieder, stehen Mannschaften, die der alte Code ohne Einstellungen angelegt hat, auf AUS; das gehört in den nächsten Fahrplan. Fensterregel 2.3: „keine neue Mannschaft – auch nicht über den Kader-Import (er legt eine unbekannte Mannschaft still an)“. Tabelle 2.6, Zeile 0136: „– (2.7, Schritt 2)“. Kopf von `0136_rueckweg.sql`: WANN = Schritt 2 von 2.7, mit den drei Anlegewegen.
+- **F2** (zwei GPS-Einheiten mit altem Code): Alle Leser von `load_entries` bei 13555e0 mechanisch gesucht (Evidence). In 2.7 eine dritte Einschränkung, in Worten für HG: Team-Wochen und Kurzakte rechnen je Tag mit einer der beiden Einheiten (Wochenwerte zu niedrig, Ampeln können falsch stehen). Die GPS-Wochen zählen beide, nehmen an einem Spieltag aber jede Einheit als eigenes Spiel, und bei vielen Zeilen kann ein Wert doppelt oder gar nicht zählen. Die Rohdaten zeigen einen Wert, „Wert entfernen“ löscht beide. Das Umhängen einer Namenszuordnung kann beim Ziel die andere Einheit löschen. Rückweg 0152 hilft nicht, HG entscheidet. `rueckweg-vorher` hat die neue Spalte `gps_tage_zweite_einheit` (`count(distinct entry_date)`).
+- **F3** (Zurückholen der Zyklus-Freigaben): Die Abfrage `0133-zurueckholen` holt eine Freigabe nur zurück, wenn ihr `auto_revoke` der **letzte** Protokolleintrag des Tripels ist: `not exists (… s.id <> l.id and s.created_at >= l.created_at)`. Ein Gleichstand der Zeit holt also nie zurück, auch nicht zwischen zwei `auto_revoke`. Im Text: Die Entscheidung der Spielerin bleibt. Eine zurückgeholte Freigabe wirkt nur, solange die Betreuerin die Mannschaft der Spielerin betreut (0141, `cycle_can_see` verlangt `cycle_staff_zustaendig`). 2.6, Zeile 0133 entsprechend ergänzt.
+- **F4** (Code geht nicht live): 2.4 hat jetzt die zwei Haken aus dem alten Schritt A (Merge/Tag/Push, „Ready“ in Vercel) und den Satz: Geht der Code in dieser Sitzung nicht live, gelten die Regeln aus Schritt 2 weiter, Meldung an mich. Muss GPS vorher wieder gehen, dann Rückweg 0152. Die übrigen Migrationen bleiben drin, 0133 und 0153 warten.
+- **F5** (Prüfung zählt jede Tabelle): `pruefeFahrplan` zählt Zeilen `| NNNN |` nur zwischen `### 2.1 Übersicht` und der nächsten Überschrift. Neue Fehler: Überschrift fehlt; Zeile doppelt in der Übersicht; zwei Dateien mit derselben Nummer. Die Meldungstexte sagen jetzt „Übersicht“ statt „Fahrplan“. Der Selbsttest hat 13 Fälle (vorher 8). Jeder kaputte Fall nennt die Meldung, die kommen muss, und wird geprüft mit `f.some(z => z.includes(meldung))`. Neu sind darunter „Zeile nur in einer anderen Tabelle“ (der Fall aus F5), „Übersicht ohne Überschrift“, beide Doppel-Fälle und „Zeile ohne Datei“. Der Kopfkommentar nennt den Anlass.
+- **F6**:
+  - (a) 2.3: Die Beobachtung nennt jetzt ihre Grenzen (5 Abbrüche im Schnelllauf, einzeln wiederholt in Ordnung; Seiten mit Kennung nur, soweit verlinkt; Demodaten ohne Sätze).
+  - (b) 2.7: „Beobachtet ist der alte Code nur am Stand nach Schritt 2 (nicht mit 0153, nicht nach Rückweg 0133).“
+  - (c) 2.6: „Jede Datei steht in `begin … commit` …; mit psql geprobt hieß das ‚alles oder nichts‘, im SQL-Editor ist das ungeprüft.“ Der Rückweg 0133 liegt jetzt als Datei vor: `supabase/rueckweg/0133_rueckweg.sql` mit `begin; set local lock_timeout = '5s'; … commit;`. Der Kopf nennt, was bleibt, die Sperre auf `profiles` und den Hinweis „im Editor ungeprüft“. Der Fahrplan verweist darauf (Übersicht, 2.6, 2.7, Abschnitt 0133). Der SQL-Block und die Marke `0133-rueckweg` sind entfernt.
+- **F7**:
+  - (a) Abschnitt 0153: 0138 „Schritt 1 zeigte sie am 27.12.2026 in der echten Datenbank auf true“ statt „ungeprüft“.
+  - (b) „Schritt A – Code live“: nur noch „Das ist Schritt 3 (2.4), dort schon abgehakt. Kein zweiter Deploy.“ Die Haken stehen jetzt in 2.4.
+  - (c) 2.5: Schlusshaken „Schritt 1 noch einmal. Erwartet: alle 21 auf true“.
+  - Abschnitt 1: Der Haken `integration/2026-11-07` heißt jetzt „HG hat den Stand von `entwicklung` lokal getestet und freigegeben.“ (Notiz des Leads).
+- **F8** (`rueckweg-vorher`): neu `mannschaften_gps_einstellungen` (`gps_referenz_ab`/`gps_min_minuten` gesetzt, `not gps_aufwaermen_zaehlen` oder `gps_ersatz_referenz`), `gps_tage_zweite_einheit` (F2); `uploads_mit_system` → `uploads_mit_system_oder_einheit` (`system` oder `session_no`). Satz statt Absicherung: Die Abfrage läuft nur, bis ein Rückweg eine ihrer Spalten entfernt hat (0133 und 0136 tun das nicht); also vorher einmal laufen lassen und notieren.
+- **F9**: 2.6 beginnt fett mit „Erst Code zurück (2.7), dann ein Rückweg: HG bestätigt vorher, dass Vercel den alten Stand ausliefert.“ Ausnahmen: 0133/0136 gehören zu 2.7, 0148/0153 brauchen keinen bestimmten Code. Der alte Satz „setzen fast alle voraus …“ ist ersetzt.
+
+Why:
+- F1: Der Lead hat entschieden, dass 0136 Schritt 2 von 2.7 wird. Die drei Schritte direkt hintereinander begrenzen beide Fenster: neuer Code mit Standard AN (zwischen 2 und 3) und alter Code mit Standard AUS. Der neue Code verlässt sich ebenfalls auf die Standardwerte (`git grep` HEAD: `createPlayerAsAT` setzt `collect_acwr` nicht). Deshalb gilt auch dort: keine Anlage dazwischen.
+- F3: `cycle_access_log.id` ist `gen_random_uuid()` (0086:36) und ordnet nichts. `created_at` hat den Standard `now()` (0086:41), also die Startzeit der Transaktion. Zeilen aus einer Transaktion haben deshalb dieselbe Zeit (Teil B, belegt). „Zuletzt“ lässt sich bei Gleichstand nicht entscheiden, also holt die Abfrage dann nichts zurück. Der alte Code schreibt Freigabe und Protokoll in zwei getrennten Anfragen (13555e0 `training/zyklus/actions.ts:56-90`). Ein Gleichstand entsteht daher nur, wenn mehrere Schreibvorgänge in einer Transaktion laufen; die Abfrage ist trotzdem darauf eingestellt.
+- F5: So verlangt es die Fix-Zeile. Die Meldung wird geprüft, damit ein Rot aus dem falschen Zweig den Selbsttest nicht besteht (`team:conventions` § C).
+- Kurz gehalten: Wo ein Befund einen Satz verlangte, habe ich den alten ersetzt (2.4, 2.6, Schritt A, Rückweg 0133). Länger geworden sind nur 2.7 (F1, F2) und die Abfrage.
+
+Interface:
+- Für HG, `docs/grosses-update.md`, Abfrage-Marken: `schritt-1`, `schritt-2-vorher`, `schritt-2-struktur`, `schritt-2-daten`, `rueckweg-vorher` (11 Spalten, neu: `mannschaften_gps_einstellungen`, `gps_tage_zweite_einheit`, `uploads_mit_system_oder_einheit`), `0133-b`, `0133-d`, `0133-zurueckholen` (neue Fassung), `0153-a1`…`a3`. **Entfallen:** `0133-rueckweg`; dafür gibt es jetzt die Datei.
+- Rückweg-Dateien: neu `supabase/rueckweg/0133_rueckweg.sql`. Damit hat jede der 14 Migrationen eine Datei, außer 0142 („bleibt drin“).
+- `scripts/test-migrations.mjs`: Eine Migration zählt nur mit einer Zeile in `### 2.1 Übersicht` als „im Fahrplan“. Diese Überschrift muss wörtlich stehen bleiben, auch beim Zurücksetzen nach dem Update (Abschnitt 3). Sonst wird die Prüfung rot mit „die Überschrift … fehlt“.
+- Kein Schema geändert, keine Tabelle, Spalte, Funktion oder Regel.
+
+Evidence (lokaler Stack 5532x, Container `supabase_db_athlenergy`, Endstand HEAD mit Demodaten. Jede Probe ist eine Transaktion mit `rollback`, die Rückweg-Dateien ohne ihre `begin`/`commit`-Zeilen, sonst wörtlich. Danach Schritt 1: 21/21 true, beide 0133-Trigger da, 0 Zeilen mit `session_no > 1`. Kein Reset.):
+- **F2, Leser von `load_entries` bei 13555e0** (`git grep -n -E 'from\("load_entries"\)|"load_entries",' 13555e0 -- src`): 20 Aufrufstellen in 10 Dateien. Dazu die Funktionen in Migrationen bei 13555e0, die `load_entries` lesen: keine (`git grep -l load_entries 13555e0 -- supabase/migrations`: nur 0081, 0099, 0103, 0123, ohne Funktion, Trigger oder View). Ganz gelesen:
+  - `lib/trackerLoad.ts:184-221` `getParameterLoadMap`: `m.set(r.entry_date, …)`, ohne Sortierung, also eine beliebige der beiden Einheiten. Aufrufer: `team-wochen/page.tsx:186` und `lib/briefing/load.ts:267`. Letzteres kommt über `admin/briefing-actions.ts` → `BriefingProvider` (nur `monitoring/uebersicht/page.tsx`), das ist die Kurzakte.
+  - `lib/tracker/weekBoardServer.ts:332-395`: `selectInBetween` blättert seitenweise mit `.range` (`lib/supabase/selectIn.ts:232`). Sortiert wird nach `entry_date, player_id, parameter_key`, laut eigenem Kommentar „der eindeutige Schlüssel“; mit `session_no` ist das nicht mehr eindeutig.
+  - `weekBoard.ts:240-293`: Die Wochensumme rechnet über alle Zeilen; `sessions = vals.length` zählt Zeilen; je Spielzeile ein `MatchValue`.
+  - `baseline.ts:218-280`: Keine Zusammenfassung je Datum, also zählt jede Einheit als eigenes Spiel.
+  - `tracker/daten/page.tsx:96-139`: `entry.values[r.parameter_key] = …`, je Tag ein Wert.
+  - `daten-actions.ts:100-110`: Löschen ohne Einheit, trifft beide. `:123` Upsert scheitert (bekannt).
+  - `zuordnung-actions.ts:65-95`: Der Konflikt wird über `date|key` gesucht, gelöscht wird beim Ziel in allen Einheiten.
+  - Unberührt richtig, weil sie Tage oder Personen zählen oder auf alle Einheiten wirken: `headlineServer.ts:57`, `einrichtung/page.tsx:211/215`, `zuordnung/page.tsx:89`, `daten-actions.ts:46/81/150`, Upload-Historie `daten/page.tsx:194`, `team-wochen/page.tsx:140` (nur das letzte Datum).
+  - Nicht in der App ausprobiert, nur gelesen.
+- **F1** (gelesen, 13555e0): `collect_acwr|show_acwr|acwr_player_entry` gesetzt nur in `admin/players/actions.ts:146/149/257/260` und `wellness/actions.ts:113`. Upserts ohne `acwr_player_entry`: `wellness/actions.ts:32/56/84/138`, `tracker/actions.ts:404/464`. `trainingDay.ts:105` `?? true`. Kader-Import `import-actions.ts:86-102` legt Mannschaften an.
+- **F3** (`zurueckholen-2.mjs` → `zurueckholen-2.txt`; Rückweg 0133 zweimal, dann die Abfrage wörtlich aus dem Fahrplan, zurückgerollt):
+  - Rahmen der Datei: erste Anweisung `begin;`, letzte `commit;`: true. Nach dem Rückweg: Trigger + Aufräum-Funktion 0, `cycle_staff_zustaendig` 1.
+  - Teil A, feste Zeiten, Kategorie `insights` (Soll → Ist):
+    - 1 nur auto_revoke: zurück → true
+    - 2 auto_revoke, grant, revoke: weg → false
+    - 3 auto_revoke, grant, auto_revoke: zurück → true
+    - 4 grant, auto_revoke: zurück → true
+    - 5 auto_revoke, grant, Freigabe steht: 1 Zeile → 1 (kein Doppel)
+    - 6 Gleichstand auto_revoke = revoke: weg → false
+    - 7 Gleichstand auto_revoke = grant: weg → false
+    - 8 auto_revoke, revoke, dann auto_revoke = grant gleichzeitig: weg → false
+    - 9 Gleichstand zweier auto_revoke: weg → false
+  - Teil B, eine Transaktion mit Standard `now()`: Zeiten gleich = true; auto_revoke + revoke → 0 Freigaben; nur auto_revoke → 1.
+  - Teil C, ganzer Weg mit Trigger: 3 Freigaben (Betreuerin zuständig: true), alter Code speichert (delete/insert `staff_teams`) → 0. Eine Spielerin gibt danach selbst frei und entzieht wieder. Rückweg + Zurückholen → **2**; die selbst entzogene bleibt weg: true.
+  - **Gegenprobe** mit der alten Fassung (`ALT=1` → `zurueckholen-2-alt.txt`): alle 9 Fälle true, B 1/1, C **3**, die selbst entzogene ist wieder da (false). Die Probe kann also rot werden.
+  - Ergebnis: Mit der neuen Abfrage kommen 3 Fälle zurück (1, 3, 4), Fall 5 stand schon (Zahl im Fahrplan).
+- **F5 / Mutationen** (`gegenprobe-2.mjs` → `gegenprobe-2.txt`, Kopien im Scratch, nacheinander):
+  - Fahrplan gegen das echte Skript (`FAHRPLAN=<kopie>`):
+    - M0 heil: exit 0
+    - **M1** nur Zeile 0145 der Übersicht entfernt: **exit 1**, „0145_uebungshistorie.sql steht weder in der Marke „auf main“ noch in der Übersicht“
+    - **M2** ganze Übersicht 2.1 entfernt: **exit 1**, „die Überschrift „### 2.1 Übersicht“ fehlt im Fahrplan“
+    - M8 Übersicht und 2.6 ohne 0145: exit 1, dieselbe Meldung wie M1
+  - Prüfung selbst mutiert (Kopie, `root` auf den Worktree):
+    - K0 heil: exit 0
+    - K1 alle Tabellen statt Übersicht (der alte Fehler): exit 1, rot u. a. „Selbsttest Fahrplan: Zeile nur in einer anderen Tabelle“ (Meldung kam nicht; stattdessen „Zeile 0003 steht doppelt“)
+    - K2 ohne Prüfung doppelter Dateien: exit 1, „zwei Dateien mit derselben Nummer“
+    - K3 ohne Prüfung doppelter Zeilen: exit 1, „Zeile doppelt in der Übersicht“
+    - K4 falscher Meldungstext („im Fahrplan“): exit 1, „Zeile fehlt überall“ und „Zeile nur in einer anderen Tabelle“. Damit ist belegt, dass der Selbsttest den Text prüft, nicht nur das Rot.
+    - K5 Ende der Übersicht offen: exit 1, drei Selbsttestfälle
+  - `node scripts/test-migrations.mjs` am Worktree: „OK – 417 Pruefungen gruen (153 Migrationen)“.
+- **F8** (`rueckweg-vorher-2.mjs` → `rueckweg-vorher-2.txt`, Abfrage wörtlich):
+  - Am Stand: `0 | 0 | 1476 | 0 | 410 | 410 | 0 | 0 | 0 | 0 | 0`, exit 0.
+  - Mit synthetischen Zeilen (zurückgerollt): 2 GPS-Zeilen Einheit 2 an einem Tag und 1 an einem zweiten Tag, `gps_min_minuten = 45` bei einer Mannschaft, 2 Uploads (einer ohne System und Einheit, einer mit Einheit 2). Ergebnis: `mannschaften_gps_einstellungen 1`, `gps_zeilen_zweite_einheit 3`, `gps_tage_zweite_einheit 2`, `uploads_mit_system_oder_einheit 1`, wie das Soll.
+  - Nach Rückweg 0152: Abbruch „column "gps_referenz_ab" does not exist“, exit 3. Dazu passt der Satz im Fahrplan.
+  - Nach Rückweg 0133 und 0136 (dabei 0136 eingespielt, zurückgerollt): läuft, exit 0. Dazu passt „0133 und 0136 tun das nicht“.
+- **Prüfungen am Ende**:
+  - `npx tsc --noEmit`: exit 0, keine Ausgabe.
+  - `node scripts/check.mjs migrations`: „GRUEN – tsc und 1 Testskripte (2.9 s)“.
+  - `node scripts/check.mjs`: „GRUEN – tsc und 118 Testskripte (160.9 s)“.
+- **Nicht geprüft**:
+  - die alte App mit zwei GPS-Einheiten (F2, nur gelesen);
+  - der SQL-Editor mit `begin/commit` und `lock_timeout` (im Text als ungeprüft benannt);
+  - die echte Datenbank;
+  - `0133_rueckweg.sql` mit seinem eigenen `commit` (er hätte den lokalen Stack geändert; geprüft sind der Rahmen per Text und der Inhalt ohne Rahmen, zweimal).
+
+Questions raised: none. Hinweis zum Lesen: Durch F5 gilt jetzt eine Regel für das Zurücksetzen nach dem Update (Abschnitt 3): Die Überschrift `### 2.1 Übersicht` muss stehen bleiben. Abschnitt 3 sagt das nicht ausdrücklich; die Prüfung meldet es aber mit Namen. Vorschlag für den Docs-Durchgang: `ARCHITEKTUR.md:544` sagt schon „in der Übersicht“ und stimmt jetzt; dort „doppelte Nummern sind ein Fehler“ ergänzen, wenn gewünscht.
+
+Blockers: none
+
+Blocked tool calls: none
+
+Leftovers (von mir angelegt, im Scratch, nicht entfernt): `gegenprobe-2.mjs`, `gegenprobe-2.txt`, `fahrplan-2-M0.md`, `fahrplan-2-M1.md`, `fahrplan-2-M2.md`, `fahrplan-2-M8.md`, `test-migrations-K0_heil.mjs` … `test-migrations-K5_Ende_offen.mjs` (6 Dateien), `zurueckholen-2.mjs`, `zurueckholen-2.txt`, `zurueckholen-2-alt.txt`, `rueckweg-vorher-2.mjs`, `rueckweg-vorher-2.txt`, dieser Bericht. Im Worktree nur die vier genannten Dateien, uncommitted. Der lokale Stack steht unverändert am Endstand.
