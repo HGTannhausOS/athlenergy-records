@@ -1,0 +1,32 @@
+can_treat_player md5 d8f8e1fefd9702f64dd6d460f3e89270
+Zeilen je Tabelle (postgres, mit Probezeilen): {"injuries":14,"physio_sessions":115,"injury_notes":24,"injury_phases":42,"pain_reports":153,"anamnesis_records":13,"injury_history":37,"rehab_test_results":11,"rehab_plan_items":18,"rehab_plan_checks":3,"physio_recommendations":13,"injury_todos":3,"rehab_goals":3}
+Sichtbar je Konto (Summe ueber 13 Tabellen; davon Probezeilen A/B/T):
+  admin              449  A=13 B=13 T=13
+  trainer            303  A=0 B=0 T=3
+  physio             449  A=13 B=13 T=13
+  athletiktrainer    449  A=13 B=13 T=13
+  athlet_A             3  A=3 B=0 T=0
+  athlet_B_staff     110  A=13 B=3 T=0
+  athlet_C            17  A=0 B=0 T=0
+  athlet_fremd         0  A=0 B=0 T=0
+  anon                 0  A=0 B=0 T=0
+Fehler beim Lesen: anon|anamnesis_records: fehler 42501; anon|injuries: fehler 42501; anon|injury_history: fehler 42501; anon|injury_notes: fehler 42501; anon|injury_phases: fehler 42501; anon|injury_todos: fehler 42501; anon|pain_reports: fehler 42501; anon|physio_recommendations: fehler 42501; anon|physio_sessions: fehler 42501; anon|rehab_goals: fehler 42501; anon|rehab_plan_checks: fehler 42501; anon|rehab_plan_items: fehler 42501; anon|rehab_test_results: fehler 42501
+ANDERS athlet_B_staff|anamnesis_records: +0 [-] -1 [B]
+ANDERS athlet_B_staff|injuries: +0 [-] -1 [B]
+ANDERS athlet_B_staff|injury_history: +0 [-] -1 [B]
+ANDERS athlet_B_staff|injury_phases: +0 [-] -1 [B]
+ANDERS athlet_B_staff|injury_todos: +0 [-] -1 [B]
+ANDERS athlet_B_staff|physio_sessions: +0 [-] -1 [B]
+ANDERS athlet_B_staff|rehab_goals: +0 [-] -1 [B]
+ANDERS athlet_B_staff|rehab_plan_items: +0 [-] -1 [B]
+ANDERS athlet_B_staff|rehab_test_results: +0 [-] -1 [B]
+ANDERS trainer|anamnesis_records: +0 [-] -1 [T]
+ANDERS trainer|injuries: +0 [-] -1 [T]
+ANDERS trainer|injury_history: +0 [-] -1 [T]
+ANDERS trainer|injury_phases: +0 [-] -1 [T]
+ANDERS trainer|injury_todos: +0 [-] -1 [T]
+ANDERS trainer|physio_sessions: +0 [-] -1 [T]
+ANDERS trainer|rehab_goals: +0 [-] -1 [T]
+ANDERS trainer|rehab_plan_items: +0 [-] -1 [T]
+ANDERS trainer|rehab_test_results: +0 [-] -1 [T]
+Verglichen: 117 Lesemengen (9 Konten x 13 Tabellen), 18 Abweichungen

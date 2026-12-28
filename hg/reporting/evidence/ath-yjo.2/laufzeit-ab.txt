@@ -1,0 +1,3 @@
+Athlet mit 1 Verletzungen und 14 Behandlungen; 30 Wiederholungen je Variante; alt=0078, neu=0164 (md5 geprueft)
+alt: Median 7.139 ms, min 6.587, max 33.440
+neu: Median 8.196 ms, min 7.450, max 9.288
