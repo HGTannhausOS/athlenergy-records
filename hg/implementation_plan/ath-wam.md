@@ -2,6 +2,7 @@
 
 ## Context
 - **HG 28.12.2026:** „Direkt nach ath-j84 (Recommended)“, eigener Plan, vor ath-6h2.
+- **HG 28.12.2026 (Gate A):** „Freigeben (Recommended)“; abgelaufener Zugang (ath-7xd): „Direkt nach ath-wam (Recommended)“, vor ath-6h2.
 - **Befund** (Klasse a, ath-j84 Planprüfung 1, F13): Ein deaktiviertes Konto ist in der App sofort gesperrt (`src/lib/auth.ts` `requireUserMitMannschaft`, `p.active === false`), kommt mit seinem noch gültigen Zugangstoken aber über die Schnittstelle (PostgREST) weiter an alles, was RLS ihm zeigt, bis das Token abläuft (lokal `jwt_expiry = 3600`; der echte Wert ist ungeprüft). Seit ath-j84 ist „Deaktivieren“ der Weg für ausgeschiedene Betreuer.
 - **Gelesen im lokalen Katalog** (166 Migrationen): 226 Regeln auf 83 Tabellen, 134 davon fragen `auth.uid()` direkt; keine der 20 öffentlichen Funktionen mit `auth.uid()` fragt `active`; keine einschränkende (`restrictive`) Regel. Eine Prüfung in den Hilfsfunktionen allein ließe also Regeln aus.
 - **Mechanismus:** PostgREST ruft vor jeder Anfrage eine Funktion auf (`pgrst.db_pre_request` an der Rolle `authenticator`). Gelesen am 28.12.2026 über den Lese-Agenten (Wortlaut-Auszüge, nicht selbst im Volltext): Supabase „Securing your API“ zeigt genau diesen Weg samt `notify pgrst, 'reload config'` und nennt die Grenze (nur Data API, nicht Realtime oder Storage; die App nutzt beide nicht). PostgREST 14: Die Funktion läuft nach dem Setzen der Token-Angaben und vor der Hauptabfrage; GET und HEAD laufen nur lesend; `raise sqlstate 'PT403'` ergibt HTTP 403; fehlendes Ausführrecht ergibt 401 ohne und 403 mit Anmeldung; Einstellungen an der Rolle sind dort „no longer recommended as it requires SUPERUSER“. **Nicht belegt:** als welche Rolle die Funktion läuft, ob sie bei `rpc` und am Wurzelpfad läuft, ob `postgres` die Einstellung im echten Projekt setzen darf. Lokal darf `postgres` es (gemessen, zurückgerollt). Alles Übrige misst storage über HTTP.
@@ -51,7 +52,7 @@ Vom Lead im Browser; belegt „keine Schleife, Abmelden geht“, nicht die Sperr
 - **Schnittstelle:** HTTP-Probe je Rolle. **Datenbank:** Selbstprüfung der Migration, Katalogprobe, dass die Einstellung steht. **App:** Testskript der Erkennung; Server-Aktionen mit Dienstschlüssel: Quelltextsuche und Probe an `setNickname`. **Echte Datenbank:** HGs Prüfung mit Testkonto und Protokollzeile. **Bildschirm:** Browser-Messung.
 
 ## Sequencing
-Nach ath-j84 (0167). Storage, backend, critical, Messung, docs. ath-6h2 erst danach beginnen (gleiche Dateien).
+Nach ath-j84 (0167). Storage, backend, frontend, critical, Messung, docs. ath-6h2 erst danach beginnen (gleiche Dateien).
 
 ## Acceptance criteria
 - [ ] Ein Token, das vor dem Deaktivieren geholt wurde, liest, schreibt und ruft danach nichts mehr auf (HTTP gemessen, je Rolle).
