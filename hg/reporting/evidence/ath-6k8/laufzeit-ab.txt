@@ -1,0 +1,7 @@
+Kader 16 Athleten, 30 Runden je Variante, abwechselnd; Regel daily_loads_insert/update: can_enter_player(player_id)
+kalt alt: Median 5.047 ms, min 4.663, max 5.457
+kalt neu: Median 3.418 ms, min 3.162, max 3.845
+warm alt: Median 3.747 ms, min 3.544, max 4.007
+warm neu: Median 2.248 ms, min 2.057, max 2.672
+Zeilen geschrieben (alt): 16
+Zeilen geschrieben (neu): 16
