@@ -305,3 +305,96 @@ Runde 1 (standard) an 59616e5: concerns, 3 Klasse a, 4 Klasse h. Voller Bericht:
 - Befund 3 (a, ausserhalb des Diffs): die Middleware leitet das Abmelden um, wenn das Erneuern der Sitzung scheitert → storage 1. Aufgenommen, weil Befund 2 ohne ihn nicht zu beheben ist (Entscheidung des Leads).
 - Befunde 4, 5, 6 (h) → frontend 2. Befund 7 (h, offene Tabs beim Ausrollen neu laden) → docs.
 - Berichtigung zu Befund 2 und 3 (storage 1): Ausloeser sind 500, 429 oder eine Antwort ohne JSON beim Erneuern, nicht Netzfehler oder 502 bis 504; die Klasse bleibt.
+
+
+## Frontend report — ath-a13 (Durchgang 2: Befunde 1, 2, 4, 5, 6 und Kommentar der Route)
+
+Did:
+- **Befund 1 (a), Chunk lässt sich nicht laden** — `src/components/SignOutForm.tsx`:
+  - `beimAbsenden` hält das Formular **vor** dem ersten `await` fest (`const form = e.currentTarget`).
+  - Schlägt `import("@/components/entwuerfe/ablauf")` fehl, entscheidet `liegenEntwuerfe()` aus `./speicher`:
+    - **Kein Entwurfsschlüssel auf dem Gerät:** `form.submit()` (nativ, wie ohne JavaScript; löst kein `submit`-Ereignis aus, keine Schleife). Das ist die einzige Stelle mit `.submit(`.
+    - **Entwürfe liegen da:** nicht abmelden, nichts löschen. Neuer Dialog im vorhandenen Dialog-Muster (Portal, `alertdialog`): Titel „Nicht abgemeldet“, ein Satz, Knopf `btn-primary` „Seite neu laden“ (`window.location.reload()`, rührt den Speicher nicht an, die Entwürfe bleiben) und `btn-secondary` „Schließen“. Escape und Hintergrund-Tipp schließen.
+  - Zwei verschiedene Sätze (`texte.ts`): `FEHLER_ABMELDEN` („Abmelden fehlgeschlagen (Verbindungsproblem?), es wurde nichts gelöscht.“, unverändert) für ein gescheitertes Abmelden; neu `FEHLER_TEIL_LADEN` („Ein Teil der Seite ließ sich nicht laden: Bitte die Seite neu laden und noch einmal abmelden, es wurde nichts gelöscht.“) für den fehlenden Teil. Zustand `fehler: "abmelden" | "teil" | null`.
+  - **Liegt die leichte Vorabfrage im schon geladenen Bundle? Ja, belegt am Importgraphen, nicht an einer Messung.** `SignOutForm` importiert `liegenEntwuerfe` **statisch** aus `@/components/entwuerfe/speicher`; `speicher.ts` hat selbst keine Importe. Was ein Client-Bauteil statisch importiert, gehört zu seiner Chunk-Gruppe und wird mit ihm geladen (so arbeitet webpack; hier nicht gebaut, also nicht an `.next` gesehen). R3 prüft drei Dinge, jedes mit Gegenprobe: statischer Import aus `./speicher` (Gegenprobe: Import auf `texte` umgebogen), `speicher.ts` im statischen Importgraphen des Bauteils (Gegenprobe: dynamisches `import()` statt Import), kein `import("…speicher")` im Bauteil. R9 hält zusätzlich, dass `speicher.ts` weder Regel noch `slotStand` zieht.
+- **Befund 2 (a), `opaqueredirect`** — `ablauf.ts` `abmeldungGelungen`: `opaqueredirect` und `opaque` sind **kein Erfolg** mehr. Nur Status 2xx **und** `{ ok: true }` im Körper löscht. Test und Gegenprobe drehen sich um (siehe unten).
+- **Frist (Storage 1: bis ~25 s bis zum 502)** — `abmeldenUndLoeschen`: `AbortController` plus `Promise.race` gegen einen Zeitgeber, `ABMELDEN_FRIST_MS = 30_000`. Aufgeben zählt als „fehler“: nichts löschen, „abgemeldet“ nicht setzen, Satz. Eine spätere Antwort ändert nichts mehr; der Zeitgeber wird nach dem Ende beendet.
+  - Warum 30 s: Ich habe das Wiederholungsmodell von auth-js (Versuch 0, 200, 600, 1400, 3000, 6200, 12600, 25400 ms bei 0 ms je Anfrage) mit `node -e` nachgerechnet: letzter Versuch bei 25 400 ms, Ende 25 400 ms (0 ms je Anfrage), 25 800 ms (50 ms), 29 400 ms (500 ms). Das Modell ist Storage 1s Lesart des Quelltexts, nicht von mir am Quelltext oder im Betrieb gemessen. 30 s liegen darüber; erholt sich der Server unterwegs, gelingt das Abmelden beim ersten Tippen.
+  - Was die Seite währenddessen zeigt: der Abmelden-Knopf ist **gesperrt und abgedunkelt** (`disabled`, `disabled:opacity-50`, `disabled:cursor-progress`, `aria-busy`). Ein zweites Tippen löst nichts aus (`disabled` und `belegt`). Sonst nichts, kein Text. Nach 30 s (oder früher bei 504 von Vercel) erscheint der Satz.
+- **Befund 4 (h), Speicher voll** — `speicher.ts`: neuer Zustand `ungesichert` (Menge von Tag-Schlüsseln) mit `ungesichertMelden`/`ungesicherteSchluessel`; `schreiber.ts`: scheitert `schreiben` bei echter Eingabe, wird der Tag gemeldet; ein gelungenes Schreiben, `vergessen()` (Speichern/Verwerfen) und das Verlassen der Seite (Abmeldung von `offenAnmelden`) nehmen ihn heraus; nach dem Abmelden wird nichts mehr gemerkt. `ablauf.ts` `ungespeicherteAnzahl` zählt die Vereinigung beider Listen (ein Tag in beiden zählt einmal).
+- **Befund 6 (h)** — `fremdAbgemeldet` steht jetzt in `speicher.ts` (Anfang `ENTWURF_VORABFRAGE`), `Waechter.reagieren()` ruft es **synchron** und lädt dann neu; kein `import("./ablauf")` mehr dort. In `ablauf.ts` ist die Funktion weg (R6 verbietet eine zweite).
+- **Befund 5 (h)** — `scripts/test-entwurf-verdrahtung.mjs`: `code()` entfernt Kommentare mit dem TypeScript-Parser (Trivia zwischen Token, JSX-Text ausgenommen, Länge und Zeilen bleiben, je Text gemerkt). R1 ist auf `auth.signOut(` eingeengt (auch über mehrere Zeilen) plus die Herauslösung `const { signOut } = …auth`, damit das Einengen keine Lücke wird; `auth.admin.signOut(` bleibt grün.
+- **Route-Kommentar** — `src/app/auth/signout/route.ts`: „ein Formular kann den Kopf nicht setzen“ gilt für Formulare, nicht für `fetch`; `Accept` unterscheidet die Wege, schützt nichts; warum ein fremder `fetch` nichts anrichtet (SameSite=Lax, undurchsichtige Antwort — so aus critical Runde 1 und Storage 1 übernommen, hier nicht erneut geprüft). Dazu der Satz zu ~25 s und der Frist. Kein Code geändert.
+
+### Was kann jetzt eintreffen, und was tut die Seite
+
+Nur `{ ok: true }` (Status 2xx) löscht und leitet nach `/login`. Alles andere: nichts gelöscht, „abgemeldet“ nicht gesetzt, Schreiber arbeitet weiter, Satz `FEHLER_ABMELDEN`, Knopf wieder frei.
+
+| Antwort | Seite |
+|---|---|
+| 200 `{ ok: true }` | löschen, `/login` |
+| 200 `{ ok: false }`, 200 `{}`, 200 `null` | Fehler |
+| 502 `{ ok: false }` (Route: `signOut()` meldet Fehler oder wirft) | Fehler |
+| 502/500/504 mit `{ ok: true }` im Körper (Zwischenstation) | Fehler (erst Status) |
+| Weiterleitung (`opaqueredirect`, auch wenn `ok` gesetzt wäre) | **Fehler (vorher: Erfolg, löschte)** |
+| undurchsichtig (`opaque`, auch wenn `ok` gesetzt wäre) | Fehler |
+| 401, 404 | Fehler |
+| 200 mit HTML statt JSON (`json()` wirft) | Fehler |
+| Netzfehler (`fetch` wirft, auch `AbortError`) | Fehler |
+| keine Antwort in 30 s | Abbruch, Fehler; spätere Antwort wirkungslos |
+
+### Sichtbare Änderungen (vorher → nachher)
+
+1. **Abmelden-Knopf, alle fünf Stellen, während des Abmeldens:** vorher bei Abmelden ohne Frage keine Rückmeldung (ein zweites Tippen wurde still verschluckt); nachher gesperrt und auf 50 % abgedunkelt, Zeigerform „Fortschritt“, bis zu 30 s. Gleiche Klassen sonst.
+2. **Fehlender Teil der Seite, Entwürfe liegen da:** vorher „Abmelden fehlgeschlagen (Verbindungsproblem?) …“ ohne Ausweg, jedes weitere Tippen scheiterte gleich; nachher Dialog „Nicht abgemeldet“ mit dem Satz zum Neuladen und Knopf „Seite neu laden“ (+ „Schließen“). Neu geladen bleiben die Entwürfe.
+3. **Fehlender Teil, kein Entwurf auf dem Gerät:** vorher derselbe Satz ohne Ausweg; nachher wird abgemeldet (nativ, Weiterleitung auf `/login`), kein Satz.
+4. **Weiterleitung als Antwort:** vorher „abgemeldet“ und Entwürfe gelöscht; nachher Satz, nichts gelöscht.
+5. **Keine Antwort:** vorher wartete die Seite ohne Ende; nachher nach 30 s Satz, nichts gelöscht.
+6. **Frage beim Abmelden:** vorher bei vollem Speicher keine Frage (n = 0); nachher zählt n die Eingaben dieses Tabs mit, die nur im Zustand der Seite stehen („Auf diesem Gerät sind n Trainings nicht gespeichert …“).
+7. Kein sichtbarer Unterschied: anderer Tab/Zurück-Cache löscht ohne den nachgeladenen Teil.
+Keine neue `text-[…]`-Größe, Ratsche grün.
+
+Why:
+- Befund 1: Wer nichts zu löschen hat, braucht die Regel nicht; ihn mit einem Satz festzuhalten ist eine Sackgasse auf einem gemeinsamen Gerät. Wer Entwürfe hat, soll nie ohne die Frage abgemeldet werden, also Neuladen statt Abmelden.
+- Befund 2: Storage 1 hat die Middleware-Umleitung von `/auth/signout` entfernt; eine Weiterleitung kann also nicht mehr von der Middleware kommen und bedeutet „irgendetwas Fremdes antwortet“.
+- Frist: Ohne sie wartet die Seite beliebig lange auf eine Route, die bei Störung ~25 s braucht; mit ihr gilt aufgeben als fehlgeschlagen, wie angewiesen.
+- Befund 4: Vor ath-a13 fragte der Browser bei `dirty`; ohne diese Zählung ginge die Eingabe bei vollem Speicher ohne Frage verloren.
+
+Evidence:
+- `node scripts/test-entwurf-ablauf.mjs` → `GRUEN test-entwurf-ablauf: 273/273` (vorher 179). Jede Gegenprobe „rot wie gewollt“ mit der gemeinten ersten Meldung gelesen; eine Gegenprobe (kein Abbruchzeichen) war zuerst nur mit „Ausnahme“ rot und wurde mit `?.` auf eine saubere Prüfung gestellt. Neue Gegenproben, je mit gemeinter Meldung:
+  - Befund 2, **umgedreht**: „eine Weiterleitung gilt als abgemeldet“ → rot an „Weiterleitung (opaqueredirect, status 0): fehler“; je eine ohne `opaqueredirect`- und ohne `opaque`-Zweig (Fälle mit gesetztem `ok`, sonst fängt `!res.ok` sie schon).
+  - Frist: keine Frist (die Wache der Prüfung wertet „hängt“ als rot), Frist als Erfolg, Abbruch nicht ausgelöst, kein Abbruchzeichen mitgegeben, Zeitgeber läuft weiter (spät ausgelöster Abbruch nach Erfolg).
+  - Neue Fehlerfälle als Prüfungen: 401, 401 mit `ok:true`, 404 HTML, 504 HTML, `opaque`, keine Antwort, Antwort erst nach der Frist, `AbortError`; und rechtzeitige Antwort gilt.
+  - Befund 4: Schreiber meldet nicht, meldet auch ohne echte Eingabe, nimmt bei Erfolg/`vergessen` nicht heraus, lässt alte Meldung stehen; Speicher: nicht gemerkt, nach Abmelden gemerkt, `false` nimmt nichts heraus, weggegangene Seite nimmt nicht mit; Ablauf: Frage zählt Ungesichertes nicht / doppelt.
+  - Befund 6: `fremdAbgemeldet` löscht nichts / löscht auch Fremdes (jetzt in der Speicher-Prüfung).
+- `node scripts/test-entwurf-verdrahtung.mjs` → `GRUEN test-entwurf-verdrahtung: 86/86` (vorher 57); alle Gegenproben rot wie gewollt, gemeinte Meldung gelesen. Neu:
+  - Befund 5: Beleg, dass der alte reguläre Ausdruck die Umgehung hinter `accept="image/*"` verbarg (`codeAlt` → `/auth/signout` nicht mehr zu sehen) und der Parser sie zeigt; R1- und R5-Umgehung dahinter rot; `auth.admin.signOut(` (auch mehrzeilig, auch herausgelöst) bleibt grün; Eigenprüfung von `code` (Länge/Zeilen gleich, vier Kommentarformen weg, String, Vorlage, JSX-Text, Regex-Literal bleiben).
+  - Befund 1: „submit trotz Entwurf“ (Bedingung umgedreht), submit ohne Bedingung, submit im Zweig mit Entwurf, kein Satz im Zweig mit Entwurf, `e.currentTarget.submit()`, zweites `submit`, Formular erst nach dem `await` festgehalten, kein Neuladen-Knopf, falscher Satz zum Abmelden, Knopf nicht gesperrt, Vorabfrage per dynamischem Import, ohne statischen Import.
+  - Befund 6: Wächter löscht nicht / über den nachgeladenen Ablauf, zweites `fremdAbgemeldet` im Ablauf, fehlt im Speicher.
+- `node scripts/test-entwuerfe.mjs` → `GRUEN test-entwuerfe: 117/117 (TZ=System)`; `node scripts/test-slot-stand.mjs` → `OK – 390 Pruefungen gruen`; `node scripts/test-design.mjs` → `ok – Design-Ratsche haelt` (491 / 19 Größen / 123 unter 11px, unverändert); `node scripts/test-ladezeit.mjs` → `ok – Ladezeit-Ratsche haelt (88 Seiten, 274 Runden, 741 Abfragen, 336 ohne Riegel …)`, unverändert; `npx tsc --noEmit` → keine Ausgabe, Exit 0.
+- Weitere Skripte, die eine geänderte Datei lesen oder `src` absuchen: `test-middleware-abmelden` (liest `route.ts`) 36 Prüfungen; `test-heute-berlin` 48; `test-sicherheit` 10; `test-actionguard` 99 — alle grün. Kein anderes Testskript in `scripts/` nennt die geänderten Dateien (`grep` auf SignOutForm, `components/entwuerfe`, `auth/signout`: nur die drei genannten).
+- Nicht gelaufen (laut Auftrag): `check.mjs`, `next build`, Dev-Server, lokale Datenbank. **Das belegt Text und Logik, nicht das Verhalten im Browser.** Insbesondere nicht gesehen: der Dialog „Nicht abgemeldet“, die Abdunklung des Knopfes, `form.submit()` bei gesperrtem Chunk.
+- Der Test fing zwei eigene Lücken, die ich behoben habe:
+  1. Die neue Kommentar-Entfernung lässt R1 in `src/lib/supabase/middleware.ts` (Storage 1: `path === "/auth/signout"`) anschlagen: Vergleich, kein Senden. R1 nimmt dort nur `=== "/auth/signout"` aus, mit zwei Gegenproben (Middleware sendet selbst / ruft `auth.signOut(`).
+  2. Die R5-Prüfung „der Schreiber kennt ‚abgemeldet‘“ suchte im Fenster bis zur **nächsten** Funktion; meine neuen Funktionen in `speicher.ts` nannten „abgemeldet“ und hielten sie fälschlich grün. Die vorhandene Gegenprobe wurde dadurch grün (rot gewollt) und hat es gezeigt. Das Fenster endet jetzt an der schließenden Klammer des Schreibers.
+
+Questions raised:
+- Befund 5/Zahl: Die 56 unsichtbaren Zeilen in `TeamsManager.tsx` nach der Rechnung des Reviews habe ich nicht neu gezählt; der Beleg ist die Gegenprobe hinter `accept="image/*"`, rot beim neuen Weg und unsichtbar beim alten.
+- Bitte für den Device-Durchgang (nichts davon im Browser gesehen):
+  1. Chunk-URL von `ablauf` sperren: einmal **mit** Entwurf (Dialog, „Seite neu laden“, Entwurf danach noch da), einmal **ohne** (landet auf `/login`, abgemeldet).
+  2. Auth-Störung (500/429 beim Erneuern): Knopf abgedunkelt, nach Antwort oder 30 s der Satz, nichts gelöscht, Sitzung noch da.
+  3. Speicher voll (z. B. localStorage-Kontingent füllen), echte Eingabe, Abmelden: Frage mit n ≥ 1.
+- Vermutung, ich kann sie nicht prüfen: Ob Vercel die Route vor 30 s abbricht (`maxDuration`), hängt an der Projekteinstellung; kommt vorher ein 504, endet es ebenfalls mit dem Satz, nichts gelöscht. Prüfen: Vercel-Projekteinstellung „Function Max Duration“.
+- Grenzen (benannt, nicht gebaut):
+  - Der native Weg (kein Entwurf, Chunk fehlt) benachrichtigt andere Tabs nicht über den Merker (wie ohne JavaScript); ein anderer offener Tab könnte danach einen Entwurf schreiben, der bis zum Aufräumen (7 Tage) liegt.
+  - Nach dem nativen Abschicken bleibt der Knopf `disabled`, falls die Seite aus dem Zurück-Cache zurückkommt. Das Abmelden-Bauteil setzt den Zustand dort nicht zurück.
+  - `ungesichert` kennt nur die offenen Tage **dieses** Tabs. Eingaben eines anderen Tabs, die nicht geschrieben werden konnten, kennt die Frage nicht.
+  - Die Frage nennt n auch dann, wenn ein Tag nur ungesichert und nicht im Speicher steht; das Löschen betrifft nur den Speicher (die Eingabe geht beim Verlassen der Seite verloren). Das steht so im Satz „… werden sie gelöscht“ und ist gewollt.
+- Für docs (Befund 7 ist dort, nicht bei mir): `ARCHITEKTUR.md`/`docs` könnten `ABMELDEN_FRIST_MS` (30 s, Herleitung im Kopf von `ablauf.ts`), „`fremdAbgemeldet` im leichten Speicher“ und das Verhalten „fehlender Teil: ohne Entwurf nativ, mit Entwurf Neuladen“ aufnehmen. Die Datenschutz-Seite ändert sich nicht: kein neuer Datenweg, `ungesichert` hält nur Schlüssel im Arbeitsspeicher.
+- Sensible Daten: keine Gesundheitswerte gelesen, geloggt oder gesendet; die Tests benutzen synthetische Entwürfe.
+
+Blockers: none
+
+Blocked tool calls: none (keiner meiner Aufrufe wurde abgelehnt). Ein Hinweis zur Genauigkeit: Den Kopfteil von `SignOutForm.tsx` habe ich einmal per `python3`-Heredoc in einem Bash-Aufruf geschrieben statt mit Edit/Write; er lief ohne Beanstandung, steht hier der Vollständigkeit halber.
+
+Hinterlassenes: `test-middleware-abmelden.mjs` legt bei jedem Lauf einen Ordner `middleware-abmelden-*` im Temp-Verzeichnis des Systems an (Storage 1 hat es genannt); mein Lauf hat einen weiteren hinterlassen, nicht entfernt (`rm` nicht erlaubt). Im Worktree liegen nur die neun geänderten Dateien (`git status`: `scripts/test-entwurf-ablauf.mjs`, `scripts/test-entwurf-verdrahtung.mjs`, `src/app/auth/signout/route.ts`, `src/components/SignOutForm.tsx`, `src/components/entwuerfe/{Waechter.tsx,ablauf.ts,schreiber.ts,speicher.ts,texte.ts}`), keine neuen Dateien.
