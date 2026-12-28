@@ -929,3 +929,9 @@ Scratch (bleibt liegen, der Lead räumt auf): `kopie-3/` (Kopie von `src`, `scri
   5. Sofort in den Hintergrund: Die Meldung geht noch hinaus.
 - Der erste Lauf hatte 3 rote Stellen, alle im Messskript: Es wählte die Zeile nach einer anderen Sortierung und verlangte in Fall 3 ein Feld „Dauer“, das der Bildschirm dort nicht zeigte. Skript berichtigt, zweiter Lauf ohne Rot. Code unverändert.
 - Nicht geprüft: ein echtes iPhone (Meldung beim Wechsel in den Hintergrund); steht in ath-pz7.22. GitHub-CI läuft nicht.
+
+### Gate B und Abschluss (28.12.2026)
+
+- HG: „Freigeben (Recommended)“; Warm-up (ath-cbe): „Nur das Warm-up selbst (Recommended)“; übrige Befunde „In der Liste lassen (Recommended)“.
+- Zusammengeführt als 931d15c. Endlauf an diesem Stand: 165 von 165 Migrationen, `angriffe.mjs` „OK – 813 Proben“, `pruefe.mjs` Exit 0, Schritt-1-Abfrage 33 von 33 true, `tsc` Exit 0, 138 Testskripte 0 rot, `next build` Exit 0.
+- `entwicklung` auf GitHub: 931d15c (über die API gelesen).
