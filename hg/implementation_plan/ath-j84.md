@@ -70,6 +70,6 @@ Nach ath-a3f (0166, gleiche Tabellen und Proben). Storage, backend, frontend, cr
 - [ ] Der Admin liest den vermutlichen Grund und den Ausweg „Deaktivieren“.
 - [ ] Ein leeres Betreuerkonto lässt sich löschen, auch mit unbenutzter eigener Vorlage.
 - [ ] Ein Athlet ohne Einträge in fremden Akten, eine Mannschaft und ein Verein lassen sich löschen wie vorher, unabhängig von der Anlegereihenfolge der Schlüssel.
-- [ ] Eine Athletin kann keine Protokollzeile ändern, löschen oder für ein fremdes Konto erfinden; Erteilen und Entziehen gehen weiter.
-- [ ] Eine neue kaskadierende Spalte auf `profiles` macht einen Test rot.
+- [ ] Eine Athletin kann keine Protokollzeile ändern oder löschen und keine Freigabe für ein Athletenkonto oder unbekanntes Konto erfinden; Erteilen und Entziehen gehen weiter. **Gestrichen (Lead, 28.12.2026, critical 1):** „für ein fremdes Konto“ gilt nicht für Betreuerkonten: Eine `revoke`-Zeile für jedes bekannte Betreuerkonto geht weiter. Die Prüfung der Zuständigkeit braucht 0133, das im Fahrplan nach 0167 kommt (ath-as7).
+- [ ] Eine neue kaskadierende Spalte auf `profiles` oder `auth.users` (außerhalb des Schemas `auth`) macht einen Test rot.
 - [ ] tsc, alle Testskripte, Proben und next build grün.

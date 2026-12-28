@@ -13,6 +13,7 @@ Plan: `hg/implementation_plan/ath-j84.md` · Branch `task/ath-j84-konto-mit-eint
 - 28.12.2026 critical 1 (deep)
 - 28.12.2026 frontend 2 (critical 1, Befund a und Reha-Ziele)
 - 28.12.2026 storage 2 (critical 1: Kontrollen sehen auth.users und andere Schemas; Grenzen benennen)
+- 28.12.2026 critical 2 (deep, nur 4799bab..bc58361)
 
 ### Cross-agent adjustments
 
@@ -587,3 +588,128 @@ Blocked tool calls: none
 
 
 **Lead, Wortlaut danach:** In `PlayersManager` heisst es fuer Athleten jetzt „Unwiderruflich gehen alle Daten mit: Training, Diagnostik, Monitoring, Zyklus und die gesamte Verletzungsakte, …“ (die Liste nannte die Zyklusdaten nicht).
+
+## Storage report — ath-j84, Durchgang 2 (Critical review Runde 1: Kontrollen und benannte Grenzen)
+
+### Did
+
+Geänderte Dateien im Worktree (nichts committet; `git diff --stat`: 5 Dateien, 141 +, 29 −). Was 0167 tut, hat sich nicht geändert.
+
+1. **`scripts/test-migrations.mjs` Abschnitt 8** (statischer Test):
+   - `auth.users` ist ein Ziel wie `profiles`. Mit cascade, set null oder set default darf nur stehen, was in der neuen Liste `AUTH_USERS` steht, also nur `profiles.id` (cascade). Steht ein Eintrag der Liste nicht im Endstand, meldet der Test „Liste veraltet“.
+   - Der Parser liest Tabellen mit Schema: `create table`, `alter table` und `drop table` mit `schema.tabelle`. Der Schlüssel heißt dann `schema.tabelle.spalte`, bei `public` wie bisher ohne Schema. `rename to` bleibt im Schema der Tabelle.
+   - Tabellen im Schema `auth` selbst sind ausgenommen (siehe unten, Nachbesserung).
+   - Fünf neue Selbsttestzeilen:
+     - auth.users, kaputt: „neue Spalte mit cascade auf auth.users“;
+     - auth.users, heil: „neue Spalte auf auth.users ohne Löschregel ist erlaubt“;
+     - die Ausnahme: „Tabelle des Anmeldedienstes (Schema auth) mit cascade ist ausgenommen“;
+     - anderes Schema, kaputt: „Tabelle in anderem Schema, cascade auf profiles“;
+     - anderes Schema, heil: „… ohne Löschregel ist erlaubt“.
+     Dazu ist im „heilen Stand“ jetzt auch `profiles.id → auth.users` cascade erlaubt.
+   - Die Ergebniszeile nennt beide Zahlen: 80 auf profiles, 1 auf auth.users.
+   - Im Kopf stehen die beiden Grenzen aus Auftrag 2 und `set schema` als weitere Lücke nur des statischen Tests.
+2. **`scripts/sicherheit/loeschregeln.mjs`:**
+   - neue Liste `AUTH_USERS` (`profiles.id` → cascade), mit dem Satz, dass die Tabellen des Anmeldedienstes nicht darin stehen und nicht geprüft werden;
+   - im Kopf „WAS BEIDE PRÜFUNGEN NICHT SEHEN“: eine Kaskade über einen Auslöser und eine zweite Stufe unter einer „eigen“-Tabelle.
+3. **`scripts/sicherheit/angriffe.mjs` Abschnitt 14A** (Katalog). Geändert nur mit zwei Ersetzungsskripten, die einen exakten Text tauschen (`ersetze14-2.mjs` mit 6 Stellen, `ersetze14-2b.mjs` mit 3 Stellen). Gelesen habe ich die Datei nur ab Zeile 1490.
+   - Die Abfrage nimmt `confrelid = 'auth.users'` mit auf.
+   - `katalogFehler` prüft auth.users wie profiles gegen `AUTH_USERS`, ohne die Tabellen im Schema `auth`.
+   - Die Katalogzeile nennt beide Zahlen.
+   - Drei neue Selbsttestzeilen: cascade auf auth.users (kaputt), auth.users ohne Löschregel (heil), Tabelle in anderem Schema (kaputt; der Katalog sah diesen Fall schon vorher).
+   - Der Kopf von 14A nennt die Ausnahme und die zwei Grenzen.
+4. **`supabase/migrations/0167_konto_mit_eintraegen.sql`**, nur Kommentarzeilen, 12 Zeilen eingefügt, keine gelöscht. Unter GRENZEN steht jetzt: Die Athletin kann für jedes Betreuerkonto, dessen Kennung sie kennt, eine `revoke`-Zeile schreiben und es so unlöschbar machen. Die Prüfung der Zuständigkeit (`cycle_staff_zustaendig`) gibt es erst mit 0133, die im Fahrplan später läuft, darum Befund ath-as7. Ein Verweis darauf steht an der Einfügeregel.
+5. **`docs/grosses-update.md`:**
+   - Abschnitt „0167“: Lokal lief 0167 nur auf dem Stand nach 0166. Vor dem großen Update wird der ganze Ablauf in Fahrplanreihenfolge durchgespielt, mit 0167 an ihrem Platz (Bead ath-pz7.22). Ein Verweis darauf steht im Absatz „0167 kam danach dazu“.
+   - Die doppelte Tabellenzeile nach Schritt 1 ist weg: Die Zeile „… der 25 …“ ist gestrichen, „… der 24 …“ bleibt. Nachgerechnet mit Node aus dem Block `schritt-1`: 35 Zeilen (0133–0167); 11 haben eine eigene Tabellenzeile (0133, die sieben von main, 0148, 0150, 0160), bleiben 24.
+   - Zusätzlich, nicht beauftragt, aber derselbe Satz wie in 0167 (sonst „halb umgestellt“): Unter „Nicht Teil, offen“ steht jetzt der revoke-Weg mit ath-as7.
+
+### Why
+
+- **Nachbesserung: Tabellen im Schema `auth` sind ausgenommen.** Meine Vorhersage war hier falsch, und ich habe das in `erwartung-storage-2.md` nachgetragen.
+  - Der erste heile Lauf von angriffe.mjs nach der Änderung war rot, mit 4 von 1081. Der Katalog sieht **9** Schlüssel auf `auth.users`, nicht 1.
+  - Die 8 weiteren gehören dem Anmeldedienst selbst: `auth.identities`, `sessions`, `mfa_factors`, `one_time_tokens`, `oauth_consents`, `oauth_authorizations`, `webauthn_credentials`, `webauthn_challenges`, alle cascade.
+  - Diese Tabellen gehören zum Anmeldekonto, und ihre Liste wechselt mit der Version des Dienstes. Sie in `AUTH_USERS` aufzuzählen, hätte die Probe an die lokale Version gebunden; die echte Datenbank kann eine andere haben (ungeprüft).
+  - Damit beide Kontrollen dieselbe Regel haben, nimmt der statische Test sie ebenso aus.
+  - Folge: Eine Migration, die selbst eine Tabelle in `auth` mit cascade anlegt, sieht keine der beiden Prüfungen. Das ist im Kopf beider Dateien benannt.
+- **Ein Ziel `auth.users` statt einer zweiten Liste je Spalte:** Was mit dem Anmeldekonto geht, soll auf `profiles` zeigen und dort mit Grund in der Liste stehen. `AUTH_USERS` hält nur die eine Ausnahme fest.
+- **`no action`/`restrict` auf auth.users bleiben erlaubt**, wie bei profiles: Sie halten das Konto, nichts geht verloren.
+
+### Interface
+
+- `scripts/sicherheit/loeschregeln.mjs` exportiert neu `AUTH_USERS: Map<"tabelle.spalte", "cascade"|"set null">`, heute nur `profiles.id → cascade`. Beide Kontrollen lesen sie.
+- Für backend und frontend ändert sich nichts: keine Tabelle, Spalte, Regel oder Funktion der Datenbank ist neu oder anders.
+
+### Evidence
+
+Gelaufen gegen die lokale Datenbank: entwicklung-Stand, 166 Migrationen und Demodaten, dann `supabase migration up` → `Applying migration 0167_konto_mit_eintraegen.sql… Migrations applied`. Alle Ausgaben liegen im Scratch.
+
+1. **Vorhersage vor jedem Lauf:** `erwartung-storage-2.md`, mit dem nachgetragenen Abschnitt „FALSCH VORHERGESAGT“.
+2. **Baseline nach 0167, Dateien noch unverändert:** `v2-heil-vorher.txt`, `OK – 1078 Proben`.
+3. **Statischer Test, Mutanten an der Kopie** (`kopie/`: test-migrations.mjs, loeschregeln.mjs, Migrationen, src, Fahrplan; jede Mutante als erfundene `0168_mutante.sql`, der ganze Test als eigener Prozess, Skript `ms2-mutanten.mjs`):
+   - **vorher** (`ms2-vorher.txt`): MA1, MA2 und MA3 je Exit 1, aber 0 FAIL in Abschnitt 8. Die einzige FAIL-Zeile ist der Fahrplan („0168_mutante.sql steht weder in der Marke …“). Abschnitt 8 war also blind, wie vorhergesagt.
+   - **nachher** (`ms2-nachher.txt`): heil Exit 0, `OK – 505`. Jede Mutante Exit 1, mit genau einer FAIL-Zeile in Abschnitt 8:
+     - MA1 `zz_m1.wer: cascade auf auth.users (0168_mutante.sql)`, Zählung „80 auf profiles, 2 auf auth.users“;
+     - MA2 `templates.zz_m2: cascade auf auth.users`;
+     - MA3 `zz_s.befund.wer: cascade auf profiles, nicht in der Liste`, „81 auf profiles, 1 auf auth.users“.
+     Daraus folgt der heile Endstand des Parsers: 80 auf profiles und 1 auf auth.users, gleich dem Katalog.
+4. **Zähne der neuen Selbsttestzeilen im statischen Test** (`ms2-selbst.txt`): Die Prüfung selbst in der Kopie wurde kaputt gemacht, je ein Lauf. Jedes Mal genau 1 FAIL, und zwar die vorhergesagte Zeile:
+   - SA (auth.users-Schleife liest ein Ziel, das es nicht gibt) → „neue Spalte mit cascade auf auth.users“;
+   - SB (`create table` wieder nur ohne Schema) → „Tabelle in anderem Schema, cascade auf profiles“;
+   - SC (Ausnahme für Schema auth entfernt) → „Tabelle des Anmeldedienstes (Schema auth) …“.
+   Danach wurde die Kopie wiederhergestellt (`true`).
+5. **Katalog in angriffe.mjs, Mutanten über `--mutante14`** (zurückgerollt, Skript `m14-2-laeufe.mjs`):
+   - **vorher, alte Datei** (`m14-2-vorher-*.txt`): MA1 und MA2 `OK – 1078` (blind). MA3 3 rot: die Katalogzeile mit `zz_s.befund.wer: cascade auf profiles, nicht in der Liste` und die zwei Selbsttests mit erwarteter Meldung null. Wie vorhergesagt.
+   - **erster heiler Lauf nachher:** rot, die 8 auth-Tabellen (siehe Why). Dann die Nachbesserung.
+   - **heil nachher** (`v2-heil-nachher.txt`): `OK – 1081 Proben`, Exit 0. Die Katalogzeile: „80 Schlüssel auf profiles, 1 auf auth.users außerhalb des Schemas auth“. Alle 12 Katalog-Selbsttests „geht“.
+   - **nachher, Mutanten** (`m14-2-nachher-*.txt`): Jede Mutante hat genau 4 rote Proben, wie vorhergesagt:
+     - MA1 Katalog `zz_m1.wer: cascade auf auth.users …`;
+     - MA2 `templates.zz_m2: cascade auf auth.users …`;
+     - MA3 `zz_s.befund.wer: cascade auf profiles, nicht in der Liste`.
+     Dazu kommen bei allen dreien die drei Selbsttests mit erwarteter Meldung null. Die Abschnitte B und C und alle anderen Proben blieben grün.
+   - Zähne der neuen Katalog-Selbsttestzeilen: **nicht** an der Prüfung selbst mutiert. Eine Kopie von angriffe.mjs trüge die Demo-Anmeldedaten vom Kopf in den Scratch. Gegenprobe ist MA1 mit der alten Datei: Dieselbe SQL wie die Zeile „neue Spalte mit cascade auf auth.users“, nur mit anderem Tabellennamen, lief mit der alten Prüfung grün durch.
+   - Nach allen Läufen ist kein Objekt der Mutanten in der Datenbank: `zz_s`/`zz_kat_s` 0, `zz_m1`/`zz_kat` 0, `templates.zz_m2`/`zz_wer` 0 (`docker exec … psql`).
+6. **Nur Kommentare in 0167** (`nur-kommentare.mjs`, HEAD gegen Worktree, ohne ganze Kommentarzeilen und ohne Leerzeilen):
+   - Ergebnis „Abweichung ohne Kommentarzeilen: keine (leer)“, Exit 0. Codezeilen 355 → 355, Kommentarzeilen 282 → 294.
+   - Gegenprobe mit einer eingefügten Codezeile `select 1;` (nur im Speicher): Exit 1 mit Abweichung.
+   - `git diff --stat`: 12 eingefügt, 0 gelöscht.
+   - 0167 habe ich nicht neu eingespielt, weil nur Kommentare geändert sind.
+7. **`node scripts/test-migrations.mjs`:** `OK – 505 Pruefungen gruen (167 Migrationen)`. Vorher waren es 500; dazu kommen 5 neue Selbsttestzeilen.
+8. **`node scripts/check.mjs`** mit den Filtern `migrations`, `loeschen`, `akte-schreibwege`, `belege`, `analyse-rechte`, `sicherheit`. Das sind die Skripte, die die geänderten Dateien, den Migrationsordner oder docs lesen (grep). Nach der letzten Änderung meldete jeder Lauf „GRUEN – tsc und 1 Testskripte“.
+9. Nicht gelaufen, wie verlangt: die ganze Suite und `next build`. `scripts/datenschutz/pruefe.mjs` lief nicht, weil sich an Rechten und Regeln nichts geändert hat.
+
+**Was die Kontrollen jetzt fangen, eng gefasst:** Für die geprüften Schreibweisen (Spalte in `create table`, `add column`) fängt jede der beiden Kontrollen jetzt eine neue Spalte mit cascade auf `auth.users` außerhalb des Schemas `auth`. Der statische Test fängt zusätzlich eine Tabelle in einem anderen Schema mit cascade auf `profiles`.
+
+**Was beide weiter nicht sehen** (in den Köpfen benannt):
+- eine Kaskade über einen Auslöser;
+- eine zweite Stufe unter einer „eigen“-Tabelle;
+- Tabellen im Schema `auth`.
+
+Nur der statische Test sieht zusätzlich nicht: `set schema` (neu benannt), dynamisches SQL, Dateien außerhalb der Migrationen.
+
+### Questions raised
+
+- **Kriterium 6 (Lead):** Wie critical schreibt, ist Kriterium 6 für Betreuerkonten durch den revoke-Weg nur eingeschränkt erfüllt. Die Grenze ist jetzt in 0167 und im Fahrplan benannt. Das Kriterium enger zu fassen und das Streichen zu vermerken, ist Sache des Leads (team:conventions A); in meinem Auftrag stand es nicht.
+- **Dritter Weg aus critical (Physio-Termine mit `status` done/cancelled durch die Athletin, 0139) und `physio_appt_delete`:** nicht in diesem Durchgang, auch nicht als Grenze in 0167 benannt. Bitte bei ath-as7 oder als eigenen Befund führen.
+- **Die 8 auth-Tabellen:** Ob die echte Datenbank dieselben hat, ist eine Vermutung; ich kann sie nicht prüfen. Für die Prüfung spielt es keine Rolle, weil Schema `auth` ausgenommen ist. Diese Abfrage zeigt sie: `select c.conrelid::regclass::text, c.confdeltype from pg_constraint c where c.contype = 'f' and c.confrelid = 'auth.users'::regclass order by 1;`
+- Für die Records: Der Kopf von 14A verweist weiter auf `erwartung-storage-1.md`. Die Vorhersage dieses Durchgangs heißt `erwartung-storage-2.md`, eine Zeile dazu könnte der docs-Durchgang ergänzen.
+
+### Blockers
+
+Keine.
+
+### Blocked tool calls
+
+none
+
+### Reste
+
+- Im Worktree stehen nur die fünf genannten Dateien.
+- Lokale Datenbank: 0167 ist eingespielt, keine Mutante steht mehr (geprüft, siehe Evidence 5).
+- Neu im Scratch, nichts gelöscht:
+  - `erwartung-storage-2.md`, `ma1.sql`, `ma2.sql`, `ma3.sql`;
+  - `ms2-mutanten.mjs`, `ms2-selbst.mjs`, `ms2-vorher.txt`, `ms2-nachher.txt`, `ms2-selbst.txt`;
+  - `m14-2-laeufe.mjs`, `m14-2-vorher-ma{1,2,3}.txt`, `m14-2-nachher-ma{1,2,3}.txt`, `m14-2-{vorher,nachher}-zusammenfassung.txt`;
+  - `v2-heil-vorher.txt`, `v2-heil-nachher.txt` (die erste rote Fassung ist mit dem zweiten Lauf überschrieben; ihre Zeilen stehen oben unter Why);
+  - `ersetze14-2.mjs`, `ersetze14-2b.mjs`, `nur-kommentare.mjs`;
+  - `kopie/` mit `scripts/test-migrations.mjs`, `scripts/sicherheit/loeschregeln.mjs`, `supabase/migrations`, `src`, `docs/grosses-update.md`. **Ohne** angriffe.mjs. `0168_mutante.sql` ist wieder entfernt.
+- Für die Records: Die Dateien oben außer `kopie/` enthalten keine Schlüssel und keine Passwörter. Die angriffe-Ausgaben sind Probenzeilen wie in Durchgang 1.
