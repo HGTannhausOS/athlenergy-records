@@ -6,6 +6,7 @@
 - 28.12.2026: backend 1
 - 28.12.2026: critical Diff Runde 1 (deep)
 - 28.12.2026: backend 2 (fuenf Befunde h aus Runde 1)
+- 28.12.2026: critical Diff Runde 2 (Fixes)
 
 ### Specialist reports
 
@@ -113,6 +114,78 @@ Blocked tool calls: none. Kein Aufruf wurde verweigert. Abweichung von der Sitzu
 #### Anmerkung des Leads
 
 Der Hinweis, `import-actions.importiere` und `gespeicherteWerte` prueften die Mannschaft nicht, stimmt nicht: beide rufen `teamAbsageFuer` (Zeilen 61 und 204), also die Seh-Regel, nicht die Planregel. Uebungswahl und Import stehen schon in ath-nbe.
+
+## Backend report — ath-yjo.1 (Pass 2: Befunde F1–F5 aus critical Runde 1)
+Did:
+- **F1 `deleteBlock` / `reactivateBlockPlans`** (`src/app/admin/blocks/actions.ts`, `src/lib/auth/planZugang.ts`):
+  - Der Lader liefert jetzt neben `ausgelasseneMitglieder` auch `ausgelassenePlaene` (die Pläne dieser Mitglieder in den Blöcken des Aufrufs).
+  - Neu: `weiterAlsEinzelplanSatz({ athleten, plaene })` in `planZugang.ts`, z. B. „ Die 2 Pläne von 1 Athlet, der nicht mehr in einer Mannschaft ist, für die du planst, laufen als Einzelpläne weiter.“ `deleteBlock` hängt ihn in **beiden** Zweigen an (statt `ausgelassenSatz`, „Nicht geändert …“ war dort falsch).
+  - Im Zweig ohne „Pläne löschen“ zählt die Zahl jetzt sichtbare und ausgelassene Pläne: `plans.length + ausgelassenePlaene`, mit Einzahl und Mehrzahl („1 Plan läuft als Einzelplan weiter“ / „n Pläne laufen als Einzelpläne weiter“). Vorher stand „Plan/Pläne“, und die Zahl war um die ausgelassenen zu klein.
+  - Neu: `nurAusgelasseneSatz(n)`. `reactivateBlockPlans` sagt bei `plans.length === 0 && ausgelasseneMitglieder > 0` jetzt „Nichts geändert: Dieser Block hat nur Pläne von n Athleten, die nicht mehr in einer Mannschaft sind, für die du planst.“ statt „Dieser Block hat keine Pläne.“ plus Satz. Ohne ausgelassene Mitglieder bleibt „Dieser Block hat keine Pläne.“
+- **F2 Zählung** (`planZugang.ts`): `ausgelasseneMitglieder = new Set(ausgelassen.map((m) => m.player_id)).size`, also Athleten statt Pläne. Der Satz lautet „… der/die nicht mehr in einer Mannschaft ist/sind, für die du planst“ und ist damit auch für einen Athleten ohne Mannschaft wahr. Die gemeinsame Wortfolge steht einmal in `wer(n)` und gilt für alle drei Sätze.
+- **F3 mechanischer Test** (`scripts/test-plan-zugang-aufrufe.mjs`):
+  - A3: Ausgewählt wird jeder Export: `export (async) function` und `export const|let|var NAME = …`. Pfeil- und Funktionsausdrücke werden mit Rumpf oder Ausdruck gelesen, auch mit Typ, der `=>` enthält. Ein Export, der keine lesbare Funktion ist, wird rot. `export { … }`, `export default`, `export *` und `export class|enum` werden ebenfalls rot.
+  - A2: Nach `if (!x.ok)` muss sofort `return` folgen; `{ return` gilt auch.
+  - A4: Bindung und Auswertung müssen auf der obersten Ebene des Rumpfs stehen. Eine neue Ausnahmeform `{ zweig: Grund }` erlaubt nur diesen einen Punkt. `setWarmupDone` steht mit Grund in der Liste: Der Selbst-Zweig hat keinen Betreuer, der Tag wird danach in beiden Zweigen gegen den Athleten geprüft. Bei `return guarded(async () => { … })` zählt die oberste Ebene des Rückrufs (nur in genau dieser Form). `guarded` ruft ihn immer genau einmal, und so prüfen `loadDayTemplate` und `loadWeekTemplate` heute. Steht vor dem `return guarded` noch etwas, wird es rot.
+  - A5: Benannte Pfeil- und Funktionsausdrücke (`const weg = async () => …`) zählen auf jeder Ebene in `schreiber`. Mehrfache Namen werden als Liste geführt. Importe werden aus `@/…` und relativ (`./`, `../`) aufgelöst, nicht mehr nur aus `@/lib/`.
+  - Je Form Selbsttests: künstliche Fälle und je eine Mutante an der echten Aktion `archiveBlock` (A2, A3, A4, A5). Jeder Fall liest das Urteil und prüft, dass die Bilanz rot wird.
+  - Der Kopf nennt die neuen Regeln und was der Test weiter nicht sieht: Namensraum-Import, zweite Importebene, Pfeil mit Objekttyp als Rückgabetyp.
+- **F4 Lader-Test** (`scripts/test-plan-zugang.mjs`):
+  - Neue Fälle: „AT: eigene Alternative aus einem anderen eigenen Plan“ (L2, neue Zeile `alt-a2` an `xa2`); „unbekannter Plan/Tag/Plan-Übung/Alternative/Block“ je einmal; ein zweiter, archivierter Blockplan des Wechslers (`pwalt`) mit dem Ergebnis 1 Athlet und 2 Pläne; ein Block `blkOhne` mit zwei Plänen des Athleten ohne Mannschaft mit dem Ergebnis 1 Athlet und 2 Pläne (Admin 0/0); Satz-Fälle für alle drei Sätze.
+  - Neue Mutanten in der Liste: L2 (Alternativen ohne `imPlan`), L5 (Blöcke ohne Vollständigkeit), dieselbe Vollständigkeit für Pläne, Tage, Plan-Übungen und Alternativen, und „Pläne statt Athleten gezählt“. Die vorhandene Mutante „Mitglieder gesperrt statt gezählt“ ist an die neue Rückgabe angepasst.
+  - `scripts/test-team-zugang.mjs:172-177`: Der Kopfsatz sagt jetzt, dass die Matrix ihre Erwartung mit einer kurzen Fallunterscheidung rechnet, also einer zweiten Abschrift, und dass die Gegenproben darunter feste Werte haben.
+- **F5 Stücke** (`src/lib/actionGuard.ts`, `src/app/admin/plans/actions.ts`):
+  - Neu: `Schritte.stueckweise(ids, schreib, was, { einheit, groesse = 150 })`. Scheitert ein späteres Stück, kommt der geschriebene Teil gezählt ins Protokoll, und die Aktion bricht ab: „Teilweise gespeichert: Gruppe auflösen: 150 von 156 Übungen. Nicht: Gruppe auflösen, übrige 6 Übungen fehlgeschlagen: …“. Scheitert das erste Stück, bleibt es bei „Nicht gespeichert. Gruppe auflösen fehlgeschlagen: …“, und kein weiteres Stück wird gesendet. Geht alles gut, steht ein Schritt im Protokoll; bei leerer Liste keiner.
+  - `ungroupTrainingExercises` und `updateTrainingGroup` rufen `stueckweise`. Die lokale Funktion `inStuecken` und der Import `type DbFehler` sind entfernt. Das Update-Objekt steht weiter wörtlich beim Aufrufer (`test-e1rm-tausch`).
+  - Tests in `scripts/test-actionguard.mjs`: 9 Prüfungen (156 → 150 + 6; erstes, zweites und drittes Stück scheitert; ohne Antwort; Einzahl; leer; Schritt danach).
+- **Folgeänderung, nötig für die neue Rückgabeform:** Die Attrappen von `pruefePlanZugang` in `scripts/test-belegung.mjs:1038` und `scripts/test-einheit-datum.mjs:99` geben jetzt auch `ausgelassenePlaene: 0` zurück. Ohne das läse `deleteBlock` dort `undefined` (ohne „Pläne löschen“ wäre die Zahl `NaN`).
+
+Why:
+- F1/F2: Ein Satz über den Zustand muss in jedem Zweig wahr sein (Satz 3, Regel der Meldungen in lib/actionGuard). Beim Löschen ändert der Fremdschlüssel auch die Pläne, die der Nutzer-Client nicht sieht. Darum braucht `deleteBlock` einen eigenen Satz und die Planzahl aus dem Lader: Nur der liest über den Admin-Client.
+- F3: Kriterium 4 („Eine neue Aktion ohne Prüfung macht einen Test rot“) galt nur für eine Form. Jede Regel hat jetzt einen Selbsttest, und an der echten Aktion zeigt eine Mutante, dass der Test an dieser Form rot wird. Die Ausnahme für `setWarmupDone` ist auf den Zweig beschränkt (`{ zweig }`), damit sie keine andere Lücke deckt. Ein Selbsttest belegt das.
+- F5: Der Zähler steht in `Schritte`, weil dort das Protokoll entsteht. So ist er ohne Datenbank testbar; `plans/actions.ts` lädt kein Testskript.
+- Bewusst nicht geändert (Auftrag „nichts anderes“), aber dieselbe Form wie F1: `src/app/admin/blocks/week-actions.ts:138` `copyBlockWeek` meldet ohne Auswahl „Keine Athleten gewählt.“, wenn alle Mitglieder ausgelassen sind (`frame.plans` leer). Dann hängt auch kein `ausgelassenSatz` an. Vorschlag: dieselbe Weiche mit `nurAusgelasseneSatz` → Befund für den Lead (Klasse h: Wortlaut, Daten unberührt).
+
+Evidence (alle im Worktree, nacheinander):
+- `node scripts/test-plan-zugang.mjs` → „OK – 120 Pruefungen gruen.“ (vorher 99). Darin rote Mutanten mit genau der genannten Prüfung (der Test liest, welche): L2 → „AT: eigene Alternative aus einem anderen eigenen Plan“; L5 → „AT: unbekannter Block“; Pläne/Tage/Übungen/Alternativen ohne Vollständigkeit → die jeweilige „unbekannt“-Prüfung; Zählung → „AT: Block mit zwei Plänen eines Athleten ohne Mannschaft: ein Athlet, zwei Pläne“. Erster Lauf nach der Änderung rot: „Mutation „Mitglieder gesperrt statt gezählt“ greift“, weil der Ersetzungstext alt war. Angepasst, danach grün.
+- `node scripts/test-plan-zugang-aufrufe.mjs` → „OK – 52 Pruefungen gruen, 112 Aktionen.“ (vorher 20 Prüfungen, 112 Aktionen; die Zahl der Aktionen ist gleich, heute gibt es keine Exportform außer `export async function`).
+  - Zwischenstand ohne die `guarded`-Regel und ohne die Ausnahme: rot mit genau drei Lücken: `loadDayTemplate` und `loadWeekTemplate` („Prüfung nur in einem Zweig“, Prüfung im `guarded`-Rückruf) sowie `setWarmupDone` (Selbst-Zweig). Die ersten beiden löst die `guarded`-Regel, das dritte die Ausnahme `{ zweig }`. Sonst gab es keinen Fehlalarm im heutigen Code.
+  - Mutanten an den Regeln des Tests selbst (Kopien im Scratch, Läufer `mutiere-aufrufe.mjs`), alle Exit 1:
+    - T1, A2 aus → die 2 künstlichen A2-Fälle und die Mutante an archiveBlock samt Bilanz werden rot.
+    - T2, A4 aus → 4 künstliche A4-Fälle, die archiveBlock-Mutante samt Bilanz und „keine verwaiste oder überholte Ausnahme“ werden rot (setWarmupDone gälte dann als oben geprüft).
+    - T3, `export const` nicht gewählt → 5 künstliche A3-Fälle und die archiveBlock-Mutante samt Bilanz werden rot.
+    - T4, `export {}`/`default` nicht gewählt → der Fall „export { … } und export default sind rot“ wird rot.
+    - T5, keine Pfeil-Helfer → 3 künstliche A5-Fälle und die archiveBlock-Mutante samt Bilanz werden rot.
+    - T6, keine relativen Importe → „Schreiben über einen relativen Import“ wird rot.
+    - T7, `guarded` nicht durchschaut → „keine Aktion ohne Mannschaftsprüfung“ (loadDayTemplate, loadWeekTemplate) und der guarded-Selbsttest werden rot.
+- `node scripts/test-actionguard.mjs` → „OK – 108 Pruefungen gruen“; davor und danach stehen zwei Zeilen „Server-Action fehlgeschlagen: unbenannt Error“ (Protokoll des Moduls). Mutanten in `src/lib/actionGuard.ts`, je ein Lauf, danach mit Edit zurückgesetzt:
+  - M1, altes `inStuecken`-Verhalten (`this.muss` je Stück): 5 rot, darunter „Stücke: zweites scheitert – n von m“ mit genau der Meldung aus critical F5: „Teilweise gespeichert: Gruppe auflösen. Nicht: Gruppe auflösen fehlgeschlagen: …“.
+  - M2, ohne Abbruch nach dem gezählten Teil: 4 rot.
+  - Nach dem Zurücksetzen wieder 108 grün. `git diff src/lib/actionGuard.ts` zeigt nur die neue Methode.
+- `node scripts/test-team-zugang.mjs` → „OK – 87 Pruefungen gruen.“
+- `node scripts/test-schreibpruefung.mjs` → „OK – 49 Pruefungen gruen (587 Dateien, 1744 Funktionen; 48 Aktionsdateien, 0 Ausnahmen).“
+- `node scripts/test-e1rm-tausch.mjs` → „OK – 172 Pruefungen gruen.“
+- Weitere Skripte, die eine geänderte Datei laden (`grep` nach actionGuard, planZugang, blocks/plans-Aktionen):
+  - `test-belegung.mjs` → „belegung: 249/249 Prüfungen bestanden“;
+  - `test-einheit-datum.mjs` → „285 Prüfungen bestanden“;
+  - `test-loeschen.mjs` → „OK – 290“;
+  - `test-rail.mjs` → „OK – 90“;
+  - `test-aktiv-schalten.mjs` → „OK – 37“;
+  - `test-tracker-umhaengen.mjs` → „319 Pruefungen ok“.
+  - Die Zeilen „Server-Action fehlgeschlagen: …“ in belegung und einheit-datum stammen aus gewollten Fehlerfällen; beide Skripte melden grün.
+- `npx tsc --noEmit` → keine Ausgabe, Exit 0.
+- Nicht gelaufen (Auftrag): `check.mjs`, `next build`, Stapel und lokale Datenbank, device. Die Meldungen von `deleteBlock` und `reactivateBlockPlans` sind nur über die Sätze im Lader-Test belegt. Die Aktionen selbst lädt kein Testskript mit gewechseltem Mitglied: `test-belegung` prüft `deleteBlock` nur mit `ausgelasseneMitglieder: 0`.
+- Hinterlassen:
+  - im Scratch `mutiere-aufrufe.mjs` und `mutante-aufrufe.mjs`;
+  - im System-tmpdir die Ordner `plan-zugang-*` (2 Läufe) und `guard-*` (4 Läufe), die die Skripte selbst bei jedem Lauf anlegen.
+  - Im Worktree nichts außer den 10 geänderten Dateien (`git status --short`).
+- Für den docs-Durchgang: `Schritte.stueckweise` ist eine neue Antwort auf „Wie wird eine lange Kennungsliste geschrieben, und was sagt die Meldung bei einem Teilfehler?“ (`lib/actionGuard`). Eine Zeile in `ARCHITEKTUR.md`, falls sie dort fehlt.
+
+Questions raised: none
+
+Blockers: none
+
+Blocked tool calls: none
 
 ### Review
 
