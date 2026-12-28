@@ -598,3 +598,9 @@ Skript: `evidence/ath-04b/browser-einwilligung.mjs`. Athletiktrainer am iPad que
 - 1. Mannschaft, volljaehrig: anfordern, selbst zeichnen, Widerruf durch den Verein, danach neuer Link mit Formular.
 - Im ersten Lauf zwei rote Zeilen, beide falsche Erwartungen des Skripts: Der Beleg ist ein Word-Dokument (beleg/route.ts:115), und der Widerruf ueber den Link legt zusaetzlich eine Nachweiszeile an (consent-actions.ts:553-571). Im abgelegten Skript berichtigt, nicht erneut gelaufen.
 - Nicht gemessen: erneutes Zeichnen nach einem Widerruf; Physio und Trainer auf der Seite; `next build` Ausgang 0 an 406514c.
+
+### Review Runde 2
+An 406514c: concerns, 1 Klasse b, 5 Klasse h, keine Klasse a. Voller Bericht: `evidence/ath-04b/critical-2.md`. F2, F3 und F5 aus Runde 1 halten.
+- N1 (b): Fahrplan 0160-A nennt Geburtsdatum und Textfassungen nicht, an denen der Export auch haengt → storage 4.
+- N2 bis N5 (h): Wortlaut, Sicherungsabfrage, Aufrufkette, Exportprotokoll → storage 4, vom Lead geprueft.
+- N6 (h, ausserhalb des Diffs): selbst gegebene Einwilligung eines Minderjaehrigen wird mit 18 wirksam → Befund, wartet auf HG.
