@@ -5,6 +5,8 @@ Plan: `hg/implementation_plan/ath-a3f.md` · Branch: `task/ath-a3f-akte-sperren`
 ### Dispatched
 - 28.12.2026 storage 1 (ganzer Abschnitt)
 - 28.12.2026 critical 1 (deep)
+- 28.12.2026 backend 1 (critical 1, Befund a: Briefing)
+- 28.12.2026 storage 2 (critical 1, Befunde a und h)
 
 ### Specialist reports
 ## Storage report — ath-a3f (Durchgang 1; ath-d1v und ath-4ln eingefaltet)
@@ -264,3 +266,63 @@ Blocked tool calls: `grep -rnE "const (payload|patch)\b|= supabase\.from\(|= sb\
 - Befunde h zu `angriffe.mjs` (zwei) und `test-akte-schreibwege.mjs`: storage 2.
 - Standardvorlage anlegen durch den Admin: Bedingung bleibt wie im Plan (0078); storage 2 nennt die Grenze im Kopf und im Fahrplan. Wird HG am Gate B genannt.
 - Außerhalb: Kaskade beim Löschen eines Betreuerkontos → Befund-Bead.
+
+
+## Backend report — ath-a3f (Durchgang 1, Befund a aus critical 1)
+
+Did:
+- **`src/lib/briefing/load.ts`**: In der Abfrage auf `rehab_plan_checks` (offene Verletzung, letzte 14 Tage) steht jetzt zusätzlich `.eq("player_id", playerId)` neben `.eq("injury_id", openInj.id)`. Dazu ein Kommentar, der das Warum und den Vorfall nennt: critical ath-a3f, 3 von 3 Haken eines Trainers im Briefing. Damit zählen `physio.adherenceDone`, die Spur „Reha-Plan“ (grüne Tage) und deren Anzeige `x/14` nur noch Haken des Athleten, dessen Kurzakte es ist. Die Zahl der Abfragen ändert sich nicht, es kommt nur ein Filter dazu.
+- **`scripts/test-briefing-load.mjs`** (neu, `check.mjs` findet es von selbst): Es gab kein Testskript für den Lader. `test-akte-protokoll.mjs` ersetzt `loadPlayerBriefing` durch eine Attrappe, und `test-briefing-verdict.mjs` prüft nur `verdict.ts`. Das neue Skript lässt den **echten** `loadPlayerBriefing` gegen eine Attrappe des Supabase-Clients laufen:
+  - Die Attrappe wendet die Filter `eq`, `neq`, `gte`, `lte`, `in`, `is` so an wie PostgREST, dazu `order`, `limit`, `range`, `maybeSingle` und `head`/`count`.
+  - Eine Methode, die sie nicht kennt, wirft. So kann sie keinen Filter stillschweigend übergehen.
+  - Ersetzt sind nur die Server-Clients (werfen), `getStaffCycleFlag` und `loadWeekBoard` (holen eigene Clients).
+  - Bestand: Athlet A mit offener Verletzung, 2 eigene Haken (heute, vor 3 Tagen) und Schmerz 2 von heute. Dazu von Trainer T an A's Verletzung 3 Haken an anderen Tagen und Schmerz 8 (heute) und 9 (gestern). Die Tage kommen aus `heuteBerlin`/`addDays`, wie im Lader.
+  - Prüfung A: `adherenceDone` 2, `adherenceOf` 14, 2 grüne Spurtage, Anzeige „2/14“.
+  - Prüfung B: `painToday` 2, Schmerzreihe nur `[2]`.
+  - Prüfung C, zwei eingebaute Gegenproben: Je eine Kopie von `load.ts` ohne den `player_id`-Filter der Haken bzw. der Schmerzberichte muss A bzw. B rot machen. Greift die Ersetzung nicht mehr, weil der Quelltext umgebaut wurde, ist der Test rot.
+
+Why:
+- Befund a von critical 1 und die Zuteilung des Leads: Die Datenbankregeln (storage 2) sperren fremde Haken künftig nur für Nicht-Athleten. Ein Athlet, der die Kennung einer fremden Verletzung kennt (P9), und Zeilen, die schon in der Datenbank stehen, landen sonst weiter in der Therapietreue. Deshalb ist der Filter im Lader die zweite Schicht.
+- `injury_id` bleibt im Filter: Die Therapietreue gilt der offenen Verletzung.
+
+Interface:
+- Keine neue Funktion, kein neuer Typ. `PlayerBriefing.physio.adherenceDone` und die Spur `rehab` haben dieselbe Form wie vorher. Gezählt werden jetzt nur Zeilen mit `player_id` = Athlet.
+- Sichtbar: Nur wer heute fremde Haken an einer Verletzung hat, sieht eine kleinere Zahl. Lokal gibt es 0 Haken (storage 1, `0166-zahlen`). Ob es in der echten Datenbank solche Haken gibt, ist eine Vermutung, ich kann sie nicht prüfen. Diese Abfrage bestätigt oder widerlegt sie, ohne etwas zu ändern: `select count(*) from rehab_plan_checks c join injuries i on i.id = c.injury_id where c.player_id <> i.player_id;`
+- Vorschlag an docs (nicht meine Datei): In `ARCHITEKTUR.md` die Briefing-Zeile um `scripts/test-briefing-load.mjs` ergänzen, falls dort Testskripte genannt werden.
+
+Leser von `rehab_plan_checks` und `pain_reports` in `src` (gefunden mit `grep -rn` und `grep -rln "plan_checks|pain_report|adherence" src`):
+| Stelle | liest | filtert nach | fremde Zeile als eigene? |
+|---|---|---|---|
+| `src/lib/briefing/load.ts:479` (jetzt) | `rehab_plan_checks` | `injury_id` + **`player_id`** (neu) | vorher ja (Befund a), jetzt nein, **behoben** |
+| `src/lib/briefing/load.ts:414` | `pain_reports` | `player_id` (+ Datum) | nein. Ein Bericht trägt als `player_id` den Eintragenden; Berichte anderer Konten an A's Verletzung erscheinen nicht. Jetzt durch Prüfung B und Gegenprobe gesichert |
+| `src/lib/akteData.ts:233` (`buildAkte`) | `pain_reports` | `player_id` | nein. Nicht geändert. `rehab_plan_checks` liest `buildAkte` nicht |
+| `src/app/training/page.tsx:216` / `:223` (Startseite des Athleten, Dienstzugang) | `pain_reports`, `rehab_plan_checks` | `player_id` = eigenes Profil **und** `injury_id` + heutiges Datum | nein. Nicht meine Datei, nur benannt; keine Änderung nötig |
+| `src/app/akte/actions.ts:885`, `:921` | schreiben (Upsert), lesen nicht | — | — |
+| `src/lib/briefing/verdict.ts`, `src/lib/briefing/types.ts`, `src/components/briefing/PlayerBriefingModal.tsx` | nur `adherenceDone` und `painToday` aus dem Lader | — | übernehmen den Wert des Laders, der jetzt stimmt |
+- Die übrigen Leser in `load.ts`, die nur nach `injury_id` filtern (`injury_phases`, `injury_todos`, `rehab_goals`, `physio_sessions`, `rehab_plan_items`, `rehab_test_results`), sind Einträge der Behandelnden an der Verletzung. Sie werden nicht als Angabe des Athleten gezeigt, darum gilt der Befund für sie nicht. Nicht geändert.
+
+Evidence:
+- `node scripts/test-briefing-load.mjs` mit Fix: „OK – 4 Pruefungen gruen (davon 2 Gegenproben)“.
+- **Mutante** an der echten Datei: In `load.ts` habe ich `.eq("player_id", playerId)` in der Haken-Abfrage mit Edit entfernt, also wie vor dem Fix. Lauf, Exit 1:
+  - `FAIL A. Therapietreue zählt nur Haken des Athleten — erwartet {"adherenceDone":2,…,"rehabNow":"2/14"} erhalten {"adherenceDone":5,…,"rehabGruen":5,"rehabNow":"5/14"}`
+  - `FAIL C. Haken ohne player_id: Ersetzung greift nicht`. Das ist gewollt: Der Filter, den die Gegenprobe entfernen will, fehlt.
+  - Danach habe ich den Filter mit Edit zurückgesetzt. Der Diff unten zeigt den Endstand.
+  - Rot wurde Prüfung A, also genau die gemeinte.
+- Bei diesem Mutantenlauf fiel eine Schwäche meiner eigenen Gegenprobe auf, und ich habe sie behoben: Das erste Suchmuster `[^;]*?` lief im Promise.all ohne `;` über die Haken-Abfrage hinaus und traf den `player_id`-Filter von `physio_recommendations`. Jetzt endet es vor dem nächsten `.from(`. Der zweite Mutantenlauf zeigt die erwartete Meldung „Ersetzung greift nicht“.
+- `node scripts/check.mjs briefing` → „GRUEN – tsc und 2 Testskripte (23.0 s)“: `test-briefing-load`, `test-briefing-verdict`.
+- `node scripts/check.mjs akte` → „GRUEN – tsc und 3 Testskripte (381.9 s)“, darunter `test-akte-protokoll` und `test-akte-schreibwege`.
+- `node scripts/check.mjs ladezeit` → „GRUEN – tsc und 1 Testskripte (5.9 s)“, die Quelltext-Ratsche gegen das Budget.
+- `node scripts/ladezeit/zaehle.mjs` → keine Ausgabe, Exit 0. Die Datei ist eine Bibliothek ohne eigenen Aufruf (nur Exporte); gemessen hat sie über `test-ladezeit` (oben).
+- `git diff`: nur `src/lib/briefing/load.ts`, +8 Zeilen (7 Kommentar, 1 Filter). Neu und nicht versioniert: `scripts/test-briefing-load.mjs`.
+- Was der Test nicht sieht: RLS und PostgREST selbst. Die Attrappe hat keine Regeln; ob die Datenbank fremde Haken beim Schreiben abweist, prüft `angriffe.mjs` (storage 2). Ob der Bildschirm `adherenceDone` und die Spur zeigt, prüft nur device. Die Leser in `src/app/**` deckt er nicht ab.
+- Nicht gelaufen, wie im Brief: das ganze `check.mjs`, `next build`, Stack, Browser.
+
+Questions raised:
+- Gesundheitsdaten: Ich habe keine echten Daten berührt. Die Testdaten sind synthetisch, mit erfundenen Kennungen und ohne Namen echter Personen. Die Vermutung über die echte Datenbank und die Zählabfrage stehen unter Interface.
+- Für den Lead: Den Rest von P9 sieht dieser Filter nicht. Hängt A einen eigenen Haken an eine fremde Verletzung, zählt er nirgends: Das Briefing von B filtert jetzt nach B, das von A liest A's eigene Verletzung. Er bleibt aber als falsche Zeile in der Datenbank stehen. Das gehört zu storage 2 bzw. zum P9-Befund, nicht zu backend.
+
+Blockers: none
+
+Blocked tool calls: none. Der Lauf `node scripts/check.mjs akte` überschritt die 300 s des Werkzeugs und lief im Hintergrund zu Ende (Exit 0). Kein Wächter und keine Berechtigung hat etwas abgelehnt.
+
+Dateien im Repo: geändert `src/lib/briefing/load.ts`; neu `scripts/test-briefing-load.mjs`. Nichts committet. Temporäre Kopien der Gegenproben legt das Skript unter `os.tmpdir()` an (`briefing-load-*`), wie `test-akte-protokoll.mjs`.
