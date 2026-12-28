@@ -654,3 +654,47 @@ Not checked:
 - Die Mutanten der Spezialisten habe ich nicht nachgefahren.
 
 Blocked tool calls: none
+
+## Documentation report — ath-9bs
+
+Did:
+- `ARCHITEKTUR.md`
+  - Zeile „Unter welchem Datum steht eine Einheit …“ (§ Training): `wunschdatumAb`, `wunschdatumGilt`, `datumDerEinheit` mit Wunsch, Regel 7 in `pruefeDatumDerEinheit`, `heuteTrainierbar` unverändert (Halbsatz „ath-9bs soll sie übernehmen“ gestrichen). Dazu **wer entscheidet, wenn zwei Geräte gleichzeitig speichern**: das bedingte Setzen von `logged_date` vor dem ersten Schreiben in `coreSave`/`speichereTag`, Freigabe nach Fehler, `neuZeichnenAusser`, `SaveResult.datumGesichert`. Benannte Grenzen aus den Berichten.
+  - Neue Zeile „Früheres, nicht gespeichertes Training“: `fruehererEntwurf`, `buildTrainingDay(…, { wunschdatum })` mit `wunschdatumAb`, `wunschdatumGilt`, `vorwoche`.
+  - Neue Zeile `components/training/nachtrag` (+ `NachtragHinweise`): Angebot, Worte, Adressen, `ansichtSchluessel`, `uebungenDesAngebots`, `wocheWort`, Rückwege, Grenzen.
+  - Zeile `lib/training/entwuerfe`: `entwurfTeile`, `innerhalbDerFrist` (die eine 7-Tage-Grenze), `fruehererEntwurf`; Grenze „falsche Richtung“ um `einheitDatum → entwuerfe` ergänzt.
+- `docs/aenderungen.md`: eine Zeile für `task/ath-9bs-training-von-gestern` (sichtbar: ja; Migration: nein, Diff `931d15c..HEAD` hat nichts unter `supabase/`).
+- `docs/fehlerarchiv.md`: vier Zeilen, je mit vorhandenem Muster:
+  - Regel 7 als Prüfen-dann-Schreiben ohne Bedingung → Oberfläche mit Sperre verwechselt;
+  - Satz „Deine Eingaben stehen noch hier“ gegen `revalidatePath` → Behauptung statt Rechnung;
+  - Verwerfen über den Hinweis gab die Sperre nicht frei → Halb umgestellt;
+  - Überschrift bei y = −32 (`justify-end`) → Aussehen nicht geprüft.
+- `docs/datenschutz/gesundheitsdaten.md` (Abschnitt „Auf dem Gerät“): ein Punkt zum Angebot (liest nur im Browser, Adresse trägt nur Datum und Kennung, abgelehnter Entwurf bleibt nur auf dem Gerät).
+- `docs/training-funktionen.md`: ein Absatz zum Nachtragen unter altem Datum.
+- `docs/grosses-update.md`: nichts geändert; kein Satz dort ist durch ath-9bs falsch (Entwürfe-Abschnitte betreffen ath-pz7.18 und ath-a13). Keine Migration, kein neuer Schritt.
+
+Why:
+- Diff und Berichte (backend 1/2, frontend 1/2, critical 1/2, Device 1/2). Zahlen stammen aus den Berichten: 471 Prüfungen `test-einheit-datum` (vorher 436), 160 `test-entwuerfe`, 151 `test-nachtrag` (vorher 117), 17 Mutanten backend 2, 4 Läufe zweier Geräte, 2 von 5 Befunden Klasse a in Runde 1, Runde 2 ohne Klasse a (3 Klasse h), y = −32 → 85. Nichts neu gerechnet.
+- Namen geprüft: `git grep` findet `wunschdatumAb`, `wunschdatumGilt`, `datumDerEinheit`, `pruefeDatumDerEinheit`, `heuteTrainierbar` (einheitDatum.ts), `entwurfTeile`, `innerhalbDerFrist`, `fruehererEntwurf` (entwuerfe.ts), alle in `nachtrag.ts` genannten Funktionen, `neuZeichnenAusser`, `DatumsAnspruch` (actions.ts). `speichereTag`, `datumGesichert`, `vorwoche` nach den Berichten, nicht einzeln gegrept.
+
+Checks (nur Filter, keine ganze Suite, kein Build): `node scripts/check.mjs belege`, `zyklusflaggen`, `staff-zuordnung`, `cod-tests` je `GRUEN – tsc und 1 Testskripte`. `hooks` (liest auch Docs-Pfade) nicht gelaufen: es prüft Befehlsregeln, keine der geänderten Dateien inhaltlich (Vermutung, ungeprüft).
+
+Left for the lead:
+- `docs/aenderungen.md`: Die Zeile sagt nichts über CI, Review oder Gate B. Beim Merge Branchname ist schon eingetragen; ein Datum „(28.12.)“ steht, falls der Merge später liegt, anpassen.
+- Kein Statuswort in einem Dokument.
+
+Task summary (draft for the user):
+- Athleten mit Einheiten-Plan finden ein nicht gespeichertes Training vom Vortag wieder: oben „Nicht gespeichertes Training vom 27.12.“ mit „Weitermachen“ und „Verwerfen“ (mit Rückfrage).
+- „Weitermachen“ öffnet dieselbe Einheit unter dem alten Datum (`?datum=`), gespeichert wird unter gestern; oben „Training vom 27.12. nachtragen“ mit „Zu heute“. Wer nichts tippt, trainiert heute, der alte Entwurf bleibt bis Verwerfen oder 7 Tage.
+- Fortlaufende Pläne: auch über die Woche (Montag mit Training vom Sonntag; Abschluss sagt „in der Woche vom 21.12.“).
+- Eine gesicherte Einheit behält ihr Datum; Speichern unter anderem Datum wird mit „Deine Eingaben stehen noch hier – schreib sie dir ab …“ abgelehnt. Zwei Geräte gleichzeitig: die Datenbank entscheidet, der Verlierer schreibt nichts. Nach einer Absage zeichnet sich die Seite nicht neu.
+- Verwerfen über den Hinweis gibt die Sperre begonnener Übungen (ath-pz7.20) frei. Wochentags-Pläne unverändert. Keine Migration.
+- Zum Durchklicken: Athlet am iPhone (375 px, hell und dunkel) unter `/training/<Tag>` mit Entwurf von gestern; Betreuer am iPad quer unter `/admin/live/<Tag>`.
+- Grenzen: Übungswechsel nach einer Absage zeichnet neu; Hinweis im Trainingsmodus nur im Start; Warm-up-Haken folgt Regel 7 nicht; Speichern über die Schnittstelle ohne untere Datumsgrenze. Nicht gemessen: Safari am iPhone, Speichern am iPad unter altem Datum, Sperre nach gescheitertem Wechsel.
+
+Questions raised:
+- Die Wortlaute der Rückfrage („Die Eingaben vom 27.12. sind dann weg.“) und der Absage (neuer Satz mit „schreib sie dir ab …“) stehen in `aenderungen.md` und sind HG am Gate B zu zeigen (Berichte: nicht freigegeben).
+- Aus den Berichten als Befunde Klasse h für den Lead (nicht von mir in Beads): Wochentags-Plan `datumSichern` ohne `is null`; Freigabe unter demselben Datum; `woche.laufend` von `lib/trainingDay`; Gegenprobe S11 in `test-beginn-warteschlange.mjs` fragil; Speichern ohne untere Datumsgrenze (F10-Rest); Abhängigkeitsrichtung `einheitDatum → entwuerfe → slotStand`; `setWarmupDone` ohne Regel 7; Wortlaut „unbekannt“ bei Freigabe ohne Antwort; Quelltext-Kontrolle für `neuZeichnenAusser`; Beobachtung „Erneut speichern“ nach der Absage. `docs/befunde.md` / `docs/ideen.md` habe ich nicht angefasst.
+- Backend 2 hat die ARCHITEKTUR-Zeile 84 (Kopf: einheitDatum) schon vorgeschlagen; dort steht jetzt auch die benannte Grenze „zweites Gerät unter demselben Datum, Fehler im ersten“ als Grenze, nicht als Befund.
+
+Blocked tool calls: none
