@@ -744,3 +744,40 @@ Leftovers:
 - Geänderte Repo-Dateien, nicht committet: `docs/grosses-update.md` und `supabase/migrations/0160_einwilligung_nur_ueber_link.sql`.
 
 Storage 4 am Diff geprueft (Lead, 28.12.2026): N1 bis N5 erledigt. Beim Zusammenfuehren mit ath-pow: Der Satz „Schreiben duerfen das Geburtsdatum heute …“ in 0160-A gilt nur ohne 0161; danach nicht mehr der Physio.
+
+
+## Documentation report — ath-04b
+
+Did:
+- `ARCHITEKTUR.md`, Abschnitt „Wer ist das, und was darf er?“: neue Zeile „Wer darf eine VBG-Einwilligung schreiben, und was sehen Angemeldete davon?“ (direkt unter der Zeile zu `can_plan_team`). Sie nennt: Schreiben nur die Server-Aktionen mit Dienstzugang nach Rolle und Athlet (`requestConsent`, `revokeConsent`; über den Link `grantConsent`, `revokeByToken`; Export für `vbg_export_log`), Lesen für Angemeldete nur 21 von 25 Spalten, nie Link, Widerrufslink, IP, Browser; die Liste liegt einmal in `lib/vbgConsent` (`VBG_CONSENT_SICHT_SPALTEN`, `VBG_CONSENT_SICHT_SELECT`, `VBG_CONSENT_GESPERRTE_SPALTEN`, `VbgConsentSicht`, `evaluateConsent`); Prüfungen; benannte Grenzen. In der Zeile zur Löschung von IP/Browser (`vbg_purge_consent_proof`) den Satz zu „wer `granted_at` umschreiben darf“ auf vor/seit 0160 gestellt. In der `can_plan_team`-Zeile einen Verweis auf die neue Zeile ergänzt.
+- `docs/aenderungen.md`: eine Zeile `task/ath-04b-einwilligung-schuetzen` (28.12.), Spalten „sichtbar“ und „Migration“ wie die Nachbarzeilen (0160, nach Code und 0158, vor 0159, davor 0160-A).
+- `docs/fehlerarchiv.md`: drei Zeilen. (1) das Ursprungsproblem, Muster „Oberfläche mit Sperre verwechselt“; (2) die Zählabfrage 0160-A, die sich vollständig las („Prüfwerkzeug ohne Zähne“); (3) die Seite, die den Lesefehler verwarf („Leerwert als Messwert“).
+- `docs/datenschutz/gesundheitsdaten.md`: `vbg_consents` und `vbg_export_log` fehlten ganz. Neuer Abschnitt „Einwilligung und Protokoll der VBG-Weitergabe“ mit Tabelle (Besitzer, Zweck, Spalten, Rechte seit 0160, dazu was vorher galt). Bewusst **nicht** in die Tabelle „Art. 9“ gestellt (Begründung im Abschnitt, siehe Questions).
+- `docs/grosses-update.md`: nicht angefasst.
+
+Why:
+- Zahlen: 21 von 25 Spalten lesbar, 4 gesperrt, 11 Sicht-Spalten (Storage 1/2, Backend 1; `VBG_CONSENT_SICHT_SPALTEN` am Code gelesen); 52 von 382 Proben rot vor 0160, danach `OK – 382 Proben` (Storage 1); 7 von 9 nachgestellten Fälschungen änderten den Export, gezählt an der Tabelle in Storage 3, Beleg 4 (F1a, F1b, F1b', N1, N2, N3, N5 ja; F1a' und N4 nein); 3 von 17 und 2 von 5 Mutanten der Selbstprüfung (Storage 3 und 4). Keine Zahl neu geschätzt.
+- Namen in `ARCHITEKTUR.md` mit `git grep` gegen `src` geprüft: `requestConsent`, `revokeConsent`, `grantConsent`, `revokeByToken` (`consent-actions.ts`), `darfAthlet` (`lib/auth/teamZugangServer.ts`), `VBG_CONSENT_SICHT_SELECT`, `VBG_CONSENT_GESPERRTE_SPALTEN`, `evaluateConsent` (`lib/vbgConsent.ts`), `vbg_export_log` nur in `export-actions.ts:600`. `VBG_CONSENT_SICHT_SPALTEN` und `VbgConsentSicht` stehen im Backend-Bericht und in `vbgConsent.ts`, ohne eigenen grep.
+- Sichtbar: nur so weit der Browser-Durchgang des Leads (406514c) es belegt: Anfordern, „Link erneut zeigen“, Unterschreiben über den Link (zwei Eltern und Mitzeichnung, Volljährige selbst), Beleg, Widerruf durch den Verein und über den Widerrufslink. Nicht gemessen und so in `aenderungen.md` benannt: erneutes Unterschreiben nach Widerruf, Physio und Trainer auf der Seite.
+- Der Fehlerarchiv-Eintrag „aufgenommen am 27.12. im Dialog mit HG“: Der Plan nennt den Dialog, aber nicht, was ihn auslöste; darum keine Aussage dazu, wie es gefunden wurde.
+
+Left for the lead:
+- Kein Statuswort offen. In `aenderungen.md` steht nichts zu CI, Freigabe oder Merge; die Zeile trägt keinen Stand (SHA), weil der erst mit dem Commit feststeht: der Lead kann ihn wie bei `ath-pz7.18` ergänzen.
+- `ARCHITEKTUR.md`-Zeile und `aenderungen.md` nennen ath-pow (0161) nicht, siehe Questions.
+
+Task summary (draft for the user):
+1. Eine VBG-Einwilligung lässt sich über die Schnittstelle nicht mehr fälschen, ändern oder löschen; Trainer und Physio sehen auch Link und Widerrufslink der Eltern nicht mehr (Migration 0160, erst der Code, dann 0160, vor 0159).
+2. Angefordert, unterschrieben und widerrufen wird wie bisher: Im Browser-Durchgang mit Demodaten (Athletiktrainer am iPad quer, Link am Handy) ging das ohne sichtbaren Unterschied; nicht geprüft sind erneutes Unterschreiben nach einem Widerruf sowie Physio und Trainer auf der VBG-Seite.
+3. Lokal: 52 von 382 Angriffsproben schlugen vor 0160 fehl, danach alle 382 grün; für die echte Datenbank zählst du vorher mit Abfrage 0160-A, die nicht alles sieht (Liste im Fahrplan).
+4. Offen und deine Entscheidung: ob eine als Minderjähriger selbst gegebene Einwilligung mit 18 wirksam bleibt (N6) und ob die Betreuer das Geburtsdatum weiter ohne Spur ändern dürfen.
+5. Beim Zusammenführen mit ath-pow (0161) muss der Satz zum Geburtsdatum in 0160-A nachgezogen werden.
+
+Questions raised:
+- **ath-pow / 0161:** Lokal liegt 0161 (`set_player_meta` über `can_enter_player`, der Physio setzt dann kein Geburtsdatum mehr). Mein Text im Fahrplan ist nicht von mir, aber `ARCHITEKTUR.md` sagt zum Geburtsdatum nur „schreiben die Betreuer weiter“, das gilt mit und ohne 0161. Der Satz in `docs/grosses-update.md`, Abschnitt 0160-A („Schreiben dürfen das Geburtsdatum heute …“) gilt nur ohne 0161 (Storage 4, Lead-Vermerk). Kommt ath-pow zuerst, nachziehen; das ist dann der Fehler „halb umgestellt“.
+- **Deklaration:** Ich habe `vbg_consents` und `vbg_export_log` in einen eigenen Abschnitt gesetzt, nicht in die Tabelle „Art. 9“. Grund: `pruefe.mjs` liest dort `Tabelle | Besitzer` und prüft Q1 und Q3 danach; `vbg_export_log` hat keinen `player_id`, und ich konnte `pruefe.mjs` nicht laufen lassen (Datenbank gesperrt). Folge: Q1 zeigt `vbg_consents` weiter nicht, und die Namenssuche in Q2 findet sie auch nicht (Storage 2). Soll `vbg_consents` (mit `player_id`) in die Tabelle „Art. 9“ und damit unter die Kontrolle, entscheidet HG; danach `scripts/stack-env.sh node scripts/datenschutz/pruefe.mjs` einmal laufen lassen (Q1 ist seit ath-04b auf Spaltenrechte umgestellt).
+- **Einordnung rechtlich offen:** Ob die Einwilligungstabelle Art.-9-Daten im Sinne der Deklaration ist, ist Frage 02 an die Beratung; ich habe sie als „Rechtsgrund und Spur“ beschrieben, nicht als Gesundheitsdaten eingestuft.
+- **Alte Aussage in `aenderungen.md`:** Die Zeile zu ath-dh4 nennt „wer die Zeitpunkte einer Einwilligung umschreiben darf, kann die Löschung verschieben (Befund F2, nicht Teil)“. Das gilt seit 0160 nur noch für die Server-Aktionen; die Zeile gehört zu einer anderen Aufgabe und ist historisch, ich habe sie nicht umgeschrieben. Ebenso die Grenzen-Sätze zu `vbg_consents` in den Zeilen zu ath-cs5 (`ARCHITEKTUR.md` Zeile `can_plan_team`: ergänzt; `aenderungen.md`: nicht, historisch).
+- **Widerspruch zu `docs/grosses-update.md`:** keiner gefunden. Ich habe es nicht vollständig gelesen (1 000+ geänderte Zeilen), nur die Aussagen in den Berichten gegen meine Texte gehalten: Reihenfolge (Code, 0158, 0160, 0159), 0160-A vor 0159, Rückweg vor dem alten Code.
+- **Befunde aus den Berichten, noch nicht in Beads** (Lead schreibt): `grantConsent`/`revokeByToken` geben rohe Datenbankmeldung an Personen ohne Anmeldung (h, ath-03c laut Lead); `page.tsx` verwirft Fehler bei `teams`, `vbg_controller_settings`, `profiles` (h); `briefing/load.ts:962` liest die Einwilligung ohne `error` (h); Rückweg 0160 hängt vom Suchpfad ab (h); N6 (wartet auf HG).
+
+Blocked tool calls: none. Kein Aufruf wurde von einer Berechtigung, einem Hook oder der Sandbox abgewiesen. Eigener Fehler, keine Sperre: Der erste Edit am Fehlerarchiv fand seinen Ankertext nicht und wurde mit dem richtigen Text wiederholt.
