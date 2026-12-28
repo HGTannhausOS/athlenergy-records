@@ -14,6 +14,7 @@ Plan: `hg/implementation_plan/ath-wam.md` · Branch `task/ath-wam-deaktiviert-li
 - 28.12.2026 storage 2 (critical 1: Selbstpruefung, Fahrplan, Aufraeumen der Probe)
 - 28.12.2026 critical 2 (deep, nur die Korrekturen)
 - 28.12.2026 backend 3 (critical 2: Test schaerfen; Zitat in 0168 vom Lead berichtigt, nur Kommentar)
+- 28.12.2026 docs 1
 
 ### Cross-agent adjustments
 
@@ -766,3 +767,91 @@ Not checked:
 Blocked tool calls: none
 
 Leftovers: im Scratch-Ordner neu `kopie2/` (Kopie des Arbeitsbaums ohne `angriffe.mjs`, `.env*`, `.lokal`; `node_modules` als Symlink; zurückgesetzt, „OK – 109“), `mutanten-r2.mjs`, `tsc-n2.mjs`, dieser Bericht. Aus Runde 1 stehen weiter `kopie/`, `fange.cjs`, `admin-stichprobe.cjs`, `critical-1.md`. Im Arbeitsbaum nichts. `test-zugang-gesperrt.mjs` legt wie sonst je Lauf ein `zugang-gesperrt-*`-Verzeichnis im System-Temp an (elf Läufe: zehn in der Kopie – Ausgang, acht Mutanten, Schlusslauf –, einer über check.mjs).
+
+## Backend report — ath-wam (Durchgang 3: Testskript nach critical Runde 2, Befunde 1 und 3)
+
+Did:
+- Geändert nur `scripts/test-zugang-gesperrt.mjs` (+69/−1, `git diff --stat`). Sonst ist der Arbeitsbaum unverändert (`git status --short --untracked-files=all` → nur diese Datei).
+- Neue Hilfsfunktion `imRumpf(rel, was, f, i, bezug)` mit drei Prüfungen, je eine eigene Zeile, damit ein Rot sagt, welches Merkmal fehlt:
+  - Klammertiefe 1: alle `{` minus alle `}` seit dem Funktionsanfang;
+  - dieselbe Einrückung wie `const lesen = eigenesProfil(…);`, und diese Anweisung hat selbst Tiefe 1;
+  - die letzte nicht leere Zeile davor endet mit `;`, `{` oder `}`. Ein `if (…)`/`else` ohne Klammern davor fällt damit durch.
+- **3b** (requireUserMitMannschaft):
+  - `imRumpf` für die Sperre (N1).
+  - Neu `kein return vor der Sperre der App (an keiner Stelle der Zeile)`: `/\breturn\b/` im Abschnitt vom Funktionsanfang bis zur Sperre (N2).
+  - Die bisherigen Prüfungen bleiben.
+- **3c** (setNickname, setOwnUsername):
+  - Die Bedingung `if (lesen === "gesperrt" || …)` muss ihre Zeile beginnen (`\n[ \t]*if \(`). Damit fällt `if (…) if (lesen …` in einer Zeile durch.
+  - Dazu `imRumpf` für den Abbruch (N4, N6).
+  - Neu: `vor dem Abbruch bei gesperrt kein Schreiben (update/insert/upsert/delete/rpc/auth.updateUser/auth.admin/storage)` (N5). Geprüft ab Funktionsanfang, nicht erst ab dem Lesen. Das schließt die verlangte Strecke zwischen Lesen und Abbruch ein und kostet nichts extra. Heute steht davor nur `auth.getUser()`.
+- **3d**:
+  - Neu `kein \`!x.active\` in einer Datei, die das angemeldete Konto holt` (N8). Eine Datei holt das Konto, wenn darin `auth.getUser(`, `getClaims(` oder `require[A-Z]…(` steht.
+  - Dazu eine Selbstprüfung, dass die Auswahl der Dateien `lib/auth.ts`, `app/page.tsx` und beide Aktionen enthält. Ohne sie könnte das Merkmal still ins Leere greifen.
+  - Ohne Ausnahmeliste. Umfrage am 28.12.2026 (`umfrage-3d.mjs`): 132 Dateien in src holen das Konto. `!x.active` steht in 9 Dateien, alle über fremde Zeilen (Komponenten für Kader, Physio und Zyklus, dazu `lib/physio/slots.ts`). Keine dieser 9 holt das Konto.
+- Kopf des Tests: Abschnitt „critical ath-wam, Runde 2“ mit den neuen Prüfungen und der GRENZE von 3d.
+- Prüfungen: 109 → 123. Gezählt: 3b +4, 3c +4 je Aktion = +8, 3d +2.
+
+Why:
+- Befund 1 (b): ath-7xd schreibt den Block unter der Sperre um. Die Mutanten N1 und N2 kompilieren und blieben grün.
+- Die drei Merkmale fangen verschiedene Formen:
+  - die Tiefe fängt Klammern, auch bei falscher Einrückung (N1);
+  - die Einrückung ist ein zweites Merkmal bei sauber formatiertem Code (N1c);
+  - die Zeile davor fängt Verschachtelung ohne Klammern (N1b, N4b), die weder Tiefe noch Einrückung ändert.
+- 3d ist ein Ersatzmerkmal, keine Aussage über den Wert. Grenzen, auch im Kopf des Tests:
+  - Holt eine Datei das Konto **und** fragt `!x.active` über eine fremde Zeile (z. B. eine künftige Server-Aktion mit `requireManager`), wird der Test rot, ohne dass eine zweite Antwort vorliegt.
+  - Eine zweite Antwort in einer Datei, die das Konto nur weitergereicht bekommt, fängt er nicht. Ebenso wenig die Formen `!(x.active)` und `.eq("active", false)`.
+- Die Brief-Bedingung „ohne lange Ausnahmeliste“ ist erfüllt: Es gibt keine.
+
+Evidence:
+- Unveränderter Code, im Arbeitsbaum: `node scripts/test-zugang-gesperrt.mjs` → „OK – 123 Pruefungen gruen (Code aus 0168_deaktiviert_liest_nichts.sql)“.
+- Mutanten auf der Kopie `kopie3/` im Scratch-Ordner, Treiber `mutanten-3.mjs`:
+  - Kopie angelegt mit `rsync -aR` aus src, supabase/migrations, docs/grosses-update.md, dem Testskript, package.json, tsconfig.json und next-env.d.ts, dazu `node_modules` als Symlink. `angriffe.mjs` ist nicht in der Kopie.
+  - Je Mutante: Ersetzungen, die je genau einmal greifen müssen, ein Lauf, danach die Datei zurück.
+  - Ausgang exit 0, 123 grün. Ergebnis „rot 32, ueberlebt 0“. Danach zurückgesetzt: exit 0, „OK – 123“.
+- Rote Prüfung je Mutante, aus der Ausgabe abgeschrieben (die gemeinte zuerst; Folgerote, wo der Abbruch gar nicht mehr gefunden wird, in Klammern):
+  - **N1** (Sperre in `if (p.role === "player") { … }`, nicht eingerückt): „src/lib/auth.ts: Sperre der App auf Klammertiefe 1 (Rumpf der Funktion)“, 1/123.
+  - **N2** (einzeiliges `if (…) return …;` davor): „kein return vor der Sperre der App (an keiner Stelle der Zeile)“, 1/123.
+  - **N3** (Gegenprobe, mehrzeiliges return): „Sperre der App vor dem return“ und „kein return vor der Sperre …“, 2/123.
+  - **N4** (`if (input.startsWith("#"))` in derselben Zeile): „nickname/actions.ts: gesperrt (Datenbank) oder kontoGesperrt (App) → Abbruch“, 6/123 (dazu: Dienstschlüssel nach dem Abbruch, die drei Rumpf-Prüfungen, kein Schreiben).
+  - **N5** (`update` mit dem Nutzer-Client nach `eigenesProfil`): „nickname/actions.ts: vor dem Abbruch bei gesperrt kein Schreiben (…)“, 1/123.
+  - **N6** (dasselbe wie N4 in setOwnUsername): „change-password/actions.ts: gesperrt (Datenbank) oder kontoGesperrt (App) → Abbruch“, 6/123 (dieselben Folgeroten).
+  - **N7** (`!profile.active`): wie in Runde 2 „… → Abbruch“ und „Dienstschluessel erst nach dem Abbruch …“, neu auch „kein `!x.active` in einer Datei, die das angemeldete Konto holt“ = "src/app/change-password/actions.ts", 7/123.
+  - **N8** (`return !p.active;` in page.tsx): „kein `!x.active` in einer Datei, die das angemeldete Konto holt (nur kontoGesperrt)“: "src/app/page.tsx" != "", 1/123.
+  - Weitere Formen derselben Achsen:
+    - N1b (Sperre unter `if (…)` ohne Klammern, gleiche Einrückung): „Sperre der App: davor eine abgeschlossene Anweisung, kein if/else ohne Klammern“, 1/123.
+    - N1c (in Klammern, sauber eingerückt): „… auf Klammertiefe 1“ und „… mit der Einrueckung des Rumpfs“, 2/123.
+    - N4b (setNickname, `if (…)` ohne Klammern in der Zeile davor): „Abbruch bei gesperrt: davor eine abgeschlossene Anweisung …“, 1/123.
+    - N5b (setOwnUsername, `upsert` mit Nutzer-Client): „change-password/actions.ts: vor dem Abbruch bei gesperrt kein Schreiben (…)“, 1/123.
+    - N6b (setOwnUsername, Abbruch eingerückt in einem Block): „Abbruch bei gesperrt auf Klammertiefe 1“ und „… mit der Einrueckung des Rumpfs“, 2/123.
+  - Die 19 Mutanten aus Durchgang 2, Ersetzungen unverändert aus `mutanten-2.mjs`, alle rot:
+    - M1, M1e, M1g: je 8/123; die erste rote ist „genau eine Zeile „if (kontoGesperrt(p)) redirect("/expired");“ in requireUserMitMannschaft: 0 != 1“.
+    - M1b: „Sperre der App nach „keine-zeile““.
+    - M1c: „vor jeder anderen Weiterleitung“, „vor dem return“, „kein return vor der Sperre“.
+    - M1d: „vor jeder anderen Weiterleitung (Passwort, Einwilligung, Nickname)“.
+    - M1f: 9/123, darunter „kein zweites `active === false` in src“: "src/lib/auth.ts".
+    - A1: „nickname/actions.ts: … → Abbruch“, 6/123.
+    - A2, A4: „Dienstschluessel erst nach dem Abbruch bei gesperrt“ und „fehler → Abbruch vor dem Dienstschluessel“.
+    - A3: 7/123, darunter „kein zweites `active === false`“: "src/app/change-password/actions.ts".
+    - A5: „das Lesen holt active“.
+    - M4, M4b, M4e: „Lesen des eigenen Profils ohne .throwOnError()“.
+    - M4c: „… ohne head:“.
+    - M4d: „eigenes Profil in einer Anweisung gelesen (const antwort = await supabase.from("profiles")…)“.
+    - L1: „kontoGesperrt: active false“.
+    - L2: „kontoGesperrt: active null / active fehlt / active "false"“.
+- `npx tsc --noEmit` im Arbeitsbaum → exit 0, keine Ausgabe.
+- `node scripts/check.mjs zugang` → „GRUEN – tsc und 4 Testskripte (7.5 s)“.
+- Nicht gelaufen (laut Brief): die ganze Suite (macht der Lead), `next build`, Browser, Datenbank. tsc auf den Mutanten lief nicht. Für die roten Mutanten trägt das nichts bei; keine Mutante hat überlebt.
+- Was die Prüfung weiter nicht fängt (Textprüfung, eng gefasst):
+  - eine Sperre auf Tiefe 1 hinter einer Bedingung, die keine `if`-Zeile ist, etwa `p.role === "player" && kontoGesperrt(p) && redirect(…)`. Diese Form ändert allerdings die geforderte Zeile „if (kontoGesperrt(p)) redirect("/expired");“ und wird schon dort rot;
+  - Klammern in Zeichenketten zwischen Funktionsanfang und Sperre, die die Tiefe verschieben (heute keine; ein Rot wäre dann falscher Alarm, kein stilles Grün);
+  - in 3d die genannten Grenzen.
+
+Questions raised: none
+
+Blockers: none
+
+Blocked tool calls: none
+
+Leftovers: im Scratch-Ordner neu `kopie3/` (Kopie wie oben, zurückgesetzt, „OK – 123“), `mutanten-3.mjs`, `umfrage-3d.mjs` und dieser Bericht. Im Arbeitsbaum nur die Änderung am Testskript. Jeder Lauf des Testskripts legt wie bisher ein `zugang-gesperrt-*`-Verzeichnis im System-Temp an: 34 Läufe aus dem Treiber (Ausgang, 32 Mutanten, Schlusslauf), 1 im Arbeitsbaum direkt, 1 über check.mjs.
+
+Tracker (für den Lead): keine Änderung vorgeschlagen außer der üblichen. Befund 1 (b) und Befund 3 (h) aus critical-2 sind mit diesem Diff im Testskript behoben; 3d mit der genannten Grenze.
