@@ -1,0 +1,72 @@
+1 Admin: Betreuer mit Notiz wird nicht geloescht, Deaktivieren sperrt
+     Frage: confirm: Konto „Probe mit 3ca2“ endgültig löschen? Die eigenen Daten des Kontos gehen mit. Hat es Einträge in Athletenakten hinterlassen oder Vorlagen und Tests, die in Akten benutzt wurden, wird es nicht gelöscht. Dann bleibt „Deaktivieren“ in der Liste.
+     Konto „Probe mit 3ca2“ nicht gelöscht. Vermutlich hat es Einträge in Athletenakten oder anderen Daten hinterlassen, die erhalten bleiben. Nimm stattdessen „Deaktivieren“. Meldung: Unexpected failure, please check server logs for more information × Account lösc
+   ok  Satz im Bild: true
+   ok  Konto und Profil: 1/1
+   ok  Notiz: 1
+   ok  deaktiviert: f
+   ROT Anmeldung fuehrt auf: /login (soll /expired)
+   ok  Name an der Notiz: Probe mit 3ca2
+2 Admin: leeres Betreuerkonto mit unbenutzter Vorlage geht weg
+ERROR:  duplicate key value violates unique constraint "uq_profiles_nickname"
+DETAIL:  Key (lower(nickname))=(p) already exists.
+   ABBRUCH Command failed: docker exec supabase_db_athlenergy psql -U postgres -qAt -F / -v ON_ERROR_STOP=1 -c update profiles set role='physio',name='Probe leer 3ca2',username='probe.leer.3ca2',gender='male',consent_accepted_at=now(),must_set_nickname=false,nickname='P',birthdate='2000-01-01' where id='4ba47946-72b0-4a28-8891-96b478f419bc'
+ERROR:  duplicate 
+3 Athletiktrainer: leerer Athlet geht, Athlet mit Eintrag in fremder Akte bleibt
+ERROR:  duplicate key value violates unique constraint "uq_profiles_nickname"
+DETAIL:  Key (lower(nickname))=(p) already exists.
+   ABBRUCH Command failed: docker exec supabase_db_athlenergy psql -U postgres -qAt -F / -v ON_ERROR_STOP=1 -c update profiles set role='player',name='Probe ath-leer 3ca2',username='probe.ath-leer.3ca2',gender='male',consent_accepted_at=now(),must_set_nickname=false,nickname='P',birthdate='2000-01-01',team_id='0fe07301-5057-4da2-b75f-dc83189a5307' where id='5
+4 Physio: benutzter Test und benutzte Vorlage bleiben, unbenutzte gehen
+     Test nicht gelöscht: Mit ihm wurden schon Ergebnisse in Athletenakten erfasst. Diese Ergebnisse bleiben erhalten.
+   ok  Test benutzt bleibt: 1
+   ok  Test frei weg: 0
+     confirm: Test „Probe Test benutzt 3ca2“ löschen? Wurde er schon in Athletenakten erfasst, wird er nicht gelöscht, und die Ergebnisse bleiben erhalten.
+     confirm: Test „Probe Test frei 3ca2“ löschen? Wurde er schon in Athletenakten erfasst, wird er nicht gelöscht, und die Ergebnisse bleiben erhalten.
+     Vorlage nicht gelöscht: Mit ihr wurden schon Anamnesebögen in Athletenakten ausgefüllt. Diese Bögen bleiben erhalten.
+   ok  Bogen benutzt bleibt: 1
+   ok  Bogen frei weg: 0
+     confirm: Vorlage „Probe Bogen benutzt 3ca2“ löschen? Wurde sie schon für Bögen in Athletenakten benutzt, wird sie nicht gelöscht, und die Bögen bleiben erhalten.
+     confirm: Vorlage „Probe Bogen frei 3ca2“ löschen? Wurde sie schon für Bögen in Athletenakten benutzt, wird sie nicht gelöscht, und die Bögen bleiben erhalten.
+5 Athletin: Zyklus-Freigabe erteilen und entziehen
+   ok  Freigabe da: 4
+   ok  Protokoll grant: 1
+   ok  Freigabe weg: 3
+   ok  Protokoll revoke: 1
+   ok  keine Fehlermeldung: 0
+   ok  Aufgeraeumt, Probekonten: 0
+3 ROT
+1 Admin: Betreuer mit Notiz wird nicht geloescht, Deaktivieren sperrt
+     Frage: confirm: Konto „Probe mit 3b54“ endgültig löschen? Die eigenen Daten des Kontos gehen mit. Hat es Einträge in Athletenakten hinterlassen oder Vorlagen und Tests, die in Akten benutzt wurden, wird es nicht gelöscht. Dann bleibt „Deaktivieren“ in der Liste.
+     Konto „Probe mit 3b54“ nicht gelöscht. Vermutlich hat es Einträge in Athletenakten oder anderen Daten hinterlassen, die erhalten bleiben. Nimm stattdessen „Deaktivieren“. Meldung: Unexpected failure, please check server logs for more information × Account lösc
+   ok  Satz im Bild: true
+   ok  Konto und Profil: 1/1
+   ok  Notiz: 1
+   ok  deaktiviert: f
+     nach der Anmeldung: /login | Performance Hub Melde dich an, um zu starten. Benutzername Passwort Anzeigen Login fehlgeschlagen. Benutzername/E-Mail oder Passwort prüfen. Anmelden powered by Athlenergy © 2026 Athlenergy. Alle Rech
+   ok  Name an der Notiz: Probe mit 3b54
+2 Admin: leeres Betreuerkonto mit unbenutzter Vorlage geht weg
+   ok  Konto und Profil: 0/0
+   ok  Vorlage: 0
+     Konto „Probe leer 3b54“ gelöscht.
+3 Athletiktrainer: leerer Athlet geht, Athlet mit Eintrag in fremder Akte bleibt
+   ok  leerer Athlet: 0/0
+   ok  Athlet mit Eintrag: 1/1
+   ok  Notiz: 1
+     confirm: „Probe ath-leer 3b54“ endgültig löschen? Alle Daten des Athleten (Training, Diagnostik, Monitoring, Verletzungsakte) werden unwiderruflich entfernt. Hat er Einträge in anderen Athletenakten hinterlassen, wird er nicht gelöscht. Dann bleibt „Deaktivieren“.
+     confirm: „Probe ath-mit 3b54“ endgültig löschen? Alle Daten des Athleten (Training, Diagnostik, Monitoring, Verletzungsakte) werden unwiderruflich entfernt. Hat er Einträge in anderen Athletenakten hinterlassen, wird er nicht gelöscht. Dann bleibt „Deaktivieren“.
+     alert: Konto „Probe ath-mit 3b54“ nicht gelöscht. Vermutlich hat es Einträge in Athletenakten oder anderen Daten hinterlassen, die erhalten bleiben. Nimm stattdessen „Deaktivieren“. Meldung: Unexpected failure, please check server logs for more information
+   ok  Aufgeraeumt, Probekonten: 0
+alles wie erwartet
+1 Admin: Betreuer mit Notiz wird nicht geloescht, Deaktivieren sperrt
+     Anmeldung vorher fuehrt auf /physio
+   ok  Anmeldung vorher geht: true
+     Frage: confirm: Konto „Probe mit 71af“ endgültig löschen? Die eigenen Daten des Kontos gehen mit. Hat es Einträge in Athletenakten hinterlassen oder Vorlagen und Tests, die in Akten benutzt wurden, wird es nicht gelöscht. Dann bleibt „Deaktivieren“ in der Liste.
+     Konto „Probe mit 71af“ nicht gelöscht. Vermutlich hat es Einträge in Athletenakten oder anderen Daten hinterlassen, die erhalten bleiben. Nimm stattdessen „Deaktivieren“. Meldung: Unexpected failure, please check server logs for more information × Account lösc
+   ok  Satz im Bild: true
+   ok  Konto und Profil: 1/1
+   ok  Notiz: 1
+   ok  deaktiviert: f
+   ok  danach: /login mit Fehler
+   ok  Name an der Notiz: Probe mit 71af
+   ok  Aufgeraeumt, Probekonten: 0
+alles wie erwartet

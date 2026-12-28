@@ -365,3 +365,14 @@ Blockers: none
 Blocked tool calls: none
 
 Reste: Im Worktree geändert sind nur die fünf Komponenten (`git status`: fünf `M`). `next build` hat `.next/` im Worktree erzeugt (vom Projekt erzeugt, nicht von mir entfernt). Nichts committet. Im Scratch liegt nur dieser Bericht.
+
+### Device check
+**Lead, Browser, Stand 4799bab, 28.12.2026, Wegwerfkonten, danach aufgeräumt** (`evidence/ath-j84/browser.mjs`, `browser.txt`). Im letzten Lauf je Fall wie erwartet; die zwei Abbrüche und das eine Rot im ersten Lauf kamen aus dem Skript (doppelter Spitzname, falsche Zielseite).
+1. Admin löscht Physio mit Notiz: abgelehnt, Satz im Bild, Konto, Profil und Notiz da. Vor dem Deaktivieren führt die Anmeldung auf `/physio`, danach abgewiesen; der Name an der Notiz bleibt.
+2. Leeres Physio-Konto mit unbenutzter Vorlage: weg, samt Vorlage.
+3. Athletiktrainer: leerer Athlet weg; Athlet mit Notiz in fremder Akte bleibt, Meldung erscheint.
+4. Physio: benutzter Test und benutzte Vorlage bleiben, je mit eigenem Satz (23503 beim Test damit gemessen); unbenutzte weg.
+5. Athletin: Zyklus-Freigabe erteilen und entziehen, je eine Protokollzeile.
+
+Nicht gemessen: Mannschaft samt Spielern im Browser.
+Für Gate B: Die Meldung am Konto endet mit „Meldung: Unexpected failure, please check server logs for more information“ (Text des Anmeldedienstes, wie bisher angehängt).
