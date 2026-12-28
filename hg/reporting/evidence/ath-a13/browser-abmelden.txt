@@ -1,0 +1,36 @@
+Tag 2026-12-25
+1 Gespeichert, dann abmelden: keine Frage, Zurueck zeigt nichts
+   ok  Datenbank: 45 min
+   ok  Frage: 0
+   ok  Entwuerfe: 0
+   ok  nach Zurueck: /login
+2 Nur Dauer: Frage, Abbrechen haelt, Serverfehler, Weiterleitung und kein Netz loeschen nichts, Bestaetigen loescht
+   ok  Browserfrage beim Verlassen der Trainingsseite (gab es schon): beforeunload
+   ok  Entwurf liegt da: true
+     Nicht gespeicherte Eingaben Auf diesem Gerät ist 1 Training nicht gespeichert. Beim Abmelden wird es gelöscht. Abmelden und löschen Abbrechen
+   ok  nach Abbrechen: /training/profil 1
+   ok  502: /training/profil 1 Satz true
+   ok  200 mit HTML: /training/profil 1 Satz true
+   ok  Weiterleitung: /training/profil 1 Satz true
+   ok  kein Netz: /training/profil 1 Satz true
+   ok  bestaetigt: 0
+   ok  Browserfragen beim Abmelden: 0
+3 Zwei Tabs: der andere Tab geht mit
+   ok  anderer Tab: /login
+   ok  Entwuerfe: 0
+4 Teil der Seite fehlt: mit Entwurf neu laden, ohne Entwurf abgemeldet
+     Nicht abgemeldet Ein Teil der Seite ließ sich nicht laden: Bitte die Seite neu laden und noch einmal abmelden, es wurde nichts gelöscht. Seite neu laden Schließen
+   ok  Hinweis: true
+   ok  nach Neuladen: /training/profil 1
+   ok  ohne Entwurf: /login
+5 Alter Entwurf: 8 Tage weg, 6 Tage bleibt
+   ok  uebrig: 6
+6 Betreuer am Desktop, Live-Erfassung: genau eine Frage
+   ok  Fragen der Seite: 1
+   ok  Browserfragen: 0
+   ok  Entwuerfe: 0
+   ok  nichts gespeichert: 0
+7 Skriptdateien laden nicht (Stand vor dem Start der Seite): Abmelden geht
+   ok  Seite: /login
+   ok  danach: /login
+alles wie erwartet

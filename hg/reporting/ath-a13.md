@@ -443,3 +443,13 @@ Hinterlassenes: `test-middleware-abmelden.mjs` legt bei jedem Lauf einen Ordner 
 
 
 Lead: Diff geprueft, uebernommen. Nativer Weg mit ungesicherten Tagen: abschicken und die Seite fragen lassen, bleibt so.
+
+
+### Device check (vom Lead, Chromium, `next build` an b3a44b9)
+Skript und Ausgabe: `evidence/ath-a13/browser-abmelden.mjs` / `.txt`, letzter Lauf Exit 0. Athlet am Handy (393x852), Betreuer am Desktop (1440x900).
+- Gespeichert: keine Frage, danach /login, Zurueck-Taste zeigt /login.
+- Nur Dauer eingetragen: Frage; Abbrechen haelt; 502, fremdes 200, Weiterleitung und kein Netz loeschen nichts und zeigen den Satz; Bestaetigen loescht.
+- Zwei Tabs: der andere geht mit. Fehlender Seitenteil: mit Entwurf Hinweis und Neuladen, ohne Entwurf abgemeldet. Entwurf von vor 8 Tagen weg, von vor 6 Tagen da. Live-Erfassung: genau eine Frage. Seite ohne geladene Skriptdateien: Abmelden geht.
+- Drei Laeufe davor rot wegen des Skripts (Warm-up nicht abgeschlossen; Browserfrage beim Verlassen der Trainingsseite mitgezaehlt), nicht wegen der App.
+- Nicht gemessen: Safari am iPhone (Zurueck-Cache), voller Speicher, die Abmelde-Knoepfe in Physio-Ansicht, auf den Einwilligungsseiten und auf /expired.
+- Beobachtet, nicht aus dieser Aufgabe: Bei ganz ausgeschaltetem JavaScript bleibt die Profilseite beim Ladeplatzhalter, Abmelden ist dort nicht erreichbar.
