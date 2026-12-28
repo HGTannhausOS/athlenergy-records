@@ -1,0 +1,202 @@
+ok       Vorprobe service_role liest teams – 200 (0 Zeilen)
+Keine Mannschaft im Stack: Wegwerf-Verein und -Mannschaft angelegt
+Stand A (alle aktiv):
+  admin            GET Tabelle: 200 (1 Zeilen) · HEAD Tabelle: 200 (1 Zeilen) · POST Tabelle: 409 23505 · PATCH Tabelle: 200 (1 Zeilen) · rpc POST: 200 (5 Zeilen) · rpc GET: 200 (5 Zeilen) · Wurzelpfad: 200 · graphql: 200
+  athletic_trainer GET Tabelle: 200 (1 Zeilen) · HEAD Tabelle: 200 (1 Zeilen) · POST Tabelle: 403 42501 · PATCH Tabelle: 200 (1 Zeilen) · rpc POST: 200 (3 Zeilen) · rpc GET: 200 (3 Zeilen) · Wurzelpfad: 200 · graphql: 200
+  trainer          GET Tabelle: 200 (1 Zeilen) · HEAD Tabelle: 200 (1 Zeilen) · POST Tabelle: 403 42501 · PATCH Tabelle: 200 (1 Zeilen) · rpc POST: 200 (2 Zeilen) · rpc GET: 200 (2 Zeilen) · Wurzelpfad: 200 · graphql: 200
+  physio           GET Tabelle: 200 (1 Zeilen) · HEAD Tabelle: 200 (1 Zeilen) · POST Tabelle: 403 42501 · PATCH Tabelle: 200 (1 Zeilen) · rpc POST: 200 (3 Zeilen) · rpc GET: 200 (3 Zeilen) · Wurzelpfad: 200 · graphql: 200
+  player           GET Tabelle: 200 (1 Zeilen) · HEAD Tabelle: 200 (1 Zeilen) · POST Tabelle: 403 42501 · PATCH Tabelle: 200 (1 Zeilen) · rpc POST: 200 (1 Zeilen) · rpc GET: 200 (1 Zeilen) · Wurzelpfad: 200 · graphql: 200
+  ohne_profil      GET Tabelle: 200 (0 Zeilen) · HEAD Tabelle: 200 (0 Zeilen) · POST Tabelle: 403 42501 · PATCH Tabelle: 200 (0 Zeilen) · rpc POST: 200 (0 Zeilen) · rpc GET: 200 (0 Zeilen) · Wurzelpfad: 200 · graphql: 200
+  anon             GET Tabelle: 401 42501 · HEAD Tabelle: 401 42501 · POST Tabelle: 401 42501 · PATCH Tabelle: 401 42501 · rpc POST: 401 42501 · rpc GET: 401 42501 · Wurzelpfad: 200 · graphql: 200
+  service_role     GET Tabelle: 200 (1 Zeilen) · HEAD Tabelle: 200 (1 Zeilen) · POST Tabelle: 409 23505 · PATCH Tabelle: 200 (1 Zeilen) · rpc POST: 200 (0 Zeilen) · rpc GET: 200 (0 Zeilen) · Wurzelpfad: 200 · graphql: 200
+ok       A admin GET Tabelle: kein PT403 – 200 (1 Zeilen)
+ok       A admin HEAD Tabelle: kein PT403 – 200 (1 Zeilen)
+ok       A admin POST Tabelle: kein PT403 – 409 23505
+ok       A admin PATCH Tabelle: kein PT403 – 200 (1 Zeilen)
+ok       A admin rpc POST: kein PT403 – 200 (5 Zeilen)
+ok       A admin rpc GET: kein PT403 – 200 (5 Zeilen)
+ok       A admin Wurzelpfad: kein PT403 – 200
+ok       A admin graphql: kein PT403 – 200
+ok       A athletic_trainer GET Tabelle: kein PT403 – 200 (1 Zeilen)
+ok       A athletic_trainer HEAD Tabelle: kein PT403 – 200 (1 Zeilen)
+ok       A athletic_trainer POST Tabelle: kein PT403 – 403 42501
+ok       A athletic_trainer PATCH Tabelle: kein PT403 – 200 (1 Zeilen)
+ok       A athletic_trainer rpc POST: kein PT403 – 200 (3 Zeilen)
+ok       A athletic_trainer rpc GET: kein PT403 – 200 (3 Zeilen)
+ok       A athletic_trainer Wurzelpfad: kein PT403 – 200
+ok       A athletic_trainer graphql: kein PT403 – 200
+ok       A trainer GET Tabelle: kein PT403 – 200 (1 Zeilen)
+ok       A trainer HEAD Tabelle: kein PT403 – 200 (1 Zeilen)
+ok       A trainer POST Tabelle: kein PT403 – 403 42501
+ok       A trainer PATCH Tabelle: kein PT403 – 200 (1 Zeilen)
+ok       A trainer rpc POST: kein PT403 – 200 (2 Zeilen)
+ok       A trainer rpc GET: kein PT403 – 200 (2 Zeilen)
+ok       A trainer Wurzelpfad: kein PT403 – 200
+ok       A trainer graphql: kein PT403 – 200
+ok       A physio GET Tabelle: kein PT403 – 200 (1 Zeilen)
+ok       A physio HEAD Tabelle: kein PT403 – 200 (1 Zeilen)
+ok       A physio POST Tabelle: kein PT403 – 403 42501
+ok       A physio PATCH Tabelle: kein PT403 – 200 (1 Zeilen)
+ok       A physio rpc POST: kein PT403 – 200 (3 Zeilen)
+ok       A physio rpc GET: kein PT403 – 200 (3 Zeilen)
+ok       A physio Wurzelpfad: kein PT403 – 200
+ok       A physio graphql: kein PT403 – 200
+ok       A player GET Tabelle: kein PT403 – 200 (1 Zeilen)
+ok       A player HEAD Tabelle: kein PT403 – 200 (1 Zeilen)
+ok       A player POST Tabelle: kein PT403 – 403 42501
+ok       A player PATCH Tabelle: kein PT403 – 200 (1 Zeilen)
+ok       A player rpc POST: kein PT403 – 200 (1 Zeilen)
+ok       A player rpc GET: kein PT403 – 200 (1 Zeilen)
+ok       A player Wurzelpfad: kein PT403 – 200
+ok       A player graphql: kein PT403 – 200
+ok       A ohne_profil GET Tabelle: kein PT403 – 200 (0 Zeilen)
+ok       A ohne_profil HEAD Tabelle: kein PT403 – 200 (0 Zeilen)
+ok       A ohne_profil POST Tabelle: kein PT403 – 403 42501
+ok       A ohne_profil PATCH Tabelle: kein PT403 – 200 (0 Zeilen)
+ok       A ohne_profil rpc POST: kein PT403 – 200 (0 Zeilen)
+ok       A ohne_profil rpc GET: kein PT403 – 200 (0 Zeilen)
+ok       A ohne_profil Wurzelpfad: kein PT403 – 200
+ok       A ohne_profil graphql: kein PT403 – 200
+ok       A anon GET Tabelle: kein PT403 – 401 42501
+ok       A anon HEAD Tabelle: kein PT403 – 401 42501
+ok       A anon POST Tabelle: kein PT403 – 401 42501
+ok       A anon PATCH Tabelle: kein PT403 – 401 42501
+ok       A anon rpc POST: kein PT403 – 401 42501
+ok       A anon rpc GET: kein PT403 – 401 42501
+ok       A anon Wurzelpfad: kein PT403 – 200
+ok       A anon graphql: kein PT403 – 200
+ok       A service_role GET Tabelle: kein PT403 – 200 (1 Zeilen)
+ok       A service_role HEAD Tabelle: kein PT403 – 200 (1 Zeilen)
+ok       A service_role POST Tabelle: kein PT403 – 409 23505
+ok       A service_role PATCH Tabelle: kein PT403 – 200 (1 Zeilen)
+ok       A service_role rpc POST: kein PT403 – 200 (0 Zeilen)
+ok       A service_role rpc GET: kein PT403 – 200 (0 Zeilen)
+ok       A service_role Wurzelpfad: kein PT403 – 200
+ok       A service_role graphql: kein PT403 – 200
+ok       A admin GET Tabelle: liest mindestens eine Zeile – 200 (1 Zeilen)
+ok       A admin HEAD Tabelle: liest mindestens eine Zeile – 200 (1 Zeilen)
+ok       A admin PATCH Tabelle: liest mindestens eine Zeile – 200 (1 Zeilen)
+ok       A admin rpc POST: liest mindestens eine Zeile – 200 (5 Zeilen)
+ok       A admin rpc GET: liest mindestens eine Zeile – 200 (5 Zeilen)
+ok       A athletic_trainer GET Tabelle: liest mindestens eine Zeile – 200 (1 Zeilen)
+ok       A athletic_trainer HEAD Tabelle: liest mindestens eine Zeile – 200 (1 Zeilen)
+ok       A athletic_trainer PATCH Tabelle: liest mindestens eine Zeile – 200 (1 Zeilen)
+ok       A athletic_trainer rpc POST: liest mindestens eine Zeile – 200 (3 Zeilen)
+ok       A athletic_trainer rpc GET: liest mindestens eine Zeile – 200 (3 Zeilen)
+ok       A trainer GET Tabelle: liest mindestens eine Zeile – 200 (1 Zeilen)
+ok       A trainer HEAD Tabelle: liest mindestens eine Zeile – 200 (1 Zeilen)
+ok       A trainer PATCH Tabelle: liest mindestens eine Zeile – 200 (1 Zeilen)
+ok       A trainer rpc POST: liest mindestens eine Zeile – 200 (2 Zeilen)
+ok       A trainer rpc GET: liest mindestens eine Zeile – 200 (2 Zeilen)
+ok       A physio GET Tabelle: liest mindestens eine Zeile – 200 (1 Zeilen)
+ok       A physio HEAD Tabelle: liest mindestens eine Zeile – 200 (1 Zeilen)
+ok       A physio PATCH Tabelle: liest mindestens eine Zeile – 200 (1 Zeilen)
+ok       A physio rpc POST: liest mindestens eine Zeile – 200 (3 Zeilen)
+ok       A physio rpc GET: liest mindestens eine Zeile – 200 (3 Zeilen)
+ok       A player GET Tabelle: liest mindestens eine Zeile – 200 (1 Zeilen)
+ok       A player HEAD Tabelle: liest mindestens eine Zeile – 200 (1 Zeilen)
+ok       A player PATCH Tabelle: liest mindestens eine Zeile – 200 (1 Zeilen)
+ok       A player rpc POST: liest mindestens eine Zeile – 200 (1 Zeilen)
+ok       A player rpc GET: liest mindestens eine Zeile – 200 (1 Zeilen)
+ok       A service_role GET Tabelle: liest eine Zeile – 200 (1 Zeilen)
+ok       A anon GET Tabelle: keine Zeile – 401 42501
+ok       A ohne_profil GET Tabelle: keine Zeile – 200 (0 Zeilen)
+ok       A anon GET Tabelle: 401 42501 – 401 42501
+ok       A anon HEAD Tabelle: 401 42501 – 401 42501
+ok       A anon POST Tabelle: 401 42501 – 401 42501
+ok       A anon PATCH Tabelle: 401 42501 – 401 42501
+ok       A anon rpc POST: 401 42501 – 401 42501
+ok       A anon rpc GET: 401 42501 – 401 42501
+ok       A anon Wurzelpfad: 200 ohne Sperre – 200
+ok       A anon graphql: 200 ohne Sperre – 200
+admin deaktiviert: GET Tabelle: 200 (1 Zeilen) · HEAD Tabelle: 200 (1 Zeilen) · POST Tabelle: 409 23505 · PATCH Tabelle: 200 (1 Zeilen) · rpc POST: 200 (5 Zeilen) · rpc GET: 200 (5 Zeilen) · Wurzelpfad: 200 · graphql: 200
+ok       admin deaktiviert, GET Tabelle: wie Stand A (ohne Sperre) – A 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       admin deaktiviert, HEAD Tabelle: wie Stand A (ohne Sperre) – A 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       admin deaktiviert, POST Tabelle: wie Stand A (ohne Sperre) – A 409 23505, jetzt 409 23505
+ok       admin deaktiviert, PATCH Tabelle: wie Stand A (ohne Sperre) – A 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       admin deaktiviert, rpc POST: wie Stand A (ohne Sperre) – A 200 (5 Zeilen), jetzt 200 (5 Zeilen)
+ok       admin deaktiviert, rpc GET: wie Stand A (ohne Sperre) – A 200 (5 Zeilen), jetzt 200 (5 Zeilen)
+ok       admin deaktiviert, Wurzelpfad: wie Stand A (ohne Sperre) – A 200, jetzt 200
+ok       admin deaktiviert, graphql: wie Stand A (ohne Sperre) – A 200, jetzt 200
+ok       admin deaktiviert: PATCH mit neuem Wert schreibt (ohne Sperre) – 200 (1 Zeilen), Wert danach true
+ok       admin wieder aktiv, dasselbe Token, GET Tabelle: wie Stand A – A 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       admin wieder aktiv, dasselbe Token, HEAD Tabelle: wie Stand A – A 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       admin wieder aktiv, dasselbe Token, POST Tabelle: wie Stand A – A 409 23505, jetzt 409 23505
+ok       admin wieder aktiv, dasselbe Token, PATCH Tabelle: wie Stand A – A 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       admin wieder aktiv, dasselbe Token, rpc POST: wie Stand A – A 200 (5 Zeilen), jetzt 200 (5 Zeilen)
+ok       admin wieder aktiv, dasselbe Token, rpc GET: wie Stand A – A 200 (5 Zeilen), jetzt 200 (5 Zeilen)
+ok       admin wieder aktiv, dasselbe Token, Wurzelpfad: wie Stand A – A 200, jetzt 200
+ok       admin wieder aktiv, dasselbe Token, graphql: wie Stand A – A 200, jetzt 200
+athletic_trainer deaktiviert: GET Tabelle: 200 (1 Zeilen) · HEAD Tabelle: 200 (1 Zeilen) · POST Tabelle: 403 42501 · PATCH Tabelle: 200 (1 Zeilen) · rpc POST: 200 (3 Zeilen) · rpc GET: 200 (3 Zeilen) · Wurzelpfad: 200 · graphql: 200
+ok       athletic_trainer deaktiviert, GET Tabelle: wie Stand A (ohne Sperre) – A 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       athletic_trainer deaktiviert, HEAD Tabelle: wie Stand A (ohne Sperre) – A 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       athletic_trainer deaktiviert, POST Tabelle: wie Stand A (ohne Sperre) – A 403 42501, jetzt 403 42501
+ok       athletic_trainer deaktiviert, PATCH Tabelle: wie Stand A (ohne Sperre) – A 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       athletic_trainer deaktiviert, rpc POST: wie Stand A (ohne Sperre) – A 200 (3 Zeilen), jetzt 200 (3 Zeilen)
+ok       athletic_trainer deaktiviert, rpc GET: wie Stand A (ohne Sperre) – A 200 (3 Zeilen), jetzt 200 (3 Zeilen)
+ok       athletic_trainer deaktiviert, Wurzelpfad: wie Stand A (ohne Sperre) – A 200, jetzt 200
+ok       athletic_trainer deaktiviert, graphql: wie Stand A (ohne Sperre) – A 200, jetzt 200
+ok       athletic_trainer deaktiviert: PATCH mit neuem Wert schreibt (ohne Sperre) – 200 (1 Zeilen), Wert danach true
+ok       athletic_trainer wieder aktiv, dasselbe Token, GET Tabelle: wie Stand A – A 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       athletic_trainer wieder aktiv, dasselbe Token, HEAD Tabelle: wie Stand A – A 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       athletic_trainer wieder aktiv, dasselbe Token, POST Tabelle: wie Stand A – A 403 42501, jetzt 403 42501
+ok       athletic_trainer wieder aktiv, dasselbe Token, PATCH Tabelle: wie Stand A – A 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       athletic_trainer wieder aktiv, dasselbe Token, rpc POST: wie Stand A – A 200 (3 Zeilen), jetzt 200 (3 Zeilen)
+ok       athletic_trainer wieder aktiv, dasselbe Token, rpc GET: wie Stand A – A 200 (3 Zeilen), jetzt 200 (3 Zeilen)
+ok       athletic_trainer wieder aktiv, dasselbe Token, Wurzelpfad: wie Stand A – A 200, jetzt 200
+ok       athletic_trainer wieder aktiv, dasselbe Token, graphql: wie Stand A – A 200, jetzt 200
+trainer deaktiviert: GET Tabelle: 200 (1 Zeilen) · HEAD Tabelle: 200 (1 Zeilen) · POST Tabelle: 403 42501 · PATCH Tabelle: 200 (1 Zeilen) · rpc POST: 200 (2 Zeilen) · rpc GET: 200 (2 Zeilen) · Wurzelpfad: 200 · graphql: 200
+ok       trainer deaktiviert, GET Tabelle: wie Stand A (ohne Sperre) – A 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       trainer deaktiviert, HEAD Tabelle: wie Stand A (ohne Sperre) – A 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       trainer deaktiviert, POST Tabelle: wie Stand A (ohne Sperre) – A 403 42501, jetzt 403 42501
+ok       trainer deaktiviert, PATCH Tabelle: wie Stand A (ohne Sperre) – A 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       trainer deaktiviert, rpc POST: wie Stand A (ohne Sperre) – A 200 (2 Zeilen), jetzt 200 (2 Zeilen)
+ok       trainer deaktiviert, rpc GET: wie Stand A (ohne Sperre) – A 200 (2 Zeilen), jetzt 200 (2 Zeilen)
+ok       trainer deaktiviert, Wurzelpfad: wie Stand A (ohne Sperre) – A 200, jetzt 200
+ok       trainer deaktiviert, graphql: wie Stand A (ohne Sperre) – A 200, jetzt 200
+ok       trainer deaktiviert: PATCH mit neuem Wert schreibt (ohne Sperre) – 200 (1 Zeilen), Wert danach true
+ok       trainer wieder aktiv, dasselbe Token, GET Tabelle: wie Stand A – A 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       trainer wieder aktiv, dasselbe Token, HEAD Tabelle: wie Stand A – A 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       trainer wieder aktiv, dasselbe Token, POST Tabelle: wie Stand A – A 403 42501, jetzt 403 42501
+ok       trainer wieder aktiv, dasselbe Token, PATCH Tabelle: wie Stand A – A 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       trainer wieder aktiv, dasselbe Token, rpc POST: wie Stand A – A 200 (2 Zeilen), jetzt 200 (2 Zeilen)
+ok       trainer wieder aktiv, dasselbe Token, rpc GET: wie Stand A – A 200 (2 Zeilen), jetzt 200 (2 Zeilen)
+ok       trainer wieder aktiv, dasselbe Token, Wurzelpfad: wie Stand A – A 200, jetzt 200
+ok       trainer wieder aktiv, dasselbe Token, graphql: wie Stand A – A 200, jetzt 200
+physio deaktiviert: GET Tabelle: 200 (1 Zeilen) · HEAD Tabelle: 200 (1 Zeilen) · POST Tabelle: 403 42501 · PATCH Tabelle: 200 (1 Zeilen) · rpc POST: 200 (3 Zeilen) · rpc GET: 200 (3 Zeilen) · Wurzelpfad: 200 · graphql: 200
+ok       physio deaktiviert, GET Tabelle: wie Stand A (ohne Sperre) – A 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       physio deaktiviert, HEAD Tabelle: wie Stand A (ohne Sperre) – A 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       physio deaktiviert, POST Tabelle: wie Stand A (ohne Sperre) – A 403 42501, jetzt 403 42501
+ok       physio deaktiviert, PATCH Tabelle: wie Stand A (ohne Sperre) – A 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       physio deaktiviert, rpc POST: wie Stand A (ohne Sperre) – A 200 (3 Zeilen), jetzt 200 (3 Zeilen)
+ok       physio deaktiviert, rpc GET: wie Stand A (ohne Sperre) – A 200 (3 Zeilen), jetzt 200 (3 Zeilen)
+ok       physio deaktiviert, Wurzelpfad: wie Stand A (ohne Sperre) – A 200, jetzt 200
+ok       physio deaktiviert, graphql: wie Stand A (ohne Sperre) – A 200, jetzt 200
+ok       physio deaktiviert: PATCH mit neuem Wert schreibt (ohne Sperre) – 200 (1 Zeilen), Wert danach true
+ok       physio wieder aktiv, dasselbe Token, GET Tabelle: wie Stand A – A 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       physio wieder aktiv, dasselbe Token, HEAD Tabelle: wie Stand A – A 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       physio wieder aktiv, dasselbe Token, POST Tabelle: wie Stand A – A 403 42501, jetzt 403 42501
+ok       physio wieder aktiv, dasselbe Token, PATCH Tabelle: wie Stand A – A 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       physio wieder aktiv, dasselbe Token, rpc POST: wie Stand A – A 200 (3 Zeilen), jetzt 200 (3 Zeilen)
+ok       physio wieder aktiv, dasselbe Token, rpc GET: wie Stand A – A 200 (3 Zeilen), jetzt 200 (3 Zeilen)
+ok       physio wieder aktiv, dasselbe Token, Wurzelpfad: wie Stand A – A 200, jetzt 200
+ok       physio wieder aktiv, dasselbe Token, graphql: wie Stand A – A 200, jetzt 200
+player deaktiviert: GET Tabelle: 200 (1 Zeilen) · HEAD Tabelle: 200 (1 Zeilen) · POST Tabelle: 403 42501 · PATCH Tabelle: 200 (1 Zeilen) · rpc POST: 200 (1 Zeilen) · rpc GET: 200 (1 Zeilen) · Wurzelpfad: 200 · graphql: 200
+ok       player deaktiviert, GET Tabelle: wie Stand A (ohne Sperre) – A 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       player deaktiviert, HEAD Tabelle: wie Stand A (ohne Sperre) – A 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       player deaktiviert, POST Tabelle: wie Stand A (ohne Sperre) – A 403 42501, jetzt 403 42501
+ok       player deaktiviert, PATCH Tabelle: wie Stand A (ohne Sperre) – A 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       player deaktiviert, rpc POST: wie Stand A (ohne Sperre) – A 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       player deaktiviert, rpc GET: wie Stand A (ohne Sperre) – A 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       player deaktiviert, Wurzelpfad: wie Stand A (ohne Sperre) – A 200, jetzt 200
+ok       player deaktiviert, graphql: wie Stand A (ohne Sperre) – A 200, jetzt 200
+ok       player deaktiviert: PATCH mit neuem Wert schreibt (ohne Sperre) – 200 (1 Zeilen), Wert danach true
+ok       player wieder aktiv, dasselbe Token, GET Tabelle: wie Stand A – A 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       player wieder aktiv, dasselbe Token, HEAD Tabelle: wie Stand A – A 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       player wieder aktiv, dasselbe Token, POST Tabelle: wie Stand A – A 403 42501, jetzt 403 42501
+ok       player wieder aktiv, dasselbe Token, PATCH Tabelle: wie Stand A – A 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       player wieder aktiv, dasselbe Token, rpc POST: wie Stand A – A 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       player wieder aktiv, dasselbe Token, rpc GET: wie Stand A – A 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       player wieder aktiv, dasselbe Token, Wurzelpfad: wie Stand A – A 200, jetzt 200
+ok       player wieder aktiv, dasselbe Token, graphql: wie Stand A – A 200, jetzt 200
+OK – 466 Pruefungen (ohne-sperre)

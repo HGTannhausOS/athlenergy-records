@@ -1,0 +1,265 @@
+ok       Vorprobe service_role liest teams – 200 (1 Zeilen)
+Stand A (alle aktiv):
+  admin            GET Tabelle: 200 (1 Zeilen) · HEAD Tabelle: 200 (1 Zeilen) · POST Tabelle: 409 23505 · PATCH Tabelle: 200 (1 Zeilen) · rpc POST: 200 (91 Zeilen) · rpc GET: 200 (91 Zeilen) · Wurzelpfad: 200 · graphql: 200
+  athletic_trainer GET Tabelle: 200 (1 Zeilen) · HEAD Tabelle: 200 (1 Zeilen) · POST Tabelle: 403 42501 · PATCH Tabelle: 200 (1 Zeilen) · rpc POST: 200 (17 Zeilen) · rpc GET: 200 (17 Zeilen) · Wurzelpfad: 200 · graphql: 200
+  trainer          GET Tabelle: 200 (1 Zeilen) · HEAD Tabelle: 200 (1 Zeilen) · POST Tabelle: 403 42501 · PATCH Tabelle: 200 (1 Zeilen) · rpc POST: 200 (16 Zeilen) · rpc GET: 200 (16 Zeilen) · Wurzelpfad: 200 · graphql: 200
+  physio           GET Tabelle: 200 (1 Zeilen) · HEAD Tabelle: 200 (1 Zeilen) · POST Tabelle: 403 42501 · PATCH Tabelle: 200 (1 Zeilen) · rpc POST: 200 (17 Zeilen) · rpc GET: 200 (17 Zeilen) · Wurzelpfad: 200 · graphql: 200
+  player           GET Tabelle: 200 (1 Zeilen) · HEAD Tabelle: 200 (1 Zeilen) · POST Tabelle: 403 42501 · PATCH Tabelle: 200 (1 Zeilen) · rpc POST: 200 (1 Zeilen) · rpc GET: 200 (1 Zeilen) · Wurzelpfad: 200 · graphql: 200
+  ohne_profil      GET Tabelle: 200 (0 Zeilen) · HEAD Tabelle: 200 (0 Zeilen) · POST Tabelle: 403 42501 · PATCH Tabelle: 200 (0 Zeilen) · rpc POST: 200 (0 Zeilen) · rpc GET: 200 (0 Zeilen) · Wurzelpfad: 200 · graphql: 200
+  anon             GET Tabelle: 401 42501 · HEAD Tabelle: 401 42501 · POST Tabelle: 401 42501 · PATCH Tabelle: 401 42501 · rpc POST: 401 42501 · rpc GET: 401 42501 · Wurzelpfad: 401 42501 · graphql: 401 42501
+  service_role     GET Tabelle: 200 (1 Zeilen) · HEAD Tabelle: 200 (1 Zeilen) · POST Tabelle: 409 23505 · PATCH Tabelle: 200 (1 Zeilen) · rpc POST: 200 (0 Zeilen) · rpc GET: 200 (0 Zeilen) · Wurzelpfad: 200 · graphql: 200
+ok       A admin GET Tabelle: kein PT403 – 200 (1 Zeilen)
+ok       A admin HEAD Tabelle: kein PT403 – 200 (1 Zeilen)
+ok       A admin POST Tabelle: kein PT403 – 409 23505
+ok       A admin PATCH Tabelle: kein PT403 – 200 (1 Zeilen)
+ok       A admin rpc POST: kein PT403 – 200 (91 Zeilen)
+ok       A admin rpc GET: kein PT403 – 200 (91 Zeilen)
+ok       A admin Wurzelpfad: kein PT403 – 200
+ok       A admin graphql: kein PT403 – 200
+ok       A athletic_trainer GET Tabelle: kein PT403 – 200 (1 Zeilen)
+ok       A athletic_trainer HEAD Tabelle: kein PT403 – 200 (1 Zeilen)
+ok       A athletic_trainer POST Tabelle: kein PT403 – 403 42501
+ok       A athletic_trainer PATCH Tabelle: kein PT403 – 200 (1 Zeilen)
+ok       A athletic_trainer rpc POST: kein PT403 – 200 (17 Zeilen)
+ok       A athletic_trainer rpc GET: kein PT403 – 200 (17 Zeilen)
+ok       A athletic_trainer Wurzelpfad: kein PT403 – 200
+ok       A athletic_trainer graphql: kein PT403 – 200
+ok       A trainer GET Tabelle: kein PT403 – 200 (1 Zeilen)
+ok       A trainer HEAD Tabelle: kein PT403 – 200 (1 Zeilen)
+ok       A trainer POST Tabelle: kein PT403 – 403 42501
+ok       A trainer PATCH Tabelle: kein PT403 – 200 (1 Zeilen)
+ok       A trainer rpc POST: kein PT403 – 200 (16 Zeilen)
+ok       A trainer rpc GET: kein PT403 – 200 (16 Zeilen)
+ok       A trainer Wurzelpfad: kein PT403 – 200
+ok       A trainer graphql: kein PT403 – 200
+ok       A physio GET Tabelle: kein PT403 – 200 (1 Zeilen)
+ok       A physio HEAD Tabelle: kein PT403 – 200 (1 Zeilen)
+ok       A physio POST Tabelle: kein PT403 – 403 42501
+ok       A physio PATCH Tabelle: kein PT403 – 200 (1 Zeilen)
+ok       A physio rpc POST: kein PT403 – 200 (17 Zeilen)
+ok       A physio rpc GET: kein PT403 – 200 (17 Zeilen)
+ok       A physio Wurzelpfad: kein PT403 – 200
+ok       A physio graphql: kein PT403 – 200
+ok       A player GET Tabelle: kein PT403 – 200 (1 Zeilen)
+ok       A player HEAD Tabelle: kein PT403 – 200 (1 Zeilen)
+ok       A player POST Tabelle: kein PT403 – 403 42501
+ok       A player PATCH Tabelle: kein PT403 – 200 (1 Zeilen)
+ok       A player rpc POST: kein PT403 – 200 (1 Zeilen)
+ok       A player rpc GET: kein PT403 – 200 (1 Zeilen)
+ok       A player Wurzelpfad: kein PT403 – 200
+ok       A player graphql: kein PT403 – 200
+ok       A ohne_profil GET Tabelle: kein PT403 – 200 (0 Zeilen)
+ok       A ohne_profil HEAD Tabelle: kein PT403 – 200 (0 Zeilen)
+ok       A ohne_profil POST Tabelle: kein PT403 – 403 42501
+ok       A ohne_profil PATCH Tabelle: kein PT403 – 200 (0 Zeilen)
+ok       A ohne_profil rpc POST: kein PT403 – 200 (0 Zeilen)
+ok       A ohne_profil rpc GET: kein PT403 – 200 (0 Zeilen)
+ok       A ohne_profil Wurzelpfad: kein PT403 – 200
+ok       A ohne_profil graphql: kein PT403 – 200
+ok       A anon GET Tabelle: kein PT403 – 401 42501
+ok       A anon HEAD Tabelle: kein PT403 – 401 42501
+ok       A anon POST Tabelle: kein PT403 – 401 42501
+ok       A anon PATCH Tabelle: kein PT403 – 401 42501
+ok       A anon rpc POST: kein PT403 – 401 42501
+ok       A anon rpc GET: kein PT403 – 401 42501
+ok       A anon Wurzelpfad: kein PT403 – 401 42501
+ok       A anon graphql: kein PT403 – 401 42501
+ok       A service_role GET Tabelle: kein PT403 – 200 (1 Zeilen)
+ok       A service_role HEAD Tabelle: kein PT403 – 200 (1 Zeilen)
+ok       A service_role POST Tabelle: kein PT403 – 409 23505
+ok       A service_role PATCH Tabelle: kein PT403 – 200 (1 Zeilen)
+ok       A service_role rpc POST: kein PT403 – 200 (0 Zeilen)
+ok       A service_role rpc GET: kein PT403 – 200 (0 Zeilen)
+ok       A service_role Wurzelpfad: kein PT403 – 200
+ok       A service_role graphql: kein PT403 – 200
+ok       A admin GET Tabelle: liest mindestens eine Zeile – 200 (1 Zeilen)
+ok       A admin HEAD Tabelle: liest mindestens eine Zeile – 200 (1 Zeilen)
+ok       A admin PATCH Tabelle: liest mindestens eine Zeile – 200 (1 Zeilen)
+ok       A admin rpc POST: liest mindestens eine Zeile – 200 (91 Zeilen)
+ok       A admin rpc GET: liest mindestens eine Zeile – 200 (91 Zeilen)
+ok       A athletic_trainer GET Tabelle: liest mindestens eine Zeile – 200 (1 Zeilen)
+ok       A athletic_trainer HEAD Tabelle: liest mindestens eine Zeile – 200 (1 Zeilen)
+ok       A athletic_trainer PATCH Tabelle: liest mindestens eine Zeile – 200 (1 Zeilen)
+ok       A athletic_trainer rpc POST: liest mindestens eine Zeile – 200 (17 Zeilen)
+ok       A athletic_trainer rpc GET: liest mindestens eine Zeile – 200 (17 Zeilen)
+ok       A trainer GET Tabelle: liest mindestens eine Zeile – 200 (1 Zeilen)
+ok       A trainer HEAD Tabelle: liest mindestens eine Zeile – 200 (1 Zeilen)
+ok       A trainer PATCH Tabelle: liest mindestens eine Zeile – 200 (1 Zeilen)
+ok       A trainer rpc POST: liest mindestens eine Zeile – 200 (16 Zeilen)
+ok       A trainer rpc GET: liest mindestens eine Zeile – 200 (16 Zeilen)
+ok       A physio GET Tabelle: liest mindestens eine Zeile – 200 (1 Zeilen)
+ok       A physio HEAD Tabelle: liest mindestens eine Zeile – 200 (1 Zeilen)
+ok       A physio PATCH Tabelle: liest mindestens eine Zeile – 200 (1 Zeilen)
+ok       A physio rpc POST: liest mindestens eine Zeile – 200 (17 Zeilen)
+ok       A physio rpc GET: liest mindestens eine Zeile – 200 (17 Zeilen)
+ok       A player GET Tabelle: liest mindestens eine Zeile – 200 (1 Zeilen)
+ok       A player HEAD Tabelle: liest mindestens eine Zeile – 200 (1 Zeilen)
+ok       A player PATCH Tabelle: liest mindestens eine Zeile – 200 (1 Zeilen)
+ok       A player rpc POST: liest mindestens eine Zeile – 200 (1 Zeilen)
+ok       A player rpc GET: liest mindestens eine Zeile – 200 (1 Zeilen)
+ok       A service_role GET Tabelle: liest eine Zeile – 200 (1 Zeilen)
+ok       A anon GET Tabelle: keine Zeile – 401 42501
+ok       A ohne_profil GET Tabelle: keine Zeile – 200 (0 Zeilen)
+ok       A anon GET Tabelle: 401 42501 – 401 42501
+ok       A anon HEAD Tabelle: 401 42501 – 401 42501
+ok       A anon POST Tabelle: 401 42501 – 401 42501
+ok       A anon PATCH Tabelle: 401 42501 – 401 42501
+ok       A anon rpc POST: 401 42501 – 401 42501
+ok       A anon rpc GET: 401 42501 – 401 42501
+ok       A anon Wurzelpfad: 401 42501 – 401 42501
+ok       A anon graphql: 401 42501 – 401 42501
+ok       Basislinie admin GET Tabelle – vorher 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       Basislinie admin HEAD Tabelle – vorher 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       Basislinie admin POST Tabelle – vorher 409 23505, jetzt 409 23505
+ok       Basislinie admin PATCH Tabelle – vorher 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       Basislinie admin rpc POST – vorher 200 (91 Zeilen), jetzt 200 (91 Zeilen)
+ok       Basislinie admin rpc GET – vorher 200 (91 Zeilen), jetzt 200 (91 Zeilen)
+ok       Basislinie admin Wurzelpfad – vorher 200, jetzt 200
+ok       Basislinie admin graphql – vorher 200, jetzt 200
+ok       Basislinie athletic_trainer GET Tabelle – vorher 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       Basislinie athletic_trainer HEAD Tabelle – vorher 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       Basislinie athletic_trainer POST Tabelle – vorher 403 42501, jetzt 403 42501
+ok       Basislinie athletic_trainer PATCH Tabelle – vorher 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       Basislinie athletic_trainer rpc POST – vorher 200 (17 Zeilen), jetzt 200 (17 Zeilen)
+ok       Basislinie athletic_trainer rpc GET – vorher 200 (17 Zeilen), jetzt 200 (17 Zeilen)
+ok       Basislinie athletic_trainer Wurzelpfad – vorher 200, jetzt 200
+ok       Basislinie athletic_trainer graphql – vorher 200, jetzt 200
+ok       Basislinie trainer GET Tabelle – vorher 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       Basislinie trainer HEAD Tabelle – vorher 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       Basislinie trainer POST Tabelle – vorher 403 42501, jetzt 403 42501
+ok       Basislinie trainer PATCH Tabelle – vorher 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       Basislinie trainer rpc POST – vorher 200 (16 Zeilen), jetzt 200 (16 Zeilen)
+ok       Basislinie trainer rpc GET – vorher 200 (16 Zeilen), jetzt 200 (16 Zeilen)
+ok       Basislinie trainer Wurzelpfad – vorher 200, jetzt 200
+ok       Basislinie trainer graphql – vorher 200, jetzt 200
+ok       Basislinie physio GET Tabelle – vorher 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       Basislinie physio HEAD Tabelle – vorher 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       Basislinie physio POST Tabelle – vorher 403 42501, jetzt 403 42501
+ok       Basislinie physio PATCH Tabelle – vorher 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       Basislinie physio rpc POST – vorher 200 (17 Zeilen), jetzt 200 (17 Zeilen)
+ok       Basislinie physio rpc GET – vorher 200 (17 Zeilen), jetzt 200 (17 Zeilen)
+ok       Basislinie physio Wurzelpfad – vorher 200, jetzt 200
+ok       Basislinie physio graphql – vorher 200, jetzt 200
+ok       Basislinie player GET Tabelle – vorher 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       Basislinie player HEAD Tabelle – vorher 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       Basislinie player POST Tabelle – vorher 403 42501, jetzt 403 42501
+ok       Basislinie player PATCH Tabelle – vorher 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       Basislinie player rpc POST – vorher 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       Basislinie player rpc GET – vorher 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       Basislinie player Wurzelpfad – vorher 200, jetzt 200
+ok       Basislinie player graphql – vorher 200, jetzt 200
+ok       Basislinie ohne_profil GET Tabelle – vorher 200 (0 Zeilen), jetzt 200 (0 Zeilen)
+ok       Basislinie ohne_profil HEAD Tabelle – vorher 200 (0 Zeilen), jetzt 200 (0 Zeilen)
+ok       Basislinie ohne_profil POST Tabelle – vorher 403 42501, jetzt 403 42501
+ok       Basislinie ohne_profil PATCH Tabelle – vorher 200 (0 Zeilen), jetzt 200 (0 Zeilen)
+ok       Basislinie ohne_profil rpc POST – vorher 200 (0 Zeilen), jetzt 200 (0 Zeilen)
+ok       Basislinie ohne_profil rpc GET – vorher 200 (0 Zeilen), jetzt 200 (0 Zeilen)
+ok       Basislinie ohne_profil Wurzelpfad – vorher 200, jetzt 200
+ok       Basislinie ohne_profil graphql – vorher 200, jetzt 200
+ok       Basislinie anon GET Tabelle – vorher 401 42501, jetzt 401 42501
+ok       Basislinie anon HEAD Tabelle – vorher 401, jetzt 401 42501
+ok       Basislinie anon POST Tabelle – vorher 401 42501, jetzt 401 42501
+ok       Basislinie anon PATCH Tabelle – vorher 401 42501, jetzt 401 42501
+ok       Basislinie anon rpc POST – vorher 401 42501, jetzt 401 42501
+ok       Basislinie anon rpc GET – vorher 401 42501, jetzt 401 42501
+ok       Basislinie anon Wurzelpfad – vorher 401 42501, jetzt 401 42501
+ok       Basislinie anon graphql – vorher 401 42501, jetzt 401 42501
+ok       Basislinie service_role GET Tabelle – vorher 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       Basislinie service_role HEAD Tabelle – vorher 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       Basislinie service_role POST Tabelle – vorher 409 23505, jetzt 409 23505
+ok       Basislinie service_role PATCH Tabelle – vorher 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       Basislinie service_role rpc POST – vorher 200 (0 Zeilen), jetzt 200 (0 Zeilen)
+ok       Basislinie service_role rpc GET – vorher 200 (0 Zeilen), jetzt 200 (0 Zeilen)
+ok       Basislinie service_role Wurzelpfad – vorher 200, jetzt 200
+ok       Basislinie service_role graphql – vorher 200, jetzt 200
+admin deaktiviert: GET Tabelle: 403 PT403 · HEAD Tabelle: 403 PT403 · POST Tabelle: 403 PT403 · PATCH Tabelle: 403 PT403 · rpc POST: 403 PT403 · rpc GET: 403 PT403 · Wurzelpfad: 403 PT403 · graphql: 403 PT403
+ok       admin deaktiviert, GET Tabelle: genau 403 PT403 – 403 PT403
+ok       admin deaktiviert, HEAD Tabelle: genau 403 PT403 – 403 PT403
+ok       admin deaktiviert, POST Tabelle: genau 403 PT403 – 403 PT403
+ok       admin deaktiviert, PATCH Tabelle: genau 403 PT403 – 403 PT403
+ok       admin deaktiviert, rpc POST: genau 403 PT403 – 403 PT403
+ok       admin deaktiviert, rpc GET: genau 403 PT403 – 403 PT403
+ok       admin deaktiviert, Wurzelpfad: genau 403 PT403 – 403 PT403
+ok       admin deaktiviert, graphql: genau 403 PT403 – 403 PT403
+ok       admin deaktiviert: PATCH mit neuem Wert schreibt nichts – 403 PT403, Wert danach false
+ok       admin wieder aktiv, dasselbe Token, GET Tabelle: wie Stand A – A 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       admin wieder aktiv, dasselbe Token, HEAD Tabelle: wie Stand A – A 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       admin wieder aktiv, dasselbe Token, POST Tabelle: wie Stand A – A 409 23505, jetzt 409 23505
+ok       admin wieder aktiv, dasselbe Token, PATCH Tabelle: wie Stand A – A 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       admin wieder aktiv, dasselbe Token, rpc POST: wie Stand A – A 200 (91 Zeilen), jetzt 200 (91 Zeilen)
+ok       admin wieder aktiv, dasselbe Token, rpc GET: wie Stand A – A 200 (91 Zeilen), jetzt 200 (91 Zeilen)
+ok       admin wieder aktiv, dasselbe Token, Wurzelpfad: wie Stand A – A 200, jetzt 200
+ok       admin wieder aktiv, dasselbe Token, graphql: wie Stand A – A 200, jetzt 200
+athletic_trainer deaktiviert: GET Tabelle: 403 PT403 · HEAD Tabelle: 403 PT403 · POST Tabelle: 403 PT403 · PATCH Tabelle: 403 PT403 · rpc POST: 403 PT403 · rpc GET: 403 PT403 · Wurzelpfad: 403 PT403 · graphql: 403 PT403
+ok       athletic_trainer deaktiviert, GET Tabelle: genau 403 PT403 – 403 PT403
+ok       athletic_trainer deaktiviert, HEAD Tabelle: genau 403 PT403 – 403 PT403
+ok       athletic_trainer deaktiviert, POST Tabelle: genau 403 PT403 – 403 PT403
+ok       athletic_trainer deaktiviert, PATCH Tabelle: genau 403 PT403 – 403 PT403
+ok       athletic_trainer deaktiviert, rpc POST: genau 403 PT403 – 403 PT403
+ok       athletic_trainer deaktiviert, rpc GET: genau 403 PT403 – 403 PT403
+ok       athletic_trainer deaktiviert, Wurzelpfad: genau 403 PT403 – 403 PT403
+ok       athletic_trainer deaktiviert, graphql: genau 403 PT403 – 403 PT403
+ok       athletic_trainer deaktiviert: PATCH mit neuem Wert schreibt nichts – 403 PT403, Wert danach false
+ok       athletic_trainer wieder aktiv, dasselbe Token, GET Tabelle: wie Stand A – A 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       athletic_trainer wieder aktiv, dasselbe Token, HEAD Tabelle: wie Stand A – A 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       athletic_trainer wieder aktiv, dasselbe Token, POST Tabelle: wie Stand A – A 403 42501, jetzt 403 42501
+ok       athletic_trainer wieder aktiv, dasselbe Token, PATCH Tabelle: wie Stand A – A 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       athletic_trainer wieder aktiv, dasselbe Token, rpc POST: wie Stand A – A 200 (17 Zeilen), jetzt 200 (17 Zeilen)
+ok       athletic_trainer wieder aktiv, dasselbe Token, rpc GET: wie Stand A – A 200 (17 Zeilen), jetzt 200 (17 Zeilen)
+ok       athletic_trainer wieder aktiv, dasselbe Token, Wurzelpfad: wie Stand A – A 200, jetzt 200
+ok       athletic_trainer wieder aktiv, dasselbe Token, graphql: wie Stand A – A 200, jetzt 200
+trainer deaktiviert: GET Tabelle: 403 PT403 · HEAD Tabelle: 403 PT403 · POST Tabelle: 403 PT403 · PATCH Tabelle: 403 PT403 · rpc POST: 403 PT403 · rpc GET: 403 PT403 · Wurzelpfad: 403 PT403 · graphql: 403 PT403
+ok       trainer deaktiviert, GET Tabelle: genau 403 PT403 – 403 PT403
+ok       trainer deaktiviert, HEAD Tabelle: genau 403 PT403 – 403 PT403
+ok       trainer deaktiviert, POST Tabelle: genau 403 PT403 – 403 PT403
+ok       trainer deaktiviert, PATCH Tabelle: genau 403 PT403 – 403 PT403
+ok       trainer deaktiviert, rpc POST: genau 403 PT403 – 403 PT403
+ok       trainer deaktiviert, rpc GET: genau 403 PT403 – 403 PT403
+ok       trainer deaktiviert, Wurzelpfad: genau 403 PT403 – 403 PT403
+ok       trainer deaktiviert, graphql: genau 403 PT403 – 403 PT403
+ok       trainer deaktiviert: PATCH mit neuem Wert schreibt nichts – 403 PT403, Wert danach false
+ok       trainer wieder aktiv, dasselbe Token, GET Tabelle: wie Stand A – A 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       trainer wieder aktiv, dasselbe Token, HEAD Tabelle: wie Stand A – A 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       trainer wieder aktiv, dasselbe Token, POST Tabelle: wie Stand A – A 403 42501, jetzt 403 42501
+ok       trainer wieder aktiv, dasselbe Token, PATCH Tabelle: wie Stand A – A 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       trainer wieder aktiv, dasselbe Token, rpc POST: wie Stand A – A 200 (16 Zeilen), jetzt 200 (16 Zeilen)
+ok       trainer wieder aktiv, dasselbe Token, rpc GET: wie Stand A – A 200 (16 Zeilen), jetzt 200 (16 Zeilen)
+ok       trainer wieder aktiv, dasselbe Token, Wurzelpfad: wie Stand A – A 200, jetzt 200
+ok       trainer wieder aktiv, dasselbe Token, graphql: wie Stand A – A 200, jetzt 200
+physio deaktiviert: GET Tabelle: 403 PT403 · HEAD Tabelle: 403 PT403 · POST Tabelle: 403 PT403 · PATCH Tabelle: 403 PT403 · rpc POST: 403 PT403 · rpc GET: 403 PT403 · Wurzelpfad: 403 PT403 · graphql: 403 PT403
+ok       physio deaktiviert, GET Tabelle: genau 403 PT403 – 403 PT403
+ok       physio deaktiviert, HEAD Tabelle: genau 403 PT403 – 403 PT403
+ok       physio deaktiviert, POST Tabelle: genau 403 PT403 – 403 PT403
+ok       physio deaktiviert, PATCH Tabelle: genau 403 PT403 – 403 PT403
+ok       physio deaktiviert, rpc POST: genau 403 PT403 – 403 PT403
+ok       physio deaktiviert, rpc GET: genau 403 PT403 – 403 PT403
+ok       physio deaktiviert, Wurzelpfad: genau 403 PT403 – 403 PT403
+ok       physio deaktiviert, graphql: genau 403 PT403 – 403 PT403
+ok       physio deaktiviert: PATCH mit neuem Wert schreibt nichts – 403 PT403, Wert danach false
+ok       physio wieder aktiv, dasselbe Token, GET Tabelle: wie Stand A – A 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       physio wieder aktiv, dasselbe Token, HEAD Tabelle: wie Stand A – A 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       physio wieder aktiv, dasselbe Token, POST Tabelle: wie Stand A – A 403 42501, jetzt 403 42501
+ok       physio wieder aktiv, dasselbe Token, PATCH Tabelle: wie Stand A – A 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       physio wieder aktiv, dasselbe Token, rpc POST: wie Stand A – A 200 (17 Zeilen), jetzt 200 (17 Zeilen)
+ok       physio wieder aktiv, dasselbe Token, rpc GET: wie Stand A – A 200 (17 Zeilen), jetzt 200 (17 Zeilen)
+ok       physio wieder aktiv, dasselbe Token, Wurzelpfad: wie Stand A – A 200, jetzt 200
+ok       physio wieder aktiv, dasselbe Token, graphql: wie Stand A – A 200, jetzt 200
+player deaktiviert: GET Tabelle: 403 PT403 · HEAD Tabelle: 403 PT403 · POST Tabelle: 403 PT403 · PATCH Tabelle: 403 PT403 · rpc POST: 403 PT403 · rpc GET: 403 PT403 · Wurzelpfad: 403 PT403 · graphql: 403 PT403
+ok       player deaktiviert, GET Tabelle: genau 403 PT403 – 403 PT403
+ok       player deaktiviert, HEAD Tabelle: genau 403 PT403 – 403 PT403
+ok       player deaktiviert, POST Tabelle: genau 403 PT403 – 403 PT403
+ok       player deaktiviert, PATCH Tabelle: genau 403 PT403 – 403 PT403
+ok       player deaktiviert, rpc POST: genau 403 PT403 – 403 PT403
+ok       player deaktiviert, rpc GET: genau 403 PT403 – 403 PT403
+ok       player deaktiviert, Wurzelpfad: genau 403 PT403 – 403 PT403
+ok       player deaktiviert, graphql: genau 403 PT403 – 403 PT403
+ok       player deaktiviert: PATCH mit neuem Wert schreibt nichts – 403 PT403, Wert danach false
+ok       player wieder aktiv, dasselbe Token, GET Tabelle: wie Stand A – A 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       player wieder aktiv, dasselbe Token, HEAD Tabelle: wie Stand A – A 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       player wieder aktiv, dasselbe Token, POST Tabelle: wie Stand A – A 403 42501, jetzt 403 42501
+ok       player wieder aktiv, dasselbe Token, PATCH Tabelle: wie Stand A – A 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       player wieder aktiv, dasselbe Token, rpc POST: wie Stand A – A 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       player wieder aktiv, dasselbe Token, rpc GET: wie Stand A – A 200 (1 Zeilen), jetzt 200 (1 Zeilen)
+ok       player wieder aktiv, dasselbe Token, Wurzelpfad: wie Stand A – A 200, jetzt 200
+ok       player wieder aktiv, dasselbe Token, graphql: wie Stand A – A 200, jetzt 200
+OK – 530 Pruefungen (sperre)
