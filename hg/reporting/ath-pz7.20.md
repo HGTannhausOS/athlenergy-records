@@ -569,3 +569,16 @@ none
 ### Blocked tool calls
 
 none. (`npx next lint` fragte interaktiv nach einer Konfiguration; das war keine Sperre, ich habe nichts bestätigt und nichts angelegt.)
+
+### Review
+
+Runde 1 (28.12.2026, an b8ec1ca, deep): **concerns**, 7 h, keine Klasse a. Voll: `evidence/ath-pz7.20/critical-1.md`. Ohne Datenbankteil (die Datenbank gehörte noch ath-6k8): Rollenprobe, `angriffe.mjs` und `test-migrations.mjs` gehen in Runde 2.
+
+Entscheidungen des Leads:
+- F1 (`verlassen` schickt nichts, solange eine Anfrage unterwegs ist): beheben, frontend 2.
+- F2 (Regel 7, Weitertippen meldet nicht neu): beheben, der Merkeintrag verfällt nach 5 Minuten, frontend 2.
+- F3 (Zeile, die der Server nicht speichert, z. B. nur Gewicht „0“): benannte Grenze. Eine Änderung träfe auch die Frage beim Abmelden, und dort soll Getipptes zählen.
+- F4 (Wortlaut „Einträge“ bei nur Begonnenem) und F7 (Größe vor dem Lesen): backend 2.
+- F5 (Warm-up: Block gegen Plan): Befund ath-cbe.
+- F6 (Zeilenangabe 0162, Leserecht vor 0158): Lead, erledigt.
+- Lint ohne Konfiguration (Frage 2 von frontend 1): Befund ath-0fy.
