@@ -331,3 +331,14 @@ Blockers: none
 Blocked tool calls: none
 
 Leftovers: Geändert im Arbeitsbaum: `src/app/consent/page.tsx`, `src/app/consent/physio/page.tsx`, `src/app/change-password/page.tsx` (nichts committet). `.next` stammt vom Build und bleibt stehen. Außerhalb des Scratch-Ordners habe ich nichts angelegt.
+
+### Device check (Lead, 269c671, 28.12.2026)
+Chromium, `next start`, lokale Datenbank mit 0168, `evidence/ath-wam/browser.mjs`, Demokonten (danach wiederhergestellt). 4 Fälle, am Ende alle wie erwartet:
+1. Sechs Demokonten, fünf Rollen: Startseite und bis zu drei weitere Seiten je 200, nirgends `/expired` oder Fehlerseite.
+2. Physio, vom Admin in der App deaktiviert: Test anlegen → `/expired`, nichts geschrieben. In der offenen Akte: Der erste Klick auf die **vorgeladene** Startseite zeigt sie ohne Anfrage an den Server (Daten von vor dem Deaktivieren), der erste Klick mit Anfrage führt auf `/expired`. Abmelden geht, neue Anmeldung abgelehnt, nach dem Aktivieren geht sie wieder.
+3. Athletin (Sperre und `active = false` direkt gesetzt): Klick im Training, `/`, `/training`, `/login` → `/expired` ohne Schleife. `/nickname` und `/consent` nennen die Sperre, geschrieben wird nichts. `/change-password` → `/expired`. Wieder aktiviert: dasselbe Token geht.
+4. Lesefehler (Ausführrecht entzogen, danach zurückgegeben): Fehlerseite an `/`, `/training`, `/physio`, `/admin`, keine Schleife; danach wieder normal.
+Protokollzeile `[zugang] Datenbank sperrt Konto (PT403)` 11-mal im Serverprotokoll. HTTP-Probe danach: 466 Prüfungen OK (19 s).
+
+Der erste Lauf von Fall 2 war rot, weil das Skript „nächster Klick“ mit „nächste Anfrage“ gleichsetzte (`w2`-Nachmessung: keine Anfrage nach dem Klick, auch nach 35 s). **Grenze, bleibt:** Was der Browser vor dem Deaktivieren schon geladen hat, bleibt dort sichtbar, bis die Seite neue Daten holt.
+Nicht gemessen: Passwort ändern über `auth.updateUser` mit gesperrtem Konto; echtes iPad/iPhone; der Zwischenstand Code ohne 0168 im Browser.
