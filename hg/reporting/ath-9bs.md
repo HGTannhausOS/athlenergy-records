@@ -8,6 +8,7 @@ Plan: `hg/implementation_plan/ath-9bs.md` · Branch `task/ath-9bs-training-von-g
 
 - 28.12.2026 backend 1 (Regeln und Datum)
 - 28.12.2026 frontend 1 (Hinweis und Wechsel)
+- 28.12.2026 critical 1 (standard)
 
 ### Cross-agent adjustments
 
@@ -167,3 +168,91 @@ Blockers: keine.
 Blocked tool calls: keine. Hinweis: Für Ersetzungen in eigenen Dateien habe ich `python3 - <<'PY'` als Heredoc benutzt (test-Skripte, `trainingDay.ts`, `mutanten.json`). Kein Wächter hat abgelehnt.
 
 Scratch-Artefakte (`/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-9bs/backend/`): `backend-1.md` (dieser Bericht), `mutanten.mjs`, `mutanten.json`, `mutanten-lauf.txt`, `zaehle-seiten.mjs`, `kopie/` (Kopie für die Mutanten; `node_modules` dort ist ein Symlink). Im Worktree liegt nichts außer den sechs geänderten Dateien (`git status`: `scripts/test-einheit-datum.mjs`, `scripts/test-entwuerfe.mjs`, `src/app/training/actions.ts`, `src/lib/training/einheitDatum.ts`, `src/lib/training/entwuerfe.ts`, `src/lib/trainingDay.ts`). Es ist nichts committet.
+
+
+## Frontend report — ath-9bs
+
+Did:
+- **Seiten** (`src/app/training/[dayId]/page.tsx`, `src/app/admin/live/[dayId]/page.tsx`)
+  - Lesen `searchParams.datum` und reichen es roh an `buildTrainingDay(supabase, params.dayId, { wunschdatum: searchParams.datum })`. Der Server prüft, Unsinn ergibt „heute“.
+  - `TrainingDayView` bekommt `key={ansichtSchluessel(params.dayId, data.logDate)}` (Tag **und** Datum, F7) und die neue Prop `datumLage` (`heute` aus `heuteBerlin()` des Servers, `wunschdatumAb`, `wunschdatumGilt`, `vorwoche`, `basisPfad`, `von`).
+  - Keine neue Abfrage, kein `await` mehr: Die Seiten rechnen dieselben Runden wie vorher (Zählung des Backends: 2 bzw. 4).
+- **Neu `src/components/training/nachtrag.ts`** (rein, ohne React; hier steht, was sich ohne Browser prüfen lässt)
+  - `ansichtSchluessel`, `kennungAusAdresse`, `angebotFuerSeite` (fragt die eine Regel `fruehererEntwurf` mit `wer = targetPlayerId ?? "self"`, den Übungen des Tages samt Warm-up, `heute` vom Server und der Vorwoche), `gleichesAngebot`, `angebotTexte`, `nachtragTitel`, `verwerfenFrage`, `nachtragAdresse`, `zuHeuteAdresse`, `rueckwegNachVerwerfen`, `rueckwegNachSpeichern`, `zeigeAngebot`.
+  - Keine zweite Regel: Ob etwas angeboten wird, entscheidet allein `lib/training/entwuerfe`.
+- **Neu `src/components/training/NachtragHinweise.tsx`** (nur Bild)
+  - `FruehererEntwurfHinweis`: „Nicht gespeichertes Training vom 27.12.“, darunter bei Bedarf „Eingaben zu 1 inzwischen entfernten Übung kommen nicht zurück.“ (Mehrzahl: „… zu 2 … Übungen …“), Tasten „Weitermachen“ und „Verwerfen“. „Verwerfen“ fragt erst nach (siehe Questions raised).
+  - `NachtragZeile`: „Training vom 27.12. nachtragen“ mit „Zu heute“.
+  - Vorhandene Bausteine: im Trainingsmodus `relief-karte` und `relief` (wie die Übersicht), in der Erfassung des Betreuers `btn-secondary` und die Karte der Pausenzeile. Keine neue Farbe, keine neue Schriftgröße (`text-stufe-12/15`, `text-sm/xs`), kein Blatt, keine Bewegung. Jede Taste `min-h-[44px]`.
+- **`TrainingDayView.tsx`**
+  - Der Hinweis liest den Speicher nur im Browser: Zustand `angebot` beginnt `null`, ein Effekt füllt ihn über `alleEintraege()` aus `./speicher` (kein `localStorage` in der Ansicht, R5 bleibt grün). Server und erstes Zeichnen sind gleich.
+  - Zwei Orte: im Trainingsmodus oben im Start (neue Prop `hinweis` an `modus/Start`, auch vor „Los geht’s“ sichtbar), in der Betreuer-Erfassung oben in der Spalte. Er verschwindet, sobald auf der Seite etwas eingetragen ist (`hatEingabe`: getippt, wiederhergestellt oder Sätze vorhanden), Regel 4/1.
+  - Die Zeile „nachtragen“ steht, solange `wunschdatumGilt`, im Trainingsmodus unter dem Kopf in **jeder** Ansicht (Start, Satz, Abschluss, Übersicht), in der Erfassung oben.
+  - „Weitermachen“ / „Zu heute“ / nach Verwerfen / nach Speichern wechseln alle mit `router.replace` in `startTransition` (nie `push`, F3); die Tasten ruhen, solange der Wechsel läuft.
+    - **Weitermachen**: `/training/<dayId>?datum=<Datum>` (oder `/admin/live/…`); gehört der Entwurf zur Vorwoche, hängt `&von=<Einheit der neuen Woche>` an.
+    - **Zu heute**: auf die Einheit ohne Wunschdatum, bei der Vorwoche auf die Einheit, von der man kam (`von`). Der alte Entwurf bleibt liegen.
+    - **Verwerfen unter altem Datum** (vorhandenes „Verwerfen“ der Wiederherstellung): löscht wie bisher nur den Entwurf dieser Seite, danach zu heute. Währenddessen schreibt der Entwurf-Effekt nichts mehr (`gehtWeg`), sonst legte das Zurücksetzen eine Zeile nur mit Position unter den eben verworfenen Schlüssel.
+    - **Speichern unter altem Datum**: zurück auf die Einheit ohne Wunschdatum **nur bei `r.datumGesichert === true`**, sonst wie bisher `router.refresh()` und die Seite bleibt auf `?datum` (F8).
+  - Zwei Tabs: „Weitermachen“ und „Ja, verwerfen“ lesen den Speicher noch einmal; ist der Entwurf inzwischen weg oder ein anderer, ändert der Tipp nur den Hinweis (`gleichesAngebot`). „Verwerfen“ löscht genau diesen einen Schlüssel (`entwurfEntfernen([jetzt.schluessel])`), danach erscheint der nächste (Regel 4).
+- **`modus/Start.tsx`**: Prop `hinweis` (oben) und `nachtrag`; unter altem Datum steht „Das steht an“ statt „Das steht heute an“ (wie beim zukünftigen Tag).
+- **Neu `scripts/test-nachtrag.mjs`** (Teil A: die reinen Teile; Teil B: Verdrahtung am Quelltext mit Gegenprobe je Regel).
+
+Why:
+- **Eine Ansicht, ein Datum.** Statt Zustand beim Datumswechsel zu entwirren, baut der `key` die Ansicht neu auf. Damit tragen Eingaben, nicht bestätigte Sätze (`entwuerfe.current`), Position, Zeitnahme, Pause und die Beginn-Warteschlange (eigene Instanz je Ansicht, beim Abbau `verlassen()`) nichts vom anderen Datum mit, und der Entwurf-Effekt beginnt mit `hydrated = false` und schreibt erst nach dem Wiederherstellen. Der alte Entwurf wird nur von der Ansicht unter seinem Datum angefasst.
+- **`von`** ist nötig, weil „Zu heute“ aus der Vorwochen-Einheit sonst auf dieselbe Einheit ohne Datum führte, und die zeigt eine Einheit von letzter Woche als heutige. `von` wird nie gelesen, nur auf Pfad-Unschädlichkeit geprüft (`kennungAusAdresse`) und in einen Link gesetzt (Test: `..`, `a/b`, `a?x`, Liste, Zahl, 65 Zeichen → `null`).
+- **`wer` wie im Schlüssel.** Das Angebot fragt mit `targetPlayerId ?? null`, der Schlüssel der Seite bleibt unverändert (`${targetPlayerId ?? "self"}`); ein Quelltext-Test hält beide Ausdrücke aneinander (Mutante: andere Person → rot).
+- **`hatEingabe`** schließt `dirty` ein: Wer auf heute einen Satz anfängt, bekommt den Hinweis nicht mehr unter den Händen weggezogen oder daneben angeboten; sein Entwurf von heute trägt dann ohnehin Eingabe (Regel 4).
+- **Heute vom Server.** `datumLage.heute` kommt aus `heuteBerlin()` der Seite; ein Test liest beide Seiten auf `new Date(`/`Date.now(` (keins).
+
+Evidence:
+- `npx tsc --noEmit`: sauber (nach den Änderungen und noch einmal im `check.mjs`-Lauf je Filter).
+- `node scripts/test-nachtrag.mjs`: `GRUEN test-nachtrag: 117/117`.
+- Gefilterte Läufe `node scripts/check.mjs <Filter>`, alle `GRUEN` (je tsc plus Skripte): `entwurf` (2: test-entwuerfe, test-entwurf-verdrahtung, test-entwurf-ablauf zählt mit), `beginn` (2), `design` (2, die Ratsche steigt nicht), `ladezeit` (1), `slot` (2), `nachtrag` (1), `trainingday` (1), `versuch` (1), `einheit-datum` (1). Nicht die ganze Suite.
+- `scripts/stack-env.sh npx next build`: einmal, am Ende, nach tsc und Tests, nicht gleichzeitig. Kompiliert, 72 Seiten erzeugt, kein Fehler. Route-Tabelle: `/training/[dayId]` 203 B, First Load JS 146 kB; `/admin/live/[dayId]` 2.46 kB, First Load JS 148 kB. Einen Vorher-Wert habe ich nicht gemessen (kein Vorher-Bau); `budget.json` führt für diese Seiten nur Runden, Abfragen und `ohneRiegel`, keine JS-Größe. Die Zahlen sind Stand nach der Änderung.
+- **Mutanten** (Scratch `mutanten.mjs`, `mutanten-lauf.txt`): 24 Mutanten von `nachtrag.ts`, je eine Ersetzung mit genau einem Treffer in einer Kopie, Vorhersage der roten Prüfung vorher aufgeschrieben. Schluss: `24 Mutanten, 0 anders als vorhergesagt`. Grundlauf mit heiler Kopie: exit 0, 0 FAIL.
+  - Beim ersten Lauf waren zwei Vorhersagen falsch: M2 („erlaubt `/`“) macht „Pfadsprung `../admin`“ nicht rot (das `.` bleibt verboten), M4 („heute = Datum der Seite“) wird nur von „Seite steht unter dem alten Datum“ rot, nicht von der Fristprobe. Dabei zeigte sich ein Loch: Eine Kennung `..` ohne Schrägstrich hätte eine Mutante „erlaubt Punkt“ überlebt. Ergänzt: zwei Prüfungen (`..` und `.` → `null`), danach rot wie vorhergesagt (M2c).
+  - Jede Mutante, nicht die ganze Fläche: M1 Schlüssel ohne Datum, M2/M2b/M2c Kennung (Schrägstrich, Länge, Punkt), M3 Person immer `self`, M4 `heute` = Datum der Seite, M5 ohne Vorwoche, M6 Wunschdatum immer möglich, M7 Einzahl, M8/M9/M21 Worte, M10 `von` immer, M11 Datum ungeprüft, M12/M12b Basis ungeprüft (Weitermachen, Zu heute), M13 Zu heute ohne `von`, M14 Zu heute mit `?datum`, M15 Verwerfen auch unter heute, M16 Rückweg ohne gesichertes Datum, M17 Speichern behält `von`, M18 Speichern auch unter heute, M19 Hinweis trotz Eingabe, M20 gleiches Angebot immer.
+- **Verdrahtung am Quelltext**: 41 Gegenproben in `test-nachtrag.mjs` (in-memory Abweichung, die benannte Meldung muss kommen). Gelesen, nicht nur exit: Zwei Gegenproben blieben im ersten Lauf grün (W7 „Hinweis im Start“, W9 „Taste unter 44 px“), weil die Prüfung zu weit war (eine zweite Stelle im Text erfüllte sie). Die Prüfungen sind enger gefasst (zwei Fundstellen verlangt, sechs Klassen mit je 44 px), dann rot.
+- **Was nur Text belegt, nicht Verhalten:** `key`, `replace` statt `push`, Speicher nur im Effekt, Schreibsperre beim Verwerfen, 44-px-Klassen. Dass der Browser sich so verhält, ist unten als Messschritt aufgeführt.
+
+Browser-Schritte für den Lead (nichts davon hat ein Test belegt):
+1. **Hinweis, Trainingsmodus, 375 und 393 px, hell und dunkel:** Entwurf von gestern mit Sätzen an einer Einheit des Einheiten-Plans anlegen (Tag gestern, Eingabe tippen, Seite verlassen, Datum des Entwurfs im Speicher auf gestern, oder echter Tag danach). Einheit heute öffnen: Hinweis steht über „Das steht heute an“; kein Überlauf nach rechts, beide Tasten mindestens 44 px, Text bricht um. **Auf 375×667 mit Warm-up im Plan prüfen, ob „Los geht’s“ noch im Bild steht** (der Hinweis nimmt rund 100 bis 120 px, und der Start „passt immer auf einen Bildschirm“); sonst scrollt der Dialog.
+2. Sitzt nach dem ersten Zeichnen etwas an einer anderen Stelle (Sprung, Flackern)? Der Hinweis erscheint nach der Hydration (Effekt), nicht im ersten Zeichnen.
+3. **Weitermachen:** Sätze und Position wie gestern da, Zeile „Training vom 27.12. nachtragen“ unter dem Kopf in jeder Ansicht (Satz, Übersicht, Abschluss), Überschrift im Start „Das steht an“, Datumszeile gestern. Verlauf: **kein** zusätzlicher Eintrag (Zurück führt aus der Einheit heraus, nicht auf `?datum`).
+4. **Speichern unter gestern:** in der Datenbank unter gestern (Lesen der gespeicherten Zeilen), Entwurf weg (`atapp:draft:…:gestern` im Speicher), Adresse danach ohne `?datum`, Abschluss bleibt stehen.
+5. **Verwerfen im Hinweis:** erst die Rückfrage („Die Eingaben vom 27.12. sind dann weg.“, „Ja, verwerfen“ / „Abbrechen“); „Abbrechen“ ändert nichts; „Ja, verwerfen“ löscht nur diesen Schlüssel, bei einem zweiten alten Entwurf erscheint dessen Hinweis, sonst keiner.
+6. **Verwerfen unter altem Datum** (Übersicht ☰ → „Verwerfen“): führt auf die Einheit ohne Wunschdatum, **im Speicher steht danach unter dem alten Schlüssel nichts** (auch keine Zeile nur mit Position).
+7. **Zu heute** (Zeile oben): zeigt die Einheit von heute, der alte Entwurf bleibt im Speicher, der Hinweis erscheint dort wieder. Kein Löschen.
+8. **Ohne Antippen:** Training von heute normal; der alte Entwurf bleibt liegen. Wer auf heute einen Satz tippt, sieht den Hinweis nicht mehr (nur im Start).
+9. **Wechsel hin und her:** auf heute einen Satz anfangen, nicht bestätigen, zu gestern wechseln: der halbe Wert steht **nicht** im Satz von gestern; Pause und Zeitnahme von heute laufen nicht in gestern weiter; zurück zu heute: nichts von gestern.
+10. **Zurück und Neuladen:** nach dem Verwerfen „Zurück“ im Browser und Neuladen; `?datum=gestern` per Lesezeichen oder Neuladen öffnen: Die Zeile „nachtragen“ steht da (ohne Entwurf), „Zu heute“ führt heraus.
+11. **Zwei Tabs:** Tab A zeigt den Hinweis, Tab B verwirft den Entwurf; in A „Weitermachen“ tippen: es öffnet nichts, der Hinweis verschwindet. Dasselbe mit „Ja, verwerfen“.
+12. **Von Hand:** `?datum=` morgen, vor 30 Tagen, `?datum=a&datum=b`, Unsinn: Seite zeigt heute, keine Zeile „nachtragen“, kein Fehlerbild; `?von=` Unsinn ohne `?datum` bleibt wirkungslos.
+13. **Betreuer (iPad quer, `/admin/live/<dayId>`):** Hinweis und Zeile in der Erfassung oben (neutrale Karte, nicht Pausen-gelb), Tasten 44 px; Weitermachen führt auf `/admin/live/…?datum=`; Entwurf des Athleten (self) wird dem Betreuer **nicht** angeboten und umgekehrt.
+14. **Betreuer speichert dazwischen, dann der Athlet** (Regel 7): Der Athlet sieht die Absage, Eingaben und Hinweis bleiben, Entwurf bleibt.
+15. **Montag mit Training vom Sonntag** (fortlaufender Plan): Hinweis auf der gleich nummerierten Einheit der neuen Woche, Weitermachen öffnet die Einheit der Vorwoche unter Sonntag (`&von=…` in der Adresse), „Zu heute“ dort führt auf die Einheit der neuen Woche zurück, nicht auf die der Vorwoche. Speichern: unter Sonntag in der Einheit der Vorwoche.
+16. **Beginn (ath-pz7.20):** Unter altem Datum etwas tippen, Betreuer kann die Übung nicht entfernen; nach Speichern oder Verwerfen fällt die Sperre.
+17. **Reduzierte Bewegung / Animation:** Es gibt keine; nichts zu messen, nur sehen, dass nichts springt.
+
+Questions raised:
+- **Rückfrage vor „Verwerfen“, Annahme, bitte entscheiden.** Plan Regel 3 und der Auftrag sprechen von „der Rückfrage, die es beim Verwerfen schon gibt“. Im Bestand gibt es keine: `discardDraft` löscht ohne Frage; „Verwerfen“ in der Wiederherstellung (`TrainingDayView`, `Uebersicht`) hat keine. Ich habe im neuen Hinweis eine **Zeile in derselben Karte** gebaut (kein Blatt): Antippen von „Verwerfen“ zeigt „Die Eingaben vom 27.12. sind dann weg.“ mit „Ja, verwerfen“ und „Abbrechen“. **Der Wortlaut ist nicht freigegeben.** Ändert der Lead ihn, ist es `verwerfenFrage` und die zwei Tasten in `NachtragHinweise.tsx`, ein Test hält den Satz (`test-nachtrag.mjs`, „Wort: Rückfrage nennt das Datum“). Das vorhandene „Verwerfen“ der Wiederherstellung (unter altem Datum und sonst) habe ich **nicht** angefasst; es löscht weiter ohne Frage, jetzt mit Rückweg zu heute.
+- **`von` in der Adresse** (neu, nicht im Plan): nötig für „Zu heute“ aus der Vorwochen-Einheit (siehe Why). Wenn der Lead das nicht will: Alternative wäre „Zu heute“ = `/training` bzw. `/admin/live?player=<id>` in diesem Fall, dann entfällt `von` (`nachtrag.ts` und die zwei Zeilen in den Seiten).
+- Datenschutz: nichts Neues im Bild oder in der Adresse außer einem Datum und einer Tageskennung. Entwürfe (Gesundheitswerte) werden nicht angezeigt, nicht kopiert, nicht geloggt; die Fixtures in `test-nachtrag.mjs` sind synthetisch.
+- Grenzen, benannt:
+  - Der Hinweis erscheint im Trainingsmodus nur im Start; wer „Los geht’s“ tippt, ohne zu wählen, trainiert heute und sieht ihn nicht mehr (der Entwurf bleibt).
+  - „Ja, verwerfen“ vergleicht den Text nicht: Hat ein anderer Tab inzwischen weitergetippt, geht auch das mit.
+  - Beim Verwerfen unter altem Datum steht „Verwerfen“ weiter ohne Rückfrage (siehe oben).
+  - Kein Vorher-Wert für First Load JS (kein Vorher-Bau); die Seiten tragen jetzt 146 kB und 148 kB.
+
+Blockers: keine.
+
+Blocked tool calls: keine. Hinweis: Eine Zeile mit `node -e` habe ich zweimal benutzt, um zwei Vorhersagen in meinem **Scratch**-Skript `mutanten.mjs` zu ändern (nicht im Worktree). Nach dem ersten Lauf wurden zwei Vorhersagen berichtigt und eine Prüfung ergänzt, wie oben beschrieben.
+
+Vorschlag für die Dokumentation (docs-Durchgang, nicht von mir geschrieben):
+- `ARCHITEKTUR.md`: eine Zeile für `components/training/nachtrag` (was die Ansicht aus `fruehererEntwurf` und `wunschdatumGilt` macht: Tage und Person der Frage, Worte, Adressen, `ansichtSchluessel`, Rückweg) und für `NachtragHinweise`.
+- `docs/aenderungen.md`: eine Zeile: Hinweis „Nicht gespeichertes Training vom …“ und Nachtragen unter altem Datum.
+- `docs/fehlerarchiv.md`: kein Vorfall aus meiner Arbeit. Die zwei zu weiten Vorhersagen (Mutanten) und die zwei zu weiten Gegenproben (W7, W9) fielen im Lauf auf und sind behoben.
+
+Stand der Dateien: im Worktree nichts committet. Geändert: `src/app/admin/live/[dayId]/page.tsx`, `src/app/training/[dayId]/page.tsx`, `src/components/training/TrainingDayView.tsx`, `src/components/training/modus/Start.tsx`. Neu: `src/components/training/nachtrag.ts`, `src/components/training/NachtragHinweise.tsx`, `scripts/test-nachtrag.mjs`. Scratch: `mutanten.mjs`, `mutanten-lauf.txt` und die Kopien `nachtrag-*.ts` unter `/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-9bs/frontend/`. `.next/` stammt vom Bau und ist ignoriert.
+
+**Lead zu frontend 1 (28.12.2026):** Die Rückfrage, von der der Plan sprach, gab es nicht; die gebaute (eine Zeile in derselben Karte, „Die Eingaben vom 27.12. sind dann weg.“) erfüllt Regel 3 und bleibt, HG sieht den Wortlaut am Gate B. `von` in der Adresse bleibt (nötig für „Zu heute“ aus der Vorwoche).

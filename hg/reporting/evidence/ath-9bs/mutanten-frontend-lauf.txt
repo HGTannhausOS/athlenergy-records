@@ -1,0 +1,26 @@
+Grundlauf (heile Kopie): exit 0, FAIL-Zeilen 0
+ROT wie vorhergesagt M1 Schluessel ohne Datum: exit 1, 1 FAIL-Zeilen
+ROT wie vorhergesagt M2 Kennung erlaubt Schraegstrich: exit 1, 1 FAIL-Zeilen
+ROT wie vorhergesagt M2c Kennung erlaubt Punkt: exit 1, 2 FAIL-Zeilen
+ROT wie vorhergesagt M2b Kennung ohne Laengengrenze: exit 1, 1 FAIL-Zeilen
+ROT wie vorhergesagt M3 Person immer self: exit 1, 2 FAIL-Zeilen
+ROT wie vorhergesagt M4 heute ist das Datum der Seite: exit 1, 1 FAIL-Zeilen
+ROT wie vorhergesagt M5 ohne Vorwoche: exit 1, 1 FAIL-Zeilen
+ROT wie vorhergesagt M6 Wunschdatum immer moeglich: exit 1, 1 FAIL-Zeilen
+ROT wie vorhergesagt M7 immer Einzahl: exit 1, 1 FAIL-Zeilen
+ROT wie vorhergesagt M8 Titel: exit 1, 1 FAIL-Zeilen
+ROT wie vorhergesagt M9 Zeile oben: exit 1, 2 FAIL-Zeilen
+ROT wie vorhergesagt M10 von immer: exit 1, 2 FAIL-Zeilen
+ROT wie vorhergesagt M11 Datum ungeprueft: exit 1, 2 FAIL-Zeilen
+ROT wie vorhergesagt M12 Basis ungeprueft (Weitermachen): exit 1, 1 FAIL-Zeilen
+ROT wie vorhergesagt M12b Basis ungeprueft (Zu heute): exit 1, 1 FAIL-Zeilen
+ROT wie vorhergesagt M13 Zu heute ohne von: exit 1, 2 FAIL-Zeilen
+ROT wie vorhergesagt M14 Zu heute mit Wunschdatum: exit 1, 9 FAIL-Zeilen
+ROT wie vorhergesagt M15 Verwerfen auch unter heute: exit 1, 1 FAIL-Zeilen
+ROT wie vorhergesagt M16 Speichern auch ohne gesichertes Datum: exit 1, 3 FAIL-Zeilen
+ROT wie vorhergesagt M17 Speichern behaelt von: exit 1, 1 FAIL-Zeilen
+ROT wie vorhergesagt M18 Speichern auch unter heute: exit 1, 1 FAIL-Zeilen
+ROT wie vorhergesagt M19 Hinweis trotz Eingabe: exit 1, 1 FAIL-Zeilen
+ROT wie vorhergesagt M20 gleiches Angebot immer: exit 1, 1 FAIL-Zeilen
+ROT wie vorhergesagt M21 Rueckfrage ohne Datum: exit 1, 1 FAIL-Zeilen
+24 Mutanten, 0 anders als vorhergesagt
