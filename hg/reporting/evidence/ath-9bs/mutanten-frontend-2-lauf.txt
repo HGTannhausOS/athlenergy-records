@@ -1,0 +1,49 @@
+Grundlauf (heile Kopie): exit 0, FAIL-Zeilen 0, letzte Zeile: GRUEN test-nachtrag: 151/151
+wie vorhergesagt: N1 eigener Tag gibt nichts frei (exit 1, 2 FAIL-Zeilen)
+    z. B.: FAIL Freigabe: Entwurf dieses Tages: die Uebungen dieser Seite: ist [], soll ["a","w2"]
+wie vorhergesagt: N2 Vorwoche gibt die Uebungen dieser Seite frei (exit 1, 1 FAIL-Zeilen)
+    z. B.: FAIL Freigabe: Entwurf der Vorwoche: deren Uebungen, nicht die der Seite: ist ["a","w2"], soll ["v1","v2","vw"]
+wie vorhergesagt: N3 fremder Tag gibt die Seite frei (exit 1, 2 FAIL-Zeilen)
+    z. B.: FAIL Freigabe: Entwurf eines unbekannten Tages: nichts (nie Fremdes zuruecknehmen): ist ["a","w2"], soll []
+wie vorhergesagt: N4 Antwort ist die Liste der Lage (exit 1, 1 FAIL-Zeilen)
+    z. B.: FAIL Freigabe: die Antwort ist eine Kopie (die Lage bleibt unberuehrt): ist ["v1","v2","vw","x"], soll ["v1","v2","vw"]
+wie vorhergesagt: N5 Wort immer diese Woche (exit 1, 3 FAIL-Zeilen)
+    z. B.: FAIL Woche: Nachtrag vom Sonntag am Montag: Woche vom Montag davor: ist "diese Woche", soll "in der Woche vom 21.12."
+wie vorhergesagt: N6 Woche nach Monat verglichen (exit 1, 4 FAIL-Zeilen)
+    z. B.: FAIL Woche: Nachtrag vom Sonntag am Montag: Woche vom Montag davor: ist "diese Woche", soll "in der Woche vom 21.12."
+wie vorhergesagt: N7 unbekannt sagt diese Woche (exit 1, 3 FAIL-Zeilen)
+    z. B.: FAIL Woche: Datum der Einheit unbekannt: das Wort, das immer stimmt: ist "diese Woche", soll "in dieser Planwoche"
+wie vorhergesagt: N8 zeigt das Datum der Einheit statt des Montags (exit 1, 3 FAIL-Zeilen)
+    z. B.: FAIL Woche: Nachtrag vom Sonntag am Montag: Woche vom Montag davor: ist "in der Woche vom 27.12.", soll "in der Woche vom 21.12."
+wie vorhergesagt: N9 vergleicht mit dem Tag statt der Woche (exit 1, 3 FAIL-Zeilen)
+    z. B.: FAIL Woche: Nachtrag vom Samstag am Sonntag: dieselbe Woche: ist "in der Woche vom 21.12.", soll "diese Woche"
+wie vorhergesagt: S1 Verwerfen ohne Zuruecknehmen (exit 1, 3 FAIL-Zeilen)
+    z. B.: FAIL Verdrahtung: der Bestand verstoesst gegen nichts: ist ["W3b angebotVerwerfen: nimmt die begonnenen Uebungen nicht zurueck (nach dem Loeschen des Entwurfs)","W3b ange
+wie vorhergesagt: S2 Zuruecknehmen auch fuer den Betreuer (exit 1, 2 FAIL-Zeilen)
+    z. B.: FAIL Verdrahtung: der Bestand verstoesst gegen nichts: ist ["W3b angebotVerwerfen: Zuruecknehmen nicht an beginnMeldet gebunden (Betreuer meldet nichts)"], soll []
+wie vorhergesagt: S3 Heutiges wird nicht neu gemeldet (exit 1, 2 FAIL-Zeilen)
+    z. B.: FAIL Verdrahtung: der Bestand verstoesst gegen nichts: ist ["W3b angebotVerwerfen: meldet nicht neu, was auf dieser Seite noch begonnen ist (nur eigener Tag), oder auch b
+wie vorhergesagt: S4 gibt alle Uebungen der Seite frei (exit 1, 2 FAIL-Zeilen)
+    z. B.: FAIL Verdrahtung: der Bestand verstoesst gegen nichts: ist ["W3b angebotVerwerfen: nimmt nicht die Uebungen des Angebots (frei) zurueck, sondern andere"], soll []
+wie vorhergesagt: S11 Abschluss bekommt das Datum der Einheit als heute (exit 1, 2 FAIL-Zeilen)
+    z. B.: FAIL Verdrahtung: der Bestand verstoesst gegen nichts: ist ["W11 TrainingDayView: das Wort kommt nicht aus wocheWort(logDate, heute des Servers)"], soll []
+wie vorhergesagt: S12 Sperre auch bei Zu heute (exit 1, 3 FAIL-Zeilen)
+    z. B.: FAIL Verdrahtung: der Bestand verstoesst gegen nichts: ist ["W12 TrainingDayView: die Sperre haengt nicht an wegLaeuft UND gehtWeg (nur Verwerfen)"], soll []
+wie vorhergesagt: S13 Erfassung ohne Sperre (exit 1, 2 FAIL-Zeilen)
+    z. B.: FAIL Verdrahtung: der Bestand verstoesst gegen nichts: ist ["W12 TrainingDayView: inert steht nicht an beiden Darstellungen (Trainingsmodus und Erfassung)"], soll []
+wie vorhergesagt: S14 Sperre setzt ein falsches Attribut (exit 1, 2 FAIL-Zeilen)
+    z. B.: FAIL Verdrahtung: der Bestand verstoesst gegen nichts: ist ["W12 TrainingDayView: sperre setzt nicht inert"], soll []
+wie vorhergesagt: S5 Kasten scrollt nicht (exit 1, 4 FAIL-Zeilen)
+    z. B.: FAIL Verdrahtung: der Bestand verstoesst gegen nichts: ist ["W10 Start: der Kasten scrollt nicht mit Hinweis, oder er sieht ohne Hinweis anders aus als vorher (justify-en
+wie vorhergesagt: S6 justify-end auch mit Hinweis (der alte Fehler) (exit 1, 4 FAIL-Zeilen)
+    z. B.: FAIL Verdrahtung: der Bestand verstoesst gegen nichts: ist ["W10 Start: der Kasten scrollt nicht mit Hinweis, oder er sieht ohne Hinweis anders aus als vorher (justify-en
+wie vorhergesagt: S7 Hinweis ohne mt-auto (exit 1, 2 FAIL-Zeilen)
+    z. B.: FAIL Verdrahtung: der Bestand verstoesst gegen nichts: ist ["W10 Start: der Hinweis sitzt nicht ueber mt-auto (Ueberstand laege oben, nicht erreichbar)"], soll []
+wie vorhergesagt: S8 ohne Hinweis zentriert statt unten (exit 1, 4 FAIL-Zeilen)
+    z. B.: FAIL Verdrahtung: der Bestand verstoesst gegen nichts: ist ["W10 Start: der Kasten scrollt nicht mit Hinweis, oder er sieht ohne Hinweis anders aus als vorher (justify-en
+wie vorhergesagt: S9 Zeile mit festem Text (exit 1, 2 FAIL-Zeilen)
+    z. B.: FAIL Verdrahtung: der Bestand verstoesst gegen nichts: ist ["W11 Abschluss: „Einheiten diese Woche“ steht fest im Text","W11 Abschluss: Zeile oder Ring-Beschriftung ohne 
+wie vorhergesagt: S10 Ring-Beschriftung mit festem Text (exit 1, 2 FAIL-Zeilen)
+    z. B.: FAIL Verdrahtung: der Bestand verstoesst gegen nichts: ist ["W11 Abschluss: „Einheiten diese Woche“ steht fest im Text","W11 Abschluss: Zeile oder Ring-Beschriftung ohne 
+Nach allen Mutanten (Kopie wiederhergestellt): exit 0
+23 Mutanten, 0 anders als vorhergesagt

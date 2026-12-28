@@ -11,6 +11,7 @@ Plan: `hg/implementation_plan/ath-9bs.md` · Branch `task/ath-9bs-training-von-g
 - 28.12.2026 critical 1 (standard)
 - 28.12.2026 backend 2 (critical 1, Befunde 1 und 5)
 - 28.12.2026 frontend 2 (critical 1, Befunde 2 bis 4; Ueberschrift bei 375x667; Neuzeichnen beim Uebungswechsel)
+- 28.12.2026 critical 2 (nur die Korrekturen)
 
 ### Cross-agent adjustments
 
@@ -447,3 +448,127 @@ Scratch-Artefakte (`/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-9b
 - `lauf-1.txt` bis `lauf-3.txt` und `lauf-utc.txt`.
 
 `kopie/` aus backend 1 ist mit dem heutigen Stand überschrieben. Im Worktree liegen nur die vier geänderten Dateien (`git status`: `scripts/test-einheit-datum.mjs`, `src/app/training/actions.ts`, `src/lib/training/einheitDatum.ts`, `src/lib/training/entwuerfe.ts`). Es ist nichts committet; `src/components/**` und die Seiten habe ich nicht angefasst.
+
+## Frontend report — ath-9bs (frontend 2: critical 1, Befunde 2 bis 4; Überschrift bei 375x667; Neuzeichnen beim Übungswechsel)
+
+Did:
+- **1. Verwerfen über den Hinweis gibt die Sperre frei** (Befund 2, Klasse a). `TrainingDayView.tsx`, `angebotVerwerfen`:
+  - Nach `entwurfEntfernen([jetzt.schluessel])` und nur im Meldemodus (`beginnMeldet`) ruft es `beginn.current?.zuruecknehmen(frei, …)`.
+  - `frei` sind die Übungen des Tages **des Angebots**. Neu in `nachtrag.ts`: `uebungenDesAngebots({ angebot, dayId, uebungenHier, vorwoche })`.
+    - Angebot dieses Tages: die Übungen der Seite ohne Warm-up (`beginnTag()`).
+    - Angebot der Vorwoche: `datumLage.vorwoche.uebungen`, alle Kennungen. Warm-ups tragen keinen Beginn, ein Zurücknehmen schadet ihnen nicht.
+    - Sonst: `[]`, es wird nichts zurückgenommen.
+  - **Nichts vom Heutigen:**
+    - Bei der Vorwoche ist das zweite Argument `[]`. Deren Kennungen sind andere als die der Seite.
+    - Beim eigenen Tag meldet das zweite Argument neu, was auf der Seite jetzt noch begonnen ist (`begonneneUebungen` mit dem Stand von jetzt, wie in `handleSave`). Der Hinweis steht nur ohne Eingabe (`zeigeAngebot`), die Liste ist also leer. Sie schützt, was während der Rückfrage eingetragen wird.
+  - **Auch bei wartender Schlange:** `zuruecknehmen` streicht, was für diese Übungen noch ungeschickt als Meldung wartet (`beginnWarteschlange.ts:436`), und schickt sofort (`planen(true)`).
+  - Gegenprobe: `scripts/test-nachtrag.mjs`, Teil A (6 Prüfungen zu `uebungenDesAngebots`) und Teil B W3b (5 Quelltext-Gegenproben).
+  - Ich habe `const stand = beginnStand.current;` eingeführt statt `beginnStand.current.form` ein zweites Mal zu schreiben. Sonst traf die vorhandene Gegenprobe S11 aus `test-beginn-warteschlange.mjs` (ersetzt den ersten Treffer von `form: beginnStand.current.form,`) meine Zeile statt `handleSave` und blieb grün. Das war im ersten `check.mjs beginn`-Lauf rot, siehe Evidence.
+- **2. Überschrift des Hinweises bei 375x667** (`modus/Start.tsx`, Ursache: `justify-end` bei Inhalt höher als der Kasten, der Überstand liegt oben und ist nicht rollbar):
+  - Ohne Hinweis ist die Klasse zeichengleich wie vorher (`flex min-h-0 flex-1 flex-col justify-end gap-4 py-4`), die Startseite ändert sich nicht.
+  - Mit Hinweis: `flex min-h-0 flex-1 flex-col gap-4 py-4 -mx-4 overflow-y-auto px-4`, und der Hinweis steht in `<div className="mt-auto shrink-0">`.
+    - `mt-auto` am ersten Kind legt den Inhalt wie `justify-end` ans Ende, wenn Platz ist. Gibt es keinen, liegt der Überstand unten, und der Kasten scrollt.
+    - Beim Öffnen steht der Hinweis (Titel und beide Tasten) oben im Bild.
+    - „Los geht’s“ liegt unter dem Kasten und bleibt im Bild.
+    - `-mx-4 px-4`: `overflow-y: auto` schneidet auch seitlich ab. So behalten die Schatten der Karten ihren Platz, und der Inhalt steht an derselben Stelle.
+  - Nur Tailwind-Klassen und vorhandene Bausteine, keine neue Schriftgröße.
+  - **Nicht gemessen, Browser:** ob bei 375x667 mit Warm-up Titel, „Weitermachen“ und „Verwerfen“ ohne Scrollen im Bild stehen. Gerechnet habe ich es nicht. Es hängt vom Hinweis (rund 100 bis 120 px nach frontend 1) und vom Kopf der Seite ab. Selbst wenn es knapp wird, ist alles durch Scrollen erreichbar.
+- **3. „X von Y Einheiten diese Woche“** (Befund 3, Klasse h). `modus/Abschluss.tsx` bekommt die Prop `wocheWort` (Vorgabe „diese Woche“), für die Zeile **und** die Beschriftung des Rings (`aria-label`). Das Wort rechnet neu `wocheWort({ logDate, heute })` in `nachtrag.ts`:
+  - Dieselbe Woche (Montag über `lib/kalender.mondayOf`): „diese Woche“.
+  - Andere Woche: „in der Woche vom 21.12.“ (Montag der Woche der Einheit).
+  - Datum oder Tag des Servers unbekannt oder kein Kalenderdatum: „in dieser Planwoche“. Das stimmt immer und ist kein stiller Ersatzwert für „diese Woche“.
+  - **Quelle:** `logDate` (das Datum, unter dem die Einheit steht, vom Server) und `datumLage.heute` (`heuteBerlin()` des Servers). Es gibt keine neue Wochenregel und keine neue Abfrage. Der Server liefert kein „laufende Planwoche“, deshalb gibt es keine bessere Quelle ohne Änderung in `lib/trainingDay` (backend).
+  - `logDate` bleibt nach dem Speichern und dem `router.replace` auf die Einheit ohne Wunschdatum dasselbe (= `logged_date`). Das Wort stimmt also auch, nachdem `wunschdatumGilt` auf `false` gefallen ist.
+  - **Grenze, benannt** (Kopf von `nachtrag.ts`): Eine Einheit einer früheren Planwoche, die ohne Wunschdatum unter heute gespeichert wird (das ging schon vor ath-9bs), sagt weiter „diese Woche“, während der Ring ihre Planwoche zählt. Das ist nicht neu. Richtig lieferte es nur der Server, durch Planwoche der Einheit gegen laufende Planwoche (`currentWeekForPlan`). Vorschlag: eigener Befund, Klasse h, Größe S, backend: `woche.laufend: boolean`.
+- **4. Eingabe sperren, solange der Weg nach dem Verwerfen läuft** (Befund 4, Klasse h):
+  - `const eingabeGesperrt = wegLaeuft && gehtWeg.current;` (`gehtWeg` ist nur beim Verwerfen unter altem Datum gesetzt).
+  - `sperre = eingabeGesperrt ? { inert: "" } : {}`, gespreizt auf beide Wurzeln: den Dialog des Trainingsmodus und die Erfassung des Betreuers.
+  - `inert` sperrt Tippen, Tasten und Fokus der ganzen Ansicht. React 18 kennt `inert` nicht als Eigenschaft, daher als Attribut mit Text.
+  - Endet der Weg ohne Wechsel (Fehler), ist `wegLaeuft` wieder `false` und alles geht wieder. Der vorhandene Effekt setzt `gehtWeg` zurück.
+  - Bei „Zu heute“ und „Weitermachen“ wird nicht gesperrt: Dort schreibt der Entwurf-Effekt weiter, es geht nichts verloren.
+- **5. Neuzeichnen beim Übungswechsel nach einer Absage nach Regel 7: kein Code geändert.** Es gibt keinen kleinen Weg.
+  - Die Aktionen zum Wechsel (`setExerciseSelection`, `…ForPlayer`, `actions.ts:111` und `:128`) rufen bei Erfolg selbst `revalidatePath`. In Next 14.2.35 schickt jedes `revalidatePath` einer Aktion die neu gezeichnete aktuelle Seite mit.
+    - Belegt aus dem Quelltext von next, gelesen: `node_modules/next/dist/server/web/spec-extension/revalidate.js:62` setzt `pathWasRevalidated = true`, und `app-render/action-handler.js:321`, `:534` und `:625` lassen den Flug nur ohne diesen Schalter weg.
+    - Das hat backend 2 dort auch gefunden.
+  - Das `router.refresh()` an den beiden Stellen (`TrainingDayView.tsx` 2785 Erfassung, 3575 Trainingsmodus; Zeilen in der heutigen Datei: je Stelle nach „Auch nach einem Fehler neu laden“) kommt zu dem Neuzeichnen der Aktion dazu. Es ist nur der Weg bei einem **Fehler** der Aktion: Dort wird nicht revalidiert, und `refresh` zeigt, was wirklich gilt. Wegzulassen würde nur den Fehlerweg ändern, nicht den Erfolgsweg, um den es geht, und ihm die ehrliche Anzeige nehmen.
+  - Um das Neuzeichnen nach dem Erfolg zu verhindern, müsste die Aktion es lassen (backend, `actions.ts`) oder die Ansicht müsste über den `key` der Seite hinweg Zustand halten. Beides ist nicht klein.
+  - **Was der Athlet (oder Betreuer) sieht:**
+    - Auf einer Ansicht unter heute, deren Speichern nach Regel 7 abgelehnt wurde (Einheit inzwischen unter einem anderen Datum gesichert), wechselt er eine Übung.
+    - Die Seite zeichnet sich neu unter dem gesicherten Datum (neuer `key`, Tag und Datum). Die Ansicht baut sich auf, und die abgelehnte Eingabe und die Meldung verschwinden vom Bildschirm.
+    - Der Wechsel selbst gilt.
+    - Die abgelehnte Eingabe liegt noch als Entwurf unter `…:<Tag>:<heute>` auf dem Gerät. Sie wird nicht angeboten (Regel 5), zählt aber bei der Frage vor dem Abmelden, bis zur Frist von 7 Tagen. Das steht als Grenze im Kopf von Regel 7 und von `fruehererEntwurf` (backend 2). Der Satz „bevor du die Seite verlässt oder neu lädst“ deckt den Übungswechsel nicht wörtlich ab. Vorschlag: den Satz oder die Grenze um „oder eine Übung wechselst“ ergänzen (backend, Wortlaut, HG sieht ihn am Gate B).
+
+Why:
+- Zu 1: Befund 2 ist ein Fehler der Rückseite des Hinweises: „Zu heute“ lässt die Sperre bewusst stehen (der Entwurf ist offen), „Verwerfen“ löscht den Entwurf und muss sie danach lösen. Der Weg über die Seite (`discardDraft`) tat das schon, der Weg über den Hinweis nicht. Zurückgenommen wird nur der Tag des Angebots, weil dort die Beginne des Entwurfs lagen. Heutiges bleibt über die Neumeldung des Stands von jetzt unberührt.
+- Zu 2: `mt-auto` statt `justify-end`, weil beide denselben Ort ergeben, wenn Platz ist, und nur `mt-auto` den Überstand nach unten legt. Beides nur mit Hinweis zu ändern hält den Startbildschirm ohne Hinweis gleich (Auftrag).
+- Zu 3: Die Woche kommt aus Datum der Einheit und Tag des Servers, die schon da sind. Die Zählung (Planwoche) bleibt, wie sie ist: Sie war richtig, nur ihre Beschriftung nicht.
+- Zu 4: `inert` statt eines Zustands je Eingabefeld, weil es genau „keine Eingabe“ sagt und die Tasten der Hinweise (schon `disabled`) mit einschließt.
+- Zu 5: siehe oben. Eine kleine Änderung, die das Neuzeichnen nach Erfolg verhindert, gibt es auf der Seite der Ansicht nicht.
+
+Evidence:
+- `npx tsc --noEmit`: sauber (zuletzt nach der letzten Codeänderung).
+- `node scripts/check.mjs nachtrag`: `GRUEN – tsc und 1 Testskripte`. `test-nachtrag.mjs`: `GRUEN test-nachtrag: 151/151` (vorher 117; neu: 16 Prüfungen in Teil A, in Teil B W3b, W10, W11, W12 mit je Gegenproben).
+- `node scripts/check.mjs entwurf`: `GRUEN – tsc und 2 Testskripte`. `node scripts/check.mjs design`: `GRUEN – tsc und 2 Testskripte` (die Ratsche steigt nicht, keine neue `text-[…px]`).
+- `node scripts/check.mjs beginn`:
+  - **Erster Lauf rot:** `test-beginn-warteschlange.mjs` 183/184, Gegenprobe „S11 die Neumeldung nach dem Speichern liest den Stand vor dem await“ blieb grün. Meine neue Zeile `form: beginnStand.current.form,` stand vor der in `handleSave`, und die Gegenprobe ersetzt den ersten Treffer.
+  - **Behoben** mit `const stand = beginnStand.current;` (siehe oben). **Zweiter Lauf:** `GRUEN – tsc und 2 Testskripte`.
+  - Die Gegenprobe selbst habe ich nicht angefasst. Sie bleibt fragil gegen eine zweite Zeile desselben Wortlauts. Das ist ihr Eigentum, hier nur benannt.
+- `scripts/stack-env.sh npx next build` (einmal, nach tsc und den Tests, ohne Server): kompiliert, 72 Seiten, kein Fehler. Route-Tabelle gelesen: `/training/[dayId]` 203 B, First Load JS 146 kB; `/admin/live/[dayId]` 2.46 kB, 148 kB. Beides ist zahlengleich mit dem Bau von frontend 1, also keine Änderung durch diesen Durchgang. Danach habe ich nur noch einen Kommentar in `nachtrag.ts` ergänzt (Grenze zu `wocheWort`) und `check.mjs nachtrag` noch einmal laufen lassen (grün). Ein zweiter Bau lief nicht.
+- **Mutanten** (Scratch `mutanten-2.mjs`, Ausgabe `mutanten-2-lauf.txt`):
+  - Kopie `kopie2/` mit `src` und dem Testskript, `node_modules` verlinkt. Je Mutante genau eine Ersetzung mit genau einem Treffer, danach das Testskript der Kopie und die Datei wiederhergestellt. Die Vorhersage steht in der Mutantenliste (Spalte „erwartet“: die Namen der Prüfungen, die rot werden müssen), **bevor** das Skript lief.
+  - Grundlauf heil: exit 0, 0 FAIL-Zeilen, `151/151`. Schluss: **`23 Mutanten, 0 anders als vorhergesagt`**. Nach allen Mutanten: Kopie heil, exit 0. Der Lauf wurde zweimal gemacht: der erste vor der Umbenennung `stand`, der zweite danach (mit angepasster Mutante S2), beide wie vorhergesagt.
+  - Alle gelesen, nicht nur exit: Jede der erwarteten Zeilen kam, z. B. N6 (Woche nach Monat verglichen) wird rot an „Jahreswechsel, Sonntag zu Montag“ und „dieselbe Woche über den 1. Januar“.
+
+  | ID | Mutation | rot (Auszug) |
+  |---|---|---|
+  | N1 | eigener Tag gibt nichts frei | „Freigabe: Entwurf dieses Tages“ |
+  | N2 | Vorwoche gibt die Übungen der Seite frei | „Freigabe: Entwurf der Vorwoche“ |
+  | N3 | fremder Tag gibt die Seite frei | „… unbekannten Tages“, „Vorwoche nennt der Server nicht“ |
+  | N4 | Antwort ist die Liste der Lage (keine Kopie) | „die Antwort ist eine Kopie“ |
+  | N5 | Wort immer „diese Woche“ | „Nachtrag vom Sonntag am Montag“, „Jahreswechsel“, „zwei Wochen zurück“ |
+  | N6 | Woche nach Monat verglichen | „Sonntag am Montag“, „Jahreswechsel, Sonntag zu Montag“, „über den 1. Januar“ |
+  | N7 | unbekannt sagt „diese Woche“ | drei „unbekannt“-Fälle |
+  | N8 | zeigt das Datum der Einheit statt des Montags | „Woche vom 21.12.“ |
+  | N9 | vergleicht mit dem Tag statt der Woche | „Dienstag, Nachtrag vom Montag“, „Samstag am Sonntag“ |
+  | S1 | Verwerfen ohne Zurücknehmen | W3b „nimmt … nicht zurück“ |
+  | S2 | Zurücknehmen auch für den Betreuer | W3b „nicht an beginnMeldet gebunden“ |
+  | S3 | Heutiges nicht neu gemeldet | W3b „meldet nicht neu“ |
+  | S4 | gibt alle Übungen der Seite frei | W3b „nicht die Übungen des Angebots“ |
+  | S5 | Kasten scrollt nicht | W10 „scrollt nicht mit Hinweis“ |
+  | S6 | `justify-end` auch mit Hinweis (der alte Fehler) | W10, dazu „justify-end … nicht genau einmal“ |
+  | S7 | Hinweis ohne `mt-auto` | W10 „nicht über mt-auto“ |
+  | S8 | ohne Hinweis `justify-center` | W10 „sieht ohne Hinweis anders aus“ |
+  | S9 | Zeile mit festem Text | W11 Abschluss |
+  | S10 | Ring-Beschriftung fest | W11 Abschluss |
+  | S11 | `heute` = `logDate` | W11 „das Wort kommt nicht aus wocheWort“ |
+  | S12 | Sperre auch bei „Zu heute“ | W12 „wegLaeuft UND gehtWeg“ |
+  | S13 | Erfassung ohne Sperre | W12 „nicht an beiden Darstellungen“ |
+  | S14 | falsches Attribut | W12 „sperre setzt nicht inert“ |
+- **Was die Tests nicht belegen** (Text, nicht Verhalten, wie bei frontend 1; der Teil A prüft Verhalten der reinen Funktionen):
+  - Dass `inert` im Browser Tippen auf iPhone und iPad sperrt und beim Fehler wieder freigibt, und ob `isPending` bis zum Ende des Wechsels `true` bleibt.
+  - Dass der Kasten im Start bei 375x667 mit Warm-up scrollt, der Hinweis oben im Bild steht und ohne Hinweis alles wie vorher aussieht.
+  - Dass ein Verwerfen über den Hinweis die Beginne wirklich löst. Das zeigt nur der Server (`training_starts`) und das Zusammenspiel mit der Schlange im Browser.
+  - Dass ein Neuzeichnen der Seite nach Mitternacht oder nach dem Wechsel einer Übung so verläuft, wie in Punkt 5 beschrieben. Das ist aus dem Quelltext von next gelesen.
+- **Nicht gelaufen:** die ganze Suite (nur die vier gefilterten Läufe plus `nachtrag`), Browser, Datenbank, `angriffe.mjs`.
+
+Browser-Schritte für den Lead (neu oder geändert gegenüber frontend 1):
+1. **375×667 mit Warm-up im Plan, Entwurf von gestern:** Der Titel des Hinweises, „Weitermachen“ und „Verwerfen“ stehen beim Öffnen im Bild (y ≥ 0); der Kasten rollt; „Los geht’s“ steht unten im Bild; kein Überlauf nach rechts, Schatten der Karten nicht abgeschnitten. Gegenprobe: ohne Hinweis (kein alter Entwurf) sieht der Start aus wie vor ath-9bs (Pixelvergleich oder Maße der Kästen).
+2. **Befund 2, Weg wie bei der Messung:** Weitermachen → Satz tippen → Zu heute → Hinweis → Verwerfen → Ja, verwerfen: Es bleibt **kein** Beginn stehen (Betreuer sieht „begonnen“ nicht). Dann derselbe Weg mit der Vorwochen-Einheit (Montag, Sonntagstraining). Dann: Hinweis steht, auf der Seite von heute wurde vorher etwas eingetragen (z. B. nach der Rückfrage getippt): der Beginn von heute bleibt.
+3. **Befund 3:** Nachtrag der Vorwoche speichern: „1 von 3 Einheiten in der Woche vom 21.12.“ (Zeile unter dem Ring); Training von heute: unverändert „… diese Woche“; Nachtrag innerhalb derselben Woche (Dienstag, Montag nachtragen): „diese Woche“.
+4. **Befund 4:** Verwerfen unter altem Datum (☰ → Verwerfen) bei langsamem Netz (gedrosselt): Während der Wechsel läuft, lässt sich nichts tippen (Taste, Feld, Fokus). Schlägt der Wechsel fehl (Netz aus): alles geht wieder.
+5. **Punkt 5, Messung:** Seite unter heute offen lassen, Betreuer sichert die Einheit unter einem anderen Datum, Athlet speichert (Absage, Meldung und Eingabe stehen), dann Übung wechseln: Erwartet wird, dass die Seite sich neu zeichnet (siehe oben). Wenn nicht: die Aktion zeichnet doch nicht neu, und dann wäre `router.refresh` die einzige Ursache und ein Auslassen im Erfolgsfall eine Option.
+
+Questions raised:
+- **Punkt 3, eine Quelle ohne Server-Feld:** Ich habe Datum der Einheit und Tag des Servers verglichen, statt von backend ein Feld „laufende Planwoche“ zu verlangen. Ist das dem Lead recht, oder soll `lib/trainingDay` `woche.laufend` liefern (Größe S, löst auch die benannte Grenze)? Meine Annahme: recht, bis es den Befund gibt.
+- **Punkt 5:** Soll der Satz in Regel 7 („… bevor du die Seite verlässt oder neu lädst“) um den Übungswechsel ergänzt werden? Das ist Wortlaut für HG am Gate B und liegt bei backend, nicht bei mir.
+- Datenschutz: nichts Neues. Keine Gesundheitswerte in Meldungen, Adressen oder Logs. Alle Fixtures in `test-nachtrag.mjs` sind synthetisch.
+
+Blockers: keine.
+
+Blocked tool calls: keine. Hinweis: Mit `node -e` habe ich Ersetzungen in `scripts/test-nachtrag.mjs` (eigene Datei) und in meinen Scratch-Skripten gemacht und ein Patch-Skript `patch-test.mjs` im Scratch laufen lassen, das die Gegenproben in `test-nachtrag.mjs` einfügte. Kein Wächter hat abgelehnt. Ein `cd` in den Scratch-Ordner hat einmal das Arbeitsverzeichnis verschoben (`npx tsc` lief dort ins Leere: „This is not the tsc command you are looking for“); ich bin mit `cd` in den Worktree zurück und habe den Lauf wiederholt.
+
+Stand der Dateien (nichts committet): geändert `src/components/training/TrainingDayView.tsx`, `src/components/training/modus/Start.tsx`, `src/components/training/modus/Abschluss.tsx`, `src/components/training/nachtrag.ts`, `scripts/test-nachtrag.mjs`. Neu im Worktree: nichts. Scratch (`/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-9bs/frontend/`): `frontend-2.md` (dieser Bericht), `mutanten-2.mjs`, `mutanten-2-lauf.txt`, `patch-test.mjs`, `kopie2/` (Kopie für die Mutanten, `node_modules` verlinkt). `.next/` stammt vom Bau und ist ignoriert.
+
+Vorschlag Dokumentation (docs-Durchgang): `ARCHITEKTUR.md`, Zeile zu `components/training/nachtrag`: `uebungenDesAngebots` (welche Beginne ein verworfenes Angebot löst) und `wocheWort` (Wort im Abschluss: Woche der Einheit gegen heute). `docs/aenderungen.md`: keine eigene Zeile nötig (Teil von ath-9bs). `docs/fehlerarchiv.md`: eine Zeile „ath-9bs, critical Runde 1, Befund 2: Verwerfen über den Hinweis löste die Sperre nicht, nur das Verwerfen auf der Seite (halb umgestellt)“; „Überschrift bei y = -32: `justify-end` bei Überstand“ (Aussehen nicht geprüft, vom Lead gemessen).
+
+Vorschläge Beads (Lead): Befund Klasse h, backend, Größe S: `woche.laufend` von `lib/trainingDay` (Planwoche gegen laufende), damit „diese Woche“ auch für Einheiten einer früheren Planwoche stimmt, die unter heute gespeichert werden. Befund Klasse h: `test-beginn-warteschlange.mjs` Gegenprobe S11 ersetzt den ersten Treffer eines Textes, der in `TrainingDayView` nur einmal vorkommen darf; eine zweite gleiche Zeile macht sie still wirkungslos.
