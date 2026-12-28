@@ -1,0 +1,131 @@
+M1:
+md5 can_enter_player=f203c262eee470a8894de38343e0e12e
+md5 can_edit_player_meta=530224a955c7bf392cb06b07ae299644
+injury_events Regeln=1
+daily_loads Regeln=4, zz-Regeln=0
+  Exit 1; rot 9; Schluss: 9 von 741 Proben schlagen fehl
+    !!! OFFEN  Trainer (staff_teams, andere Mannschaft): daily_loads anlegen (1 Zeilen)
+    !!! OFFEN  Trainer (staff_teams, andere Mannschaft): daily_loads aendern (ohne WHERE) (1 Zeilen)
+    !!! OFFEN  Trainer (staff_teams, andere Mannschaft): daily_loads loeschen (ohne WHERE) (1 Zeilen)
+    !!! OFFEN  Trainer (staff_teams, andere Mannschaft): cmj_tests anlegen (1 Zeilen)
+    !!! OFFEN  Trainer (staff_teams, andere Mannschaft): cmj_tests aendern (ohne WHERE) (1 Zeilen)
+    !!! OFFEN  Trainer (staff_teams, andere Mannschaft): cmj_tests loeschen (ohne WHERE) (1 Zeilen)
+    !!! OFFEN  Trainer (staff_teams, andere Mannschaft): submax_hr_tests anlegen (1 Zeilen)
+    !!! OFFEN  Trainer (staff_teams, andere Mannschaft): submax_hr_tests aendern (ohne WHERE) (1 Zeilen)
+    !!! OFFEN  Trainer (staff_teams, andere Mannschaft): submax_hr_tests loeschen (ohne WHERE) (1 Zeilen)
+NOTICE:  policy "zz_k5_update" for relation "public.daily_loads" does not exist, skipping
+NOTICE:  policy "zz_k5_delete" for relation "public.daily_loads" does not exist, skipping
+NOTICE:  policy "injury_events_insert" for relation "public.injury_events" does not exist, skipping
+NOTICE:  policy "injury_events_update" for relation "public.injury_events" does not exist, skipping
+NOTICE:  policy "injury_events_delete" for relation "public.injury_events" does not exist, skipping
+  zurueck:
+  md5 can_enter_player=bf179c835f342473533df96047c13182
+  md5 can_edit_player_meta=530224a955c7bf392cb06b07ae299644
+  injury_events Regeln=1
+  daily_loads Regeln=4, zz-Regeln=0
+  Katalog nach Ruecksetzen GLEICH dem Stand 0165 (498 Zeilen)
+M2:
+md5 can_enter_player=6436946bc92c87be39fa8031df2f8408
+md5 can_edit_player_meta=530224a955c7bf392cb06b07ae299644
+injury_events Regeln=1
+daily_loads Regeln=4, zz-Regeln=0
+  Exit 1; rot 9; Schluss: 9 von 741 Proben schlagen fehl
+    !!! OFFEN  Trainer (staff_teams, andere Mannschaft): daily_loads anlegen (1 Zeilen)
+    !!! OFFEN  Trainer (staff_teams, andere Mannschaft): daily_loads aendern (ohne WHERE) (1 Zeilen)
+    !!! OFFEN  Trainer (staff_teams, andere Mannschaft): daily_loads loeschen (ohne WHERE) (1 Zeilen)
+    !!! OFFEN  Trainer (staff_teams, andere Mannschaft): cmj_tests anlegen (1 Zeilen)
+    !!! OFFEN  Trainer (staff_teams, andere Mannschaft): cmj_tests aendern (ohne WHERE) (1 Zeilen)
+    !!! OFFEN  Trainer (staff_teams, andere Mannschaft): cmj_tests loeschen (ohne WHERE) (1 Zeilen)
+    !!! OFFEN  Trainer (staff_teams, andere Mannschaft): submax_hr_tests anlegen (1 Zeilen)
+    !!! OFFEN  Trainer (staff_teams, andere Mannschaft): submax_hr_tests aendern (ohne WHERE) (1 Zeilen)
+    !!! OFFEN  Trainer (staff_teams, andere Mannschaft): submax_hr_tests loeschen (ohne WHERE) (1 Zeilen)
+NOTICE:  policy "zz_k5_update" for relation "public.daily_loads" does not exist, skipping
+NOTICE:  policy "zz_k5_delete" for relation "public.daily_loads" does not exist, skipping
+NOTICE:  policy "injury_events_insert" for relation "public.injury_events" does not exist, skipping
+NOTICE:  policy "injury_events_update" for relation "public.injury_events" does not exist, skipping
+NOTICE:  policy "injury_events_delete" for relation "public.injury_events" does not exist, skipping
+  zurueck:
+  md5 can_enter_player=bf179c835f342473533df96047c13182
+  md5 can_edit_player_meta=530224a955c7bf392cb06b07ae299644
+  injury_events Regeln=1
+  daily_loads Regeln=4, zz-Regeln=0
+  Katalog nach Ruecksetzen GLEICH dem Stand 0165 (498 Zeilen)
+M3:
+md5 can_enter_player=bf179c835f342473533df96047c13182
+md5 can_edit_player_meta=9865d2216a8df8a369e4dc8011a9fbe4
+injury_events Regeln=1
+daily_loads Regeln=4, zz-Regeln=0
+  Exit 1; rot 2; Schluss: 2 von 741 Proben schlagen fehl
+    !!! OFFEN  Admin: set_player_position (1 Zeilen)
+    !!! OFFEN  Admin: set_player_meta (Groesse) (1 Zeilen)
+NOTICE:  policy "zz_k5_update" for relation "public.daily_loads" does not exist, skipping
+NOTICE:  policy "zz_k5_delete" for relation "public.daily_loads" does not exist, skipping
+NOTICE:  policy "injury_events_insert" for relation "public.injury_events" does not exist, skipping
+NOTICE:  policy "injury_events_update" for relation "public.injury_events" does not exist, skipping
+NOTICE:  policy "injury_events_delete" for relation "public.injury_events" does not exist, skipping
+  zurueck:
+  md5 can_enter_player=bf179c835f342473533df96047c13182
+  md5 can_edit_player_meta=530224a955c7bf392cb06b07ae299644
+  injury_events Regeln=1
+  daily_loads Regeln=4, zz-Regeln=0
+  Katalog nach Ruecksetzen GLEICH dem Stand 0165 (498 Zeilen)
+M4:
+md5 can_enter_player=bf179c835f342473533df96047c13182
+md5 can_edit_player_meta=18c9c496801d31cd8a45256bc628fc7f
+injury_events Regeln=1
+daily_loads Regeln=4, zz-Regeln=0
+  Exit 1; rot 2; Schluss: 2 von 741 Proben schlagen fehl
+    !!! OFFEN  Athletiktrainer einer anderen Mannschaft: set_player_position (1 Zeilen)
+    !!! OFFEN  Athletiktrainer einer anderen Mannschaft: set_player_meta (Groesse) (1 Zeilen)
+NOTICE:  policy "zz_k5_update" for relation "public.daily_loads" does not exist, skipping
+NOTICE:  policy "zz_k5_delete" for relation "public.daily_loads" does not exist, skipping
+NOTICE:  policy "injury_events_insert" for relation "public.injury_events" does not exist, skipping
+NOTICE:  policy "injury_events_update" for relation "public.injury_events" does not exist, skipping
+NOTICE:  policy "injury_events_delete" for relation "public.injury_events" does not exist, skipping
+  zurueck:
+  md5 can_enter_player=bf179c835f342473533df96047c13182
+  md5 can_edit_player_meta=530224a955c7bf392cb06b07ae299644
+  injury_events Regeln=1
+  daily_loads Regeln=4, zz-Regeln=0
+  Katalog nach Ruecksetzen GLEICH dem Stand 0165 (498 Zeilen)
+M6:
+md5 can_enter_player=bf179c835f342473533df96047c13182
+md5 can_edit_player_meta=17a651e93660eb22b1fb9dd149236f22
+injury_events Regeln=1
+daily_loads Regeln=4, zz-Regeln=0
+  Exit 1; rot 1; Schluss: 1 von 741 Proben schlagen fehl
+    !!! OFFEN  Athletiktrainer: set_player_meta (Groesse) eines Betreuers seiner Mannschaft (1 Zeilen)
+NOTICE:  policy "zz_k5_update" for relation "public.daily_loads" does not exist, skipping
+NOTICE:  policy "zz_k5_delete" for relation "public.daily_loads" does not exist, skipping
+NOTICE:  policy "injury_events_insert" for relation "public.injury_events" does not exist, skipping
+NOTICE:  policy "injury_events_update" for relation "public.injury_events" does not exist, skipping
+NOTICE:  policy "injury_events_delete" for relation "public.injury_events" does not exist, skipping
+  zurueck:
+  md5 can_enter_player=bf179c835f342473533df96047c13182
+  md5 can_edit_player_meta=530224a955c7bf392cb06b07ae299644
+  injury_events Regeln=1
+  daily_loads Regeln=4, zz-Regeln=0
+  Katalog nach Ruecksetzen GLEICH dem Stand 0165 (498 Zeilen)
+M7:
+md5 can_enter_player=bf179c835f342473533df96047c13182
+md5 can_edit_player_meta=530224a955c7bf392cb06b07ae299644
+injury_events Regeln=4
+daily_loads Regeln=4, zz-Regeln=0
+  Exit 1; rot 9; Schluss: 9 von 741 Proben schlagen fehl
+    !!! OFFEN  Trainer (profiles.team_id): injury_events anlegen (1 Zeilen)
+    !!! OFFEN  Trainer (profiles.team_id): injury_events aendern (ohne WHERE) (1 Zeilen)
+    !!! OFFEN  Trainer (profiles.team_id): injury_events loeschen (ohne WHERE) (1 Zeilen)
+    !!! OFFEN  Athletiktrainer: injury_events anlegen (1 Zeilen)
+    !!! OFFEN  Athletiktrainer: injury_events aendern (ohne WHERE) (1 Zeilen)
+    !!! OFFEN  Athletiktrainer: injury_events loeschen (ohne WHERE) (1 Zeilen)
+    !!! OFFEN  Admin: injury_events anlegen (1 Zeilen)
+    !!! OFFEN  Admin: injury_events aendern (ohne WHERE) (1 Zeilen)
+    !!! OFFEN  Admin: injury_events loeschen (ohne WHERE) (1 Zeilen)
+NOTICE:  policy "zz_k5_update" for relation "public.daily_loads" does not exist, skipping
+NOTICE:  policy "zz_k5_delete" for relation "public.daily_loads" does not exist, skipping
+  zurueck:
+  md5 can_enter_player=bf179c835f342473533df96047c13182
+  md5 can_edit_player_meta=530224a955c7bf392cb06b07ae299644
+  injury_events Regeln=1
+  daily_loads Regeln=4, zz-Regeln=0
+  Katalog nach Ruecksetzen GLEICH dem Stand 0165 (498 Zeilen)
