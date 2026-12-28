@@ -429,3 +429,22 @@ Not checked:
 - Statistik und Ladezeit: keine Kennzahl und kein Lader berührt.
 
 Blocked tool calls: none (`git show f64c2a8:… --output=<Datei>` gab den Inhalt auf die Konsole aus statt in die Datei. Das war keine Sperre, nur falsche Benutzung; ich habe stattdessen `git grep` an f64c2a8 benutzt. Die Datei `/private/tmp/claude-501/s/525706228524/scratchpad/tdv-vor.tsx` kann dabei leer im Scratchpad liegen geblieben sein, außerhalb des Projekts.)
+
+### Documentation
+
+## Documentation report — ath-laz.1
+Did:
+- `ARCHITEKTUR.md`, Zeile „Was schreibt das Speichern einer offenen Seite …": Absatz zu Dauer und Anstrengung (Serverregel `planeSitzung`, `sitzungsFehler`, Meldungen, `MEHRERE_SITZUNGEN`, `sitzung` im Ergebnis; Seitenregeln in `slotStand.ts`; was nach dem Speichern offen bleibt). Die benannte Grenze zu ath-laz.1 gestrichen, dafür zwei Grenzen aufgenommen (Entwurf ohne Ausgangswerte, F5b offen). Alle genannten Funktionen per grep in `offeneSeite.ts` und `slotStand.ts` gefunden.
+- `docs/aenderungen.md`: neue Zeile `task/ath-laz.1-dauer-anstrengung` (28.12.), Migration nein. In der Zeile zu ath-laz die Grenze „Dauer und Anstrengung schreibt das Speichern weiter …" gestrichen, weil sie nicht mehr stimmt.
+- `docs/fehlerarchiv.md`: zwei Zeilen, beide Muster „Halb umgestellt" (Ursprungsfehler; der Fix überschrieb selbst, samt zwei Folgen aus Runde 2).
+- `docs/training-funktionen.md`: Entwurf-Satz (Zeile ~47) und Abschluss-Zeile (~387) ergänzt.
+Why: Bericht Backend 1, Frontend 1 bis 3, Prüfungen 1 bis 3 und `git diff f64c2a8...HEAD --stat`; Wortlaut der Meldungen aus dem Backend-Bericht. Zahlen habe ich nicht neu gerechnet; es stehen keine Testzahlen in den Dokumenten.
+Left for the lead: nichts markiert. Das Fehlerarchiv-Datum „28.12., lokal" und der Zusatz „Offen bis zum Device-Durchgang" in der zweiten Zeile sind zu streichen oder zu ergänzen, wenn der Device-Durchgang gelaufen ist. `docs/grosses-update.md` nicht angefasst (keine Migration).
+Task summary (draft for the user):
+- Eine offene Trainingsseite überschreibt Dauer und Anstrengung nicht mehr mit ihrem alten Stand; gespeichert wird nur, was die Seite gegenüber ihrem Ausgangswert geändert hat.
+- Was man während des Speicherns tippt, bleibt stehen und ist als „Ungespeicherte Eingaben“ markiert, auch neben „Training gespeichert.“; im Abschluss kommt „Fertig“ erst nach dem nächsten Speichern.
+- Neue Meldungen zu Dauer und Anstrengung („inzwischen geändert“, „gelöscht“, „auch eingetragen“, Uhr-Dauer nicht übernommen); keine Migration.
+- Klicken: Live (Betreuer, iPad) Dauer 60 speichern, währenddessen Anstrengung 7 tippen; danach als Athletin 45 eintragen und Live neu öffnen. Athletin am iPhone: Abschluss mit Hinweis, während „Speichern …“ Anstrengung antippen.
+- Offen für HG: F5b (Dauer leeren neben neuer Anstrengung: ablehnen, wie gebaut, oder mitlöschen); Device-Durchgang steht aus.
+Questions raised: Der Critical-Bericht Runde 3 nennt eine ältere Beobachtung (`clearDraft()` und sofortiges Neuschreiben bei `curIdx !== 0`) und schlägt einen h-Befund vor; ich habe ihn nirgends eingetragen (Beads gehört dem Lead). Sonst none.
+Blocked tool calls: none

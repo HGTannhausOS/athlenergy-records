@@ -1,0 +1,76 @@
+FAIL keine Aktion ohne Mannschaftsprüfung
+  erwartet []  erhalten ["src/app/admin/plans/actions.ts:createPlan: kein Aufruf einer Prüfung","src/app/admin/plans/actions.ts:setUnitRest: kein Aufruf einer Prüfung","src/app/admin/plans/actions.ts:addUnit: kein Aufruf einer Prüfung","src/app/admin/plans/actions.ts:addUnitWeek: kein Aufruf einer Prüfung","src/app/admin/plans/actions.ts:addPlanWeek: kein Aufruf einer Prüfung","src/app/admin/plans/actions.ts:deletePlan: kein Aufruf einer Prüfung","src/app/admin/plans/actions.ts:updatePlanMeta: kein Aufruf einer Prüfung","src/app/admin/plans/actions.ts:deletePlans: kein Aufruf einer Prüfung","src/app/admin/plans/actions.ts:archivePlans: kein Aufruf einer Prüfung","src/app/admin/plans/actions.ts:restorePlans: kein Aufruf einer Prüfung","src/app/admin/plans/actions.ts:setDayNote: kein Aufruf einer Prüfung","src/app/admin/plans/actions.ts:setDayStartTime: kein Aufruf einer Prüfung","src/app/admin/plans/actions.ts:setUnitLabel: kein Aufruf einer Prüfung","src/app/admin/plans/actions.ts:addWeekdayUnit: kein Aufruf einer Prüfung","src/app/admin/plans/actions.ts:removeUnit: kein Aufruf einer Prüfung","src/app/admin/plans/actions.ts:addExercise: kein Aufruf einer Prüfung","src/app/admin/plans/actions.ts:removeWarmupFromPlanDay: kein Aufruf einer Prüfung","src/app/admin/plans/actions.ts:updateTrainingExercise: kein Aufruf einer Prüfung","src/app/admin/plans/actions.ts:removeTrainingExercise: kein Aufruf einer Prüfung","src/app/admin/plans/actions.ts:groupTrainingExercises: kein Aufruf einer Prüfung","src/app/admin/plans/actions.ts:ungroupTrainingExercises: kein Aufruf einer Prüfung","src/app/admin/plans/actions.ts:updateTrainingGroup: kein Aufruf einer Prüfung","src/app/admin/plans/actions.ts:changeTrainingExercise: kein Aufruf einer Prüfung","src/app/admin/plans/actions.ts:setExerciseKey: kein Aufruf einer Prüfung","src/app/admin/plans/actions.ts:clearDay: kein Aufruf einer Prüfung","src/app/admin/plans/actions.ts:clearDayForRoster: kein Aufruf einer Prüfung","src/app/admin/plans/actions.ts:applyDayTemplateForRoster: kein Aufruf einer Prüfung","src/app/admin/plans/actions.ts:reorderTrainingExercises: kein Aufruf einer Prüfung","src/app/admin/plans/actions.ts:moveTrainingExercise: kein Aufruf einer Prüfung","src/app/admin/plans/actions.ts:addAlternative: kein Aufruf einer Prüfung","src/app/admin/plans/actions.ts:removeAlternative: kein Aufruf einer Prüfung","src/app/admin/plans/actions.ts:copyDay: kein Aufruf einer Prüfung","src/app/admin/plans/actions.ts:copyWeekForRoster: kein Aufruf einer Prüfung","src/app/admin/plans/actions.ts:copyWeek: kein Aufruf einer Prüfung","src/app/admin/plans/actions.ts:copyWeekToFollowing: kein Aufruf einer Prüfung","src/app/admin/blocks/actions.ts:createBlock: kein Aufruf einer Prüfung","src/app/admin/blocks/actions.ts:reactivateBlockPlans: kein Aufruf einer Prüfung","src/app/admin/blocks/actions.ts:adoptPlansIntoBlock: kein Aufruf einer Prüfung","src/app/admin/blocks/actions.ts:setBlockWeeks: kein Aufruf einer Prüfung","src/app/admin/blocks/actions.ts:setBlockWeekdays: kein Aufruf einer Prüfung","src/app/admin/blocks/actions.ts:addBlockMembers: kein Aufruf einer Prüfung","src/app/admin/blocks/actions.ts:removeBlockMember: kein Aufruf einer Prüfung","src/app/admin/blocks/actions.ts:archiveBlock: kein Aufruf einer Prüfung","src/app/admin/blocks/actions.ts:unarchiveBlock: kein Aufruf einer Prüfung","src/app/admin/blocks/actions.ts:deleteBlock: kein Aufruf einer Prüfung","src/app/admin/blocks/actions.ts:vorlageAnwenden: kein Aufruf einer Prüfung","src/app/admin/blocks/actions.ts:applyTemplateToCells: Weiterleiter auf vorlageAnwenden, das nicht prüft","src/app/admin/blocks/actions.ts:clearCells: kein Aufruf einer Prüfung","src/app/admin/blocks/actions.ts:warmupAnwenden: kein Aufruf einer Prüfung","src/app/admin/blocks/actions.ts:warmupLoeschen: kein Aufruf einer Prüfung","src/app/admin/blocks/matchday-actions.ts:setMatchDay: kein Aufruf einer Prüfung","src/app/admin/blocks/matchday-actions.ts:removeMatchDay: kein Aufruf einer Prüfung","src/app/admin/blocks/matchday-actions.ts:toggleMatchDay: kein Aufruf einer Prüfung","src/app/admin/blocks/week-actions.ts:copyBlockWeek: kein Aufruf einer Prüfung","src/app/admin/live/actions.ts:addExerciseToDay: kein Aufruf einer Prüfung","src/app/admin/live/actions.ts:changeExercise: kein Aufruf einer Prüfung","src/app/admin/live/actions.ts:removeExerciseFromDay: kein Aufruf einer Prüfung","src/app/admin/live/actions.ts:loescheEintraegeDerUebung: kein Aufruf einer Prüfung","src/app/admin/templates/actions.ts:loadDayTemplate: kein Aufruf einer Prüfung","src/app/admin/templates/actions.ts:loadWeekTemplate: kein Aufruf einer Prüfung","src/app/admin/templates/actions.ts:applyTemplateToAthletes: kein Aufruf einer Prüfung","src/app/admin/templates/actions.ts:insertWarmupIntoPlanDay: kein Aufruf einer Prüfung","src/app/admin/templates/actions.ts:createPlansFromWeekTemplate: kein Aufruf einer Prüfung","src/app/admin/templates/actions.ts:createPlansFromBlockTemplate: kein Aufruf einer Prüfung","src/app/admin/monitoring/tracker/daten-actions.ts:setMatchDay: kein Aufruf einer Prüfung","src/app/admin/monitoring/tracker/daten-actions.ts:deleteDay: kein Aufruf einer Prüfung","src/app/admin/monitoring/tracker/daten-actions.ts:setValue: kein Aufruf einer Prüfung","src/app/admin/monitoring/tracker/daten-actions.ts:undoUpload: kein Aufruf einer Prüfung","src/app/training/actions.ts:saveDayLogsForPlayer: kein Aufruf einer Prüfung","src/app/training/actions.ts:setWarmupDone: kein Aufruf einer Prüfung"]
+FAIL Selbsttest: deletePlan-Ersetzung greift
+  erwartet true  erhalten false
+Offen (70):
+  src/app/admin/plans/actions.ts:createPlan: kein Aufruf einer Prüfung
+  src/app/admin/plans/actions.ts:setUnitRest: kein Aufruf einer Prüfung
+  src/app/admin/plans/actions.ts:addUnit: kein Aufruf einer Prüfung
+  src/app/admin/plans/actions.ts:addUnitWeek: kein Aufruf einer Prüfung
+  src/app/admin/plans/actions.ts:addPlanWeek: kein Aufruf einer Prüfung
+  src/app/admin/plans/actions.ts:deletePlan: kein Aufruf einer Prüfung
+  src/app/admin/plans/actions.ts:updatePlanMeta: kein Aufruf einer Prüfung
+  src/app/admin/plans/actions.ts:deletePlans: kein Aufruf einer Prüfung
+  src/app/admin/plans/actions.ts:archivePlans: kein Aufruf einer Prüfung
+  src/app/admin/plans/actions.ts:restorePlans: kein Aufruf einer Prüfung
+  src/app/admin/plans/actions.ts:setDayNote: kein Aufruf einer Prüfung
+  src/app/admin/plans/actions.ts:setDayStartTime: kein Aufruf einer Prüfung
+  src/app/admin/plans/actions.ts:setUnitLabel: kein Aufruf einer Prüfung
+  src/app/admin/plans/actions.ts:addWeekdayUnit: kein Aufruf einer Prüfung
+  src/app/admin/plans/actions.ts:removeUnit: kein Aufruf einer Prüfung
+  src/app/admin/plans/actions.ts:addExercise: kein Aufruf einer Prüfung
+  src/app/admin/plans/actions.ts:removeWarmupFromPlanDay: kein Aufruf einer Prüfung
+  src/app/admin/plans/actions.ts:updateTrainingExercise: kein Aufruf einer Prüfung
+  src/app/admin/plans/actions.ts:removeTrainingExercise: kein Aufruf einer Prüfung
+  src/app/admin/plans/actions.ts:groupTrainingExercises: kein Aufruf einer Prüfung
+  src/app/admin/plans/actions.ts:ungroupTrainingExercises: kein Aufruf einer Prüfung
+  src/app/admin/plans/actions.ts:updateTrainingGroup: kein Aufruf einer Prüfung
+  src/app/admin/plans/actions.ts:changeTrainingExercise: kein Aufruf einer Prüfung
+  src/app/admin/plans/actions.ts:setExerciseKey: kein Aufruf einer Prüfung
+  src/app/admin/plans/actions.ts:clearDay: kein Aufruf einer Prüfung
+  src/app/admin/plans/actions.ts:clearDayForRoster: kein Aufruf einer Prüfung
+  src/app/admin/plans/actions.ts:applyDayTemplateForRoster: kein Aufruf einer Prüfung
+  src/app/admin/plans/actions.ts:reorderTrainingExercises: kein Aufruf einer Prüfung
+  src/app/admin/plans/actions.ts:moveTrainingExercise: kein Aufruf einer Prüfung
+  src/app/admin/plans/actions.ts:addAlternative: kein Aufruf einer Prüfung
+  src/app/admin/plans/actions.ts:removeAlternative: kein Aufruf einer Prüfung
+  src/app/admin/plans/actions.ts:copyDay: kein Aufruf einer Prüfung
+  src/app/admin/plans/actions.ts:copyWeekForRoster: kein Aufruf einer Prüfung
+  src/app/admin/plans/actions.ts:copyWeek: kein Aufruf einer Prüfung
+  src/app/admin/plans/actions.ts:copyWeekToFollowing: kein Aufruf einer Prüfung
+  src/app/admin/blocks/actions.ts:createBlock: kein Aufruf einer Prüfung
+  src/app/admin/blocks/actions.ts:reactivateBlockPlans: kein Aufruf einer Prüfung
+  src/app/admin/blocks/actions.ts:adoptPlansIntoBlock: kein Aufruf einer Prüfung
+  src/app/admin/blocks/actions.ts:setBlockWeeks: kein Aufruf einer Prüfung
+  src/app/admin/blocks/actions.ts:setBlockWeekdays: kein Aufruf einer Prüfung
+  src/app/admin/blocks/actions.ts:addBlockMembers: kein Aufruf einer Prüfung
+  src/app/admin/blocks/actions.ts:removeBlockMember: kein Aufruf einer Prüfung
+  src/app/admin/blocks/actions.ts:archiveBlock: kein Aufruf einer Prüfung
+  src/app/admin/blocks/actions.ts:unarchiveBlock: kein Aufruf einer Prüfung
+  src/app/admin/blocks/actions.ts:deleteBlock: kein Aufruf einer Prüfung
+  src/app/admin/blocks/actions.ts:vorlageAnwenden: kein Aufruf einer Prüfung
+  src/app/admin/blocks/actions.ts:applyTemplateToCells: Weiterleiter auf vorlageAnwenden, das nicht prüft
+  src/app/admin/blocks/actions.ts:clearCells: kein Aufruf einer Prüfung
+  src/app/admin/blocks/actions.ts:warmupAnwenden: kein Aufruf einer Prüfung
+  src/app/admin/blocks/actions.ts:warmupLoeschen: kein Aufruf einer Prüfung
+  src/app/admin/blocks/matchday-actions.ts:setMatchDay: kein Aufruf einer Prüfung
+  src/app/admin/blocks/matchday-actions.ts:removeMatchDay: kein Aufruf einer Prüfung
+  src/app/admin/blocks/matchday-actions.ts:toggleMatchDay: kein Aufruf einer Prüfung
+  src/app/admin/blocks/week-actions.ts:copyBlockWeek: kein Aufruf einer Prüfung
+  src/app/admin/live/actions.ts:addExerciseToDay: kein Aufruf einer Prüfung
+  src/app/admin/live/actions.ts:changeExercise: kein Aufruf einer Prüfung
+  src/app/admin/live/actions.ts:removeExerciseFromDay: kein Aufruf einer Prüfung
+  src/app/admin/live/actions.ts:loescheEintraegeDerUebung: kein Aufruf einer Prüfung
+  src/app/admin/templates/actions.ts:loadDayTemplate: kein Aufruf einer Prüfung
+  src/app/admin/templates/actions.ts:loadWeekTemplate: kein Aufruf einer Prüfung
+  src/app/admin/templates/actions.ts:applyTemplateToAthletes: kein Aufruf einer Prüfung
+  src/app/admin/templates/actions.ts:insertWarmupIntoPlanDay: kein Aufruf einer Prüfung
+  src/app/admin/templates/actions.ts:createPlansFromWeekTemplate: kein Aufruf einer Prüfung
+  src/app/admin/templates/actions.ts:createPlansFromBlockTemplate: kein Aufruf einer Prüfung
+  src/app/admin/monitoring/tracker/daten-actions.ts:setMatchDay: kein Aufruf einer Prüfung
+  src/app/admin/monitoring/tracker/daten-actions.ts:deleteDay: kein Aufruf einer Prüfung
+  src/app/admin/monitoring/tracker/daten-actions.ts:setValue: kein Aufruf einer Prüfung
+  src/app/admin/monitoring/tracker/daten-actions.ts:undoUpload: kein Aufruf einer Prüfung
+  src/app/training/actions.ts:saveDayLogsForPlayer: kein Aufruf einer Prüfung
+  src/app/training/actions.ts:setWarmupDone: kein Aufruf einer Prüfung
+2 von 16 Pruefungen fehlgeschlagen.
