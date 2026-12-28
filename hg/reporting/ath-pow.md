@@ -262,3 +262,43 @@ Skript und Ausgabe: `evidence/ath-pow/browser-eintragen.mjs`, `.txt`. iPad quer.
 
 ### Review Runde 2
 An 4a74e7c: pass, 4 h (Wortlaut im Fahrplan). Voller Bericht: `evidence/ath-pow/critical-2.md`. Die vier Saetze berichtigt der Docs-Durchgang.
+
+
+## Documentation report — ath-pow
+
+Did:
+- `docs/grosses-update.md`: die vier Wortlautbefunde aus Review Runde 2 (`critical-2.md`), nur Fließtext:
+  1. Abschnitt „0161“, Rückweg: Meldung „Regeln weder wie nach 0161 noch wie davor“ heißt mit der heutigen Fassung meist, Rückweg 0161 und Rückweg 0153 liefen schon; alter Weg nur für eine ältere Fassung des Rückwegs 0153.
+  2. Schritt 1, Tabellenzeile „eine andere der 22 …“: Satz zu erneutem Schritt 2 nach Schritt 4 (0156 bricht ab, erst Rückweg 0161). In 0156-A bei `rumpf_wie_im_repo` f: „oder 0161 ist eingespielt“.
+  3. Schritt 1, Erläuterung zu Zeile 0161, und Ablauf 0161 (Abschnitt 2, Anfang): „(ältere Fassung des Rückwegs 0153, ohne Vorprüfung)“.
+  4. Abschnitt „0153“, Rückweg: „lokal geprobt: Abbruch an der Vorprüfung, keine Anweisung danach lief“; der Satz „Danach 0155 noch einmal (2.6)“ steht jetzt hinter dem Absatz mit `0153_rueckweg.sql`. Derselbe Beleg-Satz steht auch in 2.6, Paar 0161/0153 (dort stand dieselbe Formel „Regeln und Katalog gleich wie vorher“; Befund nannte die Stelle ausdrücklich, Zeilen 533–535).
+- `ARCHITEKTUR.md`, Abschnitt „Wer ist das, und was darf er?“: neue Zeile „Wer darf Messwerte und Stammdaten eines Athleten über die Schnittstelle eintragen?“ direkt unter der Zeile zu `can_plan_team`: `can_enter_player` (0161), Unterschied zu `can_coach_player`, welche 12 Regeln und 2 Funktionen sie fragen, Grenzen, Prüfung. In der Zeile `can_plan_team` den Satz „Wege über `can_coach_player` … sind nicht Teil und eigene Befunde“ berichtigt (Messwerte regelt jetzt 0161; `vbg_consents` bleibt nicht Teil).
+- `docs/aenderungen.md`: eine Zeile (28.12.), Migration 0161, Reihenfolge nach 0153/0155/0156/0160, zum Code frei.
+- `docs/fehlerarchiv.md`: zwei Zeilen, beide mit vorhandenem Muster: (1) das Original, „Halb umgestellt“; (2) Rückweg 0153 hob 0161 still auf, „Halb umgestellt; Prüfwerkzeug ohne Zähne“ (der erste Beleg im Fahrplan konnte nicht scheitern, Runde 2).
+- `docs/datenschutz/gesundheitsdaten.md`: Die Datei nannte den Physio an keiner Stelle als Schreiber; es gab nichts zu streichen. Neuer Abschnitt „Wer über die Schnittstelle schreibt (Messwerte, seit 0161)“ vor „Personenbezogen, Einordnung offen“: die vier Tabellen und `set_player_position`/`set_player_meta` (Geburtsdatum, Größe), wer schreibt, was dem Physio bleibt, Grenzen.
+
+Why:
+- Wortlaut-Befunde: Ich habe jeden gegen die Datei gelesen (Zeilen 71, 163, 247, 258, 533–535, 1078–1082, 1428, 2389) und gegen `supabase/rueckweg/0161_rueckweg.sql:122` (Meldung steht dort wie zitiert). Alle vier trafen zu. Wortlaut wie vorgeschlagen, an die Absätze angepasst. Die Zeilennummern des Reviews waren an 258 und 2389 genau, sonst um wenige Zeilen verschoben.
+- SQL-Blöcke byte für byte gleich: Skript `bloecke.mjs` (Scratchpad) zieht alle Codeblöcke (```…```) aus der Datei vor und nach meinen Änderungen und vergleicht den md5 der Folge: 36 Blöcke vorher und nachher, md5 `d433871f46b9fc59df3f60809440cbb6` beide, „GLEICH“. Gegenprobe, dass der Vergleich rot werden kann: gegen die Fassung an `a224d2f` (33 Blöcke) „ABWEICHUNG“. `git diff --stat docs/grosses-update.md`: 15 Einfügungen, 11 Löschungen, nur Fließtext.
+- ARCHITEKTUR.md: Namen gegengeprüft: `can_enter_player` und alle zwölf Regelnamen stehen in `supabase/migrations/0161_physio_traegt_nicht_ein.sql` (Zeilen 180–195, 449–468), beide Funktionen rufen sie (Zeilen 360, 403), `MANAGER_ROLES` steht in `src/lib/auth.ts:84`, `injury_events` steht in `scripts/sicherheit/messwerte-rechte.mjs`, Abschnitt 10 in `angriffe.mjs:682`. Die Zahlen 14 (Physio-Angriffe), 56 (Erlaubt-Proben) und 12 (Regeln) stammen aus dem Storage-Bericht und der Migration (Zeile 606: „statt 12 Regeln“).
+- aenderungen.md: Zahlen aus dem Storage-Bericht: 544 Lesemengen verglichen, 0 anders; 220 abweichende Schreibproben, alle beim Physio auf den vier Tabellen (je 55). Nicht übernommen: die Laufzeitzahlen (nur lokal, streuten stark mit der Last).
+- fehlerarchiv: Zahlen aus Plan und Bericht (10 umgestellte Regeln, 14 Angriffe, 45 ignorierte Anweisungen in K9, nachgezählt von critical).
+- Nicht gerechnet, übernommen: alle Zahlen aus den Berichten; ich habe nichts neu gemessen (kein Zugriff auf die Datenbank, laut Brief).
+
+Left for the lead:
+- Kein Statuswort markiert. In `aenderungen.md` steht nichts über CI, Freigabe oder Merge.
+- Der Lead schreibt Befund-Beads (Storage-Vorschläge 1–6, Runde-2-Hinweis auf die Rückwege 0146/0151/0155); die Fehlerarchiv-Zeile nennt sie nur als „offen, als Befunde“.
+
+Task summary (draft for the user):
+- Ein Physio kann über die Schnittstelle der Datenbank (nicht über die App, die es ihm nie angeboten hat) keine Tageswerte, Sprung- und Submax-Tests, Verletzungsereignisse, Position, Geburtsdatum und Größe mehr schreiben; Trainer, Athletiktrainer und Admin tragen wie bisher ein.
+- Der Physio liest und schreibt weiter, was die App ihm bietet (Akte, Akte-Notizen, Behandlungen, Termine). Migration 0161, unabhängig vom Code; Fahrplan-Abschnitt „0161“ in `docs/grosses-update.md`.
+- Zum Klicken: Trainer speichert einen Tageswert, Athletiktrainer einen Sprungtest und ein Geburtsdatum (iPad quer); der Lead hat beides im Browser gemessen, beide gingen.
+- Neu im Fahrplan: Der Rückweg 0153 bricht ab, solange 0161 eingespielt ist; im Notfall erst Rückweg 0161. Offen für dich: Trainer mit `staff_teams`-Zeile, Stammdaten für Trainer und Admin über die Schnittstelle, `injury_events` ohne Schreiber in der App.
+- Ob ein Physio dort früher etwas geändert hat, zeigt keine Abfrage (keine Autorenspalte); CI und Freigabe stehen aus.
+
+Questions raised:
+- `docs/datenschutz/gesundheitsdaten.md` hatte keine Rechte-Angaben je Tabelle; der neue Abschnitt führt eine Art Rechte-Deklaration ein. Soll sie dort bleiben oder soll das Schreibrecht nur im Fahrplan und in `ARCHITEKTUR.md` stehen? (Kein Widerspruch, nur eine Entscheidung über Ort und Umfang.)
+- `docs/befunde.md`: nicht angefasst. Ob ein alter `B-…`-Eintrag zu den Schreibwegen der Messwerte (Physio, `can_coach_player`) existiert, habe ich nicht gesucht; bitte der Lead beim Migrieren der Befunde prüfen.
+- `scripts/sicherheit/angriffe.mjs` enthält im Kopf einen Demo-Zugang der lokalen Datenbank (laut Storage-Bericht, Zeile 21); ich habe die Datei nicht gelesen. Ein Wert im Quelltext ist lokal und Demo, aber der Guard verweigerte deswegen schon zwei Storage-Befehle.
+
+Blocked tool calls: none
