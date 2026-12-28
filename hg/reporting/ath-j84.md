@@ -856,3 +856,38 @@ Reste im Scratch (`/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-j84
 - Betreuerkonto (Admin): „Betreuerkonto „X“ endgültig löschen? Mit dem Konto gehen seine eigenen Daten: Hub-Notizen, Termine, Verfügbarkeiten, Zuordnungen und Vorlagen oder Tests, mit denen in keiner Akte etwas erfasst wurde. Reha-Ziele, die einen solchen Test nutzen, verlieren den Bezug. Berichte und Trainingsvorlagen bleiben, ohne seinen Namen. Hat es Einträge hinterlassen, die bleiben müssen (in Athletenakten, Zugriffsprotokollen, Physio-Terminen, Spieltagen oder mit eigenen Vorlagen und Tests erfasst), wird es nicht gelöscht. Dann bleibt „Deaktivieren“ in der Liste.“
 - Kadersetting und Mannschaft: „Einträge über andere (etwa als früheres Betreuerkonto in fremden Athletenakten)“ statt „Nur wenn … in fremden Athletenakten“.
 Befund 2 (Katalog erkennt das Schema `auth` am Text): eigener Befund, h.
+
+## Documentation report — ath-j84
+
+Did:
+- `ARCHITEKTUR.md`
+  - Zeile „Wann darf eine Mannschaft gelöscht werden“: Seit-0167-Verhalten (500 ohne Grund, „vermutlich“ nur bei 500 und erneutem Lesen, Satz der Mannschaft `EINTRAEGE_KONTEN`, `inAktenBenutzt` nur bei 23503 und genau dem Schlüssel); Aufrufer `deletePlayerAsAT`, `deleteAnamnesisTemplate`, `deleteTestDef` ergänzt; `inAktenBenutzt`, `IN_AKTEN_BENUTZT` in der Funktionsliste; Prüfung `test-loeschen.mjs`.
+  - Neue Zeile für `scripts/sicherheit/loeschregeln.mjs`: CASCADE 48 (38 + 10), SET_NULL 4, HALTEN 7, VORLAGEN_ERLAUBT, AUTH_USERS; die 23 sofort geprüften B-06-Schlüssel stehen nicht in der Liste und halten trotzdem; beide Kontrollen (Abschnitt 8, 14A) und was beide bzw. nur eine nicht sehen.
+  - Zeile der Akte-Regeln (Z. 32): „samt Kaskade auf ausgefüllte Bögen“ war falsch → nur unbenutzte Vorlagen und Tests; Satz „Löschen eines Athleten … Kaskade“ mit 0167-Einschränkung.
+  - Eine eigene Zeile zu „Staff-Spalten“ gibt es nicht; die B-06-Aussage steht jetzt in der neuen Zeile.
+- `docs/aenderungen.md`: eine Zeile für `task/ath-j84-konto-mit-eintraegen` (mit ath-a2a, ath-d49; Migration 0167, Reihenfolge, offene Befunde ath-as7/ath-hrk/ath-bm2).
+- `docs/fehlerarchiv.md`: drei Zeilen. (1) Konto löschen nahm Notizen, Bögen, Protokolle mit → „Halb umgestellt“. (2) Rückfrage milder als das Löschen (Runde 1 Klasse a, Runde 2 „nur wenn“ zu eng) → „Behauptung statt Rechnung“. (3) Kontrollen blind für `auth.users` und anderes Schema → „Prüfwerkzeug ohne Zähne“.
+- `docs/befunde.md`: Statusnotiz bei B-06 (Zeile bleibt offen; Hinweis, dass der Lead das Ergebnis ergänzt).
+- `docs/datenschutz/gesundheitsdaten.md`: Zeilen `akte_access_log` und `cycle_access_log` (Konto des Akteurs bzw. Betreuers wird gehalten; Regeln des Zyklus-Protokolls; Grenze revoke, ath-as7); neuer Abschnitt „Was mit einem gelöschten Konto geschieht“ mit den offenen Grenzen ath-as7, ath-hrk (Rechtsfrage Art. 7 Abs. 1, ungeprüft), ath-bm2; Zusatz bei Vorlagen im 0166-Abschnitt.
+- `docs/grosses-update.md`: nicht angefasst. Der Satz „ein Konto mit Einträgen über andere wird nicht gelöscht“ und der berichtigte Grund (`cycle_staff_zustaendig` seit 0141) stehen schon richtig.
+
+Why:
+- Diff und Bericht (storage 1/2, backend 1, frontend 1/2, critical 1/2, Lead-Nachträge). Zahlen (80 = 5+38+23+10+4; 48/38/10/4/7; 388 Prüfungen; 505/1081 Proben; 9 Schlüssel auf `auth.users`) aus dem Bericht; 5+38+23+10+4 = 80 und 38+10 = 48 im Kopf nachgerechnet. Namen gegen `src/lib/staff/loeschen.ts` und `loeschregeln.mjs` per grep belegt.
+- Nichts über den Inhalt der echten Datenbank als Fakt; überall Vermutung mit Verweis auf die Zählabfragen 0167-A.
+
+Left for the lead:
+- `docs/befunde.md` B-06: Stelle „(implementiert, nicht gemerged; der Lead ergänzt das Ergebnis)“ nach Gate B anpassen; Zeile bleibt „offen“.
+- In `docs/aenderungen.md` steht „1081 Proben im letzten Lauf“ (storage 2, vor der Lead-Runde); falls später ein neuer Lauf, Zahl prüfen.
+- Hinweis: das Schreibmuster des Mannschaftssatzes in ARCHITEKTUR „Wortlaut ohne Bestätigung von HG“ streichen, sobald HG bestätigt hat.
+
+Task summary (draft for the user):
+- Ein Konto mit Einträgen in Athletenakten (Notizen, Zugriffsprotokolle, Physio-Termine) lässt sich nicht mehr löschen; ebenso eine benutzte Anamnese-Vorlage und ein benutzter Test. Vorher gingen diese Daten mit (Migration 0167, vor dem Code oder gleichzeitig einspielen, nie der neue Text zuerst).
+- Weiter gelöscht werden leeres Konto, Konto mit unbenutzter Vorlage, Athlet ohne Einträge in fremden Akten, Mannschaft und Verein.
+- Klicken: Admin unter Konten (Betreuer mit Notiz, Athlet), Admin unter Mannschaften (Löschen samt Athleten), Athletiktrainer im Kadersetting, Physio bei Tests und Anamnese-Vorlagen. Die Rückfragen sagen je Rolle, was mitgeht; bei Ablehnung steht ein „vermutlich“-Satz und „Deaktivieren“.
+- Offen: revoke-Zeile/Freigabe macht fremdes Betreuerkonto unlöschbar (ath-as7), Einwilligungsnachweis geht mit dem Konto (ath-hrk, Rechtsfrage), Löschrechte über die Schnittstelle (ath-bm2); Mannschaft im Browser nicht gemessen; 0167 im Fahrplan noch nicht in Reihenfolge geprobt (ath-pz7.22).
+
+Questions raised:
+- Der Mannschaftssatz „Sie lassen sich deaktivieren statt löschen“ ist von HG unbestätigt (backend, frontend, critical: h).
+- Kein Widerspruch zu Architektur-/Entscheidungsdokumenten. Checks: `node scripts/check.mjs` mit den Filtern `belege`, `cod-tests`, `staff-zuordnung`, `zyklusflaggen`, `hooks` (alle Skripte, die diese Dateien lesen): je GRUEN. Keine Skripte mit „architektur“/„datenschutz“ im Namen.
+
+Blocked tool calls: none (das Grep-Tool gab es nicht, ich habe `grep` über Bash benutzt)
