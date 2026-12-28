@@ -7,10 +7,7 @@ Mit dem ersten eingetragenen Satz meldet das Gerät „Training läuft“. Betre
 - **HG 27.12.2026:** „Beginn beim ersten Satz melden“, bis Tagesende; ohne Netz fehlt der Schutz (benannt). **HG 28.12.2026:** „Sperre fällt sofort weg (Recommended)“; ohne Netz bis Tagesende. **Nachtlauf:** „Ja, nach der Gegenprüfung (Recommended)“; Gate B bei HG.
 - **Eine Antwort, eine Stelle:** `src/lib/blocks/belegung.ts` (`tagesBelegung`, `erfasst`) sagt, ob ein Tag gesperrt ist; alle Lösch- und Überschreibwege fragen sie. Die Anzeige im Block kommt aus `block_week_cells.has_logs` (0157), sie muss dasselbe sagen.
 - Die Sätze liegen bis „Training speichern“ nur im Browser (`TrainingDayView.tsx`, Entwurf).
-- **OFFEN FÜR HG (F4), darum zurückgelegt am 28.12.2026, Gate A steht aus.** Während des Trainings entfernt ein Betreuer eine einzelne Übung (Live, Plan oder Katalog), für die der Athlet schon Sätze im Browser hat: Diese Sätze sind weg.
-  - (b) **Empfehlung:** Beginn je Übung melden. Dann ist genau diese Übung gesperrt, wie bei gespeicherten Sätzen; die übrigen kann der Betreuer weiter tauschen und entfernen.
-  - (a) Nur der Tag ist gesperrt, einzelne Übungen bleiben offen (Grenze, benannt).
-  - (c) Alle Übungen des Tages sperren: legt Live während des Trainings still.
+- **HG 28.12.2026 (Dialog), Frage F4:** „Nur begonnene sperren (Recommended)“: Übungen mit eingetippten Sätzen sind gesperrt, alle anderen kann der Betreuer weiter tauschen und entfernen. Umsetzung: Festlegung 11.
 - **Planprüfung** (critical, deep, concerns, 13 Befunde, `evidence/ath-pz7.20/planpruefung-1.md`): übernommen im Abschnitt „Festlegungen“ unten; er gilt vor den Aufgaben, wo beide sich widersprechen.
 - **Nicht dabei:** Betreuer, die stellvertretend eintragen, melden keinen Beginn. Anzeige „trainiert gerade“ für Betreuer: nicht beauftragt.
 - `day_id` hängt per Kaskade an `training_days`: Der Marker verschwindet mit dem Tag.
@@ -30,6 +27,8 @@ Ein begonnenes Training geht nicht verloren, weil ein Betreuer gleichzeitig plan
 8. **Belegung (F9):** eigene Menge `begonnen`, auch bei einem Tag ohne Übungen; Wortlaut in den gemeinsamen Helfern, nennt den Ausweg.
 9. **Kontrollen (F10):** kein `current_date` (statische Regel), Proben mit Zeile in der fremden Mannschaft, Abschnitt 8 von `angriffe.mjs` um die neue Quelle, `heute` einspeisbar, Melderegel in `lib/` mit Test.
 10. Fehler von `block_week_cells` lesen statt leerer Zellen (F13, mitgenommen).
+11. **Beginn je Übung (HG, F4):** Gemeldet wird je Plan-Übung beim ersten Satz oder der ersten Notiz (`training_exercise_id`, Löschen kaskadiert); der Tag ist gesperrt, sobald eine seiner Übungen begonnen ist. Eine begonnene Übung ist gesperrt wie eine mit Einträgen: in `uebungenMitEintraegen` und `katalogUebungErfasst`, also auch bei `removeExerciseFromDay`, `removeTrainingExercise`, `deleteExercise` im Katalog. **Tauschen** (`tauschePlanUebung`) ist bei gespeicherten Sätzen heute erlaubt; bei nur begonnenen lehnt es ab, weil die eingetippten Sätze sonst unter der neuen Übung stünden. Nur Dauer oder Anstrengung eingetippt: keine Übung begonnen, keine Sperre (Grenze, benannt).
+12. Verwerfen und erfolgreiches Speichern nehmen alle Beginne des Tages zurück; ein geleerter einzelner Satz nimmt nichts zurück (bis Tagesende, wie HGs Regel ohne Netz).
 
 ## Agent tasks
 ### Storage

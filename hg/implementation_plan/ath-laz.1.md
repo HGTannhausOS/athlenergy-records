@@ -4,6 +4,7 @@
 Eine länger offene Trainingsseite überschreibt Dauer und Anstrengung nicht mehr mit dem alten Stand. Ein Vorschlag der Uhr ersetzt keine gespeicherte Dauer.
 
 ## Context
+- **HG 28.12.2026 (Dialog), Frage F5b:** „Ablehnen mit Meldung (Recommended)“: so gebaut in Backend 1.
 - **HG 27.12.2026 (Gate A ath-laz):** „Ja, direkt danach (Recommended)“. **HG 28.12.2026 (Dialog):** „Nein, Gespeichertes bleibt (Recommended)“ zum Vorschlag der Uhr. **Nachtlauf:** „Ja, nach der Gegenprüfung (Recommended)“; Gate B bei HG.
 - **Ursache, gelesen:** `coreSave` (`src/app/training/actions.ts`) löscht die Zeile in `training_sessions` für Tag und Datum und legt sie aus den Feldern der Seite neu an. Die Seite schickt immer beide Felder, auch unberührte (`TrainingDayView.tsx`, `handleSave`). Das ist der einzige Schreibweg im Code; Athlet und Betreuer (`saveDayLogsForPlayer`) nutzen ihn.
 - **Zweiter Weg:** Der Entwurf stellt Dauer und Anstrengung ohne Vergleich wieder her; `dauerAusUhr` steht nicht im Entwurf, nach einem Neuladen sieht ein Vorschlag also wie eine Eingabe aus.
