@@ -626,3 +626,6 @@ Questions raised:
 - Gesundheitsdaten: keine echten Daten berührt; Datenschutz-Hinweis für HG (vorhandene Zeilen mit Nicht-Athlet als Subjekt, Löschung nur auf HGs Entscheidung) steht in `gesundheitsdaten.md`.
 
 Blocked tool calls: none
+
+### CI
+GitHub Actions startet keine Läufe (Abrechnung). Ersatz lokal, am zusammengeführten Stand 1b5bdb3 (`review/sammelprobe8` = entwicklung 931d15c + 69cd350), 28.12.2026: 166 von 166 Migrationen von null, Demodaten, `angriffe.mjs` 996 Proben grün, `pruefe.mjs` 0, Schritt-1-Abfrage 34 von 34 true, `tsc` 0, 140 Testskripte 0 rot, `next build` 0. Die Browser-Messung lief am Stand 0845843; danach kamen nur Prüfskripte, Kommentare in 0166 und Dokumentation dazu (`git diff --stat 0845843..69cd350`: keine Datei unter `src/`).

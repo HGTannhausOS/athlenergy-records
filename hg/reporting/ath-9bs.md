@@ -303,3 +303,10 @@ Not checked:
 Blocked tool calls: none
 
 **Lead zu critical 1:** alle fünf Befunde werden behoben: 1 und 5 im Backend, danach 2, 3 und 4 im Frontend.
+
+### Device check
+**Lead, Browser, Stand efef2cb (vor den Korrekturen aus critical 1), 28.12.2026, ein Montag:** Weitermachen und Speichern unter gestern, Rückfrage, Verwerfen auf beiden Wegen, zwei Reiter, Unsinn in der Adresse, Absage bei gesichertem Datum und die Sonntagseinheit der Vorwoche: wie erwartet. **Rot:**
+1. 375×667 mit Warm-up: Die Überschrift des Hinweises liegt bei y = -32, nicht rollbar (`modus/Start.tsx`, `justify-end`). In das Frontend 2.
+2. Befund 2 aus critical 1 bestätigt: nach Weitermachen, Tippen, Zu heute, Verwerfen bleibt 1 Beginn stehen.
+3. Befund 3 bestätigt: „1 von 3 Einheiten diese Woche“ nach dem Nachtrag in die Vorwoche.
+Noch nicht gemessen: Betreuer am iPad (Skript traf ein falsches Feld), zwei Geräte gleichzeitig (nach der Korrektur).
