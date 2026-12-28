@@ -1,13 +1,14 @@
 # Plan — ath-7xd: Abgelaufener Zugang sperrt auch die Schnittstelle
 
 ## Context
+- **Gate A:** HG 28.12.2026, „Freigeben (Recommended)“.
 - **HG 28.12.2026 (Gate A ath-wam):** „Direkt nach ath-wam (Recommended)“, vor ath-6h2.
 - **Befund** (Klasse a, ath-wam Planprüfung 1; alt B-61): Ein Athlet mit abgelaufenem Zugang (`access_until` bei Athlet, Mannschaft oder Verein) ist nur in der App gesperrt (`src/lib/auth.ts`, „Befristeter Zugang“). Seine Anmeldung geht weiter, die Sitzung wird erneuert, und an der App vorbei liest und schreibt er ohne Zeitgrenze alles, was RLS ihm zeigt. Gelesen, noch nicht über HTTP gemessen.
 - **Baut auf ath-wam:** `public.zugang_pruefen()` (0168) läuft vor jeder Anfrage; die App erkennt `PT403` (`src/lib/auth/zugangGesperrt.ts`) und führt auf `/expired`, dessen Text „abgelaufen oder gesperrt“ beide Fälle deckt.
 - Die Regel in der App, wörtlich: `let blocked = p.access_until != null && p.access_until < today;`, dann nur mit `p.team_id`: `(teamUntil != null && teamUntil < today) || (clubUntil != null && clubUntil < today)`; nur `p.role === "player"`; `today = heuteBerlin()`. 0026: „access_until = letzter gültiger Tag“.
 - Lokal gelesen: `teams.club_id` ist `not null`; Athleten dürfen `teams` und `clubs` lesen, die App-Regel greift also auch für die Vereinsfrist.
 - **Nicht dabei:** Pflicht-Passwortwechsel an der Schnittstelle (zweiter Teil von B-61, eigenes Konto); eine Anmeldesperre beim Anmeldedienst für abgelaufene Konten; Änderungen an der Verwaltung der Fristen; Realtime und Storage (von `db_pre_request` nicht erfasst, wie bei 0168).
-- **Widerruf:** Ein abgelaufenes oder deaktiviertes Konto kann Zyklus-Freigabe und VBG-Einwilligung schon heute in der App nicht zurücknehmen. Diese Aufgabe ändert daran in der App nichts, schließt aber den Weg an ihr vorbei. Eigener Befund ath-e3y, Entscheidung HG an Gate A.
+- **Widerruf:** Ein abgelaufenes oder deaktiviertes Konto kann Zyklus-Freigabe und VBG-Einwilligung schon heute in der App nicht zurücknehmen. Diese Aufgabe ändert daran in der App nichts, schließt aber den Weg an ihr vorbei. Eigene Aufgabe ath-e3y, direkt danach (HG 28.12.2026: „Ja, direkt nach ath-7xd (Recommended)“).
 - **Planprüfung 1 (28.12.2026, standard): concerns.** Regel und Berliner Tag sind gleichwertig übersetzt. Übernommen: reine SQL-Funktion mit Zeitpunkt als Parameter, Falldatei mit den Fällen unten, Verdrahtungsprüfung, 0168-Wiederholung im Fahrplan, die zwei Testskripte, Zählabfrage mit Gegenseite, keine Änderung an `team_id` in der Selbstprüfung. Nichts abgelehnt.
 - **Grenze um Mitternacht:** App und Datenbank nehmen den Tag zu verschiedenen Zeitpunkten derselben Anfrage. Eine Aktion um 23:59:59 kann nach 0:00 abgelehnt werden: nichts geschrieben, Meldung „nicht gespeichert“.
 - Ledger: Grenze überschritten; Ausnahme Klasse a, von HG bestimmt. Sweep-Bead ath-9b1 ist offen.
