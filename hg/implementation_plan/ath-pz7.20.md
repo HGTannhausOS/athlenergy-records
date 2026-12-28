@@ -1,0 +1,57 @@
+# Implementation Plan — ath-pz7.20
+
+## Task
+Mit dem ersten eingetragenen Satz meldet das Gerät „Training läuft“. Betreuer können den Tag bis Tagesende (Berlin) nicht leeren, überschreiben oder löschen. Verwirft der Athlet das Training, fällt die Sperre sofort weg. Behebt ath-kay.
+
+## Context
+- **HG 27.12.2026:** „Beginn beim ersten Satz melden“, bis Tagesende; ohne Netz fehlt der Schutz (benannt). **HG 28.12.2026:** „Sperre fällt sofort weg (Recommended)“; ohne Netz bis Tagesende. **Nachtlauf:** „Ja, nach der Gegenprüfung (Recommended)“; Gate B bei HG.
+- **Eine Antwort, eine Stelle:** `src/lib/blocks/belegung.ts` (`tagesBelegung`, `erfasst`) sagt, ob ein Tag gesperrt ist; alle Lösch- und Überschreibwege fragen sie. Die Anzeige im Block kommt aus `block_week_cells.has_logs` (0157), sie muss dasselbe sagen.
+- Die Sätze liegen bis „Training speichern“ nur im Browser (`TrainingDayView.tsx`, Entwurf).
+- **Umfang:** nur der ganze Tag. Eine einzelne Übung im Live-Bereich tauschen oder entfernen bleibt während des Trainings möglich, das ist dort der gewöhnliche Weg (Grenze, benannt; für HG im Bericht).
+- **Nicht dabei:** Betreuer, die stellvertretend eintragen, melden keinen Beginn. Anzeige „trainiert gerade“ für Betreuer: nicht beauftragt.
+- `day_id` hängt per Kaskade an `training_days`: Der Marker verschwindet mit dem Tag.
+- Baut auf ath-laz.1 auf (dieselbe Datei `TrainingDayView.tsx`).
+
+## Overall goal
+Ein begonnenes Training geht nicht verloren, weil ein Betreuer gleichzeitig plant.
+
+## Agent tasks
+### Storage
+1. Migration **0162**: Tabelle `training_starts` (`day_id`, `player_id`, `log_date`, `created_at`; Schlüssel `day_id, player_id`), RLS an. Anlegen, erneuern und löschen nur der Athlet selbst und nur für einen Tag aus seinem eigenen Plan; lesen er selbst und jede Rolle, die den Tag löschen darf (Invariante in `belegung.ts`). `anon` nichts. Rechte ausdrücklich.
+2. `block_week_cells`: letzte Fassung wörtlich (0157), `has_logs` zusätzlich wahr bei einem Beginn von heute (Berliner Datum, vorhandene Funktion aus 0156). Laufzeit für einen ganzen Block vorher/nachher.
+3. `angriffe.mjs`: fremder Athlet, fremder Tag, Betreuer legt an → abgewiesen; Betreuer der Mannschaft liest, fremde Mannschaft nicht.
+4. Reihenfolge: **erst die Migration, dann der Code** (der Code liest die Tabelle; fehlt sie, lehnt jedes Löschen ab). Rückweg. `docs/grosses-update.md`, `scripts/datenschutz/pruefe.mjs` (neue Tabelle deklarieren).
+### Backend
+1. Zwei Aktionen für den angemeldeten Athleten: Beginn melden (mehrfach aufrufbar) und zurücknehmen. Prüfen, dass der Tag zu seinem Plan gehört. Kein Gesundheitswert, nichts im Protokoll.
+2. `belegung.ts`: Beginn von **heute** zählt als `erfasst`; in einer vorhandenen Runde mitlesen. Ein Lesefehler bricht ab wie bei den anderen Quellen.
+3. Speichern räumt den Beginn dieses Tages weg (Nebenschritt, scheitert ohne Folge); alte eigene Beginne gleich mit.
+4. Die Absagen der Lösch- und Überschreibwege sagen bei nur begonnenem Training, dass dort gerade trainiert wird, statt „Einträge“.
+5. Tests: gestern zählt nicht, Tagesgrenze Berlin in UTC und Berlin, Gegenprobe je Quelle.
+### Frontend
+1. `TrainingDayView`: beim ersten Satz mit Inhalt melden, einmal je Tag; scheitert es, beim nächsten Satz erneut, ohne Meldung und ohne die Eingabe zu bremsen. Auch, wenn ein Entwurf mit Sätzen wiederhergestellt wird. Nicht für Betreuer, nicht für einen Tag in der Zukunft.
+2. „Verwerfen“ nimmt den Beginn zurück.
+3. Der Browser kennt die Antwort nicht als Bedingung: Das Training läuft ohne Netz weiter wie heute.
+### Critical
+Review depth: deep — neue Tabelle, Rechte, Sperre.
+Look at:
+- Jeder Leser der Sperre sieht den Beginn (alle Aufrufer von `belegung.ts`, `block_week_cells`), keiner bleibt beim alten Stand.
+- Niemand kann den Tag eines anderen sperren; wer löschen darf, sieht den Beginn.
+- Nach dem Speichern, Verwerfen und Tageswechsel bleibt keine Sperre hängen.
+- Rückmeldung blockiert keine Eingabe; Ladezeit der Seiten unverändert.
+### Device check
+Lanes: web, Athlet (iPhone) und Betreuer (iPad quer), vom Lead gemessen: erster Satz → Tag leeren wird abgewiesen, Block zeigt gesperrt; verwerfen → leeren geht; ohne Netz eintragen geht weiter.
+### Documentation
+`ARCHITEKTUR.md`, `docs/aenderungen.md`, `docs/fehlerarchiv.md`, `docs/datenschutz/gesundheitsdaten.md`.
+
+## Controls per layer
+- **Datenbank:** Angriffsproben. **Regel:** `test-belegung.mjs` mit Gegenproben. **Anzeige gleich Sperre:** Vergleich beider Antworten an denselben lokalen Zeilen. **Zusammenspiel:** Browser.
+
+## Sequencing
+Nach ath-laz.1 und nach den Storage-Durchgängen von ath-04b und ath-pow. Storage, backend, frontend, critical, Messung, docs.
+
+## Acceptance criteria
+- [ ] Nach dem ersten Satz lehnen Leeren, Überschreiben und Löschen des Tages ab, mit einem Satz, der den Grund nennt; der Block zeigt es.
+- [ ] Verwerfen hebt die Sperre auf; am nächsten Tag gilt sie nicht mehr.
+- [ ] Ohne Netz trägt der Athlet ein wie heute.
+- [ ] Kein anderer Athlet und kein Betreuer kann einen Beginn anlegen.
+- [ ] angriffe.mjs, Datenschutz-Prüfung, tsc, alle Testskripte und next build grün.
