@@ -592,3 +592,37 @@ Hinweise für den Lead:
 - Bericht storage Durchgang 2, Why: Critical hat dort „13 vorhandene Regeln“ als falsch gezählt gemeldet (live 11; mit den vier neuen 15). Den Bericht im Records-Repo darf ich nicht schreiben, das ist Sache des Leads. Richtig ist: 11 Regeln außerhalb von `pain_reports`/`rehab_plan_checks` mit `FROM profiles … .role` (gezählt von critical, nicht von mir nachgezählt).
 
 **Lead:** Zahl im Bericht storage 2 berichtigt: 11 vorhandene Regeln statt 13 (critical 2, live gezaehlt).
+
+
+## Documentation report — ath-a3f (mit ath-d1v, ath-4ln)
+
+Did:
+- `ARCHITEKTUR.md`, Zeile „Wer darf in der Datenbank die Akte schreiben …“: je Befehl statt `for all` (0166, 33 Regeln auf 15 Tabellen, 27 Schreibregeln der Akte, davon 22 mit `can_treat_player`); wer was löscht (niemand auf 7 Tabellen, zweite Schicht über Tabellenrecht); Schmerzbericht und Reha-Haken nur vom Athleten (Rolle `player`); Briefing zählt nur eigene Haken (`lib/briefing/load`, `loadPlayerBriefing`, `test-briefing-load.mjs`); statische Prüfung `test-akte-schreibwege.mjs`; Lesen und eigene Akte; Grenzen neu geschrieben (Admin-Standardvorlage, vorhandene Zeilen, Spalten, P9, ath-n0a, ath-88g). Alte Angaben „14 Regeln“ und „drei der 14 … ath-a3f“ ersetzt.
+- `docs/aenderungen.md`: eine Zeile `task/ath-a3f-akte-sperren` (28.12.), Migration 0166, schließt ath-a3f, ath-d1v, ath-4ln, mit Grenzen.
+- `docs/datenschutz/gesundheitsdaten.md`: neuer Abschnitt „… (seit 0166)“ mit Tabelle Anlegen/Ändern/Löschen je Tabelle, zweiter Schicht und Grenzen; im Abschnitt 0164 den Verweis auf ath-a3f/ath-d1v auf den neuen Abschnitt umgestellt.
+- `docs/fehlerarchiv.md`: eine Zeile (critical 1, Klasse a) mit den Mustern „Halb umgestellt; Prüfwerkzeug ohne Zähne“ (C1/C3 blieben grün).
+- `docs/grosses-update.md`: nicht geändert.
+
+Why:
+- Diff und Berichte (storage 1–3, backend 1, critical 1–2, Browser-Durchgang des Leads). Zahlen aus den Berichten: 33 Regeln, 27/22 (von critical nachgezählt: 33 − 6 − 5), 33 Schreibaufrufe, 35 Prüfungen, 924 Proben, 18 Abweichungen der Lesemengen (0 unerwartet), 5 Prüfungen/3 Gegenproben im Briefing-Test, 16 rote Proben an `22efd93`, C1 5 / C3 42. Nichts geschätzt; INSERT 13 + UPDATE 8 + DELETE 6 = 27 nachgerechnet.
+- Der Plan sagt „nur der Athlet“; der Diff (Durchgang 2) verlangt zusätzlich die Rolle `player`, das steht so in den Docs. `angriffe.mjs` habe ich nicht geöffnet, Angaben dazu nur aus den Berichten.
+- Namen geprüft: `loadPlayerBriefing`, `scripts/test-briefing-load.mjs`, `scripts/test-akte-schreibwege.mjs`, `supabase/rueckweg/0166_rueckweg.sql` existieren; Abfrage `0166-nicht-athleten` steht in `docs/grosses-update.md`.
+- Nichts über die echte Datenbank als Tatsache; Zeilen mit Nicht-Athlet als Subjekt sind als Vermutung mit der Abfrage `0166-nicht-athleten` gekennzeichnet.
+- Geprüft: `node scripts/test-migrations.mjs` → „OK – 448 Pruefungen gruen (164 Migrationen)“; `node scripts/test-belege.mjs` → „ok – Belege-Ratsche haelt (unbelegt 0 von 61 Quellenangaben, 46 gelesene Quellen)“.
+
+Left for the lead: keine Statuswörter („CI grün“, „freigegeben“) geschrieben. Die Zeile in `docs/aenderungen.md` nennt den Browser-Durchgang am Stand `0845843` als Tatsache; kommen weitere Commits dazu, ist der Stand dort zu aktualisieren.
+
+Task summary (draft for the user):
+- Über die Schnittstelle löscht in der Akte niemand mehr eine Verletzung, Phase, Anamnese, Empfehlung, Notiz, einen Schmerzbericht oder Reha-Haken; die App bot das nie an (Migration 0166).
+- Schmerzbericht und Reha-Haken trägt nur der Athlet für sich ein; vorher konnte jedes Konto sie für sich anlegen, und das Briefing zählte sie als Therapietreue. Das Briefing zählt jetzt nur Haken des Athleten selbst.
+- Notiz-Text lässt sich nicht ändern; „gelesen“ (Übergabe bestätigen) setzt nur ein Athletiktrainer oder Admin, der den Athleten behandelt. Standardvorlagen ändert und löscht niemand; Admin, Physio oder Athletiktrainer lesen die eigene Akte nicht mehr direkt.
+- Zum Durchklicken (lokal): Athlet (iPhone) meldet Schmerz zweimal am selben Tag und hakt Reha ab; Physio (iPad) legt Verletzung, Behandlung, Test, Ziel an; Athletiktrainer (iPad) bestätigt eine Übergabe.
+- Grenzen: Ein Admin legt weiter Standardvorlagen an; Zeilen, die Betreuer vor 0166 für sich eingetragen haben, bleiben (Abfrage `0166-nicht-athleten`, ob es sie gibt, ist Vermutung).
+
+Questions raised:
+- `docs/grosses-update.md` Abschnitt 0164 (Zeile ~2823) sagt weiter „Nicht Teil, offen: Schmerzmeldungen, Reha-Häkchen … (ath-a3f)“. Für den Stand nach 0164 stimmt es; nach 0166 ist es erledigt. Storage hat dort einen Hinweis nach 0164-C ergänzt; ob der Satz selbst angepasst wird, entscheidet der Lead. Kein falscher Satz gefunden, den ich ändern müsste.
+- Storage 1 meldete, die Lehre aus 0154 (`set local search_path`) sei in der ersten Fassung von 0166 nicht übernommen worden (Familie „Halb umgestellt“); der lokale Stand stammte aus der Fassung ohne die Zeile, nach `supabase db reset` führt `supabase_migrations` die neue. Ich habe dafür keine eigene Zeile im Fehlerarchiv angelegt, weil es vor dem Einspielen gefunden und behoben wurde; Lead entscheidet.
+- Befund-Beads laut Berichten (nicht von mir angelegt): Kaskade beim Löschen eines Betreuerkontos auf Vorlagen und ausgefüllte Bögen; Admin ändert/löscht fremde eigene Vorlagen; `markUebergabeRead` meldet Erfolg bei 0 Zeilen; statische Prüfung ohne Parser (X2, X4, F7); Tempordner `briefing-load-*` im System-tmpdir (Gegenproben von `test-briefing-load.mjs` räumen nicht auf).
+- Gesundheitsdaten: keine echten Daten berührt; Datenschutz-Hinweis für HG (vorhandene Zeilen mit Nicht-Athlet als Subjekt, Löschung nur auf HGs Entscheidung) steht in `gesundheitsdaten.md`.
+
+Blocked tool calls: none
