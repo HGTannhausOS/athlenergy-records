@@ -1,0 +1,26 @@
+BEGIN
+===== /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-04b/storage/set-player-meta-0156.sql
+CREATE FUNCTION
+GRANT
+===== /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-04b/storage/geburtsdatum-probe-4.sql
+set_config|set_config
+ec6cab5f-df3e-4c27-b0f4-2961ceb42581|00e9cebc-1ab4-4767-9bbf-17de6054b793
+(1 row)
+set_config
+85788f14-c8f1-40b3-970e-58795dd982cf
+(1 row)
+?column?
+PRUEFT_MIT|can_coach_player
+(1 row)
+DO
+?column?
+ROLLE|postgres
+(1 row)
+ROLLBACK
+[stderr] NOTICE:  N1|Physio setzt Geburtsdatum eines Athleten seiner Mannschaft: ok
+[stderr] NOTICE:  N1|Athletiktrainer setzt Geburtsdatum eines Athleten seiner Mannschaft: ok
+[stderr] NOTICE:  N1|Athlet setzt eigenes Geburtsdatum ueber set_player_meta: denied
+[stderr] NOTICE:  N1|Athlet schreibt eigenes Geburtsdatum direkt: permission denied
+[stderr] NOTICE:  N1|Geburtsdatum geaendert: t (Jahr nachher 2001)
+
+exit 0

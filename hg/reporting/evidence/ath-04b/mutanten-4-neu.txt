@@ -1,0 +1,8 @@
+ok     heil: laeuft durch (exit 0)
+       [stderr] NOTICE:  0160-Rueckweg: Rechte und Regeln wie vor 0160; ath-04b ist wieder offen. Selbstpruefung ohne Abweichung.
+       [stderr] NOTICE:  0160: Schreibregeln weg; PUBLIC und anon ohne Rechte; authenticated liest vbg_consents nur in 21 Spalten (ohne token, revoke_token, proof_ip, 
+ok     V3 Funktion nennt vbg_consents, authenticated darf sie: bricht ab – Funktionen nennen vbg_consents, vbg_export_log oder vbg_purge_consent_proof: zz_probe(). Ob sie ein Weg an den Rechten vorbei sind, klaert HG vorher. Nichts wurde geaendert, Ausgabe an Claude.
+ok     V6 begin-atomic-Funktion schreibt vbg_consents, authenticated darf sie: bricht ab – Funktionen nennen vbg_consents, vbg_export_log oder vbg_purge_consent_proof: zz_probe_atomic(uuid). Ob sie ein Weg an den Rechten vorbei sind, klaert HG vorher. Nichts wurde geaendert, Ausgabe an Clau
+ok     V9 plpgsql-Huelle ruft vbg_purge_consent_proof, authenticated darf sie: bricht ab – Funktionen nennen vbg_consents, vbg_export_log oder vbg_purge_consent_proof: zz_huelle(). Ob sie ein Weg an den Rechten vorbei sind, klaert HG vorher. Nichts wurde geaendert, Ausgabe an Claude.
+ok     V10 begin-atomic-Huelle ruft vbg_purge_consent_proof, authenticated darf sie: bricht ab – Funktionen nennen vbg_consents, vbg_export_log oder vbg_purge_consent_proof: zz_huelle_atomic(). Ob sie ein Weg an den Rechten vorbei sind, klaert HG vorher. Nichts wurde geaendert, Ausgabe an Claude.
+neu: alle 5 Faelle wie erwartet

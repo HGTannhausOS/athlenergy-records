@@ -259,3 +259,6 @@ Skript und Ausgabe: `evidence/ath-pow/browser-eintragen.mjs`, `.txt`. iPad quer.
 - Abweichung vom Plan: Eine Groesse kann der Athletiktrainer in der App nicht eintragen, dafuer gibt es kein Feld. Gemessen ist stattdessen das Geburtsdatum ueber dieselbe Datenbankfunktion.
 - Der erste Lauf hatte zwei rote Zeilen: Das Skript traf den Knopf „Dauer fuer alle“ statt der Minuten des Athleten. Berichtigt, zweiter Lauf ohne Abweichung.
 - `next build` Ausgang 0 an 4a74e7c.
+
+### Review Runde 2
+An 4a74e7c: pass, 4 h (Wortlaut im Fahrplan). Voller Bericht: `evidence/ath-pow/critical-2.md`. Die vier Saetze berichtigt der Docs-Durchgang.

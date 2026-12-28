@@ -604,3 +604,143 @@ An 406514c: concerns, 1 Klasse b, 5 Klasse h, keine Klasse a. Voller Bericht: `e
 - N1 (b): Fahrplan 0160-A nennt Geburtsdatum und Textfassungen nicht, an denen der Export auch haengt → storage 4.
 - N2 bis N5 (h): Wortlaut, Sicherungsabfrage, Aufrufkette, Exportprotokoll → storage 4, vom Lead geprueft.
 - N6 (h, ausserhalb des Diffs): selbst gegebene Einwilligung eines Minderjaehrigen wird mit 18 wirksam → Befund, wartet auf HG.
+
+## Storage report — ath-04b (Durchgang 4: N1–N5 aus critical-2)
+
+Did:
+- **N1** `docs/grosses-update.md`, Abschnitt 0160-A:
+  - Neuer Punkt in „Was die Abfrage nicht sieht“: „Eingaben des Exports außerhalb von `vbg_consents`“, mit zwei Unterpunkten.
+    - Das **Geburtsdatum** (`profiles.birthdate`). Genannt sind: was der Export damit tut, was der Eltern-Link damit tut, und wer es schreibt. Heute, auch nach 0160, schreiben es über die Schnittstelle alle mit `can_coach_player` über `set_player_meta`. In der App sind es der Athletiktrainer und der Admin. Vor 0139 schrieb es jeder Angemeldete für sich selbst.
+    - Die **wesentlichen Textänderungen** (`vbg_consent_texts`). Genannt sind die Wirkung auf „überholt“ und wer schreibt: heute jeder Admin über die Schnittstelle, vor 0139 auch jeder Athletiktrainer.
+  - Der Schlussabsatz ist erweitert. Bis 0139 konnte jeder Angemeldete über die selbst vergebene Rolle Admin Einwilligungen schreiben. Dass 0139 auf der echten Datenbank ist, stammt aus HGs Abfrage vom 27.12.2026. Seit wann sie dort ist und ob die Lücke genutzt wurde, ist nicht prüfbar. Das Geburtsdatum schreiben die Betreuer auch nach 0160.
+  - Neue **eigene Zählabfrage** `<!-- abfrage: 0160-geburtsdatum -->`:
+    - Sie liest nur, gibt nur 5 Zahlen aus und hat keinen Platzhalter.
+    - Dazu stehen ein Haken für HG, was jede Spalte für den Export heißt, und der Absatz „Was sie nicht findet“: ein falsches Geburtsdatum, das stehen blieb, und ein Datum, das für einen Export geändert und danach zurückgesetzt wurde.
+    - Für die Textänderungen gibt es keine Abfrage, mit Begründung im Text: Eine gelöschte oder zurückgenommene Änderung hinterlässt keine Zeile.
+  - `0160-auffaellig` ist unverändert (Beleg 5).
+- **N2** `0160_…sql`, Kopf: „(0139, 0155, 0160)“ → „(0139, 0155)“, nachgegrept (Beleg 1).
+- **N3** `docs/grosses-update.md`:
+  - Die Abfrage `0160-sicherung-0155` zeigt jetzt je Tabelle die **Rechte** von PUBLIC und `anon` vor 0155 als Liste, statt nur t/f. Spalten-Zeilen (`art = 'att'`) mit einem Eintrag von PUBLIC oder `anon` kommen als eigene Zeilen dazu. Steht kein Eintrag da, heißt die Zelle „keine“.
+  - Der Satz im Abschnitt 0160 ist eingeschränkt: „Hatte PUBLIC dort SELECT auf der Tabelle `vbg_consents` …“. Dazu kommt der Fall „andere Rechte oder SELECT nur auf Spalten“ (Schritt 1 kann true bleiben, `0160-rechte` zeigt es).
+  - In der Tabellenzeile 0155 in 2.6 steht der Verweis „**Mit 0160** … Absatz unter der Tabelle, Abfrage `0160-sicherung-0155` vorher“.
+- **N4** `0160_…sql` 3e: Die Aufrufkette ist geschlossen, **in derselben Bedingung**.
+  - Die Abfrage, die Funktionen meldet, sucht zusätzlich `prosrc ilike '%vbg_purge_consent_proof%'`. Dazu kommt `pg_depend` mit `refclassid = 'pg_proc'` auf `vbg_purge_consent_proof()`, für einen `begin atomic`-Rumpf, dessen `prosrc` leer ist. Die Funktion selbst bleibt ausgenommen.
+  - Die Meldung lautet jetzt „Funktionen nennen vbg_consents, vbg_export_log oder vbg_purge_consent_proof: …“.
+  - Der Kopf nennt den Fall und warum eine längere Kette mitgefunden wird: Sie endet an einer Funktion, die die Löschfunktion selbst nennt.
+  - In 0160-C ist die Liste der Abbruchgründe um „Funktion, die `vbg_purge_consent_proof` aufruft“ ergänzt.
+- **N5** `docs/grosses-update.md`: Unter „Ob mit einer auffälligen Einwilligung exportiert wurde, sagt sie nicht“ steht jetzt, dass auch das Exportprotokoll nicht sagt, wer in einem Export war. Es hält nur Zahlen fest, war vor 0160 fälschbar und verliert Einträge mit dem Konto. Was hinausging, steht nur in den Dateien, und die App speichert sie nicht (`export-actions.ts` Zeilen 571, 617–620).
+- Nicht angefasst: N6 (wartet auf HG), Rückwege, `angriffe.mjs`, Testskripte.
+
+Why:
+- N1: HG entscheidet auf diesem Text, ob frühere Exporte ohne Einwilligung hinausgingen (Klasse b). Jede Behauptung habe ich selbst nachgelesen:
+  - `export-actions.ts` 116–121, 181–190, 571, 600–620
+  - `vbgConsent.ts` 148–172, 221, 234–258
+  - `consent-actions.ts` 425–448
+  - 0156 237–294, 0015 34–79 (`can_coach_player`, `coaches_team`)
+  - 0139 1–65 und 206–209, 0092 31–57, 0093 102–103, 0091 21–85
+  - `hub/actions.ts` 370–441 und 469–515, `admin/players/actions.ts` 238–330, `import-actions.ts` 48–49 und 172–186, `text-actions.ts` 111–167, `lib/auth.ts` 96–100 (`requireAdmin` = Rolle admin)
+  - Kein späteres `grant update` auf `profiles` (grep: nur 0139:65). `birthdate` steht nur in 0010, 0122 und 0156.
+  - Die Rechte habe ich zusätzlich lokal live geprüft (Beleg 2).
+- N4: Die Brief-Bedingung „wenn es eine Bedingung bleibt“ ist erfüllt. Es sind zwei weitere ODER-Zweige in derselben `where`-Klausel derselben Abfrage, mit derselben Meldung. Darum ist die Kette geschlossen statt nur benannt.
+- N3: Ob Schritt 1 auf false geht, hängt nur an SELECT, und zwar an der Tabelle oder der Spalte `token` (Bedingung Zeile 170). Die alte Abfrage konnte das nicht unterscheiden.
+
+Interface:
+- Rechte, Regeln und Spaltenfreigabe von 0160 sind unverändert. Die Selbstprüfung 3e bricht zusätzlich ab, wenn eine Funktion außer `vbg_purge_consent_proof()` selbst diese Funktion nennt, im Rumpf oder per `pg_depend`. Auf dem lokalen Stand gibt es keine solche (Beleg 4, `NENNT` nur die Funktion selbst, `DEP` leer).
+- Fahrplan:
+  - Neue Abfrage `0160-geburtsdatum`. Spalten: `erteilt_selbst | davon_ohne_geburtsdatum | davon_ohne_erteilungszeitpunkt | davon_bei_erteilung_und_heute_minderjaehrig | davon_bei_erteilung_minderjaehrig_heute_volljaehrig`.
+  - `0160-sicherung-0155` hat neue Spalten: `tabelle | ebene | public_vor_0155 | anon_vor_0155`, die Rechte als Text, „keine“ ohne Eintrag.
+  - `0160-auffaellig` und `0160-rechte` sind Byte für Byte gleich.
+
+Evidence (alle Dateien in /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-04b/storage/):
+
+1. **N2**, `grep -n -i -E "\bexecute\b" supabase/migrations/ -r`:
+   - Als Anweisung kommt `execute` nur in 0139:62 und 0155:331, 408, 431, 445 vor.
+   - 0139:62 steht im `do $$`-Block ab Zeile 55. 0155 enthält kein `create function` (grep), also stehen alle vier dort in `do`-Blöcken.
+   - In 0160 kommt `execute` nur in Kommentaren und in `has_function_privilege(…, 'execute')` vor.
+   - Sonst gibt es nur `grant/revoke execute`, `execute function` von Auslösern und Kommentare.
+2. **N1, wer schreibt das Geburtsdatum, live** (`geburtsdatum-probe-4.sql`, je eine zurückgerollte Transaktion). Ein Physio und ein Athletiktrainer mit `staff_teams`-Zeile und ein Athlet ihrer Mannschaft, jeder mit `request.jwt.claims` und `set local role authenticated`.
+   - **Achtung, lokaler Stand ≠ dieser Zweig:** Lokal ist **0161 `physio_traegt_nicht_ein` von ath-pow** eingespielt. Dort prüft `set_player_meta` `can_enter_player` statt `can_coach_player` (`coach-def-4.sql`, gelesen).
+   - Darum zwei Läufe:
+     - Lokal wie er ist (`geburtsdatum-probe-4-lokal.txt`): `PRUEFT_MIT|can_enter_player`. Physio `denied`, Athletiktrainer `ok`, Athlet über `set_player_meta` `denied`, Athlet direkt `permission denied`, Geburtsdatum geändert `t (Jahr nachher 2001)`.
+     - Mit der Funktion aus diesem Zweig (0156, Zeilen 236–294, in derselben Transaktion neu angelegt und zurückgerollt; `geburtsdatum-probe-4-zweig.txt`): `PRUEFT_MIT|can_coach_player`. **Physio `ok`**, Athletiktrainer `ok`, Athlet `denied`, Athlet direkt `permission denied`.
+   - Die Probe kann rot werden: Der Physio-Fall wechselt mit der Funktion von `ok` auf `denied`.
+   - Rechte lokal (`rechte-eingaben-4.sql`):
+     - `vbg_consent_texts`: `authenticated` INSERT, UPDATE und DELETE t; PUBLIC und anon f.
+     - Regeln: `vbg_consent_texts_write ALL is_strict_admin()` und `vbg_consent_texts_select`.
+     - `set_player_meta` ausführen: nur `authenticated` t.
+     - `profiles.birthdate` UPDATE: für alle drei f.
+   - Einen Trainer mit eigener Mannschaft und einen Admin habe ich nicht live probiert. Für sie steht die Aussage nur auf dem gelesenen `can_coach_player` (0015:66–79) und `coaches_team` (`is_strict_admin()`).
+3. **N1, Zählabfrage** (`geburtsdatum-4.sql`, `geburtsdatum-4-zeilen.sql` → `geburtsdatum-4.txt`, eine Transaktion, zurückgerollt):
+   - Auf dem lokalen Stand: `0|0|0|0|0`.
+   - Danach sieben Probezeilen an vier Demo-Athleten, mit gesetztem Geburtsdatum:
+     - A selbst, ohne Geburtsdatum
+     - B selbst, bei Erteilung und heute 16
+     - C selbst, bei Erteilung 17, seit 5 Tagen 18
+     - D selbst, 30
+     - G selbst, ohne `granted_at`
+     - E Eltern
+     - F Widerrufszeile
+   - Erwartet `5|1|1|1|1`, gemessen `erteilt_selbst 5 | ohne_geburtsdatum 1 | ohne_erteilungszeitpunkt 1 | bei_erteilung_und_heute_minderjaehrig 1 | bei_erteilung_minderjaehrig_heute_volljaehrig 1`. Eltern- und Widerrufszeile zählen nicht.
+   - Altersrechnung (`alter-4.sql`): SQL `extract(year from age(…))` gegen die Rechnung aus `isAdult` (`vbgConsent.ts` 153–162, nachgebaut mit `node -e`, nicht das Modul selbst). Neun Randtage, darunter 29.02. → 28.02./01.03., Vortag und Tag des Geburtstags und Jahreswechsel: 9 von 9 gleich.
+4. **N4, Mutanten** (`mutanten-4.mjs`; je Fall Rückweg 0160 + Vorzustand + Migration in einer Transaktion, zurückgerollt):
+   - Alte Fassung (`0160-alt-4.sql` = `git show HEAD:…`), `mutanten-4-alt.txt`, Exit 1:
+     ```
+     ok     heil: laeuft durch (exit 0)
+     ok     V3 … bricht ab – Funktionen nennen vbg_consents oder vbg_export_log: zz_probe() …
+     ok     V6 … bricht ab – … zz_probe_atomic(uuid) …
+     FALSCH V9 plpgsql-Huelle ruft vbg_purge_consent_proof, authenticated darf sie: laeuft durch (exit 0)
+     FALSCH V10 begin-atomic-Huelle ruft vbg_purge_consent_proof, authenticated darf sie: laeuft durch (exit 0)
+     alt: 2 von 5 Faellen falsch
+     ```
+     Bei V9 und V10 endet der Lauf mit „0160: … Selbstpruefung ohne Abweichung.“ Die Lücke aus N4 ist damit bestätigt.
+   - Neue Fassung (Arbeitsstand), `mutanten-4-neu.txt`, Exit 0: heil läuft durch, V3, V6, V9 und V10 brechen ab, jedes Mal mit „Funktionen nennen vbg_consents, vbg_export_log oder vbg_purge_consent_proof: <die Mutante>“. Die rote Zeile ist die gemeinte Prüfung, der Meldungstext ist gelesen.
+   - Welcher Zweig V10 fängt: Die Fassung ohne den `pg_depend`-Zweig auf `pg_proc` (`0160-ohne-dep-4.sql`, `mutanten-4-ohne-dep.txt`, Exit 1) lässt **nur V10** durch, V9 bricht weiter ab. V10 fängt also der neue `pg_depend`-Zweig, V9 die Suche in `prosrc`.
+   - Stand vorher (`n4-stand.sql`, nur gelesen): keine Funktion außer der Löschfunktion selbst nennt sie, keine hängt per `pg_depend` an ihr, 1 pg_cron-Auftrag ruft sie (als postgres, kein `pg_proc`-Eintrag), PUBLIC, anon, authenticated und service_role dürfen sie nicht ausführen (Stand 0159).
+   - Nicht wiederholt: M1–M8, V1, V2, V4, V5, V7 und V8 aus Durchgang 3. Die Änderung fügt der Funktionssuche nur ODER-Zweige hinzu und kann dort nur mehr Abbrüche erzeugen. Dass sie keinen Fehlalarm bringt, zeigt „heil“. Die geänderte Datei habe ich nicht mit Commit eingespielt (Brief), nur zurückgerollt.
+5. **`0160-auffaellig` Byte für Byte** (`vergleiche-fahrplan-4.mjs`, Exit 0):
+   ```
+   0160-auffaellig jetzt gegen HEAD: gleich (6111 / 6111 Bytes, sha256 2c18ad8897abc515 / 2c18ad8897abc515)
+   0160-auffaellig jetzt gegen auffaellig.sql: gleich (6111 / 6111 Bytes, sha256 2c18ad8897abc515 / 2c18ad8897abc515)
+   0160-rechte jetzt gegen HEAD: gleich (1178 / 1178 Bytes, …)
+   0160-sicherung-0155 jetzt gegen sicherung-0155-4.sql: gleich (829 / 829 Bytes, …)
+   0160-geburtsdatum jetzt gegen geburtsdatum-4.sql: gleich (903 / 903 Bytes, …)
+   ```
+   Dazu `git diff -U0 HEAD -- docs/grosses-update.md`: Hunks bei alt 492, 2079, 2080, 2082, 2178, 2228, 2237, 2240 und 2244. Der Block steht in den Zeilen 1872–1963, kein Hunk liegt darin.
+6. **N3, neue Sicherungsabfrage** (`sicherung-0155-4.sql`, `sicherung-0155-4-fall2.sql` → `sicherung-0155-4.txt`, zurückgerollt):
+   - Lokal: zwei Zeilen „Tabelle“, `public_vor_0155 keine`, `anon_vor_0155 DELETE,INSERT,MAINTAIN,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE`.
+   - Mit geänderter Sicherung (PUBLIC `=D` auf `vbg_consents`, eine `att`-Zeile `token` `=r`, PUBLIC alles auf `vbg_export_log`) drei Zeilen:
+     - `vbg_consents|Tabelle|TRUNCATE|…`
+     - `vbg_consents|Spalte token|SELECT|keine`
+     - `vbg_export_log|Tabelle|DELETE,…,UPDATE|…`
+7. **Prüfläufe aus dem Brief:**
+   - `node scripts/test-migrations.mjs` → `OK – 485 Pruefungen gruen (160 Migrationen)` (`lauf-4-test-migrations.txt`). Es ist das einzige Testskript, das `docs/grosses-update.md` liest (`grep -l grosses-update scripts/ -r`).
+   - `node scripts/test-vbg-consent.mjs` → `vbg-consent: 66 Tests OK (TZ=System).` (`lauf-4-test-vbg-consent.txt`).
+   - Nicht gelaufen (Brief): `check.mjs`, `tsc`, `next build`, `angriffe.mjs`, `pruefe.mjs`, `test-sicherheit.mjs`.
+8. **Lokale Datenbank am Ende** (`ende-4.sql`, nur gelesen): 0 `zz_`-Funktionen, 0 Einwilligungen, Sicherung `vor_0155` für die VBG-Tabellen 2 Zeilen, `set_player_meta` weiter mit `can_enter_player` (Stand ath-pow), Migrationen 0158–0161 eingetragen. Ich habe nichts mit Commit geändert, kein Reset, keine Migration.
+
+Questions raised:
+- **Für den Lead, Abgleich mit ath-pow:** Lokal liegt 0161 `physio_traegt_nicht_ein`. Sie stellt `set_player_meta` auf `can_enter_player` um, und der Physio setzt dann kein Geburtsdatum mehr (Beleg 2). Der neue Satz in 0160-A beschreibt diesen Zweig: „Trainer, Athletiktrainer und Physio der Mannschaft und jeder Admin“ über `can_coach_player`, 0156. Kommt ath-pow vor dem großen Update nach `entwicklung`, muss der Satz nachgezogen werden, sonst ist es der Fehler „halb umgestellt“. Wer dann noch darf, sagt `can_enter_player` in 0161, das ich nicht gelesen habe.
+- **Für HG (Art. 9, Minderjährige):** Die Zählabfrage `0160-geburtsdatum` macht N6 zählbar. Die Spalte `davon_bei_erteilung_minderjaehrig_heute_volljaehrig` sind die Einwilligungen, die der Export heute nimmt, obwohl das Kind sie laut heutigem Geburtsdatum als Minderjähriges selbst gegeben hat. Ob sie wirksam sind, entscheidet HG (N6, nicht meins).
+- Befund-Vorschlag, Klasse h, Größe S (Datei `docs/grosses-update.md`): Die Textänderungen in `vbg_consent_texts` lassen sich nicht zählen. Eine Spur gäbe es nur in einem älteren Stand der Datenbank (wie Frage 2 aus Durchgang 3).
+- Befund-Vorschlag, Klasse b, Größe S–M (Dateien `src/app/admin/progress/vbg/export-actions.ts`, eine neue Migration): Das Geburtsdatum entscheidet über die Einwilligung und ist nach 0160 weiter von jedem Betreuer der Mannschaft schreibbar, ohne Spur. Abhilfe wäre zum Beispiel ein Protokoll der Änderungen am Geburtsdatum, oder die Prüfung von `scope` gegen das Geburtsdatum zum Zeitpunkt der Erteilung (hängt an HGs Entscheidung zu N6). Nicht gebaut: nicht im Brief.
+
+Blockers: none
+
+Blocked tool calls: none. Kein Aufruf wurde von einer Berechtigung, einem Hook oder der Sandbox abgewiesen, und keine Ausgabe hat eine Meldung des secret-guard ausgelöst. `angriffe.mjs` habe ich weder geöffnet noch ausgeführt, keine Umgebungsdatei und nicht `.lokal/konten.json`. Zwei eigene Fehler, keine Abweisungen:
+- Die erste Fassung von `geburtsdatum-probe-4.sql` brach ab, weil `n1.fremd` fehlte: Lokal gibt es keinen Athleten außerhalb der Mannschaften des Physios. Sie lief zurückgerollt, und ich habe sie ohne diesen Fall neu geschrieben.
+- Der erste Lauf von `mutanten-4.mjs` gegen die alte Fassung ging nur auf den Bildschirm. Ich habe ihn wiederholt und in `mutanten-4-alt.txt` geschrieben, mit gleichem Ergebnis.
+
+Leftovers:
+- Im Scratch-Ordner liegen aus diesem Durchgang, nichts davon gelöscht:
+  - `n4-stand.sql`, `mutanten-4.mjs`, `mutante-4-alt-vorher.sql`, `mutante-4-neu-vorher.sql`, `mutante-4-ohne-dep-vorher.sql`
+  - `0160-alt-4.sql`, `0160-ohne-dep-4.sql`
+  - `mutanten-4-alt.txt`, `mutanten-4-neu.txt`, `mutanten-4-ohne-dep.txt`
+  - `sicherung-0155-4.sql`, `sicherung-0155-4-fall2.sql`, `sicherung-0155-4.txt`
+  - `geburtsdatum-4.sql`, `geburtsdatum-4-zeilen.sql`, `geburtsdatum-4.txt`
+  - `geburtsdatum-probe-4.sql`, `geburtsdatum-probe-4-lokal.txt`, `geburtsdatum-probe-4-zweig.txt`, `set-player-meta-0156.sql`
+  - `coach-def-4.sql`, `rechte-eingaben-4.sql`, `alter-4.sql`, `ende-4.sql`
+  - `vergleiche-fahrplan-4.mjs`, `lauf-4-test-migrations.txt`, `lauf-4-test-vbg-consent.txt`, `storage-4.md`
+  - Darin stehen nur Demodaten und Kennungen von Demo-Konten.
+- Geänderte Repo-Dateien, nicht committet: `docs/grosses-update.md` und `supabase/migrations/0160_einwilligung_nur_ueber_link.sql`.
+
+Storage 4 am Diff geprueft (Lead, 28.12.2026): N1 bis N5 erledigt. Beim Zusammenfuehren mit ath-pow: Der Satz „Schreiben duerfen das Geburtsdatum heute …“ in 0160-A gilt nur ohne 0161; danach nicht mehr der Physio.

@@ -1,0 +1,19 @@
+BEGIN
+===== /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-04b/storage/geburtsdatum-4.sql
+erteilt_selbst|davon_ohne_geburtsdatum|davon_ohne_erteilungszeitpunkt|davon_bei_erteilung_und_heute_minderjaehrig|davon_bei_erteilung_minderjaehrig_heute_volljaehrig
+0|0|0|0|0
+(1 row)
+===== /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-04b/storage/geburtsdatum-4-zeilen.sql
+SELECT 4
+?column?
+SPIELER|4
+(1 row)
+UPDATE 4
+INSERT 0 7
+===== /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-04b/storage/geburtsdatum-4.sql
+erteilt_selbst|davon_ohne_geburtsdatum|davon_ohne_erteilungszeitpunkt|davon_bei_erteilung_und_heute_minderjaehrig|davon_bei_erteilung_minderjaehrig_heute_volljaehrig
+5|1|1|1|1
+(1 row)
+ROLLBACK
+
+exit 0
