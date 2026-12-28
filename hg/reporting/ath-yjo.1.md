@@ -7,6 +7,7 @@
 - 28.12.2026: critical Diff Runde 1 (deep)
 - 28.12.2026: backend 2 (fuenf Befunde h aus Runde 1)
 - 28.12.2026: critical Diff Runde 2 (Fixes)
+- 28.12.2026: backend 3 (N1 bis N3, kleiner Durchgang, vom Lead geprueft)
 
 ### Specialist reports
 
@@ -190,6 +191,8 @@ Blocked tool calls: none
 ### Review
 
 Runde 1 (deep) an 8792ec8: concerns, 5 h, alle im Diff, Backend 2. Voller Bericht: `evidence/ath-yjo.1/critical-1.md`.
+
+Runde 2 an 551ebd9: concerns, 3 h (N1 Zahl in der Meldung von deleteBlock, N2 Testfall, N3 offene Achsen der Kontrolle), keine Klasse a. Voller Bericht: `evidence/ath-yjo.1/critical-2.md`. N1, N2 und aus N3 die Achsen V1, V2, Z1 behebt Backend 3; V3, V4 und Z3 bleiben im Kopf des Tests benannt.
 
 ### Regelvergleich des Leads (28.12.2026, Festlegung 11 / F10, 551ebd9, lokale Datenbank)
 
