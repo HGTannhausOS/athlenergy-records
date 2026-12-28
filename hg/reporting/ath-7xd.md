@@ -591,3 +591,12 @@ Not checked:
 Blocked tool calls: none. Hinterlassen: `…/ath-7xd-crit2/critical/mutanten.mjs` und `mutanten/` (Kopien von Bibliothek und Falldatei, je Variante eine `.txt`-Ausgabe). Außerhalb des Scratch-Ordners legt das Testskript bei jedem Lauf einen Übersetzungsordner `zugang-frist-*` im System-Temp an (`mkdtempSync`, Z. 83). Von meinen 89 Mutantenläufen und den `check.mjs`-Läufen liegen dort Ordner, nicht gelöscht.
 
 **Lead zu Runde 2 (29.12.2026):** Befunde 1 bis 3 im Fahrplan vom Lead korrigiert (nur Text): Beide Testkonto-Schritte (0168-C und 0169-C) nennen jetzt `/training` als offene Seite und schließen `/change-password`, `/nickname` und `/consent` aus; fünf Sätze nennen nach „0169 noch einmal“ auch 0169-C. Befund 4 bleibt: Mitternachtsfälle sind gezählt, nicht benannt; der Satz von backend 3 zur Umbenennung gilt nur für die 28 Fälle am Stichtag.
+
+### Findings routed
+
+- ath-dk4 (h): Briefing lädt `accessUntil`, niemand liest es.
+- ath-6vs (h): Mitternachtsfälle der Falldatei nur gezählt, nicht benannt.
+
+### CI
+
+GitHub Actions startet keine Läufe (Abrechnung, ath-ruq). Ersatz lokal an e7c0a56, 29.12.2026: `tsc` 0, 143 Testskripte 0 rot, `next build` 0; Datenbank von null 169 von 169 Migrationen, `angriffe.mjs` 1185 OK, `pruefe.mjs` 0, `zugang.mjs` 1462 OK, Schritt-1-Abfrage 37 von 37 true. Danach nur `docs/grosses-update.md` geändert (880d152); dort `check.mjs migrations` und `zugang` grün. `entwicklung` steht unverändert auf 17f29c8, der Merge ergibt also genau diesen Stand. Nicht gelaufen: GitHub-Tests, echtes Handy und iPad.
