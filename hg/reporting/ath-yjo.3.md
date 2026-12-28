@@ -143,3 +143,34 @@ Lead: uebernommen, auch a) bis c). Abschnitt 5 ohne Prozeduren bleibt so: Die Ap
 
 ### Review Runde 2
 An 3a81159: pass, 0 a, 2 h. Voller Bericht: `evidence/ath-yjo.3/critical-2.md`. Ein kleiner Durchgang (Storage 3), vom Lead am Diff geprueft, keine Runde 3.
+
+
+## Storage report — ath-yjo.3 (Durchgang 3)
+Did: Nur `scripts/test-migrations.mjs`, 12 Zeilen hinzu, keine geändert oder gelöscht (`git diff --stat`).
+  - Befund 1: drei Selbsttestfälle mit Zeilenumbruch und Tab zwischen jedem Wort, jeder mit seiner Meldung:
+    - „alter function ueber Zeilen“ (`alter\n\tfunction\n  public.g_invoker(uuid)\n\tsecurity definer`) → „0004_neu.sql: „alter function public.g_invoker(uuid) security definer“ – alter function/procedure liest die Pruefung nicht“. Der Fall prüft damit auch, dass das Zitat in der Meldung normalisiert ist. Er steht hinter „security definer per alter procedure“.
+    - „drop ueber Zeilen, neu angelegt ohne grant“ (`drop\n\tfunction\n  if\n\texists\n  public.f_app(\n\tuuid,\n  date\n)`, danach Neuanlage ohne grant) → „f_app(uuid, date): … kein Ausfuehrrecht“.
+    - „revoke ueber Zeilen von authenticated“ (`revoke\n\texecute\n  on\n\tfunction\n  public.f_app(\n\tuuid,\n  date\n)\n\tfrom\n  authenticated`) → dieselbe Meldung.
+    - Beide stehen vor „grant mit anderer Argumentliste trifft nicht“.
+  - Befund 2: ein Punkt im Kopf unter „WAS SIE NICHT SIEHT“. Ein grant oder revoke im Rumpf einer Funktion außerhalb von `public` zählt, als liefe er beim Einspielen, weil nur Anlagen in `public` Rumpfgrenzen haben. Dazu der Verweis auf Runde 2, Befund 2, und dass keine der 161 Migrationen so eine Funktion anlegt.
+Why: Die Muster laufen seit Durchgang 2 auf dem rohen Stück. Bisher hielt kein Fall fest, dass sie `\s+` und `[\s\S]` über Zeilen lesen (Befund 1). Zwischen jedes Wort und in die Argumentliste habe ich einen Umbruch gesetzt. So wird jedes einzelne `\s+` rot, das jemand durch ein festes Leerzeichen ersetzt, nicht nur das erste. Befund 2 ist laut Brief nur die Kopfzeile. Die Rumpfgrenzen für andere Schemata baue ich nicht.
+Interface: unverändert. Keine Tabelle, Funktion, Migration oder Prüfregel geändert, nur Selbsttestfälle und Kommentar.
+Evidence:
+  - `node scripts/test-migrations.mjs`: „OK – 442 Pruefungen gruen (161 Migrationen)“, vorher 439, also +3.
+  - `npx tsc --noEmit`: keine Ausgabe, Exit 0.
+  - Mutanten: `mutanten-3.mjs` in diesem Scratch-Verzeichnis. Es schreibt je Mutante eine Kopie `mut-*.mjs` nur hierher. In der Kopie zeigt nur `root` auf den Worktree, und jedes ersetzte Muster muss genau einmal vorkommen.
+    - Basis: Exit 0, 442 grün.
+    - C2 (drop-Ziel `.+?`), C4 (drop, alle `\s+` fest), C4a (nur hinter `drop`), C4b (nur `if exists`): Exit 1 mit „1 von 442 Pruefungen fehlgeschlagen“. Rot ist genau „Selbsttest Funktionen: drop ueber Zeilen, neu angelegt ohne grant“.
+    - C3 (revoke-Ziel und Rollen `.+?`), C3a (nur Ziel), C5 (revoke, alle `\s+` fest), C5a (nur `on`), C5b (nur `from`): Exit 1, rot ist genau „… revoke ueber Zeilen von authenticated“.
+    - C6 (alter, alle `\s+` fest), C6a (nur hinter `alter`): Exit 1, rot ist genau „… alter function ueber Zeilen“.
+    - Jede Mutante wird also allein durch ihren Selbsttestfall rot, und zwar durch den beabsichtigten. Die echten Migrationen bleiben dabei still, wie critical es beschrieben hat.
+  - Zahl in der Kopfzeile nachgerechnet (node über `supabase/migrations`): 161 Dateien. 0 Anlagen `create [or replace] function|procedure <schema>.name` mit einem anderen Schema als `public`.
+  - Nicht gelaufen, laut Auftrag: `check.mjs`, `next build`, die lokale Datenbank (nicht berührt).
+Questions raised: none. Gesundheitsdaten nicht berührt.
+Blockers: none
+Blocked tool calls: none
+
+Leftovers: `mutanten-3.mjs` und 12 Kopien `mut-*.mjs` in /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-yjo3/storage/. Im Worktree nichts außer der Änderung an `scripts/test-migrations.mjs` (`git status --short`: nur diese Datei).
+
+
+Lead: Diff geprueft (12 Zeilen), uebernommen.
