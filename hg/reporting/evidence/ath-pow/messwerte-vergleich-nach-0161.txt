@@ -1,0 +1,249 @@
+Rollen 16, Tabellen 34, Proben 38182
+
+sichtbar/verborgen je Rolle (Spalten wie die Tabellenliste):
+                  training_se training_lo wellness_en hrv_entries daily_loads   cmj_tests submax_hr_t injury_even diagnostics load_entrie  topup_runs warmup_comp exercise_se exercise_se training_no pain_report training_pl training_da training_ex training_ex estimated_1 training_bl training_gr group_membe  match_days monitoring_ report_conf report_note report_snap team_focus_ team_load_c tracker_nam tracker_pro tracker_upl
+  admin_ohne           1100/0        20/0      3019/0      2047/0       459/0       758/0       430/0        32/0       430/0      3452/0        20/0        20/0        20/0        20/0        20/0       170/0       102/0      1496/0     19208/0        20/0      1988/0         6/0        21/0       252/0        51/0         6/0         6/0         6/0         6/0         6/0        14/0         6/0         6/0         6/0
+  trainer_mit         218/882        4/16    399/2620    408/1639      81/378     148/610      84/346        7/25      84/346      4/3448        4/16        4/16        4/16        4/16        4/16      108/62       20/82    292/1204  3748/15460        4/16    388/1600         1/5        4/17      49/203       10/41         1/5         1/5         1/5         1/5         1/5        1/13         1/5         1/5         1/5
+  at_mehr              1092/8        12/8      3011/8      2039/8       451/8       750/8       422/8        24/8       422/8      3443/9        12/8        12/8        12/8        12/8        12/8       162/8        94/8      1488/8     19200/8        12/8      1980/8         5/1        20/1       251/1        50/1         5/1         5/1         5/1         5/1         5/1        13/1         5/1         5/1         5/1
+  physio_mit           1092/8        12/8      3011/8      2039/8       451/8       750/8       422/8        24/8       422/8      3443/9        12/8        12/8        12/8        12/8        12/8       162/8        94/8      1488/8     19200/8        12/8      1980/8         5/1        20/1       251/1        50/1         5/1         5/1         5/1         5/1         5/1        13/1         5/1         5/1         5/1
+  athlet              13/1087        1/19     25/2994     26/2021       7/452      10/748       6/424        1/31       6/424      0/3452        1/19        1/19        1/19        1/19        1/19       1/169       2/100     19/1477   235/18973        1/19     25/1963         0/6        4/17      67/185       10/41         0/6         0/6         0/6         0/6         0/6        0/14         0/6         0/6         0/6
+  freund_an           11/1089        1/19     26/2993     26/2021       7/452      10/748       6/424        1/31      12/418      0/3452        1/19        1/19        1/19        1/19        1/19       1/169       2/100     19/1477   235/18973        1/19     50/1938         0/6        4/17      43/209       10/41         0/6         0/6         0/6         0/6         0/6        0/14         0/6         0/6         0/6
+  freund_offen        14/1086        1/19     27/2992     27/2020       7/452      10/748       6/424        1/31       6/424      0/3452        1/19        1/19        1/19        1/19        1/19       1/169       2/100     19/1477   235/18973        1/19     25/1963         0/6        4/17      67/185       10/41         0/6         0/6         0/6         0/6         0/6        0/14         0/6         0/6         0/6
+  admin_mit            1100/0        20/0      3019/0      2047/0       459/0       758/0       430/0        32/0       430/0      3452/0        20/0        20/0        20/0        20/0        20/0       170/0       102/0      1496/0     19208/0        20/0      1988/0         6/0        21/0       252/0        51/0         6/0         6/0         6/0         6/0         6/0        14/0         6/0         6/0         6/0
+  trainer_ohne         1/1099        1/19      1/3018      1/2046       1/458       1/757       1/429        1/31       1/429      0/3452        1/19        1/19        1/19        1/19        1/19       1/169       1/101      1/1495     1/19207        1/19      1/1987         0/6        0/21       0/252        0/51         0/6         0/6         0/6         0/6         0/6        0/14         0/6         0/6         0/6
+  trainer_allein       1/1099        1/19      1/3018      1/2046       1/458       1/757       1/429        1/31       1/429      1/3451        1/19        1/19        1/19        1/19        1/19       1/169       1/101      1/1495     1/19207        1/19      1/1987         1/5        1/20       1/251        1/50         1/5         1/5         1/5         1/5         1/5        1/13         1/5         1/5         1/5
+  at_eins             191/909        2/18   1341/1678    339/1708      77/382     128/630      72/358        4/28      72/358      1/3451        2/18        2/18        2/18        2/18        2/18       2/168       16/86    254/1242  3278/15930        2/18    338/1650         1/5        4/17      43/209       10/41         1/5         1/5         1/5         1/5         1/5        1/13         1/5         1/5         1/5
+  physio_ohne          1/1099        1/19      1/3018      1/2046       1/458       1/757       1/429        1/31       1/429      0/3452        1/19        1/19        1/19        1/19        1/19       1/169       1/101      1/1495     1/19207        1/19      1/1987         0/6        0/21       0/252        0/51         0/6         0/6         0/6         0/6         0/6        0/14         0/6         0/6         0/6
+  athlet_ohne          1/1099        1/19      1/3018      1/2046       1/458       1/757       1/429        1/31       1/429      0/3452        1/19        1/19        1/19        1/19        1/19       1/169       1/101      1/1495     1/19207        1/19      1/1987         0/6        0/21       0/252        0/51         0/6         0/6         0/6         0/6         0/6        0/14         0/6         0/6         0/6
+  trainer_staff       191/909        2/18   1341/1678    339/1708      77/382     128/630      72/358        4/28      72/358      1/3451        2/18        2/18        2/18        2/18        2/18       2/168       16/86    254/1242  3278/15930        2/18    338/1650         1/5        4/17      43/209       10/41         1/5         1/5         1/5         1/5         1/5        1/13         1/5         1/5         1/5
+  at_team              1/1099        1/19      1/3018      1/2046       1/458       1/757       1/429        1/31       1/429      0/3452        1/19        1/19        1/19        1/19        1/19       1/169       1/101      1/1495     1/19207        1/19      1/1987         0/6        4/17      49/203        0/51         0/6         0/6         0/6         0/6         0/6        0/14         0/6         0/6         0/6
+  anon               E42501/-    E42501/-    E42501/-    E42501/-    E42501/-    E42501/-    E42501/-    E42501/-    E42501/-    E42501/-    E42501/-    E42501/-    E42501/-    E42501/-    E42501/-    E42501/-    E42501/-    E42501/-    E42501/-    E42501/-    E42501/-    E42501/-    E42501/-    E42501/-    E42501/-    E42501/-    E42501/-    E42501/-    E42501/-    E42501/-    E42501/-    E42501/-    E42501/-    E42501/-
+
+Schreibproben 37638: fehler 23505 ×196, fehler 42501 ×8377, n=0 ×22622, n=1 ×6443
+Plant nicht (at_team): 2397 Schreibproben, davon 0 auf fremde Zeilen gegriffen
+
+Vergleich mit /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-pow/storage/messwerte-vor-0161.json (aufgenommen 2026-12-28T01:44:30.043Z, Commit a224d2f)
+Regeln: anders (104 → 106 Policies)
+!!! physio_mit|cmj_tests|aendern_returning|ziel1: n=1 → n=0
+!!! physio_mit|cmj_tests|aendern_returning|ziel2: n=1 → n=0
+!!! physio_mit|cmj_tests|aendern_returning|ziel3: n=1 → n=0
+!!! physio_mit|cmj_tests|aendern_returning|ziel4: n=1 → n=0
+!!! physio_mit|cmj_tests|aendern_returning|ziel5: n=1 → n=0
+!!! physio_mit|cmj_tests|aendern|ziel1: n=1 → n=0
+!!! physio_mit|cmj_tests|aendern|ziel2: n=1 → n=0
+!!! physio_mit|cmj_tests|aendern|ziel3: n=1 → n=0
+!!! physio_mit|cmj_tests|aendern|ziel4: n=1 → n=0
+!!! physio_mit|cmj_tests|aendern|ziel5: n=1 → n=0
+!!! physio_mit|cmj_tests|anlegen|ziel1: n=1 → fehler 42501
+!!! physio_mit|cmj_tests|anlegen|ziel2: n=1 → fehler 42501
+!!! physio_mit|cmj_tests|anlegen|ziel3: n=1 → fehler 42501
+!!! physio_mit|cmj_tests|anlegen|ziel4: n=1 → fehler 42501
+!!! physio_mit|cmj_tests|anlegen|ziel5: n=1 → fehler 42501
+!!! physio_mit|cmj_tests|loeschen|ziel1: n=1 → n=0
+!!! physio_mit|cmj_tests|loeschen|ziel2: n=1 → n=0
+!!! physio_mit|cmj_tests|loeschen|ziel3: n=1 → n=0
+!!! physio_mit|cmj_tests|loeschen|ziel4: n=1 → n=0
+!!! physio_mit|cmj_tests|loeschen|ziel5: n=1 → n=0
+!!! physio_mit|cmj_tests|upsert|ziel1: n=1 → fehler 42501
+!!! physio_mit|cmj_tests|upsert|ziel2: n=1 → fehler 42501
+!!! physio_mit|cmj_tests|upsert|ziel3: n=1 → fehler 42501
+!!! physio_mit|cmj_tests|upsert|ziel4: n=1 → fehler 42501
+!!! physio_mit|cmj_tests|upsert|ziel5: n=1 → fehler 42501
+!!! physio_mit|cmj_tests|verschieben|ziel1>athlet_ohne: fehler 42501 → n=0
+!!! physio_mit|cmj_tests|verschieben|ziel1>physio_mit: fehler 42501 → n=0
+!!! physio_mit|cmj_tests|verschieben|ziel1>ziel2: n=1 → n=0
+!!! physio_mit|cmj_tests|verschieben|ziel1>ziel3: n=1 → n=0
+!!! physio_mit|cmj_tests|verschieben|ziel1>ziel4: n=1 → n=0
+!!! physio_mit|cmj_tests|verschieben|ziel1>ziel5: n=1 → n=0
+!!! physio_mit|cmj_tests|verschieben|ziel2>athlet_ohne: fehler 42501 → n=0
+!!! physio_mit|cmj_tests|verschieben|ziel2>physio_mit: fehler 42501 → n=0
+!!! physio_mit|cmj_tests|verschieben|ziel2>ziel1: n=1 → n=0
+!!! physio_mit|cmj_tests|verschieben|ziel2>ziel3: n=1 → n=0
+!!! physio_mit|cmj_tests|verschieben|ziel2>ziel4: n=1 → n=0
+!!! physio_mit|cmj_tests|verschieben|ziel2>ziel5: n=1 → n=0
+!!! physio_mit|cmj_tests|verschieben|ziel3>athlet_ohne: fehler 42501 → n=0
+!!! physio_mit|cmj_tests|verschieben|ziel3>physio_mit: fehler 42501 → n=0
+!!! physio_mit|cmj_tests|verschieben|ziel3>ziel1: n=1 → n=0
+!!! physio_mit|cmj_tests|verschieben|ziel3>ziel2: n=1 → n=0
+!!! physio_mit|cmj_tests|verschieben|ziel3>ziel4: n=1 → n=0
+!!! physio_mit|cmj_tests|verschieben|ziel3>ziel5: n=1 → n=0
+!!! physio_mit|cmj_tests|verschieben|ziel4>athlet_ohne: fehler 42501 → n=0
+!!! physio_mit|cmj_tests|verschieben|ziel4>physio_mit: fehler 42501 → n=0
+!!! physio_mit|cmj_tests|verschieben|ziel4>ziel1: n=1 → n=0
+!!! physio_mit|cmj_tests|verschieben|ziel4>ziel2: n=1 → n=0
+!!! physio_mit|cmj_tests|verschieben|ziel4>ziel3: n=1 → n=0
+!!! physio_mit|cmj_tests|verschieben|ziel4>ziel5: n=1 → n=0
+!!! physio_mit|cmj_tests|verschieben|ziel5>athlet_ohne: fehler 42501 → n=0
+!!! physio_mit|cmj_tests|verschieben|ziel5>physio_mit: fehler 42501 → n=0
+!!! physio_mit|cmj_tests|verschieben|ziel5>ziel1: n=1 → n=0
+!!! physio_mit|cmj_tests|verschieben|ziel5>ziel2: n=1 → n=0
+!!! physio_mit|cmj_tests|verschieben|ziel5>ziel3: n=1 → n=0
+!!! physio_mit|cmj_tests|verschieben|ziel5>ziel4: n=1 → n=0
+!!! physio_mit|daily_loads|aendern_returning|ziel1: n=1 → n=0
+!!! physio_mit|daily_loads|aendern_returning|ziel2: n=1 → n=0
+!!! physio_mit|daily_loads|aendern_returning|ziel3: n=1 → n=0
+!!! physio_mit|daily_loads|aendern_returning|ziel4: n=1 → n=0
+!!! physio_mit|daily_loads|aendern_returning|ziel5: n=1 → n=0
+!!! physio_mit|daily_loads|aendern|ziel1: n=1 → n=0
+!!! physio_mit|daily_loads|aendern|ziel2: n=1 → n=0
+!!! physio_mit|daily_loads|aendern|ziel3: n=1 → n=0
+!!! physio_mit|daily_loads|aendern|ziel4: n=1 → n=0
+!!! physio_mit|daily_loads|aendern|ziel5: n=1 → n=0
+!!! physio_mit|daily_loads|anlegen|ziel1: n=1 → fehler 42501
+!!! physio_mit|daily_loads|anlegen|ziel2: n=1 → fehler 42501
+!!! physio_mit|daily_loads|anlegen|ziel3: n=1 → fehler 42501
+!!! physio_mit|daily_loads|anlegen|ziel4: n=1 → fehler 42501
+!!! physio_mit|daily_loads|anlegen|ziel5: n=1 → fehler 42501
+!!! physio_mit|daily_loads|loeschen|ziel1: n=1 → n=0
+!!! physio_mit|daily_loads|loeschen|ziel2: n=1 → n=0
+!!! physio_mit|daily_loads|loeschen|ziel3: n=1 → n=0
+!!! physio_mit|daily_loads|loeschen|ziel4: n=1 → n=0
+!!! physio_mit|daily_loads|loeschen|ziel5: n=1 → n=0
+!!! physio_mit|daily_loads|upsert|ziel1: n=1 → fehler 42501
+!!! physio_mit|daily_loads|upsert|ziel2: n=1 → fehler 42501
+!!! physio_mit|daily_loads|upsert|ziel3: n=1 → fehler 42501
+!!! physio_mit|daily_loads|upsert|ziel4: n=1 → fehler 42501
+!!! physio_mit|daily_loads|upsert|ziel5: n=1 → fehler 42501
+!!! physio_mit|daily_loads|verschieben|ziel1>athlet_ohne: fehler 42501 → n=0
+!!! physio_mit|daily_loads|verschieben|ziel1>physio_mit: fehler 42501 → n=0
+!!! physio_mit|daily_loads|verschieben|ziel1>ziel2: n=1 → n=0
+!!! physio_mit|daily_loads|verschieben|ziel1>ziel3: n=1 → n=0
+!!! physio_mit|daily_loads|verschieben|ziel1>ziel4: n=1 → n=0
+!!! physio_mit|daily_loads|verschieben|ziel1>ziel5: n=1 → n=0
+!!! physio_mit|daily_loads|verschieben|ziel2>athlet_ohne: fehler 42501 → n=0
+!!! physio_mit|daily_loads|verschieben|ziel2>physio_mit: fehler 42501 → n=0
+!!! physio_mit|daily_loads|verschieben|ziel2>ziel1: n=1 → n=0
+!!! physio_mit|daily_loads|verschieben|ziel2>ziel3: n=1 → n=0
+!!! physio_mit|daily_loads|verschieben|ziel2>ziel4: n=1 → n=0
+!!! physio_mit|daily_loads|verschieben|ziel2>ziel5: n=1 → n=0
+!!! physio_mit|daily_loads|verschieben|ziel3>athlet_ohne: fehler 42501 → n=0
+!!! physio_mit|daily_loads|verschieben|ziel3>physio_mit: fehler 42501 → n=0
+!!! physio_mit|daily_loads|verschieben|ziel3>ziel1: n=1 → n=0
+!!! physio_mit|daily_loads|verschieben|ziel3>ziel2: n=1 → n=0
+!!! physio_mit|daily_loads|verschieben|ziel3>ziel4: n=1 → n=0
+!!! physio_mit|daily_loads|verschieben|ziel3>ziel5: n=1 → n=0
+!!! physio_mit|daily_loads|verschieben|ziel4>athlet_ohne: fehler 42501 → n=0
+!!! physio_mit|daily_loads|verschieben|ziel4>physio_mit: fehler 42501 → n=0
+!!! physio_mit|daily_loads|verschieben|ziel4>ziel1: n=1 → n=0
+!!! physio_mit|daily_loads|verschieben|ziel4>ziel2: n=1 → n=0
+!!! physio_mit|daily_loads|verschieben|ziel4>ziel3: n=1 → n=0
+!!! physio_mit|daily_loads|verschieben|ziel4>ziel5: n=1 → n=0
+!!! physio_mit|daily_loads|verschieben|ziel5>athlet_ohne: fehler 42501 → n=0
+!!! physio_mit|daily_loads|verschieben|ziel5>physio_mit: fehler 42501 → n=0
+!!! physio_mit|daily_loads|verschieben|ziel5>ziel1: n=1 → n=0
+!!! physio_mit|daily_loads|verschieben|ziel5>ziel2: n=1 → n=0
+!!! physio_mit|daily_loads|verschieben|ziel5>ziel3: n=1 → n=0
+!!! physio_mit|daily_loads|verschieben|ziel5>ziel4: n=1 → n=0
+!!! physio_mit|injury_events|aendern_returning|ziel1: n=1 → n=0
+!!! physio_mit|injury_events|aendern_returning|ziel2: n=1 → n=0
+!!! physio_mit|injury_events|aendern_returning|ziel3: n=1 → n=0
+!!! physio_mit|injury_events|aendern_returning|ziel4: n=1 → n=0
+!!! physio_mit|injury_events|aendern_returning|ziel5: n=1 → n=0
+!!! physio_mit|injury_events|aendern|ziel1: n=1 → n=0
+!!! physio_mit|injury_events|aendern|ziel2: n=1 → n=0
+!!! physio_mit|injury_events|aendern|ziel3: n=1 → n=0
+!!! physio_mit|injury_events|aendern|ziel4: n=1 → n=0
+!!! physio_mit|injury_events|aendern|ziel5: n=1 → n=0
+!!! physio_mit|injury_events|anlegen|ziel1: n=1 → fehler 42501
+!!! physio_mit|injury_events|anlegen|ziel2: n=1 → fehler 42501
+!!! physio_mit|injury_events|anlegen|ziel3: n=1 → fehler 42501
+!!! physio_mit|injury_events|anlegen|ziel4: n=1 → fehler 42501
+!!! physio_mit|injury_events|anlegen|ziel5: n=1 → fehler 42501
+!!! physio_mit|injury_events|loeschen|ziel1: n=1 → n=0
+!!! physio_mit|injury_events|loeschen|ziel2: n=1 → n=0
+!!! physio_mit|injury_events|loeschen|ziel3: n=1 → n=0
+!!! physio_mit|injury_events|loeschen|ziel4: n=1 → n=0
+!!! physio_mit|injury_events|loeschen|ziel5: n=1 → n=0
+!!! physio_mit|injury_events|upsert|ziel1: n=1 → fehler 42501
+!!! physio_mit|injury_events|upsert|ziel2: n=1 → fehler 42501
+!!! physio_mit|injury_events|upsert|ziel3: n=1 → fehler 42501
+!!! physio_mit|injury_events|upsert|ziel4: n=1 → fehler 42501
+!!! physio_mit|injury_events|upsert|ziel5: n=1 → fehler 42501
+!!! physio_mit|injury_events|verschieben|ziel1>athlet_ohne: fehler 42501 → n=0
+!!! physio_mit|injury_events|verschieben|ziel1>physio_mit: fehler 42501 → n=0
+!!! physio_mit|injury_events|verschieben|ziel1>ziel2: n=1 → n=0
+!!! physio_mit|injury_events|verschieben|ziel1>ziel3: n=1 → n=0
+!!! physio_mit|injury_events|verschieben|ziel1>ziel4: n=1 → n=0
+!!! physio_mit|injury_events|verschieben|ziel1>ziel5: n=1 → n=0
+!!! physio_mit|injury_events|verschieben|ziel2>athlet_ohne: fehler 42501 → n=0
+!!! physio_mit|injury_events|verschieben|ziel2>physio_mit: fehler 42501 → n=0
+!!! physio_mit|injury_events|verschieben|ziel2>ziel1: n=1 → n=0
+!!! physio_mit|injury_events|verschieben|ziel2>ziel3: n=1 → n=0
+!!! physio_mit|injury_events|verschieben|ziel2>ziel4: n=1 → n=0
+!!! physio_mit|injury_events|verschieben|ziel2>ziel5: n=1 → n=0
+!!! physio_mit|injury_events|verschieben|ziel3>athlet_ohne: fehler 42501 → n=0
+!!! physio_mit|injury_events|verschieben|ziel3>physio_mit: fehler 42501 → n=0
+!!! physio_mit|injury_events|verschieben|ziel3>ziel1: n=1 → n=0
+!!! physio_mit|injury_events|verschieben|ziel3>ziel2: n=1 → n=0
+!!! physio_mit|injury_events|verschieben|ziel3>ziel4: n=1 → n=0
+!!! physio_mit|injury_events|verschieben|ziel3>ziel5: n=1 → n=0
+!!! physio_mit|injury_events|verschieben|ziel4>athlet_ohne: fehler 42501 → n=0
+!!! physio_mit|injury_events|verschieben|ziel4>physio_mit: fehler 42501 → n=0
+!!! physio_mit|injury_events|verschieben|ziel4>ziel1: n=1 → n=0
+!!! physio_mit|injury_events|verschieben|ziel4>ziel2: n=1 → n=0
+!!! physio_mit|injury_events|verschieben|ziel4>ziel3: n=1 → n=0
+!!! physio_mit|injury_events|verschieben|ziel4>ziel5: n=1 → n=0
+!!! physio_mit|injury_events|verschieben|ziel5>athlet_ohne: fehler 42501 → n=0
+!!! physio_mit|injury_events|verschieben|ziel5>physio_mit: fehler 42501 → n=0
+!!! physio_mit|injury_events|verschieben|ziel5>ziel1: n=1 → n=0
+!!! physio_mit|injury_events|verschieben|ziel5>ziel2: n=1 → n=0
+!!! physio_mit|injury_events|verschieben|ziel5>ziel3: n=1 → n=0
+!!! physio_mit|injury_events|verschieben|ziel5>ziel4: n=1 → n=0
+!!! physio_mit|submax_hr_tests|aendern_returning|ziel1: n=1 → n=0
+!!! physio_mit|submax_hr_tests|aendern_returning|ziel2: n=1 → n=0
+!!! physio_mit|submax_hr_tests|aendern_returning|ziel3: n=1 → n=0
+!!! physio_mit|submax_hr_tests|aendern_returning|ziel4: n=1 → n=0
+!!! physio_mit|submax_hr_tests|aendern_returning|ziel5: n=1 → n=0
+!!! physio_mit|submax_hr_tests|aendern|ziel1: n=1 → n=0
+!!! physio_mit|submax_hr_tests|aendern|ziel2: n=1 → n=0
+!!! physio_mit|submax_hr_tests|aendern|ziel3: n=1 → n=0
+!!! physio_mit|submax_hr_tests|aendern|ziel4: n=1 → n=0
+!!! physio_mit|submax_hr_tests|aendern|ziel5: n=1 → n=0
+!!! physio_mit|submax_hr_tests|anlegen|ziel1: n=1 → fehler 42501
+!!! physio_mit|submax_hr_tests|anlegen|ziel2: n=1 → fehler 42501
+!!! physio_mit|submax_hr_tests|anlegen|ziel3: n=1 → fehler 42501
+!!! physio_mit|submax_hr_tests|anlegen|ziel4: n=1 → fehler 42501
+!!! physio_mit|submax_hr_tests|anlegen|ziel5: n=1 → fehler 42501
+!!! physio_mit|submax_hr_tests|loeschen|ziel1: n=1 → n=0
+!!! physio_mit|submax_hr_tests|loeschen|ziel2: n=1 → n=0
+!!! physio_mit|submax_hr_tests|loeschen|ziel3: n=1 → n=0
+!!! physio_mit|submax_hr_tests|loeschen|ziel4: n=1 → n=0
+!!! physio_mit|submax_hr_tests|loeschen|ziel5: n=1 → n=0
+!!! physio_mit|submax_hr_tests|upsert|ziel1: n=1 → fehler 42501
+!!! physio_mit|submax_hr_tests|upsert|ziel2: n=1 → fehler 42501
+!!! physio_mit|submax_hr_tests|upsert|ziel3: n=1 → fehler 42501
+!!! physio_mit|submax_hr_tests|upsert|ziel4: n=1 → fehler 42501
+!!! physio_mit|submax_hr_tests|upsert|ziel5: n=1 → fehler 42501
+!!! physio_mit|submax_hr_tests|verschieben|ziel1>athlet_ohne: fehler 42501 → n=0
+!!! physio_mit|submax_hr_tests|verschieben|ziel1>physio_mit: fehler 42501 → n=0
+!!! physio_mit|submax_hr_tests|verschieben|ziel1>ziel2: n=1 → n=0
+!!! physio_mit|submax_hr_tests|verschieben|ziel1>ziel3: n=1 → n=0
+!!! physio_mit|submax_hr_tests|verschieben|ziel1>ziel4: n=1 → n=0
+!!! physio_mit|submax_hr_tests|verschieben|ziel1>ziel5: n=1 → n=0
+!!! physio_mit|submax_hr_tests|verschieben|ziel2>athlet_ohne: fehler 42501 → n=0
+!!! physio_mit|submax_hr_tests|verschieben|ziel2>physio_mit: fehler 42501 → n=0
+!!! physio_mit|submax_hr_tests|verschieben|ziel2>ziel1: n=1 → n=0
+!!! physio_mit|submax_hr_tests|verschieben|ziel2>ziel3: n=1 → n=0
+!!! physio_mit|submax_hr_tests|verschieben|ziel2>ziel4: n=1 → n=0
+!!! physio_mit|submax_hr_tests|verschieben|ziel2>ziel5: n=1 → n=0
+!!! physio_mit|submax_hr_tests|verschieben|ziel3>athlet_ohne: fehler 42501 → n=0
+!!! physio_mit|submax_hr_tests|verschieben|ziel3>physio_mit: fehler 42501 → n=0
+!!! physio_mit|submax_hr_tests|verschieben|ziel3>ziel1: n=1 → n=0
+!!! physio_mit|submax_hr_tests|verschieben|ziel3>ziel2: n=1 → n=0
+!!! physio_mit|submax_hr_tests|verschieben|ziel3>ziel4: n=1 → n=0
+!!! physio_mit|submax_hr_tests|verschieben|ziel3>ziel5: n=1 → n=0
+!!! physio_mit|submax_hr_tests|verschieben|ziel4>athlet_ohne: fehler 42501 → n=0
+!!! physio_mit|submax_hr_tests|verschieben|ziel4>physio_mit: fehler 42501 → n=0
+!!! physio_mit|submax_hr_tests|verschieben|ziel4>ziel1: n=1 → n=0
+!!! physio_mit|submax_hr_tests|verschieben|ziel4>ziel2: n=1 → n=0
+!!! physio_mit|submax_hr_tests|verschieben|ziel4>ziel3: n=1 → n=0
+!!! physio_mit|submax_hr_tests|verschieben|ziel4>ziel5: n=1 → n=0
+!!! physio_mit|submax_hr_tests|verschieben|ziel5>athlet_ohne: fehler 42501 → n=0
+!!! physio_mit|submax_hr_tests|verschieben|ziel5>physio_mit: fehler 42501 → n=0
+!!! physio_mit|submax_hr_tests|verschieben|ziel5>ziel1: n=1 → n=0
+!!! physio_mit|submax_hr_tests|verschieben|ziel5>ziel2: n=1 → n=0
+!!! physio_mit|submax_hr_tests|verschieben|ziel5>ziel3: n=1 → n=0
+!!! physio_mit|submax_hr_tests|verschieben|ziel5>ziel4: n=1 → n=0
+Verglichen: 544 Lesemengen, 37638 Schreibproben; 220 Abweichungen
+
+ROT: 1 Befund(e)

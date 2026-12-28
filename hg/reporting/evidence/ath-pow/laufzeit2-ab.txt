@@ -1,0 +1,5 @@
+Kader 16 Athleten, 30 Wiederholungen je Variante; Regel jetzt: can_enter_player(player_id)
+kalt alt: Median 6.828 ms, min 4.761, max 24.810
+kalt neu: Median 10.384 ms, min 7.353, max 38.311
+warm alt: Median 3.910 ms, min 3.423, max 9.484
+warm neu: Median 6.614 ms, min 5.054, max 19.067

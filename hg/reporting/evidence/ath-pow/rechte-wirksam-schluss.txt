@@ -1,0 +1,57 @@
+TAB|cmj_tests|anon|-
+TAB|cmj_tests|authenticated|DELETE,INSERT,SELECT,TRUNCATE,UPDATE
+TAB|cmj_tests|public|-
+TAB|cmj_tests|service_role|DELETE,INSERT,SELECT,TRUNCATE,UPDATE
+TAB|daily_loads|anon|-
+TAB|daily_loads|authenticated|DELETE,INSERT,SELECT,TRUNCATE,UPDATE
+TAB|daily_loads|public|-
+TAB|daily_loads|service_role|DELETE,INSERT,SELECT,TRUNCATE,UPDATE
+TAB|injury_events|anon|-
+TAB|injury_events|authenticated|DELETE,INSERT,SELECT,TRUNCATE,UPDATE
+TAB|injury_events|public|-
+TAB|injury_events|service_role|DELETE,INSERT,SELECT,TRUNCATE,UPDATE
+TAB|submax_hr_tests|anon|-
+TAB|submax_hr_tests|authenticated|DELETE,INSERT,SELECT,TRUNCATE,UPDATE
+TAB|submax_hr_tests|public|-
+TAB|submax_hr_tests|service_role|DELETE,INSERT,SELECT,TRUNCATE,UPDATE
+FN|public.can_coach_player(uuid)|anon|false
+FN|public.can_coach_player(uuid)|authenticated|true
+FN|public.can_coach_player(uuid)|public|false
+FN|public.can_coach_player(uuid)|service_role|true
+FN|public.can_enter_player(uuid)|anon|false
+FN|public.can_enter_player(uuid)|authenticated|true
+FN|public.can_enter_player(uuid)|public|false
+FN|public.can_enter_player(uuid)|service_role|true
+FN|public.set_player_meta(uuid, date, boolean, integer, boolean)|anon|false
+FN|public.set_player_meta(uuid, date, boolean, integer, boolean)|authenticated|true
+FN|public.set_player_meta(uuid, date, boolean, integer, boolean)|public|false
+FN|public.set_player_meta(uuid, date, boolean, integer, boolean)|service_role|true
+FN|public.set_player_position(uuid, text)|anon|false
+FN|public.set_player_position(uuid, text)|authenticated|true
+FN|public.set_player_position(uuid, text)|public|false
+FN|public.set_player_position(uuid, text)|service_role|true
+ACL|can_enter_player(uuid)|{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true|vol=s|cfg={search_path=public}
+ACL|set_player_meta(uuid,date,boolean,integer,boolean)|{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true|vol=v|cfg={search_path=public}
+ACL|set_player_position(uuid,text)|{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}|secdef=true|vol=v|cfg={search_path=public}
+POL|cmj_tests|cmj_delete|DELETE|can_enter_player(player_id)|
+POL|cmj_tests|cmj_insert|INSERT||can_enter_player(player_id)
+POL|cmj_tests|cmj_select|SELECT|((player_id = ( SELECT auth.uid() AS uid)) OR (player_id IN ( SELECT lesbare_spieler() AS lesbare_spieler)))|
+POL|cmj_tests|cmj_update|UPDATE|can_enter_player(player_id)|can_enter_player(player_id)
+POL|daily_loads|daily_loads_delete|DELETE|can_enter_player(player_id)|
+POL|daily_loads|daily_loads_insert|INSERT||can_enter_player(player_id)
+POL|daily_loads|daily_loads_select|SELECT|((player_id = ( SELECT auth.uid() AS uid)) OR (player_id IN ( SELECT lesbare_spieler() AS lesbare_spieler)))|
+POL|daily_loads|daily_loads_update|UPDATE|can_enter_player(player_id)|can_enter_player(player_id)
+POL|injury_events|injury_events_delete|DELETE|can_enter_player(player_id)|
+POL|injury_events|injury_events_insert|INSERT||can_enter_player(player_id)
+POL|injury_events|injury_events_select|SELECT|can_view_player(player_id)|
+POL|injury_events|injury_events_update|UPDATE|can_enter_player(player_id)|can_enter_player(player_id)
+POL|submax_hr_tests|submax_delete|DELETE|can_enter_player(player_id)|
+POL|submax_hr_tests|submax_insert|INSERT||can_enter_player(player_id)
+POL|submax_hr_tests|submax_select|SELECT|((player_id = ( SELECT auth.uid() AS uid)) OR (player_id IN ( SELECT lesbare_spieler() AS lesbare_spieler)))|
+POL|submax_hr_tests|submax_update|UPDATE|can_enter_player(player_id)|can_enter_player(player_id)
+COACH_SCHREIBT|injury_notes.injury_notes_insert
+ENTER_REGELN|12
+KOMMENTAR|can_coach_player|Betreut den Athleten (Trainer der Mannschaft, staff_teams, Admin): Lesen (betreute_spieler, load_entries, athlet_gps_tag), Akte-Notiz (injury_notes_insert). Nie fuer Schreibregeln auf Messwerten: dafuer can_enter_player (0161, ath-pow).
+KOMMENTAR|can_enter_player|Darf fuer den Athleten Messwerte eintragen (daily_loads, cmj_tests, submax_hr_tests, injury_events, set_player_position, set_player_meta): Rolle trainer, athletic_trainer oder admin (MANAGER_ROLES, src/lib/auth.ts) UND can_coach_player. Nie null. Jede neue Schreibregel auf Messwerten fragt diese Funktion, nie can_coach_player (0161, ath-pow).
+KOMMENTAR|set_player_position|Setzt profiles.position eines Athleten. Prueft can_enter_player selbst (0161) und schreibt genau eine Spalte. Gibt die Zahl geaenderter Zeilen zurueck: 0 heisst fehlende Berechtigung, unbekannter Athlet oder Ziel ohne Athletenrolle.
+MIGRATION|0161
