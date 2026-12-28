@@ -891,3 +891,20 @@ Questions raised:
 - Kein Widerspruch zu Architektur-/Entscheidungsdokumenten. Checks: `node scripts/check.mjs` mit den Filtern `belege`, `cod-tests`, `staff-zuordnung`, `zyklusflaggen`, `hooks` (alle Skripte, die diese Dateien lesen): je GRUEN. Keine Skripte mit „architektur“/„datenschutz“ im Namen.
 
 Blocked tool calls: none (das Grep-Tool gab es nicht, ich habe `grep` über Bash benutzt)
+
+### CI
+GitHub Actions startet keine Läufe (Abrechnung). Ersatz lokal, 28.12.2026:
+- Datenbank-Hälfte am Aufgabenstand 29e6236: 167 von 167 Migrationen von null, Demodaten, `angriffe.mjs` 1081 Proben, `pruefe.mjs` 0, Schritt-1-Abfrage 35 von 35 true. Bis zum zusammengeführten Stand hat sich unter `supabase/`, `scripts/sicherheit/` und `scripts/datenschutz/` nichts geändert (`git diff --name-only 29e6236 5f0a511`).
+- Code-Hälfte am zusammengeführten Stand 5f0a511 (`review/sammelprobe10` = entwicklung b03883d + 05ff89b): Ergebnis siehe Zeile unten.
+  - tsc exit 0
+  - Teil 0 exit 0
+  - Teil 1/3: 47 von 141 Skripten, 0 rot, 247 s
+  - Teil 1 exit 0
+  - Teil 2/3: 47 von 141 Skripten, 0 rot, 171 s
+  - Teil 2 exit 0
+  - Teil 3/3: 47 von 141 Skripten, 0 rot, 129 s
+  - build exit 0
+  - [exited with code 0]
+
+### Findings routed
+Alle zurückgestellt: ath-as7, ath-bm2, ath-ru7, ath-3af, ath-9rw (h), ath-hrk (c, Rechtsfrage 13). ath-wam und ath-7xd (a) von HG eingeplant.
