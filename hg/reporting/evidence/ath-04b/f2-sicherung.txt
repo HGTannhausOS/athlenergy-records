@@ -1,0 +1,20 @@
+BEGIN
+===== /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-04b/storage/f2-sicherung.sql
+tabelle|public_vor_0155|anon_vor_0155
+public.vbg_consents|f|t
+public.vbg_export_log|f|t
+(2 rows)
+===== /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-04b/storage/f2-fall2.sql
+UPDATE 2
+?column?
+SICHERUNG_0155|public.vbg_consents|{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres,=arwdDxtm/postgres}
+SICHERUNG_0155|public.vbg_export_log|{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres,=arwdDxtm/postgres}
+(2 rows)
+===== /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-04b/storage/f2-sicherung.sql
+tabelle|public_vor_0155|anon_vor_0155
+public.vbg_consents|t|t
+public.vbg_export_log|t|t
+(2 rows)
+ROLLBACK
+
+exit 0

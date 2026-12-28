@@ -1,0 +1,94 @@
+Angelegt mit den echten Aktionen (status:Widerrufszeile:Anzahl): granted:false:3, pending:false:2, revoked:false:2, revoked:true:4
+
+Echte Zeilen: 25 Ergebniszeilen, Summe auffaellig = 0 (erwartet 0)
+  E01 angelegt in der Zukunft                                          geprueft 11  auffaellig 0/0/0
+  E02 Link ohne Anforderer (created_by)                                geprueft  7  auffaellig 0/0/0
+  E03 Link ohne Widerrufslink in der Form der App                      geprueft  7  auffaellig 0/0/0
+  E04 Link mit anderen Zwecken als den vier der App                    geprueft  7  auffaellig 0/0/0
+  E05 Link nicht in der Form der App (43 Zeichen)                      geprueft  7  auffaellig 0/0/0
+  E06 Link-Frist nicht 30 Tage ab Anlage                               geprueft  7  auffaellig 0/0/0
+  E07 offen, aber Erteilt-Felder gesetzt                               geprueft  2  auffaellig 0/0/0
+  E08 offen oder erteilt, aber Widerrufsfelder gesetzt                 geprueft  5  auffaellig 0/0/0
+  E09 zweite Unterschrift unvollstaendig                               geprueft  7  auffaellig 0/0/0
+  E10 Mitzeichnung unvollstaendig                                      geprueft  7  auffaellig 0/0/0
+  E11 erteilt ohne Zeitpunkt (granted_at)                              geprueft  3  auffaellig 0/0/0
+  E12 erteilt ohne Nachweis (IP und Browser leer)                      geprueft  3  auffaellig 0/0/0
+  E13 erste Unterschrift fehlt oder kuerzer als 3 Zeichen              geprueft  3  auffaellig 0/0/0
+  E14 Unterschrift ohne Verhaeltnis                                    geprueft  5  auffaellig 0/0/0
+  E15 Eltern-Einwilligung mit Verhaeltnis selbst                       geprueft  4  auffaellig 0/0/0
+  E16 erteilt ausserhalb der Frist oder vor der letzten Unterschrift   geprueft  3  auffaellig 0/0/0
+  E17 Unterschrift ausserhalb der Frist                                geprueft  7  auffaellig 0/0/0
+  E18 ueber den Link widerrufen, Felder nicht wie die App              geprueft  2  auffaellig 0/0/0
+  E19 ueber den Link widerrufen, ohne Nachweiszeile                    geprueft  2  auffaellig 0/0/0
+  E20 Widerrufszeile nicht widerrufen                                  geprueft  4  auffaellig 0/0/0
+  E21 Widerrufszeile: Zeitpunkte nicht wie die App                     geprueft  4  auffaellig 0/0/0
+  E22 Widerrufszeile: Urheber nicht wie die App                        geprueft  4  auffaellig 0/0/0
+  E23 Widerrufszeile mit Feldern eines Link-Vorgangs                   geprueft  4  auffaellig 0/0/0
+  E24 Widerrufszeile nicht in der Form der App                         geprueft  4  auffaellig 0/0/0
+  Zeilen mit mindestens einer Auffaelligkeit                           geprueft 11  auffaellig 0/0/0
+
+Je Bedingung eine veraenderte echte Zeile (zurueckgerollt):
+  ok     E01 angelegt in der Zukunft: 1/0/0
+  ok     E02 Link ohne Anforderer (created_by): 0/1/0
+  ok     E03 Link ohne Widerrufslink in der Form der App: 0/1/0
+  ok     E04 Link mit anderen Zwecken als den vier der App: 0/1/0
+  ok     E05 Link nicht in der Form der App (43 Zeichen): 1/0/0
+  ok     E06 Link-Frist nicht 30 Tage ab Anlage: 1/0/0
+  ok     E07 offen, aber Erteilt-Felder gesetzt: 1/0/0
+  ok     E08 offen oder erteilt, aber Widerrufsfelder gesetzt: 0/1/0
+  ok     E09 zweite Unterschrift unvollstaendig: 0/0/1
+  ok     E10 Mitzeichnung unvollstaendig: 0/1/0
+  ok     E11 erteilt ohne Zeitpunkt (granted_at): 0/1/0
+  ok     E12 erteilt ohne Nachweis (IP und Browser leer): 0/1/0
+  ok     E13 erste Unterschrift fehlt oder kuerzer als 3 Zeichen: 0/1/0
+  ok     E14 Unterschrift ohne Verhaeltnis: 1/0/0
+  ok     E15 Eltern-Einwilligung mit Verhaeltnis selbst: 1/0/0
+  ok     E16 erteilt ausserhalb der Frist oder vor der letzten Unterschrift: 0/1/0
+  ok     E17 Unterschrift ausserhalb der Frist: 0/1/0
+  ok     E18 ueber den Link widerrufen, Felder nicht wie die App: 0/0/1
+  ok     E19 ueber den Link widerrufen, ohne Nachweiszeile: 0/0/1
+  ok     E20 Widerrufszeile nicht widerrufen: 0/1/0
+  ok     E21 Widerrufszeile: Zeitpunkte nicht wie die App: 0/0/1
+  ok     E22 Widerrufszeile: Urheber nicht wie die App: 0/0/1
+  ok     E23 Widerrufszeile mit Feldern eines Link-Vorgangs: 0/0/1
+  ok     E24 Widerrufszeile nicht in der Form der App: 0/0/1
+
+Angriffe, wie ein Betreuer sie vor 0160 schreiben konnte (zurueckgerollt):
+  erteilte Einwilligung angelegt (wie die Probe): E02 0/1/0, E03 0/1/0, E04 0/1/0, E12 0/1/0
+  offene auf erteilt gesetzt (wie die Probe): E12 0/1/0
+  teilweise unterschriebene auf erteilt gesetzt: nichts auffaellig
+  Widerruf des Vereins geloescht: nichts auffaellig
+  sorgfaeltig nachgebaut: offene auf erteilt mit allen Feldern und Nachweis: nichts auffaellig
+
+Durchgang 3 – Faelschungen ohne Spur in der Abfrage? (zurueckgerollt; evaluateConsent vorher -> nachher)
+  F1a Widerruf ueber den Link zurueckgedreht, Nachweiszeile geloescht
+      Abfrage: nichts auffaellig
+      Export (evaluateConsent): P2 revoked -> granted
+  F1a' dasselbe, Nachweiszeile bleibt
+      Abfrage: nichts auffaellig
+      Export (evaluateConsent): P2 revoked -> revoked
+  F1b erteilte (selbst) einem anderen Athleten derselben Mannschaft zugeschrieben
+      Abfrage: nichts auffaellig
+      Export (evaluateConsent): P7 granted -> missing; Q1 missing -> granted
+  F1b' erteilte (Eltern) einem anderen minderjaehrigen Athleten zugeschrieben
+      Abfrage: nichts auffaellig
+      Export (evaluateConsent): P3 granted -> missing; Q2 missing -> granted
+  N1 Erteilung zeitlich hinter den Widerruf des Vereins geschoben (alle Zeitpunkte der Link-Zeile)
+      Abfrage: nichts auffaellig
+      Export (evaluateConsent): P1 revoked -> granted
+  N2 Widerruf des Vereins vor die Erteilung zurueckdatiert (alle Zeitpunkte der Widerrufszeile)
+      Abfrage: nichts auffaellig
+      Export (evaluateConsent): P1 revoked -> granted
+  N3 Widerruf des Vereins einem anderen Athleten zugeschrieben
+      Abfrage: nichts auffaellig
+      Export (evaluateConsent): P1 revoked -> granted; Q1 missing -> revoked
+  N4 erteilte Einwilligung 60 Tage rueckdatiert (alle Zeitpunkte)
+      Abfrage: nichts auffaellig
+      Export (evaluateConsent): P3 granted -> granted
+  N5 erteilte Einwilligung 2 Minuten nach vorn geschoben, Text wesentlich geaendert 1 s nach der echten Erteilung (supersededAfter 2026-12-28T02:25:06.245Z)
+      Abfrage: nichts auffaellig
+      Export (evaluateConsent): P7 outdated -> granted
+
+Aufgeraeumt: vbg_consents, vbg_controller_settings = 0 0 (vorher 0 0)
+
+alles wie erwartet

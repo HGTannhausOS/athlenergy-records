@@ -463,3 +463,129 @@ Questions raised: keine. Die Wahl von `bekannt` als „alle Spalten“ steht obe
 Blockers: keine.
 Blocked tool calls: keine. Kein Aufruf wurde abgewiesen. Die Datei `src/lib/vbgConsent.ts` habe ich für die Mutante auf der Code-Seite kurz geändert und mit Edit zurückgesetzt, nicht mit git. Das git-Hilfsmittel habe ich nicht versucht.
 Leftovers: Im Scratch-Ordner liegen `mutanten-f5.mjs`, `mutanten-f5.txt` und `mut/M0…M9/`, das Beweismaterial. Im Worktree liegt keine Datei von mir.
+
+## Storage report — ath-04b (Durchgang 3: F1, F2, F3 aus critical-1)
+
+Did:
+- **F3** `supabase/migrations/0160_einwilligung_nur_ueber_link.sql`:
+  - 3e (Funktionen, jetzt Zeilen 406–421): Zusätzlich zur Suche in `prosrc` gilt eine Funktion auch dann als „nennt die Tabelle“, wenn sie laut `pg_depend` an `vbg_consents` oder `vbg_export_log` hängt (`classid = 'pg_proc'`, `refclassid = 'pg_class'`, ohne Filter auf `refobjsubid`). Dazu `string_agg(distinct …)` und ein Kommentar mit Anlass.
+  - Der Kopf (Zeilen 86–101) sagt jetzt, was „nennt“ heißt und was die Prüfung **nicht** sieht: dynamisches SQL, das den Tabellennamen erst zur Laufzeit zusammensetzt, und einen Zugriff über eine zweite Verbindung (dblink, Fremdtabelle). Lokal gezählt: Die Migrationen haben dynamisches SQL nur in einmaligen `do`-Blöcken (0139, 0155, 0160). Gespeicherte Funktionen mit `execute` gibt es nur zwei im Schema `extensions` (Supabase). dblink, postgres_fdw und Fremdtabellen gibt es nicht. Für die echte Datenbank ist das eine Vermutung.
+  - Sonst ist an 0160 nichts geändert. Rückweg und `angriffe.mjs` sind unverändert.
+- **F1** `docs/grosses-update.md`, Abschnitt 0160-A. Die Abfrage selbst ist unverändert, nur der Text ist erweitert.
+  - „Was die Abfrage nicht sieht“ hat neue Punkte:
+    - (a) ein über den Link erklärter Widerruf, der zurückgedreht wurde, mit gelöschter Nachweiszeile. Dazu die Variante, in der die Nachweiszeile bleibt: auch sie ist unsichtbar, der Export bleibt dann aber gesperrt.
+    - (b) eine erteilte Einwilligung, die einem anderen Athleten zugeschrieben wurde.
+    - **neu, gesucht wie verlangt:** gleichmäßig verschobene Zeitpunkte, in drei Formen: den Widerruf des Vereins durch Verschieben aushebeln, über eine Textänderung hinwegschieben, rückdatieren.
+    - **neu:** ein Widerruf des Vereins, der einem anderen Athleten zugeschrieben wurde.
+    - ein Schlusssatz: Alle Punkte konnte vor 0160 jeder Betreuer der Mannschaft schreiben, „überall 0“ heißt nur „keine Zeile sieht anders aus, als die App sie schreibt“.
+  - „Fehlalarme“: (c) E12 durch einen Aufruf von `vbg_purge_consent_proof()`. Bis 0139 durfte das jeder, auch ohne Anmeldung, danach `service_role` und der SQL-Editor. Die Funktion selbst empfiehlt einen regelmäßigen Aufruf per Cron.
+  - Im Absatz „Lokal belegt“ steht jetzt ein Verweis auf diesen Bericht.
+- **F2** `docs/grosses-update.md`:
+  - 2.6: Der Absatz nach der Rückweg-Tabelle nennt beide Fälle des Rückwegs 0155, „nur `anon`“ und „auch PUBLIC“, je mit dem, was offen ist, und woran man es sieht. Die Abhilfe ist in beiden Fällen dieselbe: 0160 noch einmal, mit den dann zu erwartenden Meldungen.
+  - Abschnitt 0160, Rückweg, letzte Ausnahme: dieselbe Unterscheidung, kurz, dazu die neue Abfrage `<!-- abfrage: 0160-sicherung-0155 -->`. Sie liest `rechte_sicherung.vor_0155` und zeigt je VBG-Tabelle, ob dort vor 0155 PUBLIC und `anon` standen. Sie ändert nichts und hat keine Platzhalter.
+  - **Abweichung von critical:** Im Fall „nur `anon`“ (so lokal) bleibt Schritt 1 Zeile 0160 auf **true**. Dort sieht man den Fall nicht, nur in `0160-rechte`. Auf false steht die Zeile erst im Fall „auch PUBLIC“. So steht es jetzt im Fahrplan.
+
+Why:
+- F3: Die Zusage im Kopf („keine Funktion nennt sie“) war an genau einer Stelle schwächer als ihr Wortlaut. `pg_depend` statt `pg_get_functiondef`, weil `pg_get_functiondef` bei Aggregaten abbricht und `prosqlbody` es erst ab PG 14 gibt (die Version der echten Datenbank ist ungeprüft). `pg_depend` hat beide Schwächen nicht. Ohne Filter auf `refobjsubid`, weil Postgres bei einem `update` mit Spalten nur Spaltenzeilen einträgt, keine für die ganze Tabelle (gemessen, siehe Evidence 1).
+- F1: HGs Entscheidung, ob frühere Exporte ohne Einwilligung hinausgingen, baut auf dem Text um die Abfrage (Klasse b). Darum habe ich jeden neuen blinden Fleck an echten Zeilen nachgestellt, mit der Abfrage **und** mit `evaluateConsent`. Ein Punkt kommt nur in die Liste, wenn er beim Export etwas ändert, oder er steht mit dem Satz da, dass er es nicht tut (F1a').
+- F2: Der alte Satz galt nur für den lokalen Fall. Die Abfrage auf die Sicherung lässt HG den Fall **vor** einem Rückweg 0155 erkennen, nicht erst danach.
+
+Interface: unverändert gegenüber Durchgang 1 und 2. Rechte, Regeln und Spaltenfreigabe von 0160 sind gleich, nur die Selbstprüfung bricht in mehr Fällen ab. Neue Fahrplan-Abfrage: `0160-sicherung-0155` (Spalten `tabelle | public_vor_0155 | anon_vor_0155`). Die Abfrage `0160-auffaellig` ist Zeichen für Zeichen dieselbe.
+
+Evidence (alle Dateien in /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-04b/storage/):
+
+1. **Wo Postgres den Rumpf ablegt** (`v6-prosrc.sql` → `v6-prosrc.txt`, zurückgerollt, PG 17.6). Die Behauptung von critical stammte aus der Erinnerung und ist jetzt gemessen:
+   ```
+   PROC|zz_probe_atomic|prosrc=''|prosqlbody_gesetzt=true|prosrc_trifft=false|functiondef_trifft=true
+   PROC|zz_probe_klassisch|prosrc='select count(*) from public.vbg_consents'|prosqlbody_gesetzt=false|prosrc_trifft=true|functiondef_trifft=true
+   DEP|zz_probe_atomic(uuid)|vbg_consents|1|n
+   DEP|zz_probe_atomic(uuid)|vbg_consents|4|n
+   DEP|zz_probe_atomic(uuid)|vbg_consents|7|n
+   ```
+   Eingetragen sind nur Spalten (id, status, granted_at), keine Zeile mit `refobjsubid` 0.
+
+2. **Mutanten der Selbstprüfung, alte gegen neue Fassung** (`mutanten-3.mjs`: die 14 Fälle aus Durchgang 1 und V6–V8 neu. Jeder Fall läuft als Rückweg 0160 + Vorzustand + Migration in einer Transaktion und wird zurückgerollt):
+   - Alte Fassung (`0160-alt.sql` = `git show HEAD:…`, Ausgabe `mutanten-3-alt.txt`), Exit 1:
+     ```
+     FALSCH V6 begin-atomic-Funktion schreibt vbg_consents, authenticated darf sie: laeuft durch (exit 0)
+     FALSCH V7 begin-atomic-Funktion liest token, authenticated darf sie: laeuft durch (exit 0)
+     FALSCH V8 begin-atomic-Funktion leert vbg_export_log (keine Spalte genannt): laeuft durch (exit 0)
+     alt: 3 von 17 Faellen falsch
+     ```
+     Bei jedem der drei endet der Lauf mit „0160: … Selbstpruefung ohne Abweichung.“ F3 ist damit bestätigt.
+   - Neue Fassung, endgültige Datei (`mutanten-3-neu.txt`), Exit 0: „heil: laeuft durch“, M1–M8 und V1–V5 brechen wie vorher ab, und neu:
+     ```
+     ok     V6 …: bricht ab – Funktionen nennen vbg_consents oder vbg_export_log: zz_probe_atomic(uuid). …
+     ok     V7 …: bricht ab – Funktionen nennen vbg_consents oder vbg_export_log: zz_probe_atomic_lies(uuid). …
+     ok     V8 …: bricht ab – Funktionen nennen vbg_consents oder vbg_export_log: zz_probe_atomic_leere(). …
+     neu: alle 17 Faelle wie erwartet
+     ```
+     Die rote Zeile ist jedes Mal die gemeinte Ausnahme von 3e, nicht eine andere Prüfung (Meldungstext gelesen). V8 nennt keine Spalte und wird trotzdem gefunden.
+   - Grenze: Ich habe keinen Fall mit dynamischem SQL gebaut. Den sieht die Prüfung nicht, und so steht es im Kopf.
+
+3. **Geänderte Datei lokal eingespielt, Endzustand = Katalog vorher**:
+   - Katalog vor diesem Durchgang: `katalog-vor-3.txt`. Das ist `katalog.sql` aus Durchgang 1 plus `katalog-3.sql`: Funktionen, die per `pg_depend` an den Tabellen hängen, `zz_`-Funktionen, Größe der Sicherung, Einträge 0158–0160 in `schema_migrations`, Zeilenzahlen.
+   - Die geänderte Datei habe ich zweimal unverändert eingespielt, mit ihrem eigenen `begin … commit` (`einspielen.mjs`), einmal vor und einmal nach der letzten Kommentaränderung: `0160-fuenfter-lauf.txt` und `0160-sechster-lauf.txt`. Beide Läufe: `INSERT 0 0` (keine neue Sicherung), `COMMIT`, „0160: … Selbstpruefung ohne Abweichung.“, Exit 0.
+   - `diff katalog-vor-3.txt katalog-nach-3.txt` und `diff katalog-vor-3.txt katalog-ende-3.txt` sind beide leer. Der Endzustand: Sicherung `vor_0160` 35 Einträge, 0158, 0159 und 0160 eingetragen, 0 Einwilligungen, 0 Exporteinträge, keine `zz_`-Funktion, keine Funktion per `pg_depend` an den Tabellen.
+
+4. **F1, blinde Flecken an echten Zeilen** (`beweis-auffaellig-3.mjs` → `beweis-auffaellig-3.txt`, Exit 0).
+   - Das Skript liest die Abfrage aus `docs/grosses-update.md` hinter der Marke. Die Zeilen legt es mit den echten Aktionen an, wie in Durchgang 1, für zwei weitere Athleten derselben Mannschaft ohne Einwilligung (Q1 volljährig, Q2 minderjährig).
+   - Teile 1–3b wie Durchgang 1, unverändert: echte Zeilen „Summe auffaellig = 0“, 24 von 24 Bedingungen je genau einmal, die fünf Angriffe wie vorher.
+   - Neu, Teil 3c: je eine Fälschung in einer zurückgerollten Transaktion. Dazu `evaluateConsent` (`src/lib/vbgConsent.ts`, über denselben Lader) je betroffenem Athleten, vorher → nachher:
+     ```
+     F1a  Widerruf ueber den Link zurueckgedreht, Nachweiszeile geloescht    Abfrage: nichts auffaellig  Export: P2 revoked -> granted
+     F1a' dasselbe, Nachweiszeile bleibt                                    Abfrage: nichts auffaellig  Export: P2 revoked -> revoked
+     F1b  erteilte (selbst) einem anderen Athleten derselben Mannschaft      Abfrage: nichts auffaellig  Export: P7 granted -> missing; Q1 missing -> granted
+     F1b' erteilte (Eltern) einem anderen minderjaehrigen Athleten          Abfrage: nichts auffaellig  Export: P3 granted -> missing; Q2 missing -> granted
+     N1   Erteilung zeitlich hinter den Widerruf des Vereins geschoben      Abfrage: nichts auffaellig  Export: P1 revoked -> granted
+     N2   Widerruf des Vereins vor die Erteilung zurueckdatiert             Abfrage: nichts auffaellig  Export: P1 revoked -> granted
+     N3   Widerruf des Vereins einem anderen Athleten zugeschrieben         Abfrage: nichts auffaellig  Export: P1 revoked -> granted; Q1 missing -> revoked
+     N4   erteilte Einwilligung 60 Tage rueckdatiert                        Abfrage: nichts auffaellig  Export: P3 granted -> granted
+     N5   2 Minuten nach vorn, Text geaendert 1 s nach der Erteilung        Abfrage: nichts auffaellig  Export: P7 outdated -> granted
+     Aufgeraeumt: vbg_consents, vbg_controller_settings = 0 0 (vorher 0 0)
+     ```
+   - Ursache von N1, N2 und N5 ist der Vergleich in `evaluateConsent` (Zeilen 234–237): Ein Widerruf gilt nur, wenn seine `created_at` mindestens so jung ist wie die der jüngsten erteilten Zeile. Dazu kommt `supersededAfter` gegen `granted_at` (Zeilen 254–258). Die Abfrage prüft Zeitpunkte nur gegeneinander und gegen „jetzt“.
+   - Dass ein rückdatierter Export früher gedeckt aussähe (N4), ist abgeleitet, nicht nachgestellt.
+   - F1(c): `vbg_purge_consent_proof()` habe ich gelesen (0093, Zeilen 110–133: leert IP und Browser erteilter Zeilen, die älter sind als die Frist, Vorgabe 365 Tage). Ebenso den Entzug in 0139 (Zeilen 23 und 134–135). Nicht ausgeführt.
+
+5. **F2, beide Fälle des Rückwegs 0155** (je eine Transaktion, zurückgerollt). `f2-probe.sql` legt als postgres eine offene Einwilligung für einen Athleten aus der Mannschaft eines Physios an. Lokal hat kein Trainer eine `staff_teams`-Zeile, für den Link gelten beide gleich. Dann probt die Datei als Physio (authenticated mit `sub`) und als anon:
+   - Grundlinie, 0160 eingespielt (`f2-grundlinie.txt`). Hier kann die Probe rot werden: Der Physio liest `status` von 1 Zeile, `token` gibt „permission denied“. Schreiben, TRUNCATE und anon gehen alle nicht. `0160-rechte` zeigt die 8 Zeilen aus 0160-D, Schritt 1 Zeile 0160 steht auf t.
+   - Fall 1, Sicherung wie lokal, nur `anon` (`f2-fall1.txt`): Rückweg 0155 „747 Rechte … zurueckgestellt“. `0160-rechte`: `anon` überall t, `authenticated` unverändert, **Schritt 1 Zeile 0160 t**. Probe: Physio liest `token` nicht, anon liest `token` 0 Zeilen (Zeilenschutz), **anon leert `vbg_export_log`: geht**.
+   - Fall 2, Sicherung um `=arwdDxtm/postgres` (PUBLIC, schlimmster Fall) ergänzt, `f2-fall2.sql` (`f2-fall2.txt`): Rückweg 0155 „763 Rechte …“. `0160-rechte`: `public`, `anon` und `authenticated` überall t, auch `link_oder_nachweis_lesen`. **Schritt 1 Zeile 0160 f.** Probe: **Physio liest `token`: 1 Zeile**, „setzt auf erteilt: 0 Zeilen“ (Zeilenschutz), Physio und anon leeren `vbg_export_log`: geht.
+   - Fall 2, danach 0160 noch einmal (`f2-fall2-abhilfe.txt`): 25 Meldungen „0160: <Rolle> verliert … Rechte …, die sie nur ueber PUBLIC, anon oder authenticated hatte“ (gezählt mit `grep -c`), danach „Selbstpruefung ohne Abweichung“. `0160-rechte` steht wie 0160-D, Schritt 1 Zeile 0160 auf t. In der Probe geht alles nicht mehr.
+   - Abfrage `0160-sicherung-0155` (`f2-sicherung.txt`): lokal je Tabelle `public_vor_0155 f | anon_vor_0155 t`, nach dem Ergänzen von PUBLIC `t | t`.
+
+6. **Fahrplan gegen geprüfte Dateien** (`vergleiche-fahrplan-3.mjs`, maschinell):
+   ```
+   0160-auffaellig: gleich wie auffaellig.sql (6111 / 6111 Zeichen)
+   0160-rechte: gleich wie 0160-rechte.sql (1178 / 1178 Zeichen)
+   0160-sicherung-0155: gleich wie f2-sicherung.sql (377 / 377 Zeichen)
+   ```
+
+7. **Prüfläufe aus dem Brief** (nach allen Änderungen):
+   - `node scripts/test-migrations.mjs` → `OK – 485 Pruefungen gruen (160 Migrationen)` (`lauf-3-test-migrations.txt`).
+   - `node scripts/test-sicherheit.mjs` → `OK – 10 Pruefungen gruen` (`lauf-3-test-sicherheit.txt`).
+   - `scripts/stack-env.sh node scripts/sicherheit/angriffe.mjs` → `OK – 382 Proben`, 383 Zeilen, `diff` gegen den Lauf aus Durchgang 2 leer (`lauf-3-angriffe.txt`).
+   - `scripts/stack-env.sh node scripts/datenschutz/pruefe.mjs` → Exit 0, „Q0.4 Fingerabdruck gleich – alle Konstruktionen zurueckgerollt.“ (`lauf-3-pruefe.txt`). Gegen Durchgang 2 unterscheiden sich nur Kennungen (Athlet, Athletin, Mannschaft in Q3) und die Fingerabdrücke `profiles_team` und `grants`. Alle Zahlen sind gleich.
+     - Die Demodaten wurden zwischen den Durchgängen neu angelegt. Das war nicht dieser Durchgang: Ich habe nichts angelegt, und Q0.2 ist in meinem Lauf gleich Q0.3.
+     - Einen Fingerabdruck vor meinem Einspielen von 0160 habe ich nicht genommen. Was 0160 anfasst, deckt der Katalogvergleich unter 3 ab.
+   - Zusätzlich, nicht im Brief, weil das Skript 0160 liest (Backend 2): `node scripts/test-vbg-consent.mjs` → `vbg-consent: 66 Tests OK`.
+   - Nicht gelaufen (Brief): `check.mjs`, `tsc`, `next build`.
+
+Questions raised:
+- **Befund-Vorschlag, Klasse b** (Größe S, Datei `docs/grosses-update.md`; im Diff schon behoben, nur zur Einordnung): Die neuen blinden Flecken N1–N5 sind schwerer als die aus F1. Bei N1 und N2 wird ein Widerruf des Vereins ohne gelöschte Zeile wirkungslos. Ein Betreuer konnte das vor 0160 mit einem einzigen `update` der Zeitpunkte schreiben. Nach 0160 geht das über die Schnittstelle nicht mehr (`angriffe.mjs`, „setzt eine offene Einwilligung auf erteilt“ und „Widerruf loeschen“ abgewehrt; eine Zeitpunkt-Probe gibt es dort nicht, aber authenticated hat kein UPDATE-Recht, `0160-rechte` `spalten_schreiben f`).
+- Für HG (Art. 9, Vermutung, nicht prüfbar): Die einzige Stelle, an der verschobene oder umgehängte Zeilen eine Spur hinterließen, wäre ein älterer Stand der Datenbank (Sicherung oder Zeitpunkt-Wiederherstellung bei Supabase), falls es ihn für HGs Projekt gibt. Ein Vergleich dort sähe, was die Abfrage nicht sieht. Ich habe das weder gebaut noch geprüft. Ob es so einen Stand gibt und ob ein Vergleich die Mühe lohnt, entscheidet HG.
+- Befund-Vorschlag, Klasse h (Größe S, Datei `supabase/migrations/0160_einwilligung_nur_ueber_link.sql` 3e): Dynamisches SQL in einer Funktion bleibt unsichtbar. Abhilfe wäre, jede Funktion außerhalb der Systemschemata mit `execute` im Rumpf zu melden. Lokal träfe das die zwei Supabase-Funktionen in `extensions`. Die müsste man ausnehmen, oder HG prüft sie einmal. Nicht gebaut: Heute gibt es keine solche Funktion in `public`, und es wäre eine neue Ausnahmeliste.
+- Bestätigt aus Backend 2: Die Liste `lesbar` in der Selbstprüfung von 0160 ist eine dritte Abschrift der Freigabe (Klasse h). Nicht angefasst.
+
+Blockers: none
+
+Blocked tool calls: none. Kein Aufruf wurde von einer Berechtigung, einem Hook oder der Sandbox abgewiesen, und keine Ausgabe hat eine Meldung des secret-guard ausgelöst. `angriffe.mjs` habe ich weder gelesen noch geändert, nur ausgeführt. Ein eigener Fehler, keine Abweisung: Die erste Fassung von `v6-prosrc.sql` scheiterte an `text || "char"`, die erste von `f2-probe.sql` fand keinen Trainer in `staff_teams`. Beide liefen zurückgerollt, ich habe sie korrigiert und noch einmal laufen lassen.
+
+Leftovers:
+- Im Scratch-Ordner liegen aus diesem Durchgang, nichts davon gelöscht: `katalog-3.sql`, `katalog-vor-3.txt`, `katalog-nach-3.txt`, `katalog-ende-3.txt`, `0160-alt.sql`, `mutanten-3.mjs`, `mutanten-3-alt.txt`, `mutanten-3-neu.txt`, `mutante-3-alt.sql`, `mutante-3-alt-vorher.sql`, `mutante-3-neu.sql`, `mutante-3-neu-vorher.sql`, `v6-prosrc.sql`, `v6-prosrc.txt`, `dynamisch.sql`, `dynamisch.txt`, `einspielen.mjs`, `0160-fuenfter-lauf.txt`, `0160-sechster-lauf.txt`, `beweis-auffaellig-3.mjs`, `beweis-auffaellig-3.txt`, `f2-fall2.sql`, `f2-probe.sql`, `f2-rollen.sql`, `f2-sicherung.sql`, `f2-sicherung.txt`, `f2-grundlinie.txt`, `f2-fall1.txt`, `f2-fall2.txt`, `f2-fall2-abhilfe.txt`, `vergleiche-fahrplan-3.mjs`, `lauf-3-test-migrations.txt`, `lauf-3-test-sicherheit.txt`, `lauf-3-angriffe.txt`, `lauf-3-pruefe.txt` und `storage-3.md`.
+- **Überschrieben:** `beweis-angelegt.json` aus Durchgang 1. `beweis-auffaellig-3.mjs` schreibt unter demselben Namen. Die Datei enthält nur die Kennungen der Demo-Athleten des jeweiligen Laufs. Ist sie schon in `evidence/ath-04b` übernommen (F4), gilt die dortige Fassung.
+- Für den Lead (wie F4): Beleg für diesen Durchgang sind mindestens `mutanten-3.mjs`, `mutanten-3-alt.txt`, `mutanten-3-neu.txt`, `v6-prosrc.txt`, `beweis-auffaellig-3.mjs`, `beweis-auffaellig-3.txt`, `f2-*.txt`, `f2-probe.sql`, `f2-fall2.sql`, `katalog-vor-3.txt` und `katalog-ende-3.txt`. Darin stehen nur Demodaten und Kennungen von Demo-Konten.
+- Geänderte Repo-Dateien, nicht committet: `supabase/migrations/0160_einwilligung_nur_ueber_link.sql` und `docs/grosses-update.md`.
+- Lokale Datenbank: 0160 eingespielt, Katalog wie vor diesem Durchgang. Kein Reset, keine Probezeile übrig (0 Einwilligungen, 0 Vereinsangaben).
+

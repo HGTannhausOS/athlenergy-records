@@ -1,0 +1,113 @@
+BEGIN
+===== /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-04b/storage/f2-fall2.sql
+UPDATE 2
+?column?
+SICHERUNG_0155|public.vbg_consents|{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres,=arwdDxtm/postgres}
+SICHERUNG_0155|public.vbg_export_log|{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres,=arwdDxtm/postgres}
+(2 rows)
+===== /Users/lukaslue/orca/workspaces/athlenergy/ath-04b/supabase/rueckweg/0155_rueckweg.sql
+SET
+SET
+DO
+===== /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-04b/storage/reset-pfad.sql
+RESET
+RESET
+===== /Users/lukaslue/orca/workspaces/athlenergy/ath-04b/supabase/migrations/0160_einwilligung_nur_ueber_link.sql
+SET
+DO
+CREATE SCHEMA
+REVOKE
+CREATE TABLE
+ALTER TABLE
+REVOKE
+INSERT 0 0
+DO
+DROP POLICY
+DROP POLICY
+REVOKE
+REVOKE
+GRANT
+GRANT
+DO
+===== /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-04b/storage/reset-pfad.sql
+RESET
+RESET
+===== /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-04b/storage/fahrplan-0160-rechte.sql
+tabelle|rolle|tabelle_lesen|tabelle_schreiben|spalten_schreiben|stand_lesen|link_oder_nachweis_lesen|regeln
+public.vbg_consents|anon|f|f|f|f|f|vbg_consents_select:SELECT
+public.vbg_consents|authenticated|f|f|f|t|f|vbg_consents_select:SELECT
+public.vbg_consents|public|f|f|f|f|f|vbg_consents_select:SELECT
+public.vbg_consents|service_role|t|t|t|t|t|vbg_consents_select:SELECT
+public.vbg_export_log|anon|f|f|f|||vbg_export_log_select:SELECT
+public.vbg_export_log|authenticated|t|f|f|||vbg_export_log_select:SELECT
+public.vbg_export_log|public|f|f|f|||vbg_export_log_select:SELECT
+public.vbg_export_log|service_role|t|t|t|||vbg_export_log_select:SELECT
+(8 rows)
+===== /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-04b/storage/schritt1-0160.sql
+migration|da
+0159|t
+0160|t
+(2 rows)
+===== /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-04b/storage/f2-probe.sql
+?column?
+SICHERUNG_0155|public.vbg_consents|{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres,=arwdDxtm/postgres}
+SICHERUNG_0155|public.vbg_export_log|{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres,=arwdDxtm/postgres}
+(2 rows)
+?column?
+ACL|vbg_consents|{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres}
+ACL|vbg_export_log|{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres,authenticated=r/postgres}
+(2 rows)
+set_config|set_config
+ec6cab5f-df3e-4c27-b0f4-2961ceb42581|00e9cebc-1ab4-4767-9bbf-17de6054b793
+(1 row)
+INSERT 0 1
+DO
+?column?
+ROLLE|postgres
+(1 row)
+ROLLBACK
+[stderr] NOTICE:  0155-Rueckweg: 763 Rechte von anon und PUBLIC zurueckgestellt, 0 Vergaben aus Schritt 3 zurueckgenommen, 0 gesicherte Objekte gibt es nicht mehr.
+[stderr] NOTICE:  0155-Rueckweg: anon und PUBLIC wieder wie vor 0155, keine Vergabe aus Schritt 3 steht mehr.
+[stderr] NOTICE:  0160: vorher Regeln vbg_consents.vbg_consents_select, vbg_export_log.vbg_export_log_select
+[stderr] NOTICE:  schema "rechte_sicherung" already exists, skipping
+[stderr] NOTICE:  relation "vor_0160" already exists, skipping
+[stderr] NOTICE:  schema "pg_temp" does not exist, skipping
+[stderr] NOTICE:  table "vor_0160_genannt" does not exist, skipping
+[stderr] NOTICE:  table "vor_0160_regeln" does not exist, skipping
+[stderr] NOTICE:  policy "vbg_consents_write" for relation "public.vbg_consents" does not exist, skipping
+[stderr] NOTICE:  policy "vbg_export_log_insert" for relation "public.vbg_export_log" does not exist, skipping
+[stderr] NOTICE:  table "nach_0160_rechte" does not exist, skipping
+[stderr] NOTICE:  0160: authenticator verliert 148 Rechte auf vbg_consents/vbg_export_log, die sie nur ueber PUBLIC, anon oder authenticated hatte.
+[stderr] NOTICE:  0160: dashboard_user verliert 148 Rechte auf vbg_consents/vbg_export_log, die sie nur ueber PUBLIC, anon oder authenticated hatte.
+[stderr] NOTICE:  0160: pg_checkpoint verliert 148 Rechte auf vbg_consents/vbg_export_log, die sie nur ueber PUBLIC, anon oder authenticated hatte.
+[stderr] NOTICE:  0160: pg_create_subscription verliert 148 Rechte auf vbg_consents/vbg_export_log, die sie nur ueber PUBLIC, anon oder authenticated hatte.
+[stderr] NOTICE:  0160: pg_database_owner verliert 148 Rechte auf vbg_consents/vbg_export_log, die sie nur ueber PUBLIC, anon oder authenticated hatte.
+[stderr] NOTICE:  0160: pg_execute_server_program verliert 148 Rechte auf vbg_consents/vbg_export_log, die sie nur ueber PUBLIC, anon oder authenticated hatte.
+[stderr] NOTICE:  0160: pg_maintain verliert 146 Rechte auf vbg_consents/vbg_export_log, die sie nur ueber PUBLIC, anon oder authenticated hatte.
+[stderr] NOTICE:  0160: pg_monitor verliert 148 Rechte auf vbg_consents/vbg_export_log, die sie nur ueber PUBLIC, anon oder authenticated hatte.
+[stderr] NOTICE:  0160: pg_read_all_data verliert 113 Rechte auf vbg_consents/vbg_export_log, die sie nur ueber PUBLIC, anon oder authenticated hatte.
+[stderr] NOTICE:  0160: pg_read_all_settings verliert 148 Rechte auf vbg_consents/vbg_export_log, die sie nur ueber PUBLIC, anon oder authenticated hatte.
+[stderr] NOTICE:  0160: pg_read_all_stats verliert 148 Rechte auf vbg_consents/vbg_export_log, die sie nur ueber PUBLIC, anon oder authenticated hatte.
+[stderr] NOTICE:  0160: pg_read_server_files verliert 148 Rechte auf vbg_consents/vbg_export_log, die sie nur ueber PUBLIC, anon oder authenticated hatte.
+[stderr] NOTICE:  0160: pg_signal_backend verliert 148 Rechte auf vbg_consents/vbg_export_log, die sie nur ueber PUBLIC, anon oder authenticated hatte.
+[stderr] NOTICE:  0160: pg_stat_scan_tables verliert 148 Rechte auf vbg_consents/vbg_export_log, die sie nur ueber PUBLIC, anon oder authenticated hatte.
+[stderr] NOTICE:  0160: pg_use_reserved_connections verliert 148 Rechte auf vbg_consents/vbg_export_log, die sie nur ueber PUBLIC, anon oder authenticated hatte.
+[stderr] NOTICE:  0160: pg_write_all_data verliert 76 Rechte auf vbg_consents/vbg_export_log, die sie nur ueber PUBLIC, anon oder authenticated hatte.
+[stderr] NOTICE:  0160: pg_write_server_files verliert 148 Rechte auf vbg_consents/vbg_export_log, die sie nur ueber PUBLIC, anon oder authenticated hatte.
+[stderr] NOTICE:  0160: pgbouncer verliert 148 Rechte auf vbg_consents/vbg_export_log, die sie nur ueber PUBLIC, anon oder authenticated hatte.
+[stderr] NOTICE:  0160: supabase_auth_admin verliert 148 Rechte auf vbg_consents/vbg_export_log, die sie nur ueber PUBLIC, anon oder authenticated hatte.
+[stderr] NOTICE:  0160: supabase_etl_admin verliert 113 Rechte auf vbg_consents/vbg_export_log, die sie nur ueber PUBLIC, anon oder authenticated hatte.
+[stderr] NOTICE:  0160: supabase_functions_admin verliert 148 Rechte auf vbg_consents/vbg_export_log, die sie nur ueber PUBLIC, anon oder authenticated hatte.
+[stderr] NOTICE:  0160: supabase_privileged_role verliert 148 Rechte auf vbg_consents/vbg_export_log, die sie nur ueber PUBLIC, anon oder authenticated hatte.
+[stderr] NOTICE:  0160: supabase_read_only_user verliert 113 Rechte auf vbg_consents/vbg_export_log, die sie nur ueber PUBLIC, anon oder authenticated hatte.
+[stderr] NOTICE:  0160: supabase_replication_admin verliert 148 Rechte auf vbg_consents/vbg_export_log, die sie nur ueber PUBLIC, anon oder authenticated hatte.
+[stderr] NOTICE:  0160: supabase_storage_admin verliert 148 Rechte auf vbg_consents/vbg_export_log, die sie nur ueber PUBLIC, anon oder authenticated hatte.
+[stderr] NOTICE:  0160: Schreibregeln weg; PUBLIC und anon ohne Rechte; authenticated liest vbg_consents nur in 21 Spalten (ohne token, revoke_token, proof_ip, proof_user_agent) und vbg_export_log; service_role unveraendert; Selbstpruefung ohne Abweichung.
+[stderr] NOTICE:  F2|Physio liest status: 1 Zeilen
+[stderr] NOTICE:  F2|Physio liest token: permission denied
+[stderr] NOTICE:  F2|Physio setzt auf erteilt: permission denied
+[stderr] NOTICE:  F2|Physio leert vbg_export_log: permission denied
+[stderr] NOTICE:  F2|anon liest token: permission denied
+[stderr] NOTICE:  F2|anon leert vbg_export_log: permission denied
+
+exit 0

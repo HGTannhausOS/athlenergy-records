@@ -1,0 +1,19 @@
+BEGIN
+===== /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-04b/storage/v6-prosrc.sql
+CREATE FUNCTION
+CREATE FUNCTION
+?column?
+PROC|zz_probe_atomic|prosrc=''|prosqlbody_gesetzt=true|prosrc_trifft=false|functiondef_trifft=true
+PROC|zz_probe_klassisch|prosrc='select count(*) from public.vbg_consents'|prosqlbody_gesetzt=false|prosrc_trifft=true|functiondef_trifft=true
+(2 rows)
+?column?
+DEP|zz_probe_atomic(uuid)|vbg_consents|1|n
+DEP|zz_probe_atomic(uuid)|vbg_consents|4|n
+DEP|zz_probe_atomic(uuid)|vbg_consents|7|n
+(3 rows)
+?column?
+VERSION|17.6
+(1 row)
+ROLLBACK
+
+exit 0

@@ -1,0 +1,71 @@
+BEGIN
+===== /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-04b/storage/katalog.sql
+----- KATALOG
+?column?
+REL|vbg_consents|{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres}
+REL|vbg_export_log|{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres,authenticated=r/postgres}
+(2 rows)
+?column?
+ATT|vbg_consents.created_at|{authenticated=r/postgres}
+ATT|vbg_consents.created_by|{authenticated=r/postgres}
+ATT|vbg_consents.granted_at|{authenticated=r/postgres}
+ATT|vbg_consents.guardian2_at|{authenticated=r/postgres}
+ATT|vbg_consents.guardian2_name|{authenticated=r/postgres}
+ATT|vbg_consents.guardian2_relation|{authenticated=r/postgres}
+ATT|vbg_consents.id|{authenticated=r/postgres}
+ATT|vbg_consents.minor_cosign_at|{authenticated=r/postgres}
+ATT|vbg_consents.minor_cosign_name|{authenticated=r/postgres}
+ATT|vbg_consents.player_id|{authenticated=r/postgres}
+ATT|vbg_consents.purposes|{authenticated=r/postgres}
+ATT|vbg_consents.revoked_at|{authenticated=r/postgres}
+ATT|vbg_consents.revoked_by|{authenticated=r/postgres}
+ATT|vbg_consents.revoked_note|{authenticated=r/postgres}
+ATT|vbg_consents.scope|{authenticated=r/postgres}
+ATT|vbg_consents.signer_name|{authenticated=r/postgres}
+ATT|vbg_consents.signer_relation|{authenticated=r/postgres}
+ATT|vbg_consents.sole_custody|{authenticated=r/postgres}
+ATT|vbg_consents.status|{authenticated=r/postgres}
+ATT|vbg_consents.text_id|{authenticated=r/postgres}
+ATT|vbg_consents.token_expires_at|{authenticated=r/postgres}
+(21 rows)
+?column?
+POL|vbg_consents|vbg_consents_select|SELECT|{public}|(can_view_player(player_id) AND ((player_id IS DISTINCT FROM auth.uid()) OR (scope <> 'guardian'::text)))|
+POL|vbg_export_log|vbg_export_log_select|SELECT|{public}|is_strict_admin()|
+(2 rows)
+?column?
+EFF|public.vbg_consents|anon|-|spalten_select=0|spalten_ins_upd=0
+EFF|public.vbg_consents|authenticated|-|spalten_select=21|spalten_ins_upd=0
+EFF|public.vbg_consents|postgres|DELETE,INSERT,MAINTAIN,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE|spalten_select=25|spalten_ins_upd=50
+EFF|public.vbg_consents|public|-|spalten_select=0|spalten_ins_upd=0
+EFF|public.vbg_consents|service_role|DELETE,INSERT,MAINTAIN,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE|spalten_select=25|spalten_ins_upd=50
+EFF|public.vbg_export_log|anon|-|spalten_select=0|spalten_ins_upd=0
+EFF|public.vbg_export_log|authenticated|SELECT|spalten_select=8|spalten_ins_upd=0
+EFF|public.vbg_export_log|postgres|DELETE,INSERT,MAINTAIN,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE|spalten_select=8|spalten_ins_upd=16
+EFF|public.vbg_export_log|public|-|spalten_select=0|spalten_ins_upd=0
+EFF|public.vbg_export_log|service_role|DELETE,INSERT,MAINTAIN,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE|spalten_select=8|spalten_ins_upd=16
+(10 rows)
+?column?
+FN|vbg_purge_consent_proof|{postgres=X/postgres}
+(1 row)
+----- ENDE
+===== /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-04b/storage/katalog-3.sql
+----- FUNKTIONEN
+?column?
+(0 rows)
+?column?
+(0 rows)
+?column?
+SICHERUNG|35
+(1 row)
+?column?
+MIGRATION|0158
+MIGRATION|0159
+MIGRATION|0160
+(3 rows)
+?column?
+ZEILEN|vbg_consents=0|vbg_export_log=0
+(1 row)
+----- ENDE FUNKTIONEN
+ROLLBACK
+
+exit 0

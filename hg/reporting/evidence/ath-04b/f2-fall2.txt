@@ -1,0 +1,58 @@
+BEGIN
+===== /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-04b/storage/f2-fall2.sql
+UPDATE 2
+?column?
+SICHERUNG_0155|public.vbg_consents|{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres,=arwdDxtm/postgres}
+SICHERUNG_0155|public.vbg_export_log|{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres,=arwdDxtm/postgres}
+(2 rows)
+===== /Users/lukaslue/orca/workspaces/athlenergy/ath-04b/supabase/rueckweg/0155_rueckweg.sql
+SET
+SET
+DO
+===== /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-04b/storage/reset-pfad.sql
+RESET
+RESET
+===== /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-04b/storage/fahrplan-0160-rechte.sql
+tabelle|rolle|tabelle_lesen|tabelle_schreiben|spalten_schreiben|stand_lesen|link_oder_nachweis_lesen|regeln
+public.vbg_consents|anon|t|t|t|t|t|vbg_consents_select:SELECT
+public.vbg_consents|authenticated|t|t|t|t|t|vbg_consents_select:SELECT
+public.vbg_consents|public|t|t|t|t|t|vbg_consents_select:SELECT
+public.vbg_consents|service_role|t|t|t|t|t|vbg_consents_select:SELECT
+public.vbg_export_log|anon|t|t|t|||vbg_export_log_select:SELECT
+public.vbg_export_log|authenticated|t|t|t|||vbg_export_log_select:SELECT
+public.vbg_export_log|public|t|t|t|||vbg_export_log_select:SELECT
+public.vbg_export_log|service_role|t|t|t|||vbg_export_log_select:SELECT
+(8 rows)
+===== /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-04b/storage/schritt1-0160.sql
+migration|da
+0159|t
+0160|f
+(2 rows)
+===== /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-04b/storage/f2-probe.sql
+?column?
+SICHERUNG_0155|public.vbg_consents|{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres,=arwdDxtm/postgres}
+SICHERUNG_0155|public.vbg_export_log|{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres,=arwdDxtm/postgres}
+(2 rows)
+?column?
+ACL|vbg_consents|{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres,=arwdDxtm/postgres,anon=arwdDxtm/postgres}
+ACL|vbg_export_log|{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres,authenticated=r/postgres,=arwdDxtm/postgres,anon=arwdDxtm/postgres}
+(2 rows)
+set_config|set_config
+ec6cab5f-df3e-4c27-b0f4-2961ceb42581|00e9cebc-1ab4-4767-9bbf-17de6054b793
+(1 row)
+INSERT 0 1
+DO
+?column?
+ROLLE|postgres
+(1 row)
+ROLLBACK
+[stderr] NOTICE:  0155-Rueckweg: 763 Rechte von anon und PUBLIC zurueckgestellt, 0 Vergaben aus Schritt 3 zurueckgenommen, 0 gesicherte Objekte gibt es nicht mehr.
+[stderr] NOTICE:  0155-Rueckweg: anon und PUBLIC wieder wie vor 0155, keine Vergabe aus Schritt 3 steht mehr.
+[stderr] NOTICE:  F2|Physio liest status: 1 Zeilen
+[stderr] NOTICE:  F2|Physio liest token: 1 Zeilen
+[stderr] NOTICE:  F2|Physio setzt auf erteilt: 0 Zeilen
+[stderr] NOTICE:  F2|Physio leert vbg_export_log: geht
+[stderr] NOTICE:  F2|anon liest token: 0 Zeilen
+[stderr] NOTICE:  F2|anon leert vbg_export_log: geht
+
+exit 0
