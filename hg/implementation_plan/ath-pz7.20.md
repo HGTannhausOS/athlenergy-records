@@ -1,72 +1,71 @@
 # Implementation Plan — ath-pz7.20
 
 ## Task
-Mit dem ersten eingetragenen Satz meldet das Gerät „Training läuft“. Betreuer können den Tag bis Tagesende (Berlin) nicht leeren, überschreiben oder löschen. Verwirft der Athlet das Training, fällt die Sperre sofort weg. Behebt ath-kay.
+Sobald ein Athlet an einer Übung etwas eintippt, meldet das Gerät „begonnen“. Betreuer können diese Übung nicht entfernen, tauschen oder löschen und den Tag nicht leeren, überschreiben oder löschen, bis gespeichert oder verworfen ist, sonst bis Tagesende (Berlin). Nicht begonnene Übungen bleiben änderbar. Behebt ath-kay.
 
 ## Context
-- **HG 27.12.2026:** „Beginn beim ersten Satz melden“, bis Tagesende; ohne Netz fehlt der Schutz (benannt). **HG 28.12.2026:** „Sperre fällt sofort weg (Recommended)“; ohne Netz bis Tagesende. **Nachtlauf:** „Ja, nach der Gegenprüfung (Recommended)“; Gate B bei HG.
-- **Eine Antwort, eine Stelle:** `src/lib/blocks/belegung.ts` (`tagesBelegung`, `erfasst`) sagt, ob ein Tag gesperrt ist; alle Lösch- und Überschreibwege fragen sie. Die Anzeige im Block kommt aus `block_week_cells.has_logs` (0157), sie muss dasselbe sagen.
-- Die Sätze liegen bis „Training speichern“ nur im Browser (`TrainingDayView.tsx`, Entwurf).
-- **HG 28.12.2026 (Dialog), Frage F4:** „Nur begonnene sperren (Recommended)“: Übungen mit eingetippten Sätzen sind gesperrt, alle anderen kann der Betreuer weiter tauschen und entfernen. Umsetzung: Festlegung 11.
-- **Planprüfung** (critical, deep, concerns, 13 Befunde, `evidence/ath-pz7.20/planpruefung-1.md`): übernommen im Abschnitt „Festlegungen“ unten; er gilt vor den Aufgaben, wo beide sich widersprechen.
-- **Nicht dabei:** Betreuer, die stellvertretend eintragen, melden keinen Beginn. Anzeige „trainiert gerade“ für Betreuer: nicht beauftragt.
-- `day_id` hängt per Kaskade an `training_days`: Der Marker verschwindet mit dem Tag.
-- Baut auf ath-laz.1 auf (dieselbe Datei `TrainingDayView.tsx`).
+- **HG 27.12.2026:** „Beginn beim ersten Satz melden“, bis Tagesende; ohne Netz fehlt der Schutz (benannt). **HG 28.12.2026:** „Sperre fällt sofort weg (Recommended)“ beim Verwerfen; „Nur begonnene sperren (Recommended)“ (F4). **Nachtlauf:** „Ja, nach der Gegenprüfung (Recommended)“; Gate B bei HG.
+- **Eine Antwort, eine Stelle:** `src/lib/blocks/belegung.ts` sagt, was gesperrt ist; alle Lösch- und Überschreibwege fragen sie. Die Anzeige im Block kommt aus `block_week_cells` (0157) und muss dasselbe sagen.
+- Die Sätze liegen bis „Training speichern“ nur im Browser (`TrainingDayView.tsx`, Entwurf; Regeln in `lib/training/entwuerfe.ts` und `slotStand`).
+- **Planprüfungen:** Runde 1 (deep, 13 Befunde) und Runde 2 (deep, 9 Befunde: 4 a, 5 h, keine Frage an HG), `evidence/ath-pz7.20/planpruefung-1.md` und `-2.md`. Beide sind hier eingearbeitet; dieser Text ersetzt die früheren „Festlegungen“.
+- **Nicht dabei:** Betreuer, die stellvertretend eintragen, melden nichts. Anzeige „trainiert gerade“: nicht beauftragt.
 
 ## Overall goal
 Ein begonnenes Training geht nicht verloren, weil ein Betreuer gleichzeitig plant.
 
-## Festlegungen aus der Planprüfung
-1. **Datum der Sperre (F1):** die Berliner Zeit der **Meldung**, gesetzt von der Datenbank, nicht vom Gerät schreibbar; nie das Datum der Einheit. Sonst wäre ein nachgeholter Tag nie gesperrt.
-2. **Zwei Migrationen (F2):** Tabelle und Rechte vor dem Code; `block_week_cells` als eigene Datei nach 0157, mit Vorprüfung auf dessen Rumpf. Fahrplan: nach jedem erneuten 0157 noch einmal.
-3. **Begonnen ist nicht erledigt (F3):** eigene Angabe neben `has_logs`; die Zelle ist gesperrt, zählt aber nicht als „✓“ und nicht in „erledigt“. Sie sieht aus wie heute „befüllt“.
-4. **Melden über einen Route Handler** mit kurzer Frist, nicht als Server-Aktion (F5: Aktionen warten hintereinander, „Speichern“ hinge an der Meldung). Zurücknehmen wartet auf eine laufende Meldung.
-5. **Aufräumen (F6, F12):** nur nach erfolgreichem Speichern, nur im Athletenweg, mit dem Zugang des Athleten; „alt“ heißt Meldedatum vor heute, auch beim Melden. Keine Uhrzeit speichern. Verwerfen auf einem Gerät gibt auch bei Sätzen auf einem zweiten frei (Grenze, benannt).
-6. **Neu melden** je Trainingstag und Berliner Datum (F7); wiederhergestellter Entwurf nur, wenn der Tag heute trainierbar ist.
-7. **Rechte (F8):** `with check` bei Anlegen und Ändern gegen den eigenen Plan; lesen nur Athlet und `can_manage_player`; `anon` und PUBLIC ausdrücklich nichts; künftige Tage lehnt der Server ab.
-8. **Belegung (F9):** eigene Menge `begonnen`, auch bei einem Tag ohne Übungen; Wortlaut in den gemeinsamen Helfern, nennt den Ausweg.
-9. **Kontrollen (F10):** kein `current_date` (statische Regel), Proben mit Zeile in der fremden Mannschaft, Abschnitt 8 von `angriffe.mjs` um die neue Quelle, `heute` einspeisbar, Melderegel in `lib/` mit Test.
-10. Fehler von `block_week_cells` lesen statt leerer Zellen (F13, mitgenommen).
-11. **Beginn je Übung (HG, F4):** Gemeldet wird je Plan-Übung beim ersten Satz oder der ersten Notiz (`training_exercise_id`, Löschen kaskadiert); der Tag ist gesperrt, sobald eine seiner Übungen begonnen ist. Eine begonnene Übung ist gesperrt wie eine mit Einträgen: in `uebungenMitEintraegen` und `katalogUebungErfasst`, also auch bei `removeExerciseFromDay`, `removeTrainingExercise`, `deleteExercise` im Katalog. **Tauschen** (`tauschePlanUebung`) ist bei gespeicherten Sätzen heute erlaubt; bei nur begonnenen lehnt es ab, weil die eingetippten Sätze sonst unter der neuen Übung stünden. Nur Dauer oder Anstrengung eingetippt: keine Übung begonnen, keine Sperre (Grenze, benannt).
-12. Verwerfen und erfolgreiches Speichern nehmen alle Beginne des Tages zurück; ein geleerter einzelner Satz nimmt nichts zurück (bis Tagesende, wie HGs Regel ohne Netz).
+## Regeln (für alle Rollen)
+1. **Begonnen** heißt: Die Übung trägt ungespeicherte echte Eingabe, also einen Satz oder eine Notiz, der oder die vom Gespeicherten abweicht (`satzUnveraendert`, `notizUnveraendert`, dieselbe Antwort wie `traegtEchteEingabe`). Auch, wenn die Übung schon gespeicherte Sätze hat. Kein Warm-up. Nur Dauer oder Anstrengung: keine Übung begonnen (Grenze).
+2. **Ein Beginn gehört zu einer Übung.** Ein Tag ist begonnen, wenn eine seiner Übungen begonnen ist. Er gilt am Berliner Tag der **Meldung**, den die Datenbank setzt, nie am Datum der Einheit.
+3. **`erfasst` heißt weiter „gesperrt“ und enthält das Begonnene.** `begonnen ⊆ erfasst` dient nur dem Wortlaut. Ebenso bei `uebungenMitEintraegen` und `katalogUebungErfasst`.
+4. **Begonnen ist nicht erledigt:** In `block_week_cells` eine eigene Angabe neben `has_logs`; die Zelle ist gesperrt, zählt nicht als „✓“ und nicht in „erledigt“ und sieht aus wie heute „befüllt“.
+5. **Zurückgenommen** wird nur: beim Verwerfen und nach erfolgreichem Speichern im Athletenweg, je alle Beginne des Tages; dabei auch eigene von früheren Tagen. Danach meldet das Gerät sofort alle Übungen neu, die noch begonnen sind (Speichern endete offen, weitergetippt).
+6. **Nicht zurückgenommen** wird bei gescheitertem Speichern, beim Speichern durch Betreuer, beim Aufräumen alter Entwürfe, beim Abmelden (danach fehlt der Zugang) und beim Leeren eines einzelnen Satzes. Die Sperre endet dann um Mitternacht.
+7. **Grenzen, benannt:** ohne Netz kein Schutz; Speichern oder Verwerfen auf einem Gerät gibt auch frei, was ein zweites noch hält, bis dort wieder getippt wird; ein im Vollbild getippter, nicht bestätigter Satz zählt noch nicht.
 
 ## Agent tasks
 ### Storage
-1. Migration **0162**: Tabelle `training_starts` (`day_id`, `player_id`, `log_date`, `created_at`; Schlüssel `day_id, player_id`), RLS an. Anlegen, erneuern und löschen nur der Athlet selbst und nur für einen Tag aus seinem eigenen Plan; lesen er selbst und jede Rolle, die den Tag löschen darf (Invariante in `belegung.ts`). `anon` nichts. Rechte ausdrücklich.
-2. `block_week_cells`: letzte Fassung wörtlich (0157), `has_logs` zusätzlich wahr bei einem Beginn von heute (Berliner Datum, derselbe Ausdruck wie 0156). Laufzeit für einen ganzen Block vorher/nachher.
-3. `angriffe.mjs`: fremder Athlet, fremder Tag, Betreuer legt an → abgewiesen; Betreuer der Mannschaft liest, fremde Mannschaft nicht.
-4. Reihenfolge: **erst die Migration, dann der Code** (der Code liest die Tabelle; fehlt sie, lehnt jedes Löschen ab). Rückweg. `docs/grosses-update.md`, `scripts/datenschutz/pruefe.mjs` (neue Tabelle deklarieren).
+1. **0162**, vor dem Code: Tabelle `training_starts` (`training_exercise_id` Primärschlüssel, Verweis mit Kaskade auf `training_exercises`; `player_id` Verweis mit Kaskade auf `profiles`; `gemeldet_am date`). Kein `day_id`, keine Uhrzeit. Ein Trigger setzt `gemeldet_am` bei Anlegen und Ändern auf den Berliner Tag. Kein `current_date`.
+   RLS an. Lesen: der Athlet und `can_manage_player`. Anlegen und Ändern (`using` und `with check`): nur der Athlet, nur eine Übung ohne Warm-up aus seinem eigenen Plan. Löschen: nur der Athlet. Rechte ausdrücklich, `anon` und PUBLIC nichts.
+2. **0163**, eigene Datei nach 0157: `block_week_cells`, letzte Fassung wörtlich, dazu die Angabe „begonnen“ (Regel 4), mit Vorprüfung auf den Rumpf aus 0157. Laufzeit für einen ganzen Block vorher und nachher. Fahrplan: nach jedem erneuten 0157 noch einmal.
+3. `angriffe.mjs`: fremder Athlet, fremde Übung, Warm-up, Betreuer legt an → abgewiesen; `gemeldet_am` vom Gerät gesetzt → bleibt heute; Betreuer der Mannschaft liest, fremde Mannschaft nicht (mit Zeile in der fremden Mannschaft); Abschnitt 8 um die neue Quelle.
+4. Rückwege für beide Dateien, `docs/grosses-update.md`, neue Tabelle in `scripts/datenschutz/pruefe.mjs`.
 ### Backend
-1. Zwei Aktionen für den angemeldeten Athleten: Beginn melden (mehrfach aufrufbar) und zurücknehmen. Prüfen, dass der Tag zu seinem Plan gehört. Kein Gesundheitswert, nichts im Protokoll.
-2. `belegung.ts`: Beginn von **heute** zählt als `erfasst`; in einer vorhandenen Runde mitlesen. Ein Lesefehler bricht ab wie bei den anderen Quellen.
-3. Speichern räumt den Beginn dieses Tages weg (Nebenschritt, scheitert ohne Folge); alte eigene Beginne gleich mit.
-4. Die Absagen der Lösch- und Überschreibwege sagen bei nur begonnenem Training, dass dort gerade trainiert wird, statt „Einträge“.
-5. Tests: gestern zählt nicht, Tagesgrenze Berlin in UTC und Berlin, Gegenprobe je Quelle.
+1. Regel `begonneneUebungen(…)` als reine Funktion in `lib/training/` mit Test (Regel 1).
+2. **Route Handler**, keine Server-Aktion (Aktionen warten hintereinander): Melden einer Liste von Übungen (mehrfach aufrufbar) und Zurücknehmen des Tages, für den angemeldeten Athleten. Prüft je Übung den eigenen Plan und mit `pruefeDatumDerEinheit`, dass der Tag heute trainierbar ist. Räumt eigene Beginne von früheren Tagen weg. Kein Gesundheitswert, nichts im Protokoll.
+3. `belegung.ts` nach Regel 3: `tagesBelegung` liest die Beginne in der vorhandenen zweiten Stufe; `uebungenMitEintraegen` und `katalogUebungErfasst` (über `player_id`, auch bei gewählter Alternative) ebenso; `heute` überall einspeisbar. Ein Lesefehler bricht ab. Alle Leser aus Planprüfung 2, G6, einzeln durchgehen.
+4. **`tauschePlanUebung`** (einziger Weg für `changeTrainingExercise` und `changeExercise`): lehnt bei einem Beginn von heute vor `planeUmzug` ab, mit eigener Rückgabe, nicht als Wurf.
+5. `coreSave`: Beginne des Tages nach erfolgreichem Speichern zurücknehmen, nur im Athletenweg, mit dem Zugang des Athleten; scheitert ohne Folge für das Speichern.
+6. **Absagen** (gemeinsame Sätze in `belegung.ts`): „{Name} hat heute mit dieser Übung begonnen und noch nicht gespeichert. Gesperrt, bis {Name} speichert oder verwirft, sonst bis Mitternacht.“ Auf Tagesebene dazu: „Übungen, die noch nicht begonnen sind, lassen sich einzeln ändern.“ Kein „gerade“. `loescheEintraegeDerUebung` sagt „lässt sich jetzt entfernen“ nur ohne Beginn von heute.
+7. Fehler von `block_week_cells` lesen statt leerer Zellen zu zeigen.
+8. Tests: Beginn von gestern zählt nicht; Tagesgrenze in UTC und Berlin; nur begonnene Übung in beiden Rückgaben; Gegenprobe je Quelle; statische Regel gegen `current_date`.
 ### Frontend
-1. `TrainingDayView`: beim ersten Satz mit Inhalt melden, einmal je Tag; scheitert es, beim nächsten Satz erneut, ohne Meldung und ohne die Eingabe zu bremsen. Auch, wenn ein Entwurf mit Sätzen wiederhergestellt wird. Nicht für Betreuer, nicht für einen Tag in der Zukunft.
-2. „Verwerfen“ nimmt den Beginn zurück.
-3. Der Browser kennt die Antwort nicht als Bedingung: Das Training läuft ohne Netz weiter wie heute.
+1. `TrainingDayView`: **ein** Effekt auf Formular und Notizen ruft `begonneneUebungen` und meldet neue. Merkliste je Übung und Berliner Datum (Serverzeit-Versatz aus ath-a13, nicht `logDate`).
+2. Eine Warteschlange für Melden und Zurücknehmen: nie mehr als eine Anfrage, Ungemeldetes sammelt sich zu einer nächsten; kurze Frist; Gescheitertes wird nicht selbst wiederholt, der nächste Satz nimmt es mit. Nichts davon bremst Eingabe, Speichern oder Verwerfen, nichts zeigt eine Meldung.
+3. Nach jedem erfolgreichen Speichern und nach dem Verwerfen: Merkliste leeren, noch Begonnenes sofort neu melden (Regel 5).
+4. Wiederhergestellter Entwurf: melden, wenn der Tag heute trainierbar ist. Nicht im Betreuer-Modus.
+5. Block: Zelle nach Regel 4.
 ### Critical
 Review depth: deep — neue Tabelle, Rechte, Sperre.
 Look at:
-- Jeder Leser der Sperre sieht den Beginn (alle Aufrufer von `belegung.ts`, `block_week_cells`), keiner bleibt beim alten Stand.
-- Niemand kann den Tag eines anderen sperren; wer löschen darf, sieht den Beginn.
-- Nach dem Speichern, Verwerfen und Tageswechsel bleibt keine Sperre hängen.
-- Rückmeldung blockiert keine Eingabe; Ladezeit der Seiten unverändert.
+- Jeder Leser der Sperre sieht den Beginn (13 Stellen `erfasst`, 4 `uebungenMitEintraegen`, 1 `katalogUebungErfasst`, `tauschePlanUebung`, `block_week_cells`).
+- Niemand kann die Übung eines anderen sperren; wer löschen darf, sieht den Beginn.
+- Nach Speichern, Verwerfen und Tageswechsel bleibt keine Sperre hängen; nach Speichern und Weitertippen ist sie wieder da.
+- Nichts bremst Eingabe oder Speichern; Ladezeit unverändert.
 ### Device check
-Lanes: web, Athlet (iPhone) und Betreuer (iPad quer), vom Lead gemessen: erster Satz → Tag leeren wird abgewiesen, Block zeigt gesperrt; verwerfen → leeren geht; ohne Netz eintragen geht weiter.
+Lanes: web, Athlet (iPhone) und Betreuer (iPad quer), vom Lead gemessen: Satz in Übung A → A entfernen und tauschen wird abgewiesen, B entfernen geht, Tag leeren wird abgewiesen, Block zeigt gesperrt; speichern → frei; weitertippen → wieder gesperrt; verwerfen → frei; ohne Netz eintragen geht weiter.
 ### Documentation
-`ARCHITEKTUR.md`, `docs/aenderungen.md`, `docs/fehlerarchiv.md`, `docs/datenschutz/gesundheitsdaten.md`.
+`ARCHITEKTUR.md`, `docs/aenderungen.md`, `docs/fehlerarchiv.md`, `docs/datenschutz/gesundheitsdaten.md` (je Übung, bis zum nächsten Melden oder Speichern).
 
 ## Controls per layer
-- **Datenbank:** Angriffsproben. **Regel:** `test-belegung.mjs` mit Gegenproben. **Anzeige gleich Sperre:** Vergleich beider Antworten an denselben lokalen Zeilen. **Zusammenspiel:** Browser.
+- **Datenbank:** Angriffsproben. **Regel:** `test-belegung.mjs` und der Test zu `begonneneUebungen`, je mit Gegenproben. **Anzeige gleich Sperre:** Vergleich beider Antworten an denselben lokalen Zeilen. **Zusammenspiel:** Browser.
 
 ## Sequencing
-Nach ath-laz.1 und nach den Storage-Durchgängen von ath-04b und ath-pow. Storage, backend, frontend, critical, Messung, docs.
+Nach ath-a13, ath-yjo.1 (ändert dieselben Aktionen), ath-04b und ath-pow (Migrationsnummern, `angriffe.mjs`); der Branch enthält alle vier. Storage, backend, frontend, critical, Messung, docs.
 
 ## Acceptance criteria
-- [ ] Nach dem ersten Satz lehnen Leeren, Überschreiben und Löschen des Tages ab, mit einem Satz, der den Grund nennt; der Block zeigt es.
-- [ ] Verwerfen hebt die Sperre auf; am nächsten Tag gilt sie nicht mehr.
+- [ ] Eine begonnene Übung lässt sich nicht entfernen, tauschen oder im Katalog löschen; eine nicht begonnene desselben Tages schon.
+- [ ] Leeren, Überschreiben und Löschen des Tages wird abgelehnt, mit einem Satz, der Grund und Ausweg nennt; der Block zeigt es.
+- [ ] Verwerfen und Speichern heben die Sperre auf; nach Speichern und Weitertippen ist die Übung wieder gesperrt; am nächsten Tag gilt nichts mehr.
 - [ ] Ohne Netz trägt der Athlet ein wie heute.
 - [ ] Kein anderer Athlet und kein Betreuer kann einen Beginn anlegen.
 - [ ] angriffe.mjs, Datenschutz-Prüfung, tsc, alle Testskripte und next build grün.
