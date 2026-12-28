@@ -899,3 +899,6 @@ GitHub Actions startet keine Läufe (Abrechnung, HG 27.12.2026). Lokaler Ersatz 
 - ath-e3y (a, Widerruf für gesperrte Konten): HG 28.12.2026 „Ja, direkt nach ath-7xd (Recommended)“.
 - h, im Ledger: ath-aap, ath-2et, ath-3ht, ath-6aw, ath-mwd, ath-20k.
 - Im Diff behoben: alle Befunde aus critical 1 und 2 mit „In diff: yes“; Grenze von Prüfung 3d im Kopf des Tests.
+
+### Gate B
+HG 28.12.2026 (Dialog): „Freigeben (Recommended)“.

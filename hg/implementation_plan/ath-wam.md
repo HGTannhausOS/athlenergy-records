@@ -55,12 +55,12 @@ Vom Lead im Browser; belegt „keine Schleife, Abmelden geht“, nicht die Sperr
 Nach ath-j84 (0167). Storage, backend, frontend, critical, Messung, docs. ath-6h2 erst danach beginnen (gleiche Dateien).
 
 ## Acceptance criteria
-- [ ] Ein Token, das vor dem Deaktivieren geholt wurde, liest, schreibt und ruft danach nichts mehr auf (HTTP gemessen, je Rolle).
-- [ ] Nach dem Aktivieren geht dasselbe Token wieder, solange es gilt.
-- [ ] Anmeldeseite, aktive Konten aller Rollen und der Dienstschlüssel verhalten sich wie vorher.
-- [ ] Ein deaktiviertes Konto sieht in der App „Kein Zugang“ und kann sich abmelden.
-- [ ] Die Zusatzzeit je Anfrage ist gemessen und steht im Bericht.
-- [ ] Der Rückweg ist über HTTP geprobt und eine Zeile lang.
-- [ ] `setNickname` schreibt für ein deaktiviertes Konto nichts.
-- [ ] Ein Lesefehler führt zur Fehlerseite, nicht in eine Schleife.
-- [ ] tsc, alle Testskripte, Proben und next build grün.
+- [x] Ein Token, das vor dem Deaktivieren geholt wurde, liest, schreibt und ruft danach nichts mehr auf (HTTP gemessen, je Rolle).
+- [x] Nach dem Aktivieren geht dasselbe Token wieder, solange es gilt.
+- [x] Anmeldeseite, aktive Konten aller Rollen und der Dienstschlüssel verhalten sich wie vorher.
+- [x] Ein deaktiviertes Konto sieht in der App „Kein Zugang“ und kann sich abmelden.
+- [x] Die Zusatzzeit je Anfrage ist gemessen und steht im Bericht.
+- [x] Der Rückweg ist über HTTP geprobt und eine Zeile lang.
+- [x] `setNickname` schreibt für ein deaktiviertes Konto nichts.
+- [x] Ein Lesefehler führt zur Fehlerseite, nicht in eine Schleife.
+- [x] tsc, alle Testskripte, Proben und next build grün.
