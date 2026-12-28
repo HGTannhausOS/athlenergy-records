@@ -12,6 +12,7 @@ Plan: `hg/implementation_plan/ath-wam.md` · Branch `task/ath-wam-deaktiviert-li
 - 28.12.2026 critical 1 (deep)
 - 28.12.2026 backend 2 (critical 1: eine Funktion fuer die App-Sperre, Test, updateUser)
 - 28.12.2026 storage 2 (critical 1: Selbstpruefung, Fahrplan, Aufraeumen der Probe)
+- 28.12.2026 critical 2 (deep, nur die Korrekturen)
 
 ### Cross-agent adjustments
 
@@ -589,3 +590,106 @@ Leftovers:
   - `check-voll.txt`
 - Die Testskripte legen wie sonst `zugang-gesperrt-*`-Verzeichnisse im System-Temp an, mehrere durch die Mutantenläufe.
 - Lokale Datenbank: unverändert bis auf die 2 × 2 Wegwerfkonten, die die Probe angelegt und wieder gelöscht hat. Kein Reset.
+
+## Storage report — ath-wam (Durchgang 2, Befunde critical 1)
+
+Did:
+- **Punkt 1, `supabase/migrations/0168_deaktiviert_liest_nichts.sql`, Rolle der Selbstprüfung:**
+  - Im zweiten `do`-Block steht am Anfang `ich text := current_user;`. Alle fünf `execute 'reset role';` sind ersetzt durch `execute format('set local role %I', ich);`. Ein Kommentar dort sagt, warum (`reset role` setzt den Sitzungsnutzer, und zwar über das `commit` hinaus), und nennt den Befund.
+  - Neu am Ende der Selbstprüfung: `if current_user::text <> ich then fehler := … 'Rolle nach der Selbstpruefung %s statt %s'`. Das bricht die Transaktion ab, wenn die letzte Rückkehr fehlt.
+- **Punkt 2, Kopf von 0168 (Abschnitt „ABBRUCH OHNE AENDERUNG“):** Den Satz „ab Postgres 16 braucht es ADMIN OPTION“ habe ich gestrichen. Er stand dort als Tatsache. Neu steht da, und gleichlautend in 0168-A des Fahrplans:
+  - welche Regel auf der echten Datenbank entscheidet, ist ungeprüft;
+  - lokal gemessen (17.6, zurückgerollt): An einer gewöhnlichen Rolle lehnt Postgres `alter role` ohne ADMIN OPTION ab; an `authenticator` durfte `postgres` die Einstellung auch **ohne** ADMIN OPTION setzen (supautils, `authenticator*` als reservierte Rolle);
+  - die Spalte `admin_option` erklärt deshalb nur eine Ablehnung, sie sagt keine voraus.
+  - Die Versionsgrenze „ab 16“ steht nirgends mehr. Gemessen habe ich nur 17.6.
+- **Punkt 3, `docs/grosses-update.md` 0168-A:** Die Halt-Bedingung zu `superuser`/`admin_option` ist gestrichen. An ihrer Stelle steht der Verweis auf 0168-B: Bei „permission denied“ bricht 0168 ohne Änderung ab (eine Transaktion), und die drei Spalten erklären dann nur die Ursache. Halt gilt weiter, wenn schon ein anderer Wert von `pgrst.db_pre_request` steht. Die Abfrage `0168-vorher` habe ich nicht geändert.
+- **Punkt 4, `docs/grosses-update.md` 0168-C Schritt 2:** Der Schritt hat jetzt drei Ausgänge:
+  - erwartet: `/expired` mit Protokollzeile;
+  - `/expired` ohne Zeile: sofort der Rückweg (wie bisher);
+  - **neu, Fehlerseite**, während Schritt 1 Daten zeigte: Die Sperre wirkt, aber die App erkennt sie nicht. Sie erkennt nur PT403 zusammen mit HTTP 403, gemessen mit PostgREST 14.14; eine andere Fassung könnte anders antworten (ungeprüft). **Kein Rückweg**, die Sperre bleibt (Entscheidung des Leads). An mich gehen dann: was die Fehlerseite zeigt, die Vercel-Protokollzeile zur selben Minute und die PostgREST-Version. Der Rückweg bleibt dem Fall vorbehalten, dass aktive Konten die Fehlerseite sehen.
+  - Die Zeile zur PostgREST-Version stand vorher in 0168-A. Sie ist dort gestrichen und hängt jetzt an diesem Ausgang.
+  - Halb umgestellt hätten zwei Stellen gestanden, die pauschal sagten „zeigt 0168-C nicht, was sie soll → Rückweg“. Ich habe sie mitgezogen, sonst widersprächen sie dem neuen Ausgang:
+    - der Notfall-Absatz oben: Rückweg bei einem aktiven Konto ohne Seite oder bei `/expired` ohne Zeile, **kein** Rückweg, wenn nur das Testkonto die Fehlerseite sieht;
+    - der Haken in Schritt 4 (2.5): „was dort beim jeweiligen Ausgang steht“.
+    - Gefunden mit `grep -n "0168-C\|Fehlerseite"`. Die übrigen Treffer nennen keinen Rückweg.
+- **Punkt 5, `scripts/sicherheit/zugang.mjs`, Aufräumen:**
+  - Registriert wird jetzt früher:
+    - die E-Mail **vor** dem Anlegen;
+    - die Kennung im selben Schritt wie das Anlegen;
+    - Verein und Mannschaft ebenso (`angelegt = { emails, ids, mannschaft, verein }`).
+  - Ein gemeinsames `eigeneAufraeumen()` läuft nur einmal. Ein zweiter Aufruf wartet auf den ersten. Es macht drei Dinge:
+    - es wartet auf ein Anlegen, das gerade unterwegs ist;
+    - es sucht registrierte E-Mails ohne bekannte Kennung in der Kontenliste;
+    - es löscht die Konten (`profiles` und `staff_teams` gehen über `on delete cascade` mit, im Katalog geprüft: beide `confdeltype` c) und danach Mannschaft und Verein.
+  - Wer das Aufräumen ruft: `finally`, SIGINT und SIGTERM. Ein Signal-Handler setzt `abbruch`, räumt auf und endet mit Exit 2 („Probe wertlos“). Ein zweites Signal beendet sofort; Reste löscht dann der nächste Lauf zu Beginn, wie bisher nach Präfix.
+  - Nach einem Signal verweigert `anlegen()` jedes weitere Konto, `staff_teams`-Zeile, Verein oder Mannschaft.
+  - Kopfkommentar am neuen Block, mit Anlass und Belegen.
+
+Why:
+- Punkt 1: `set local role` endet mit der Transaktion. Danach gilt wieder die Rolle, mit der die Sitzung kam, bei `set role postgres` also `postgres`. Die Schlussprüfung macht die Migration selbst rot, wenn die letzte Rückkehr wieder `reset role` wäre.
+- Punkt 2: Die Messung hat gezeigt, dass die Regel aus der Erinnerung lokal nicht erklärt, warum der Befehl geht. Deshalb steht da die gemessene Aussage mit ihrer Grenze, statt einer der beiden alten Fassungen.
+- Punkt 3: Der Halt schützte nichts. 0168-B bricht bei fehlendem Recht ohne Änderung ab, und `admin_option` sagt das Ergebnis nicht voraus (Messung B unten).
+- Punkt 5: Eine Kennung, die erst nach der Anmeldung in `konten` stand, und `finally` als einziger Aufräumweg ließen bei Fehler oder Signal Konten stehen (Gegenproben unten).
+
+Interface: unverändert. `public.zugang_pruefen()`, Einstellung, Rechte, Ablehnung (403/PT403) und Aufruf der Probe sind wie in Storage 1. Neu ist nur: Ein Lauf von `zugang.mjs`, der mit SIGINT oder SIGTERM endet, gibt Exit 2 und lässt keine Wegwerfkonten stehen.
+
+Evidence:
+- **Punkt 1, Rolle vorher und nachher** (`rolle-bau.mjs`; Eingaben `rolle-*.sql`; alles gegen die lokale Datenbank über `docker exec supabase_db_athlenergy psql`):
+  - **Gegenprobe**, alte Fassung aus HEAD (`0168-alt.sql`), Sitzung als `supabase_admin` mit `set role postgres`: vorher `current_user` postgres, `role` postgres → nachher **supabase_admin**, `role` **none**. Der Befund ist damit lokal gezeigt.
+  - **Neue Fassung**, gleiche Sitzung: vorher postgres / supabase_admin / postgres → nachher **postgres** / supabase_admin / **postgres**. Schlussmeldung „… Selbstpruefung ohne Abweichung.“
+  - Neue Fassung, Sitzung als `postgres` ohne `set role`: vorher postgres / postgres / none → nachher postgres / postgres / none.
+  - Mutante (`rolle-mutante.mjs`, zurückgerollt): letzte Rückkehr wieder `reset role` → Abbruch „0168 abgebrochen, nichts geaendert: Rolle nach der Selbstpruefung supabase_admin statt postgres“.
+  - Grenze dieser Schlussprüfung: Sie fängt nur die **letzte** Rückkehr. Ein `reset role` an einer früheren Stelle würde von der nächsten `set local role ich` überdeckt; `current_user` stimmt dann am Ende, aber nach dem `commit` bliebe der Sitzungsnutzer. Ich habe keine Abfrage gefunden, die den nicht-lokalen Wert innerhalb der Transaktion zeigt. Gegen diesen Fall schützt nur, dass im Block kein `reset role` mehr steht (`grep -n "execute 'reset role'"`: 0 Treffer).
+- **Punkt 2, Messung** (`admin-option.sql`, als `supabase_admin`, alles zurückgerollt, danach 0 Wegwerfrollen und die Einstellung an `authenticator` unverändert):
+  - Ausgangslage: `postgres` hat an `authenticator` admin_option t (grantor supabase_admin); `postgres` ist nicht superuser, hat aber createrole; `supautils.reserved_roles` enthält `authenticator*`.
+  - A1, Wegwerfrolle mit CREATEROLE ohne ADMIN OPTION auf eine Wegwerfrolle: „permission denied to alter role. DETAIL: Only roles with the CREATEROLE attribute and the ADMIN option on role "ziel_0168" may alter this role.“
+  - A2, dieselbe Rolle mit ADMIN OPTION: „permission denied to set parameter "pgrst.probe_0168"“. Auch mit ADMIN OPTION darf sie also eine `pgrst.*`-Einstellung an einer gewöhnlichen Rolle nicht setzen.
+  - B, `postgres` nach `revoke admin option for authenticator` (admin_option f): `alter role authenticator set pgrst.probe_0168` → ALTER ROLE, geht.
+  - C, heutiger Stand: geht.
+- **Punkt 5, Fehler nach dem Anlegen** (`reste.sql` zählt Wegwerfkonten, Profile, `staff_teams`, Mannschaften, Vereine und alle Konten):
+  - Neue Fassung mit eingesetzter Fehlerstelle direkt nach dem Anlegen des dritten Kontos „trainer“, vor Profil, `staff_teams` und Anmeldung (Kopie `zugang-fehler.mjs`, gebaut von `aufraeumen-bau.mjs`, sonst gleich der Datei im Arbeitsbaum): vorher 0/0/0/0/0, 86 Konten → Exit 2 „Probe wertlos: eingesetzter Fehler nach dem Anlegen von trainer“ → nachher 0/0/0/0/0, **86**.
+  - **Gegenprobe**, alte Fassung mit derselben Fehlerstelle (`zugang-fehler-alt.mjs`): nachher **1 Konto, 1 Profil, 87**. Den Rest hat der nächste Lauf der neuen Probe zu Beginn gelöscht („Reste frueherer Laeufe geloescht: 1 Konten“).
+- **Punkt 5, Signal** (`signal-treiber.mjs`): Der Treiber startet die **echte** Datei (`scripts/stack-env.sh node scripts/sicherheit/zugang.mjs -q`) als Kindprozess, zählt, schickt dem Kind per PID das Signal und zählt nach dessen Ende erneut.
+  - SIGINT bei „Stand A“: beim Senden 6 Konten, 2 staff_teams, 1 deaktiviert, 92 gesamt → „SIGINT: 6 Wegwerfkonten geloescht – Probe wertlos“, Exit 2 → nachher 0/0/0, 86.
+  - SIGTERM nach „admin deaktiviert“: beim Senden 6/2, 92 → 6 gelöscht, Exit 2 → 0/0/0, 86.
+  - SIGTERM beim Anlegen: beim Senden 1 Konto, 87 → „Probe wertlos: abgebrochen (SIGTERM), nichts mehr angelegt“, „2 Wegwerfkonten geloescht“, Exit 2 → 0, 86. Das zweite Konto war beim Signal unterwegs; das Aufräumen hat darauf gewartet und es mitgelöscht.
+  - SIGINT beim Anlegen: dasselbe Bild (1 beim Senden, 2 gelöscht, Exit 2) → 0, 86.
+  - **Gegenprobe**, alte Fassung (`zugang-alt-lauf.mjs`, nur der Import umgebogen) mit SIGTERM bei „Stand A“: Kind endet durch das Signal (Exit null) → nachher **6 Konten, 2 staff_teams, 1 deaktiviert, 92**. Die 6 Reste hat der Schlusslauf der Probe gelöscht.
+- **Schlussprüfungen, Reihenfolge und Stand:**
+  1. 0168 auf die laufende lokale Datenbank eingespielt (Endstand der Datei, als `postgres`, `ON_ERROR_STOP`): BEGIN … COMMIT, „… Selbstpruefung ohne Abweichung.“ Davor lief die Endfassung schon zweimal in den Rollenproben oben. Kein Reset.
+  2. `scripts/stack-env.sh node scripts/sicherheit/zugang.mjs -q` → „Reste frueherer Laeufe geloescht: 6 Konten“ (aus der Gegenprobe), „OK – 466 Pruefungen (sperre)“ (`probe-endstand-3.txt`). Endstand der Datei.
+  3. `scripts/stack-env.sh node scripts/sicherheit/angriffe.mjs` → „OK – 1096 Proben“ (`angriffe-2.txt`). Endstand.
+  4. `node scripts/check.mjs migrations` → „GRUEN – tsc und 1 Testskripte“. `npx tsc --noEmit` → keine Ausgabe. Beide liefen **vor** der letzten Änderung am Fahrplan.
+  5. Diese letzte Änderung: `node scripts/test-zugang-gesperrt.mjs` war rot, 1 von 109: „Fahrplan 0168-C nennt die Protokollzeile woertlich“. Ich hatte die Zeile umbrochen; jetzt steht sie wieder in einer Zeile, danach „OK – 109“.
+  6. Danach über den Endstand aller Dateien: `node scripts/check.mjs -q` → „GRUEN – tsc und 141 Testskripte (409.7 s)“ (`check-voll-2.txt`). Darin laufen `tsc`, `test-migrations` und `test-zugang-gesperrt` mit.
+  - Nicht gelaufen (Brief): `next build`, Browser, `scripts/datenschutz/pruefe.mjs` (keine Tabelle, Regel oder Grant geändert).
+- Endstand der Datenbank: 0 Wegwerfkonten, Profile, `staff_teams`-Zeilen, Mannschaften und Vereine; 86 Konten wie vor diesem Durchgang; 0168 eingespielt, Einstellung steht.
+
+Questions raised:
+- Keine Frage an den Lead während der Arbeit.
+- Für Lead und critical:
+  - (1) Ob supautils auf der echten Datenbank `authenticator` genauso behandelt (`reserved_roles` mit `authenticator*`), ist ungeprüft (Vermutung). Lokal ist supautils der Grund, warum der Befehl geht, nicht die ADMIN OPTION. Wer es auf der echten Datenbank sehen will, kann diese Abfrage laufen lassen (ändert nichts): `show supautils.reserved_roles;`. Nötig ist sie nicht, weil 0168-B bei fehlendem Recht ohne Änderung abbricht.
+  - (2) Dritter Ausgang in 0168-C: Ob Next.js in der Produktion auf der Fehlerseite den Code zeigt oder nur einen allgemeinen Text mit Digest, weiß ich nicht. Deshalb steht dort „was die Fehlerseite zeigt“ und nicht der Satz aus `auth.ts`.
+  - (3) Gesundheitsdaten: keine Tabelle, Spalte, Regel oder kein Recht geändert. Die Probe legt nur Wegwerfkonten mit Demodaten an und räumt sie jetzt auch bei Fehler und Signal weg.
+
+Blockers: none
+
+Blocked tool calls: none
+
+Leftovers:
+- Im Arbeitsbaum geändert, nichts neu angelegt (`git status --short`: 3 geändert):
+  - `supabase/migrations/0168_deaktiviert_liest_nichts.sql`
+  - `docs/grosses-update.md`
+  - `scripts/sicherheit/zugang.mjs`
+- Neu im Scratch-Ordner `/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-wam/storage/`:
+  - `admin-option.sql`
+  - `0168-alt.sql`, `rolle-bau.mjs`, `rolle-alt-mit-set-role.sql`, `rolle-neu-mit-set-role.sql`, `rolle-neu-ohne-set-role.sql`
+  - `rolle-mutante.mjs`, `rolle-mutante.sql`
+  - `reste.sql`
+  - `zugang-alt.mjs`, `aufraeumen-bau.mjs`, `zugang-fehler.mjs`, `aufraeumen-bau-alt.mjs`, `zugang-fehler-alt.mjs`, `alt-lauf-bau.mjs`, `zugang-alt-lauf.mjs`
+  - `signal-treiber.mjs`
+  - `probe-endstand-3.txt`, `angriffe-2.txt`, `check-voll-2.txt`
+  - dieser Bericht
+- Die Ausgaben der Rollen-, Fehler- und Signalläufe stehen oben im Bericht, nicht in eigenen Dateien.
+- Lokale Datenbank: 0168 erneut eingespielt (wiederholbar, kein Reset). Die Wegwerfkonten der Gegenproben (1 und 6) haben Läufe der neuen Probe zu Beginn gelöscht.
+- Keine Prozesse laufen mehr. Die Kindprozesse des Treibers sind alle beendet (Exit 2 bzw. durch SIGTERM in der Gegenprobe).
