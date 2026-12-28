@@ -582,3 +582,136 @@ Entscheidungen des Leads:
 - F5 (Warm-up: Block gegen Plan): Befund ath-cbe.
 - F6 (Zeilenangabe 0162, Leserecht vor 0158): Lead, erledigt.
 - Lint ohne Konfiguration (Frage 2 von frontend 1): Befund ath-0fy.
+
+#### backend 2 (28.12.2026, critical 1 F4 und F7)
+
+## Backend report — ath-pz7.20 (Durchgang 2: critical 1, F4 und F7)
+
+Did:
+
+**1. Wortlaut bei nur Begonnenem (F4).** Mechanisch gesucht: alle Zeichenketten mit „Einträg“/„eingetragen“ in `src/app` und `src/lib`, dazu jeder Aufrufer von `applyTemplateDay`, `dayHasLogs`, `planeMitErfasstenWerten`, `nichtGeaendertBei`. Neben den sechs genannten Stellen gab es **eine weitere**: `applyTemplateToAthletes` (`src/app/admin/templates/actions.ts`). Ein Tag, der erst innen gesperrt ist (zwischen Prüfen und Schreiben, `dayHasLogs`), stand dort als „eingetragen“ in der Meldung, auch wenn ihn nur ein Beginn hielt.
+
+Neue Bausteine, keine zweite Wortlaut-Familie:
+- `src/lib/blocks/belegung.ts`: `planSperreAus(tage, belegung)` und `planSperre(sb, planIds, heute)` geben `{gesperrt, nurBegonnen}` je **Plan**. `nurBegonnen` heißt: gesperrt, aber an keinem Tag etwas eingetragen. `planeMitErfasstenWerten` ist jetzt `planSperre().gesperrt`, mit denselben Lesungen.
+- `nichtGeaendertBei(namen, was, nurBegonnen, einzeln = true)`: Mit `einzeln = false` entfällt „Übungen, die noch nicht begonnen sind, lassen sich einzeln ändern.“ Gebraucht wird das bei Warm-up und ganzen Plänen. `nichtGeaendertAn` bleibt unverändert.
+- `src/lib/plans/applyTemplate.ts`: `dayHasLogs` gibt den Grund zurück: `"eingetragen" | "begonnen" | null` (`Sperrgrund`). Eine Wahrheitsprüfung bleibt damit richtig. `applyTemplateDay`, `applyTemplateDayAtDate` und `applyTemplateToDayId` geben `TagLaden = "geladen" | Sperrgrund` statt `boolean` zurück. Die drei Aufrufer fragen ausdrücklich `=== "geladen"` (siehe Evidence M17, M19, M20).
+- `src/lib/auth/planZugang.ts`: `deleteBlockMeldung` bekommt das Pflichtfeld `behaltenNurBegonnen`. Es ist Pflicht, damit `tsc` einen vergessenen Aufrufer meldet.
+- Die Sätze kommen aus `eingetragenOderBegonnen`, `BEGONNEN_SPERRT_BIS` (über `dortSteht`) und `beginnSatz`. Neue Hilfen nur als Zusammensetzung: `imPlanSteht` in `plans/actions.ts` und `uebersprungen` in `templates/actions.ts`.
+
+Alt und neu (Beispiele aus den Tests, Anna und Ben, Ausweg-Satz B = „Heute Begonnenes ist gesperrt, bis der Athlet speichert oder verwirft, sonst bis Mitternacht.“):
+
+| Stelle | Alt (bei nur Begonnenem) | Neu |
+|---|---|---|
+| `deletePlan` | „Nicht gelöscht: In diesem Plan stehen schon Einträge. Du kannst ihn archivieren.“ | „Nicht gelöscht: In diesem Plan ist schon etwas eingetragen oder heute begonnen. B Du kannst ihn archivieren.“ |
+| `deletePlans`, ein Plan | „Nicht gelöscht: Im Plan von Anna stehen schon Einträge. Du kannst ihn archivieren.“ | „Nicht gelöscht: Im Plan von Anna ist schon etwas eingetragen oder heute begonnen. B Du kannst ihn archivieren.“ |
+| `deletePlans`, mehrere (Anna eingetragen, Ben begonnen) | „Nicht gelöscht: In den Plänen von Anna und Ben stehen schon Einträge. Du kannst sie archivieren.“ | „Nicht gelöscht: In den Plänen von Anna und Ben ist schon etwas eingetragen oder heute begonnen. B Du kannst sie archivieren.“ |
+| `deletePlans`, Teilerfolg | „1 Plan gelöscht. Nicht gelöscht bei: Anna – dort ist schon etwas eingetragen. Dieser Plan lässt sich archivieren.“ | „1 Plan gelöscht. Nicht gelöscht bei: Anna – dort ist schon etwas eingetragen oder heute begonnen und noch nicht gespeichert. B Dieser Plan lässt sich archivieren.“ |
+| `archivePlans` (künftige Woche) | „2 Pläne archiviert. Künftige Wochen mit Einträgen bleiben stehen bei: Anna.“ | „2 Pläne archiviert. Künftige Wochen, in denen schon etwas eingetragen oder heute begonnen ist, bleiben stehen bei: Anna.“ (ohne B: Die Woche bleibt im archivierten Plan auch nach Mitternacht.) |
+| `deleteBlock` | „Block gelöscht · 1 Plan entfernt. Nicht gelöscht bei: Anna – dort ist schon etwas eingetragen. Dieser Plan läuft als Einzelplan weiter.“ | „… Nicht gelöscht bei: Anna – dort ist schon etwas eingetragen oder heute begonnen und noch nicht gespeichert. B Dieser Plan läuft als Einzelplan weiter.“ |
+| `loadDayTemplate`, alles innen gesperrt | „Nicht überschrieben: Ben hat an diesem Tag schon etwas eingetragen.“ | „Nicht überschrieben: Ben hat heute mit diesem Training begonnen und noch nicht gespeichert. Gesperrt, bis Ben speichert oder verwirft, sonst bis Mitternacht. Übungen, die noch nicht begonnen sind, lassen sich einzeln ändern.“ (`beginnSatz`, wie die Vorprüfung derselben Aktion) |
+| `loadDayTemplate`, Teil | „Tag-Template geladen. 1 Einheit(en) mit Einträgen übersprungen.“ | „Tag-Template geladen. 1 Einheit(en) übersprungen, dort ist schon etwas eingetragen oder heute begonnen. B“ |
+| `loadWeekTemplate` | „Wochen-Template in Woche 2 geladen. 1 Tag(e) mit bestehenden Einträgen übersprungen.“ | „Wochen-Template in Woche 2 geladen. 1 Tag(e) übersprungen, dort ist schon etwas eingetragen oder heute begonnen. B“ (ebenso „Nichts geladen. 2 Tag(e) übersprungen, …“) |
+| `applyTemplateToAthletes` (neu gefunden, innen) | „2 Athleten aktualisiert. Nicht geändert bei: Ben – dort ist schon etwas eingetragen.“ | „… Nicht geändert bei: Ben – dort ist schon etwas eingetragen oder heute begonnen und noch nicht gespeichert. B Übungen, die noch nicht begonnen sind, lassen sich einzeln ändern.“ |
+
+- **Wann ein Satz umschaltet:** Bei Plänen (`deletePlan`, `deletePlans`, `deleteBlock`) wird **je Plan** entschieden. Hat ein genannter Plan einen Eintrag und dazu einen Beginn an einem anderen Tag, bleibt für ihn der alte Satz Wort für Wort, denn dort ist er wahr. Umgeschaltet wird nur, wenn mindestens ein genannter Plan **nur** begonnen ist. Bei den Tagesstellen gilt die bisherige Regel „mindestens ein Tag nur begonnen“ (`nurBegonnenUnter`, Grund `"begonnen"`).
+- **Mehrere Athleten:** „eingetragen oder heute begonnen“ ist für jeden Genannten wahr. Die alte Form „stehen schon Einträge“ war es für den nur begonnenen nicht.
+- **Ein Satz über Einträge allein bleibt Wort für Wort:** Alle vorhandenen Proben mit dem alten Wortlaut liefen unverändert grün (Abschnitte 9, 12, 14, „innere Sperre“).
+- **`archivePlans`:** Ein Beginn kann eine künftige Woche halten. Das ist erreichbar, wenn ein Plan schon zu Ende ist und Tage hinter `weeks_count` trägt (im Planeditor über `updatePlanMeta` gekürzt; die Tage bleiben stehen). Deren Datum liegt zurück, und `heuteTrainierbar` nimmt einen Beginn an. Bei einem laufenden Plan geht das nicht: Woche w+1 beginnt frühestens am Montag nach heute (aus `dateForDay` und `aktuelleWoche` hergeleitet, nicht als Probe gerechnet). Die Probe 14c spielt genau den erreichbaren Fall: Start vor 21 Tagen, `weeks_count` 2, Beginn in Woche 3.
+
+**2. Warm-up im Block (`warmupAnwenden`, `warmupLoeschen`):** Alle vier Absagen rufen `nichtGeaendertBei(…, nurBegonnen, false)`, also ohne den Einzel-Ausweg.
+- Alt: „… Nicht geändert bei: Anna (Mi 13.01.) – dort ist schon etwas eingetragen oder heute begonnen und noch nicht gespeichert. B Übungen, die noch nicht begonnen sind, lassen sich einzeln ändern.“
+- Neu: derselbe Satz ohne den letzten Satz. Das gilt ebenso für „Nichts geschrieben.“ und „Nichts entfernt.“
+- Was sperrt, ist unverändert: `zielTageOhneErfasste` sperrt weiter auf Tagesebene (eigener Befund 5 von critical).
+
+**3. `src/lib/training/beginnRoute.ts` (F7):** Es gibt jetzt zwei Prüfungen, und der Kopf der Datei sagt, was jede deckt.
+- Prüfung 1, **vor** der Anmeldung und vor dem Lesen: Sagt `content-length` mehr als `MAX_KOERPER` an, kommt 413 (`kopfZuGross`), und der Körper wird nie gelesen. Nur eine reine Ziffernfolge zählt. „viel“ und „1e9“ werden übergangen, dann gilt Prüfung 2.
+- Prüfung 2, **nach** dem Lesen, unverändert: Sie fängt den fehlenden Kopf (chunked) und den, der zu wenig ansagt.
+- Der Kopf zählt Bytes, die Grenze danach Zeichen. Eine gültige Anfrage ist reines ASCII; dort sind beide Zahlen gleich.
+- Benannte Grenze: Gegen einen großen Körper ohne ehrlichen Kopf schützt nur die Grenze der Plattform (4,5 MB laut Vercel-Doku, ungeprüft).
+
+**4. Tests:**
+- `scripts/test-belegung.mjs`:
+  - Abschnitt 6: `dayHasLogs` gibt den Grund zurück, mit drei neuen Fällen (Beginn heute, gestern, Satz und Beginn).
+  - Abschnitt 8: `deleteBlock` ruft `planSperre`; Gegenprobe K1 nachgezogen.
+  - Abschnitt 10: `planSperre` steht in der Regelliste.
+  - Neu 9b: `deleteBlock` in 3 Fällen, `warmupLoeschen` und `warmupAnwenden` je Teil und „Nichts …“.
+  - Neu 14c: `deletePlan` (2), `deletePlans` (4), `archivePlans`, `loadDayTemplate` (2), `loadWeekTemplate` (2), `applyTemplateToAthletes`.
+  - Abschnitt 15: `planSperreAus`, `planSperre`, `nichtGeaendertBei(…, false)`.
+- `scripts/test-plan-zugang.mjs`: `deleteBlockMeldung` mit `nurBegonnen`.
+- `scripts/test-beginn.mjs`, Abschnitt 6: sechs Fälle zum Kopf. Die Attrappe zählt dabei, ob der Körper gelesen wurde.
+- `scripts/test-actionguard.mjs`: Die statische Prüfung „kein stiller Erfolg nach fehlgeschlagenem Einfuegen“ suchte `return true;\n}` und wurde im ersten vollen Lauf rot. Sie sucht jetzt `return "geladen";\n}`. Dazu habe ich eine alte Lücke geschlossen: Fehlte `if (insErr)` ganz, gab `indexOf` −1, und die Prüfung blieb grün. Jetzt verlangt sie beide Stellen (Mutanten A1, A2).
+
+Why:
+- Eine Antwort je Frage. Die Sperre bleibt `erfasst`; nur der Wortlaut fragt nach dem Grund. Der Grund kommt aus derselben Belegung (`eingetragen` ⊆ `erfasst`), ohne neue Lesung.
+- `TagLaden` ist eine Zeichenkette statt eines booleschen Werts, weil die Aufrufer den Grund brauchen. Das Risiko, dass ein Aufrufer weiter auf Wahrheit prüft (`if (ok)`), sieht `tsc` nicht. Deshalb gibt es je Aufrufer eine Verhaltensprobe, die mit einem Wahrheitswert-Mutanten rot wird.
+- Kein Name nachgeladen: `deletePlan` hätte für einen `beginnSatz` eine Lesung mehr gebraucht. `imPlanSteht` mit `eingetragenOderBegonnen` braucht keine. „Ladezeit deletePlan: 6 Lesungen, 3 Runden“ ist unverändert grün.
+
+Evidence:
+- `npx tsc --noEmit` → keine Ausgabe.
+- `node scripts/check.mjs belegung` → „GRUEN – tsc und 1 Testskripte (6.6 s)“; `… beginn` → „GRUEN – tsc und 2 Testskripte (3.5 s)“; `… plan-zugang` → „GRUEN – tsc und 2 Testskripte (5.9 s)“; `… actionguard` → „GRUEN – tsc und 1 Testskripte (2.4 s)“; `… ladezeit` → „GRUEN – tsc und 1 Testskripte (4.2 s)“.
+- Einzeln: „belegung: 347/347 Prüfungen bestanden“ (vorher 314; die Zeile „Server-Action fehlgeschlagen: copyWeek lesen“ ist der gewollte, schon vorhandene Fehlerfall), „beginn: 105 Prüfungen bestanden“ (vorher 90), test-plan-zugang „OK – 136 Pruefungen gruen.“, test-actionguard „OK – 109 Pruefungen gruen“.
+- **Vorhersage vor dem ersten Lauf:**
+  - Vorhergesagt: rot in Abschnitt 6 (4 Prüfungen), 8 und 10; alles andere grün.
+  - Eingetreten: genau diese, dazu die Folge-Gegenproben K1 bis K4 von Abschnitt 8. „belegung: 302/314“.
+  - Nicht vorhergesagt: `test-actionguard` (statische Textsuche), erst im vollen Lauf gesehen.
+- `node scripts/check.mjs -q`:
+  - 1. Lauf: „ROT – 1 von 139 Pruefungen fehlgeschlagen (269.1 s)“, `test-actionguard`, „FAIL kein stiller Erfolg nach fehlgeschlagenem Einfuegen“.
+  - Nach der Berichtigung, 2. Lauf: **„GRUEN – tsc und 138 Testskripte (269.2 s)“**.
+- **Mutanten, 31 Stück, nacheinander, nur auf einer Kopie im Scratch** (`kopie-2/`: Kopie von `src`, `scripts`, `supabase`, `package.json`, `tsconfig.json`; `node_modules` verlinkt). Der Läufer bricht ab, wenn der Pfad nicht unter dem Scratch liegt. Vorher läuft je Testskript ein Grundlauf, der grün sein muss. Gezählt wird, ob die vorhergesagte FAIL-Zeile kommt, nicht der Exitcode. Danach wird die Datei wiederhergestellt und verglichen.
+  - Ergebnis: „29 Mutanten, 0 anders als vorhergesagt (Grundläufe eingeschlossen)“ und „2 Mutanten, 0 anders als vorhergesagt“, überall „wiederhergestellt true“.
+  - Mutante → rote Prüfung:
+    - M1 `planSperreAus`: jeder gesperrte gilt als nur begonnen → „15 planSperreAus: nur begonnen ist nur P1“
+    - M2 nie nur begonnen → „14c deletePlan, nur begonnen“
+    - M3 `deletePlan` ohne → dieselbe
+    - M4 `deletePlans` ohne → „14c deletePlans, ein Plan nur begonnen“
+    - M5 Teilerfolg mit „einzeln“ → „14c deletePlans, Teilerfolg“
+    - M6 `imPlanSteht` immer „Einträge“ → „14c deletePlans, Anna eingetragen, Ben begonnen“
+    - M7 `archivePlans` ohne → „14c archivePlans“
+    - M8 `deleteBlock` ohne → „9b deleteBlock, Annas Plan nur begonnen“
+    - M9 `deleteBlockMeldung` mit „einzeln“ → „Meldung deleteBlock mit: 1 gesperrt, nur begonnen“
+    - M10a–d je Warm-up-Absage mit „einzeln“ → die jeweilige 9b-Prüfung
+    - M11 `dortSteht` immer mit „einzeln“ → „15 nichtGeaendertBei mit Beginn, ohne „einzeln““
+    - M12 `dayHasLogs`: Beginn heißt eingetragen → „dayHasLogs: nur ein Beginn von heute → begonnen“
+    - M13 Eintrag nicht zuerst → „dayHasLogs: Satz“
+    - M14 `loadDayTemplate` innen ohne Grund → „14c loadDayTemplate, innen nur begonnen“
+    - M15/M16 begonnen nicht gemerkt → 14c `loadDayTemplate` Teil / `loadWeekTemplate` Mo
+    - M17 `loadWeekTemplate` mit Wahrheitswert statt `=== "geladen"` → „14c loadWeekTemplate, alles innen begonnen“
+    - M18/M19 `applyTemplateToAthletes` ohne Merken bzw. mit Wahrheitswert → „14c applyTemplateToAthletes“
+    - M20 `loadDayTemplate` mit `!ergebnis` → „14c loadDayTemplate, innen nur begonnen“
+    - M21 `uebersprungen` immer „mit Einträgen“ → „14c loadWeekTemplate, Mo innen begonnen“
+    - M22 Route ohne Kopfprüfung → „6 Kopf content-length MAX_KOERPER + 1 → 413“
+    - M23 `>=` statt `>` → „6 Kopf content-length genau MAX_KOERPER“
+    - M24 ohne Prüfung nach dem Lesen → „6 Kopf sagt 10, Körper MAX_KOERPER + 1 → 413“
+    - M25 Kopfprüfung erst nach dem Lesen → „6 Kopf zu groß: der Körper wurde nicht gelesen“
+    - M26 ohne Ziffernprüfung → „6 Kopf content-length „1e9““
+    - A1 Erfolgsrückgabe wieder `true` und A2 `if (insErr)` entfernt → „kein stiller Erfolg nach fehlgeschlagenem Einfuegen“
+- **Ladezeit:** `node scripts/test-ladezeit.mjs --liste` → „88 Seiten, davon 77 mit Datenbankzugriff. Summe: 274 Runden, 742 Abfragen, 336 ohne Riegel.“
+  - `/training/[dayId]` 2/17/7, `/admin/blocks/[blockId]` 8/25/13, `/admin/plans/[planId]` 8/28/12, `/admin/live/[dayId]` 4/23/9.
+  - Das sind dieselben Zahlen, die critical 1 am Branch gemessen hat. Keine Abfrage mehr.
+- Mechanische Suche nach Lesern und Aufrufern (`grep -rnE` über `src`):
+  - `planSperre`: `blocks/actions.ts:1599`, `plans/actions.ts:312`, `:379`. `planeMitErfasstenWerten` hat in `src` keinen Aufrufer mehr (siehe Questions).
+  - `applyTemplateDay`: `templates/actions.ts:1135`, `:1227`, `:1389`, alle umgestellt. `applyTemplateDayAtDate`: kein Aufrufer, schon vorher.
+  - `dayHasLogs`: nur `applyTemplateToDayId`. `deleteBlockMeldung`: nur `deleteBlock`.
+  - In `src/components` und `src/app` wertet keine Komponente den Text dieser Meldungen aus.
+- Bewusst nicht abgedeckt: der echte Next-Request (die Route läuft gegen Stubs), echte Zeilenrechte, die Anzeige der Meldungen (device). `next build` und die lokale Datenbank liefen laut Brief nicht.
+- Stand des Worktrees: 11 geänderte Dateien, nichts Unverfolgtes (`git status --short --untracked-files=all`). `src/components/**` und `supabase/**` sind nicht angefasst.
+
+Questions raised:
+- **Bestätigungstexte im Frontend** (nächster Durchgang, frontend): `src/components/plans/PlanEditor.tsx:320`, `RosterWeekCopy.tsx:145` und `RosterDayClear.tsx:185` sagen vor dem Vorgang „Tage mit Einträgen bleiben unverändert.“ Heute bleiben auch nur begonnene Tage unverändert. Vorschlag: h, `group:sperre-wortlaut`, oder im Frontend-Durchgang mitnehmen.
+- **`planeMitErfasstenWerten`** hat in `src` keinen Aufrufer mehr. Es bleibt als dünne Hülle um `planSperre`, weil die Tests (Grenze 1 000/1 001, Runden) und die ARCHITEKTUR-Zeile `:138` es nennen.
+  - Für docs: In die Zeile `:138` gehören `planSperre` (Sperre je Plan, mit „nur begonnen“), `dayHasLogs` mit Grund (`Sperrgrund`) und `nichtGeaendertBei(…, einzeln)`.
+  - Ob die Hülle entfallen soll: h, Größe S.
+- **`deletePlan` bei einem einzelnen, nur begonnenen Plan:** Ich habe „eingetragen oder heute begonnen“ gewählt, nicht einen genaueren `beginnSatz` mit Namen. Der genauere Satz kostete eine Namenslesung mehr. Wenn HG den genaueren Satz will, wäre das eine neue `beginnSatz`-Variante „mit einem Training dieses Plans“.
+- **Reihenfolge in der Route:** Ein angesagter übergroßer Körper bekommt jetzt 413 vor 401 (auch ohne Anmeldung). Das ist gewollt: Es verrät nichts über das Konto, und die Anmeldung kostet eine Lesung. Die Middleware leitet ohne Cookie ohnehin vorher um.
+- Datenschutz: keine neue Lesung, kein neues Protokoll, keine Gesundheitswerte in Meldungen (nur Namen, wie vorher).
+
+Blockers: none
+
+Blocked tool calls: none. Kein Aufruf wurde abgewiesen. Ein Befehl scheiterte an meinem eigenen Fehler: `test-actionguard` lief mit einem doppelt vergebenen Variablennamen (`SyntaxError`). Das war keine Sperre; ich habe die Variable umbenannt.
+- Liegen geblieben ist nur, was ich im Scratch-Ordner angelegt habe:
+  - `kopie-2/` (Kopie mit Symlink `node_modules`, ohne env-Datei, mit `find` geprüft)
+  - `mutanten-b2.mjs`, `mutanten-b2.json`, `mutanten-b2-actionguard.json`
+  - `check-voll-2.txt` (der rote Lauf), `check-voll-2b.txt` (der grüne)
+  - diesen Bericht.
+
+Für den Tracker (der Lead schreibt): F4 und F7 aus critical 1 sind in dieser Aufgabe behoben. Neuer Befund-Vorschlag: Bestätigungstexte im Frontend (siehe oben), h, `Files: src/components/plans/PlanEditor.tsx, src/components/plans/RosterWeekCopy.tsx, src/components/plans/RosterDayClear.tsx`, Size S, `group:sperre-wortlaut`.
