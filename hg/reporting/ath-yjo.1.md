@@ -5,6 +5,7 @@
 - 28.12.2026: critical Planpruefung (deep), concerns, eingearbeitet
 - 28.12.2026: backend 1
 - 28.12.2026: critical Diff Runde 1 (deep)
+- 28.12.2026: backend 2 (fuenf Befunde h aus Runde 1)
 
 ### Specialist reports
 
@@ -112,3 +113,7 @@ Blocked tool calls: none. Kein Aufruf wurde verweigert. Abweichung von der Sitzu
 #### Anmerkung des Leads
 
 Der Hinweis, `import-actions.importiere` und `gespeicherteWerte` prueften die Mannschaft nicht, stimmt nicht: beide rufen `teamAbsageFuer` (Zeilen 61 und 204), also die Seh-Regel, nicht die Planregel. Uebungswahl und Import stehen schon in ath-nbe.
+
+### Review
+
+Runde 1 (deep) an 8792ec8: concerns, 5 h, alle im Diff, Backend 2. Voller Bericht: `evidence/ath-yjo.1/critical-1.md`.
