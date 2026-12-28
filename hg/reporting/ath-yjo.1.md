@@ -266,3 +266,41 @@ Runde 2 an 551ebd9: concerns, 3 h (N1 Zahl in der Meldung von deleteBlock, N2 Te
 `evidence/ath-yjo.1/regelvergleich.mjs`: `darfTeamPlanen` gegen `can_plan_team` in 30 Rollenlagen (5 Rollen, mit/ohne `team_id`, mit/ohne `staff_teams`) gegen jede Mannschaft und null: 180 Vergleiche, 0 Abweichungen. Der echte Lader ueber PostgREST, jede Kennungsart eigen, unbekannt und fremd, dazu eine eigene Alternative mit `imPlan`: 23 weitere Vergleiche, 0 Abweichungen. Die zwei angelegten Zeilen sind wieder entfernt.
 
 Backend 3 am Diff geprueft (Lead): N1 bis N3 erledigt. Wortlaut bei 0 sichtbaren Plaenen (Satz ueber die Ausgelassenen steht allein) angenommen.
+
+### Browser-Messung (Lead, 28.12.2026)
+Gebaute App an 020fa41, Athletiktrainer, 1180x820, eigener Kader (U19), nur an einem eigenen Probe-Block; Bestand danach wie vorher. Wie erwartet: Block anlegen (2 Plaene), Tagesvorlage auf die ganze Woche (28 Uebungen, andere Woche unberuehrt), Woche uebertragen (28), Zellen leeren (0, andere Woche unberuehrt), Notiz an einem Tag, Block mit Plaenen loeschen.
+Die ersten drei Laeufe waren rot durch das Skript (keine Zellen markiert, Notizfeld liegt im Menue, zu frueh gezaehlt); der vierte lief durch. Ausgabe des vierten: `evidence/ath-yjo.1/browser-planung.txt`.
+Nicht gemessen: Einzelplaene „Kader: Woche kopieren“ und „Kader: Tag leeren“, Desktop-Breite.
+Woche uebertragen dauerte 6,0 s fuer 14 Tage (Rechner stark belastet, ein Lauf): die Aktion schreibt Tag fuer Tag nacheinander, schon vor dieser Aufgabe. Eigener Befund.
+
+## Documentation report — ath-yjo.1
+
+Did:
+- `ARCHITEKTUR.md`, Abschnitt „Wer ist das, und was darf er?“:
+  - neue Zeile „Wer darf an diesem Plan, Block, dieser Vorlage schreiben?“ (nach der Zeile zu `can_plan_team`): `darfTeamPlanen` (`lib/auth/teamZugang`), `PLAN_ABSAGE`, Lader `pruefePlanZugang` (`lib/auth/planZugang`), die Sätze über ausgelassene Mitglieder, Abgrenzung zu `darfAthlet`/`darfTeam`/`teamAbsageFuer` (Sehen) und zu `lib/tracker/schreibrecht`, Vorlagen (`can_write_template`), ein Satz zum mechanischen Test (sieht den Prüfaufruf vor dem ersten Schreiben, nicht ob die richtigen Kennungen geprüft werden).
+  - Zeile „Darf dieser Benutzer hier schreiben?“ (Tracker): die vier Funktionen von `schreibrecht`, Regel dahinter, Admin-Nein.
+  - Zeile zu `lib/actionGuard`: `Schritte.stueckweise` ergänzt.
+- `docs/aenderungen.md`: eine Zeile (28.12.), Sichtbar „ja“, Migration „nein“.
+- `docs/fehlerarchiv.md`: zwei Zeilen. (1) Ursprungsfehler, Muster „Oberfläche mit Sperre verwechselt“. (2) Was critical in Runde 1 und 2 an der Kontrolle und der Meldung fand, Muster „Prüfwerkzeug ohne Zähne“.
+
+Why:
+- Zahlen aus dem Bericht: 112 Aktionen und 33 Ausnahmen (Backend 1), 5 Befunde h in Runde 1 und 3 in Runde 2, 180 Vergleiche mit 0 Abweichungen (Lead, Regelvergleich), Stand `8792ec8`/`551ebd9`. Nichts neu gerechnet; die 33 Ausnahmen und die 112 Aktionen stammen aus Backend 1, Backend 2 und 3 melden weiter 112 Aktionen. Ob sich die 33 Ausnahmen durch die `{ zweig }`-Ausnahme von `setWarmupDone` geändert haben, steht im Bericht nicht; ungeprüft.
+- Die sichtbaren Punkte der Aufenthaltsmeldungen kommen aus „Sichtbar für HG“ (Backend 1) und Backend 2/3 (`deleteBlockMeldung`).
+- Geprüft per `git grep`: `darfSchreibenFuerAthlet`, `darfImportAendern`, `deleteBlockMeldung`, `stueckweise`, `ausgelasseneMitglieder` stehen in `src/lib`; `darfTeamPlanen`, `PLAN_ABSAGE`, `pruefePlanZugang`, `ZUGANG_LESEFEHLER`, `ausgelassenSatz`, `nurAusgelasseneSatz`, `weiterAlsEinzelplanSatz` stehen per `grep -n "^export"` in `teamZugang.ts` und `planZugang.ts`; `darfAthlet`, `darfTeam`, `teamAbsageFuer` in `teamZugangServer.ts`.
+- Die Zeilen von `ARCHITEKTUR.md` zu `teamZugang` fehlten bisher ganz (kein Treffer für `teamZugang`); der Unterschied zu `darfAthlet` steht jetzt in der neuen Zeile.
+
+Left for the lead: keine Statuswörter. Das Fehlerarchiv trägt „lokal“ statt eines Ergebnisses; CI und Gate B schreibt der Lead.
+
+Task summary (draft for the user):
+- Jede schreibende Aktion an Plänen, Blöcken, Live-Erfassung und Tracker-Werten prüft jetzt selbst Rolle und Mannschaft, nach derselben Regel wie die Datenbank (`can_plan_team`).
+- Eine fremde oder unbekannte Kennung wird mit einem Satz abgelehnt, nichts wird geändert; vorher gab es Teil-Erfolg, „n von m“ oder eine falsche Erfolgsmeldung.
+- Blockaktionen nennen gewechselte Athleten; Supersatz auflösen oder ändern wirkt nur im eigenen Plan (vorher in jedem Plan mit demselben Schlüssel).
+- Zum Anklicken: Tag ändern, Woche kopieren, Vorlage anwenden und Block-Zellen leeren als Athletiktrainer des eigenen Kaders (iPad quer, Desktop); sie gehen weiter. Keine Migration.
+- Lokal gelaufen: Testskripte der Berichte und Regelvergleich (180 Lagen, 0 Abweichungen); `check.mjs`, `next build`, Browser und Datenbankprobe laufen noch.
+
+Questions raised:
+- Backend 1 meldete, `ARCHITEKTUR.md` Zeilen 28 und 399 sollten sagen, wovon sie sich unterscheiden; Zeile 28 (SQL) habe ich nicht verändert, die Abgrenzung steht in der neuen Zeile.
+- Der Bericht nennt als offene Befunde (keine Dokumentation von mir): `staffTeamIds` verschluckt Lesefehler, archivierte Pläne zählen in der Meldung als „laufen weiter“, `copyBlockWeek` sagt bei lauter Ausgelassenen „Keine Athleten gewählt.“. Ob sie als Beads angelegt sind, weiß ich nicht.
+- `docs/befunde.md`: keine Zeile geprüft; ich habe keine `B-…`-Zeile gefunden, die diese Aufgabe erwähnt (nicht gesucht über die Dateinamen der Aufgabe hinaus).
+
+Blocked tool calls: none. Ein Edit-Aufruf war ein Versehen (leere Ersetzung, abgelehnt, ohne Wirkung); ein Edit schlug fehl, weil der gesuchte Text im Fehlerarchiv anders lautete, und lief mit dem richtigen Text.

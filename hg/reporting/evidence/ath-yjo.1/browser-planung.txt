@@ -1,0 +1,22 @@
+Bestand vorher: 82 / 0 / 1476 / 19188 / 0 / 0
+   Vorlage mit 2 Uebungen angelegt
+A Block anlegen (2 Athleten, 2 Wochen)
+   ok  Plaene im Block: 2
+B Vorlage auf die ganze Woche 1 anwenden
+   Uebungen in Woche 1: 28
+   ok  mehr als keine: true
+   ok  Woche 2 unberuehrt: 0
+C Woche 1 auf Woche 2 uebertragen
+   fertig nach 6.0 s
+   ok  Uebungen in Woche 2: 28
+D Zellen der Woche 1 leeren
+   ok  Uebungen in Woche 1: 0
+   ok  Woche 2 unberuehrt: 28
+E Einzelplan, Woche 2: Notiz an einem Tag
+   ok  Notiz gespeichert: 1
+F Block mit Plaenen loeschen
+   ok  Block weg: 0
+   ok  Plaene weg: 0
+   Dialoge: keine
+   ok  Bestand wie vorher: 82 / 0 / 1476 / 19188 / 0 / 0
+alles wie erwartet
