@@ -698,3 +698,9 @@ Questions raised:
 - Backend 2 hat die ARCHITEKTUR-Zeile 84 (Kopf: einheitDatum) schon vorgeschlagen; dort steht jetzt auch die benannte Grenze „zweites Gerät unter demselben Datum, Fehler im ersten“ als Grenze, nicht als Befund.
 
 Blocked tool calls: none
+
+### CI
+GitHub Actions startet keine Läufe (Abrechnung). Ersatz lokal am zusammengeführten Stand aef0e43 (`review/sammelprobe9` = entwicklung fbfb645 + c39744b), 28.12.2026: 166 von 166 Migrationen von null, Demodaten, `angriffe.mjs` 996 Proben, `pruefe.mjs` 0, Schritt-1-Abfrage 34 von 34 true, `tsc` 0, 141 Testskripte 0 rot, `next build` 0. Die Browser-Messung (Runde 2) lief am Stand 436e59b; danach kamen nur Dokumente dazu.
+
+### Findings routed
+ath-2su, ath-cx4, ath-9rw, ath-bmk (alle Klasse h, zurückgestellt).
