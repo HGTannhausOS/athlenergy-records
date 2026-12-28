@@ -815,3 +815,48 @@ Questions raised:
 - `ARCHITEKTUR.md` nennt in der neuen Zeile, dass das Gerät an einem heute nicht trainierbaren Tag nicht meldet; durchgesetzt wird das serverseitig (`meldbareUebungen` → `abgelehnt`), die Seite fragt es nur beim wiederhergestellten Entwurf.
 
 Blocked tool calls: none
+
+#### frontend 3 (28.12.2026, critical 2, Befunde 1 bis 3)
+
+Lead: Diff gelesen, passt zum Befund.
+
+## Frontend report — ath-pz7.20 (critical 2, Befunde 1 bis 3)
+
+Did:
+- `src/components/training/beginnWarteschlange.ts`:
+  - `senden` schickt jedes Zurücknehmen mit `keepalive: keepalive || e.op.art === "zuruecknehmen"` (der vorgeschlagene Fix). Damit trägt auch das Zurücknehmen, das sofort oder nach einer Meldung hinausgeht, `keepalive`; `verlassen` muss ein unterwegs befindliches nicht noch einmal schicken.
+  - Kopf, Punkt 7: der Satz dazu, mit dem Fall „Verwerfen, nichts unterwegs“.
+  - Kopf, Grenze 2 neu gefasst: jedes Zurücknehmen mit `keepalive`; die Regel „nur die erste wartende Anfrage“ gilt jetzt für Meldungen; die gemeinsame 64-KiB-Grenze bleibt ungeprüft, jetzt „für viele Stücke zugleich“. Ich habe keine Zahl zur Stückgröße in den Kopf geschrieben (die 3 929 Zeichen der Prüferin habe ich nicht nachgerechnet).
+  - Kopf, Grenze 1 (c): ein abgebrochenes Zurücknehmen (das eilige wie das gewöhnliche) kann nach einer neuen Meldung derselben Übung beim Server ankommen und löscht deren Beginn; die Übung ist frei, bis ein Tastendruck nach `MERKEN_MS` neu meldet. Der Satz „Nicht mehr möglich …“ gilt jetzt ausdrücklich „auf dem Gerät“.
+- `scripts/test-beginn-warteschlange.mjs`:
+  - T31: jedes Zurücknehmen trägt `keepalive`: (a) Verwerfen, nichts unterwegs, zweimal Verlassen schickt es nicht noch einmal; (b) es wartet hinter einer Meldung und geht nach deren Antwort mit `keepalive` hinaus; (c) 250 Kennungen: jedes Stück, auch die späteren, und alle 250 gehen hinaus.
+  - T32: eine Meldung unterwegs, Verwerfen, erstes Verlassen (eilig 1), das eilige scheitert, zweites Verlassen: es geht noch einmal hinaus (`[M:A, Z:A,B, Z:A,B]`), mit `keepalive`, `eilig 1`, nichts wartet, danach nichts mehr.
+  - Mutanten M37 (nur beim Verlassen `keepalive`, wie vor dieser Runde) und M38 (= X3 der Prüferin, beide Teile). Listen von M25, M28, M30, M31, M32, M33 um T31 bzw. T32 erweitert, die von M4 geändert (siehe Evidence). Kopf des Skripts um T31, T32 und den Verweis auf die zweite Vorhersagedatei ergänzt.
+
+Why:
+- Befund 1: ein Zurücknehmen, das selbst schon unterwegs ist, wenn die Seite stirbt, brach ohne `keepalive` ab; die Sperre stünde bis Mitternacht, obwohl nichts ungespeichert ist. Der Fix an einer Stelle (`senden`) deckt auch die Stücke über 100 und das Nachholen vorn in der Reihe.
+- Befund 2 ist ein Wortlaut der Grenzen, nicht zu schließen (die Seite weiß nicht, ob das abgebrochene Zurücknehmen ankam).
+- Befund 3: `rueckSofort` nahm `nachholen` mit, aber kein Fall verlangte es; X3 blieb grün.
+
+Evidence:
+- Vorhersage vor dem ersten Lauf: `/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-pz720/frontend/erwartung-frontend-3.md` (mit Korrektur, siehe unten).
+- Erster Lauf, `node scripts/test-beginn-warteschlange.mjs`: ROT 183/184, genau eine Abweichung von der Vorhersage, M4 („beide Schutzbedingungen weg“): gemessen rot T3 T6 T7 T8 T23 T24 T25 T27 T31 T32, vorhergesagt ohne T31 und T32, mit T26. Ich habe zuerst die Vorhersage angezweifelt, nicht den Code:
+  - T31 und T32 sind zu Recht rot: Ohne die Schutzbedingung geht ein Zurücknehmen hinter einer Meldung schon über `planen(true)` → `senden` sofort hinaus (T31b „es wartet auf die Meldung“; in T32 steht dann `eilig 0` statt 1). Das hatte ich übersehen.
+  - T26 ist unter M4 nicht mehr rot: Es wurde unter M4 nur über `keepalive` rot (das Zurücknehmen ging ohne hinaus); seit dem Fix trägt jedes Zurücknehmen `keepalive`, und die übrigen Werte von T26 ergeben unter M4 dieselben. M4 fangen weiterhin acht andere Fälle. T26 prüft weiter Frist und Abbruch des eiligen Zurücknehmens (M34).
+  - Die Liste von M4 im Skript ist entsprechend geändert; die Korrektur steht in der Vorhersagedatei.
+- Zweiter Lauf: „GRUEN test-beginn-warteschlange: 184/184“ (vorher 170/170). Gemessen wie vorhergesagt:
+  - M37 → nur T31 (erste Meldung: „a: das Zurücknehmen ging hinaus, mit keepalive“);
+  - M38 (X3) → nur T32 („das zweite Verlassen schickt es noch einmal, mit keepalive“); T24 bleibt unter X3 grün, wie die Prüferin sagte, weil es kein zweites Verlassen hat;
+  - M25 → mit T31; M28, M30, M31, M32, M33 → mit T32;
+  - alle früheren Mutanten (M1 bis M36 ohne die vom Skript nie geführten Nummern, S1 bis S16, S7) liefen noch einmal und trafen ihre Listen.
+- `node scripts/check.mjs beginn` → „GRUEN – tsc und 2 Testskripte (7.1 s)“.
+- Probe der Prüferin, eine Kopie in meinem Scratch (`probe-schlange-2.mjs`, unverändert, Aufruf mit meinem Worktree, `LAEUFE=20000`): P1 bis P8 laufen; P3 zeigt jetzt `Z:A,B(k)` (vorher ohne `k`), P4 `Z:A(k)` beide, P5b `[M:A, Z:A,B(k), Z:A,B(k)]` mit `eilig 1`, P6b und P7b unverändert; „FUZZ echt: 20000 Laeufe, Verletzungen {I1:0, I1b:0, I1c:0, I2:0, I3a:0, I3:0}“. Mutanten der Probe lief ich nicht.
+- Nicht gelaufen (laut Brief): die ganze Suite, `next build`, Datenbank, Browser. Ob ein iPhone ein `keepalive` bei `pagehide` ausliefert, ist weiter ungeprüft (device).
+
+Questions raised: none
+
+Blockers: none
+
+Blocked tool calls: none. Eigene Fehler: ein `Edit` mit gleichem alten und neuen Text und ein Fehlgriff beim Ersetzen von Kopfzeilen (Text passte nicht, ohne Folge); keine Sperre.
+
+Leftovers: nur `/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-pz720/frontend/` mit `erwartung-frontend-3.md`, `probe-schlange-2.mjs` und diesem Bericht. Geändert im Worktree: `scripts/test-beginn-warteschlange.mjs`, `src/components/training/beginnWarteschlange.ts` (nicht committet).
