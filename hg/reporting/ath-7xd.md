@@ -600,3 +600,7 @@ Blocked tool calls: none. Hinterlassen: `…/ath-7xd-crit2/critical/mutanten.mjs
 ### CI
 
 GitHub Actions startet keine Läufe (Abrechnung, ath-ruq). Ersatz lokal an e7c0a56, 29.12.2026: `tsc` 0, 143 Testskripte 0 rot, `next build` 0; Datenbank von null 169 von 169 Migrationen, `angriffe.mjs` 1185 OK, `pruefe.mjs` 0, `zugang.mjs` 1462 OK, Schritt-1-Abfrage 37 von 37 true. Danach nur `docs/grosses-update.md` geändert (880d152); dort `check.mjs migrations` und `zugang` grün. `entwicklung` steht unverändert auf 17f29c8, der Merge ergibt also genau diesen Stand. Nicht gelaufen: GitHub-Tests, echtes Handy und iPad.
+
+### Gate B
+
+HG, 29.12.2026, im Dialog: „Freigeben (Recommended)“. Merge 4875223 nach `entwicklung` im Home-Ordner, gepusht, SHA auf GitHub nachgelesen; der gemergte Stand ist gleich dem getesteten Branch (0 Dateien Unterschied).
