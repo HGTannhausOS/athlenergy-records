@@ -1,0 +1,98 @@
+## Backend report — ath-laz.1
+Did:
+- `src/lib/training/offeneSeite.ts`: neuer Abschnitt „DAUER UND ANSTRENGUNG DER EINHEIT (ath-laz.1)“ mit Kopf (Anlass, Regel, Grenzen).
+  - Typen `Sitzung` (`duration_min`, `session_rpe`), `SitzungVonSeite` (dazu `basis?`, `vorschlag?`), `SitzungsZahl`, `SitzungsPlan`.
+  - Reine Regel `planeSitzung(seite, gespeichert)`. Je Feld, verglichen nach Spaltenrundung (Dauer int, Anstrengung numeric(3,1), 0003):
+    - Wert gleich Ausgangswert → das Gespeicherte bleibt, auch leer;
+    - sonst gilt der Wert der Seite, auch geleert;
+    - `vorschlag` (nur Dauer) gilt nur ohne gespeicherte Dauer;
+    - Objekt oder Feld `basis` fehlt → Wert der Seite, wie vorher.
+    - Liefert `endstand` (auf die Spalten gerundet), `schreiben` (Endstand ≠ Gespeichertes), die Zähler `geloescht`/`geaendert`/`auchEingetragen`, `vorschlagVerworfen` und `anstrengungUngesehen`.
+  - `sitzungsFehler(plan)`: „Anstrengung nur mit positiver Dauer“, geprüft am Endstand und nur, wenn `schreiben` gilt (F2). Liefert `DAUER_FEHLT` (bisheriger Wortlaut) oder `DAUER_FEHLT_UNGESEHEN` (F5a). Dazu die Konstante `MEHRERE_SITZUNGEN` (F6).
+  - Meldungen (F7) über den vorhandenen Satzbauer. `Zahl` hat jetzt die optionalen Felder `dauer`/`anstrengung`. `teile` kennt „die Dauer“ und „die Anstrengung“ und schreibt den Satzanfang groß; ab drei Teilen setzt es Kommas („2 Sätze, 1 Notiz und die Dauer“). Bis zu zwei Teilen bleibt der Wortlaut wie vorher. `geloeschtSatz`/`geaendertSatz`/`auchAngelegtSatz` laufen über einen gemeinsamen Helfer `ueber`. Neu sind `auchEingetragenSatz` („… inzwischen auch eingetragen; deine Fassung gilt.“) und `vorschlagVerworfenSatz` („Die Dauer aus der Uhr wurde nicht übernommen; die gespeicherte bleibt.“). Keine Meldung enthält Werte.
+- `src/app/training/actions.ts` (`coreSave`):
+  - Die Prüfung an den Feldern der Seite vor dem Lesen ist entfernt.
+  - `training_sessions` wird als vierter Teil des vorhandenen `Promise.all` gelesen (`day_id`, `log_date`, als Liste), unabhängig von `texIds` (F4), geprüft mit `s.lies(…, "Dauer und Anstrengung lesen")`. Bei `sitzungSchreiben = false` wird weder gelesen noch zusammengesetzt noch geprüft.
+  - Nach der Datumsprüfung und vor dem ersten Schreiben: mehr als eine Zeile → `MEHRERE_SITZUNGEN`, die ganze Speicherung wird abgelehnt, nichts geschrieben. Danach `planeSitzung` und `sitzungsFehler`.
+  - Geschrieben wird nur bei `sitzung.schreiben`: Löschen und Anlegen wie bisher, kein `upsert` (F6).
+  - `anyContent` rechnet mit dem Endstand.
+  - `meldung` enthält die Sätze zu Dauer und Anstrengung in denselben Sätzen wie Sätze und Notizen. Der Text `...hinweisWenn(!datumOk || meldung !== "")` ist unverändert (test-actionguard prüft ihn).
+  - `SessionEntry` ist jetzt `= Sitzung` (dieselbe Form). Neu: `SessionVonSeite = SitzungVonSeite`, Parameter von `saveDayLogs` und `saveDayLogsForPlayer`. `SaveResult` hat das neue Feld `sitzung?: Sitzung`.
+- `scripts/test-einheit-datum.mjs`:
+  - Teil H: 26 Fälle an der echten Aktion gegen den lebenden Stand, dazu 8 reine Prüfungen und 17 Gegenproben (`gegenprobeH`).
+  - Rundenprüfung mit Stempel je Anfrage (`mitStempel`: Zahl der Antworten, die beim Absenden schon zurück waren).
+  - Drei Erwartungen auf dem Betreuerweg tragen jetzt `sitzung: {null, null}` (siehe Evidence).
+
+**Vertrag mit der Seite (für frontend, `src/components/training/`):**
+- Die Seite schickt als 5. Argument von `saveDayLogs` / `saveDayLogsForPlayer` (Typ `SessionVonSeite` aus `@/app/training/actions`):
+  - `duration_min: number | null` und `session_rpe: number | null`: wie heute, der Wert im Feld.
+  - `basis?: { duration_min?: number | null; session_rpe?: number | null }`: der Ausgangswert je Feld, also was die Seite als gespeichert kennt; `null` heißt bekannt leer. Die neue Seite schickt immer beide Schlüssel.
+    - Fehlt `basis`, oder ist es kein Objekt: beide Felder wie heute (der Wert der Seite gilt).
+    - Fehlt nur ein Schlüssel (`undefined`): dieses Feld wie heute.
+  - `vorschlag?: true`: die Dauer im Feld ist der Vorschlag der Uhr. Nur schicken, wenn `basis.duration_min` null ist und das Feld noch genau dem vorgeschlagenen Wert gleicht (F9). Sonst weglassen; nur `=== true` zählt.
+  - Ohne `basis` und `vorschlag` speichert der Server wie bisher. `tsc` ist mit der heutigen Seite grün.
+- Zurück kommt `SaveResult = { ok, message, hinweis?: true, sitzung?: { duration_min: number | null; session_rpe: number | null } }`:
+  - `sitzung` ist der Endstand nach dem Speichern, gerundet wie die Spalte (Dauer ganzzahlig, Anstrengung eine Stelle).
+  - Es kommt **nur bei `ok: true`** und nur, wenn der Server die Einheit gelesen hat: auf dem Betreuerweg immer, auf dem Athletenweg nur mit `collect_acwr`.
+  - Fehlt `sitzung`: Feld und Basis nicht anfassen. Mit `collect_acwr` aus schreibt der Server Dauer und Anstrengung nicht.
+- Neue Hinweissätze (mit `hinweis: true`, keine Werte), angehängt an „Training gespeichert.“:
+  - „Die Dauer wurde inzwischen geändert; die neuere Fassung bleibt.“ (oder „Die Anstrengung …“, „Die Dauer und die Anstrengung wurden …“, gemischt mit Sätzen und Notizen in einem Satz);
+  - „… wurde inzwischen gelöscht und nicht wieder angelegt.“;
+  - „… wurde inzwischen auch eingetragen; deine Fassung gilt.“;
+  - „Die Dauer aus der Uhr wurde nicht übernommen; die gespeicherte bleibt.“
+- Neue Ablehnungen (`ok: false`, nichts geschrieben):
+  - „Nicht gespeichert: Für diese Einheit ist inzwischen eine Anstrengung eingetragen; ohne Dauer zählt sie nicht. Lade die Seite neu.“ (F5a);
+  - „Nicht gespeichert: Für diese Einheit sind Dauer und Anstrengung mehrfach gespeichert. Bitte melde das, damit es bereinigt wird.“ (zwei Zeilen);
+  - „Nicht gespeichert. Dauer und Anstrengung lesen fehlgeschlagen: …“ (Lesefehler).
+  - Der alte Satz „Bitte auch die Dauer (Minuten) eintragen, wenn du eine Anstrengung (RPE) angibst.“ kommt weiter, wenn die Seite die Anstrengung selbst so geschickt hat.
+
+Why:
+- Der Server entscheidet am gespeicherten Stand, mit denselben Wörtern und demselben Satzbauer wie bei Sätzen und Notiz (Vorbild ath-laz). Es gibt keine zweite Regel und keinen zweiten Satzbauer (F7).
+- Prüfung am Endstand und nur beim Schreiben (F2): Eine Anstrengung zu einer gespeicherten Dauer, die die Seite nicht kannte, geht jetzt durch. Eine unveränderte Altzeile „Anstrengung ohne Dauer“ hält kein Speichern mehr auf.
+- `anstrengungUngesehen` (Wert der Seite ≠ Anstrengung im Endstand) wählt den Satz F5a. Liegt die Anstrengung auf der Seite vor, auch unberührt, bleibt der alte Satz, weil die Person sie dann sieht.
+- „Auch eingetragen“ wird nur gezählt, wenn das Gespeicherte nicht leer ist und weder dem Ausgangswert noch dem neuen Wert gleicht. Ein inzwischen geleertes Feld, das die Seite ändert, wird nicht gemeldet; das entspricht dem gelöschten Satz, den die Seite ändert.
+- Der Endstand im Ergebnis (F3) erlaubt es der Seite, Feld und Ausgangswert ohne Neuladen zu setzen. Der Test „zweites Speichern mit dem Endstand: nichts geschrieben“ prüft diese Kette am Server.
+- Zwei Zeilen: Ich habe den Plan wörtlich umgesetzt („nichts schreiben“) und lehne die ganze Speicherung ab, die Sätze eingeschlossen. Laut 0003 kann das nicht vorkommen; für die echte Datenbank ist es eine Vermutung (Abfragen in der Planprüfung, F6).
+- Spaltenrundung im Endstand: Eine Dauer 45,4 aus einer selbst gebauten Anfrage wird als 45 gespeichert statt am int-Feld zu scheitern. Die Seite schickt `parseInt`, für sie ändert sich nichts.
+
+Evidence:
+- `TZ=UTC node scripts/test-einheit-datum.mjs` → exit 0, „einheit-datum: 342 Prüfungen bestanden (TZ=UTC).“
+- `TZ=Europe/Berlin node scripts/test-einheit-datum.mjs` → exit 0, „342 Prüfungen bestanden (TZ=Europe/Berlin).“ (auch nach der letzten Änderung am Kopf erneut gelaufen).
+- `GEGENPROBEN=1 TZ=Europe/Berlin …`: Bei jeder der 17 Gegenproben in H wird die genannte Prüfung rot (Konventionen C), zum Beispiel:
+  - „Wert gleich Ausgangswert gilt doch“ → u. a. „H unberührt leer: Dauer und Anstrengung des Betreuers bleiben“;
+  - „Einheit in eigener Runde gelesen“ (Lesen per `setTimeout` nach der ersten Runde) → nur „H Runde: … sechs Lesungen in einer Runde“;
+  - „Prüfung auch ohne Schreiben“ → nur „H unveränderte Altzeile plus geänderter Satz …“;
+  - „Prüfung erst nach den Sätzen“ → nur „H Dauer geleert neben ungesehener Anstrengung: nichts geschrieben“;
+  - „Lesen nur mit Slots (F4)“ → die drei Warm-up- und Datumsfälle.
+  Die vollständige Liste liegt in `/private/tmp/claude-501/s/667517930860/scratchpad/gegenproben-h.txt`.
+- Teil H gegen die Aktionsdatei von HEAD (vor der Änderung, Kopie in Scratch, einmaliger Lauf, nicht im Repo): 28 H-Prüfungen rot, darunter „Anstrengung zu unberührter gespeicherter Dauer: gespeichert“ (Plan Backend 5 / F11b), „unberührt leer …“, „nur Warm-up …“, „Runde …“ und „Lesefehler …“. Grün bleiben vier Prüfungen zu unverändertem Verhalten: alte Seite 30, alter Satz zweimal, ohne Belastungsabfrage. Ausgabe: `/private/tmp/claude-501/s/667517930860/scratchpad/alt-lauf.txt`.
+- Rundenzahl: Auf dem Athletenweg mit `collect_acwr` tragen alle sechs Lesungen vor dem ersten Schreiben denselben Stempel 0 (Tag, Slots, Sätze, Notizen, Maximalwerte, Einheit). Ohne `collect_acwr` bleibt es bei 5 Lesungen (Teil E, `RUNDE = 5`, unverändert grün).
+- Geänderte Erwartungen: „Betreuer trägt morgen ein: frei“, „Betreuer stellt um und speichert sofort (alte Seite)“ und „… (neue Seite)“ wurden rot, weil das Ergebnis jetzt `sitzung: {duration_min: null, session_rpe: null}` trägt. Das ist die gewollte neue Antwortform (F3); die Erwartung ist ergänzt, die Prüfung selbst nicht abgeschwächt.
+- `TZ=UTC` und `TZ=Europe/Berlin node scripts/test-slot-stand.mjs` → „OK – 198 Pruefungen gruen“ (beide).
+- `test-e1rm-tausch.mjs` (beide TZ) → „OK – 172 Pruefungen gruen.“
+- `test-selectall.mjs` (beide TZ) → „OK – 142 Pruefungen gruen“.
+- `node scripts/test-actionguard.mjs` → „OK – 99 Pruefungen gruen“.
+- `node scripts/test-schreibpruefung.mjs` → „OK – 49 Pruefungen gruen (586 Dateien, 1734 Funktionen; 48 Aktionsdateien, 0 Ausnahmen).“
+- `npx tsc --noEmit` → ohne Ausgabe (grün), mit der heutigen Seite.
+- Leser und Aufrufer, mechanisch gesucht (`grep` über `src`):
+  - Geschrieben wird `training_sessions` nur in `actions.ts`.
+  - Die Aktionen werden nur in `TrainingDayView.tsx:1772-1773` gerufen.
+  - `SessionEntry` nutzt außerdem `lib/trainingDay.ts` (unveränderte Form).
+  - Der alte Ablehnungssatz steht nur noch in `offeneSeite.DAUER_FEHLT`.
+  - Die übrigen Leser (`admin/live/page`, `sessionStats`, `loadData`, `briefing/load`, `trainingDay`) lesen Zeilen; deren Form ändert sich nicht.
+  - Eine Zeile mit beiden Werten leer bleibt jetzt stehen, wenn der Endstand leer ist (vorher gelöscht). Die App legt solche Zeilen nie an (Anlegen nur, wenn ein Wert nicht leer ist).
+- Nicht gelaufen (laut Auftrag): `check.mjs`, `next build`, die lokale Datenbank. Zwei Testläufe habe ich zuerst mit `| tail -1` gestartet und für den Exitcode ohne Pipe wiederholt (beide exit 0).
+
+Questions raised:
+- F5b ist weiter offen für HG (aus dem Plan): Leert ein Betreuer die Dauer, während die Athletin inzwischen eine Anstrengung gespeichert hat: ablehnen (so gebaut, Satz F5a, nichts geht verloren) oder die Anstrengung mitlöschen?
+- Zwei Zeilen je Tag und Datum: Gebaut ist, dass die ganze Speicherung abgelehnt wird, wie im Plan. Falls die Abfragen aus F6 auf der echten Datenbank Doppelzeilen zeigen, sollte der Lead entscheiden, ob nur Dauer und Anstrengung ausgelassen und die Sätze gespeichert werden.
+- Datenschutz: Dauer und Anstrengung sind Belastungsdaten des Athleten. Keine Meldung, kein Protokoll und kein Test trägt reale Werte. Das Server-Protokoll bleibt bei Vorgang und Code (`guard`). Kein neues Bedenken.
+
+Blockers: none
+
+Blocked tool calls: none
+
+Vorschläge für docs (nicht von mir geändert, gehört dem docs-Durchgang):
+- `ARCHITEKTUR.md`, Zeile „Was schreibt das Speichern einer offenen Seite …“: ergänzen um „`planeSitzung` (Dauer und Anstrengung: je Feld Ausgangswert `basis`, gleich → Gespeichertes bleibt; Vorschlag der Uhr nur ohne gespeicherte Dauer; ohne `basis` wie vorher; geschrieben und geprüft nur bei Abweichung), `sitzungsFehler` (Anstrengung nur mit Dauer, am Endstand), Meldungen `auchEingetragenSatz`, `vorschlagVerworfenSatz`; `coreSave` gibt den Endstand als `sitzung` zurück“.
+- In derselben Zeile ist die benannte Grenze „Dauer und Anstrengung schreibt `coreSave` weiter bei jedem Speichern (ath-laz.1)“ zu streichen.
+- Übrig gebliebene Dateien: nur meine Scratch-Dateien unter `/private/tmp/claude-501/s/667517930860/scratchpad/` (außerhalb des Repos) und das Temp-Verzeichnis, das der Test selbst anlegt (`mkdtemp`, wie bisher). Keine Datei im Worktree außer den drei geänderten.
