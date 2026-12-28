@@ -1,0 +1,52 @@
+// ath-7xd im Browser: abgelaufener Zugang. Nur lokal.  [NUR=1,2] node x1.mjs <worktree mit konten> <scratch> <port>
+// Setzt Fristen an Demokonto, Demo-Mannschaft und Demo-Verein und stellt sie am Ende auf den Stand vor dem Lauf zurueck.
+import { createRequire } from "node:module"; import { pathToFileURL } from "node:url"; import { execFileSync } from "node:child_process";
+const [, , W, S, PORT] = process.argv, basis = `http://localhost:${PORT}`; const { chromium } = createRequire(W + "/package.json")("playwright");
+const { anmelden, konten, nurLokal } = await import(pathToFileURL(W + "/scripts/ui/sitzung.mjs")); nurLokal(basis);
+const sql = q => execFileSync("docker", ["exec", "supabase_db_athlenergy", "psql", "-U", "postgres", "-qAt", "-F", "/", "-v", "ON_ERROR_STOP=1", "-c", q]).toString().trim();
+const NAME = "demo_aaron.mayer48", tag = n => sql(`select (now() at time zone 'Europe/Berlin')::date+(${n})`), HEUTE = tag(0), GESTERN = tag(-1);
+// Die Demoplaene haben 6 Wochen und koennen gerade ausgelaufen sein: Plan des Kontos dann um ganze Wochen verschieben, am Ende zurueck.
+const [PLAN, BEGINN, VOR] = sql(`select pl.id,pl.start_date,greatest(0,(date_trunc('week',(now() at time zone 'Europe/Berlin')::date)::date-date_trunc('week',pl.start_date)::date)/7+1-(select max(week) from training_days where plan_id=pl.id)) from training_plans pl join profiles p on p.id=pl.player_id where p.username='${NAME}' and pl.archived_at is null limit 1`).split("/");
+if (Number(VOR)) { sql(`update training_plans set start_date=start_date+${7 * VOR} where id='${PLAN}'`); console.log(`Plan um ${VOR} Woche(n) verschoben`); }
+const [P, TEAM, CLUB, PL, T] = sql(`select p.id,p.team_id,t.club_id,pl.id,d.id from training_days d join training_plans pl on pl.id=d.plan_id join profiles p on p.id=pl.player_id join teams t on t.id=p.team_id where p.username='${NAME}' and pl.archived_at is null and (d.week-1)=(date_trunc('week',(now() at time zone 'Europe/Berlin')::date)::date-date_trunc('week',pl.start_date)::date)/7 order by d.weekday limit 1`).split("/");
+if (!T) { console.log("Testdaten fehlen"); process.exit(2); }
+const lies = (t, id) => sql(`select coalesce(access_until::text,'') from ${t} where id='${id}'`), alt = [["profiles", P], ["teams", TEAM], ["clubs", CLUB]].map(([t, i]) => [t, i, lies(t, i)]);
+const frist = (t, d) => sql(`update ${t} set access_until=${d ? `'${d}'` : "null"} where id='${{ profiles: P, teams: TEAM, clubs: CLUB }[t]}'`), offen = () => ["profiles", "teams", "clubs"].forEach(t => frist(t, null));
+const modus = sql(`select mode||'/'||rolling from training_plans where id='${PL}'`).split("/");
+const leer = () => sql(`delete from training_starts where player_id='${P}'; delete from training_logs l using training_exercises e where e.id=l.training_exercise_id and e.day_id='${T}'; delete from training_sessions where day_id='${T}'; delete from warmup_completions where day_id='${T}'; delete from estimated_1rm where player_id='${P}' and log_date>='${GESTERN}'; update training_plans set mode='unit', rolling=false where id='${PL}'; update training_days set logged_date=null where id='${T}'`);
+const saetze = () => sql(`select coalesce(string_agg(distinct l.log_date::text,','),'keine') from training_logs l join training_exercises e on e.id=l.training_exercise_id where e.day_id='${T}'`);
+let rot = 0; const soll = (n, ist, s) => { const ok = String(ist) === String(s); if (!ok) rot++; console.log(`   ${ok ? "ok " : "ROT"} ${n}: ${ist}${ok ? "" : ` (soll ${s})`}`); };
+const bis = async (f, s, ms = 7000) => { const t = Date.now(); let i = await f(); while (String(i) !== String(s) && Date.now() - t < ms) { await new Promise(r => setTimeout(r, 120)); i = await f(); } return i; };
+offen(); const b = await chromium.launch(), k = konten(); k.rollen = { ...k.rollen, athlet: NAME }; const st = {}, start = {}, rollen = Object.keys(k.rollen);
+const login = async r => { const a = await anmelden(b, k, basis, r); st[r] = a.zustand; start[r] = a.start; return a.start; };
+const seite = async (r, u) => { const c = await b.newContext({ storageState: st[r], viewport: r === "athlet" ? { width: 393, height: 852 } : { width: 1180, height: 820 } }); c.setDefaultTimeout(8000); const p = await c.newPage(); p.wege = []; p.on("framenavigated", f => { if (f === p.mainFrame()) p.wege.push(new URL(f.url()).pathname); }); p.on("dialog", d => d.accept().catch(() => {})); p.antwort = await p.goto(basis + u, { waitUntil: "networkidle", timeout: 30000 }).catch(e => ({ status: () => e.message.slice(0, 60) })); await p.waitForTimeout(300); return p; };
+const pfad = p => new URL(p.url()).pathname, text = async p => (await p.locator("body").innerText()).replace(/\s+/g, " "), kn = (p, n) => p.getByRole("button", { name: n, exact: typeof n === "string" });
+const zu = async p => { await p.waitForURL(u => u.pathname === "/expired", { timeout: 8000 }).catch(() => {}); return `${pfad(p)} ${(await text(p)).includes("Kein Zugang")}`; };
+const los = async p => { const w = kn(p, "Warm-up abschließen"); if (await w.count()) { await w.click(); await p.waitForTimeout(1500); } const l = p.getByRole("button", { name: /Los geht/ }); if (await l.count() && await l.isEnabled()) { await l.click(); await p.waitForTimeout(700); } };
+const ende = async p => { const s = p.getByRole("button", { name: /Pause (beenden|überspringen)|Weiter/i }).first(); if (await s.count()) await s.click().catch(() => {}); await kn(p, "Übersicht öffnen").click(); await p.waitForTimeout(600); await p.getByRole("button", { name: /abschließen|beenden/i }).last().click(); await p.waitForTimeout(700); };
+const entwurf = p => p.evaluate(() => Object.keys(localStorage).filter(x => x.startsWith("atapp:draft:")).length);
+let nr = 0; const nur = process.env.NUR?.split(",").map(Number);
+const fall = async (t, f) => { nr++; const n = nr; if (nur && !nur.includes(n)) return; const t0 = Date.now(); console.log(`${n} ${t}`); offen(); leer(); try { await f(); } catch (e) { rot++; console.log("   ABBRUCH " + e.message.slice(0, 350)); for (const c of b.contexts()) for (const p of c.pages()) await p.screenshot({ path: `${S}/x1-${n}.png` }).catch(() => {}); } for (const c of b.contexts()) await c.close(); console.log(`     ${Math.round((Date.now() - t0) / 1000)} s`); };
+try {
+  await Promise.all(rollen.map(login)); console.log("Rollen: " + rollen.map(r => `${r} → ${start[r]}`).join(" · "));
+  await fall("Letzter gueltiger Tag (Athlet, Mannschaft, Verein bis heute): alles geht", async () => { for (const t of ["profiles", "teams", "clubs"]) frist(t, HEUTE); const p = await seite("athlet", `/training/${T}`); soll("Training offen", `${pfad(p)} ${p.antwort.status()}`, `/training/${T} 200`); });
+  await fall("Mannschaftsfrist laeuft waehrend des Trainings ab: Speichern, Klick, Verlaengern", async () => {
+    const p = await seite("athlet", `/training/${T}`); await los(p); await p.getByRole("button", { name: /^RIR 2/ }).click(); await p.waitForTimeout(700); await ende(p); frist("teams", GESTERN);
+    await kn(p, "Training speichern").click(); await p.waitForTimeout(3000); soll("nichts gespeichert", saetze(), "keine"); soll("Entwurf bleibt auf dem Geraet", await entwurf(p) > 0, true); console.log(`     nach dem Speichern: ${pfad(p)} · ${(await text(p)).match(/Kein Zugang|Nicht gespeichert[^.]*\./)?.[0] ?? "keine Meldung"}`); await p.screenshot({ path: `${S}/x1-speichern.png` });
+    await p.goto(basis + "/training", { waitUntil: "networkidle" }); soll("naechste Seite", await zu(p), "/expired true"); soll("keine Schleife", p.wege.length <= 6, true);
+    frist("teams", tag(7)); await p.goto(`${basis}/training/${T}`, { waitUntil: "networkidle" }); await p.waitForTimeout(500); soll("verlaengert: selbe Sitzung geht", pfad(p), `/training/${T}`); await los(p); await ende(p); await kn(p, "Training speichern").click(); soll("Speichern geht wieder", await bis(saetze, HEUTE), HEUTE);
+  });
+  await fall("Eigenes Datum gestern: Startseite, Anmeldeseite, Nickname, Passwort, Abmelden, neue Anmeldung", async () => {
+    frist("profiles", GESTERN); for (const u of ["/", "/training", "/login", "/change-password"]) { const p = await seite("athlet", u); soll(u, await zu(p), "/expired true"); await p.context().close(); }
+    const n = await seite("athlet", "/nickname"), v = () => sql(`select coalesce(nickname,'-') from profiles where id='${P}'`), vor = v(); await n.locator("input").first().fill("probe7xd1"); await n.locator('button[type="submit"]').click(); await n.waitForTimeout(2500); soll("Nickname unveraendert", v(), vor); console.log("     /nickname: " + ((await text(n)).match(/Dein Zugang.*?gespeichert\./)?.[0] ?? pfad(n)));
+    const a = await seite("athlet", "/expired"); await kn(a, "Abmelden").click(); await a.waitForURL(u => u.pathname.startsWith("/login")); soll("Abmelden", pfad(a), "/login"); soll("neue Anmeldung fuehrt auf", await login("athlet"), "/expired"); frist("profiles", null); soll("ohne Datum wieder", await login("athlet"), "/training");
+  });
+  await fall("Vereinsfrist gestern: Athlet gesperrt, Trainer mit Mannschaft, AT, Physio, Admin arbeiten weiter", async () => {
+    frist("clubs", GESTERN); soll("Trainer haengt am abgelaufenen Verein", sql(`select t.club_id='${CLUB}' from profiles p join teams t on t.id=p.team_id where p.username='${k.rollen.trainer}'`), "t"); soll("Athlet", await zu(await seite("athlet", "/training")), "/expired true");
+    await Promise.all(["trainer", "athletic_trainer", "physio", "admin"].map(async r => { const p = await seite(r, start[r]); const h = await p.$$eval("a[href]", l => l.map(a => a.getAttribute("href")).filter(x => /^\/(admin|hub|physio|trainer)\/./.test(x)).slice(0, 2)); const aus = [`${start[r]} ${pfad(p) === start[r] && p.antwort.status()}`]; for (const u of h) { const q = await seite(r, u); aus.push(`${u} ${pfad(q) === "/expired" ? "GESPERRT" : q.antwort.status()}`); } soll(`${r}: ${aus.join(", ")}`, aus.every(x => / 200$/.test(x)), true); }));
+  });
+} finally {
+  leer(); sql(`update training_plans set mode='${modus[0]}', rolling=${modus[1]} where id='${PL}'`); for (const [t, i, d] of alt) sql(`update ${t} set access_until=${d ? `'${d}'` : "null"} where id='${i}'`);
+  sql(`update training_plans set start_date='${BEGINN}' where id='${PLAN}'`); soll("Fristen wie vorher", alt.every(([t, i, d]) => lies(t, i) === d), true); await b.close();
+}
+console.log(rot ? `${rot} ROT` : "alles wie erwartet"); process.exit(rot ? 1 : 0);

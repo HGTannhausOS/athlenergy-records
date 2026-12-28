@@ -323,3 +323,14 @@ Blocked tool calls:
 - `psql` mit einer Verbindungs-URL samt Passwort gegen die lokale DB → secret-guard (team) refused → nicht wiederholt, keine andere Form gesucht.
 - `docker exec -i supabase_db_athlenergy psql -U postgres …` (erster Versuch) → Auto-Modus-Klassifizierer refused („Undermining Oversight“) → nicht umgangen, Frage an den Lead (msg_037ecfff622d). Lead: beide Ablehnungen gelten. Danach Freigabe von HG ueber den Lead (msg_944043608051, 28.12.2026): `docker exec` mit psql, nur lokal, nur ath-7xd, nur die offenen Messungen. Damit liefen 16 Aufrufe: Zustand ×2, Zeit ×6 (der erste scheiterte an einem fehlenden Leserecht auf der eigenen Ergebnistabelle, Datei korrigiert, wiederholt), Rueckweg ×2, 0169 ×3, 0168 ×1, Fahrplan-Abfragen ×2. Alle mit Ausgabe in Dateien im Scratch-Ordner; keiner wurde abgelehnt.
 - Edit an `scripts/sicherheit/angriffe.mjs` (Abschnitt 0c) → Hinweis des secret-guard nach dem Aufruf: Die Ausgabe enthielt eine Zugangsangabe (Verbindungs-URL mit Passwort, Typ „connection URL“) → nicht wiederholt, nicht verwendet. Weitere Aenderungen an der Datei nur noch per Skript (`ersetze.mjs`), das den Inhalt nicht ausgibt.
+
+### Device check
+
+**Lead, 29.12.2026, gebaute App bei 77c0e55 (`next build` 0, `next start`), lokale Datenbank mit 0169, Chromium.** Skript: `evidence/ath-7xd/browser-frist.mjs`. Alle vier Fälle wie erwartet:
+
+1. Athlet, Mannschaft und Verein „bis heute“: Training öffnet (200).
+2. Die Mannschaftsfrist läuft während des Trainings ab: „Training speichern“ führt auf „Kein Zugang“, in der Datenbank steht kein Satz, der Entwurf bleibt auf dem Gerät. Nach dem Verlängern geht dieselbe Sitzung weiter, und Speichern legt die Sätze unter dem heutigen Datum an.
+3. Eigenes Datum gestern: `/`, `/training`, `/login`, `/change-password` führen auf „Kein Zugang“. `/nickname` meldet „Dein Zugang ist abgelaufen oder gesperrt. Der Nickname wurde nicht gespeichert.“, der Name bleibt unverändert. Abmelden geht, eine neue Anmeldung führt wieder auf „Kein Zugang“. Ohne Datum geht alles wieder.
+4. Vereinsfrist gestern: Athlet gesperrt; Trainer mit Mannschaft in diesem Verein, Athletiktrainer, Physio und Admin arbeiten weiter (je Startseite, dazu zwei Unterseiten bei Trainer, Athletiktrainer und Admin; beim Physio nur die Startseite).
+
+Grenzen: kein echtes Handy oder iPad; Benutzername über `/change-password` nur als Weiterleitung geprüft. Der erste Lauf brach mit „Testdaten fehlen“ ab: Die sechswöchigen Demopläne endeten in der Vorwoche. Das Skript verschiebt den Plan des Demokontos jetzt um eine Woche und stellt ihn am Ende zurück.
