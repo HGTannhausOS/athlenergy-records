@@ -592,3 +592,9 @@ Leftovers:
 - Geänderte Repo-Dateien, nicht committet: `supabase/migrations/0160_einwilligung_nur_ueber_link.sql` und `docs/grosses-update.md`.
 - Lokale Datenbank: 0160 eingespielt, Katalog wie vor diesem Durchgang. Kein Reset, keine Probezeile übrig (0 Einwilligungen, 0 Vereinsangaben).
 
+### Browser-Messung des Leads (28.12.2026, 406514c, Produktionsbau, Demo-Daten, 0160 eingespielt)
+Skript: `evidence/ath-04b/browser-einwilligung.mjs`. Athletiktrainer am iPad quer, Link ohne Anmeldung am Handy.
+- U17, minderjaehrig: anfordern; „Link erneut zeigen“ gibt denselben Link; zwei Eltern und Mitzeichnung ueber den Link; Stand „Einwilligung liegt vor“; Beleg laedt ohne Anmeldung; Widerruf ueber den Widerrufslink; Stand „widerrufen“.
+- 1. Mannschaft, volljaehrig: anfordern, selbst zeichnen, Widerruf durch den Verein, danach neuer Link mit Formular.
+- Im ersten Lauf zwei rote Zeilen, beide falsche Erwartungen des Skripts: Der Beleg ist ein Word-Dokument (beleg/route.ts:115), und der Widerruf ueber den Link legt zusaetzlich eine Nachweiszeile an (consent-actions.ts:553-571). Im abgelegten Skript berichtigt, nicht erneut gelaufen.
+- Nicht gemessen: erneutes Zeichnen nach einem Widerruf; Physio und Trainer auf der Seite; `next build` Ausgang 0 an 406514c.
