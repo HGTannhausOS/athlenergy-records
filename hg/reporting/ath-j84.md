@@ -713,3 +713,6 @@ none
   - `ersetze14-2.mjs`, `ersetze14-2b.mjs`, `nur-kommentare.mjs`;
   - `kopie/` mit `scripts/test-migrations.mjs`, `scripts/sicherheit/loeschregeln.mjs`, `supabase/migrations`, `src`, `docs/grosses-update.md`. **Ohne** angriffe.mjs. `0168_mutante.sql` ist wieder entfernt.
 - Für die Records: Die Dateien oben außer `kopie/` enthalten keine Schlüssel und keine Passwörter. Die angriffe-Ausgaben sind Probenzeilen wie in Durchgang 1.
+
+### Device check, Runde 2 (Lead, bc58361, 28.12.2026)
+Browser (Chromium, `next start`, lokale Datenbank mit 0167), `evidence/ath-j84/browser.mjs`: 5 Fälle, alle wie erwartet. Neu gegenüber Runde 1 sind nur die Texte: Betreuerkonto (Admin), Athlet (Athletiktrainer), Test und Vorlage (Physio) standen im Dialog wie im Bericht frontend 2. Der Text für ein **Athletenkonto** in `PlayersManager` und der in `TeamsManager` (Mannschaft samt Spielern) wurden nicht im Browser gesehen, nur im Quelltext gelesen. Nicht gemessen: Darstellung der längeren Rückfragen auf echtem iPad und iPhone.
