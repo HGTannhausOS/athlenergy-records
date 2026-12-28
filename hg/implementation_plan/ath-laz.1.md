@@ -8,7 +8,9 @@ Eine länger offene Trainingsseite überschreibt Dauer und Anstrengung nicht meh
 - **Ursache, gelesen:** `coreSave` (`src/app/training/actions.ts`) löscht die Zeile in `training_sessions` für Tag und Datum und legt sie aus den Feldern der Seite neu an. Die Seite schickt immer beide Felder, auch unberührte (`TrainingDayView.tsx`, `handleSave`). Das ist der einzige Schreibweg im Code; Athlet und Betreuer (`saveDayLogsForPlayer`) nutzen ihn.
 - **Zweiter Weg:** Der Entwurf stellt Dauer und Anstrengung ohne Vergleich wieder her; `dauerAusUhr` steht nicht im Entwurf, nach einem Neuladen sieht ein Vorschlag also wie eine Eingabe aus.
 - **Vorbild:** Sätze und Notizen aus ath-laz (`src/lib/training/offeneSeite.ts`, `slotStand.ts`): Basis je Feld, der Server entscheidet am gespeicherten Stand, Meldung ohne Werte. Dieselben Wörter, keine zweite Regel.
-- `training_sessions` hat keinen Eindeutigkeits-Schutz je Tag und Datum. Zwei gleichzeitige Speicherungen können weiter zwei Zeilen anlegen: Grenze, benannt; der Plan ändert das Schema nicht.
+- Laut 0003 gilt `unique (day_id, log_date)`; ob auch auf der echten Datenbank, ist Vermutung (Abfragen in der Planprüfung, F6). Darum bleibt es bei Löschen und Anlegen, kein `upsert`. Speichern zwei genau gleichzeitig, scheitert das zweite Anlegen mit Meldung, wie heute.
+- **Planprüfung** (critical, concerns, `evidence/ath-laz.1/planpruefung-1.md`): alle Befunde übernommen; der Lead hat F3 (Server gibt den Endstand zurück) und F8 (Ausgangswert statt Kennzeichen) entschieden. **Gate A: vom Lead freigegeben am 28.12.2026 nach HGs Nachtlauf-Antwort.**
+- **Frage an HG, hält nicht auf (F5b):** Leert ein Betreuer die Dauer, während die Athletin inzwischen eine Anstrengung gespeichert hat: ablehnen mit Meldung (so gebaut) oder die Anstrengung mitlöschen?
 - Fehlerfamilie „Halb umgestellt“ (Entwurf, Neuladen, Betreuerweg).
 
 ## Overall goal
@@ -16,18 +18,20 @@ Was jemand nicht angefasst hat, ändert sein Speichern nicht.
 
 ## Agent tasks
 ### Backend
-1. Reine Regel in `lib/training/offeneSeite.ts` (oder daneben): aus gespeichertem Stand, Feldern der Seite und Kennzeichen je Feld (`unveraendert`, `vorschlag`) → was danach steht.
-   - unverändert → gespeicherter Wert bleibt, auch „leer“;
-   - geändert → Wert der Seite gilt, auch geleert;
+1. Reine Regel in `lib/training/offeneSeite.ts` (oder daneben). Die Seite schickt je Feld den Wert **und ihren Ausgangswert** (was sie als gespeichert kannte), für die Dauer dazu `vorschlag`. Daraus und aus dem Gespeicherten:
+   - Wert gleich Ausgangswert → das Gespeicherte bleibt, auch „leer“;
+   - sonst → der Wert der Seite gilt, auch geleert; hat sich das Gespeicherte gegenüber dem Ausgangswert auch geändert, sagt die Meldung „inzwischen auch eingetragen; deine Fassung gilt“;
    - Vorschlag → gilt nur, wenn keine Dauer gespeichert ist;
-   - ohne Kennzeichen (alte Seite im Browser) → wie heute.
-2. `coreSave`: die Zeile in derselben Runde lesen wie den Tag (keine zusätzliche Runde), zusammensetzen, **„Anstrengung nur mit Dauer“ am Ergebnis prüfen**, vor dem ersten Schreiben. Gleich dem Gespeicherten → nichts schreiben. Mehrere Zeilen am Tag: dieselbe wählen wie die Anzeige (`lib/trainingDay.ts`). `collect_acwr` aus → weiter unberührt. `anyContent` am Endstand.
-3. Meldung, wenn die neuere Fassung bleibt, im Wortlaut von `geaendertSatz`, ohne Werte.
-4. Tests mit Gegenproben: jede der vier Regeln einzeln weg → rot an der genannten Prüfung.
+   - ohne Ausgangswerte (alte Seite im Browser) → wie heute.
+2. `coreSave`: `training_sessions` als vierter Teil des vorhandenen `Promise.all`, als Liste, über `s.lies`, **unabhängig von `texIds`** (F4). Mehr als eine Zeile → nichts schreiben, Meldung. Geschrieben und geprüft („Anstrengung nur mit Dauer“) wird **nur, wenn das Ergebnis vom Gespeicherten abweicht** (F2), vor dem ersten Schreiben. `sitzungSchreiben = false`: weder lesen noch zusammensetzen noch prüfen. `anyContent` am Endstand.
+3. Antwort: der zusammengesetzte Endstand als Felder im Ergebnis, nicht in der Meldung (F3).
+4. Meldungen über das vorhandene `Zahl`/`teile`, erweitert, kein zweiter Satzbauer (F7): inzwischen geändert (neuere Fassung bleibt), gelöscht, auch eingetragen, verworfener Vorschlag; war vorher leer und ist jetzt etwas da → keine Meldung wie bei der Notiz. Keine Werte. Fehlt die Dauer zu einer Anstrengung, die die Seite nicht geschickt hat: eigener Satz (F5a).
+5. Tests mit Gegenproben: jede Regel, Prüfung am Ergebnis (Anstrengung zu unberührter gespeicherter Dauer geht durch), unveränderte Altzeile plus geänderter Satz → gespeichert, Tag nur mit Warm-up, Lesefehler → nichts geschrieben, Rundenzahl (`test-einheit-datum.mjs`, `lesungen(db)`).
 ### Frontend
-1. Basis für beide Felder wie bei den Sätzen, im Entwurf mitgespeichert, nach dem Speichern und nach dem Neuladen nachgezogen. Unberührte Felder übernehmen beim Neuladen den neuen Stand.
-2. Entwurf: ein Feld gilt nur, wenn es von der Basis des Entwurfs abweicht; Entwurf ohne Basis wie bei den Sätzen (`entwurfSaetzeGelten`).
-3. `dauerAusUhr` in den Entwurf; Kennzeichen `vorschlag` schicken, bis der Athlet die Dauer anfasst. Steht eine Dauer gespeichert, kommt wie heute kein Vorschlag.
+Alle Regeln als reine Funktionen in `slotStand.ts`; eine Textprüfung zeigt, dass die Ansicht sie ruft (F11).
+1. Ausgangswert je Feld neben dem Feld. Nach dem Speichern: Feld und Ausgangswert aus dem Endstand des Servers, `vorschlag` weg. Nach dem Neuladen (`initialSession`, an den **Werten** festgemacht): unberührte Felder ziehen nach. Verwerfen setzt Feld und Ausgangswert auf das Gespeicherte (F10).
+2. Entwurf **mit** Ausgangswerten: ein Feld gilt nur, wenn es davon abweicht. Entwurf **ohne** (alle, die heute auf Geräten liegen, F1): Dauer und Anstrengung nur, wenn beides nicht gespeichert ist, sonst das Gespeicherte. Prüfung mit einem Entwurf in genau der heutigen Form.
+3. Vorschlag: den vorgeschlagenen Wert merken, auch im Entwurf. `vorschlag` nur schicken, wenn der Ausgangswert leer ist und das Feld noch genau diesem Wert gleicht (F9). Beim Wiederherstellen fällt er weg, wenn inzwischen eine Dauer gespeichert ist.
 4. Nichts Sichtbares ändert sich außer der Meldung.
 ### Storage
 not needed for this task
@@ -39,7 +43,7 @@ Look at:
 - Geleertes Feld ist eine Änderung, ein unberührtes leeres nicht.
 - Scheitert das Lesen, wird nichts geschrieben.
 ### Device check
-Lanes: web, Athlet (iPhone), Betreuer (iPad quer), vom Lead gemessen: (1) Seite offen, Betreuer trägt 60 Minuten ein, Athlet speichert Sätze → 60 bleibt; (2) Vorschlag der Uhr neben gespeicherter Dauer → gespeicherte bleibt; (3) Athlet ändert selbst → seine gilt; (4) Neuladen mit Entwurf.
+Lanes: web, Athlet (iPhone), Betreuer (iPad quer), vom Lead gemessen: (1) Seite lädt mit 30, Betreuer ändert auf 60, Athletin ändert nur die Anstrengung → 60 und ihre Anstrengung; (2) „Los geht's“, Betreuer trägt 60 ein, Abschluss mit Vorschlag → 60 bleibt, Meldung, Seite zeigt 60, zweites Speichern ändert nichts; (3) Athlet ändert selbst → seine gilt; (4) Neuladen mit Entwurf.
 ### Documentation
 `ARCHITEKTUR.md`, `docs/aenderungen.md`, `docs/fehlerarchiv.md`.
 
