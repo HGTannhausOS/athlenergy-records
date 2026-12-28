@@ -1,0 +1,42 @@
+
+  // ---- Naechtliches Loeschen (0162, ath-diw; HG 28.12.2026) ----
+  // Der pg_cron-Auftrag beginne_loeschen loescht jede Nacht jeden Beginn vor
+  // dem heutigen Berliner Tag. Seinen Befehl liest die Probe aus cron.job und
+  // fuehrt ihn aus wie pg_cron: als postgres, die Rolle des Auftrags. Geprueft
+  // wird also, was wirklich geplant ist, keine Abschrift. Vorbereitung je Probe
+  // (zurueckgerollt): der Beginn von A an eA von GESTERN (Ausloeser
+  // abgeschaltet) und an eA2 von HEUTE (Ausloeser). Unter beiden Zeitzonen der
+  // Sitzung (oben): Ein Befehl mit dem Tag der Sitzung statt Berlin liesse unter
+  // UTC-12 vor 13 Uhr Berliner Winterzeit den Beginn von gestern stehen und
+  // loeschte unter UTC+14 ab 11 Uhr den von heute; eine der beiden Proben ist
+  // also zu jeder Stunde rot. Fehlt der Auftrag, sind alle Laufproben rot.
+  // Welche Mutante welche Probe rot macht, stand vor der Messung fest:
+  // athlenergy-records hg/reporting/evidence/ath-pz7.20/ (erwartung-storage-2.md).
+  {
+    const auftrag = psql(`begin; ${mut13}\nselect 'AUFTRAG='||count(*)||'|'||coalesce(min(command),'') from cron.job where jobname='beginne_loeschen' and schedule='5 0 * * *' and active and username='postgres'; rollback;`).match(/AUFTRAG=(\d+)\|(.*)/);
+    const [anzahl, befehl] = [auftrag?.[1], auftrag?.[2] ?? ""];
+    erlaubt("Auftrag beginne_loeschen genau einmal geplant (00:05, aktiv, als postgres)", anzahl === "1" ? 1 : 0);
+    const zwei = `${mut13}\n${alteZeile(eA, A, `${HEUTE} - 1`)}\n${melde(eA2, A)};`;
+    // Ohne genau diese zwei Zeilen saehe „laesst stehen“ und „behaelt“ nichts.
+    if (psql(`begin; ${zwei}\nselect 'Z='||count(*) from training_starts where player_id='${A}' and ((training_exercise_id='${eA}' and gemeldet_am=${HEUTE} - 1) or (training_exercise_id='${eA2}' and gemeldet_am=${HEUTE})); rollback;`).match(/Z=(\d+)/)?.[1] !== "2") {
+      console.error("Abschnitt 13: Beginn von gestern und von heute nicht beide angelegt – Probe waere wertlos"); process.exit(2);
+    }
+    // { gestern, heute, zweiter }: was nach dem Lauf vom Beginn von gestern und
+    // von heute steht, und was ein zweiter Lauf danach noch loescht.
+    function nachLauf(tz) {
+      if (!befehl) return { gestern: 1, heute: 0, zweiter: 1 };
+      const aus = psql(`begin; ${zwei}\nset local timezone = '${tz}';\n${befehl};\nselect 'ERG='||count(*) filter (where training_exercise_id='${eA}')||'|'||count(*) filter (where training_exercise_id='${eA2}') from training_starts where player_id='${A}';\nselect 'ZWEITER='||public.training_starts_loeschen();\nrollback;`);
+      const m = aus.match(/ERG=(\d+)\|(\d+)[\s\S]*ZWEITER=(\d+)/);
+      if (!m) throw new Error(`Keine Rueckmeldung: ${aus}`);
+      return { gestern: Number(m[1]), heute: Number(m[2]), zweiter: Number(m[3]) };
+    }
+    for (const tz of ZONEN) {
+      const r = nachLauf(tz);
+      angriff(`Nachtlauf laesst den Beginn von gestern stehen (Sitzung ${tz})`, r.gestern);
+      erlaubt(`Nachtlauf behaelt den Beginn von heute (Sitzung ${tz})`, r.heute);
+      angriff(`Zweiter Nachtlauf am selben Tag loescht noch etwas (Sitzung ${tz})`, r.zweiter);
+    }
+    // Niemand ausser postgres ruft die Loeschfunktion (0162: EXECUTE nur postgres).
+    for (const [wer, name] of [["anon", "Unangemeldeter"], [A, "Athlet"], [at, "Athletiktrainer der Mannschaft"], [admin0, "Admin"], ["service_role", "Dienstschluessel"]])
+      angriff(`${name} ruft das naechtliche Loeschen auf`, als(wer, "select public.training_starts_loeschen()", zwei));
+  }

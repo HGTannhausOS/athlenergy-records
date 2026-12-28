@@ -4,9 +4,13 @@ Plan: `hg/implementation_plan/ath-pz7.20.md` · Branch: `task/ath-pz7.20-beginn-
 
 ### Dispatched
 - 28.12.2026 storage 1 (0162, 0163)
+- 28.12.2026 storage 2 (nächtliches Löschen in 0162), Commit 7bdca47
+- 28.12.2026 backend 1
 
 ### Cross-agent adjustments
 - Lead, 28.12.2026: Der Plan sagt „der Branch enthält alle vier“ (ath-a13, yjo.1, 04b, pow). Storage braucht nur die Migrationen und beginnt darum auf einem Branch aus ath-yjo.2 (5da4075, enthält pow und den größten Teil von 04b). Der Rest wird vor dem Backend-Durchgang zusammengeführt. Folge: Merge nach `entwicklung` erst nach ath-yjo.2. Mechanisch geprüft: Die anderen Branches ändern gegenüber ath-yjo.2 nur Dokumentationsdateien doppelt.
+
+- Lead, 28.12.2026: 0162 braucht pg_cron und bricht sonst ganz ab. Bleibt so (wie 0159; HG will, dass jede Nacht gelöscht wird). Ob das Projekt pg_cron anbietet, klärt HGs Abfrage vor dem großen Update.
 
 ### Specialist reports
 
@@ -148,3 +152,92 @@ Artefakte im Scratch (`/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath
 Für den Lead:
 - Ein Beads-Eintrag zur Laufzeit der Leseregel und einer zu den liegengebliebenen Beginnen (Löschfrist), wie unter Questions vorgeschlagen.
 - `docs/fehlerarchiv.md`: Zeile zum search_path-Befund (Muster „Prüfwerkzeug ohne Zähne“ passt nicht; eher „Flüchtigkeit“ oder ein neues Muster) — Entscheidung beim docs-Durchgang.
+
+## Storage report — ath-pz7.20 (Durchgang 2: Nachtlauf, ath-diw; Stand nach dem Merge)
+
+Did:
+- `supabase/migrations/0162_beginn_je_uebung.sql` (Teil von 0162, wie der Plan sagt; 0162 ist noch nirgends außer lokal eingespielt):
+  - Neue Funktion `public.training_starts_loeschen() returns integer`, plpgsql, **security invoker**, `set search_path = public`. Rumpf: `delete from public.training_starts where gemeldet_am < (now() at time zone 'Europe/Berlin')::date;`, gibt die Zahl gelöschter Zeilen zurück. Kommentar ohne das Wort `current_date` (die Selbstprüfung des Auslösers sucht danach im Rumpftext).
+  - Rechte: `revoke all … from public, anon, authenticated, service_role`; `grant execute … to postgres` (die Rolle des Auftrags; erfüllt zugleich die Regel aus `test-migrations.mjs` Abschnitt 5 b, ohne sie aufzuweichen).
+  - `create extension if not exists pg_cron`; Entzug am Schema `cron` (Schema, Funktionen, Tabellen) für public, anon, authenticated, service_role, wörtlich wie 0159.
+  - Auftrag: erst `cron.unschedule` jedes Auftrags namens `beginne_loeschen`, dann `cron.schedule('beginne_loeschen', '5 0 * * *', 'select from generate_series(1, public.training_starts_loeschen())')`. Im Protokoll (`cron.job_run_details`) stehen nur Befehl und „<Zahl> rows“.
+  - Vorprüfung neu: Bietet das Projekt `pg_cron` nicht an (`pg_available_extensions`), Abbruch ohne Änderung mit eigener Meldung.
+  - Selbstprüfung neu (Teile 5 und 6): Funktion da; kein definer, `search_path`, Rückgabe integer; EXECUTE in der ACL nur Eigentümer und postgres; md5 des Rumpfs `bafbe782…` (aus der Datei gerechnet, Gegenprobe am Auslöser `25b45548…` stimmte); anon, authenticated, service_role weder EXECUTE noch USAGE auf `cron` (wirksam, `has_*_privilege`); die einspielende Rolle darf ausführen; die Rolle des Auftrags sieht jede Zeile (`rolsuper or rolbypassrls or (Eigentümer and not force)`); genau ein Auftrag, Zeit, Befehl, aktiv, `username = current_user`. Schlussmeldung nennt die Zeitzone von pg_cron.
+  - Kopf: Abschnitte „DER NAECHTLICHE AUFTRAG“ und „OHNE pg_cron“, Rechte der Löschfunktion, Datenschutz (lebt höchstens bis zum Lauf in der Nacht nach seinem Tag; vorher benannte Grenze geschlossen), Leseregel-Satz („nur Zeilen von heute und, bis zum Lauf, von gestern“), Reihenfolge (pg_cron, Verhältnis zu 0159), zweiter Lauf, Rückweg. Zählabfrage um `pg_cron_angeboten`, `pg_cron_installiert`, `zeitzone_cron` erweitert, mit Erwartung.
+- `supabase/rueckweg/0162_rueckweg.sql`: entfernt zuerst den Auftrag (nur wenn `cron.job` existiert, dynamisch gezählt), dann Tabelle, Auslöser-Funktion und `training_starts_loeschen`. Die Leser-Vorprüfung nimmt `training_starts_loeschen` aus (sie geht mit diesem Rückweg; sonst hätte der Rückweg sich selbst blockiert). Selbstprüfung: Funktion weg, 0 Aufträge. `pg_cron` bleibt (wie Rückweg 0159; Begründung im Kopf).
+- `scripts/sicherheit/angriffe.mjs` (über `ersetze-angriffe-2.mjs` im Scratch, Kopf nie gelesen): am Ende von Abschnitt 13 Block „Naechtliches Loeschen“ mit 12 Proben. Der Befehl des Auftrags wird aus `cron.job` gelesen und als postgres ausgeführt (geprüft wird, was geplant ist, keine Abschrift). Vorbereitung je Probe zurückgerollt: Beginn von A an eA von gestern (Auslöser aus), an eA2 von heute; vorher geprüft, dass genau diese zwei Zeilen da sind (sonst Abbruch „Probe waere wertlos“).
+  - P1 Auftrag genau einmal geplant (00:05, aktiv, als postgres).
+  - Je Sitzungszeitzone Etc/GMT+12 und Etc/GMT-14: Beginn von gestern bleibt nicht stehen; Beginn von heute bleibt; zweiter Lauf am selben Tag löscht nichts.
+  - Unangemeldeter, Athlet, Athletiktrainer der Mannschaft, Admin, Dienstschlüssel rufen `training_starts_loeschen()` auf → gesperrt.
+  - Fehlt der Auftrag, sind alle Laufproben rot statt kaputt.
+- `docs/grosses-update.md`: Übersicht Zeile 0162 (Auftrag, `pg_cron` als Voraussetzung, Halt ohne pg_cron, `pg_cron` bleibt beim Rückweg); Absatz zur Reihenfolge („Seit ath-pz7.20 braucht auch 0162 pg_cron“) und im 0162-Absatz; „kamen danach dazu“ um die Proben des Nachtlaufs; Schritt 1 Zeile 0162 um `training_starts_loeschen` (und Erläuterung); `schritt-2-struktur` Zeile 0162 um zwei Werte (Funktion da; keine der drei Rollen darf sie ausführen), weiter 18 Zeilen; 2.6 Tabelle Zeile 0162; Abschnitt „0162“: Beschreibung des Auftrags (Zeit, Sommer/Winter, Lebensdauer, Protokoll, Rechte), 0162-A mit drei neuen Spalten und Erwartung, 0162-B Meldungen, neue Abfrage `0162-auftrag` mit Erwartung und „am Tag danach“, Rückweg-Meldungen.
+- `docs/datenschutz/gesundheitsdaten.md`, Zeile `training_starts`: „jede Nacht alles vor heute“, lebt höchstens einen Tag (höchstens 26 h 05 min), solange der Auftrag läuft; Protokoll hält nur die Zahl.
+- Nicht geändert: `0163`, `scripts/test-migrations.mjs` (siehe Punkt 3 unter Evidence), `scripts/datenschutz/pruefe.mjs`.
+
+Why:
+- Plan Storage 5 (HG 28.12.2026, ath-diw): jede Nacht nach Mitternacht (Berlin, Sommer und Winter) alle Beginne vor heute löschen, nach dem Muster von 0159. 00:05 in der Zeitzone von pg_cron ist bei UTC 01:05 MEZ bzw. 02:05 MESZ. Was gelöscht wird, hängt nicht an der Laufzeit, sondern am Berliner Ausdruck im Rumpf (derselbe wie Auslöser und 0156); so bleibt ein Beginn von heute auch bei einem Lauf kurz nach Mitternacht oder unter einer anderen Sitzungszeitzone.
+- Funktion statt SQL direkt im Befehl: Der Befehl ist eine Zeichenkette; Abschnitt 7 von `test-migrations.mjs` und die md5-Selbstprüfung sehen nur einen Funktionsrumpf. So prüfen beide den Ausdruck.
+- security invoker statt definer: Kein Angemeldeter darf sie rufen; falls doch, löschte sie nur unter seinen Zeilenregeln. Definer hätte eine Ausnahme in `test-migrations.mjs` (EXEMPT) verlangt.
+- Ohne pg_cron alles oder nichts (wie 0159): Ein Beginn, der nie gelöscht wird, ist die Lücke, die HG geschlossen haben will; still ohne Auftrag weiterzumachen sähe aus wie erledigt (Satz 2). Folge: Ohne pg_cron kann der Code von ath-pz7.20 nicht live. Siehe Questions.
+- Die RLS-Bedingung in der Selbstprüfung: Der Auftrag liefe sonst „succeeded“ und löschte still nichts (Satz 4).
+
+Interface:
+- `public.training_starts_loeschen() returns integer`: nicht für die App. EXECUTE nur postgres. Kein Backend- oder Frontend-Weg ruft sie; ein Aufruf mit Dienstschlüssel scheitert (permission denied).
+- pg_cron-Auftrag `beginne_loeschen`, `5 0 * * *`, Befehl `select from generate_series(1, public.training_starts_loeschen())`, als postgres.
+- Für backend: Das Aufräumen eigener Beginne früherer Tage im Route Handler (Plan Backend 2) bleibt richtig, ist aber nicht mehr die einzige Löschung; ein Beginn von gestern ist nach 01:05/02:05 Berliner Zeit ohnehin weg. Lesen und Sperren unverändert (`gemeldet_am = heuteBerlin()`).
+- Tabelle, Regeln, `block_week_cells` unverändert gegenüber Durchgang 1.
+
+Evidence (alles lokal; über die echte Datenbank sagt nichts davon etwas):
+- Vorhersage vor jeder Messung: `erwartung-storage-2.md` (08:5x UTC), mit Nachtrag 09:02 UTC nach einer widerlegten Vorhersage (unten).
+- **Ohne pg_cron** (`ohne-pgcron.mjs`, `ohne-pgcron.txt`), auf dem Stand ohne 0162, mit der echten Datei und je einer verfälschten Stelle: (a) Vorprüfung sucht eine nicht angebotene Erweiterung, (b) `create extension` auf unbekannten Namen. Je gesendet Zeile für Zeile ohne Abbruch beim ersten Fehler und als EIN Abfragetext (`psql -c`). In allen vier Fällen danach: Tabelle, Auslöser-Funktion, Löschfunktion nicht da, 0 Aufträge `beginne_loeschen`, Auftrag von 0159 unberührt (1). Erster Fehler: (a) „0162 abgebrochen: Das Projekt bietet pg_cron nicht an …“, (b) „extension "pg_cron_gibt_es_nicht" is not available“. Wie der SQL-Editor von Supabase sendet, bleibt ungeprüft.
+- Einspielen: `supabase migration up --local --include-all` → 0162 und 0163 angewandt (`migration-up-3.txt`). Danach (`stand-2.sql` über `lauf.mjs`): 164 Migrationen; Aufträge `beginne_loeschen` (`5 0 * * *`, postgres, aktiv) und `vbg_nachweise_loeschen`; `training_starts_loeschen` proacl `{postgres=X/postgres}`, md5 `bafbe782…`; EXECUTE und USAGE auf cron: anon f/f, authenticated f/f, service_role f/f, postgres t/t; Tabelle Eigentümer postgres, RLS an, nicht erzwungen.
+- **Zweiter Lauf = No-op** (K7, zurückgerollt, `kette-K7-zweiter-lauf.txt`): Katalog vorher/nachher 386 Objekte, 0 Abweichungen (`kat2-*.sql`: Funktionen samt Rumpf und ACL, Regeln, Tabellen- und Spaltenrechte, Auslöser, Standardrechte, **dazu pg_cron-Aufträge ohne jobid und ACL des Schemas cron**; Zählzeile korrigiert, sie zählte in Durchgang 1 ohne FROM). Meldung „training_starts schon da … zweiter Lauf“ und Schluss ohne Abweichung; danach genau zwei Aufträge.
+- **Rückweg** (K8, zurückgerollt, `kette-K8-rueckweg.txt`): Rückweg 0163, Rückweg 0162 („1 Auftraege beginne_loeschen entfernt“; danach nur `vbg_nachweise_loeschen`, pg_cron 1, Löschfunktion weg), Rückweg 0162 zweites Mal („schon weg“, „0 Auftraege“), 0162, 0163 → Katalog 386/386, 0 Abweichungen. K5b: Rückweg 0162 vor dem von 0163 bricht weiter ab und nennt nur `block_week_cells(uuid,date,date)` (`kette-K5b.txt`).
+- **Probe** `angriffe.mjs` gesund: **OK – 798 Proben** (786 + 12, wie vorhergesagt; `angriffe-gesund-2.txt`, am Schluss erneut `angriffe-schluss-2.txt`).
+- **Mutanten** über `--mutante13`, je ein ganzer Lauf, zurückgerollt (`mutanten-nacht.mjs`, `mut13-M22…M26.sql/.out`, `mutanten13-zusammenfassung-M22-M26.txt`). Gemessen = vorhergesagt, kein Rot außerhalb des Blocks:
+  - M22 Rumpf mit `current_date` (gemessen 08:57 UTC = 09:57 Berlin, also h < 11): 1 rot, „Nachtlauf laesst den Beginn von gestern stehen (Sitzung Etc/GMT+12)“. Die Regel für andere Stunden steht in der Vorhersage (h < 11: GMT+12; 11–12: beide; ab 13: „behaelt heute“ unter GMT-14); gemessen habe ich nur die eine Stunde.
+  - M23 `grant execute … to authenticated`: 3 rot (Athlet, Athletiktrainer, Admin).
+  - M24 `grant execute … to service_role`: 1 rot (Dienstschlüssel).
+  - M25 Auftrag entfernt: 7 rot (P1 und die sechs Laufproben).
+  - M26 `<=` statt `<`: 2 rot („behaelt heute“, beide Zonen).
+- **Mutanten an der Selbstprüfung**, je zurückgerollt (`laufe-s.mjs`, `mutanten-0162-S.txt`): heil → Schluss ohne Abweichung. S2 (`grant execute … to authenticated` vor der Selbstprüfung) → Abbruch, **aber an der ACL-Prüfung** („nicht wie erwartet (… EXECUTE fuer eine fremde Rolle)“), nicht an der `has_function_privilege`-Zeile, die ich vorhergesagt hatte. Das belegt nur die ACL-Prüfung; die Zeile mit den wirksamen Rechten (fängt eine Vergabe über Rollenmitgliedschaft) habe ich nicht einzeln mutiert. S3 (Zeitplan `5 23 * * *`) → „Auftrag beginne_loeschen nicht wie geplant“. S1 (FORCE RLS) → kein Abbruch, wie im Nachtrag vorhergesagt (s. u.).
+- **Widerlegte Vorhersage, behobener Fehler in meinem eigenen Entwurf:** Ich hatte vorhergesagt, dass der Auftrag unter `force row level security` nichts löscht, und die Selbstprüfung entsprechend `(Eigentümer or bypassrls or super) and not force` geschrieben. Gemessen (`force-rls-demo.txt`): postgres löscht auch mit FORCE, weil postgres lokal `rolbypassrls = t` hat (`rolsuper = f`). Die Bedingung war also strenger als die Wirklichkeit und hätte einen funktionierenden Auftrag abgewiesen. Korrigiert auf `rolsuper or rolbypassrls or (Eigentümer and not force)`. Nachweis mit einer eigenen Rolle ohne bypassrls als Eigentümerin, zurückgerollt (`force-rls-demo.sql`, `force-rls-demo-3.txt`; Lauf 2 scheiterte an fehlendem CREATE auf `public`, `force-rls-demo-2.txt`):
+  - L1 postgres ohne force: bedingung true, gelöscht 1 · L2 postgres mit force: true, 1 · L3 Eigentümerin ohne bypassrls ohne force: true, 1 · L4 dieselbe mit force: **false, 0**. Bedingung und Verhalten stimmen in allen vier Lagen überein; L4 ist der Fall, gegen den die Prüfung steht. Die Rolle ist danach weg (`rest-2.txt`: zz_rollen 0).
+  - Die erste Fassung der Demo zählte „übrig“ im selben Satz vor dem Löschen; diese Zahl sagt nichts.
+- **Lebensdauer gerechnet** (`lebensdauer.mjs`, `lebensdauer.txt`), je Tag über 2026 und 2027 mit der echten Berliner Zeitzone: Tage, die in Winterzeit beginnen (303), immer 25 h 05 min; Tage, die in Sommerzeit beginnen (427), immer 26 h 05 min; auch an den Umstellungstagen. Höchstens 26 h 05 min.
+- **Punkt 3, `test-migrations.mjs` nach dem Merge** (ath-yjo.3): Abschnitt 7 ist da, beide Teile laufen (18 Selbsttest-Fälle „Selbsttest Berlin“ und die Prüfung „Kalendertag nur in Berlin ab 0156“), alle grün. Die Gesamtzahl fiel 518 → 467. Mechanisch je Art gezählt, alte Fassung (587ebd7) gegen neue (`zaehle-tm.mjs`): Abschnitte 1, 4, 6, 7 gleich; die 112 Einzelprüfungen je Funktion der alten Abschnitte 2/3 sind in eine Sammelprüfung „Funktionen: Rechtepruefung, search_path und Ausfuehrrecht“ mit 59 Selbsttests aufgegangen, „Selbsttest anon“ 24 → 26. Für 0162 und 0163 sagen die neuen Regeln nichts Falsches: 0162/0163 grün, auch mit der neuen Löschfunktion (kein definer, `grant execute` in derselben Datei, Berliner Ausdruck im Rumpf). Ich habe darum keine Regel geändert. Der Kommentar „keine der 161 Migrationen legt so eine Funktion an“ (Zeile 165) gilt auch für 164 (grep: keine Funktion außerhalb von public); die Zahl ist der Stand von ath-yjo.3, ich habe sie nicht angefasst.
+- Abschnitt 7 sieht die Zeichenkette des cron-Befehls nicht (dynamisches SQL, dort als Grenze benannt); der Befehl ruft nur die Funktion, deren Rumpf geprüft wird.
+- `node scripts/test-migrations.mjs`: **OK – 467 Prüfungen grün (164 Migrationen)** (`test-migrations-5.txt`). `node scripts/test-sicherheit.mjs`: **OK – 10** (`test-sicherheit-3.txt`). `node scripts/test-cod-tests.mjs` (liest den Fahrplan): ok – 37.
+- `scripts/stack-env.sh node scripts/datenschutz/pruefe.mjs`: ohne Fehler, „Fingerabdruck gleich – alle Konstruktionen zurueckgerollt“ (`pruefe-3.txt`, nach der Änderung an `gesundheitsdaten.md`); Q1 `training_starts|person|t|t|f|4|f|f|t|t` wie in Durchgang 1; Q5 `training_starts: training_starts_tag`. Q3 bleibt für die leere Tabelle blind (`moeglich=0`, wie in Durchgang 1 gemeldet).
+- Fahrplan-Abfragen lokal, ausgeschnitten aus der Datei (`fahrplan-abfragen.mjs`, `fahrplan-lauf-2.txt`): Zählabfrage 0162 maschinell gleich dem Kopf; 0162-A `t, t, 19188, 7380, 0, 2026-12-28, 1, 1.6.4, GMT`; `0162-auftrag` eine Zeile wie erwartet (`letzter_lauf` leer); 0162-C 4 Zeilen wie bisher; Struktur 18/18 true (Zeile 0162 `true/4/1/true/false/false/true/false`); Schritt 1 32/32 true. Zurückgerollt nach Rückweg 0163 und 0162: Schritt 1 Zeilen 0162 und 0163 false, Strukturzeile 0162 false; alles andere unverändert. `rueckweg-vorher` läuft (`begonnene_uebungen` 0).
+- Rückstände (`rest-2.txt`): 164 Migrationen, starts 0, Blöcke 0, zz-Rollen 0, zz-Objekte 0, Aufträge `beginne_loeschen`, `vbg_nachweise_loeschen`, staff_teams 10, Warm-up 7 380, `training_starts` Eigentümer postgres, nicht erzwungen. Außerhalb zurückgerollter Transaktionen habe ich nur `supabase migration up` (0162, 0163) geschrieben. 0162 und 0163 bleiben eingespielt. Die eingespielte 0162 stammt aus der Fassung vor der Korrektur der RLS-Bedingung; die Objekte sind dieselben (Rumpf-md5 gleich, nur der do-Block der Selbstprüfung unterscheidet sich), und die endgültige Datei lief zurückgerollt gegen diesen Stand ohne Abweichung („heil“ in `mutanten-0162-S.txt`).
+- Nicht gelaufen (Brief): `check.mjs`, `next build`.
+
+Questions raised:
+- **0162 hängt jetzt an pg_cron** (an den Lead, Entscheidung bei HG): Bietet das Projekt pg_cron nicht an, bricht 0162 ganz ab, und der Code von ath-pz7.20 (die Behebung von ath-kay) kann nicht live. Ich habe „alles oder nichts“ gewählt (wie 0159, und weil ein Beginn ohne Löschung die Lücke ist, die HG schließen wollte); 0162-A zeigt die Verfügbarkeit vorher als Halt. Die andere Möglichkeit wäre: Tabelle ohne Auftrag anlegen, mit Warnung und offener Lücke. Vermutung, nicht geprüft: Supabase bietet pg_cron in jedem Projekt an; `select count(*) from pg_available_extensions where name = 'pg_cron';` bestätigt oder widerlegt es.
+- **Annahmen über die echte Datenbank** (Vermutungen, nicht prüfbar): `cron.timezone` ist UTC; postgres hat dort wie lokal `bypassrls`. Beides zeigen 0162-A (`zeitzone_cron`) und `0162-auftrag` (`auftrag_ohne_zeilenschutz`); stimmt das zweite nicht, bricht 0162 an ihrer Selbstprüfung ohne Änderung ab.
+- **Datenschutz:** `cron.job_run_details` wächst mit jedem Lauf (Befehl und Zahl, keine Personendaten); pg_cron räumt es nicht auf, wie bei 0159. Kein Handlungsbedarf aus meiner Sicht, nur benannt.
+
+Blockers: none
+
+Blocked tool calls: none. (Ein `git show … --output=<datei>` schrieb nicht in die Datei, sondern auf die Ausgabe; das war kein Verbot, sondern meine falsche Annahme über die Option. Die alte Fassung hat danach `zaehle-tm.mjs` über `git show` in einem Kindprozess gelesen.)
+
+Artefakte im Scratch (`/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-pz720/storage/`):
+- `erwartung-storage-2.md` (Vorhersage mit Nachtrag)
+- `ohne-pgcron.mjs`, `ohne-pgcron.txt`
+- `migration-up-3.txt`, `stand-2.sql`, `md5-0162.mjs`
+- `baue-kat2.mjs`, `kat2-vorher.sql`, `kat2-nachher.sql`, `kette-K7-zweiter-lauf.txt`, `kette-K8-rueckweg.txt`, `kette-K5b.txt`
+- `nachtlauf13.txt`, `ersetze-angriffe-2.mjs`, `angriffe-gesund-2.txt`, `angriffe-schluss-2.txt`
+- `mutanten-nacht.mjs`, `mut13-M22…M26.sql`, `mut13-M22…M26.out`, `mutanten13-zusammenfassung-M22-M26.txt`, `mut0162-S1…S3.sql`, `laufe-s.mjs`, `mutanten-0162-S.txt`
+- `force-rls-demo.sql` (zweite Fassung), `force-rls-demo.txt`, `force-rls-demo-2.txt`, `force-rls-demo-3.txt`
+- `lebensdauer.mjs`, `lebensdauer.txt`
+- `zaehle-tm.mjs`, `tm-alt.mjs` (leer, 0 Bytes, siehe Blocked tool calls; nicht verwenden, darf weg), `tm-zaehl-alt/`, `tm-zaehl-neu/` (Kopien mit Verweisen auf den Worktree)
+- `fahrplan-lauf-2.txt`, `abfrage-*.sql` (neu ausgeschnitten, darunter `abfrage-0162-auftrag.sql`)
+- `test-migrations-4.txt`, `test-migrations-5.txt`, `test-sicherheit-2.txt`, `test-sicherheit-3.txt`, `pruefe-2.txt`, `pruefe-3.txt`, `rest-2.sql`, `rest-2.txt`
+
+Für den Lead:
+- Geänderte Dateien: `supabase/migrations/0162_beginn_je_uebung.sql`, `supabase/rueckweg/0162_rueckweg.sql`, `scripts/sicherheit/angriffe.mjs`, `docs/grosses-update.md`, `docs/datenschutz/gesundheitsdaten.md`.
+- Beads: ath-diw nach Gate B als `fixed → ath-pz7.20` schließen (Auftrag in 0162, Proben in Abschnitt 13).
+- Mögliche Befunde, class h: (1) `test-migrations.mjs` Abschnitt 7 sieht cron-Befehle als Zeichenkette nicht (heute ruft der einzige neue Befehl nur eine geprüfte Funktion); (2) der Kommentar mit „161 Migrationen“ in `test-migrations.mjs` trägt einen alten Stand.
+- `docs/fehlerarchiv.md` (docs-Durchgang, falls gewollt): Meine eigene Selbstprüfung war zuerst strenger als die Wirklichkeit (bypassrls übersehen) und wurde durch die Messung vor der Auslieferung korrigiert; Muster eher „Behauptung statt Rechnung“.
+- Die Kette in Fahrplanreihenfolge vor 0155 (K2 aus Durchgang 1) ist mit dem Auftrag nicht wiederholt; der Fahrplan sagt das.

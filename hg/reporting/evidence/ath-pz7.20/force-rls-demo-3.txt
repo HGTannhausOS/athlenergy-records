@@ -1,0 +1,22 @@
+=== force-rls-demo.sql
+                                 ?column?                                  
+---------------------------------------------------------------------------
+ L1 postgres (bypassrls), ohne force:           bedingung=true geloescht=1
+(1 row)
+
+                                 ?column?                                  
+---------------------------------------------------------------------------
+ L2 postgres (bypassrls), mit force:            bedingung=true geloescht=1
+(1 row)
+
+                                 ?column?                                  
+---------------------------------------------------------------------------
+ L3 Eigentuemer ohne bypassrls, ohne force:     bedingung=true geloescht=1
+(1 row)
+
+                                  ?column?                                  
+----------------------------------------------------------------------------
+ L4 Eigentuemer ohne bypassrls, mit force:      bedingung=false geloescht=0
+(1 row)
+
+EXIT 0

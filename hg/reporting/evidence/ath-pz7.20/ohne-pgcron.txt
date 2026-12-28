@@ -1,0 +1,21 @@
+vorher: tabelle=false | tag=false | loeschen=false | auftraege=0 | cron_jobs_gesamt=1
+
+== a Vorpruefung · Zeile fuer Zeile, ohne ON_ERROR_STOP: exit 0
+   erster Fehler: ERROR:  0162 abgebrochen: Das Projekt bietet pg_cron nicht an; ohne pg_cron kein naechtliches Loeschen der Beginne (ath-diw). Nichts wurde geaendert, der Code von ath-pz7.20 darf nicht live gehen. Ausgabe an Claude.
+   Fehler insgesamt: 33
+   danach: tabelle=false | tag=false | loeschen=false | auftraege=0 | cron_jobs_gesamt=1
+
+== a Vorpruefung · ein Abfragetext (psql -c): exit 1
+   erster Fehler: ERROR:  0162 abgebrochen: Das Projekt bietet pg_cron nicht an; ohne pg_cron kein naechtliches Loeschen der Beginne (ath-diw). Nichts wurde geaendert, der Code von ath-pz7.20 darf nicht live gehen. Ausgabe an Claude.
+   Fehler insgesamt: 1
+   danach: tabelle=false | tag=false | loeschen=false | auftraege=0 | cron_jobs_gesamt=1
+
+== b create extension · Zeile fuer Zeile, ohne ON_ERROR_STOP: exit 0
+   erster Fehler: ERROR:  extension "pg_cron_gibt_es_nicht" is not available
+   Fehler insgesamt: 7
+   danach: tabelle=false | tag=false | loeschen=false | auftraege=0 | cron_jobs_gesamt=1
+
+== b create extension · ein Abfragetext (psql -c): exit 1
+   erster Fehler: ERROR:  extension "pg_cron_gibt_es_nicht" is not available
+   Fehler insgesamt: 1
+   danach: tabelle=false | tag=false | loeschen=false | auftraege=0 | cron_jobs_gesamt=1

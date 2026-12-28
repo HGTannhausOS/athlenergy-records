@@ -1,0 +1,15 @@
+## heil
+NOTICE:  0162: training_starts mit RLS, 4 Regeln, Ausloeser fuer den Berliner Tag; authenticated select/insert/update/delete, anon und PUBLIC nichts; Auftrag beginne_loeschen einmal geplant (taeglich 00:05, Zeitzone von pg_cron: GMT), training_starts_loeschen nur fuer postgres; Selbstpruefung ohne Abweichung.
+EXIT 0
+
+## S1
+NOTICE:  0162: training_starts mit RLS, 4 Regeln, Ausloeser fuer den Berliner Tag; authenticated select/insert/update/delete, anon und PUBLIC nichts; Auftrag beginne_loeschen einmal geplant (taeglich 00:05, Zeitzone von pg_cron: GMT), training_starts_loeschen nur fuer postgres; Selbstpruefung ohne Abweichung.
+EXIT 0
+
+## S2
+ERROR:  0162 abgebrochen: training_starts_loeschen nicht wie erwartet (definer, search_path, Rueckgabe oder EXECUTE fuer eine fremde Rolle). Nichts wurde geaendert.
+EXIT 3
+
+## S3
+ERROR:  0162 abgebrochen: Auftrag beginne_loeschen nicht wie geplant (Zeit, Befehl, Rolle oder aktiv). Nichts wurde geaendert.
+EXIT 3

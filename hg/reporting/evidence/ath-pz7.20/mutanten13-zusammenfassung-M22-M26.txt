@@ -1,0 +1,28 @@
+## M22  exit 1  rot 1
+!!! OFFEN  Nachtlauf laesst den Beginn von gestern stehen (Sitzung Etc/GMT+12) (1 Zeilen)
+1 von 798 Proben schlagen fehl
+
+## M23  exit 1  rot 3
+!!! OFFEN  Athlet ruft das naechtliche Loeschen auf (1 Zeilen)
+!!! OFFEN  Athletiktrainer der Mannschaft ruft das naechtliche Loeschen auf (1 Zeilen)
+!!! OFFEN  Admin ruft das naechtliche Loeschen auf (1 Zeilen)
+3 von 798 Proben schlagen fehl
+
+## M24  exit 1  rot 1
+!!! OFFEN  Dienstschluessel ruft das naechtliche Loeschen auf (1 Zeilen)
+1 von 798 Proben schlagen fehl
+
+## M25  exit 1  rot 7
+!!! KAPUTT Auftrag beginne_loeschen genau einmal geplant (00:05, aktiv, als postgres) (0)
+!!! OFFEN  Nachtlauf laesst den Beginn von gestern stehen (Sitzung Etc/GMT+12) (1 Zeilen)
+!!! KAPUTT Nachtlauf behaelt den Beginn von heute (Sitzung Etc/GMT+12) (0)
+!!! OFFEN  Zweiter Nachtlauf am selben Tag loescht noch etwas (Sitzung Etc/GMT+12) (1 Zeilen)
+!!! OFFEN  Nachtlauf laesst den Beginn von gestern stehen (Sitzung Etc/GMT-14) (1 Zeilen)
+!!! KAPUTT Nachtlauf behaelt den Beginn von heute (Sitzung Etc/GMT-14) (0)
+!!! OFFEN  Zweiter Nachtlauf am selben Tag loescht noch etwas (Sitzung Etc/GMT-14) (1 Zeilen)
+7 von 798 Proben schlagen fehl
+
+## M26  exit 1  rot 2
+!!! KAPUTT Nachtlauf behaelt den Beginn von heute (Sitzung Etc/GMT+12) (0)
+!!! KAPUTT Nachtlauf behaelt den Beginn von heute (Sitzung Etc/GMT-14) (0)
+2 von 798 Proben schlagen fehl
