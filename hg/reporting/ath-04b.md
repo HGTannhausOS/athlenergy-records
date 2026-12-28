@@ -4,7 +4,10 @@ Plan: `hg/implementation_plan/ath-04b.md` · Branch: `task/ath-04b-einwilligung-
 
 ### Dispatched
 - Planprüfung (critical, deep): concerns, eingearbeitet (`evidence/ath-04b/planpruefung-1.md`)
-- Backend 1
+- Backend 1, Frontend 1, Storage 1 und 2
+- 28.12.2026: critical Diff Runde 1 (deep): concerns, 1 b, 5 h
+- 28.12.2026: Backend 2, Storage 3 (F1 bis F3, F5)
+- 28.12.2026: critical Diff Runde 2 (Fixes)
 
 ### Cross-agent adjustments
 - HG 28.12.2026 (Gate A): Plan freigegeben; Leserecht auf Link, Widerrufslink und Nachweis wird mit entzogen.

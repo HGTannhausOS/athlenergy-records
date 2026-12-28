@@ -190,3 +190,7 @@ Blocked tool calls: none
 ### Review
 
 Runde 1 (deep) an 8792ec8: concerns, 5 h, alle im Diff, Backend 2. Voller Bericht: `evidence/ath-yjo.1/critical-1.md`.
+
+### Regelvergleich des Leads (28.12.2026, Festlegung 11 / F10, 551ebd9, lokale Datenbank)
+
+`evidence/ath-yjo.1/regelvergleich.mjs`: `darfTeamPlanen` gegen `can_plan_team` in 30 Rollenlagen (5 Rollen, mit/ohne `team_id`, mit/ohne `staff_teams`) gegen jede Mannschaft und null: 180 Vergleiche, 0 Abweichungen. Der echte Lader ueber PostgREST, jede Kennungsart eigen, unbekannt und fremd, dazu eine eigene Alternative mit `imPlan`: 23 weitere Vergleiche, 0 Abweichungen. Die zwei angelegten Zeilen sind wieder entfernt.
