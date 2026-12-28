@@ -169,3 +169,98 @@ Dateien im Repo:
 Vorschlag Beads, durch den Lead:
 - ath-4ln schließen (in diesem Durchgang behoben).
 - Die Befunde aus Questions raised, Punkt 2, als `finding` anlegen.
+
+
+### Review
+
+## Critical review — ath-a3f (mit ath-d1v, ath-4ln)
+Reviewing: diff d1eba2d...22efd93, depth deep, round 1
+Verdict: concerns
+
+Kurz: 0166 hält, was sie für die Behandelnden verspricht. Jeder Schreibweg der App geht weiter (angriffe.mjs grün, 864 Proben). Die Lesemengen ändern sich nur bei P2. Die Zählungen im Fahrplan stimmen nachgerechnet. Ein Befund der Klasse a: Schmerzbericht und Reha-Haken legt nicht „nur der Athlet“ an, sondern **jedes Konto für sich selbst**, also auch Trainer, Athletiktrainer, Physio und Admin. Dazu darf man eine fremde Verletzung angeben. Das Briefing zählt so einen Haken als Therapietreue des verletzten Athleten (live gemessen). Die übrigen Befunde sind h, die meisten zu Prüfwerkzeugen im Diff.
+
+Findings:
+  - supabase/migrations/0166_akte_nur_was_die_app_anbietet.sql:630-638 (dazu src/lib/briefing/load.ts:479) — Problem: `pain_reports_insert/_update` und `rehab_plan_checks_insert/_update` prüfen nur `player_id = auth.uid()`, nicht, dass das Konto ein Athlet ist, und nicht, wem die Verletzung gehört. Damit kann jedes angemeldete Konto Schmerzberichte und Reha-Haken für sich selbst anlegen und ändern, auch an der Verletzung eines anderen. Die App bietet das nur Athleten an (`actions.ts:868` und `:904`, `me.role !== "player"` → „Nur Athleten.“, dazu die Prüfung der Verletzung mit dem Dienstzugang `:874-882` und `:910-918`). Das Briefing liest die Haken einer Verletzung nur über `injury_id` (`load.ts:479-482`, ohne `player_id`) und zeigt sie als Therapietreue „x/14“ (`load.ts:821`). · Trigger: Ein Trainer liest die Kennung einer offenen Verletzung seiner Mannschaft, legal über `injuries_select` (gemessen: 1 Zeile). Dann legt er `insert into rehab_plan_checks (injury_id, player_id, check_date) values (<Verletzung von B>, <Trainer>, …)` an. Gemessen, zurückgerollt (`p9.sql`): 3 Haken angelegt, der Schmerzbericht ebenso. Athletiktrainer und Physio sehen danach in der Briefing-Abfrage für B 3 von 3 Haken, alle vom Trainer. Athletiktrainer, Physio und Admin können dasselbe. Plan, Tabelle und Abnahmekriterium 2 („legt nur der Athlet für sich an“) sind damit nicht erfüllt. Kopf und Fahrplan nennen nur die Athleten-Variante (P9). · Fix: In beide INSERT- und beide UPDATE-Regeln die Rolle aufnehmen. Kleinste Form: `player_id = (select auth.uid()) and exists (select 1 from public.profiles me where me.id = (select auth.uid()) and me.role::text = 'player')`. Vorher gegen die echte DB zählen, ob es solche Zeilen mit Nicht-Athlet als `player_id` gibt; `0166-zahlen` zeigt sie schon, mit `rolle_subjekt` ≠ player. Wer P9 gleich mitschließen will, braucht eine security-definer-Prüfung „eigene, offene Verletzung“, weil der Athlet `injuries` unter RLS nicht liest. Dazu kommen in Abschnitt 11 Angriffe „Trainer, Athletiktrainer, Physio, Admin legen Schmerzbericht/Haken für sich an einer Verletzung von pA an“. Für backend als Zweitschicht, nicht Teil von 0166: `load.ts:479` zusätzlich `.eq("player_id", playerId)`. · Owner: storage (backend für load.ts) · Class: a — Trainer, Athletiktrainer, Physio und Admin erreichen es heute über die Schnittstelle, und Behandelnde sehen danach eine falsche Therapietreue eines verletzten Athleten (falsche Gesundheitsdaten angezeigt). Möglich war es schon vor 0166 (Zweig `player_id = auth.uid()` seit 0078), aber 0166 schreibt genau diese Regeln neu, mit dem Ziel „nur der Athlet“. · In diff: yes
+
+  - scripts/sicherheit/angriffe.mjs:1200-1211 — Problem: Keine Probe prüft, dass ein Athlet seinen eigenen Schmerzbericht oder Haken nicht einem anderen zuschreiben kann (UPDATE von `player_id`). Mutante C1 (`pain_reports_update … with check (true)`) bleibt grün: „OK – 864 Proben“ (`mutante-C1-lauf.txt`). · Trigger: Jemand lockert später die WITH-CHECK-Klausel der Änderungsregel. Dann verschiebt ein Athlet einen Schmerzwert in die Akte eines anderen (`akteData.ts:233` liest nach `player_id`), und kein Test fällt. · Fix: Angriff „Athlet ändert player_id seines Schmerzberichts/Hakens auf pB“ (aendernAngriff, `set player_id='${pB}'`), dasselbe für rehab_plan_checks. · Owner: storage · Class: h — Prüfwerkzeug könnte stärker sein, die Regel selbst stimmt heute. · In diff: yes
+
+  - scripts/sicherheit/angriffe.mjs:1063-1064, 1132 — Problem: Die Lösch-Angriffe auf den sieben Tabellen ohne Löschweg (102 Zeilen „abgewehrt … loeschen“ im Lauf) messen nur das entzogene Tabellenrecht, nicht die Regeln. Mutante C3 legt auf allen sieben eine Löschregel `using (true)` an und bleibt grün: „OK – 864 Proben“ (`mutante-C3-lauf.txt`). Eine solche Regel sehen nur die Selbstprüfung von 0166 (beim Einspielen) und Schritt 1, Zeile 0166 (Zählung 33). · Trigger: Ein späterer Rückweg oder ein `grant` gibt DELETE zurück, und eine liegengebliebene Löschregel wird wirksam, ohne dass angriffe.mjs es vorher zeigte. · Fix: Die Lösch-Angriffe auf den sieben Tabellen ein zweites Mal mit `grant delete on … to authenticated;` in `vorher`, so misst man die Regel allein. Oder eine Katalogprobe „keine DELETE-Regel auf den sieben“. · Owner: storage · Class: h — zweite Schicht hält heute; Werkzeug misst nur eine der beiden Schichten. · In diff: yes
+
+  - scripts/test-akte-schreibwege.mjs:204-209, 219-224, 236-239 — Problem: Die statische Prüfung übersieht mehrere Formen, in denen die App schreiben kann. Geprüft auf einer Kopie (`kopie/`, sieben Fälle in `src/faelle.ts`, `src/helfer.ts`), mit den echten 0166/Rückweg-Dateien: gemeldet wurde nur F4 (`.from(TAB)` in einer Datei, die Tabellen nennt). Nicht gemeldet:
+    - F1: Builder in einer Variablen (`const q = supabase.from("injuries"); q.delete()`);
+    - F2: zweite Variable gleichen Namens. `nutzlast()` nimmt die erste Definition der Datei, nicht die im Gültigkeitsbereich; `actions.ts` hat dreimal `const patch`;
+    - F3: Nutzlast per Zuweisung gefüllt (`const patch = {}; patch.text = …; .from("injury_notes").update(patch)`). Genau das Muster, das `updateInjury` benutzt;
+    - F5: Template-Literal mit Ausdruck;
+    - F6: `"anamnesis_records" as const`;
+    - F7: Helfer `from(tabelle).delete()` in einer Datei ohne Tabellennamen.
+
+    Der Selbsttest bleibt dabei grün (19/20, rot nur der echte Lauf über die Kopie). Der heutige Code ist sauber, nachgesehen: kein Builder in einer Variablen, eine `payload`. · Trigger: Eine neue Funktion (etwa ath-n0a, Notizen) schreibt `injury_notes` mit `patch.text = …`, oder legt mit einer zweiten `payload` ohne `created_by` an. Der Test bleibt grün, und es scheitert erst in der Datenbank. · Fix: Variable im umschließenden Funktionsrumpf suchen, nächste Definition vor dem Aufruf; `<var>.<key> =` und `<var>[…] =` als weitere Schlüssel zählen oder als „nicht lesbar“ melden; `= <client>.from("<tab>")` ohne Verb als „Builder in Variable – nicht lesbar“; `.from(` mit Backtick-`${` oder ` as ` als „Tabelle nicht lesbar“; „WAS ER NICHT SIEHT“ um den Helfer-Fall ergänzen. Selbsttestfälle F1–F3 aufnehmen. · Owner: storage · Class: h — Prüfwerkzeug ohne Zähne für Formen, die heute nicht vorkommen. · In diff: yes
+
+  - supabase/migrations/0166_akte_nur_was_die_app_anbietet.sql:641-655 (Kopf GRENZEN :158-168) — Problem: `anamnesis_templates_insert` und `rehab_test_defs_insert` lassen den Admin über die Schnittstelle eine **Standard**vorlage bzw. einen Standardtest anlegen (`is_standard = true`, `owner_id` beliebig). Seit 0166 kann sie danach niemand mehr über die Schnittstelle ändern oder löschen. Gemessen, zurückgerollt (`vorlage-standard.sql`): INSERT 0 1, danach UPDATE 0, DELETE 0; der Physio sieht sie als Standard. Die App bietet das Anlegen von Standardvorlagen nicht an (`createAnamnesisTemplate` setzt `owner_id: me.id`). Der Kopf nennt unter GRENZEN nur „Admin löscht eigene Vorlage eines anderen“. · Trigger: Ein Admin schickt `is_standard: true` mit. Die Vorlage steht bei allen Behandelnden und lässt sich nur noch per SQL entfernen. · Fix: Entweder in den Kopf unter GRENZEN und in den Fahrplan („Nicht Teil, offen“) aufnehmen, oder INSERT auf `not is_standard` begrenzen. Das braucht HGs Wort: Ändert es, wie Standardvorlagen entstehen? Die Saat läuft über den Dienstzugang. · Owner: storage · Class: h — nur der Admin, kein geplanter Ablauf baut darauf; der Kopf benennt die Grenze unvollständig. · In diff: yes
+
+  - Questions raised Punkt 2 des storage-Berichts, je Klasse:
+    - **Athlet mit staff_teams-Zeile trägt Notizen ein** (`injury_notes_insert`, `can_coach_player` ohne Rolle): h. Es braucht einen Athleten mit `staff_teams`-Zeile. HGs Abfrage vom 28.12.2026 (bd-Erinnerung `echte-db-abfrage-28-12-2026`, records `evidence/abfragen-28-12/ergebnis.md`) zeigt nur Athletiktrainer und Physio in `staff_teams`. Bead ath-n0a besteht schon. · In diff: no
+    - **Admin löscht oder ändert fremde eigene Vorlagen** (`is_strict_admin`): h. Erreichbar nur für die Rolle mit dem meisten Recht und nur über die Schnittstelle. Folge wäre eine Kaskade auf ausgefüllte Bögen eines anderen. Kein geplantes Feature baut darauf. · In diff: yes (Regel neu geschrieben, Bedingung wie 0078)
+    - **Fremde Verletzung (P9), Athleten-Variante:** h. Gemessen, zurückgerollt (`p9-athlet.sql`): Der Athlet A liest 0 fremde Kennungen in `injuries`, `pain_reports`, `rehab_plan_checks`, `physio_recommendations`, `rehab_plan_items`, `anamnesis_records` und `injury_notes`. Er müsste eine `gen_random_uuid()`-Kennung erraten. Wirkung, wenn er sie kennt: Athletiktrainer sieht im Briefing für B den Haken von A (1 von 1). Schmerzberichte mit `injury_id` leer legt A beliebig oft am selben Tag an (2 angelegt), weil `NULL` im eindeutigen Schlüssel nicht greift. Die Behandelnden sehen sie in A's Akte (`akteData.ts:233` liest nach `player_id`). Das sind eigene Angaben von A. Die **Konten-Variante** (Trainer, Athletiktrainer, Physio, Admin) ist der Befund a oben. · In diff: yes
+    - **„Gelesen“ ohne Wirkung** (`markUebergabeRead` meldet Erfolg bei 0 Zeilen): h, praktisch ohne Auslöser. Für Athletiktrainer und Admin fallen `can_view_player` und `can_treat_player` zusammen: Rolle in der Liste plus `coaches_team`, Admin über `is_strict_admin`. Wer die Übergabe sieht, darf sie also auch bestätigen. Der Physio bekommt den Knopf nicht (`physio/…/page.tsx:72` `isAT={false}`), die App weist ihn vorher ab (`actions.ts:375`). · In diff: no
+    - **Spalten frei änderbar** (P4): h. Benannt im Kopf (GRENZEN) und im Fahrplan. Es braucht einen Behandelnden, der seine Rechte über die Schnittstelle missbraucht. · In diff: yes (benannt)
+    - **TRUNCATE** (ath-88g): bleibt bei ath-88g. PostgREST schickt kein TRUNCATE (ungeprüft wie dort). · In diff: no
+    - **Rückweg 0155 gibt anon `arwdDxtm` zurück:** h. Nur auf einem Rückweg, im Fahrplan 2.6 benannt. · In diff: no
+
+  - Außerhalb der Liste: `anamnesis_templates.owner_id → profiles on delete cascade` und `anamnesis_records.template_id → anamnesis_templates on delete cascade`. Wer ein Betreuerkonto löscht, löscht dessen eigene Vorlagen und damit jeden ausgefüllten Bogen daran, auch solche, die andere ausgefüllt haben (`filled_by` ist `no action`, hält also nur Bögen des Gelöschten). Nicht geprüft: ob die App ein Konto löschen kann. · Owner: storage · Class: h — Erreichbarkeit ungeprüft, nicht Teil von 0166. · In diff: no
+
+Class closed: n/a
+
+Evidence:
+  - **Liste „Critical“ des Plans, Tabelle gegen jeden Schreiber:** `src/app/akte/actions.ts` ganz gelesen (alle 33 Schreibaufrufe mit Nutzerzugang wie im Kopf von 0166 zitiert; `created_by: me.id` bzw. `filled_by: me.id` in jedem Anlegen). Andere Dateien in `src`, die die 15 Tabellen nennen (12 Dateien): Schreibaufrufe dort nur auf `profiles`, `vbg_export_log`, `physio_*`-Terminen und `archived_at`; also kein zweiter Schreiber. Funktionen aller Schemata, deren Rumpf eine der Tabellen nennt: nur `public.analytics_attendance`, die nur liest (kein Schreibwort). pg_cron: ein Auftrag (`vbg_purge_consent_proof`), nicht Akte. Auslöser: Selbstprüfung 6 grün. Fremdschlüssel der 15 Tabellen gelesen: Die Kaskaden (`on delete cascade`, `set null` auf `rehab_goals.test_def_id`) laufen als Eigentümer.
+  - **Schreibwege der App live:** `scripts/stack-env.sh node scripts/sicherheit/angriffe.mjs` → „OK – 864 Proben“, Exit 0 (`angriffe-lauf.txt`). Darin 59 Erlaubt-Proben der App-Wege mit returning, Upsert erster und zweiter am selben Tag, Kaskade, `setInjuryPhase`, `updateVbgInjury`, `markUebergabeRead`, `saveAnamnesis` und gezählten Löschungen. Abschnitt 11 (Zeilen 884–1235) gelesen: SET-Listen der App, `created_by`/`filled_by`/`read_by` wie die App, Upsert wie PostgREST, eigene Vorlage samt Kaskade (`wirkung` liest als postgres zurück).
+  - **Eigene Proben**, je eine zurückgerollte Transaktion über `docker exec … psql`:
+    - `p9.sql`: Trainer liest Verletzung B 1; legt 3 Haken und 1 Schmerzbericht an B's Verletzung an. AT-Briefing-Abfrage 3/3 vom Trainer, Physio ebenso 3/3. AT-Akte-Abfrage Schmerz von B: 0, weil `akteData` nach `player_id` liest.
+    - `p9-athlet.sql`: Athlet A liest 0 fremde Kennungen in 7 Tabellen; Haken an B's Verletzung angelegt, AT sieht 1/1; zwei Schmerzberichte ohne Verletzung am selben Tag angelegt, AT sieht 2.
+    - `vorlage-standard.sql`: Admin INSERT Standardvorlage 1, UPDATE 0, DELETE 0; Physio sieht sie.
+  - **Mutanten** (`--mutante`, nur Abschnitt 11, je ein Lauf, je mit Vorhersage im Dateikopf):
+    - C1 (`pain_reports_update` WITH CHECK offen): vorhergesagt 0 rot, gemessen „OK – 864 Proben“;
+    - C3 (Löschregel `using (true)` auf den sieben Tabellen): vorhergesagt 0 rot, gemessen „OK – 864 Proben“.
+  - **Lesen:**
+    - `akte-lesen.mjs` gelesen: Er vergleicht je Konto und Tabelle die ganze Menge der IDs, nicht nur Anzahlen, über 87 Konten und anon. Er legt in allen 13 Akte-Tabellen Probezeilen für fünf Subjekte an (A, B, T, ADM, PH), auch für die Tabellen ohne Demo-Daten. Laut `lesen-nach-0166.txt` hat jede der 15 Tabellen dadurch ≥ 1 Zeile, `rehab_plan_checks` 5.
+    - Er bricht ab, wenn Konten oder Bestand sich unterscheiden.
+    - Grenzen:
+      - Vorlagen nur mit Standardzeilen (1 bzw. 10), keine eigene Vorlage. Der Lesegewinn bzw. -verlust des Eigentümers ist nicht mit Daten belegt, nur logisch (alte Bedingung ⊂ Leseregel).
+      - Ein Lesefehler in beiden Ständen zählt als gleich. Im Lauf authenticated 0; anon 15 von 15 in beiden.
+      - Athletiktrainer als sich selbst behandelndes Subjekt fehlt, nur Physio und Admin. Gleiche Bedingung wie beim Physio.
+    - Leseregeln live gelesen: `can_treat_player` ⊂ `can_view_player`. Für Athletiktrainer und Admin sind beide gleich.
+  - **injury_notes:**
+    - Regel und Spaltenrechte gelesen; die Zweite Schicht greift (Probe in angriffe.mjs, AT/Admin „Text ändern mit gelesen“ abgewehrt).
+    - App: Knopf „Als gelesen bestätigen“ nur bei `isAT` (`InjuryDetailView.tsx:772`). `isAT` ist nur auf der admin-Route für Athletiktrainer und Admin wahr (`admin/…/page.tsx:73`), auf der physio-Route `false`. Autor und Physio sehen „ungelesen“.
+    - Der Trainer legt nur an (`addInjuryNote`, Art auf „doku“ gezwungen); `insert … returning` geht (Probe).
+  - **Was weiter breiter ist als die App, je Befehl:** Befund a (Konten außer Athlet bei Schmerz/Haken, nicht benannt); Standardvorlage anlegen (h, nicht benannt); Spalten (benannt); P9 Athlet (benannt); Admin und fremde Vorlagen (benannt); TRUNCATE (benannt); Athlet mit staff_teams-Zeile legt Notizen an (ath-n0a, im Kopf nicht ausdrücklich, „wie bisher (0078)“).
+  - **Rückweg und Reihenfolgen:**
+    - `0166_rueckweg.sql` ganz gelesen. Die Listen `vorher`/`nachher` sind gleich denen in 0166; das prüft test-akte-schreibwege, `node scripts/check.mjs schreibwege` → „GRUEN – tsc und 1 Testskripte“.
+    - Kopf von 0166 zu 0154 gegen `0154_*.sql:174-197` geprüft: 0154 nennt `pain_reports_insert/_update` in Form 0078, also stimmt „bricht nach 0166 ab“. Ketten K1–K7 und `reihenfolgen-0166.md` gelesen, nicht wiederholt.
+    - Zählungen live nachgerechnet:
+      - `0164-regeln` nach 0166 = 23;
+      - `0164-schreibregeln` = 27, davon `ALL` 0;
+      - `0166-schreibregeln` = 33;
+      - DELETE=6/INSERT=13/UPDATE=8 und 22 Regeln mit `can_treat_player` aus der Liste nachgezählt;
+      - Schritt 1: 31→32 Zeilen, 22→23 false, Schluss 32 von 32.
+    - `node scripts/test-migrations.mjs` → „OK – 448 Pruefungen gruen (164 Migrationen)“.
+    - 0162/0163 fehlen wie im Brief.
+  - **Lokale Daten danach:** pain_reports 150, rehab_plan_checks 0, anamnesis_templates 1, injuries 11, injury_notes 21, wie im storage-Bericht.
+  - **Repo unberührt:** `git status --untracked-files=all --short` → keine Ausgabe; `git diff --exit-code --stat` → keine Ausgabe, Exit 0; HEAD 22efd93. Alle Proben, Mutanten und die Kopie liegen in `/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-a3f-crit/critical/` (`p9.sql`, `p9-athlet.sql`, `vorlage-standard.sql`, `mutante-C1.sql`, `mutante-C3.sql`, `mutante-C*-lauf.txt`, `angriffe-lauf.txt`, `kopie/`). `mutante-C2.sql` ist geschrieben, aber nie gelaufen. Der Brief nennt keinen Proben-Ordner in den records; der Lead übernimmt, was er als Beleg braucht.
+
+Not checked:
+  - Schreibwege über PostgREST selbst (HTTP, `Prefer`, die SQL-Form von PostgREST für PATCH mit Spaltenrecht und den Upsert): Ich habe kein JWT, keine Anmeldung und keine Konten-Datei benutzt. angriffe.mjs misst die Regel in SQL, wie sein Kopf sagt. Der Browser-Durchgang des Leads (Device check) muss vor allem „Als gelesen bestätigen“ als Athletiktrainer zeigen; dort trifft das neue Spaltenrecht auf PostgREST.
+  - Die Ketten K1–K7 nicht selbst wiederholt, nur gelesen und die Zählungen nachgerechnet.
+  - Mutanten M1–M13 des storage-Berichts nicht wiederholt.
+  - Ob die App ein Konto löschen kann (Kaskade auf Vorlagen, Befund außerhalb der Liste).
+  - Echte Datenbank: Ob dort Schmerzberichte oder Haken mit einem Nicht-Athleten als `player_id` stehen, ist eine Vermutung, die ich nicht prüfen kann. `0166-zahlen` aus dem Kopf zeigt es ohne Änderung (Zeilen mit `rolle_subjekt` ≠ player für `pain_reports`/`rehab_plan_checks`).
+  - Ladezeit (keine Seite geändert), Statistik (keine Kennzahl geändert); `load.ts` nur für den Befund a gelesen.
+  - Das ganze `check.mjs`, `tsc` allein, `next build`, `pruefe.mjs`: wie im Brief.
+
+Blocked tool calls: `grep -rnE "const (payload|patch)\b|= supabase\.from\(|= sb\.from\(|\.from\(\`" src …` (nur lesend) → der Hook `critical_readonly.py` lehnte ihn als „writing command“ ab (vermutlich wegen Backtick oder `=` im Muster) → aufgeteilt in den einfachen Lauf `grep -rnE "const (payload|patch)" src/app/akte/actions.ts`; den Teil „Builder in einer Variablen“ habe ich nicht gesondert gesucht, sondern beim vollständigen Lesen von `actions.ts` geprüft. Sonst keine.
+
+**Lead zu critical 1 (28.12.2026):**
+- Befund a (jedes Konto legt Schmerzbericht und Haken für sich an, auch an fremder Verletzung): storage 2 nimmt die Rolle `player` in die vier Regeln auf; backend 1 zählt im Briefing nur Haken des Athleten selbst.
+- Befunde h zu `angriffe.mjs` (zwei) und `test-akte-schreibwege.mjs`: storage 2.
+- Standardvorlage anlegen durch den Admin: Bedingung bleibt wie im Plan (0078); storage 2 nennt die Grenze im Kopf und im Fahrplan. Wird HG am Gate B genannt.
+- Außerhalb: Kaskade beim Löschen eines Betreuerkontos → Befund-Bead.
