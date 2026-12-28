@@ -537,3 +537,53 @@ Reste im Scratch (`/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-j84
   - `mutanten.mjs`
   - `hub-mut1.ts`
   - dieser Bericht
+
+## Frontend report — ath-j84 (Durchgang 2, Critical review Runde 1)
+
+Did: Nur Wortlaut in vier Dateien, keine Logik, kein Layout, keine neue Zeichenfolge außerhalb von `confirm(…)`:
+- `src/components/players/PlayersManager.tsx` (EditModal, Knopf „Account löschen“): zwei Texte nach `player.role` (`"player"` = Athlet, sonst Betreuer).
+- `src/components/teams/TeamsManager.tsx` (zweite Frage beim Mannschaft-Löschen).
+- `src/components/hub/KadersettingManager.tsx` (Athlet endgültig löschen).
+- `src/components/akte/TestDefsManager.tsx` (Test löschen): Satz zu Reha-Zielen.
+`AnamnesisTemplateBuilder.tsx` ist gegen die Regeln gelesen und bleibt unverändert.
+
+Why: Runde 1 (Klasse a): Die Texte aus Durchgang 1 sagten „Konten mit Einträgen in Athletenakten werden nicht gelöscht“. Für einen Athleten stimmt das nicht: Seine eigene Akte geht mit (`injuries.player_id`, `injury_notes` hängen über `injury_id` daran, auch was Betreuer notiert haben). Nur Einträge in FREMDEN Akten halten ein Konto (`HALTEN` in `scripts/sicherheit/loeschregeln.mjs`). Vor einem unumkehrbaren Löschen darf nichts milder klingen als es ist.
+
+### Tabelle vorher / nachher
+
+| Ort · wer sieht es | Vorher (Durchgang 1) | Nachher |
+|---|---|---|
+| PlayersManager, Konto löschen · Admin/AT, Zeile **Athlet** (`role === "player"`) | „Konto „X“ endgültig löschen? Die eigenen Daten des Kontos gehen mit. / Hat es Einträge in Athletenakten hinterlassen oder Vorlagen und Tests, die in Akten benutzt wurden, wird es nicht gelöscht. Dann bleibt „Deaktivieren“ in der Liste.“ | „Athlet „X“ endgültig löschen? Unwiderruflich gehen mit: Training, Diagnostik, Monitoring und die gesamte Verletzungsakte, auch alles, was Betreuer darin notiert haben. / Nur wenn das Konto Einträge in fremden Athletenakten hinterlassen hat (etwa als früheres Betreuerkonto), wird es nicht gelöscht. Dann bleibt „Deaktivieren“ in der Liste.“ |
+| PlayersManager, Konto löschen · Admin, Zeile **Betreuer** (trainer, athletic_trainer, physio) | wie oben (ein Text für alle) | „Betreuerkonto „X“ endgültig löschen? Mit dem Konto gehen seine eigenen Daten: Hub-Notizen, Termine, Verfügbarkeiten, Zuordnungen und Vorlagen oder Tests, die in keiner Akte benutzt wurden. Berichte und Trainingsvorlagen bleiben, ohne seinen Namen. / Hat es Notizen, Protokolleinträge (Akten-, Zyklus- oder VBG-Zugriffe) oder Physio-Termine in Athletenakten hinterlassen, oder Vorlagen und Tests, die in Akten benutzt wurden, wird es nicht gelöscht. Dann bleibt „Deaktivieren“ in der Liste.“ |
+| TeamsManager, zweite Frage · Admin | „Auch ALLE Athletenprofile von „M“ endgültig löschen – inkl. Logins, Trainings- und Gesundheitsdaten? / Konten mit Einträgen in Athletenakten werden nicht gelöscht; dann bleibt auch die Mannschaft bestehen.“ | „… inkl. Logins, Trainings- und Gesundheitsdaten, Diagnostik und der gesamten Verletzungsakten, auch dem, was Betreuer darin notiert haben? Das lässt sich nicht rückgängig machen. / Nur Konten mit Einträgen in fremden Athletenakten (etwa frühere Betreuerkonten) werden nicht gelöscht; dann bleibt auch die Mannschaft bestehen.“ |
+| KadersettingManager, Athlet löschen · Athletiktrainer | „Alle Daten des Athleten (Training, Diagnostik, Monitoring, Verletzungsakte) werden unwiderruflich entfernt. / Hat er Einträge in anderen Athletenakten hinterlassen, wird er nicht gelöscht. Dann bleibt „Deaktivieren“.“ | „… (Training, Diagnostik, Monitoring, die gesamte Verletzungsakte, auch was Betreuer darin notiert haben) werden unwiderruflich entfernt. / Nur wenn er Einträge in fremden Athletenakten hinterlassen hat (etwa als früheres Betreuerkonto), wird er nicht gelöscht. Dann bleibt „Deaktivieren“.“ |
+| TestDefsManager, Test löschen · Physio, AT | „Test „T“ löschen? Wurde er schon in Athletenakten erfasst, wird er nicht gelöscht, und die Ergebnisse bleiben erhalten.“ | wie vorher, dazu: „Sonst wird er gelöscht; Reha-Ziele, die ihn als Messgröße nutzen, verlieren den Bezug.“ |
+| AnamnesisTemplateBuilder, Vorlage löschen · Physio, AT | „Vorlage „V“ löschen? Wurde sie schon für Bögen in Athletenakten benutzt, wird sie nicht gelöscht, und die Bögen bleiben erhalten.“ | unverändert (stimmt: benutzte Vorlage hält, unbenutzte geht ohne Folge für andere Daten) |
+
+### Gegenlesen gegen `loeschregeln.mjs`, je Rolle
+
+- **Athlet (Konto-Zeile `player`)**: Was geht: alle `athlet:`-Zeilen des CASCADE (Training, Diagnostik, Monitoring, Zyklus, `injuries` samt Notizen über `injury_id`, Zugriffsprotokoll seiner Akte, `cycle_access_log.player_id`, Freundschaften, VBG-Einwilligung). Das nennen alle drei Athleten-Texte (Players, Kadersetting, Teams) jetzt mit Verletzungsakte „samt Betreuernotizen“; Zyklus, Wellness, Einwilligung stehen unter „Gesundheitsdaten“ bzw. sind nicht einzeln genannt (Kürze; siehe Hinweis unten). Was bleibt: nur Einträge in fremden Akten (HALTEN) – bei einem Athleten nur nach Rollenwechsel möglich; so steht es auch im Text.
+- **Betreuer (trainer, athletic_trainer, physio)**: Geht: `eigen:`-Zeilen (Hub-Notizen, Termine, Verfügbarkeit des Physios, Vereins-/Mannschaftszuordnung, eigene Einwilligung, laufende Zyklus-Freigaben, unbenutzte eigene Vorlagen und Tests). Bleibt (set null): Berichtsnotizen, Berichte, Trainingsvorlagen ohne Namen. Hält: Notizen (`injury_notes.author_id`), Protokoll (`akte_access_log`, `cycle_access_log.staff_id`, `vbg_export_log`), Physio-Termine (`physio_appointments.physio_id`), benutzte Vorlage/Test. Alles steht im Betreuer-Text. Ausgelassen: laufende Zyklus-Freigaben und eigene Einwilligung (zu Detail für eine Rückfrage; kein Satz darüber ist falsch).
+- **Mannschaft samt Athleten (Admin)**: gleiche Regel wie Athlet; „dann bleibt auch die Mannschaft bestehen“ stimmt mit `mannschaftLoeschen` (`src/lib/staff/loeschen.ts`, Meldung „Die Mannschaft bleibt bestehen“, Zeile „bleibt“).
+- **Vorlage/Test einzeln (Physio, AT, Admin)**: benutzt → abgelehnt (HALTEN `anamnesis_records.template_id`, `rehab_test_results.test_def_id`); unbenutzt → weg. Beim Test: `rehab_goals.test_def_id` ist `set null` (`VORLAGEN_ERLAUBT`), Ziele bleiben, der Bezug fällt weg: genau das sagt der neue Satz. Bei der Vorlage gibt es keine solche Ausnahme; kein Zusatz nötig.
+
+Hinweis (Klasse h, nicht umgesetzt): Der Athleten-Text nennt Zyklus-, Wellness- und Freundschaftsdaten nicht einzeln, sondern unter „Training, Diagnostik, Monitoring und Verletzungsakte“. Wer will, dass jede Gruppe benannt ist, ergänzt „Zyklus“; ich habe es bei einer Rückfrage kurz gelassen. Entscheidung HG.
+
+Evidence:
+- `npx tsc --noEmit`: Ausgabe leer, Exit 0.
+- `node scripts/check.mjs loeschen`: „GRUEN – tsc und 1 Testskripte (5.7 s)“.
+- `node scripts/check.mjs design`: „GRUEN – tsc und 2 Testskripte (8.7 s)“ (Ratsche: keine neue `text-[…]`-Größe, es wurden keine Klassen angefasst).
+- `scripts/stack-env.sh npx next build`: „Compiled successfully“, 72/72 Seiten, Exit 0. Betroffene Routen: `/admin/players` 6.73 kB / 105 kB, `/admin/teams` 5.39 kB / 94.7 kB, `/hub/kadersetting` 5.93 kB / 95.2 kB, `/physio/tests` 5.34 kB / 94.6 kB. Ein Vergleichswert von vor der Änderung wurde nicht gemessen (nur Text; keine Zahl wird zugesagt).
+- Nicht gelaufen: Browser, Datenbank, Gerät (nicht gefordert). Die Texte sind `confirm(…)`-Dialoge; ob die längeren Texte auf dem iPad/Handy gut lesbar sind, prüft der device-Durchgang.
+- `git status`: nur die vier genannten Dateien geändert, nichts committet, nichts angelegt.
+
+Prüfvorschlag (nicht gebaut): `scripts/test-loeschen.mjs` (backend) kann die Komponenten nicht lesen. Billig wäre dort ein Quelltext-Test, der in `PlayersManager.tsx`, `KadersettingManager.tsx` und `TeamsManager.tsx` jeweils „fremden Athletenakten“ verlangt und die alte Form „in Athletenakten werden nicht gelöscht“ als rot markiert; Test-Zähne: Mutation, die den Satz wieder verallgemeinert. Das ist Sache von backend/lead, ich habe die Datei nicht angefasst.
+
+Questions raised: Keine offene Frage. Sensibel (Gesundheitsdaten): keine neuen Bedenken; die Texte nennen jetzt ausdrücklich, dass die Verletzungsakte samt Betreuernotizen mit einem Athleten gelöscht wird. Ob das fachlich gewollt ist (Notizen von Betreuern über einen Athleten verschwinden mit ihm), ist im Plan als „Nicht dabei“ so festgelegt.
+
+Blockers: none
+
+Blocked tool calls: none
+
+
+**Lead, Wortlaut danach:** In `PlayersManager` heisst es fuer Athleten jetzt „Unwiderruflich gehen alle Daten mit: Training, Diagnostik, Monitoring, Zyklus und die gesamte Verletzungsakte, …“ (die Liste nannte die Zyklusdaten nicht).
