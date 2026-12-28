@@ -143,3 +143,110 @@ Not checked:
 - Frage 2 des Berichts (Betreuer können `granted_at`/`token_expires_at` umschreiben und so die Löschung verschieben) gehört zu F2. Hier nicht neu bewertet.
 
 Blocked tool calls: none
+
+#### Storage 2
+
+## Storage report — ath-dh4 (Durchgang 2: die vier h-Befunde aus critical Runde 1)
+
+Did:
+- `scripts/sicherheit/angriffe.mjs` (Befund 1):
+  - Probe „entfernt den Loeschauftrag“ ruft jetzt `cron.unschedule(<jobid>::bigint)` statt `cron.unschedule('vbg_nachweise_loeschen')`. Grund: Ueber den Namen sucht pg_cron nur Auftraege der eigenen Rolle und bricht mit „could not find valid entry“ ab. Bei offenem Schema endete das als „Probe selbst fehlerhaft“; gemessen, siehe Evidence.
+  - `als()` zaehlt die Eigentuemer-Meldung von `cron.alter_job` („does not exist or you don't own it“) als „gesperrt“. Ohne das endete „haelt an“ als „Probe selbst fehlerhaft“, sobald jemand EXECUTE auf `alter_job` vergibt.
+  - Der Kommentar „Gegenprobe mit USAGE am Schema: alle Saetze gehen durch“ ist ersetzt. Der neue sagt je Probe, welcher Riegel sie haelt und was die Gegenprobe ausgefuehrt hat: Den Riegel von 0159 (keine USAGE) pruefen „plant“ (alle vier Rollen) und „liest“ (service_role). Die uebrigen elf pruefen DELETE auf `cron.job`, die Zeilenregel und den Eigentuemer; diese Riegel kommen von pg_cron und Supabase, nicht von 0159.
+  - Die Liste der Proben ist unveraendert: 16 Rollenproben, Name und Rolle gleich.
+- `scripts/test-migrations.mjs` (Befund 2), neuer Abschnitt 6 „vbg_consents.token_expires_at bleibt not null“:
+  - Genau eine Migration legt `vbg_consents` an (0091), und zwar mit `token_expires_at … not null`.
+  - Keine spaetere Migration enthaelt `drop not null` auf der Spalte, `drop column`, `rename column`, `drop constraint …token_expires_at…` (benannte Regeln ab PG 18) oder `drop table vbg_consents`. Das gilt auch im do-Block oder Funktionsrumpf, in Anfuehrungszeichen und als zweite Aktion eines `alter table`.
+  - 15 Selbsttests (heil, kaputt, Kommentar, `set not null`) und eine Pruefung am echten Bestand.
+  - Grenze benannt: dynamisches SQL und eine umbenannte Tabelle.
+- `docs/grosses-update.md`:
+  - **0159-A** (Befund 4): neue Abfrage `<!-- abfrage: 0159-rumpf -->`, md5 des Rumpfs, mit derselben Rechnung wie die Migration. Erwartet `5f5ab016c3b581393b53821ca713530f` „wie 0093“; dazu, was „schon wie 0159“, „unbekannt“ und „keine Zeile“ fuer HG heissen. Der Einleitungssatz lautet jetzt „Die ersten beiden stehen auch im Kopf der Migration“. Die Migration selbst ist unveraendert.
+  - **0159-B** (Befund 4): „Falls der Editor Meldungen zeigt (… ungeprueft)“. Ohne Meldungen genuegen `0159-rumpf`, 0159-C und Schritt 1. Fehler zeigt der Editor in jedem Fall. Den alten Satz „Steht ‚mit unbekanntem Rumpf‘“ deckt jetzt 0159-A ab.
+  - **0159-C** (Befund 3): critical's Wortlaut, „ungefaehr die Summe … groesser, wenn …, kleiner, wenn sich eine Vereinsfrist, eine Mannschaft oder eine Einwilligung geaendert hat. Weicht sie stark ab: Meldung an mich.“ Dazu der Haken „Danach einmal im Monat dieselbe Abfrage (Abschnitt 3, ‚Regelmaessig‘)“.
+  - **Abschnitt 3** (Befund 2): neuer Unterabschnitt „Regelmaessig (HG, bleibt beim Zuruecksetzen stehen)“. Einmal im Monat die Abfrage `0159-c`. Erwartet: `active` t, `auftraege` 1, „succeeded“, `lauf_utc` von heute oder gestern; sonst Ausgabe an mich. Der Haken „Fahrplan zuruecksetzen“ sagt jetzt, dass „Regelmaessig“ stehen bleibt und `0159-c` dorthin mitzieht, wenn der Abschnitt 0159 geht.
+- Migration 0159 und Rueckweg: unveraendert. Keiner der vier Befunde brauchte sie.
+
+Why:
+- Befund 1 verlangt Proben, die fuer den Grund rot werden koennen, den sie nennen. Gemessen hat sich critical's Erinnerung an pg_cron bestaetigt: Mit USAGE allein bleiben 11 von 16 gruen, und `unschedule('name')` wurde kaputt statt rot. Ich habe nichts weggelassen. Jeder der vier Saetze wird in einer der Varianten A–E rot (OFFEN), und keiner endet in irgendeiner Variante als „fehlerhaft“. Der Kommentar sagt, welche nur Riegel von pg_cron pruefen.
+- Befund 2: Erreichbar wird der Abbruchzweig der Funktion nur, wenn das `not null` faellt. Der Test schliesst diesen Weg im Repo, der Monatsblick faengt jeden anderen Ausfall (pg_cron steht, „failed“).
+
+Interface: unveraendert gegenueber Durchgang 1 (`public.vbg_purge_consent_proof()`, Auftrag `vbg_nachweise_loeschen`). Neu fuer HG nur die Abfrage `0159-rumpf` im Fahrplan.
+
+Evidence (lokal, Demo-Daten, alles zurueckgerollt ausser wo vermerkt):
+- **Gegenprobe 2** (`gegenprobe-cron-2.mjs`, Variante `usage`): Mit USAGE auf `cron` fuer die jeweilige Rolle ergaben anon, Spieler und Athletiktrainer: `plant` N=1, `unschedule('vbg_nachweise_loeschen')` „could not find valid entry for job …“ (alte Fassung: waere „Probe selbst fehlerhaft“), `unschedule(5::bigint)` „permission denied for table job“, `alter_job` „permission denied for function alter_job“, `liest` N=0. service_role ebenso, nur `liest` N=1. Variante `usage+alter`: `alter_job` „Job 5 does not exist or you don't own it“.
+- **Rechte in `cron`** (Katalog): `cron.job` ACL `{supabase_admin=arwdDxtm, =r, postgres=r*}`, RLS an, Regel `cron_job_policy` `username = CURRENT_USER`; `alter_job` ACL ohne PUBLIC. postgres kann DELETE auf `cron.job` also nicht vergeben.
+- **Gegenprobe 3** (`gegenprobe-cron-3.mjs`): genau die vier Saetze der neuen Fassung und dieselbe Einordnung wie `als()`/`angriff()`. A/B laufen als postgres, C/D/E als supabase_admin (lokal Superuser, nur so lassen sich die pg_cron-Riegel oeffnen). Je Rolle (anon, Spieler, Athletiktrainer, service_role):
+  - 0 (Stand 0159): alle 16 gesperrt, „permission denied for schema cron“.
+  - A (USAGE): plant OFFEN ×4; entfernt gesperrt (table job); haelt_an gesperrt (function alter_job); liest abgewehrt(0) ×3, OFFEN(1) service_role.
+  - B (A + EXECUTE alter_job): haelt_an gesperrt („you don't own it“), sonst wie A. Kein „fehlerhaft“.
+  - C (A + DELETE auf cron.job): entfernt OFFEN ×4.
+  - D (B + Auftrag gehoert der Rolle): haelt_an OFFEN ×4 (alle vier Saetze OFFEN).
+  - E (A + Zeilenregel aus): liest OFFEN ×4.
+  - Danach `cron.job` 1 Zeile (`vbg_nachweise_loeschen/17 3 * * */true/postgres`), RLS auf `cron.job` t.
+- `scripts/stack-env.sh node scripts/sicherheit/angriffe.mjs` → **„OK – 296 Proben“**, exit 0. Alle 16 cron-Proben „abgewehrt“, „genau einmal geplant“ „geht“. Die Ausgabe liegt in `angriffe-ausgabe.txt`; `zaehle-geheimnisse.mjs` darauf ergibt 0.
+- `node scripts/test-migrations.mjs` → **„OK – 483 Pruefungen gruen (159 Migrationen)“** (vorher 467; +15 Selbsttests, +1 am Bestand), auch nach den Fahrplan-Aenderungen.
+- **Gegenprobe am Bestand** (`gegenprobe-nn/`, Kopie von `supabase/migrations`, `src`, `docs/grosses-update.md` und dem Testskript):
+  - Die unveraenderte Kopie ergibt „OK – 483“.
+  - Mit `0160_gegenprobe_not_null.sql` (`alter table public.vbg_consents alter column token_expires_at drop not null;`) wird sie rot: `FAIL vbg_consents.token_expires_at bleibt not null — 0160_gegenprobe_not_null.sql: nimmt das not null vbg_consents.token_expires_at`. Dazu kommt erwartungsgemaess „Fahrplan …“ fuer die erfundene Datei, 2 von 485.
+- **Fahrplan-Abfragen woertlich** (`doku-abfragen.mjs`, je `begin … rollback`): `0159-pg-cron`, `0159`, `0159-rumpf`, `0159-c`, `0159-rechte` exit 0. `0159-rumpf` jetzt: `0c6343321b7c0365032245ecbef883fd|schon wie 0159`.
+- **`0159-rumpf` in vier Staenden** (`rumpf-staende.mjs`, woertlich aus dem Fahrplan, zurueckgerollt):
+  - jetzt: „schon wie 0159“;
+  - nach dem Rueckweg (dessen `commit` durch Abfrage und `rollback` ersetzt): `5f5ab016c3b581393b53821ca713530f|wie 0093`;
+  - Funktion entfernt: keine Zeile;
+  - anderer Rumpf: `85728e01…|unbekannt`;
+  - danach wieder „schon wie 0159“.
+- Endstand lokal: 0159 eingespielt (`schema_migrations` 0159), genau ein Auftrag `17 3 * * *`, aktiv, postgres; keine Probeauftraege.
+- Nicht gelaufen (Brief): `check.mjs`, `tsc`, `next build`, `scripts/datenschutz/pruefe.mjs`, Migrationen von null.
+
+Questions raised:
+1. Die Gegenprobe 3 laeuft fuer C/D/E als supabase_admin auf dem lokalen Stack. Anders lassen sich die Riegel von pg_cron nicht oeffnen. Sie ist zurueckgerollt, und der Endstand ist geprueft (ein Auftrag, RLS an). Falls der Lead das fuer Proben nicht will, faellt der Nachweis fuer „entfernt“, „haelt an“ (Eigentuemer) und „liest“ (drei Rollen) auf „gesperrt, Grund benannt“ zurueck.
+2. Der Kommentar in `angriffe.mjs` verweist auf `gegenprobe-cron-3.mjs` unter `hg/reporting/evidence/ath-dh4/` im Records-Repo. Bitte dorthin kopieren, sonst zeigt der Verweis ins Leere. Ebenso `gegenprobe-cron-2.mjs`, `rumpf-staende.mjs`, `angriffe-aendern.mjs` und die Gegenprobe-Datei `gegenprobe-nn/supabase/migrations/0160_gegenprobe_not_null.sql`, aber nicht die ganze Kopie `gegenprobe-nn/`, die `src` enthaelt.
+3. Der Kopf von 0159 (Zeile 100-103) sagt weiter: „Wirksam sperrt die fehlende USAGE … prueft … angriffe.mjs“. Das stimmt fuer „plant“ und „liest“ (service_role). Ich habe es nicht geaendert, weil die Migration unveraendert bleiben sollte. Hoechstens h, Wortlaut.
+
+Blockers: none
+
+Blocked tool calls:
+- `Edit` auf `scripts/sicherheit/angriffe.mjs`, zwei Aufrufe (Kommentar zur Gegenprobe, Zeilen um 290-310) → laut secret guard enthielt die Ausgabe jedes Aufrufs eine Zugangsangabe (Verbindungs-URL mit Passwort) → nicht wiederholt, nicht zitiert, nicht verwendet. Die Ersetzung in `als()` und im Probenblock war vorher per Skript gelaufen (`angriffe-aendern.mjs`, gibt nur Trefferzahlen aus). Danach keine Edits mehr an der Datei.
+
+Geaenderte Dateien im Worktree (nicht committet): `scripts/sicherheit/angriffe.mjs`, `scripts/test-migrations.mjs`, `docs/grosses-update.md`.
+Hilfsdateien nur im Scratch (`/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-dh4/storage/`):
+- Skripte: `gegenprobe-cron-2.mjs`, `gegenprobe-cron-3.mjs`, `rumpf-staende.mjs`, `angriffe-aendern.mjs`;
+- Ausgabe: `angriffe-ausgabe.txt`;
+- Kopie: `gegenprobe-nn/` (migrations, src, Fahrplan, Testskript, dazu die erfundene 0160).
+Lokaler Stack: 0159 eingespielt, ein Auftrag, nichts laeuft weiter.
+
+### Documentation
+
+## Documentation report — ath-dh4
+
+Did:
+- `docs/aenderungen.md`: eine neue Zeile (28.12., `task/ath-dh4-nachweise-loeschen`): Löschung von IP-Adresse und Browserkennung täglich nach der Vereinsfrist, auch bei unvollständigen Einwilligungen (Fristbeginn: letzte Aktivität), Einwilligung bleibt, Migration 0159 unabhängig vom Code, HG sieht einmal im Monat nach.
+- `docs/vbg-einwilligung-pruefbericht.md` Zeilen 43-44: Zusatz, dass „automatisch gelöscht“ erst stimmt, wenn 0159 auf der echten Datenbank läuft; Verweis auf Abfrage 0159-C.
+- `docs/datenschutz/**`: durchsucht (proof, Frist, Nachweis), keine Stelle gefunden, nichts geändert. Auch im übrigen `docs/` nennen nur `grosses-update.md` (storage) und der Prüfbericht die Spalten.
+- `ARCHITEKTUR.md`: neue Zeile in „Löschen und Meldungen“ („Wer löscht IP-Adresse und Browserkennung einer VBG-Einwilligung, und wann?“). Vorher gab es keine.
+- `docs/fehlerarchiv.md`: eine Zeile, Muster „Halb umgestellt“ (zugesagte Löschung, die nichts aufrief; unvollständige Einwilligungen übergangen).
+- `docs/grosses-update.md`: nicht angefasst (storage).
+
+Why:
+- Diff und Bericht Storage 1/2: Migration 0159 (Funktion ersetzt, pg_cron-Auftrag `vbg_nachweise_loeschen`, `17 3 * * *`), Fristbeginn `coalesce(granted_at, greatest(guardian2_at, minor_cosign_at, revoked_at, token_expires_at))`, Abbruch bei Zeile ohne Fristbeginn, `test-migrations.mjs` Abschnitt 6 (`token_expires_at` bleibt `not null`), Monatsblick in grosses-update Abschnitt 3.
+- Zahlen: nur aus dem Bericht (16 Probefälle, Fassung 0093 falsch in 4 davon). Zeitzone von pg_cron (UTC) und pg_cron-Angebot der echten Datenbank sind als Vermutung gekennzeichnet. Namen in der ARCHITEKTUR-Zeile gegen den Bericht und `docs/grosses-update.md` (0159-A, 0159-C, „Regelmäßig“) geprüft; `git grep` auf `src/lib` entfällt, die Zeile nennt kein Modul dort.
+
+Left for the lead:
+- In `docs/aenderungen.md` steht „Migration 0159“ ohne Ergebnis; kein Statuswort. Der Haken „Migrationen von null“ ist offen (Lead, laut Bericht), das schreibe ich nicht in Dokumente.
+- Fehlerarchiv-Zeile nennt „Gefunden in der Planung“, kein Ergebnis zu Review/CI.
+
+Task summary (draft for the user):
+- IP-Adresse und Browserkennung zu VBG-Einwilligungen werden jetzt täglich nach der Frist deines Vereins gelöscht (ohne Mannschaft: 365 Tage); bisher rief nichts die Löschfunktion auf.
+- Auch unvollständige Einwilligungen (zweite Unterschrift fehlt, widerrufen, Link abgelaufen) verlieren ihre Nachweise; die Frist beginnt mit der letzten Aktivität. Die Einwilligung selbst bleibt.
+- Geht über Migration 0159 (pg_cron), unabhängig vom Code. Kein Bildschirm betroffen, nichts zu klicken.
+- Du führst vorher die Abfragen 0159-A (pg_cron da? wie viele Zeilen leert der erste Lauf?) aus, danach 0159-C; dann einmal im Monat 0159-C (Abschnitt 3 „Regelmäßig“).
+- Offen: pg_cron auf der echten Datenbank und deren Zeitzone sind Vermutung; Betreuer könnten per F2 die Zeitpunkte umschreiben und die Löschung verschieben.
+
+Questions raised:
+- Kopf von 0159 (Zeilen 100-103) sagt, `angriffe.mjs` prüfe die fehlende USAGE wirksam; das stimmt nur für „plant“ und „liest“ (service_role), siehe Storage 2, Frage 3. Migration nicht von mir geändert (Wortlaut, h).
+- Verweis in `angriffe.mjs` auf Evidence-Skripte im Records-Repo (Storage 2, Frage 2) liegt beim Lead.
+
+Blocked tool calls: none
+
+### CI
+GitHub startet keine Laeufe (Abrechnung), darum lokal, 28.12.2026. Endstand 4bb5a82: `tsc` 0; Testskripte 42 + 42 + 41 = 125 von 125, 0 rot; `next build` 0. Datenbank von null mit den Migrationen des Stands 4eccccf (danach nur Doku): 159 Dateien, 159 angewandt, ein Auftrag; Demodaten neu; `angriffe.mjs` OK, 296 Proben; `datenschutz/pruefe.mjs` 0, Fingerabdruck gleich.
