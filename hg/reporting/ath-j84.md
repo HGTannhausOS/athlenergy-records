@@ -9,6 +9,7 @@ Plan: `hg/implementation_plan/ath-j84.md` · Branch `task/ath-j84-konto-mit-eint
 - 28.12.2026 storage 1 (Migration 0167, Zyklus-Protokoll, Proben, statischer Test)
 
 - 28.12.2026 backend 1 (Saetze und 23503)
+- 28.12.2026 frontend 1 (Rueckfragen und Neuladen)
 
 ### Cross-agent adjustments
 
@@ -198,3 +199,92 @@ Keine.
 - Im Worktree: nur die oben genannten Dateien. Den Stack-Zustand verlasse ich so: 0167 ist eingespielt (Stand wie nach dem ersten Lauf, Fingerabdruck gleich); alle Wegwerfkonten aus `wege.mjs` sind gelöscht, die Zählungen gleich wie vorher. Proben und Mutanten liefen zurückgerollt.
 - Im Scratch liegt ungenutzt `schritt1-zeile.sql`, ersetzt durch `schritt1-zeile.mjs`. `ms-auszug.mjs` erzeugt `ms-mutanten.mjs` selbst. Ich habe nichts gelöscht.
 - Für die Records kopieren: `erwartung-storage-1.md`, `angriffe-vorher.txt`, `angriffe-nachher.txt`, `m14-*.txt`, `wege.mjs`, `mv-mutanten.mjs`, `ms-mutanten.mjs`, `abfragen-aus-kopf.mjs`, `doku-abfragen.mjs`, `schritt1-zeile.mjs`, `fingerabdruck.sql`, `ausloeser-reihenfolge.sql`, `tabelle.mjs`, `sql.mjs`. Vorher bitte prüfen: Keine Datei enthält Schlüssel oder Passwörter; `wege.mjs` erzeugt Passwörter nur zur Laufzeit im Prozess.
+
+## Backend report — ath-j84, Durchgang 1
+
+Did:
+- **`src/lib/staff/loeschen.ts`**
+  - Sätze nach Regel 4. Einzelnes Konto (`kontoLoeschen`, Ursache „eintraege“ = Status 500): „Konto „Name“ nicht gelöscht. Vermutlich hat es Einträge in Athletenakten oder anderen Daten hinterlassen, die erhalten bleiben. Nimm stattdessen „Deaktivieren“.“ Danach folgt wie bisher „ Meldung: <Text des Dienstes>“. Der Satz steht weiterhin nur, wenn das Profil beim erneuten Lesen noch da ist (vorhandenes Muster). Bei Netzfehlern, Gateway, Zeitgrenze, 429, 404, 505 und Wurf steht er nicht.
+  - Mannschaft samt Spielern (`mannschaftLoeschen`, Gruppe „eintraege“): „Diese Konten haben vermutlich Einträge in Athletenakten oder anderen Daten hinterlassen, die erhalten bleiben. Sie lassen sich deaktivieren statt löschen.“ **Diesen Wortlaut habe ich selbst gewählt**, Regel 4 nennt nur den Satz für ein einzelnes Konto. „Nimm stattdessen Deaktivieren“ habe ich hier bewusst weggelassen: Ein deaktivierter Athlet bleibt in der Mannschaft, und die Mannschaft lässt sich dann trotzdem nicht löschen.
+  - Kommentar zur Ursache „eintraege“: Seit 0167 antwortet GoTrue mit 500 `unexpected_failure` ohne Grund (Messung storage 1). Dieselbe Antwort kann auch von einem anderen Fehler kommen, daher „vermutlich“ und das erneute Lesen.
+  - Neu: `IN_AKTEN_BENUTZT` und `inAktenBenutzt(fehler, "vorlage" | "test")`. Die Funktion liefert einen Satz nur, wenn `code === "23503"` ist **und** der Text den Schlüssel in Anführungszeichen nennt (`"anamnesis_records_template_id_fkey"` bzw. `"rehab_test_results_test_def_id_fkey"`). In allen anderen Fällen liefert sie `null`, und es wird kein Grund geraten. Sie nimmt den Fehler von postgrest-js oder den `SchrittFehler` aus `Schritte.geloescht` entgegen.
+    - Vorlage: „Vorlage nicht gelöscht: Mit ihr wurden schon Anamnesebögen in Athletenakten ausgefüllt. Diese Bögen bleiben erhalten.“
+    - Test: „Test nicht gelöscht: Mit ihm wurden schon Ergebnisse in Athletenakten erfasst. Diese Ergebnisse bleiben erhalten.“
+- **`src/app/akte/actions.ts`**
+  - `deleteAnamnesisTemplate` und `deleteTestDef`: Das Löschen bleibt in `s.geloescht(… .delete({ count: "exact" }).eq("id", …))`. Es steht jetzt in einem `try`. Im `catch` gibt die Aktion den Satz von `inAktenBenutzt` mit `ok: false` zurück. Jeden anderen Fehler wirft sie an `schreibAktion` weiter.
+  - **0 Zeilen sind weiterhin kein Erfolg.** `geloescht` wirft dann einen `SchrittFehler` („0-zeilen“), `inAktenBenutzt` gibt `null`, der Fehler geht weiter, und die Meldung lautet „Vorlage wurde nicht gelöscht: schon weg oder keine Berechtigung. Bitte die Seite neu laden und prüfen.“ Gibt die Datenbank keine Anzahl zurück, heißt es „Ergebnis unbekannt“. Geprüft in Abschnitt 18b, siehe Evidence.
+  - Rolle (`canTreatRole`) und RLS sind unverändert.
+- **`src/app/hub/actions.ts`, `deletePlayerAsAT`**
+  - Löscht jetzt über `kontoLoeschen`, eingepackt in `guard(…, ergebnisUnbekannt, { vorgang: "deletePlayerAsAT" })`, nach dem Muster von `deleteAccount`.
+  - Die Rückgabe ist jetzt `LoeschErgebnis` (`ok`, `message`, `zeile`) statt `ActionResult`. Rolle (`requireAthleticTrainer`) und Mannschaft (`ownsTeam`) werden wie bisher vor dem Löschen geprüft.
+  - Kein Profil ergibt „Kein Athlet.“ mit `zeile: "unbekannt"`. Eine fremde Rolle, ein Lesefehler oder keine Berechtigung ergeben `zeile: "bleibt"`.
+  - `revalidatePath` läuft jetzt auch nach einem Fehler.
+- **`scripts/test-loeschen.mjs`** (388 Prüfungen laut Ausgabe; die Zahl vorher habe ich nicht gemessen)
+  - Die Attrappe `fehler` liefert jetzt die gemessene Antwort (500, `unexpected_failure`, „Unexpected failure, please check server logs for more information“). Neu ist `fehlerAlt` (500 mit dem alten Text): Eingestuft wird nach dem Status, nicht nach dem Text.
+  - Alle erwarteten Meldungen tragen die neuen Sätze. Diese stehen wortgleich im Test und werden nicht aus dem Modul gelesen.
+  - Neu „j84 kein Deaktivieren bei …“: 11 Antworten (Netz, Gateway mit und ohne `name`, Zeitgrenzen, 429, 404, 505, Wurf), und keine davon trägt den Satz. Dazu dasselbe für die Mannschaft.
+  - Neu 18a: `inAktenBenutzt` mit 10 Prüfungen (richtiger Schlüssel, vertauschte Art, anderer Schlüssel, längerer Name, anderer Code, kein Code, Netzfehler, kein Fehler).
+  - Neu 18b: dasselbe im Zusammenspiel mit dem **echten** `Schritte.geloescht` und `meldungNachFehler` aus `lib/actionGuard`, die mitkompiliert werden: 23503, 0 Zeilen, keine Anzahl, Netz, 1 Zeile.
+  - Neu 18c: Die beiden Schlüssel stehen in `HALTEN` (`scripts/sicherheit/loeschregeln.mjs`) mit der richtigen Zieltabelle, und eine Migration legt sie mit diesem Namen auf dieser Spalte an. So wird ein Umbenennen durch storage rot, statt dass still wieder der Datenbanktext erscheint.
+  - Neu 18d, Verdrahtung am Quelltext (TS-AST):
+    - Akte-Aktionen: `try` um `s.geloescht` mit `count: "exact"`, `inAktenBenutzt(<var>, "<art>")` im `catch`, Rückgabe `ok: false`, letzte Anweisung `throw <var>`.
+    - `deletePlayerAsAT`: Rolle, dann Mannschaft, dann `kontoLoeschen`. `deleteUser` kommt nur als `kontoEntfernen` vor, mit `guard` und `ergebnisUnbekannt` und ohne die alte Meldung `` `Fehler: ${error.message}` ``.
+    - Dazu 6 eingebaute Gegenproben an kaputten Formen.
+  - Neue Optionen `--akte=<datei>` und `--hub=<datei>` für Gegenproben an Kopien.
+  - Die Formprüfung kennt jetzt auch Meldungen, die mit „Unexpected“ oder „update or delete“ beginnen.
+- **Nicht geändert:** Komponenten, `ARCHITEKTUR.md`, die Rücknahme in `createPhysioAsAT` (`hub/actions.ts`, roher `deleteUser` auf ein frisch angelegtes, leeres Konto; Plan Backend 4: unverändert) und `deleteAccount` (ruft `kontoLoeschen` schon und bekommt den neuen Satz dadurch mit).
+
+Why:
+- Regel 4: Der Anmeldedienst nennt keinen Grund. Deshalb bleibt „Vermutlich“, und der Satz hängt am Status 500 **und** am erneuten Lesen. Das war die Vorgabe des Leads; die Messung habe ich nicht wiederholt.
+- Bei Vorlage und Test nennt die Datenbank den Grund. Deshalb steht der Satz ohne „vermutlich“, aber nur bei genau diesem Schlüssel. Ein anderer 23503 bekommt den allgemeinen Satz mit dem Datenbanktext (Satz 3: benennen statt raten).
+- Das `try/catch` sitzt um `s.geloescht` und nicht davor: So bleibt die Regel „0 Zeilen sind kein Erfolg“ samt ihrer statischen Prüfung in `test-actionguard.mjs` („Löschen nach Kennung: jedes in s.geloescht“) wirksam, ohne eine neue Ausnahme.
+- `deletePlayerAsAT` über `kontoLoeschen`: Seit 0167 lehnt die Datenbank auch einen Athleten mit Einträgen in fremden Akten ab (Regel 2). Vorher stand dann „Fehler: Unexpected failure …“, und ein Netzfehler hieß „Fehler“, obwohl der Dienst das Konto vielleicht gelöscht hatte.
+
+Evidence:
+- `npx tsc --noEmit`: keine Ausgabe, Exit 0.
+- `node scripts/test-loeschen.mjs` → „OK – 388 Pruefungen gruen.“
+  - Erster Lauf nach dem Schreiben: 1 von 388 rot, „j84 Verdrahtung deletePlayerAsAT“ mit `["roher Fehlertext"]`. Ein Fehlalarm meiner eigenen Prüfung: Sie traf `` `profiles: ${error.message}` `` im Lesen. Ich habe sie auf die alte Meldung `` message: `Fehler: ${error.message}` `` eingeengt. Danach grün, und Mutante M9 beweist, dass sie weiter anschlägt.
+- Gegenproben: Die Vorhersage steht in `erwartung-backend-1.md` und wurde **vor** den Läufen geschrieben. Die Kopien liegen in `mut/`, die Ausgaben in `m1.txt` … `m9.txt`. Jede Mutante endete mit Exit 1, und rot wurden genau die vorhergesagten Prüfungen (gelesen aus den FAIL-Zeilen, nicht nur aus dem Exitcode):
+  - heile Kopien (alle drei Dateien): „OK – 388 Pruefungen gruen.“
+  - M1, `ursacheVon` ohne „eintraege“ bei 500: 8 rot, nämlich (b) Mannschaft, F4 Zweig bleibt, F3 gemischt, P3-1 gemischt, j84 Mannschaft 500, (b) Konto, j84 Konto 500, j84 Konto 500 alter Text.
+  - M2, Konto-Satz auch bei „dienst“: 8 rot, nämlich 4× „j84 kein Deaktivieren bei netz/gateway/gatewayOhneName/netzOhneName“, F3 Konto Netz, F3 Konto Gateway, P3-3 502, P3-3 Status 0.
+  - M3, `inAktenBenutzt` ohne Schlüsselprüfung: 4 rot (vertauschte Art ×2, anderer Schlüssel, längerer Name).
+  - M4, ohne Codeprüfung: 2 rot (42501, Code fehlt).
+  - M5, Schlüssel ohne Anführung gesucht: 1 rot (längerer Name).
+  - M6, `deleteTestDef` ohne `throw e`: 1 rot, Verdrahtung `["wirft weiter"]`.
+  - M7, `deleteTestDef` mit Art „vorlage“: 1 rot, `["Art test"]`.
+  - M8, `deleteAnamnesisTemplate` ohne try (Stand vorher): 1 rot, `["kein try um s.geloescht"]`.
+  - M9, `deletePlayerAsAT` mit rohem `deleteUser`: 1 rot, alle fünf Teile.
+- `node scripts/check.mjs` mit Filter, jeweils „GRUEN – tsc und n Testskripte“: `loeschen` (1), `actionguard` (1, liest `akte/actions.ts`), `akte` (3), `staff-zuordnung` (1, liest `hub/actions.ts`).
+- `node scripts/check.mjs -q` am Ende: „GRUEN – tsc und 140 Testskripte (524.4 s)“.
+- **Nicht gelaufen** (so verlangt): keine Datenbank, kein Browser, kein `next build`.
+  - Dass PostgREST beim Test 23503 mit `rehab_test_results_test_def_id_fkey` liefert, ist weiter nur erschlossen. Gemessen hat storage 1 das nur für die Vorlage.
+  - Dass die Aktionen über einen echten Aufruf den Satz zeigen, sieht nur die Messung des Leads.
+  - **Grenze von 18d:** Die Verdrahtung wird am Quelltext gelesen, nicht ausgeführt.
+
+Questions raised:
+- **Wortlaut für die Mannschaft** (siehe Did): „Sie lassen sich deaktivieren statt löschen.“ statt „Nimm stattdessen „Deaktivieren““. Bitte von HG bestätigen lassen; der Satz steht an einer Stelle in `loeschen.ts` (`EINTRAEGE_KONTEN`).
+- **Für den Frontend-Durchgang, Aufrufer und Texte, die jetzt falsch sind** (Komponenten nicht angefasst):
+  - `deleteAccount` (`src/app/admin/players/actions.ts:197`) → `src/components/players/PlayersManager.tsx:232` (`kontoLoeschen`). Die Rückfrage in Z. 878, „Account "…" endgültig löschen? Alle zugehörigen Daten gehen verloren.“, ist falsch: Einträge in fremden Akten bleiben, und ein Konto mit Einträgen wird gar nicht gelöscht. Außerdem enthält sie ASCII-`"`. Der Satz bei Ablehnung kommt jetzt aus Regel 4.
+  - `deletePlayerAsAT` (`src/app/hub/actions.ts`) → `src/components/hub/KadersettingManager.tsx:245`.
+    - Der Rückgabetyp ist jetzt `LoeschErgebnis`.
+    - Die Komponente zeigt bei `!r.ok` nur ein `alert` und lädt nicht neu. Bei `zeile: "unbekannt"` (Netz, Zeitgrenze, kein Profil) müsste sie neu laden (`onChange`), so wie `PlayersManager` es tut.
+    - Die Erfolgsmeldung heißt jetzt „Konto „Name“ gelöscht.“ statt „Athlet gelöscht.“. Die Komponente zeigt sie heute nicht an.
+    - Die Rückfrage in Z. 241 („Alle Daten des Athleten … werden unwiderruflich entfernt.“) sagt nicht, dass ein Athlet mit Einträgen in fremden Akten abgelehnt wird. Sie enthält ebenfalls ASCII-`"`.
+  - `deleteTeam` (`src/app/admin/teams/actions.ts:224`, `mannschaftLoeschen`) → `src/components/teams/TeamsManager.tsx:218–227, 541`. Die Rückfrage „Auch ALLE Athletenprofile … endgültig löschen – inkl. Logins, Trainings- und Gesundheitsdaten?“ sagt nicht, dass Konten mit Einträgen bleiben. Die Meldung danach trägt den neuen Mannschaftssatz.
+  - `deleteClub` (`admin/teams/actions.ts`, `vereinLoeschen`): unverändert, löscht keine Konten.
+  - `deleteAnamnesisTemplate` → `src/components/akte/AnamnesisTemplateBuilder.tsx:135`. Die Rückfrage in Z. 131, „Bereits ausgefüllte Bögen dieser Vorlage werden mit entfernt.“, ist **falsch**: Eine benutzte Vorlage wird abgelehnt.
+  - `deleteTestDef` → `src/components/akte/TestDefsManager.tsx:98`. Die Rückfrage in Z. 97 sagt nicht, dass ein benutzter Test nicht gelöscht wird.
+  - `createPhysioAsAT` (`hub/actions.ts:625`), Rücknahme mit rohem `deleteUser`: unverändert, kein Bildschirmtext betroffen.
+- **Für den Docs-Durchgang** (nicht mein Pfad):
+  - `ARCHITEKTUR.md` Z. 554 (Zeile `staff/loeschen`): `deletePlayerAsAT` (`hub/actions`) als Aufrufer ergänzen, dazu `inAktenBenutzt`/`IN_AKTEN_BENUTZT` mit den Aufrufern `deleteAnamnesisTemplate` und `deleteTestDef` (`akte/actions`).
+  - `ARCHITEKTUR.md` Z. 32: „eigene Vorlagen wie in der App, samt Kaskade auf ausgefüllte Bögen“ ist seit 0167 falsch.
+  - Der Kommentar über `deletePlayerAsAT` („abhängige Daten via Cascade“) stimmt für die eigenen Daten weiter; ich habe ihn ergänzt.
+- **Befund, Klasse h (Vorschlag, schon vorher da):** In `deletePlayerAsAT` verwirft `ownsTeam` (`hub/actions.ts:65`) seinen Lesefehler. Ein Fehler beim Lesen von `staff_teams` heißt dann „Keine Berechtigung.“ (Fehlerfamilie „Leerwert als Messwert“, harmlos: Es wird nichts gelöscht). Files: `src/app/hub/actions.ts`. Size: S.
+- Datenschutz: keine neue Sorge. Ins Server-Protokoll geht weiter nur Vorgang und Code (`guard`). `inAktenBenutzt` protokolliert nichts. Die Sätze nennen keine Gesundheitswerte.
+
+Blockers: none
+
+Blocked tool calls: none
+
+Reste im Scratch (`/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-j84/backend/`): `erwartung-backend-1.md`, `m1.txt` … `m9.txt`, der Ordner `mut/` (Kopien von `loeschen.ts`, `actionGuard.ts`, `db/schreiben.ts` und den beiden Aktionsdateien, heil und M1–M9; keine Schlüssel, keine Daten). Im Worktree nur die vier genannten Dateien, nichts committet.
