@@ -227,3 +227,40 @@ Lead: uebernommen. Fremde Leseregel als Befund notiert.
 
 ### Review Runde 2
 An c7202c2: concerns, 0 a, 2 h, beide Wortlaut. Voller Bericht: `evidence/ath-yjo.2/critical-2.md`. Vom Lead behoben (nur Kommentar, Schlussmeldung und Fahrplan; Funktion und Pruefungen unveraendert), keine Runde 3. Staerkerer Vergleich der Bedingungen: ath-30u. Notiz-Weg des Athleten mit Zuordnung: ath-n0a.
+
+
+### Documentation
+## Documentation report — ath-yjo.2
+
+Did:
+- `ARCHITEKTUR.md`: neue Zeile „Wer darf in der Datenbank die Akte schreiben …?“ (`can_treat_player`, 14 Regeln auf 13 Tabellen, Abgrenzung zu `can_enter_player`, `can_plan_team`, `can_coach_player`, „nie für Leseregeln“ mit den neun verlorenen Lesetabellen, Prüfung, Grenzen) direkt hinter der `can_enter_player`-Zeile. Dazu eine Zeile „Hat jede Tabelle in `public` Zeilenrechte?“ (Abschnitt 12 von `angriffe.mjs`, ath-hl3). Zwei Halbsätze in den Nachbarzeilen berichtigt (siehe Questions).
+- `docs/aenderungen.md`: eine Zeile, 28.12., Migration 0164, mit Vorher/Nachher, was bleibt, 726 Proben, 83 Tabellen, offen: ath-a3f, ath-d1v, ath-n0a.
+- `docs/fehlerarchiv.md`: zwei Zeilen. (1) Kommentar versprach, was die Funktion nicht tat (Muster „Halb umgestellt“). (2) Grenzproben belegten die Leseregel statt der Schreibregel, dazu fehlender Angreifer „Athlet ohne Zuordnung“ (Muster „Prüfwerkzeug ohne Zähne“).
+- `docs/datenschutz/gesundheitsdaten.md`: neuer Abschnitt „Wer über die Schnittstelle schreibt (Akte, seit 0164)“ mit den dreizehn Tabellen, Rolle plus Zuordnung, was bleibt, Leseänderung, Grenzen, Vermutung mit Abfrage.
+- `docs/grosses-update.md`: nicht geändert.
+- `node scripts/test-migrations.mjs`: „OK – 495 Pruefungen gruen (162 Migrationen)“. `node scripts/test-belege.mjs`: „ok – Belege-Ratsche haelt (unbelegt 0 von 61 Quellenangaben, 46 gelesene Quellen)“. Beide Exit 0.
+
+Why:
+- Zahlen aus dem Bericht ath-yjo.2: 14 Regeln, 13 Tabellen, 90 von 695 Proben rot ohne 0164 (36 + 36 + 9 + 9, passt), 117 Lesemengen mit 18 Abweichungen, 726 Proben (695 + 31, nachgerechnet), 83 Tabellen, Mutanten M6 39 / K2 26 / K3 31. Nichts geschätzt.
+- Die Aussage über die echte Datenbank ist als Vermutung mit der Fahrplan-Abfrage `0164` gekennzeichnet.
+- Namen geprüft: `can_treat_player`, `canTreatRole` stehen in Migration 0164 und `src/app/akte/actions.ts`; keine neue `lib/`-Funktion, darum kein `git grep` in `src/lib` nötig (leer, erwartet).
+- Das Fehlerarchiv-Muster „zweite Zeile“ hielt ich für lohnend: Die Fehlvorhersage 39 gegen 36 und die zurückgenommene Erklärung sind genau der Vorfall, den die Zeile zählbar macht.
+
+Left for the lead: nichts markiert. Kein Status geschrieben („Gate“, „grün“ o. Ä. steht nirgends für diese Aufgabe).
+
+Task summary (draft for the user):
+Über die Schnittstelle schreibt die Akte jetzt nur noch, wer in der App dazu berechtigt ist: Physio, Athletiktrainer und Admin der Mannschaft (Migration 0164); vorher konnte es jeder mit Betreuer-Zuordnung, auch ein Trainer.
+Bleiben: Notiz des Trainers, eigener Schmerzbericht und eigenes Reha-Häkchen des Athleten. Neun Tabellen der **eigenen** Akte liest ein Athlet oder Trainer mit Zuordnung nicht mehr.
+Neue Prüfungen: 726 Angriffsproben und die Kontrolle, dass jede Tabelle in `public` Zeilenrechte hat. In der App ändert sich nichts; im Browser nur prüfen: Physio legt Verletzung mit Phase, Behandlung und Notiz an, Trainer eine Notiz (iPad quer).
+Vor dem Einspielen läuft Zählabfrage `0164` im Fahrplan. Offen für dich: ath-a3f, ath-d1v, ath-n0a.
+
+Questions raised:
+- `ARCHITEKTUR.md` Zeile „Wer darf planen“ sagte „`can_treat_player` … unverändert“, und die Zeile „Messwerte eintragen“ nannte als Grenze, dass ein Trainer mit `staff_teams`-Zeile weiter in der Akte schreibt (beides ath-cs5/ath-pow, Inhalt stimmt seit 0164 nicht mehr). Ich habe nur diese Halbsätze berichtigt, sonst nichts an den Zeilen angefasst; bitte beim Lesen bestätigen.
+- `docs/grosses-update.md`: kein falscher Satz gefunden. Beachten: Die Zählungen dort (23 Migrationen, 30 Zeilen in Schritt 1, „30 von 30“, acht Rückwegpaare) gelten nur für diesen Zweig, 0162/0163 (ath-pz7.20) fehlen; beim Zusammenführen nachziehen (Storage hat das schon gemeldet). Nicht geändert.
+- Gleichlautend zu ath-pow sind `docs/befunde.md`-Zeilen nicht berührt; `ath-88g` (TRUNCATE) und `ath-30u` stehen in ARCHITEKTUR nur als Verweis, ihre Beads habe ich nicht gelesen.
+- Anmerkung: `docs/datenschutz/gesundheitsdaten.md` führt die Akte-Tabellen weiter nur als Art.-9-Liste; ich habe keine Spalte „Wer schreibt“ eingeführt, sondern einen eigenen Abschnitt wie für 0161.
+
+Blocked tool calls: none
+
+
+Lead: In der Aufzaehlung der neun Tabellen fehlte `injury_notes` als vierte Ausnahme (13 minus 4), in ARCHITEKTUR.md und gesundheitsdaten.md ergaenzt.
