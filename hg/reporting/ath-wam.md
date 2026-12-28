@@ -887,3 +887,15 @@ Questions raised:
 - Keine Widersprüche zu Architektur- oder Entscheidungsdokumenten. Eine Dopplung bleibt benannt: Die Regel „deaktiviert“ steht in TypeScript (`kontoGesperrt`) und in SQL (`zugang_pruefen`); ath-7xd muss beide ändern (ARCHITEKTUR vermerkt es).
 
 Blocked tool calls: none
+
+### CI
+GitHub Actions startet keine Läufe (Abrechnung, HG 27.12.2026). Lokaler Ersatz auf dem Probe-Merge 7f7bc98 (entwicklung 88b4534 + Branch 48651e8, keine Konflikte), 28.12.2026:
+- Code: `tsc` 0, 142 Testskripte 0 rot, `next build` 0.
+- Datenbank von null: 168 von 168 Migrationen, Demodaten, `angriffe.mjs` 1096 Proben OK, `datenschutz/pruefe.mjs` 0, `zugang.mjs` 466 Prüfungen OK, Schritt-1-Abfrage 36 von 36 t.
+- Browser, dieselben vier Fälle wie oben auf dem Merge-Stand: alle wie erwartet.
+
+### Findings routed
+- ath-7xd (a, abgelaufener Zugang): Gate A HG 28.12.2026, als Nächstes.
+- ath-e3y (a, Widerruf für gesperrte Konten): HG 28.12.2026 „Ja, direkt nach ath-7xd (Recommended)“.
+- h, im Ledger: ath-aap, ath-2et, ath-3ht, ath-6aw, ath-mwd, ath-20k.
+- Im Diff behoben: alle Befunde aus critical 1 und 2 mit „In diff: yes“; Grenze von Prüfung 3d im Kopf des Tests.
