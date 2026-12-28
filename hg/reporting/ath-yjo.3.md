@@ -174,3 +174,16 @@ Leftovers: `mutanten-3.mjs` und 12 Kopien `mut-*.mjs` in /Users/lukaslue/.cache/
 
 
 Lead: Diff geprueft (12 Zeilen), uebernommen.
+
+
+### Documentation
+## Documentation report — ath-yjo.3
+Did: `docs/aenderungen.md` (eine Zeile, 28.12.), `docs/fehlerarchiv.md` (eine Zeile, Muster „Prüfwerkzeug ohne Zähne“). `ARCHITEKTUR.md` nicht geändert.
+Why: Der Diff ist nur `scripts/test-migrations.mjs`. Die Zeile in aenderungen nennt, was die Prüfung neu findet (Prüfname nur außerhalb des Rumpfs, Hilfsfunktion/Prozedur ohne `search_path`, verlorenes Ausführrecht, Trigger-Entzug) und was künftige Migrationen beachten (`alter function` gesperrt, `create or replace`; neue Hilfsfunktion → Eintrag in `HILFSFUNKTIONEN` mit Grund, neue `can_…` → `PRUEF_GRUND`; Rumpf in Dollar-Zitat). Fehlerarchiv: Zahlen aus den Berichten (80 Anlagen, 58 definer, 161 Migrationen; 34 → 56 Fälle; 493 → 415 → 439 → 442 Prüfungen; Fundstellen 0115:66, 0144:76, 0145, 0015, 0006, 0127, 0153). `ARCHITEKTUR.md` hat keine Zeile für Abschnitt 2/3 (nur Abschnitt 4, 5, 6 sind genannt), also keine neue.
+Left for the lead: nichts (kein Status-Wort geschrieben). Die Migrationsspalte in aenderungen sagt „nein“, keine Migration.
+Task summary (draft for the user):
+Die Prüfung der Migrationen liest jetzt nur noch den Code im Funktionsrumpf, nicht Kommentare, Zeichenketten oder die nächste Anweisung.
+Sie findet damit fehlende Rechteprüfungen, fehlenden `search_path` und verlorene Ausführrechte, die sie vorher durchließ; die 161 Migrationen bleiben grün (442 Prüfungen).
+Nichts in der App und keine Migration ändert sich; künftig gilt: `alter function` ist gesperrt, neue Hilfsfunktionen brauchen einen Listeneintrag mit Grund.
+Questions raised: none. Hinweis: `test-belege.mjs` und `test-migrations.mjs` laufen grün (442 Prüfungen, 161 Migrationen; unbelegt 0 von 61).
+Blocked tool calls: none
