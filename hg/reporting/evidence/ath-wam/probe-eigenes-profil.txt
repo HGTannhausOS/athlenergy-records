@@ -1,0 +1,39 @@
+Reste frueherer Laeufe geloescht: 0
+ok       gesperrt, VOR dem Deaktivieren: eigenesProfil: zeile
+
+[aktiv] lib/auth .single(): {"data":"{Zeile}","error":null,"status":200,"statusText":"OK","count":null}
+  eigenesProfil → "zeile"  Protokoll: keine
+[aktiv] app/page .single(): {"data":"{Zeile}","error":null,"status":200,"statusText":"OK","count":null}
+[aktiv] .maybeSingle(): {"data":"{Zeile}","error":null,"status":200,"statusText":"OK","count":null}  eigenesProfil → "zeile"  Protokoll: keine
+
+[ohne-profil] lib/auth .single(): {"data":null,"error":{"code":"PGRST116","details":"The result contains 0 rows","hint":null,"message":"Cannot coerce the result to a single JSON object"},"status":406,"statusText":"Not Acceptable","count":null}
+  eigenesProfil → "keine-zeile"  Protokoll: keine
+[ohne-profil] app/page .single(): {"data":null,"error":{"code":"PGRST116","details":"The result contains 0 rows","hint":null,"message":"Cannot coerce the result to a single JSON object"},"status":406,"statusText":"Not Acceptable","count":null}
+[ohne-profil] .maybeSingle(): {"data":null,"error":null,"status":200,"statusText":"OK","count":null}  eigenesProfil → "keine-zeile"  Protokoll: keine
+
+[gesperrt] lib/auth .single(): {"data":null,"error":{"code":"PT403","details":null,"hint":null,"message":"Konto deaktiviert"},"status":403,"statusText":"Konto deaktiviert","count":null}
+  eigenesProfil → "gesperrt"  Protokoll: ["[zugang] Datenbank sperrt Konto (PT403)"]
+[gesperrt] app/page .single(): {"data":null,"error":{"code":"PT403","details":null,"hint":null,"message":"Konto deaktiviert"},"status":403,"statusText":"Konto deaktiviert","count":null}
+[gesperrt] .maybeSingle(): {"data":null,"error":{"code":"PT403","details":null,"hint":null,"message":"Konto deaktiviert"},"status":403,"statusText":"Konto deaktiviert","count":null}  eigenesProfil → "gesperrt"  Protokoll: ["[zugang] Datenbank sperrt Konto (PT403)"]
+ok       aktiv: eigenesProfil (.single): zeile
+ok       ohne Profil: eigenesProfil (.single): keine-zeile
+ok       ohne Profil: eigenesProfil (.maybeSingle): keine-zeile
+ok       gesperrt: eigenesProfil (.single): gesperrt
+ok       gesperrt: eigenesProfil (.maybeSingle): gesperrt
+
+[aktiv] unbekannte Spalte: {"data":null,"error":{"code":"42703","details":null,"hint":null,"message":"column profiles.gibt_es_nicht does not exist"},"status":400,"statusText":"Bad Request","count":null}
+ok       aktiv, unbekannte Spalte: eigenesProfil: fehler
+
+[gesperrt] HEAD: {"data":null,"error":{"code":null,"details":null,"hint":null,"message":""},"status":403,"statusText":"Konto deaktiviert","count":null}  zugangGesperrt → false  Protokoll: keine
+[gesperrt] throwOnError wirft: name=PostgrestError code=PT403 status=(kein Feld)  zugangGesperrt({error:e}) → false  Protokoll: keine
+[gesperrt] rpc: {"data":null,"error":{"code":"PT403","details":null,"hint":null,"message":"Konto deaktiviert"},"status":403,"statusText":"Konto deaktiviert","count":null}  zugangGesperrt → true  Protokoll: ["[zugang] Datenbank sperrt Konto (PT403)"]
+[gesperrt] update: {"data":null,"error":{"code":"PT403","details":null,"hint":null,"message":"Konto deaktiviert"},"status":403,"statusText":"Konto deaktiviert","count":null}  zugangGesperrt → true  Protokoll: ["[zugang] Datenbank sperrt Konto (PT403)"]
+ok       gesperrt: update hat nichts geschrieben (Dienstschluessel liest nickname): null
+
+[gesperrt] auth.getUser(): user da, error null
+[gesperrt] auth.signOut(): error null
+ok       gesperrt: nach signOut keine Sitzung mehr im Client: true
+[gesperrt] Lesen nach signOut (ohne Sitzung, also als anon): {"data":null,"error":{"code":"42501","details":null,"hint":null,"message":"permission denied for function zugang_pruefen"},"status":401,"statusText":"Unauthorized","count":null}
+
+Wegwerfkonten geloescht: 3
+OK – alle Erwartungen

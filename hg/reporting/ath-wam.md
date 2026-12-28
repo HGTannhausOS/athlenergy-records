@@ -8,6 +8,7 @@ Plan: `hg/implementation_plan/ath-wam.md` · Branch `task/ath-wam-deaktiviert-li
 
 - 28.12.2026 storage 1 (0168, HTTP-Probe)
 - 28.12.2026 backend 1 (Erkennung, Schleife, setNickname)
+- 28.12.2026 frontend 1 (Saetze auf consent, consent/physio, change-password)
 
 ### Cross-agent adjustments
 
@@ -110,3 +111,157 @@ Blockers: none
 Blocked tool calls:
 - `grep` über `.github/workflows/ci.yml` nach dem Start-Befehl des Stacks u. a. → abgelehnt vom secret-guard („project's secret pattern #5: Stack-Start ohne verworfene Ausgabe“), weil das Suchmuster den Text des Befehls enthielt; keine Ausgabe erhalten. Nicht in anderer Form wiederholt; der CI-Vorschlag stützt sich auf die Beschreibung im Profil, der Workflow ist ungelesen.
 - `orca orchestration ask` mit der Rückfrage zu Reset und Neustart → abgelehnt vom secret-guard (dasselbe Muster #5), weil der Fragetext den Namen des Start- und Stoppbefehls der CLI enthielt; nichts wurde ausgeführt. Dieselbe Frage ohne den Befehlsnamen gestellt („Stack anhalten und wieder hochfahren“), Nachricht msg_0534718367fa. Der Befehl selbst lief nie.
+
+## Backend report — ath-wam
+
+Did:
+- **Neu `src/lib/auth/zugangGesperrt.ts`** (die eine Antwort, ohne Importe, also auch im Browser):
+  - `ZUGANG_GESPERRT_CODE = "PT403"`, `ZUGANG_GESPERRT_STATUS = 403`, `ZUGANG_GESPERRT_PROTOKOLL = "[zugang] Datenbank sperrt Konto (PT403)"`.
+  - `zugangGesperrt(antwort: { error: { code? } | null; status? })` → true nur bei Code PT403 **und** `status === 403`; schreibt dann genau einmal `console.warn(ZUGANG_GESPERRT_PROTOKOLL)`, ohne Kennung.
+  - `eigenesProfil(antwort)` → `"gesperrt"` | `"fehler"` | `"keine-zeile"` (kein Fehler und `data` null, oder `PGRST116` von `.single()`) | `"zeile"` (`active` prüft der Aufrufer weiter).
+- **`src/lib/auth.ts`** (`requireUserMitMannschaft`):
+  - gesperrt → `redirect("/expired")`;
+  - fehler → `throw new SchrittFehler("Dein Profil konnte nicht gelesen werden (Code X).", code, false)`;
+  - keine-zeile → `/login`;
+  - danach unverändert (`active === false` → `/expired`, Zugang, Passwort, Einwilligung, Nickname).
+  - Ein Lesen von `profiles` wie vorher, keine zusätzliche Runde.
+- **`src/app/page.tsx`**: dieselben drei Ausgänge; bei „fehler“ ein gewöhnliches `Error` (Seite, keine Aktion). Die Datei liegt laut Team-Karte bei frontend, der Brief weist sie mir zu.
+- **`src/app/nickname/actions.ts` (`setNickname`)**:
+  - Weiter ohne `requireUser`; der Grund steht ausführlicher da (requireUser leitet ein Konto mit `must_set_nickname` auf `/nickname`, also genau auf die Seite, die die Aktion ruft).
+  - Neu: Vor dem Dienstschlüssel liest die Aktion `profiles(id, active)` mit dem Client des Nutzers (`maybeSingle`), dann `eigenesProfil`.
+  - gesperrt oder `active === false` → „Dein Zugang ist abgelaufen oder gesperrt. Der Nickname wurde nicht gespeichert.“
+  - fehler → „Nicht gespeichert: Dein Profil konnte nicht gelesen werden. Bitte die Seite neu laden.“
+  - keine Zeile → „Nicht gespeichert: Zu diesem Konto gibt es kein Profil.“
+  - In allen drei Fällen läuft kein Aufruf mit dem Dienstschlüssel.
+- **`src/app/change-password/actions.ts` (`setOwnUsername`)**, eine Stelle aus der Liste der Planprüfung:
+  - Das eigene Lesen holt jetzt auch `active` und geht über `eigenesProfil`.
+  - gesperrt oder `active === false` → „Dein Zugang ist abgelaufen oder gesperrt. Nichts geändert.“
+  - fehler → „Nicht gespeichert: Dein Profil konnte nicht gelesen werden. …“
+  - Vorher hieß beides „Änderung des Benutzernamens nicht erlaubt.“. Ohne 0168 hätte ein deaktiviertes Konto mit `can_set_username` über den Dienstschlüssel Benutzernamen und Anmelde-E-Mail ändern können.
+- **Neu `scripts/test-zugang-gesperrt.mjs`** (76 Prüfungen):
+  1. Liest den Code aus 0168: die Funktion, die `alter role authenticator set pgrst.db_pre_request = '…'` nennt, deren Rumpf genau ein `raise sqlstate`. Dazu: nur 0168 wirft ihn, nur `zugangGesperrt.ts` nennt ihn in `src` als Wert.
+  2. Gemessene Antworten als Fixtures, je mit Quelle: A = storage-Bericht, B = meine Probe, C = postgrest-js-Quelltext für den Netzfehler.
+  3. Protokollzeile: genau einmal, genau der Text, ohne UUID und ohne `@`. Der Fahrplan nennt sie wörtlich.
+  4. Verdrahtung als Textprüfung:
+     - auth.ts und page.tsx: Reihenfolge gesperrt/fehler/keine-zeile, kein `/login` aus dem Lesen davor, kein `try`;
+     - auth.ts: genau ein `.from("profiles")`;
+     - setNickname und setOwnUsername: Lesen mit dem Client des Nutzers → Regel → Abbruch → erst dann `createAdminClient()`;
+     - setNickname ohne `require*`;
+     - `/expired`, `/auth/signout`, `SignOutForm`, Wurzel-Layout lesen kein Profil und rufen keinen Wächter.
+  - Option `--lib <datei>` für Mutanten.
+- **`ARCHITEKTUR.md`**: eine Zeile unter „Wer ist das, und was darf er?“, direkt nach `lib/auth`.
+- **`docs/grosses-update.md`** Schritt 0168-C: nur der eine Satz. Statt „(Wortlaut: Bericht backend ath-wam, Backend 2)“ steht jetzt „wörtlich `[zugang] Datenbank sperrt Konto (PT403)` (Warnung, ohne Kennung)“.
+
+Why:
+- Planregel 4: Das Kriterium „jeder andere Lesefehler wie bisher“ schrieb die Schleife fest; der Plan hat es schon gestrichen. **Neu gegenüber heute, gewollt:** Ein Lesefehler beim eigenen Profil führt auf die Fehlerseite statt `/login` (vorher: Schleife).
+- Code **und** Status, wie es die Planprüfung verlangt. **Wo postgrest-js den Status nicht weitergibt (gemessen, Probe):**
+  - `.throwOnError()`: Der geworfene `PostgrestError` hat `code=PT403`, aber kein Feld `status`.
+  - Helfer, die werfen statt zurückzugeben (`lib/supabase/selectIn`), aus demselben Grund.
+  - HEAD (`{ head: true }`): Antwort `{ error: { code: null, message: "" }, status: 403 }`. Der Code steht nur in `Proxy-Status`, und postgrest-js gibt die Kopfzeile nicht weiter.
+  - Dort sagt die Funktion „nicht gesperrt“, also ist es ein gewöhnlicher Lesefehler. Keiner dieser Wege liest das eigene Profil für lib/auth oder page.tsx.
+- `.single()` ohne Zeile ist kein Lesefehler. Gemessen: `{ error: { code: "PGRST116", details: "The result contains 0 rows" }, status: 406 }` → `"keine-zeile"`. Derselbe Code steht für „mehr als eine Zeile“; beim Primärschlüssel kommt das nicht vor (im Code vermerkt).
+- `SchrittFehler(…, unbekannt = false)` in auth.ts: `requireUser` steht in vielen Aktionen innerhalb von `guard`/`schreibAktion`. Ein gewöhnliches `Error` ergäbe dort „Ergebnis unbekannt …“, und das stimmt nicht, denn das Lesen ändert nichts. So lautet es „Nicht gespeichert. Dein Profil konnte nicht gelesen werden (Code X).“ In Seiten ist es ein normaler Wurf, die Fehlerseite zeigt ihn.
+- Die Protokollzeile steht in `zugangGesperrt` selbst (Plan Backend 2: „Sie schreibt eine Protokollzeile“), damit kein Aufrufer sie vergessen kann.
+- **Code vor 0168:** Auf einer Datenbank ohne 0168 kommt PT403 nie vor. Aktive Konten → „zeile“, Konten ohne Profil → PGRST116 → `/login`, deaktivierte Konten → „zeile“ und `active === false` → `/expired`, alles wie heute. Neu sind nur zwei Dinge: Ein echter Lesefehler zeigt die Fehlerseite statt der Schleife, und setNickname/setOwnUsername schreiben für `active = false` nichts mehr. Den Weg ohne 0168 (`active === false` in der Zeile) prüft nur die Textprüfung; die lokale Datenbank hat 0168, und der Rückweg war mir nicht erlaubt.
+
+Interface:
+- **Ablehnung, gemessen** (storage 1 und meine Probe gleich, PostgREST 14.14 lokal), supabase-js `.single()`, `.maybeSingle()`, `.rpc()`, `.update()`:
+  `{ data: null, error: { code: "PT403", details: null, hint: null, message: "Konto deaktiviert" }, status: 403, statusText: "Konto deaktiviert", count: null }`
+- **`auth.getUser()` für ein deaktiviertes Konto** (Anmeldesperre 876000h und `active = false`) mit gültigem Token: Nutzer da, `error: null` (storage 1; in meiner Probe wiederholt: „user da, error null“). Erst das Lesen des Profils scheitert.
+- **`auth.signOut()` für dasselbe Konto:** `error: null`, danach keine Sitzung im Client (gemessen). `/auth/signout` geht also auch für ein gesperrtes Konto. `/expired` und `/auth/signout` lesen kein Profil und rufen keinen Wächter (Textprüfung); die Middleware lässt ein gültiges Token durch. Es gibt also keine Schleife über `/expired`.
+- **Für frontend** (`consent`, `consent/physio`, `change-password`, Browser-Client):
+  - Import: `import { zugangGesperrt } from "@/lib/auth/zugangGesperrt";` Die Datei hat keine Importe, keinen Server-Code und kein `next/*`.
+  - Aufruf mit der **ganzen Antwort**, nicht nur dem Fehler: `const r = await supabase.from(…).update(…)…; if (zugangGesperrt(r)) setFehler("Dein Zugang ist abgelaufen oder gesperrt. …")`. Mit `{ error }` allein fehlt der Status, und die Antwort ist false.
+  - Für das eigene Profil: `eigenesProfil(r)` mit denselben vier Werten.
+  - Kein `throwOnError()` und kein HEAD an diesen Stellen, sonst wird die Sperre nicht erkannt.
+  - Die Protokollzeile erscheint dann in der Browser-Konsole: ohne Kennung, harmlos.
+- **Protokollzeile, wörtlich:** `[zugang] Datenbank sperrt Konto (PT403)` (über `console.warn`). Steht so in `docs/grosses-update.md` 0168-C; der Test vergleicht beide.
+
+Liste der Stellen (Planprüfung „Stellen, die das eigene Profil lesen“), was ein gesperrtes Konto mit 0168 und dem neuen Code sieht:
+- `src/lib/auth.ts` (alle Seiten und Layouts mit `require*`, Aktionen mit `require*`): `/expired`, eine Protokollzeile.
+  - Ein Lesefehler führt in Seiten auf die Fehlerseite. Eine Aktion mit `guard`/`schreibAktion` antwortet „Nicht gespeichert. Dein Profil konnte nicht gelesen werden (Code X).“, eine Aktion mit `guarded` „Nicht ausgeführt – …“.
+  - `redirect()` aus einer Aktion außerhalb einer Transition verpufft still (Kommentar in `admin/monitoring/actions.ts`); das galt schon für `active = false` und ist nicht neu.
+- `src/app/page.tsx`: `getUser()` liefert den Nutzer, das Profil-Lesen gibt PT403 → `/expired`, eine Protokollzeile.
+- `src/app/consent/page.tsx`, `consent/physio/page.tsx`: frontend, nicht von mir geändert. Heute: Speichern abgelehnt, Text „Konnte nicht gespeichert werden. Bitte erneut versuchen.“ (falscher Satz). Die Schnittstelle oben ist für diese Seiten.
+- `src/app/change-password/page.tsx`: frontend, nicht geändert.
+  - Das Profil-Lesen scheitert still (kein Feld für den Benutzernamen).
+  - `auth.updateUser` geht an den Anmeldedienst, nicht an PostgREST. Ob er für ein gesperrtes Konto das Passwort ändert, habe ich **nicht gemessen**.
+  - Danach führt `push("/")` über page.tsx auf `/expired`.
+- `src/app/change-password/actions.ts` `setOwnUsername`: „Dein Zugang ist abgelaufen oder gesperrt. Nichts geändert.“, kein Dienstschlüssel. Aus der Oberfläche nur erreichbar, wenn die Seite das Feld zeigt.
+- `src/app/nickname/actions.ts` `setNickname`: „Dein Zugang ist abgelaufen oder gesperrt. Der Nickname wurde nicht gespeichert.“, kein Dienstschlüssel. `/nickname` selbst ist eine Browser-Seite ohne Wächter; direkt aufgerufen zeigt sie das Formular, erst das Absenden meldet die Sperre.
+- `src/app/admin/monitoring/actions.ts` `getEnabledMethods`: nicht geändert. Client des Nutzers, Fehler verworfen → alle Reiter `false`, still leer; die Seite leitet über `require*` ohnehin auf `/expired`. Vorschlag als h-Befund unten.
+- `src/lib/training/beginnRoute.ts`: gesperrt → `requireUser` leitet um → der Fang dort macht 401, wie geplant. **Neu:** Ein Lesefehler ist jetzt ein Wurf statt einer Umleitung, und der Fang gibt dann 502 statt 401. Die Warteschlange behandelt 401 und 502 gleich als „nicht angekommen“ (`components/training/beginnWarteschlange.ts:465`).
+- Middleware (`src/lib/supabase/middleware.ts`, storage): unverändert; mit gültigem Token geht es durch auf `/expired`.
+- Fehlerseiten:
+  - `src/app/error.tsx` fängt `app/page.tsx` und Würfe in den Layouts `physio`, `training`, `admin`, `hub`, `trainer`. Die `error.tsx` eines Bereichs fängt das eigene Layout nicht; dafür sorgt die nächsthöhere, also `app/error.tsx`.
+  - `src/app/global-error.tsx` fängt das Wurzel-Layout. Das liest kein Profil.
+  - Das habe ich nur gelesen, nicht im Browser gesehen (Device check).
+
+Mechanische Suche „Dienstschlüssel ohne Prüfung davor“ (`admin-suche-2.mjs`, Ausgabe `admin-suche-2.txt`):
+- **Methode:**
+  - Dienstschlüssel = `createAdminClient(` im Rumpf oder ein Aufruf einer Funktion, die ihn (transitiv) nutzt; Fixpunkt über alle Funktionen in `src`, 358 Funktionen.
+  - Endpunkte = jede exportierte Funktion einer `"use server"`-Datei (48 Dateien, alle mit der Anweisung in Zeile 1, keine Inline-Anweisung), die Default-Funktion jeder `page.tsx`/`layout.tsx`, jede exportierte Funktion einer `route.ts`.
+  - Als Prüfung zählt `require<…>(` oder `eigenesProfil(`/`zugangGesperrt(` textlich vor dem ersten Dienstschlüssel-Aufruf.
+- **Ergebnis: 165 Endpunkte in 62 Dateien, davon 153 mit Prüfung davor.** Die übrigen 12, einzeln gelesen:
+  - `admin/blocks/actions.ts:1960 applyTemplateToCells`: ruft nur `vorlageAnwenden`, das mit `requireManagerWrite` beginnt. In Ordnung.
+  - `admin/progress/diagnostics-actions.ts:461 saveWeighIn`: `requireManagerWrite()` ist die erste Zeile im `guard`-Rumpf. Die Suche hält `guard` wegen Namensgleichheit für einen Admin-Aufruf. In Ordnung.
+  - `training/acwr/actions.ts:372 saveSpielUndLaeufe`, `:392 spielUndLaeufeZuruecknehmen`: rufen nur Aktionen, die mit `requireUser` beginnen. In Ordnung.
+  - `admin/progress/vbg/consent-actions.ts:264 getConsentByToken`, `:356 grantConsent`, `:527 revokeByToken`; `einwilligung/[token]/beleg/route.ts GET`; `einwilligung/[token]/page.tsx`: Weg über den Token, ohne Konto (Erziehungsberechtigte, Middleware nimmt die Pfade aus). Gewollt; ein gesperrtes Konto hat dort nichts, was nicht jeder mit dem Token hat.
+  - `change-password/page.tsx`, `nickname/page.tsx`: Browser-Seiten. Die Suche hält `handleSubmit`/`submit` wegen Namensgleichheit für Admin-Aufrufe; sie rufen `setOwnUsername` bzw. `setNickname`, die jetzt geprüft werden.
+  - **`admin/progress/vbg/text-actions.ts:173 getSupersededAfter`: exportierte Server-Aktion ohne jede Prüfung.** Sie liest mit dem Dienstschlüssel den Zeitpunkt der letzten wesentlichen Änderung des VBG-Einwilligungstexts. Jedes angemeldete Konto erreicht sie, auch ein gesperrtes, und bekommt einen Zeitstempel (keine Person, keine Gesundheitsangabe). Nicht geändert (Umfang), Befund unten.
+- **Vorher offen, jetzt geprüft:** `setNickname`, `setOwnUsername` (bei setOwnUsername ging das Lesen über den Client des Nutzers schon vorher, `active` aber nicht).
+- **Alle 62 Dateien mit Endpunkten** (Zahl mit Prüfung / ohne):
+  - admin/akte/[playerId]/page.tsx 1; admin/akte/[playerId]/verletzung/[injuryId]/page.tsx 1; admin/blocks/actions.ts 14/1; admin/blocks/matchday-actions.ts 3; admin/blocks/week-actions.ts 1; admin/briefing-actions.ts 1; admin/groups/actions.ts 1; admin/live/actions.ts 3;
+  - admin/monitoring/actions.ts 2; admin/monitoring/cmj/actions.ts 2; admin/monitoring/einstellungen/page.tsx 1; admin/monitoring/import-actions.ts 2; admin/monitoring/import/page.tsx 1; admin/monitoring/rpe-actions.ts 1; admin/monitoring/submax/actions.ts 2; admin/monitoring/tageswerte-actions.ts 3;
+  - admin/plans/[planId]/page.tsx 1; admin/plans/actions.ts 33; admin/players/actions.ts 5; admin/players/import-actions.ts 1;
+  - admin/progress/diagnostics-actions.ts 2/1; admin/progress/export-actions.ts 1; admin/progress/report-actions.ts 1; admin/progress/vbg/consent-actions.ts 2/3; admin/progress/vbg/export-actions.ts 1; admin/progress/vbg/page.tsx 1; admin/progress/vbg/text-actions.ts 0/1;
+  - admin/teams/actions.ts 3; admin/templates/actions.ts 6; akte/actions.ts 4; change-password/actions.ts 1; change-password/page.tsx 0/1; einwilligung/[token]/beleg/route.ts 0/1; einwilligung/[token]/page.tsx 0/1;
+  - hub/actions.ts 14; hub/mannschaft/[teamId]/page.tsx 1; hub/page.tsx 1; hub/physios/page.tsx 1; nickname/actions.ts 1; nickname/page.tsx 0/1;
+  - physio/actions.ts 1; physio/akte/[playerId]/page.tsx 1; physio/akte/[playerId]/verletzung/[injuryId]/page.tsx 1; physio/termine/actions.ts 4; physio/termine/page.tsx 1;
+  - training/@blatt/(.)acwr/page.tsx 1; training/@blatt/(.)wellness/page.tsx 1; training/actions.ts 5; training/acwr/actions.ts 6/2; training/acwr/page.tsx 1; training/fortschritt/page.tsx 1; training/freunde/[friendId]/page.tsx 1; training/freunde/actions.ts 1; training/freunde/page.tsx 1; training/hrv/actions.ts 1; training/page.tsx 1; training/physio/page.tsx 1; training/profil/actions.ts 1; training/wellness/page.tsx 1; training/wellness/tages-actions.ts 1; training/zyklus/actions.ts 1; training/zyklus/page.tsx 1.
+- **Grenzen der Suche:**
+  - Sie liest Text, sie führt nichts aus.
+  - „Davor“ heißt Textreihenfolge im Rumpf.
+  - Namensgleichheit zählt als Aufruf (eher zu viel, siehe die zwei Fehlalarme oben).
+  - Async-Server-Komponenten, die nicht Default-Export einer Seite sind, zählen nicht als Endpunkt. `src/components` enthält kein `createAdminClient`; Hilfsfunktionen in Seitendateien werden über die Default-Funktion erfasst, wenn sie von ihr gerufen werden.
+
+Evidence:
+- `npx tsc --noEmit` → keine Ausgabe (zuletzt nach der letzten Änderung, einem Kommentar in auth.ts).
+- `node scripts/test-zugang-gesperrt.mjs` → „OK – 76 Pruefungen gruen (Code aus 0168_deaktiviert_liest_nichts.sql)“.
+- **Mutanten der Bibliothek** (`mutanten.mjs` baut sie, jede Ersetzung muss genau einmal greifen; Lauf mit `--lib`, je einer):
+  - m1 anderer Code (PT404) → 13 rot, darunter „Code der Bibliothek = Code aus 0168: PT404 != PT403“;
+  - m2 ohne Status → 3 rot („PT403 mit Status 401“, „PT403 ohne Status (throwOnError …)“, „auch eigenesProfil sagt fehler“);
+  - m3 PGRST116 als Fehler → 1 rot („ohne Profil, .single → PGRST116/406“);
+  - m4 ohne Protokollzeile → 6 rot (Zeilen/Text bei .single, .maybeSingle, rpc);
+  - m5 jeder Fehler als „keine Zeile“ (alte Logik) → 5 rot (HEAD, 42703, Netzfehler, 42501, PT403 ohne Status);
+  - m6 Protokollzeile mit Kennung → 3 rot („Protokolltext …“).
+- **Mutanten der Verdrahtung** (Datei mit Edit geändert, Test gelaufen, mit Edit zurückgesetzt, danach wieder grün):
+  - W1 auth.ts ohne Wurf bei „fehler“ → 1 rot („src/lib/auth.ts: fehler → werfen“);
+  - W1b auth.ts „fehler“ → `redirect("/login")` → 1 rot (dieselbe Prüfung);
+  - W2 setNickname ohne Abbruch bei gesperrt → 1 rot („gesperrt oder active === false → Abbruch“).
+- **Probe gegen den lokalen Stack mit 0168** (`probe-eigenes-profil.mjs`, Ausgabe `probe-eigenes-profil.txt`):
+  - Wegwerfkonten `wam-backend-probe-*@probe.invalid`: aktiv, ohne Profil, gesperrt (Anmeldesperre und `active = false`, wie `aktivSchalten`).
+  - Gegenprobe: Das gesperrte Konto las **vor** dem Deaktivieren sein Profil („zeile“).
+  - Danach wurden die Antworten von supabase-js an der kompilierten Bibliothek geprüft: aktiv → zeile; ohne Profil `.single` → PGRST116/406 → keine-zeile, `.maybeSingle` → keine-zeile; gesperrt `.single`/`.maybeSingle`/rpc/update → gesperrt mit je einer Protokollzeile; unbekannte Spalte 42703/400 → fehler; HEAD und `throwOnError` → nicht erkannt (siehe Grenzen).
+  - Das abgelehnte update hat nichts geschrieben (mit dem Dienstschlüssel nachgelesen). `getUser` und `signOut` wie unter Interface; nach `signOut` liest der Client als anon → 401 42501.
+  - Schluss: „OK – alle Erwartungen“, „Wegwerfkonten geloescht: 3“. Keine Ausgabe von Token, Passwort, Schlüssel oder Kennung.
+- `node scripts/check.mjs -q` (ganz) → „GRUEN – tsc und 141 Testskripte (360.3 s)“. Gelaufen nach allen Code-Änderungen außer zwei Kommentarzeilen in auth.ts; danach `node scripts/check.mjs zugang` → „GRUEN – tsc und 4 Testskripte (9.0 s)“.
+- Nicht gelaufen (Brief): `next build`, Browser, Device check. Dass eine Seite die Fehlerseite statt einer Schleife zeigt, ist gelesen, nicht im Browser gesehen.
+- Der Weg `active === false` ohne 0168 in setNickname/setOwnUsername ist nur als Text geprüft (Datenbank ohne 0168 nicht verfügbar).
+
+Questions raised:
+- Keine an den Lead während der Arbeit.
+- Für den Lead/critical:
+  - (1) Eine Seite unter einem Layout mit `require*`, die selbst `require*` ruft, läuft parallel zum Layout. Ein gesperrtes Konto kann dann pro Anfrage **zwei** Protokollzeilen schreiben (Layout und Seite). Nicht gemessen. Für HGs Prüfung 0168-C ändert das nichts, denn er sucht die Zeile, nicht ihre Zahl.
+  - (2) Ob der Anmeldedienst für ein gesperrtes Konto mit gültigem Token `auth.updateUser` (Passwort ändern auf `/change-password`) annimmt, ist ungemessen. Das liegt außerhalb von 0168 und gehört zum Plan-Punkt „Endpunkte des Anmeldedienstes“.
+  - (3) Gesundheitsdaten: kein Lesen und kein Schreiben von Art.-9-Daten geändert. Die Änderung nimmt einem gesperrten Konto nur Schreibwege über den Dienstschlüssel (Nickname, Benutzername).
+- Vorgeschlagene Befund-Beads (nicht angelegt, das ist Sache des Leads):
+  - `src/app/admin/progress/vbg/text-actions.ts`: `getSupersededAfter` ist eine exportierte Server-Aktion ohne Prüfung mit Dienstschlüssel; jedes angemeldete Konto, auch ein gesperrtes, liest den Zeitpunkt der letzten wesentlichen Textänderung. Klasse h: kein personenbezogener Wert, kein geplanter Ausbau darauf. Fix S: aus der `"use server"`-Datei in ein Server-Modul verschieben (einziger Aufrufer ist `admin/progress/vbg/page.tsx`, nach `requireManagerReadNonAdmin`). So entsteht kein Endpunkt und keine zusätzliche Runde. Größe S.
+  - `src/app/admin/monitoring/actions.ts` `getEnabledMethods`: Lesefehler verworfen → alle Reiter `false` (Leerwert als Messwert). Klasse h laut Planprüfung. Größe S.
+  - `src/app/page.tsx` liest `active` und nutzt es nicht. Ein deaktiviertes Konto ohne 0168 wird erst über den Rollenbereich und `requireUser` auf `/expired` geleitet (eine Weiterleitung mehr). Klasse h, Größe S. Nicht mitgemacht (Umfang).
+
+Blockers: none
+
+Blocked tool calls: none
+
+Leftovers: Im Arbeitsbaum nur die Änderungen oben (`git status`: 6 geändert, 2 neu). Die Testskripte legen wie die vorhandenen ein Verzeichnis per `mkdtemp` im System-Temp an (`zugang-gesperrt-*`). Meine Dateien in `/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-wam/backend/`: `admin-suche.mjs` (erste, nicht transitive Fassung), `admin-suche-2.mjs`/`.txt`, `probe-eigenes-profil.mjs`/`.txt`, `mutanten.mjs`, `mutanten/`, `build/`. Die lokale Datenbank ist unverändert bis auf die drei Wegwerfkonten, die die Probe angelegt und gelöscht hat.
