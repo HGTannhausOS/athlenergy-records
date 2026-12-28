@@ -907,4 +907,7 @@ GitHub Actions startet keine Läufe (Abrechnung). Ersatz lokal, 28.12.2026:
   - [exited with code 0]
 
 ### Findings routed
-Alle zurückgestellt: ath-as7, ath-bm2, ath-ru7, ath-3af, ath-9rw (h), ath-hrk (c, Rechtsfrage 13). ath-wam und ath-7xd (a) von HG eingeplant.
+Alle zurückgestellt: ath-as7, ath-bm2, ath-ru7, ath-3af (h), ath-hrk (c, Rechtsfrage 13). ath-wam und ath-7xd (a) von HG eingeplant.
+
+### Gate B
+HG 28.12.2026: „Freigeben (Recommended)“; Mannschaftssatz „So lassen (Recommended)“; englischer Schluss der Meldung „Später weglassen (Recommended)“ (ath-3af). Merge 88b4534, gegenüber 5f0a511 nur ein Vermerk in ARCHITEKTUR.md.
