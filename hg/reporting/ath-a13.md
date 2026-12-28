@@ -6,6 +6,7 @@
 - 28.12.2026: backend 1
 - 28.12.2026: frontend 1 (nimmt ath-ry8 mit: Klasse h, Groesse S, dieselbe Datei und Regel)
 - 28.12.2026: critical Diff Runde 1 (standard)
+- 28.12.2026: storage 1 (Befund 3: Abmelden von der Umleitung der Middleware ausnehmen), danach frontend 2 (Befunde 1, 2, 4, 5, 6)
 
 ### Specialist reports
 
@@ -226,3 +227,10 @@ none
 none
 
 Offen für den Device-Durchgang (nichts davon habe ich im Browser gesehen): zwei Tabs mit Entwurf und Abmelden im ersten; Zurück-Taste nach dem Abmelden; Abmelden ohne Netz (Fehlersatz, nichts gelöscht); Dialog im iPad-Querformat mit Seitenleiste; `beforeunload` in iPad-Safari; die fünf Abmelde-Knöpfe auf Aussehen und Tippfläche; Abmelden mit deaktiviertem JavaScript.
+
+### Review
+Runde 1 (standard) an 59616e5: concerns, 3 Klasse a, 4 Klasse h. Voller Bericht: `evidence/ath-a13/critical-1.md`.
+- Befund 1 (a, im Diff): nach einem Deployment laesst sich der nachgeladene Teil nicht holen, Abmelden geht nicht → frontend 2.
+- Befund 2 (a, im Diff): eine Weiterleitung galt als gelungenes Abmelden → frontend 2.
+- Befund 3 (a, ausserhalb des Diffs): die Middleware leitet das Abmelden um, wenn das Erneuern der Sitzung scheitert → storage 1. Aufgenommen, weil Befund 2 ohne ihn nicht zu beheben ist (Entscheidung des Leads).
+- Befunde 4, 5, 6 (h) → frontend 2. Befund 7 (h, offene Tabs beim Ausrollen neu laden) → docs.
