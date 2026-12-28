@@ -1,0 +1,82 @@
+BASIS: alt exit 0 „OK – 493 Pruefungen gruen (161 Migrationen)“ · neu exit 0 „OK – 415 Pruefungen gruen (161 Migrationen)“
+
+R1 — 0142: anon aus dem revoke von handle_new_user (anon nur noch ueber 0155 global) (0142_trigger_nicht_ausfuehrbar.sql)
+  alt: exit 1 „4 von 493 Pruefungen fehlgeschlagen“
+    FAIL 0001_init.sql: handle_new_user (Trigger) entzieht execute fuer anon und authenticated ⏎ Ausnahme nur mit revoke execute ... from public, anon, authenticated
+    FAIL 0003_features.sql: handle_new_user (Trigger) entzieht execute fuer anon und authenticated ⏎ Ausnahme nur mit revoke execute ... from public, anon, authenticated
+    FAIL 0139_sicherheit.sql: handle_new_user (Trigger) entzieht execute fuer anon und authenticated ⏎ Ausnahme nur mit revoke execute ... from public, anon, authenticated
+    FAIL 0140_rolle_nur_vom_server.sql: handle_new_user (Trigger) entzieht execute fuer anon und authenticated ⏎ Ausnahme nur mit revoke execute ... from public, anon, authenticated
+  neu: exit 0 „OK – 415 Pruefungen gruen (161 Migrationen)“
+
+R2 — 0133: anon aus dem revoke von cycle_freigaben_aufraeumen (0133_cycle_freigabe_wechsel.sql)
+  alt: exit 1 „1 von 493 Pruefungen fehlgeschlagen“
+    FAIL 0133_cycle_freigabe_wechsel.sql: cycle_freigaben_aufraeumen (Trigger) entzieht execute fuer anon und authenticated ⏎ Ausnahme nur mit revoke execute ... from public, anon, authenticated
+  neu: exit 0 „OK – 415 Pruefungen gruen (161 Migrationen)“
+
+R3 — 0138: lesbare_spieler fragt can_view_player nicht mehr (0138_leserechte_je_abfrage.sql)
+  alt: exit 0 „OK – 493 Pruefungen gruen (161 Migrationen)“
+  neu: exit 1 „1 von 415 Pruefungen fehlgeschlagen“
+    FAIL Funktionen: Rechtepruefung, search_path und Ausfuehrrecht ⏎ 0138_leserechte_je_abfrage.sql: lesbare_spieler prueft die Rechte nicht selbst: security definer ohne Pruefname im Rumpf – ohne eigene Pruefung ist das ein Loch ⏎ 0138_leserechte_je_abfrage.sql: lesbare_spieler steht in PRUEF_ABGELEITET, fragt im Rumpf aber keinen Namen aus PRUEF_GRUND
+
+R4 — 0161: neue create function (ohne or replace), definer, ohne Pruefung, mit grant (0161_physio_traegt_nicht_ein.sql)
+  alt: exit 0 „OK – 493 Pruefungen gruen (161 Migrationen)“
+  neu: exit 1 „1 von 415 Pruefungen fehlgeschlagen“
+    FAIL Funktionen: Rechtepruefung, search_path und Ausfuehrrecht ⏎ 0161_physio_traegt_nicht_ein.sql: neu_x prueft die Rechte nicht selbst: security definer ohne Pruefname im Rumpf – ohne eigene Pruefung ist das ein Loch
+
+R5 — 0161: procedure, definer, ohne Pruefung, ohne search_path (0161_physio_traegt_nicht_ein.sql)
+  alt: exit 0 „OK – 493 Pruefungen gruen (161 Migrationen)“
+  neu: exit 0 „OK – 415 Pruefungen gruen (161 Migrationen)“
+
+R6 — 0161: drop … cascade + neu angelegt fuer die App-Funktion exercise_in_use, ohne grant (0161_physio_traegt_nicht_ein.sql)
+  alt: exit 1 „1 von 493 Pruefungen fehlgeschlagen“
+    FAIL anon: Entzug nach jeder Vergabe, danach keine Vergabe und jede Funktion mit grant ⏎ 0161_physio_traegt_nicht_ein.sql: Funktion public.exercise_in_use ohne grant execute in derselben Datei (seit 0155 kein Standardrecht mehr)
+  neu: exit 1 „2 von 415 Pruefungen fehlgeschlagen“
+    FAIL Funktionen: Rechtepruefung, search_path und Ausfuehrrecht ⏎ exercise_in_use(uuid): die App ruft sie, aber authenticated hat kein Ausfuehrrecht – kein grant execute … to authenticated nach „0161_physio_traegt_nicht_ein.sql: neu angelegt“; ohne grant scheitert sie erst zur Laufzeit
+    FAIL anon: Entzug nach jeder Vergabe, danach keine Vergabe und jede Funktion mit grant ⏎ 0161_physio_traegt_nicht_ein.sql: Funktion public.exercise_in_use ohne grant execute in derselben Datei (seit 0155 kein Standardrecht mehr)
+
+R7 — 0161: revoke execute fuer alle Funktionen von authenticated (0161_physio_traegt_nicht_ein.sql)
+  alt: exit 0 „OK – 493 Pruefungen gruen (161 Migrationen)“
+  neu: exit 1 „1 von 415 Pruefungen fehlgeschlagen“
+    FAIL Funktionen: Rechtepruefung, search_path und Ausfuehrrecht ⏎ block_week_cells(uuid, date, date): die App ruft sie, aber authenticated hat kein Ausfuehrrecht – kein grant execute … to authenticated nach „0161_physio_traegt_nicht_ein.sql: revoke execute on all functions in schema public from authenticated“; ohne grant scheitert sie erst zur Laufzeit ⏎ block_day_fill(uuid): die App ruft sie, aber
+
+R8 — 0161: grant fuer neue App-Funktion nur im Rumpf einer nie gerufenen Funktion (0161_physio_traegt_nicht_ein.sql)
+  alt: exit 0 „OK – 493 Pruefungen gruen (161 Migrationen)“
+  neu: exit 0 „OK – 415 Pruefungen gruen (161 Migrationen)“
+
+R9 — 0161: Pruefname nur per perform, Ergebnis verworfen (0161_physio_traegt_nicht_ein.sql)
+  alt: exit 0 „OK – 493 Pruefungen gruen (161 Migrationen)“
+  neu: exit 0 „OK – 415 Pruefungen gruen (161 Migrationen)“
+
+R10 — 0161: Leerraum nach public. in der Anlage (0161_physio_traegt_nicht_ein.sql)
+  alt: exit 0 „OK – 493 Pruefungen gruen (161 Migrationen)“
+  neu: exit 0 „OK – 415 Pruefungen gruen (161 Migrationen)“
+
+R11 — 0144: grant exercise_in_use als grant all (alt: rot erwartet, richtig: still) (0144_uebung_loeschen_topup_lesen.sql)
+  alt: exit 1 „1 von 493 Pruefungen fehlgeschlagen“
+    FAIL 0144_uebung_loeschen_topup_lesen.sql: exercise_in_use ist fuer authenticated freigegeben ⏎ die App ruft sie auf – ohne grant scheitert sie erst zur Laufzeit
+  neu: exit 0 „OK – 415 Pruefungen gruen (161 Migrationen)“
+
+R12 — 0144: grant exercise_in_use ohne Schema (alt: rot erwartet, richtig: still) (0144_uebung_loeschen_topup_lesen.sql)
+  alt: exit 1 „1 von 493 Pruefungen fehlgeschlagen“
+    FAIL 0144_uebung_loeschen_topup_lesen.sql: exercise_in_use ist fuer authenticated freigegeben ⏎ die App ruft sie auf – ohne grant scheitert sie erst zur Laufzeit
+  neu: exit 0 „OK – 415 Pruefungen gruen (161 Migrationen)“
+
+MUTANTEN DER NEUEN PRUEFUNG (Migrationen unveraendert):
+S1 — drop … cascade wird nicht mehr verstanden: exit 0 „OK – 415 Pruefungen gruen (161 Migrationen)“
+S2 — grant auf anderes Schema zaehlt (leseZiele): exit 0 „OK – 415 Pruefungen gruen (161 Migrationen)“
+S3 — grant on all functions in JEDEM Schema zaehlt: exit 1 „1 von 415 Pruefungen fehlgeschlagen“
+    FAIL Funktionen: Rechtepruefung, search_path und Ausfuehrrecht ⏎ block_week_cells(uuid, date, date): die App ruft sie, aber authenticated hat kein Ausfuehrrecht – kein grant execute … to authenticated nach „0159_nachweise_loeschen.sql: revoke all on all functions in schema cron from public, anon, authenticated, service_role“; ohne grant scheitert sie erst zur Laufzeit ⏎ block_day_fill(uuid): die A
+S4 — eigener Name zaehlt wieder als Pruefung: exit 0 „OK – 415 Pruefungen gruen (161 Migrationen)“
+S5 — Pruefnamen ohne Wortgrenze (Teilzeichenkette, wie alt): exit 0 „OK – 415 Pruefungen gruen (161 Migrationen)“
+S6 — Trigger: globaler Entzug zaehlt nicht (nur Einzelnennung): exit 0 „OK – 415 Pruefungen gruen (161 Migrationen)“
+S7 — nicht schliessendes Marken-Zitat: Rumpf bis Dateiende: exit 0 „OK – 415 Pruefungen gruen (161 Migrationen)“
+S8 — with grant option bleibt in der Rolle: exit 0 „OK – 415 Pruefungen gruen (161 Migrationen)“
+S9 — PRUEF_ABGELEITET-Pruefung verlangt nur irgendeinen Pruefnamen: exit 1 „1 von 415 Pruefungen fehlgeschlagen“
+    FAIL Selbsttest Funktionen: abgeleiteter Pruefname ohne Grundpruefung ⏎ Meldungen: keine; erwartet „0002_hilfen.sql: lesbare_spieler steht in PRUEF_ABGELEITET, fragt im Rumpf aber keinen Namen aus PRUEF_GRUND“
+S10 — Lesefehler (Rumpf ohne Dollar-Zitat) still uebersprungen: exit 1 „1 von 415 Pruefungen fehlgeschlagen“
+    FAIL Selbsttest Funktionen: Rumpf ohne Dollar-Zitat ⏎ Meldungen: keine; erwartet „0004_neu.sql: Funktion h: Rumpf ohne Dollar-Zitat“
+S11 — revoke from public nimmt auch das Recht von authenticated (Wortlaut des Plans): exit 1 „2 von 415 Pruefungen fehlgeschlagen“
+    FAIL Selbsttest Funktionen: revoke von PUBLIC nach grant an authenticated ⏎ Meldungen: f_app(uuid, date): die App ruft sie, aber authenticated hat kein Ausfuehrrecht – kein grant execute … to authenticated nach „0004_neu.sql: revoke all on all routines in schema public from anon, public“; ohne grant scheitert sie erst zur Laufzeit; erwartet keine
+    FAIL Funktionen: Rechtepruefung, search_path und Ausfuehrrecht ⏎ block_day_fill(uuid): die App ruft sie, aber authenticated hat kein Ausfuehrrecht – kein grant execute … to authenticated nach „0155_anon_ohne_rechte.sql: revoke all on all routines in schema public from anon, public“; ohne grant scheitert sie erst zur Laufzeit ⏎ block_fill_counts(uuid): die App ruft sie, aber authenticated hat kein 
+
+NACHHER: neu exit 0 „OK – 415 Pruefungen gruen (161 Migrationen)“

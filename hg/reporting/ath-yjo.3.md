@@ -60,3 +60,7 @@ Blocked tool calls: none
 
 
 Lead: uebernommen, auch Entscheidungen a) bis d).
+
+
+### Review Runde 1
+An 4deeba8: concerns, 0 a, 7 h, alle klein. Voller Bericht: `evidence/ath-yjo.3/critical-1.md`. Alle gehen in Storage 2; F2 mit Zeitleiste im Triggerzweig, F4 (2) im Code.
