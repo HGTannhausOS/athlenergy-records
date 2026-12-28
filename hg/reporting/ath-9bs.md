@@ -9,6 +9,8 @@ Plan: `hg/implementation_plan/ath-9bs.md` · Branch `task/ath-9bs-training-von-g
 - 28.12.2026 backend 1 (Regeln und Datum)
 - 28.12.2026 frontend 1 (Hinweis und Wechsel)
 - 28.12.2026 critical 1 (standard)
+- 28.12.2026 backend 2 (critical 1, Befunde 1 und 5)
+- 28.12.2026 frontend 2 (critical 1, Befunde 2 bis 4; Ueberschrift bei 375x667; Neuzeichnen beim Uebungswechsel)
 
 ### Cross-agent adjustments
 
@@ -314,3 +316,134 @@ Blocked tool calls: none
 Betreuer am iPad (1180×820): Hinweis, Tippflächen, Weitermachen und Zu heute wie erwartet; den Entwurf legte die App an, den Wert darin (7 Wdh.) setzte das Skript im Speicher. Dass Tippen am iPad einen Entwurf mit Wert ergibt, ist hier nicht gemessen.
 Berichtigung zur Absage oben: Dort waren nur Sätze und Entwurf geprüft, nicht die Meldung.
 Noch nicht gemessen: zwei Geräte gleichzeitig (nach der Korrektur).
+
+## Backend report — ath-9bs (backend 2: Befunde 1 und 5 aus critical Runde 1)
+
+Did:
+- **Befund 1 (Klasse a), `src/app/training/actions.ts`:**
+  - **Das Datum wird bedingt gesetzt, vor dem ersten Schreiben.** Neuer Block „Das Datum der Einheit beanspruchen“ in `speichereTag`. Er steht nach allen Absagen (Datum, Sitzung, `PLAN_GEAENDERT`) und vor der Übungswahl und den Sätzen. Er gilt nur beim Einheiten-Plan, im Athleten- und im Betreuerweg (beide laufen durch `coreSave`).
+    - War `logged_date` beim Lesen leer, lautet der Aufruf `update({logged_date}).eq("id").is("logged_date", null).select("id")`.
+    - Stand dort schon dasselbe Datum, lautet er `….eq("logged_date", logDate).select("id")`. Ein anderes Datum hat Regel 7 vorher schon abgelehnt.
+    - Die zwei Formen ergeben zusammen genau die Bedingung „leer oder schon dieses Datum“. Ich habe sie getrennt, damit feststeht, ob **dieser** Aufruf das Datum gesetzt hat.
+  - **Wenn keine Zeile zurückkommt:** Der Aufruf liest `logged_date` noch einmal. Das kostet eine Runde mehr, aber nur in diesem Fall. Dann fragt er `pruefeDatumDerEinheit` mit dem frischen Wert, also mit demselben Satz von Regel 7 an derselben Stelle.
+    - Steht dort inzwischen dasselbe Datum, hat ein anderes Gerät gerade unter diesem Datum gespeichert. Das Speichern geht weiter, ohne dass dieser Aufruf das Datum selbst setzt.
+    - Ist es wieder leer: „Nicht gespeichert: Das Datum dieser Einheit hat sich eben geändert. Deine Eingaben stehen noch hier – bitte noch einmal speichern.“ Dieser Satz ist neu, der Fall selten.
+    - Ist die Zeile weg: „Kein Trainingstag.“
+    - In keinem dieser Fälle wird etwas geschrieben.
+  - **Wenn das Setzen selbst scheitert:** Der Fehler geht über `s.muss`. Mit Antwort der Datenbank heißt die Meldung „Nicht gespeichert. Datum der Einheit sichern fehlgeschlagen: …“, ohne Antwort „Ergebnis unbekannt“. Davor ist nichts geschrieben.
+  - **Am Ende setzt `datumSichern` beim Einheiten-Plan nichts mehr**, es gibt nur noch `true` zurück. Der Wochentags-Plan bleibt unverändert. `SaveResult.datumGesichert: false` gibt es deshalb nur noch beim Wochentags-Plan; der Doc-Kommentar sagt das jetzt.
+  - **Freigabe nach einem Fehler.** `coreSave` ist jetzt eine Hülle um `speichereTag`, das bisherige `coreSave`. Die Aufrufer sind unverändert. `speichereTag` hält in `DatumsAnspruch` zwei Dinge fest: `vonHier` (das Datum war leer, und `is null` hat getroffen) und `vorDemDatum` (`s.erledigt.length` direkt vor dem ersten Schreiben am Datum). Freigegeben wird nur, wenn alles davon gilt:
+    - dieser Aufruf hat das Datum gesetzt;
+    - am Datum ist nichts gespeichert: Der Fehler kam vor dem ersten Schreiben am Datum, oder der erste solche Schritt scheiterte mit Antwort der Datenbank;
+    - es steht noch dieses Datum. Die Freigabe ist `update({logged_date: null}).eq("id").eq("logged_date", logDate)`.
+
+    Sonst bleibt das Datum, und `DATUM_SCHRITT` kommt vorn in `s.erledigt`. Die Meldung sagt dann „Teilweise gespeichert: Datum der Einheit sichern, …“. Das gilt auch, wenn die Freigabe selbst scheitert.
+  - **Ein neuer Versuch unter demselben Datum geht immer.** Nach einer Freigabe trifft `is null`, wenn das Datum geblieben ist, trifft `eq`. Unter einem anderen Datum lehnt Regel 7 ab, wenn schon etwas gespeichert ist; das ist richtig.
+- **Befund 5 (Klasse h): Der Satz ist jetzt wahr.**
+  - **Neuer Wortlaut von Regel 7** (`src/lib/training/einheitDatum.ts`, sichtbare Änderung): „Nicht gespeichert: Diese Einheit ist inzwischen unter dem TT.MM.JJJJ gespeichert. Deine Eingaben stehen noch hier – schreib sie dir ab, bevor du die Seite verlässt oder neu lädst.“ Das Muster ist das des vorhandenen `PLAN_GEAENDERT`. Vorher: „… Deine Eingaben stehen noch hier.“ HG sieht den Satz an Gate B.
+  - **Grenze benannt** im Kopf von Regel 7 (`einheitDatum.ts`) und im Kopf von `fruehererEntwurf` (`src/lib/training/entwuerfe.ts`, unter „GRENZEN“). Nach dem Verlassen, nach dem Neuladen oder wenn die Seite vom Server neu gezeichnet wird, steht die Einheit unter dem gesicherten Datum. Der Entwurf des abgelehnten Speicherns liegt dann nur noch auf dem Gerät: Er wird nicht angeboten (Regel 5, angeboten wird nur Früheres auf ungesicherten Einheiten), beim Abmelden mitgezählt und nach der Frist gelöscht.
+  - **Nach einer Absage wird nicht mehr neu gezeichnet** (`neuZeichnenAusser` in `actions.ts`, in `saveDayLogs` und `saveDayLogsForPlayer`). **Vorher war der Satz vermutlich sofort falsch**, noch bevor jemand die Seite verließ. Next 14.2.35 schickt nach jedem `revalidatePath` in einer Aktion die neu gezeichnete aktuelle Seite mit, für jeden Pfad. Gelesen im Quelltext:
+    - `node_modules/next/dist/server/web/spec-extension/revalidate.js:61-62` setzt `pathWasRevalidated = true` mit dem Kommentar „TODO: only revalidate if the path matches“.
+    - `action-handler.js:321/534/625` setzt `skipFlight: !pathWasRevalidated`.
+
+    Nach der Absage nach Regel 7 käme die Seite damit unter dem anderen Datum. Dann gilt ein neuer `key` (Tag:Datum, frontend 1), die Ansicht baut sich neu auf, und die Eingaben und die Meldung verschwinden vom Bildschirm. Im Browser ist das nicht gemessen. Jetzt gilt: Gibt `coreSave` `ok: false` zurück (jede Absage, alle stehen vor dem ersten Schreiben), wird nicht neu gezeichnet. Nach Erfolg oder einem geworfenen Fehler wird weiter neu gezeichnet. Das gilt für **jede** Absage, auch für `PLAN_GEAENDERT`, dessen Satz ebenfalls „stehen noch hier“ verspricht.
+- **Tests, `scripts/test-einheit-datum.mjs`:**
+  - **Die Attrappen wenden die Bedingungen jetzt selbst an.** `attrappe` (Teil B) kennt `is`, wendet `eq` und `is` beim Update von `training_days` auf `stand.tage` an und gibt mit `.select()` die getroffenen Zeilen zurück. `lebend` hat dasselbe bekommen (`is` in `passt`, Zeilen zurück nach `.select()`). `revalidatePath` zählt mit (`neuGezeichnet`).
+  - **Neuer Teil I5:**
+    - **Rennen in beide Richtungen.** Athlet unter gestern gegen Betreuer unter heute, und umgekehrt. `zwischendurch` ändert den Stand nach dem ersten Lesen des Tages und vor jedem Schreiben. Geprüft: Absage nach Regel 7 mit dem Datum des Siegers; geschrieben nur der Versuch des Setzens (0 Zeilen); kein Satz, keine Notiz, keine Dauer, kein Maximalwert, keine Wahl, Beginne unberührt; der Stand des Siegers zeichengleich; nicht neu gezeichnet.
+    - **Gegenprobe ohne Rennen:** dieselbe Seite wird gespeichert. Das Datum wird vor dem ersten Satz gesetzt, mit `is null`, genau einmal; danach wird neu gezeichnet.
+    - **Rennen unter demselben Datum:** Das Speichern geht weiter.
+    - **Gesichert gelesen, dazwischen ein anderes Datum:** abgelehnt, die Bedingung ist `eq`.
+    - **Fehler nach dem Setzen:**
+      - mit Antwort: „Nicht gespeichert.“, Datum wieder leer, Freigabe mit `eq logged_date`, neu gezeichnet, neuer Versuch gelingt;
+      - ohne Antwort: Datum bleibt, Meldung „Teilweise gespeichert: Datum der Einheit sichern. … unbekannt“, neuer Versuch gelingt;
+      - ein Satz gespeichert, der zweite scheitert: Datum bleibt, danach lehnt Regel 7 ein anderes Datum ab;
+      - die Freigabe scheitert: Datum bleibt, die Meldung nennt es;
+      - Datum vom anderen Gerät, dann Fehler: nicht freigegeben.
+    - **Runden je Speichern.**
+  - **I4:** „Datum scheitert“ ist geteilt. Beim Einheiten-Plan ist das Ergebnis jetzt `ok: false` und nichts geschrieben, beim Wochentags-Plan wie bisher `datumGesichert: false`.
+  - **Mechanisch:** Regel-7-Erwartungen über `regel7(de)`; Gegenprobe „Startsperre auch für Betreuer“ auf den neuen Text `wer: "betreuer" });`; Kopf von Teil I um I5 ergänzt.
+
+Why:
+- **Die Datenbank entscheidet, nicht das Lesen.** Nur ein Update mit Bedingung, das die Zeile zurückgibt, schließt die Lücke zwischen dem Lesen und dem Schreiben. Das Setzen muss **vor** dem ersten Satz stehen. Sonst stehen beim Verlierer schon Sätze unter einem Datum, das keine Seite liest. Genau das war der Befund.
+- **Warum zwei Formen statt `.or(is.null, eq.X)`:** Mit `.or` weiß der Aufruf nicht, ob er das Datum gesetzt oder nur bestätigt hat. Ohne dieses Wissen hätte eine Freigabe nach einem Fehler auch das Datum eines anderen Geräts gelöscht, das unter demselben Datum schon gesichert hatte.
+- **Warum überhaupt freigeben:** Der Wochenring zählt `logged_date` (`lib/week.wochenStand`, `trainingDay.ts`, `training/page.tsx`, `briefing/load.ts`). Ohne Freigabe stünde nach einem Fehler beim ersten Satz eine Einheit als trainiert da, ohne einen Satz. „Ohne Antwort“ bleibt das Datum. Dort ist offen, ob geschrieben wurde: freigegeben, aber doch geschrieben, ergäbe Sätze, die keine Seite zeigt. Ein neuer Versuch unter demselben Datum heilt beide Fälle.
+- **Warum das Zurücknehmen der Beginne nicht nach vorn wandert** (das hätte die eine Runde gespart): Dann wäre die Sperre ath-pz7.20 schon weg, wenn danach die Absage nach Regel 7 kommt oder ein Satz scheitert. Der Betreuer könnte dann eine Übung entfernen, deren Eingaben ungespeichert auf dem Handy liegen.
+
+Runden je Speichern:
+- **Zählung:** wie in I3 (`mitRunden`, Abfragen in derselben Mikrotask-Welle = eine Runde). Gemessen gegen den lebenden Stand. Vorher = Aktionsdatei von efef2cb auf einer Kopie (`runden-vorher.mjs`), nachher = Worktree. Zweimal dieselbe Zählung, ein Lauf.
+
+  | Weg | vorher (efef2cb) | nachher |
+  |---|---|---|
+  | Athlet, Einheiten-Plan, ungesichert | 8 | 9 |
+  | Betreuer, Einheiten-Plan (mit Dauer) | 10 | 10 |
+  | Athlet, Wochentags-Plan | 5 | 5 |
+
+- **Athlet +1:** das Setzen vor dem ersten Schreiben (Begründung oben). **Betreuer gleich:** Das Setzen am Ende entfällt, und mit ihm die letzte Runde. Nur im Rennen kommt eine Lese-Runde dazu.
+- **Seiten:** unverändert. `check.mjs ladezeit` ist grün; die Ratsche zählt Seiten, nicht Aktionen.
+
+Andere Schreiber von `logged_date` (Grep `logged_date` über `src` und `supabase/migrations`, vollständig):
+- **Schreiber in `src`:** nur `src/app/training/actions.ts`, und zwar drei Stellen:
+  1. das neue bedingte Setzen beim Einheiten-Plan;
+  2. die neue bedingte Freigabe in `coreSave`;
+  3. **Wochentags-Plan, `datumSichern`**: `update({ logged_date: heute }).eq("id", dayId)`, wenn `anyContent && tag.logged_date == null`. **Gleiche Form** (geprüft am Gelesenen, geschrieben ohne Bedingung). Speichern zwei Geräte über Mitternacht, gewinnt das spätere Datum als „erfasst“-Vermerk. Beim Wochentags-Plan hängt das Datum der Seite nicht an `logged_date` (`dateForDay`). Gezählt wird nur „gesetzt ja/nein“, also gehen keine Sätze verloren. **Vorschlag: Befund Klasse h** (Begründung: Es wird nur der Tag des Vermerks überschrieben, nie Daten; erreichbar nur über Mitternacht). Größe S: `.is("logged_date", null)` anhängen, keine neue Runde. Nicht gemacht (Umfang).
+- **Leerer:** keiner außer der neuen Freigabe. Kein `update` an `training_days` sonst setzt die Spalte; neue Tage (Planeditor, `ensureRollingWeeks`) beginnen mit `null`.
+- **Migrationen:** `0031` legt die Spalte an, `0118` nennt sie nur im Kommentar. Kein Trigger, keine Funktion schreibt sie.
+- **Leser** (unverändert): `lib/trainingDay.ts`, `app/training/page.tsx`, `app/admin/live/page.tsx`, `lib/briefing/load.ts`, `lib/training/beginnServer.ts`, `lib/week.ts`, `lib/training/einheitDatum.ts`.
+
+Evidence:
+- `npx tsc --noEmit`: sauber.
+- `node scripts/test-einheit-datum.mjs`: `einheit-datum: 471 Prüfungen bestanden (TZ=System).`, ebenso `TZ=UTC`: `471 Prüfungen bestanden (TZ=UTC).` Vorher waren es 436. Die Zeilen „Server-Action fehlgeschlagen: …“ gehören zu gewollten Fehlerfällen.
+- `node scripts/check.mjs einheit-datum` / `entwuerfe` / `ladezeit` / `beginn`: je `GRUEN – tsc und 1 Testskripte` (beginn: 2).
+- `node scripts/check.mjs -q` einmal am Ende: `GRUEN – tsc und 139 Testskripte (369.5 s)`.
+- **Mutanten** (Scratch `mutanten-2.mjs`, `mutanten-2.json`, Ausgabe `mutanten-2-lauf.txt`):
+  - Kopie in `kopie/`, der Worktree wurde nur gelesen. Die Vorhersagen standen in der JSON, bevor der Lauf begann. Je Mutante genau eine Ersetzung mit genau einem Treffer; Datei danach wiederhergestellt und verglichen.
+  - Grundlauf heil: exit 0, 0 FAIL. Schluss: `17 Mutanten, 0 anders als vorhergesagt`, alle gleich im ersten Lauf.
+
+  | ID | Mutation | rot (Auszug, gelesen) |
+  |---|---|---|
+  | B1 | Datum ohne jede Bedingung | beide Rennen: Absage, „kein Satz …“, „Sieger unberührt“; „bedingt (is null)“; „gesichert gelesen, zwischendurch …“ |
+  | B2 | ohne `is null` | beide Rennen (Absage, kein Satz, Sieger unberührt) |
+  | B3 | ohne `eq` | „gesichert gelesen, zwischendurch anderes Datum“, „(eq)“ |
+  | B4 | frische Regel 7 übergangen | beide Rennen: „abgelehnt nach Regel 7“ (der Ersatzsatz kommt) |
+  | B5 | 0 Zeilen gilt als gesetzt | beide Rennen: „kein Satz …“, „Sieger unberührt“ |
+  | B6 | nie freigeben | „Datum wieder leer“, Meldung „Nicht gespeichert“ |
+  | B7 | Freigabe ohne `eq logged_date` | „freigegeben nur, solange dort noch dieses Datum steht“ |
+  | B8 | freigeben, auch wenn nicht von hier | „Datum vom anderen Gerät, dann Fehler: nicht freigegeben“ (dazu 7 Lesefehler-Fälle in E/H/I4) |
+  | B9 | freigeben trotz Geschriebenem | „erster Satz gespeichert, zweiter scheitert: Datum bleibt“, „Fehler ohne Antwort: Datum bleibt“ |
+  | B10 | ohne Antwort wie mit Antwort | „Fehler ohne Antwort: Datum bleibt“ |
+  | B11 | Marke `vorDemDatum` nie gesetzt | wie B9 |
+  | B12 | nach Absage doch neu zeichnen | beide Rennen: „nach der Absage nicht neu gezeichnet (Befund 5)“ |
+  | B13 | nie neu zeichnen | „nach dem Erfolg …“, „nach dem Fehler neu gezeichnet“ |
+  | B14 | altes Setzen am Ende zusätzlich | „das Datum genau einmal geschrieben“, „Runden je Speichern“ |
+  | B15 | Satz ohne Grenze | I1, I4 und I5 Regel 7 |
+  | B16 | Setzen nur im Athletenweg | Rennen „Betreuer … verliert“ (Absage, kein Satz, Sieger unberührt) |
+  | B17 | `vonHier` nie gesetzt | „Datum wieder leer“, „Freigeben scheitert …“ |
+
+- **Was die Tests nicht belegen:**
+  - Dass PostgREST das `update … is … select` wirklich als ein bedingtes Statement ausführt. Die Attrappe wendet dieselbe Bedingung an. Belegen würde es ein Lauf gegen die lokale Datenbank (nicht erlaubt in diesem Durchgang).
+  - Dass Next nach einer Absage ohne `revalidatePath` wirklich nicht neu zeichnet, und dass es vorher neu zeichnete. Beides ist aus dem Quelltext von next 14.2.35 gelesen, nicht im Browser gesehen.
+- **Nicht gelaufen:** `next build` (Brief; `.next` nicht angefasst), Datenbank, Browser. **Achtung für die Messung des Leads:** Der Bau, gegen den gerade gemessen wird, enthält diese Änderung an `actions.ts` noch nicht.
+
+Questions raised:
+- **An den Lead / frontend 2 (kein Blocker):**
+  - **`router.refresh` nach dem Wechsel einer Übung** (`TrainingDayView.tsx:2785`, `:3575`) zeichnet die Seite ebenfalls neu. Nach einer Absage nach Regel 7 baut sich die Ansicht dann unter dem gesicherten Datum neu auf, und die Eingaben sind vom Bildschirm. Das ist im Kopf von Regel 7 als Grenze benannt. Der Satz sagt „bevor du die Seite verlässt oder neu lädst“; ein Neuzeichnen durch einen Übungswechsel deckt er nicht wörtlich ab. Ob frontend das ändert (etwa: nach einer Absage nach Regel 7 kein `refresh`, oder der Hinweis sagt es), entscheidet der Lead. Das liegt nicht in meinen Pfaden.
+  - **Device-Schritt 14** (Betreuer speichert dazwischen, dann der Athlet) prüft jetzt genau den Satz: Meldung und Eingaben müssen nach der Absage stehen bleiben, ohne dass die Ansicht neu aufgebaut wird. Dafür muss neu gebaut werden.
+  - **Ein echtes Rennen** (zwei Geräte innerhalb eines Speicherns) lässt sich im Browser kaum treffen. Die Kontrolle dafür ist I5.
+- **Datenschutz:** Alle Fixtures sind synthetisch. Es kommen keine neuen Gesundheitswerte in Meldungen oder Logs: Das Server-Protokoll bleibt bei Vorgang und Code (`guard`), die Meldungen nennen Schritte und Daten, keine Werte.
+- **Offen, benannt (Befund-Vorschlag Klasse h):** Die Freigabe kann ein Speichern eines zweiten Geräts unter **demselben** Datum treffen. Dafür muss das zweite Gerät speichern, nachdem dieser Aufruf das Datum gesetzt hat und bevor er scheitert. Dann stehen dessen Sätze ohne `logged_date`, und die Seite zeigt die Einheit unter heute. Begründung h: Es braucht zwei Speichern derselben Einheit unter demselben Datum innerhalb eines Speicherns **und** einen Fehler im ersten; ein Speichern danach unter demselben Datum setzt es wieder; es gehen keine Daten verloren. Größe M: Ein Zähler oder Besitzer des Datums bräuchte eine Migration (storage). Benannt im Kopf von `coreSave`.
+- **Vorschlag ARCHITEKTUR.md (docs-Durchgang):** In der Zeile zu `einheitDatum`/Regel 7 ergänzen: „gleichzeitiges Speichern entscheidet das bedingte Setzen in `coreSave` (`speichereTag`, vor dem ersten Schreiben)“.
+- **Vorschlag `docs/fehlerarchiv.md`:** eine Zeile „ath-9bs, critical Runde 1: Regel 7 als Prüfen-dann-Schreiben, `logged_date` erst am Ende und ohne Bedingung gesetzt; zwei Speichern unter zwei Daten bestanden beide“. Familie: Prüfwerkzeug ohne Zähne bzw. Oberfläche mit Sperre verwechselt, nach Wahl des docs-Durchgangs. Dazu eine zweite Zeile „Satz ‚Deine Eingaben stehen noch hier‘ versprach mehr, als die Seite hielt (`revalidatePath` zeichnet die aktuelle Seite neu)“, Familie Behauptung statt Rechnung.
+
+Blockers: keine.
+
+Blocked tool calls: keine. Hinweis: Mit `git show HEAD:src/app/training/actions.ts > …/backend/actions-vorher.ts` habe ich die Fassung von efef2cb in den Scratch gelegt (Umleitung auf einen festen Dateinamen im Scratch), für die Vorher-Zählung der Runden.
+
+Scratch-Artefakte (`/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-9bs/backend/`):
+- dieser Bericht `backend-2.md`;
+- `mutanten-2.mjs`, `mutanten-2.json`, `mutanten-2-lauf.txt`;
+- `runden-vorher.mjs` und `actions-vorher.ts`;
+- `kopie2/` (Kopie für die Vorher-Zählung, mit der Aktionsdatei von efef2cb, `node_modules` als Symlink);
+- `lauf-1.txt` bis `lauf-3.txt` und `lauf-utc.txt`.
+
+`kopie/` aus backend 1 ist mit dem heutigen Stand überschrieben. Im Worktree liegen nur die vier geänderten Dateien (`git status`: `scripts/test-einheit-datum.mjs`, `src/app/training/actions.ts`, `src/lib/training/einheitDatum.ts`, `src/lib/training/entwuerfe.ts`). Es ist nichts committet; `src/components/**` und die Seiten habe ich nicht angefasst.

@@ -1,0 +1,6 @@
+-- Fingerabdruck von Schluesseln, Regeln, Rechten, Funktionen in public (ohne OIDs)
+select 'FK ' || md5(string_agg(x, ',' order by x)) from (select c.conrelid::regclass::text || c.conname || c.confrelid::regclass::text || c.conkey::text || c.confdeltype::text || c.condeferrable || c.condeferred as x from pg_constraint c where c.contype = 'f') a;
+select 'REGELN ' || md5(string_agg(x, ',' order by x)) from (select tablename || policyname || cmd || roles::text || coalesce(qual,'') || coalesce(with_check,'') as x from pg_policies where schemaname = 'public') a;
+select 'RECHTE ' || md5(string_agg(x, ',' order by x)) from (select c.relname || coalesce(c.relacl::text, '') as x from pg_class c where c.relnamespace = 'public'::regnamespace) a;
+select 'FUNKTIONEN ' || md5(string_agg(x, ',' order by x)) from (select p.oid::regprocedure::text || md5(p.prosrc) || p.prosecdef || coalesce(p.proconfig::text,'') || coalesce(p.proacl::text,'') as x from pg_proc p where p.pronamespace = 'public'::regnamespace) a;
+select 'KOMMENTARE ' || md5(string_agg(x, ',' order by x)) from (select coalesce(obj_description(c.oid, 'pg_constraint'), '') || c.conname as x from pg_constraint c where c.contype = 'f') a;

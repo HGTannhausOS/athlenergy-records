@@ -1,0 +1,101 @@
+Grundlauf test-einheit-datum.mjs: exit 0, FAIL 0
+B1 Datum ohne jede Bedingung gesetzt: exit 1, rot 16, vorhergesagt ja, wiederhergestellt true
+   FAIL I5 Athlet unter gestern verliert gegen den Betreuer unter heute: abgelehnt nach Regel 7
+   FAIL I5 Athlet unter gestern verliert gegen den Betreuer unter heute: geschrieben nur der Versuch, das Datum zu setzen (0 Zeilen)
+   FAIL I5 Athlet unter gestern verliert gegen den Betreuer unter heute: kein Satz, keine Notiz, keine Dauer, kein Maximalwert, keine Wahl, Beginne unberührt
+   FAIL I5 Athlet unter gestern verliert gegen den Betreuer unter heute: der Sieger unberührt (Datum, Sätze, Notiz, Dauer)
+   FAIL I5 Athlet unter gestern verliert gegen den Betreuer unter heute: nach der Absage nicht neu gezeichnet (Befund 5)
+   FAIL I5 Betreuer unter heute verliert gegen den Athleten unter gestern: abgelehnt nach Regel 7
+   FAIL I5 Betreuer unter heute verliert gegen den Athleten unter gestern: geschrieben nur der Versuch, das Datum zu setzen (0 Zeilen)
+   FAIL I5 Betreuer unter heute verliert gegen den Athleten unter gestern: kein Satz, keine Notiz, keine Dauer, kein Maximalwert, keine Wahl, Beginne unberührt
+B2 ohne is null (leer gelesen): exit 1, rot 14, vorhergesagt ja, wiederhergestellt true
+   FAIL I5 Athlet unter gestern verliert gegen den Betreuer unter heute: abgelehnt nach Regel 7
+   FAIL I5 Athlet unter gestern verliert gegen den Betreuer unter heute: geschrieben nur der Versuch, das Datum zu setzen (0 Zeilen)
+   FAIL I5 Athlet unter gestern verliert gegen den Betreuer unter heute: kein Satz, keine Notiz, keine Dauer, kein Maximalwert, keine Wahl, Beginne unberührt
+   FAIL I5 Athlet unter gestern verliert gegen den Betreuer unter heute: der Sieger unberührt (Datum, Sätze, Notiz, Dauer)
+   FAIL I5 Athlet unter gestern verliert gegen den Betreuer unter heute: nach der Absage nicht neu gezeichnet (Befund 5)
+   FAIL I5 Betreuer unter heute verliert gegen den Athleten unter gestern: abgelehnt nach Regel 7
+   FAIL I5 Betreuer unter heute verliert gegen den Athleten unter gestern: geschrieben nur der Versuch, das Datum zu setzen (0 Zeilen)
+   FAIL I5 Betreuer unter heute verliert gegen den Athleten unter gestern: kein Satz, keine Notiz, keine Dauer, kein Maximalwert, keine Wahl, Beginne unberührt
+B3 ohne eq (gesichert gelesen): exit 1, rot 2, vorhergesagt ja, wiederhergestellt true
+   FAIL I5 gesichert gelesen, zwischendurch anderes Datum: abgelehnt, nichts geschrieben
+   FAIL I5 … das Setzen war an das gelesene Datum gebunden (eq)
+B4 frische Regel 7 uebergangen: exit 1, rot 3, vorhergesagt ja, wiederhergestellt true
+   FAIL I5 Athlet unter gestern verliert gegen den Betreuer unter heute: abgelehnt nach Regel 7
+   FAIL I5 Betreuer unter heute verliert gegen den Athleten unter gestern: abgelehnt nach Regel 7
+   FAIL I5 gesichert gelesen, zwischendurch anderes Datum: abgelehnt, nichts geschrieben
+B5 0 Zeilen gilt als gesetzt: exit 1, rot 13, vorhergesagt ja, wiederhergestellt true
+   FAIL I5 Athlet unter gestern verliert gegen den Betreuer unter heute: abgelehnt nach Regel 7
+   FAIL I5 Athlet unter gestern verliert gegen den Betreuer unter heute: geschrieben nur der Versuch, das Datum zu setzen (0 Zeilen)
+   FAIL I5 Athlet unter gestern verliert gegen den Betreuer unter heute: kein Satz, keine Notiz, keine Dauer, kein Maximalwert, keine Wahl, Beginne unberührt
+   FAIL I5 Athlet unter gestern verliert gegen den Betreuer unter heute: der Sieger unberührt (Datum, Sätze, Notiz, Dauer)
+   FAIL I5 Athlet unter gestern verliert gegen den Betreuer unter heute: nach der Absage nicht neu gezeichnet (Befund 5)
+   FAIL I5 Betreuer unter heute verliert gegen den Athleten unter gestern: abgelehnt nach Regel 7
+   FAIL I5 Betreuer unter heute verliert gegen den Athleten unter gestern: geschrieben nur der Versuch, das Datum zu setzen (0 Zeilen)
+   FAIL I5 Betreuer unter heute verliert gegen den Athleten unter gestern: kein Satz, keine Notiz, keine Dauer, kein Maximalwert, keine Wahl, Beginne unberührt
+B6 nie freigeben: exit 1, rot 3, vorhergesagt ja, wiederhergestellt true
+   FAIL I5 Fehler nach dem Setzen, nichts gespeichert: Meldung „Nicht gespeichert“
+   FAIL I5 … Datum wieder leer (die Einheit sieht nicht trainiert aus)
+   FAIL I5 … freigegeben nur, solange dort noch dieses Datum steht
+B7 Freigabe ohne Bedingung auf das Datum: exit 1, rot 1, vorhergesagt ja, wiederhergestellt true
+   FAIL I5 … freigegeben nur, solange dort noch dieses Datum steht
+B8 freigeben, auch wenn nicht von hier gesetzt: exit 1, rot 8, vorhergesagt ja, wiederhergestellt true
+   FAIL E Lesefehler: nicht gespeichert, nichts geschrieben
+   FAIL E Lesefehler Sätze (getippt): nicht gespeichert, nichts geschrieben
+   FAIL E Lesefehler Notizen: nicht gespeichert, nichts geschrieben
+   FAIL E Lesefehler Maximalwerte vor dem Schreiben: nicht gespeichert, nichts geschrieben
+   FAIL E Lesefehler Maximalwerte nach der Wahl: teilweise gespeichert, danach kein Maximalwert
+   FAIL H Lesefehler Dauer und Anstrengung: nicht gespeichert, nichts geschrieben
+   FAIL I4 Einheiten-Plan, Datum scheitert: nicht gespeichert
+   FAIL I5 Datum vom anderen Gerät, dann Fehler: nicht freigegeben
+B9 freigeben, auch wenn am Datum geschrieben: exit 1, rot 5, vorhergesagt ja, wiederhergestellt true
+   FAIL I5 Fehler ohne Antwort: Datum bleibt
+   FAIL I5 … Meldung nennt das Datum als erledigt und den Rest als unbekannt
+   FAIL I5 erster Satz gespeichert, zweiter scheitert: Datum bleibt
+   FAIL I5 … Meldung
+   FAIL I5 … danach unter einem anderen Datum: Regel 7
+B10 ohne Antwort wie mit Antwort: exit 1, rot 2, vorhergesagt ja, wiederhergestellt true
+   FAIL I5 Fehler ohne Antwort: Datum bleibt
+   FAIL I5 … Meldung nennt das Datum als erledigt und den Rest als unbekannt
+B11 Marke vor dem Datum nie gesetzt: exit 1, rot 5, vorhergesagt ja, wiederhergestellt true
+   FAIL I5 Fehler ohne Antwort: Datum bleibt
+   FAIL I5 … Meldung nennt das Datum als erledigt und den Rest als unbekannt
+   FAIL I5 erster Satz gespeichert, zweiter scheitert: Datum bleibt
+   FAIL I5 … Meldung
+   FAIL I5 … danach unter einem anderen Datum: Regel 7
+B12 nach Absage doch neu zeichnen: exit 1, rot 2, vorhergesagt ja, wiederhergestellt true
+   FAIL I5 Athlet unter gestern verliert gegen den Betreuer unter heute: nach der Absage nicht neu gezeichnet (Befund 5)
+   FAIL I5 Betreuer unter heute verliert gegen den Athleten unter gestern: nach der Absage nicht neu gezeichnet (Befund 5)
+B13 nie neu zeichnen: exit 1, rot 2, vorhergesagt ja, wiederhergestellt true
+   FAIL I5 … nach dem Erfolg neu gezeichnet
+   FAIL I5 … nach dem Fehler neu gezeichnet
+B14 altes Setzen am Ende zusaetzlich: exit 1, rot 5, vorhergesagt ja, wiederhergestellt true
+   FAIL Einheiten-Plan: logged_date = Datum der Seite
+   FAIL I4 … logged_date bleibt gestern
+   FAIL I5 … das Datum genau einmal geschrieben (nicht noch einmal am Ende)
+   FAIL I5 … das Datum frisch gelesen, dann weiter (kein zweites Setzen)
+   FAIL I5 Runden je Speichern
+B15 Satz ohne Grenze: exit 1, rot 8, vorhergesagt ja, wiederhergestellt true
+   FAIL I1 Regel 7: gesichert 28., Anfrage 27.: abgelehnt
+   FAIL I1 Regel 7: gesichert 28., Anfrage 27., Betreuer: abgelehnt
+   FAIL I1 Regel 7: gesichert 27., Anfrage 28. (heute): abgelehnt
+   FAIL I4 Regel 7: gesichert heute, Athlet speichert unter gestern: abgelehnt
+   FAIL I5 Athlet unter gestern verliert gegen den Betreuer unter heute: abgelehnt nach Regel 7
+   FAIL I5 Betreuer unter heute verliert gegen den Athleten unter gestern: abgelehnt nach Regel 7
+   FAIL I5 gesichert gelesen, zwischendurch anderes Datum: abgelehnt, nichts geschrieben
+   FAIL I5 … danach unter einem anderen Datum: Regel 7
+B16 Setzen nur im Athletenweg: exit 1, rot 6, vorhergesagt ja, wiederhergestellt true
+   FAIL I5 Betreuer unter heute verliert gegen den Athleten unter gestern: abgelehnt nach Regel 7
+   FAIL I5 Betreuer unter heute verliert gegen den Athleten unter gestern: geschrieben nur der Versuch, das Datum zu setzen (0 Zeilen)
+   FAIL I5 Betreuer unter heute verliert gegen den Athleten unter gestern: kein Satz, keine Notiz, keine Dauer, kein Maximalwert, keine Wahl, Beginne unberührt
+   FAIL I5 Betreuer unter heute verliert gegen den Athleten unter gestern: der Sieger unberührt (Datum, Sätze, Notiz, Dauer)
+   FAIL I5 Betreuer unter heute verliert gegen den Athleten unter gestern: nach der Absage nicht neu gezeichnet (Befund 5)
+   FAIL I5 Runden je Speichern
+B17 vonHier nie gesetzt: exit 1, rot 5, vorhergesagt ja, wiederhergestellt true
+   FAIL I5 … Datum wieder leer (die Einheit sieht nicht trainiert aus)
+   FAIL I5 … freigegeben nur, solange dort noch dieses Datum steht
+   FAIL I5 … Meldung nennt das Datum als erledigt und den Rest als unbekannt
+   FAIL I5 … Meldung
+   FAIL I5 Freigeben scheitert: Datum bleibt, Meldung nennt es
+
+17 Mutanten, 0 anders als vorhergesagt
