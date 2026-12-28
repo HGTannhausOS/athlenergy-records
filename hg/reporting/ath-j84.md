@@ -10,6 +10,7 @@ Plan: `hg/implementation_plan/ath-j84.md` · Branch `task/ath-j84-konto-mit-eint
 
 - 28.12.2026 backend 1 (Saetze und 23503)
 - 28.12.2026 frontend 1 (Rueckfragen und Neuladen)
+- 28.12.2026 critical 1 (deep)
 
 ### Cross-agent adjustments
 
@@ -288,3 +289,79 @@ Blockers: none
 Blocked tool calls: none
 
 Reste im Scratch (`/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-j84/backend/`): `erwartung-backend-1.md`, `m1.txt` … `m9.txt`, der Ordner `mut/` (Kopien von `loeschen.ts`, `actionGuard.ts`, `db/schreiben.ts` und den beiden Aktionsdateien, heil und M1–M9; keine Schlüssel, keine Daten). Im Worktree nur die vier genannten Dateien, nichts committet.
+
+## Frontend report — ath-j84, Durchgang 1
+
+Did:
+- Fünf Rückfragetexte umgeschrieben, nur Wortlaut mit den vorhandenen `confirm`-Dialogen, keine neue Gestaltung:
+  - `src/components/players/PlayersManager.tsx` (EditModal, Knopf „Account löschen“)
+  - `src/components/hub/KadersettingManager.tsx` (Zeile des Athleten, „Löschen“)
+  - `src/components/teams/TeamsManager.tsx` (zweite Rückfrage der Mannschaft, „auch Athletenprofile“)
+  - `src/components/akte/AnamnesisTemplateBuilder.tsx` (Vorlage löschen)
+  - `src/components/akte/TestDefsManager.tsx` (Test löschen)
+- `KadersettingManager.tsx`: Nach `deletePlayerAsAT` lädt die Liste neu, wenn `r.ok` **oder** `r.zeile === "unbekannt"` (`onChange` = `router.refresh`). Wirft der Aufruf, wird er wie in `PlayersManager.kontoLoeschen` zu `{ ok: false, zeile: "unbekannt", message: "Ergebnis unbekannt. Bitte prüfen, was noch da ist." }`. Dafür kam `import type { LoeschErgebnis }` dazu. Die Meldung zeigt weiter `alert(r.message)`.
+- Typografische Anführungen: In den fünf Texten stand je ein ASCII-`"` als Schluss oder Anfang (`„…"`, `"…"`). Jetzt überall „…“.
+
+Why:
+- Seit 0167 lehnt die Datenbank das Löschen eines Kontos mit Einträgen in fremden Akten und einer benutzten Vorlage oder eines benutzten Tests ab (Regeln 1 bis 3). Die alten Texte versprachen das Gegenteil („Alle zugehörigen Daten gehen verloren“, „Bögen werden mit entfernt“).
+- „Deaktivieren“ steht nur dort im Text, wo der Bildschirm es kann (geprüft im Code):
+  - PlayersManager: nur Admin (`toggleActive` mit `requireAdmin`); der Knopf „Deaktivieren“ steht in beiden Listen (Athleten, Staff) desselben Bildschirms. Der Satz gilt also für jede Rolle der Liste.
+  - KadersettingManager: Athletiktrainer; der Knopf „Deaktivieren“ steht in derselben Zeile (`setPlayerActiveAsAT`).
+  - TeamsManager (nur Admin): kein Deaktivieren auf dem Bildschirm, darum **nicht** im Text. Der Satz der Meldung nach der Ablehnung (Backend, `EINTRAEGE_KONTEN`) sagt „Sie lassen sich deaktivieren statt löschen“; das geht in der Kontenliste.
+  - Vorlagen und Tests: Dort gibt es nichts zu deaktivieren; der Text sagt nur, was nicht gelöscht wird.
+- Die Mannschaftsfrage sagt zusätzlich „dann bleibt auch die Mannschaft bestehen“: gelesen in `mannschaftLoeschen` (`nachher.length > 0` → „Die Mannschaft bleibt bestehen“).
+- Kein neuer Baustein, keine neue Klasse, keine neue Schriftgröße (Ratsche `test-design` grün).
+
+### Texte vorher und nachher (für Gate B)
+
+| # | Bildschirm, Rolle | Vorher | Nachher |
+|---|---|---|---|
+| 1 | Konten (Admin), EditModal, „Account löschen“ | `Account "Name" endgültig löschen? Alle zugehörigen Daten gehen verloren.` | `Konto „Name“ endgültig löschen? Die eigenen Daten des Kontos gehen mit.` + Leerzeile + `Hat es Einträge in Athletenakten hinterlassen oder Vorlagen und Tests, die in Akten benutzt wurden, wird es nicht gelöscht. Dann bleibt „Deaktivieren“ in der Liste.` |
+| 2 | Kadersetting (Athletiktrainer), Zeile eines Athleten, „Löschen“ | `„Name" endgültig löschen? Alle Daten des Athleten (Training, Diagnostik, Monitoring, Verletzungsakte) werden unwiderruflich entfernt.` | `„Name“ endgültig löschen? Alle Daten des Athleten (Training, Diagnostik, Monitoring, Verletzungsakte) werden unwiderruflich entfernt.` + Leerzeile + `Hat er Einträge in anderen Athletenakten hinterlassen, wird er nicht gelöscht. Dann bleibt „Deaktivieren“.` |
+| 3 | Mannschaften (Admin), zweite Frage beim Löschen einer Mannschaft | `Auch ALLE Athletenprofile von „Name“ endgültig löschen – inkl. Logins, Trainings- und Gesundheitsdaten?` + Leerzeile + `OK = mitlöschen · Abbrechen = Athleten behalten (es folgt eine letzte Frage)` | gleiche erste Zeile, dann Leerzeile + `Konten mit Einträgen in Athletenakten werden nicht gelöscht; dann bleibt auch die Mannschaft bestehen.` + Leerzeile + `OK = mitlöschen · Abbrechen = Athleten behalten (es folgt eine letzte Frage)` |
+| 4 | Anamnese-Vorlagen (Physio, Athletiktrainer), „Löschen“ | `„Name" löschen? Bereits ausgefüllte Bögen dieser Vorlage werden mit entfernt.` | `Vorlage „Name“ löschen? Wurde sie schon für Bögen in Athletenakten benutzt, wird sie nicht gelöscht, und die Bögen bleiben erhalten.` |
+| 5 | Tests (Physio, Athletiktrainer), „Löschen“ | `„Name" löschen?` | `Test „Name“ löschen? Wurde er schon in Athletenakten erfasst, wird er nicht gelöscht, und die Ergebnisse bleiben erhalten.` |
+| 6 | Kadersetting, nach dem Löschen | Bei Fehler nur `alert(Text)`, die Liste blieb alt, auch bei „unbekannt“ (Netz, Zeitgrenze, kein Profil) | Bei Fehler `alert(Text)` wie vorher; bei `zeile: "unbekannt"` zusätzlich Neuladen der Liste; ein Wurf des Aufrufs wird zu „Ergebnis unbekannt. Bitte prüfen, was noch da ist.“ mit Neuladen |
+
+Nicht geändert, weil richtig: Erste und dritte Frage der Mannschaft (`Mannschaft „Name“ löschen?`, `Nur die Mannschaft … löschen? Die Athleten bleiben ohne Mannschaft.`), Vereinsfrage (löscht keine Konten, siehe Questions raised), Knopfbeschriftungen („Account löschen“ bleibt, siehe Questions raised).
+
+### Ablehnungsmeldungen auf den fünf Bildschirmen: werden sie ganz gezeigt?
+Gelesen im Quelltext, nicht im Browser gemessen. Keiner der Wege kürzt den Text (kein `truncate`, `line-clamp`, keine Höhenbegrenzung); `Feedback` bricht mit `break-words` um.
+
+| Bildschirm | Weg der Meldung | Befund |
+|---|---|---|
+| PlayersManager | `deleteAccount` → `LoeschErgebnis` → im Dialog `SchliessbareMeldung` über der Knopfzeile (scrollt ins Bild), bei „unbekannt“ und nach Schließen `FesteMeldung` | ganz, mit Schließen-Knopf |
+| TeamsManager | `deleteTeam` → `SchliessbareMeldung` an der Zeile, sonst `FesteMeldung` | ganz |
+| KadersettingManager | `alert(r.message)` | ganz (Browserdialog); kein Baustein dafür neu gebaut |
+| AnamnesisTemplateBuilder | `melde(() => deleteAnamnesisTemplate)` → `FesteMeldung` | ganz |
+| TestDefsManager | `melde(() => deleteTestDef)` → `FesteMeldung` | ganz |
+
+Grenze, ungemessen: `FesteMeldung` ist am unteren Rand fest (`max-w-md`, ohne Höhengrenze und ohne Scrollen). Die Mannschaftsmeldung nennt alle Namen; bei sehr vielen abgelehnten Konten kann sie höher werden als der Bildschirm. Das sah ich nicht gemessen; ob es vorkommt, zeigt die Messung des Leads. Als Befund unten.
+
+### Mechanische Suche nach weiteren Texten, die ein Löschen von Konten, Vorlagen oder Tests zusagen
+- `grep` über `src` nach `endgültig|unwiderruflich|werden mit entfernt|gehen verloren|Alle zugehörigen|mitlöschen|mit gelöscht|wird/werden gelöscht`: Treffer außer den fünf: `PlanList` (Pläne), `LiveExerciseManager` (Sätze), `UploadHistory` (Tracker-Werte), `offeneSeite.ts` (Kommentar). Keiner betrifft Konten, Vorlagen oder Tests.
+- `grep` nach `Account löschen|Konto löschen|Athlet löschen|Vorlage löschen|Test löschen` und nach Paaren (Konto|Account|Login|Profil|Vorlage|Test) neben (löschen|gelöscht|entfernt|entfernen): nur die Knopfbeschriftungen („Account löschen“ in PlayersManager, `title="Athlet löschen"` in Kadersetting) und fremde Fälle: `CmjErfassung`/`SubmaxErfassung` „Test entfernen“ (Messwert eines Athleten, keine Testdefinition), `ExercisesManager` (Übung, schon vor diesem Plan ehrlich formuliert), `TemplateEditor` „Template wirklich löschen?“ (Trainingsvorlage; `templates.owner_id` ist `set null`, nicht betroffen).
+- Alle `confirm(`-Treffer in `src` (nicht gezählt) nach Dateinamen und Text durchgesehen; Aufrufer der fünf Löschaktionen (`deleteAccount`, `deletePlayerAsAT`, `deleteTeam`, `deleteAnamnesisTemplate`, `deleteTestDef`) gesucht: genau die fünf Komponenten. `KaderStatusTable` „aus dem Kader entfernen“ deaktiviert nur und sagt es auch so.
+- Kein weiterer Text gefunden, der ein Löschen von Konten, Vorlagen oder Tests zusagt.
+
+Evidence:
+- `npx tsc --noEmit`: keine Ausgabe, Exit 0.
+- `node scripts/check.mjs loeschen`: „GRUEN – tsc und 1 Testskripte (7.6 s)“.
+- `node scripts/check.mjs design`: „GRUEN – tsc und 2 Testskripte (11.5 s)“.
+- Filter der Skripte, die diese Dateien lesen oder alle Komponenten durchsuchen, je „GRUEN“: `passwort` (1), `sicherheit` (1), `akte` (3), `staff-zuordnung` (1), `tote-namen` (1), `actionguard` (1), `fehlerseite` (1), `navigation` (1). Welche Skripte `src/components` durchlaufen, fand ich mit `grep` nach `recursive`, `walk`, `components`; nicht gelaufen sind die übrigen aus dieser Trefferliste (`belege`, `selectall`, `plausibel`, `analyse-rechte`, `entwurf-verdrahtung`, `slot-stand`, u. a.): Ich halte sie für unberührt, weil meine Texte keine Zahlen, kein `.in(`, keine Namen aus ihren Listen enthalten; das ist **nicht gemessen**.
+- `scripts/stack-env.sh npx next build`: Exit 0 („Compiled successfully“, 72 Seiten). First Load JS der berührten Routen: `/admin/players` 104 kB, `/admin/teams` 94,6 kB, `/hub/kadersetting` 95,2 kB, `/physio/anamnese-vorlagen` 93,1 kB, `/physio/tests` 94,6 kB. Einen Vorher-Wert habe ich nicht gemessen; die Änderung ist Text und ein `import type`, also ohne Bündelwirkung.
+- Nicht gelaufen, wie verlangt: Browser, Datenbank, ganze Suite (`check.mjs` ohne Filter). Dass die Texte auf dem Gerät lesbar umbrechen (`confirm` ist ein Browserdialog), sieht erst der Lead. Kein Test prüft die Texte selbst: `test-loeschen.mjs` liest das Backend, nicht die Komponenten. Die Komponenten-Texte sind also **ohne Gegenprobe**; die Texte in der Tabelle oben sind ihr Beleg.
+
+Questions raised:
+- **Wortlaut der Mannschaftsmeldung (Backend, HG bestätigen):** „Sie lassen sich deaktivieren statt löschen.“ Der Admin liest ihn im Teams-Bildschirm, auf dem es kein „Deaktivieren“ gibt; gemeint ist die Kontenliste. Ich habe `loeschen.ts` nicht angefasst (nicht mein Pfad).
+- **Knopf „Account löschen“ in PlayersManager:** Die Rückfrage sagt jetzt „Konto“, die Knopfbeschriftung und die Meldung danach „Konto“/„Account“ gemischt. Ich habe den Knopf nicht umbenannt (Beschriftung, kein Satz zur Zusage). Lead entscheidet.
+- **Vereinsfrage in TeamsManager (Z. 507):** `Verein "Name" inkl. aller Mannschaften löschen? …` enthält ein ASCII-`"` und ist sonst richtig (`vereinLoeschen` löscht keine Konten). Nicht geändert, weil nicht Teil dieses Auftrags. Als Befund-Vorschlag unten.
+- **Befund, Klasse h (Vorschlag):** `FesteMeldung` hat keine Höhengrenze und kein Scrollen; die Sammelmeldung einer Mannschaft mit vielen abgelehnten Konten kann höher werden als der Bildschirm. Files: `src/components/Feedback.tsx`. Size: S. Vermutung, nicht gemessen.
+- **Befund, Klasse h (Vorschlag), schon vorher da:** `KaderStatusTable` sagt „Ein Admin kann ihn bei Bedarf wieder aktivieren“; der Athletiktrainer kann das selbst (`setPlayerActiveAsAT` in `KadersettingManager`). Files: `src/components/hub/KaderStatusTable.tsx:35`. Size: S. Nicht geprüft, ob die Kader-Ansicht ihn danach noch zeigt.
+- Datenschutz: keine neue Sorge; die Texte nennen keine Gesundheitswerte und keine Namen außer dem des Kontos, das der Admin selbst gewählt hat.
+
+Blockers: none
+
+Blocked tool calls: none
+
+Reste: Im Worktree geändert sind nur die fünf Komponenten (`git status`: fünf `M`). `next build` hat `.next/` im Worktree erzeugt (vom Projekt erzeugt, nicht von mir entfernt). Nichts committet. Im Scratch liegt nur dieser Bericht.
