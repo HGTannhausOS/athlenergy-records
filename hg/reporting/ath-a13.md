@@ -398,3 +398,7 @@ Blockers: none
 Blocked tool calls: none (keiner meiner Aufrufe wurde abgelehnt). Ein Hinweis zur Genauigkeit: Den Kopfteil von `SignOutForm.tsx` habe ich einmal per `python3`-Heredoc in einem Bash-Aufruf geschrieben statt mit Edit/Write; er lief ohne Beanstandung, steht hier der Vollständigkeit halber.
 
 Hinterlassenes: `test-middleware-abmelden.mjs` legt bei jedem Lauf einen Ordner `middleware-abmelden-*` im Temp-Verzeichnis des Systems an (Storage 1 hat es genannt); mein Lauf hat einen weiteren hinterlassen, nicht entfernt (`rm` nicht erlaubt). Im Worktree liegen nur die neun geänderten Dateien (`git status`: `scripts/test-entwurf-ablauf.mjs`, `scripts/test-entwurf-verdrahtung.mjs`, `src/app/auth/signout/route.ts`, `src/components/SignOutForm.tsx`, `src/components/entwuerfe/{Waechter.tsx,ablauf.ts,schreiber.ts,speicher.ts,texte.ts}`), keine neuen Dateien.
+
+
+### Review Runde 2
+An 5504613: concerns, 0 a, 4 h, alle im Diff. Voller Bericht: `evidence/ath-a13/critical-2.md`. Ein kleiner Durchgang (Frontend 3), vom Lead am Diff geprueft, keine Runde 3.
