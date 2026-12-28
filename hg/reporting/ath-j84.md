@@ -18,7 +18,7 @@ Plan: `hg/implementation_plan/ath-j84.md` · Branch `task/ath-j84-konto-mit-eint
 
 ### Cross-agent adjustments
 
-- Critical 1: Kriterium 6 gilt nur fuer Athleten- und unbekannte Konten. Fuer Betreuerkonten kann eine Athletin eine revoke-Zeile anlegen; der Teil wird gestrichen, weil die Zustaendigkeitspruefung (0133) im Fahrplan nach 0167 kommt. Rest als Befund ath-as7.
+- Critical 1: Kriterium 6 gilt nur fuer Athleten- und unbekannte Konten. Fuer Betreuerkonten kann eine Athletin eine revoke-Zeile anlegen; der Teil wird gestrichen, weil die Zustaendigkeitspruefung (seit 0141) mit den Rechten des Aufrufers laeuft und hier eine eigene Huelle braeuchte (berichtigt nach critical 2; zuerst stand hier 0133). Rest als Befund ath-as7.
 - Critical 1, Verstoss: `grep -l` auch ueber `angriffe.mjs`, Ausgabe nur Dateinamen.
 - Storage 1, Verstoss: ein grep ueber die ganze `angriffe.mjs`; Ausgabe laut Bericht nur Ausdruecke, kein Wert. Waechter-Ablehnung wegen `=>` in `node -e`: dieselbe Aenderung per Edit in der eigenen Scratch-Datei.
 
