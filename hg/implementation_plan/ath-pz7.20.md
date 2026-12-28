@@ -28,6 +28,7 @@ Ein begonnenes Training geht nicht verloren, weil ein Betreuer gleichzeitig plan
    RLS an. Lesen: der Athlet und `can_manage_player`. Anlegen und Ändern (`using` und `with check`): nur der Athlet, nur eine Übung ohne Warm-up aus seinem eigenen Plan. Löschen: nur der Athlet. Rechte ausdrücklich, `anon` und PUBLIC nichts.
 2. **0163**, eigene Datei nach 0157: `block_week_cells`, letzte Fassung wörtlich, dazu die Angabe „begonnen“ (Regel 4), mit Vorprüfung auf den Rumpf aus 0157. Laufzeit für einen ganzen Block vorher und nachher. Fahrplan: nach jedem erneuten 0157 noch einmal.
 3. `angriffe.mjs`: fremder Athlet, fremde Übung, Warm-up, Betreuer legt an → abgewiesen; `gemeldet_am` vom Gerät gesetzt → bleibt heute; Betreuer der Mannschaft liest, fremde Mannschaft nicht (mit Zeile in der fremden Mannschaft); Abschnitt 8 um die neue Quelle.
+5. **Nächtliches Löschen** (HG 28.12.2026: „Ja, jede Nacht löschen (Recommended)“, ath-diw): Ein Auftrag mit `pg_cron` nach dem Muster von 0159 entfernt jede Nacht nach Mitternacht (Berlin, Sommer- und Winterzeit) alle Beginne vor heute. Teil von 0162, die noch nirgends eingespielt ist.
 4. Rückwege für beide Dateien, `docs/grosses-update.md`, neue Tabelle in `scripts/datenschutz/pruefe.mjs`.
 ### Backend
 1. Regel `begonneneUebungen(…)` als reine Funktion in `lib/training/` mit Test (Regel 1).

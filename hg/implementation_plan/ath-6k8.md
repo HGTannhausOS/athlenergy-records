@@ -4,10 +4,10 @@
 Trainer und Admin tragen über die Schnittstelle nur noch ein, was die App ihnen anbietet. Drei Stellen sind heute weiter als die App (H1 bis H3 der Planprüfung ath-pow).
 
 ## Context
-- **HG 28.12.2026:** „Ja, eigene Aufgabe (Recommended)“, Trainer und Admins über die Schnittstelle nur, was die App anbietet. Gate A dieses Plans liegt bei HG (nicht im Nachtauftrag).
+- **HG 28.12.2026:** „Ja, eigene Aufgabe (Recommended)“, Trainer und Admins über die Schnittstelle nur, was die App anbietet. Gate A: „Freigeben (Recommended)“, 28.12.2026.
 - `evidence/ath-pow/planpruefung-1.md`, H1 bis H4: Herkunft, mit Zeilen.
 - **Planprüfung 1** (deep: 2 b, 8 h), `evidence/ath-6k8/planpruefung-1.md`: eingearbeitet. Dort stehen die Zeilenangaben, die SQL-Vorschläge und die vollständige Liste der Schreiber.
-- **Maßstab:** was die Server-Aktionen der App erlauben (wie `can_plan_team` in 0158). Eine Erfassungsseite hat der Admin nicht, seine Aktionen nehmen ihn aber an. **Frage H-A an HG:** Behält der Admin die Messwerte? Empfehlung: ja.
+- **Maßstab:** was die Server-Aktionen der App erlauben (wie `can_plan_team` in 0158). Eine Erfassungsseite hat der Admin nicht, seine Aktionen nehmen ihn aber an. **HG 28.12.2026 (Gate A):** Der Admin behält die Messwerte.
 - `0161_physio_traegt_nicht_ein.sql` (ath-pow): `can_enter_player`, von 12 Schreibregeln und zwei Funktionen gefragt. Muster für Vorprüfung, Selbstprüfung, Rückweg und Abfragen.
 - `src/lib/auth/teamZugangServer.ts` (`darfTeam`) und `src/lib/auth.ts` (`requireManager`, `requireAthleticTrainer`): was die App erlaubt. Vor dem Übersetzen wörtlich zitieren (Skill `migration`).
 - **Was die App erlaubt, gelesen am 28.12.2026:**
