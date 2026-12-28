@@ -187,3 +187,8 @@ Sie findet damit fehlende Rechteprüfungen, fehlenden `search_path` und verloren
 Nichts in der App und keine Migration ändert sich; künftig gilt: `alter function` ist gesperrt, neue Hilfsfunktionen brauchen einen Listeneintrag mit Grund.
 Questions raised: none. Hinweis: `test-belege.mjs` und `test-migrations.mjs` laufen grün (442 Prüfungen, 161 Migrationen; unbelegt 0 von 61).
 Blocked tool calls: none
+
+
+### CI (lokaler Ersatz, GitHub startet keine Laeufe)
+An f63b5c4, 28.12.2026: `tsc` Exit 0; alle Testskripte in drei Teilen, 0 rot; `next build` Exit 0. Keine Migration. Der Zweig steht auf ath-pow (2d63422).
+Bereit fuer Gate B, nach ath-pow.
