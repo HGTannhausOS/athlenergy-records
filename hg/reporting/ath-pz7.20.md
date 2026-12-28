@@ -774,3 +774,42 @@ Dateien dieses Durchgangs: `src/components/training/beginnWarteschlange.ts`, `sc
 Für den Tracker (der Lead schreibt): F1 und F2 sind in dieser Aufgabe behoben, F3 als Grenze im Kopf benannt. Neuer Befund-Vorschlag: die oben genannten weiteren Texte, h, `group:sperre-wortlaut`, Size M.
 
 Lead: Befund ath-dek für die übrigen Texte. Beschreibungen über dem Knopf bleiben mit drin.
+
+### Documentation
+
+## Documentation report — ath-pz7.20
+
+Did:
+- `ARCHITEKTUR.md`:
+  - Neue Zeile „Welche Übung hat der Athlet heute begonnen … und was darf das Gerät melden?“ (nach der Zeile zur Sperre): `lib/training/beginn`, Tabelle `training_starts`, `beginnServer`, `beginnRoute`, `components/training/beginnWarteschlange` (Zeitpunkte, Reihenfolge, Verfall nach 5 Minuten, Verlassen mit `keepalive`), nächtliches Löschen (`training_starts_loeschen`, pg_cron-Auftrag `beginne_loeschen`), `block_week_cells.begonnen`, Tests, benannte Grenzen.
+  - Zeile `lib/blocks/belegung`: Beginn als vierte Quelle in `erfasst`, `beginneVonHeute` als einziger Leser, `planSperre`/`planSperreAus`, `uebungsSperre`, `katalogUebungSperre`, `nichtGeaendertBei(…, nurBegonnen, einzeln)`, `beginnSatz`, `dayHasLogs` mit Grund (`Sperrgrund`), Grenzen (ohne Netz keine Sperre; Zeile, die der Server nicht speichert, sperrt bis Mitternacht), Invariante auf vier Quellen.
+  - Zeile `einheitDatum` (`heuteTrainierbar`), Zeile `tauschePlanUebung`, Zeile Zelle/Matrix (`begonnen`), Zeile `lib/training/entwuerfe` (`abweichungenDerUebungen`).
+- `docs/aenderungen.md`: eine Zeile (28.12., schließt ath-kay und ath-diw) mit Wirkung, Wortlaut der Absagen, was frei bleibt, Grenzen, Migrationen 0162 (vor dem Code, bricht ohne pg_cron ab) und 0163 (nach dem Code).
+- `docs/datenschutz/gesundheitsdaten.md`: Zeile `training_starts` (storage hatte sie angelegt) in der Lebensdauer geschärft: kürzer als zwei Tage, höchstens 26 h 05 min.
+- `docs/training-funktionen.md`: ein Absatz nach dem Entwurf im Gerät (melden, zurücknehmen, ohne Netz keine Sperre).
+- `docs/fehlerarchiv.md`: keine Zeile. Die Berichte zeigen keine Panne in ausgelieferten Fassungen: Der search_path-Befund und die zu strenge Selbstprüfung (bypassrls) wurden vor der Auslieferung durch Messung gefunden; passende Zeile wäre sonst „Behauptung statt Rechnung“.
+- `docs/grosses-update.md`: nicht angefasst.
+
+Why:
+- Diff und Berichte; Namen mit `grep` gegen `src/lib`, `src/components` geprüft (alle genannten Funktionen und Konstanten existieren). Zahlen aus den Berichten: 500 ms, 5 min (300 000 ms), 10 s, 5 s, 100, 8 192, 26 h 05 min (storage 2, gerechnet), 798 Proben (786 + 12), 726 vorher, 1 476 Zellen. Aussagen zur echten Datenbank nur als Vermutung mit Abfrage (pg_cron, Zeitzone).
+
+Checks:
+- `node scripts/test-migrations.mjs`: OK – 467 Prüfungen grün (164 Migrationen).
+- `node scripts/test-belege.mjs`: ok – unbelegt 0 von 61 Quellenangaben.
+
+Left for the lead:
+- Beads: ath-kay und ath-diw nach Gate B als `fixed → ath-pz7.20` schließen; Befunde laut Berichten (Laufzeit der Leseregel, Wortlaut ath-dek, Lint ath-0fy, ath-cbe).
+- Nichts weiter markiert (kein Statuswort geschrieben).
+
+Task summary (draft for the user):
+- Sobald ein Athlet bei einer Übung etwas einträgt, können Betreuer diese Übung nicht mehr entfernen oder tauschen und ihren Tag nicht leeren, bis gespeichert oder verworfen wird, spätestens bis Mitternacht.
+- Absagen nennen Grund und Ausweg; der Block zeigt begonnene Zellen als belegt. Nicht begonnene Übungen bleiben änderbar.
+- Zum Klicken: Athlet am iPhone in `/training` etwas eintippen, Athletiktrainer am iPad quer in `/admin/plans` Übung entfernen versuchen; dann speichern oder verwerfen und erneut.
+- Grenzen: ohne Netz keine Sperre; Eintrag, den der Server nicht speichert (nur Gewicht „0“), sperrt bis Mitternacht.
+- Migrationen: 0162 vor dem Code (braucht pg_cron, sonst Abbruch), 0163 nach dem Code.
+
+Questions raised:
+- Keine Widersprüche zu Architekturdokumenten. `docs/grosses-update.md` habe ich nicht Satz für Satz geprüft; ein falscher Satz ist mir nicht aufgefallen. Zeile 90 („lokal auf dem Stand nach 0164 ohne 0162 eingespielt“) ist beim Überfliegen schwer lesbar, nicht als falsch erkannt.
+- `ARCHITEKTUR.md` nennt in der neuen Zeile, dass das Gerät an einem heute nicht trainierbaren Tag nicht meldet; durchgesetzt wird das serverseitig (`meldbareUebungen` → `abgelehnt`), die Seite fragt es nur beim wiederhergestellten Entwurf.
+
+Blocked tool calls: none
