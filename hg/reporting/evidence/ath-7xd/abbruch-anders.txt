@@ -1,0 +1,23 @@
+=== 0169 mit Einstellung auf eine andere Funktion ===
+BEGIN
+ALTER ROLE
+--- Einstellung an authenticator in dieser Transaktion:
+ db |                 einstellung                 
+----+---------------------------------------------
+ 0  | pgrst.db_pre_request=public.andere_pruefung
+
+--- Kopie von 0169 ohne begin/commit:
+SET
+ERROR:  0169 abgebrochen, nichts geaendert: Die Einstellung an authenticator zeigt nicht auf public.zugang_pruefen (pgrst.db_pre_request=public.andere_pruefung). Meldung an mich.
+CONTEXT:  PL/pgSQL function inline_code_block line 18 at RAISE
+ERROR:  current transaction is aborted, commands ignored until end of transaction block
+ERROR:  current transaction is aborted, commands ignored until end of transaction block
+ERROR:  current transaction is aborted, commands ignored until end of transaction block
+ERROR:  current transaction is aborted, commands ignored until end of transaction block
+ERROR:  current transaction is aborted, commands ignored until end of transaction block
+ERROR:  current transaction is aborted, commands ignored until end of transaction block
+ERROR:  current transaction is aborted, commands ignored until end of transaction block
+ERROR:  current transaction is aborted, commands ignored until end of transaction block
+ERROR:  current transaction is aborted, commands ignored until end of transaction block
+--- aeussere Transaktion:
+ROLLBACK

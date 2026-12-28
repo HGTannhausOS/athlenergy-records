@@ -1,0 +1,20 @@
+      proname      |              rumpf               |                                                      merkmale                                                       
+-------------------+----------------------------------+---------------------------------------------------------------------------------------------------------------------
+ zugang_abgelaufen | 324f01071488afeba4069835f33a6708 | postgres | false | i | {postgres=X/postgres}
+ zugang_pruefen    | 529a7ab3e0ba630e2717ed414e279556 | postgres | true | s | {search_path=public} | {postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}
+
+      proname      |                     ausfuehren                     | public_darf 
+-------------------+----------------------------------------------------+-------------
+ zugang_abgelaufen | postgres,supabase_admin                            | f
+ zugang_pruefen    | authenticated,postgres,service_role,supabase_admin | f
+
+ db |                einstellung                 
+----+--------------------------------------------
+ 0  | pgrst.db_pre_request=public.zugang_pruefen
+
+ version |           name           
+---------+--------------------------
+ 0167    | konto_mit_eintraegen
+ 0168    | deaktiviert_liest_nichts
+ 0169    | abgelaufen_liest_nichts
+

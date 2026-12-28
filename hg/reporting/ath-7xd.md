@@ -11,6 +11,7 @@ Plan: `hg/implementation_plan/ath-7xd.md` · Branch `task/ath-7xd-abgelaufen-lie
 - 28.12.2026 storage 1 (0169, HTTP-Probe, Abschnitt 0b, Fahrplan)
 - 29.12.2026 critical 1 (deep)
 - 29.12.2026 backend 3 (Pflichtliste der Falldatei), storage 2 (Fahrplan-Sätze, Abbruch ohne Einstellung, Auslöser-Abfrage)
+- 29.12.2026 critical 2 (standard, nur die Korrekturen), docs 1
 
 ### Cross-agent adjustments
 - HG 28.12.2026, Gate A: „Freigeben (Recommended)“; Widerruf für gesperrte Konten als eigene Aufgabe ath-e3y direkt danach.
@@ -453,3 +454,57 @@ Blockers: none
 Blocked tool calls: none. Nichts verweigert. Ein Zug endete mit einem API-Verbindungsfehler, nicht durch einen Wächter. Danach habe ich den Streich-Lauf und den Bericht vollständig nachgeholt.
 
 Liegt in scratch (nicht von mir gelöscht): `streiche-je-einen-fall.mjs`, `faelle-kopie.json` (zuletzt mit gestrichenem „Neujahr 00:30“ beschrieben). Im Worktree liegt nichts von mir außer der Änderung am Testskript.
+
+## Storage report — ath-7xd (Storage 2: Critical-Runde 1, Befunde 1, 2, 4, 6)
+
+Did:
+- **Befund 1** (`docs/grosses-update.md`), drei Stellen:
+  - 0168-B: „Ein zweiter Lauf meldet dasselbe und ändert nichts“ gilt jetzt nur noch vor 0169. Neu steht dort, dass ein Lauf nach 0169 still den Rumpf ohne Frist zurückschreibt und dieselbe Meldung ausgibt (lokal über HTTP belegt, storage 1 `probe-0168-nach-0169.txt`). Danach kommen 0168-C, **0169 noch einmal und 0169-C**, Spalte `rumpf` danach 0169.
+  - 2.6, Zeile 0168: angehängt: „Nach 0169 heißt „0168 erneut“: 0168, 0168-C, dann 0169 noch einmal und 0169-C“, mit Grund und Abfrage `0168-einstellung`/`rumpf`.
+  - Abschnitt „0168“, Rückweg-Absatz: Diese Stelle führt ebenfalls zu einem erneuten 0168, nämlich zum Wiedereinschalten nach dem Rückweg. Sie sagte bisher nur „öffnet ath-wam wieder“. Neu: „nach 0169 auch ath-7xd. Wieder einschalten: 0168 mit 0168-B und 0168-C, und war 0169 eingespielt, danach 0169 noch einmal und 0169-C“.
+  - Die übrigen Stellen der Datei habe ich mit `grep -n 0168` durchgesehen. Den Hinweis trugen schon: 2.1 (Zeile 0169), 2.1-Absatz zu 0169, 2.5 (Satz unter der Reihenfolge und Haken 0169), 2.6-Absatz „Ein erneutes 0168 nach 0169 ist kein Rückweg …“, Reihenfolge im Abschnitt „0169“, 0168-C (`rumpf`) und „Regelmäßig“. Nicht zu einem erneuten 0168 nach 0169 führen: der Notfall oben (nur der Rückweg, dann Meldung), 0168-B „lock timeout: noch einmal ausführen“ (der abgebrochene Lauf hat nichts geändert, und der neue Satz gilt für jeden Lauf), 0169-B „erst 0168“ (danach folgt 0169 ohnehin), die Schritt-1-Tabelle (0168 true → Halt, nicht erneut einspielen) sowie Absätze, die nur Geprobtes beschreiben (2., „0168 kam danach dazu“).
+- **Befund 2** (0169-C, Schritt mit dem Testkonto):
+  - Die falsche Erklärung ist ersetzt. **`/expired` ohne die Zeile heißt: Die Datenbank hat nicht gesperrt**, 0169 wirkt an der Schnittstelle nicht. Dazu steht der Grund: Die App liest zuerst das eigene Profil. Sperrt die Datenbank, scheitert dieses Lesen mit PT403, und genau dann schreibt die App die Zeile. Nur wenn das Lesen gelingt, prüft sie das Datum selbst und leitet ohne Zeile um. Mögliche Ursachen: anderer Rumpf (0168 erneut, Rückweg 0169) oder eine Einstellung, die PostgREST nicht geladen hat.
+  - Die Handlung bleibt: Abfrage `0168-einstellung` und 0169-C an mich, **kein** Rückweg, weil der Stand dann der vor 0169 ist und die App weiter selbst sperrt.
+  - Bei der erwarteten Zeile steht jetzt: „lokal mit 0169 so: Die Zeile kam beim Browserlauf des Leads am 29.12.2026“ (Bericht, „### Device check“, 12-mal gezählt).
+  - Verwaltung: Statt „ungeprüft“ steht jetzt „im Code gelesen: Das Datumsfeld der Verwaltung hat kein `min`, und die Aktion schreibt den Wert ungeprüft; im Browser ungeprüft“.
+  - Selbst nachgelesen: `src/components/players/PlayersManager.tsx:781-786` (`type="date"`, kein `min`), `src/app/admin/players/actions.ts:254` und `:326` (Wert aus dem Formular ohne Prüfung in `access_until`), `src/lib/auth.ts:27-40` (Profil lesen, `eigenesProfil` → „gesperrt“ → `/expired`) und `:73` (`kontoGesperrt` erst nach gelungenem Lesen), `src/lib/auth/zugangGesperrt.ts:48, 58` (Protokollzeile nur bei PT403 und 403). `grep access_until|expired|PT403` in `src/middleware.ts` und `src/lib/supabase/middleware.ts`: kein Treffer.
+- **Befund 4**: Der Abbruch von 0169 ist lokal gelaufen und zurückgerollt, zweimal (siehe Evidence). Gebaut sind die Probedateien per Skript `pass2/baue-abbruch.mjs`. Es entfernt genau die Zeilen 174 (`begin;`) und 554 (`commit;`) aus 0169 und bricht ab, wenn es nicht genau je eine findet. `diff` gegen 0169 zeigt nur diese beiden Zeilen und den Rahmen.
+- **Befund 6**: Die Abfrage `0169-ausloeser` steht jetzt in 0169-A, nach `0169-vorher`, im Wortlaut von critical. Erwartet wird genau eine Zeile, `cycle_freigaben_profile_wechsel` mit ihrer vollen Definition (lokal so). Halt, wenn eine weitere Zeile steht oder diese anders lautet. Ob auf der echten Datenbank weitere stehen, ist als unbekannt benannt.
+- Nicht geändert: 0168, 0169, Rückwege, `zugang.mjs`, `angriffe.mjs`; kein Reset, keine Migration. `git status --short`: nur `M docs/grosses-update.md` (+45 −9 Zeilen laut `git diff --stat`).
+
+Why:
+- Befund 1: Plan Regel 7 verlangt den Hinweis an jeder Stelle, die zu 0168 führt. Der Rückweg-Absatz im Abschnitt „0168“ ist so eine Stelle, denn wer nach dem Notfall wieder einschaltet, spielt 0168 neu ein.
+- Befund 2: Die Handlung war richtig, die Erklärung nicht. Eine falsche Erklärung lässt HG eine wirkungslose Sperre für wirksam halten.
+- Befund 6: Die Abfrage steht vor 0169-B, weil das Probe-Update in 0169-B auf der echten Datenbank läuft. Ein fremder Auslöser würde dort mitlaufen, auch wenn alles zurückgerollt wird.
+
+Interface: unverändert. Kein Schema, keine Funktion, kein Recht geändert. `zugang_pruefen()` und `zugang_abgelaufen(text, date, date, date, timestamptz)` wie in storage 1.
+
+Evidence (Dateien in `/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-7xd/storage/pass2/`):
+- **Zustand vorher** (`zustand-vorher.txt`, Abfrage `../sql/zustand.sql` aus storage 1):
+  - `zugang_pruefen` Rumpf `529a7ab3…`, `postgres | true | s | {search_path=public} | {postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}`.
+  - `zugang_abgelaufen` `324f0107…`, `{postgres=X/postgres}`.
+  - Einstellung `0 | pgrst.db_pre_request=public.zugang_pruefen`.
+  - Migrationen 0167, 0168, 0169 eingetragen.
+- **Abbruch ohne Einstellung** (`abbruch-ohne.sql` / `.txt`):
+  - `BEGIN`, `ALTER ROLE`; die Einstellung ist in der Transaktion leer (keine Zeile).
+  - Dann `SET` (lock_timeout) und `ERROR: 0169 abgebrochen, nichts geaendert: An authenticator steht keine Einstellung pgrst.db_pre_request (0168 fehlt oder ihr Rueckweg lief). …`, `CONTEXT: … inline_code_block line 14 at RAISE`.
+  - Die übrigen 9 Anweisungen der Kopie: `current transaction is aborted` (mit `grep -c` gezählt). Dann `ROLLBACK`.
+  - Der Wurf kommt in der Vorprüfung, vor jeder DDL.
+- **Abbruch mit Einstellung auf eine andere Funktion** (`abbruch-anders.sql` / `.txt`, `alter role authenticator set pgrst.db_pre_request = 'public.andere_pruefung'`):
+  - In der Transaktion steht `0 | pgrst.db_pre_request=public.andere_pruefung`.
+  - Dann `ERROR: 0169 abgebrochen, nichts geaendert: Die Einstellung an authenticator zeigt nicht auf public.zugang_pruefen (pgrst.db_pre_request=public.andere_pruefung). Meldung an mich.`, `line 18 at RAISE`.
+  - 9 Anweisungen abgewiesen (gezählt), `ROLLBACK`.
+- **Zustand nachher** (`zustand-nachher.txt`): `diff zustand-vorher.txt zustand-nachher.txt` ohne Ausgabe. Einstellung, Rumpf und Merkmale beider Funktionen, Ausführrecht je Rolle und Eintrag in `schema_migrations` sind wie vorher. Damit ist auch gemessen, was critical als Konvention angab: `alter role … reset/set` läuft in der Transaktion mit und geht mit `rollback` zurück.
+- **Auslöser auf `profiles`** (`ausloeser.sql` / `.txt`, Abfrage unverändert): genau eine Zeile, `cycle_freigaben_profile_wechsel | CREATE TRIGGER cycle_freigaben_profile_wechsel AFTER UPDATE OF team_id, club_id, role ON public.profiles FOR EACH STATEMENT EXECUTE FUNCTION cycle_freigaben_aufraeumen()`. Gegen das Repo geprüft: Über alle Migrationen gegrept, steht nur in 0133 ein Auslöser auf `profiles`. Die anderen `create trigger` hängen an `auth.users`, `physio_appointments`, `training_starts`, `staff_teams` und `friendships`.
+- **Checks**:
+  - `node scripts/check.mjs migrations` → `GRUEN – tsc und 1 Testskripte (5.5 s)`.
+  - `node scripts/check.mjs zugang-gesperrt` → `GRUEN – tsc und 1 Testskripte (5.8 s)`. Gelaufen, weil dieses Skript den Fahrplan ebenfalls liest (`grep grosses-update scripts`).
+- Fünf Aufrufe `docker exec -i supabase_db_athlenergy psql -X -U postgres -d postgres < <Datei im Scratch> > <Datei im Scratch>`: Zustand vorher, Abbruch ohne, Abbruch anders, Zustand nachher, Auslöser. Nur für die Punkte 3 und 4, keiner abgelehnt.
+- Nicht gelaufen: der Abbruch über den SQL-Editor des Dashboards (nicht erreichbar), HTTP-Proben (nichts geändert, was PostgREST sieht), `next build` und Browser (nur der Fahrplan ist geändert).
+
+Questions raised: none.
+
+Blockers: none.
+
+Blocked tool calls: none. Neu im Scratch-Ordner liegen von mir: `pass2/` mit `baue-abbruch.mjs`, `abbruch-ohne.sql`, `abbruch-anders.sql`, `ausloeser.sql` und den fünf `.txt`-Ausgaben. Den Worktree habe ich nur in `docs/grosses-update.md` geändert.

@@ -1,0 +1,22 @@
+=== 0169 ohne Einstellung ===
+BEGIN
+ALTER ROLE
+--- Einstellung an authenticator in dieser Transaktion:
+ db | einstellung 
+----+-------------
+
+--- Kopie von 0169 ohne begin/commit:
+SET
+ERROR:  0169 abgebrochen, nichts geaendert: An authenticator steht keine Einstellung pgrst.db_pre_request (0168 fehlt oder ihr Rueckweg lief). Ohne sie wirkt 0169 nicht: erst 0168 (Fahrplan, Abschnitt 0168).
+CONTEXT:  PL/pgSQL function inline_code_block line 14 at RAISE
+ERROR:  current transaction is aborted, commands ignored until end of transaction block
+ERROR:  current transaction is aborted, commands ignored until end of transaction block
+ERROR:  current transaction is aborted, commands ignored until end of transaction block
+ERROR:  current transaction is aborted, commands ignored until end of transaction block
+ERROR:  current transaction is aborted, commands ignored until end of transaction block
+ERROR:  current transaction is aborted, commands ignored until end of transaction block
+ERROR:  current transaction is aborted, commands ignored until end of transaction block
+ERROR:  current transaction is aborted, commands ignored until end of transaction block
+ERROR:  current transaction is aborted, commands ignored until end of transaction block
+--- aeussere Transaktion:
+ROLLBACK
