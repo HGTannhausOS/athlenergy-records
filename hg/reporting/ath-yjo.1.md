@@ -188,6 +188,73 @@ Blockers: none
 
 Blocked tool calls: none
 
+## Backend report — ath-yjo.1 (Pass 3, nach critical Runde 2)
+
+Did:
+- **N1 `deleteBlock`.**
+  - Die Meldung setzt jetzt die reine Funktion `deleteBlockMeldung` in `src/lib/auth/planZugang.ts` zusammen (neben den anderen Sätzen über Ausgelassene; neuer Import `anzahl`, `nichtGeaendertBei`, `type Ausgelassen` aus `lib/blocks/belegung`). Sie gibt `{ message, hinweis }` zurück.
+  - `src/app/admin/blocks/actions.ts` ruft sie in `deleteBlock` und setzt `...hinweisWenn(meldung.hinweis)`. Der Import von `weiterAlsEinzelplanSatz` dort ist entfallen, der Kopfkommentar (Zeile 17–18) nennt jetzt `deleteBlockMeldung`.
+  - `weiterAlsEinzelplanSatz` hat die neue Option `dazu`: „ Dazu läuft der Plan von … als Einzelplan weiter.“ bzw. „ Dazu laufen die n Pläne von … als Einzelpläne weiter.“
+  - Ohne „Pläne löschen“ zählt die Zahl nur `plans.length`. Der Satz über die Ausgelassenen folgt als „Dazu …“.
+  - Abweichung, die der Lead absegnen soll: Bei **0 sichtbaren** Plänen und Ausgelassenen > 0 steht der Satz allein, also „Block gelöscht. Der Plan von 1 Athlet, …, läuft als Einzelplan weiter.“ Sonst hieße es „0 Pläne laufen … weiter. Dazu läuft …“. Bei 0/0 bleibt „Block gelöscht. 0 Pläne laufen als Einzelpläne weiter.“ wie vorher.
+  - Mit „Pläne löschen“: `hinweis` = `behaltenPlaene > 0` ODER Ausgelassene mit Plänen. Neu ist der zweite Teil.
+- **Tests zu N1.**
+  - `scripts/test-plan-zugang.mjs`: 12 neue Prüfungen. Zwei prüfen den Satz mit `dazu`, zehn die Meldung. Darunter sind alle sechs Fälle aus der Tabelle des Befunds (ohne: 0/0, 3 sichtbar mit 1/1, 0 sichtbar mit 1/1, 0 sichtbar mit 1 Athlet und 2 Plänen; mit: 3 entfernt mit 1/1, 0 entfernt mit 2/2). Dazu kommen vier Ränder: 1 sichtbar (Einzahl) mit 2 Athleten und 3 Plänen, „mit“ ohne Rest, 1 gesperrt ohne Ausgelassene, 2 gesperrt und 1 Ausgelassener.
+  - Außerdem drei neue Mutanten in der Mutantenliste der Datei: Summe statt sichtbar, kein Hinweis für Ausgelassene, kein Sonderfall bei 0 sichtbar.
+  - `scripts/test-belegung.mjs`: Die Attrappe von `pruefePlanZugang` liest jetzt `globalThis.__ausgelassen`. Standard ist 0/0, nach dem Fall wird er im `finally` zurückgesetzt. Neu ist ein Fall an der Aktion mit `ausgelassenePlaene = 1` für beide Zweige, mit 4 Prüfungen: Antwort und Planbestand ohne „Pläne löschen“; Antwort mit Hinweis und Planbestand mit „Pläne löschen“, Einträge geleert, also kein sichtbarer Plan gesperrt.
+- **N2** `scripts/test-actionguard.mjs`: Neu ist der Fall „Stücke: mittleres scheitert – kein Stück danach, 150 von 301“, mit 301 Kennungen und den Antworten [okA, dbFehler, okA]. Erwartet werden die Meldung „… 150 von 301 Übungen. Nicht: Gruppe auflösen, übrige 151 Übungen fehlgeschlagen …“ und die Stücke `[150, 150]`.
+- **N3** `scripts/test-plan-zugang-aufrufe.mjs`:
+  - **V1:** Bindungen gelten nur mit `const`, mit Wortgrenze davor. Bei `let`/`var` (einfach oder im `Promise.all`) gibt es ein eigenes Urteil `MIT_LET` („Ergebnis mit let oder var gebunden – es lässt sich vor der Auswertung überschreiben“). Heute bindet keine ausgewählte Aktion mit `let`/`var` (grep, siehe Evidence).
+  - **V2:** Ein neuer Importausdruck `IMPORT` liest `import f from`, `import f, { g } from` und `import { g } from`. `import type …` und `import * as` liest er nicht. `modulSchreiber` liefert `{ benannt, standard }`.
+  - `defaultSchreibt` erkennt `export default (async) function`, einen Pfeil, `export default NAME` und `export { NAME as default }`. Eine andere Default-Form zählt als schreibend. Ein Modul ohne Default-Export schreibt darüber nicht.
+  - Für Selbsttests nimmt `pruefeDateien(quellen, { module })` virtuelle Module an. Diese werden nie gecacht.
+  - Nebenbei ist dabei eine Lücke an benannten Importen geschlossen: Die gemischte Form `import f, { g } from` wurde bisher gar nicht gelesen. Mutante V2c unten zeigt das.
+  - **Z1:** Die Ausnahme für `setWarmupDone` trägt jetzt `wortlaut: ["let playerId = me.id;", "if (targetPlayerId) {"]`, `zweigKopf: "if (targetPlayerId) {"` und `nurImZweig: "playerId"`.
+  - `bilanz` → `zweigGrundFehlt` verlangt:
+    - beide Wortlaute im entkernten Rumpf, also ohne Kommentare,
+    - die `const`-Bindung der Prüfung im Block hinter dem Kopf,
+    - `playerId` außerhalb dieses Blocks nur bei seiner Deklaration gesetzt (`=`, `??=`, `||=`, `&&=`).
+  - Selbsttests: 2 zu V1, 7 zu V2 (5 Default-Formen, die gemischte Form und als Gegenprobe ein lesender Default), 4 zu Z1 (der echte Rumpf ist erfüllt, die Mutante Z1 aus dem Review, `playerId` nach dem Zweig neu gesetzt, die Prüfung in einem anderen Zweig).
+  - Kopf: V1, V2 und Z1 sind beschrieben. **V3, V4 und Z3 stehen jetzt ausdrücklich und mit diesen Namen** unter „WAS ER NICHT SIEHT“. Vorher standen V3 und V4 ohne Namen da, und Z3 war nur aus der Auswahlbeschreibung ablesbar. Neu genannt ist dort die offene Achse „Feld eines const-Ergebnisses verändert (`(zugang as any).ok = true`)“.
+- `src/app/training/actions.ts` ist nicht berührt (`git status`).
+
+Why: N1 verlangt, dass die Zahl nichts doppelt nennt. Die Zusammensetzung steckte in einer Server-Aktion, und die Testskripte erreichten den Zweig nicht (der Befund nennt test-belegung.mjs:1038). Als reine Funktion ist jede Zeile der Tabelle ohne Datenbank prüfbar. Der Fall in test-belegung belegt zusätzlich, dass die Aktion die Funktion richtig verdrahtet (Konventionen C: Ein getesteter Helfer beweist die Verdrahtung nicht). N2 und N3 sind die Fixes, die das Review vorschlägt. Bei Z1 binde ich nicht nur den Wortlaut, sondern auch die Lage der Prüfung und die Zuweisungen an `playerId`. Der Grund der Ausnahme hängt an allen dreien.
+
+Evidence (alle im Worktree, nacheinander):
+- `node scripts/test-plan-zugang.mjs` → „OK – 135 Pruefungen gruen.“ Vorher waren es 120, neu sind 2 + 10 + 3.
+- `node scripts/test-plan-zugang-aufrufe.mjs` → „OK – 65 Pruefungen gruen, 112 Aktionen.“ Vorher waren es 52, neu sind 2 + 7 + 4. Es sind weiter 112 Aktionen, die Repo-Prüfung „keine Aktion ohne Mannschaftsprüfung“ ist grün.
+- `node scripts/test-actionguard.mjs` → „OK – 109 Pruefungen gruen“, vorher 108. Die zwei erwarteten Zeilen „Server-Action fehlgeschlagen: unbenannt Error“ stehen dabei.
+- `node scripts/test-belegung.mjs` → „belegung: 253/253 Prüfungen bestanden“, dazu die erwartete Zeile „Server-Action fehlgeschlagen: copyWeek lesen“.
+- `node scripts/test-schreibpruefung.mjs` → „OK – 49 Pruefungen gruen (587 Dateien, 1745 Funktionen; 48 Aktionsdateien, 0 Ausnahmen).“
+- `npx tsc --noEmit` → keine Ausgabe, Exit 0.
+- Rot gegen kaputt (Satz 4), je Lauf eine Mutante, gelesen wurde die rote Prüfung:
+  - N1 an der Aktion, vorübergehend in `actions.ts` gesetzt und mit Edit zurückgenommen: `...hinweisWenn(withPlans && keptPlaene > 0)` → Exit 1, „FAIL deleteBlock mit „Pläne löschen“, ein Wechsler, nichts gesperrt: Antwort mit Hinweis“ (erhalten ohne `hinweis`). `sichtbar: plans.length + zugang.ausgelassenePlaene` → Exit 1, „FAIL deleteBlock ohne „Pläne löschen“, ein Wechsler: Antwort“ (erhalten „3 Pläne laufen …“).
+  - N1 an der Funktion: Die drei neuen Mutanten in test-plan-zugang laufen bei jedem Lauf mit und sind im Gesamtergebnis grün, also hat jede ihre genannte Prüfung rot gemacht.
+  - N2, S6: Die Ersetzung aus `mutiere-stuecke-r2.mjs --s6` habe ich vorübergehend in `src/lib/actionGuard.ts` gesetzt und mit Edit zurückgenommen. `git diff --stat -- src/lib/actionGuard.ts` ist danach leer. Ergebnis: Exit 1, „1 von 109 Pruefungen fehlgeschlagen“, „FAIL Stücke: mittleres scheitert – kein Stück danach, 150 von 301“, erhalten `[…, [150,150,1]]`. Die Meldung war unter S6 dieselbe, gefangen hat der Teil `stuecke`: Nach dem Fehler wurde ein drittes Stück geschrieben.
+  - N3: Läufer `/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-yjo1/backend/mutiere-aufrufe-r3.mjs`. Er schreibt je Mutante eine Kopie des Tests mit `root` auf den Worktree nach `aufrufe-mutante.mjs` (gleicher Ordner) und führt sie aus. Ergebnisse:
+    - V1 (`let` angenommen) → Exit 1, „Selbsttest V1: let, danach überschrieben“
+    - V1b (`let` im Promise.all) → Exit 1, „Selbsttest V1: let im Promise.all“
+    - V2 (Default nicht gezählt) → Exit 1, die 5 Default-Formen
+    - V2b (unlesbarer Default nicht schreibend) → Exit 1, „Selbsttest V2: unlesbarer Default zählt als schreibend“
+    - V2c (alter Importausdruck) → Exit 1, die 5 Default-Formen und „gemischter Import, benannter Schreiber“
+    - Z1 (Grund nicht geprüft) → Exit 1, alle 3 Z1-Mutanten
+    - Z1b (`nurImZweig` aus) → Exit 1, „playerId nach dem Zweig neu gesetzt“
+    - Z1c (Block hinter dem Kopf aus) → Exit 1, „Prüfung in einem anderen Zweig“
+- Leser und Aufrufer (grep): `weiterAlsEinzelplanSatz` hat Leser nur noch in planZugang.ts selbst und in test-plan-zugang. `deleteBlockMeldung` wird nur in blocks/actions.ts:1622 gerufen. `anzahl` und `nichtGeaendertBei` braucht blocks/actions.ts weiter (2332 ff.), der Import bleibt. `let`/`var`-Bindungen einer Prüfung in den fünf Ordnern und in training/actions.ts: 0 Treffer.
+
+Not run (Auftrag): `check.mjs`, `next build`, die lokale Datenbank. Device lief nicht (Rolle).
+
+Questions raised:
+- Wortlaut bei 0 sichtbaren Plänen ohne „Pläne löschen“ (siehe Did): Der Satz über die Ausgelassenen steht dann ohne „0 Pläne … Dazu“. Wenn der Lead das wörtliche „Dazu …“ auch dort will, geht der Sonderfall in `deleteBlockMeldung` und seine Mutante in test-plan-zugang weg, und der Testfall ändert seine Erwartung. → offen, nicht gefragt (kleine Wortwahl, nach Brief kein Review mehr).
+- Für den Lead oder docs: `ARCHITEKTUR.md` hat keine Zeile zu `lib/auth/planZugang` (grep: 0 Treffer, weder `planZugang` noch `weiterAlsEinzelplan`). Wenn das Modul in dieser Aufgabe neu ist, fehlt seine Zeile. Ich habe sie nicht geschrieben, `ARCHITEKTUR.md` gehört nicht zu meinen Pfaden.
+- Weiter offen und nicht Teil dieses Passes: Archivierte Pläne zählen in der Meldung als „laufen weiter“ (im Review am Rande genannt, schon vor der Aufgabe so).
+
+Blockers: none
+
+Blocked tool calls: none
+
+Hinterlassen außerhalb des Projekts: `/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-yjo1/backend/{mutiere-aufrufe-r3.mjs, aufrufe-mutante.mjs}`. Die zweite Datei ist die Kopie der letzten Mutante (Z1c). Außerdem legen test-plan-zugang.mjs und test-actionguard.mjs bei jedem Lauf selbst Ordner im tmpdir an (`plan-zugang-*`, `guard-*`). Gelöscht habe ich nichts. Im Worktree sind nur die sechs genannten Dateien geändert (`git status --short`): scripts/test-actionguard.mjs, scripts/test-belegung.mjs, scripts/test-plan-zugang-aufrufe.mjs, scripts/test-plan-zugang.mjs, src/app/admin/blocks/actions.ts, src/lib/auth/planZugang.ts.
+
 ### Review
 
 Runde 1 (deep) an 8792ec8: concerns, 5 h, alle im Diff, Backend 2. Voller Bericht: `evidence/ath-yjo.1/critical-1.md`.
@@ -197,3 +264,5 @@ Runde 2 an 551ebd9: concerns, 3 h (N1 Zahl in der Meldung von deleteBlock, N2 Te
 ### Regelvergleich des Leads (28.12.2026, Festlegung 11 / F10, 551ebd9, lokale Datenbank)
 
 `evidence/ath-yjo.1/regelvergleich.mjs`: `darfTeamPlanen` gegen `can_plan_team` in 30 Rollenlagen (5 Rollen, mit/ohne `team_id`, mit/ohne `staff_teams`) gegen jede Mannschaft und null: 180 Vergleiche, 0 Abweichungen. Der echte Lader ueber PostgREST, jede Kennungsart eigen, unbekannt und fremd, dazu eine eigene Alternative mit `imPlan`: 23 weitere Vergleiche, 0 Abweichungen. Die zwei angelegten Zeilen sind wieder entfernt.
+
+Backend 3 am Diff geprueft (Lead): N1 bis N3 erledigt. Wortlaut bei 0 sichtbaren Plaenen (Satz ueber die Ausgelassenen steht allein) angenommen.
