@@ -309,4 +309,8 @@ Blocked tool calls: none
 1. 375×667 mit Warm-up: Die Überschrift des Hinweises liegt bei y = -32, nicht rollbar (`modus/Start.tsx`, `justify-end`). In das Frontend 2.
 2. Befund 2 aus critical 1 bestätigt: nach Weitermachen, Tippen, Zu heute, Verwerfen bleibt 1 Beginn stehen.
 3. Befund 3 bestätigt: „1 von 3 Einheiten diese Woche“ nach dem Nachtrag in die Vorwoche.
-Noch nicht gemessen: Betreuer am iPad (Skript traf ein falsches Feld), zwei Geräte gleichzeitig (nach der Korrektur).
+4. Befund 5 bestätigt: Sichert ein Betreuer das Datum, während der Athlet speichert, wird nichts gespeichert und der Entwurf bleibt auf dem Gerät, aber die Seite springt ohne Meldung auf den Startbildschirm von heute. Ursache im Quelltext: `revalidatePath` auch nach der Absage; Backend 2 baut die Korrektur (`neuZeichnenAusser`).
+
+Betreuer am iPad (1180×820): Hinweis, Tippflächen, Weitermachen und Zu heute wie erwartet; der Wert im Entwurf entstand durch Tippen in ein Feld.
+Berichtigung zur Absage oben: Dort waren nur Sätze und Entwurf geprüft, nicht die Meldung.
+Noch nicht gemessen: zwei Geräte gleichzeitig (nach der Korrektur).
