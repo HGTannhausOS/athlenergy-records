@@ -1,0 +1,123 @@
+1 Hinweis passt aufs Bild (375x667 und 393x852, dunkel und hell)
+   ok  375x667 dark: Hinweis: 1
+   ok    kein Ueberlauf: true
+   ok    Weitermachen mind. 44 hoch: true
+   ok    Verwerfen mind. 44 hoch: true
+     Ueberschrift oben bei 85, Rollstand 0, rollbar 117, ganz oben bei 85
+   ok    Ueberschrift im Bild: true
+     Hauptknopf unten bei 491 von 667
+   ok  375x667 light: Hinweis: 1
+   ok    kein Ueberlauf: true
+   ok    Weitermachen mind. 44 hoch: true
+   ok    Verwerfen mind. 44 hoch: true
+     Ueberschrift oben bei 85, Rollstand 0, rollbar 117, ganz oben bei 85
+   ok    Ueberschrift im Bild: true
+     Hauptknopf unten bei 491 von 667
+   ok  393x852 dark: Hinweis: 1
+   ok    kein Ueberlauf: true
+   ok    Weitermachen mind. 44 hoch: true
+   ok    Verwerfen mind. 44 hoch: true
+     Ueberschrift oben bei 85, Rollstand undefined, rollbar 0, ganz oben bei 85
+   ok    Ueberschrift im Bild: true
+     Hauptknopf unten bei 494 von 852
+   ok  393x852 light: Hinweis: 1
+   ok    kein Ueberlauf: true
+   ok    Weitermachen mind. 44 hoch: true
+   ok    Verwerfen mind. 44 hoch: true
+     Ueberschrift oben bei 85, Rollstand undefined, rollbar 0, ganz oben bei 85
+   ok    Ueberschrift im Bild: true
+     Hauptknopf unten bei 494 von 852
+2 Weitermachen, speichern: steht unter gestern
+   ok  Adresse: /training/893fcbaf-8283-4b11-855f-e47d3c9ab972?datum=2026-12-27
+   ok  Zeile nachtragen: 1
+   ok  kein neuer Verlaufseintrag: 5
+   ok  Saetze unter: 2026-12-27
+   ok  Einheit traegt: 2026-12-27
+   ok  Adresse danach: /training/893fcbaf-8283-4b11-855f-e47d3c9ab972
+   ok  Entwurf weg: 
+3 Hinweis verwerfen: Rueckfrage, Abbrechen, Ja
+   ok  Rueckfrage: 1
+   ok  noch da: 893fcbaf-8283-4b11-855f-e47d3c9ab972:2026-12-27
+   ok  weg: 
+   ok  Hinweis weg: 0
+   ok  bleibt weg: 0
+4 Sperre faellt auch nach Weitermachen, Tippen, Zu heute, Verwerfen
+   ok  begonnen gemeldet: true
+   ok  Entwurf liegt noch: 893fcbaf-8283-4b11-855f-e47d3c9ab972:2026-12-27
+   ok  Entwurf weg: 
+   ok  Beginne danach: 0
+5 Verwerfen unter altem Datum fuehrt zu heute und hinterlaesst nichts
+   ok  Adresse: /training/893fcbaf-8283-4b11-855f-e47d3c9ab972
+   ok  Speicher: 
+   ok  Beginne: 0
+     Zurueck fuehrt auf /training
+   ok  Lesezeichen zeigt Zeile: 1
+   ok  Zu heute: /training/893fcbaf-8283-4b11-855f-e47d3c9ab972
+6 Ohne Antippen: heute trainieren, alter Entwurf bleibt
+   ok  Saetze unter: 2026-12-28
+   ok  alter Entwurf: 893fcbaf-8283-4b11-855f-e47d3c9ab972:2026-12-27
+7 Unsinn in der Adresse zeigt heute
+   ok  datum=2026-12-29: 200,0,1
+   ok  datum=2026-11-28: 200,0,1
+   ok  datum=2026-12-21: 200,0,1
+   ok  datum=2026-12-28: 200,0,1
+   ok  datum=a&datum=b: 200,0,1
+   ok  datum=quatsch: 200,0,1
+   ok  von=../admin: 200,0,1
+8 Zwei Reiter: im anderen verworfen
+   ok  Adresse bleibt: /training/893fcbaf-8283-4b11-855f-e47d3c9ab972
+   ok  Hinweis weg: 0
+alles wie erwartet
+9 Betreuer speichert dazwischen: Absage, Eingaben bleiben
+   ok  keine Saetze: keine
+   ok  Entwurf bleibt: 893fcbaf-8283-4b11-855f-e47d3c9ab972:2026-12-27
+   ok  Absage steht auf der Seite: true
+   ok  Seite bleibt unter altem Datum: /training/893fcbaf-8283-4b11-855f-e47d3c9ab972?datum=2026-12-27
+10 Zwei Geraete speichern gleichzeitig unter zwei Daten
+   ok  Lauf 1: Saetze nur unter dem Datum der Einheit: 2026-12-28
+   ok    ein Entwurf blieb: 1
+   ok  Lauf 2: Saetze nur unter dem Datum der Einheit: 2026-12-27
+   ok    ein Entwurf blieb: 1
+   ok  Lauf 3: Saetze nur unter dem Datum der Einheit: 2026-12-27
+   ok    ein Entwurf blieb: 1
+   ok  Lauf 4: Saetze nur unter dem Datum der Einheit: 2026-12-27
+   ok    ein Entwurf blieb: 1
+11 Montag: Einheit vom Sonntag aus der Vorwoche (fortlaufender Plan)
+   ok  Hinweis auf der neuen Woche: 1
+   ok  Adresse: /training/b5afb046-6916-4740-af47-2f1cee0734a0?datum=2026-12-27&von=893fcbaf-8283-4b11-855f-e47d3c9ab972
+   ok  Zu heute: /training/893fcbaf-8283-4b11-855f-e47d3c9ab972
+   ok  Vorwoche unter: 2026-12-27
+   ok  neue Woche: keine,keins
+   ok  Wochenwort: true
+   ok  kein diese Woche: 0
+12 Betreuer am iPad: Hinweis und Nachtragen in der Erfassung
+     Felder: ||5029 ; ||5601 ; ||6693 ; ||8305
+     Schluessel: atapp:draft:ID:ID:2026-12-28
+   ok  Entwurf des Betreuers: 1
+     Speicher: 893fcbaf-8283-4b11-855f-e47d3c9ab972:2026-12-27
+     Inhalt: {"f":[[0,[["reps","7"]]]],"curIdx":1,"wer":36}
+   ok  Hinweis: 1
+   ok  Weitermachen mind. 44: true
+   ok  Verwerfen mind. 44: true
+   ok  Adresse: /admin/live/893fcbaf-8283-4b11-855f-e47d3c9ab972?datum=2026-12-27
+   ok  Zu heute: /admin/live/893fcbaf-8283-4b11-855f-e47d3c9ab972
+alles wie erwartet
+13 Vorwoche: Verwerfen ueber den Hinweis gibt die Sperre frei
+   ok  begonnen gemeldet: true
+   ok  Entwurf weg: 
+   ok  Beginne danach: 0
+14 Eingabe gesperrt, solange der Wechsel nach dem Verwerfen laeuft
+   ok  vorher gesperrt: 0
+   ROT waehrend des Wechsels gesperrt: false (soll true)
+   ROT noch unter altem Datum: /training/893fcbaf-8283-4b11-855f-e47d3c9ab972 (soll /training/893fcbaf-8283-4b11-855f-e47d3c9ab972?datum=2026-12-27)
+   ok  danach heute: /training/893fcbaf-8283-4b11-855f-e47d3c9ab972
+   ok  danach frei: 0
+2 ROT
+14 Eingabe gesperrt, solange der Wechsel nach dem Verwerfen laeuft
+   ok  vorher gesperrt: 0
+   ok  waehrend des Wechsels gesperrt: true
+   ok  noch unter altem Datum: /training/893fcbaf-8283-4b11-855f-e47d3c9ab972?datum=2026-12-27
+     gehaltene Anfragen: 1
+   ok  danach heute: /training/893fcbaf-8283-4b11-855f-e47d3c9ab972
+   ok  danach frei: 0
+alles wie erwartet

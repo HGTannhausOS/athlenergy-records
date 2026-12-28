@@ -572,3 +572,15 @@ Stand der Dateien (nichts committet): geändert `src/components/training/Trainin
 Vorschlag Dokumentation (docs-Durchgang): `ARCHITEKTUR.md`, Zeile zu `components/training/nachtrag`: `uebungenDesAngebots` (welche Beginne ein verworfenes Angebot löst) und `wocheWort` (Wort im Abschluss: Woche der Einheit gegen heute). `docs/aenderungen.md`: keine eigene Zeile nötig (Teil von ath-9bs). `docs/fehlerarchiv.md`: eine Zeile „ath-9bs, critical Runde 1, Befund 2: Verwerfen über den Hinweis löste die Sperre nicht, nur das Verwerfen auf der Seite (halb umgestellt)“; „Überschrift bei y = -32: `justify-end` bei Überstand“ (Aussehen nicht geprüft, vom Lead gemessen).
 
 Vorschläge Beads (Lead): Befund Klasse h, backend, Größe S: `woche.laufend` von `lib/trainingDay` (Planwoche gegen laufende), damit „diese Woche“ auch für Einheiten einer früheren Planwoche stimmt, die unter heute gespeichert werden. Befund Klasse h: `test-beginn-warteschlange.mjs` Gegenprobe S11 ersetzt den ersten Treffer eines Textes, der in `TrainingDayView` nur einmal vorkommen darf; eine zweite gleiche Zeile macht sie still wirkungslos.
+
+### Device check, Runde 2
+**Lead, Browser, Stand 436e59b, 28.12.2026 (Montag), 14 Fälle, alle wie erwartet** (`evidence/ath-9bs/browser.mjs`, `browser-nachher.txt`):
+- 375×667: Überschrift bei y = 85 (vorher -32), Inhalt rollbar.
+- Verwerfen über den Hinweis lässt 0 Beginne stehen, für den eigenen Tag und für die Vorwoche.
+- Vorwoche: „in der Woche vom 21.12.“ statt „diese Woche“.
+- Absage nach Regel 7: Meldung und Seite bleiben stehen.
+- Zwei Geräte speichern gleichzeitig unter zwei Daten, 4 Läufe gegen die lokale Datenbank: Sätze nur unter dem Datum der Einheit, genau ein Entwurf bleibt.
+- Eingabesperre beim Wechsel nach dem Verwerfen: mit angehaltener Anfrage gesperrt, danach frei. Der erste Lauf war rot, weil der Browser die Zielseite schon im Speicher hatte und ohne Anfrage wechselte; Messaufbau geändert.
+
+Nicht gemessen: Sperre nach gescheitertem Wechsel (Netz aus), Übungswechsel nach einer Absage (benannte Grenze), Speichern am iPad unter dem alten Datum, echtes iPhone (ath-pz7.22).
+Beobachtung (h): Nach der Absage steht „Erneut speichern“ da, obwohl es unter diesem Datum nicht gelingen kann.
