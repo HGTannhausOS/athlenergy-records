@@ -223,3 +223,7 @@ Dateien im Scratch (für den Lead, nichts gelöscht): `erwartung-storage-2.md`, 
 
 
 Lead: uebernommen. Fremde Leseregel als Befund notiert.
+
+
+### Review Runde 2
+An c7202c2: concerns, 0 a, 2 h, beide Wortlaut. Voller Bericht: `evidence/ath-yjo.2/critical-2.md`. Vom Lead behoben (nur Kommentar, Schlussmeldung und Fahrplan; Funktion und Pruefungen unveraendert), keine Runde 3. Staerkerer Vergleich der Bedingungen: ath-30u. Notiz-Weg des Athleten mit Zuordnung: ath-n0a.
