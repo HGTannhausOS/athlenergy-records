@@ -10,6 +10,8 @@ Plan: `hg/implementation_plan/ath-wam.md` · Branch `task/ath-wam-deaktiviert-li
 - 28.12.2026 backend 1 (Erkennung, Schleife, setNickname)
 - 28.12.2026 frontend 1 (Saetze auf consent, consent/physio, change-password)
 - 28.12.2026 critical 1 (deep)
+- 28.12.2026 backend 2 (critical 1: eine Funktion fuer die App-Sperre, Test, updateUser)
+- 28.12.2026 storage 2 (critical 1: Selbstpruefung, Fahrplan, Aufraeumen der Probe)
 
 ### Cross-agent adjustments
 
@@ -342,3 +344,115 @@ Protokollzeile `[zugang] Datenbank sperrt Konto (PT403)` 11-mal im Serverprotoko
 
 Der erste Lauf von Fall 2 war rot, weil das Skript „nächster Klick“ mit „nächste Anfrage“ gleichsetzte (`w2`-Nachmessung: keine Anfrage nach dem Klick, auch nach 35 s). **Grenze, bleibt:** Was der Browser vor dem Deaktivieren schon geladen hat, bleibt dort sichtbar, bis die Seite neue Daten holt.
 Nicht gemessen: Passwort ändern über `auth.updateUser` mit gesperrtem Konto; echtes iPad/iPhone; der Zwischenstand Code ohne 0168 im Browser.
+
+### Review, critical 1 (28.12.2026, 269c671)
+
+## Critical review — ath-wam
+Reviewing: diff `05ff89b..269c671` (HEAD 269c67195675750267e9b83b0c2f537c1f06c7cb), depth deep, round 1
+Verdict: concerns (keine Klasse a; zwei Klasse b im Diff, sonst h)
+
+Findings:
+  - src/lib/auth.ts:64, src/app/nickname/actions.ts:29, src/app/change-password/actions.ts:35 — Problem: Die Frage „ist dieses Konto in der App gesperrt?“ wird jetzt dreimal beantwortet (`p.active === false` in requireUser, `lesen === "zeile" && eigen.data?.active === false` in setNickname, `profile?.active === false` in setOwnUsername); zwei der drei Stellen kommen mit diesem Diff dazu. `eigenesProfil` überlässt `active` ausdrücklich dem Aufrufer. · Trigger: ath-7xd (abgelaufener Zugang, laut Plan „direkt nach ath-wam“) fügt dieser Frage eine zweite Bedingung hinzu; wer sie nur in requireUser einträgt, lässt die beiden Aktionen mit Dienstschlüssel bei „nur active“ (Fehlerfamilie „Zweite Antwort“ und „Halb umgestellt“). · Fix: eine Funktion in `lib/auth/zugangGesperrt` (etwa `kontoGesperrt(profil)` oder ein fünfter Wert `"deaktiviert"` von `eigenesProfil` für eine Zeile mit `active === false`), gerufen von allen drei Stellen; der Test prüft dann den Aufruf statt der drei Textmuster. · Owner: backend · Class: b — ath-7xd ist geplant und ändert genau diese Frage, auf der zwei Schreibwege mit Dienstschlüssel stehen. · In diff: yes
+  - scripts/test-zugang-gesperrt.mjs:169-186 (bewacht src/lib/auth.ts:64) — Problem: Kein Testskript merkt, wenn `if (p.active === false) redirect("/expired")` aus requireUser verschwindet. Mutante M1 (Zeile entfernt, auf einer Kopie) → „OK – 76 Pruefungen gruen“; die übrigen acht Testskripte, die `lib/auth.ts` nennen, enthalten kein solches Textmuster (grep). Genau diese Zeile ist die einzige Sperre der App im Zeitraum „Code live, 0168 noch nicht“ und nach jedem Rückweg 0168; Rückweg-Datei und Fahrplan 2.6 stützen sich darauf („sperrt die App ein deaktiviertes Konto wie vor 0168 selbst“). · Trigger: eine Umstellung von requireUser (ath-7xd fasst genau diesen Block an) lässt die Zeile fallen, und alles bleibt grün. · Fix: in Abschnitt 3 eine Prüfung, dass in `lib/auth.ts` nach `lesen === "keine-zeile"` und vor dem `return` die Sperre für `active === false` steht (oder, nach dem Fix oben, der Aufruf der einen Funktion); Mutante M1 danach rot. · Owner: backend · Class: b — ath-7xd schreibt diesen Block um, und der Rückweg 0168 verlässt sich auf ihn. · In diff: yes (Testskript)
+  - scripts/test-zugang-gesperrt.mjs:169-184 — Problem: Der Test lässt zu, dass das Lesen des eigenen Profils in `auth.ts` oder `page.tsx` mit `.throwOnError()` oder `{ head: true }` läuft. Genau das sind laut `zugangGesperrt.ts` und ARCHITEKTUR die Wege, auf denen die Sperre nicht erkannt wird. Mutante M4 (`.single().throwOnError()` in auth.ts) → 76 grün. Folge wäre: Jedes gesperrte Konto bekommt die Fehlerseite statt „Kein Zugang“, und die Protokollzeile fehlt, auf die HG in 0168-C den Rückweg stützt. · Trigger: eine spätere Umstellung des Lesens auf `throwOnError` (andere Lader im Projekt nutzen es). · Fix: eine Textprüfung, dass die Abfragekette vor `eigenesProfil(antwort)` weder `throwOnError` noch `head:` enthält. · Owner: backend · Class: h — kein geplanter Ausbau fasst die Stelle an; eine Kontrolle, die stärker sein könnte. · In diff: yes
+  - supabase/migrations/0168_deaktiviert_liest_nichts.sql:222,232,243,262,282 — Problem: Die Selbstprüfung kehrt mit `reset role` zurück, statt die Rolle wiederherzustellen, mit der sie begonnen hat. `RESET ROLE` setzt die Rolle auf den Sitzungsnutzer, und zwar sitzungsweit, nicht `local`. · Trigger: Kommt die Sitzung schon mit `SET ROLE` an (etwa wenn ein SQL-Editor über einen Rollenwähler auf `postgres` umstellt; ob Supabase das tut, ist ungeprüft), laufen der Rest der Selbstprüfung, `notify` und die Zeit nach `commit` als Sitzungsnutzer, und die Verbindung behält diese Rolle. Lokal gibt es diesen Fall nicht (Sitzungsrolle NONE), deshalb ist er dort nicht zu sehen. · Fix: am Anfang `ich := current_user`; statt `execute 'reset role'` dann `execute format('set local role %I', ich)`. · Owner: storage · Class: h — ob es Wirkung hat, ist ungeprüft; Daten oder Rechte ändert es nicht. · In diff: yes
+  - docs/grosses-update.md (0168-A, „Halt … wenn superuser f und admin_option nicht t“) und supabase/migrations/0168_deaktiviert_liest_nichts.sql:86-88 — Problem: Die Halt-Regel lässt HG fragen, ohne etwas zu schützen. 0168-B bricht bei „permission denied“ ohnehin ohne Änderung ab, und so steht es dort auch. Auf Supabase dürfte `postgres` über die Regeln von supautils für reservierte Rollen an `authenticator` einstellen (Vermutung, ungeprüft). Dafür spricht, dass Supabase selbst genau diesen Befehl für Nutzer vorsieht (Plan, Lesenotiz „Securing your API“). `admin_option` kann also leer sein, und der Befehl geht trotzdem. Außerdem nennt der Kopf der Migration die ADMIN-OPTION-Regel ab Postgres 16 als Tatsache, der Fahrplan dieselbe Regel „aus Erinnerung, ungeprüft“. · Trigger: Das echte Projekt liefert `admin_option` leer oder f → „Halt“ → Rückfrage. · Fix: In 0168-A die Halt-Bedingung zu `admin_option` streichen und auf 0168-B verweisen („permission denied: nichts geändert, Meldung“); im Kopf der Migration „ungeprüft“ dazuschreiben. · Owner: storage · Class: h — nur Wortlaut und Ablauf, keine falsche Handlung möglich. · In diff: yes
+  - docs/grosses-update.md (0168-C, Schritt 2, und 0168-A, PostgREST-Version) — Problem: Schritt 2 nennt zwei Ausgänge, „/expired mit Zeile“ und „/expired ohne Zeile“. Den dritten nennt er nicht: Das Testkonto bekommt die Fehlerseite. Das passiert, wenn die Sperre wirkt, aber die App sie nicht erkennt, etwa weil eine andere PostgREST-Fassung PT403 nicht als HTTP 403 schickt und `zugangGesperrt` dann „nein“ sagt (der Fahrplan nennt das selbst „ungeprüft“). Für den Ausgang steht keine Anweisung da. Und an der abgelesenen PostgREST-Version hängt keine Entscheidung, und wo HG sie findet, ist „ungeprüft“. · Trigger: Die echte PostgREST-Fassung weicht ab → HG sieht die Fehlerseite → keine Anweisung, also Rückfrage, während ein deaktiviertes Konto die Fehlerseite statt „Kein Zugang“ sieht. · Fix: einen dritten Ausgang ergänzen (Fehlerseite → Rückweg ja oder nein, Lead entscheidet vorher) und die Versionszeile mit diesem Ausgang verbinden oder streichen. · Owner: storage (Fahrplantext) · Class: h — Ablaufdokument, die Sperre selbst hält. · In diff: yes
+  - ARCHITEKTUR.md (Zeile `lib/auth/zugangGesperrt`) — Problem: „Gerufen von `lib/auth`, `app/page.tsx`, `setNickname`, `setOwnUsername`“. Es fehlen drei Aufrufer: `src/app/consent/page.tsx`, `src/app/consent/physio/page.tsx`, `src/app/change-password/page.tsx` (grep). · Trigger: Wer die Regel ändert, sucht die Leser über diese Zeile und übersieht die drei Seiten im Browser. · Fix: die drei Seiten in die Zeile. · Owner: docs · Class: h — Wortlaut. · In diff: yes
+  - scripts/sicherheit/zugang.mjs:156-181, 220, 341-349 — Problem: Wird ein Lauf abgebrochen (SIGINT/SIGTERM überspringen `finally`), bleiben Wegwerfkonten stehen. Ebenso, wenn `kontoAnlegen` nach dem Anlegen scheitert (das Konto steht dann noch nicht in `konten`): Anmeldung, PATCH oder `staff_teams` schlägt fehl. Stehen bleiben je nach Stand auch Konten mit Rolle admin, athletic_trainer oder physio, deaktiviert und gesperrt, mit `staff_teams`-Zeile oder `team_id` in der ersten Demo-Mannschaft. Aufgeräumt wird erst beim nächsten Lauf von zugang.mjs. · Trigger: Ctrl-C während des Laufs (etwa eine Minute) auf dem gemeinsamen Stack; danach sehen device, angriffe.mjs und pruefe.mjs zusätzliche Konten im Kader. · Fix: Kennung sofort nach dem Anlegen in `konten`; ein Handler für SIGINT/SIGTERM ruft dasselbe Aufräumen. · Owner: storage · Class: h — Testumgebung, nur Demo-Daten. · In diff: yes
+  - scripts/sicherheit/angriffe.mjs Abschnitt 0b / .github/workflows/ci.yml — Problem: Der einzige automatische Lauf (CI-Job `datenbank`) bleibt grün, auch wenn PostgREST die Einstellung nicht lädt. Abschnitt 0b läuft in SQL und sagt das in seinem Kopf selbst; die HTTP-Probe `zugang.mjs` läuft nur von Hand. Die Schicht „Schnittstelle“ hat also keine Kontrolle, die ohne Zutun rot wird, etwa nach einem Wechsel der CLI- oder PostgREST-Fassung. · Trigger: eine Stack-Fassung, die `pgrst.*` an der Rolle nicht liest, und CI wäre grün. · Fix: storage-Vorschlag übernehmen, `scripts/stack-env.sh node scripts/sicherheit/zugang.mjs -q` nach angriffe.mjs im Job `datenbank`. · Owner: storage (ci.yml) · Class: h — Kontrolle könnte stärker sein; CI läuft derzeit ohnehin nicht (Memory ci-gesperrt-27-12-2026). · In diff: no
+  - src/components/Fehlerbox.tsx (über src/app/error.tsx) — Problem: Wirft ein Bereichslayout (`requirePhysio` usw.) jetzt bei einem Lesefehler, zeigt `app/error.tsx` die Fehlerbox mit „Zur Startseite“. „/“ wirft beim selben Fehler wieder, und einen Weg zum Abmelden gibt es dort nicht. Bei einem dauerhaften Lesefehler eines Kontos bleibt es in einer Sackgasse. Vorher lief es in eine Weiterleitungsschleife, also ist das keine Verschlechterung. · Trigger: Lesefehler, der beim Neuladen bleibt (Rechte, kaputte 0168 vor dem Rückweg). · Fix: in der Wurzel-Fehlerseite zusätzlich `SignOutForm`. · Owner: frontend · Class: h — Verbesserung gegenüber vorher, kein geplanter Ausbau darauf. · In diff: no (gehört zu Punkt 3 der Liste)
+  - src/app/change-password/page.tsx:92-96 — Problem: Wird das Konto zwischen dem Laden der Seite und dem Absenden deaktiviert, hängt der Satz davon ab, was der Anmeldedienst bei `updateUser` für ein gesperrtes Konto antwortet. Das ist ungemessen (backend und frontend nennen es selbst). Lehnt er mit „user_banned“ ab, sagt `speicherFehler` „Speichern hat nicht geklappt (Verbindung?). Bitte noch einmal versuchen.“, und das stimmt für ein gesperrtes Konto nicht. Nimmt er an, ist der Weg über `/expired` richtig. · Trigger: Deaktivieren, während die Seite offen ist; beim Laden führt die Seite sonst schon auf `/expired`. · Fix: einmal lokal messen (storage, Wegwerfkonto), bei Ablehnung `user_banned` in `speicherFehler` auf den Satz von `/expired` abbilden. · Owner: storage (Messung), frontend (Satz) · Class: h — seltener Zeitpunkt, keine Daten betroffen. · In diff: yes
+  - src/lib/auth.ts:52, src/app/page.tsx:31 (vor dem Diff schon so, Punkt 3) — Problem: „keine-zeile“ führt bei gültigem Token weiter auf `/login`, und die Middleware schickt `/login` mit gültigem Token zurück auf `/`. Das bleibt die Schleife, nur nicht mehr für Lesefehler. Erreichbar mit einem Konto, dessen Profil fehlt, aber dessen Token noch gilt, etwa nach dem Löschen eines Kontos (ath-j84), sofern `getClaims` das Token lokal prüft (asymmetrische Schlüssel; bei HS256 fragt es den Anmeldedienst, und der kennt das Konto nicht mehr). Welche Schlüsselart das echte Projekt nutzt, ist ungeprüft. · Trigger: Konto löschen, während die Sitzung offen ist. · Fix: „keine-zeile“ bei vorhandenem Token auf `/expired` (oder eine Abmeldeseite) statt `/login`. · Owner: backend · Class: h — schon vor dem Diff so; eine Folge des Löschens, kein Zugriff auf Daten. · In diff: no (Zeile unverändert in der Wirkung)
+
+Class closed: n/a
+
+Evidence:
+- **Punkt 1, 0168 (gelesen, Zeile für Zeile; kein Lauf, keine Datenbank laut Brief):**
+  - Aktives Konto: `exists(... id = auth.uid() and active = false)` falsch → kein Wurf.
+  - `service_role` und anon-Schlüssel: kein `sub`, `auth.uid()` null, keine Zeile → kein Wurf. anon scheitert am fehlenden Ausführrecht (42501, HTTP 401; storage gemessen).
+  - Ohne `sub` bei Rolle authenticated: GoTrue stellt so ein Token nicht aus.
+  - `sub` keine uuid: `auth.uid()` endet in `::uuid` und wirft 22P02, PostgREST antwortet 400, und zwar für jede Anfrage mit diesem Token. Vor 0168 scheiterte dasselbe Token schon an jeder Regel mit `auth.uid()`. Ausstellen kann es nur, wer das JWT-Geheimnis hat. Kein Befund.
+  - Hängen: Das Lesen geht über den Primärschlüssel und wartet nur auf eine ACCESS-EXCLUSIVE-Sperre auf `profiles`. Auf die wartete vorher jede Seite auch, weil requireUser `profiles` liest. Kein Befund.
+  - Fehlende Funktion: jede Anfrage 42883 → „fehler“ → Fehlerseite. Dafür gibt es die Notfallzeile, die Schritt-1-Zeile und die Abfrage `0168-einstellung` unter „Regelmäßig“.
+  - Was die Selbstprüfung zurücklässt:
+    - Claims sind `set_config(..., true)`, gelten also nur bis zum Ende der Transaktion.
+    - Die geänderte Zeile wird mit dem Abbruch des Unterblocks (ZZ168) zurückgenommen und danach nachgelesen (Z. 267).
+    - Auslöser: Im Repo hängt an `profiles` nur `cycle_freigaben_profile_wechsel` (`after update of team_id, club_id, role`, grep über alle Migrationen). Würde ein Auslöser feuern, nähme der Unterblock auch dessen Wirkung zurück.
+    - Rolle: siehe Befund `reset role`.
+  - Rückweg: vollständig für das, was 0168 setzt (eine Einstellung mit `setdatabase = 0`). Funktion und Kommentar bleiben stehen, so ist es gewollt.
+- **Punkt 2, Fahrplan:**
+  - Gelesen: Abschnitte Notfall, 2, Übersicht, Schritt 1 (Zeile 0168), Schritt 4, 2.6 und „0168“ (0168-A bis C, Regelmäßig).
+  - Zahlen nachgerechnet: 0133 bis 0168 sind 36 Migrationen. true sind 9: 0137, 0138, 0139, 0140, 0141, 0143, 0144, 0148, 0150. 36 − 9 = 27 false. Stimmt.
+  - Was die Abfragen leisten:
+    - `0168-einstellung` und die Schritt-1-Zeile prüfen, was sie sollen. `pg_roles.rolconfig` zeigt nur `setdatabase = 0`, und genau dorthin schreibt 0168.
+    - `0168-vorher` zeigt zusätzlich `pg_db_role_setting` je Datenbank.
+  - Was als Tatsache dasteht, aber nur angenommen ist:
+    - die ADMIN-OPTION-Regel im Kopf der Migration (Befund);
+    - sonst sind die Annahmen gekennzeichnet: SQL-Editor ohne PostgREST, Upgrade entfernt Einstellung, PostgREST-Version.
+  - „Kein Weg der App braucht anon“: geprüft.
+    - Die Seiten `/einwilligung` und `/widerruf` laden über `createAdminClient` (`getConsentByToken`, `getRevokeInfo`, `getActiveConsentText`, `beleg/route.ts`).
+    - `/login` ruft nur `auth.signInWithPassword`.
+    - Den Anon-Schlüssel nutzen nur `supabase/server.ts`, `middleware.ts` und `client.ts`.
+    - Im Browser nutzen den Client nur `login`, `consent`, `consent/physio` und `change-password`.
+- **Punkt 3, Aufrufer:**
+  - AST-Suche `fange.cjs` (TypeScript-Parser, im Scratch-Ordner): 331 Aufrufe von `require*()` in `src`.
+    - 325 stehen frei;
+    - 1 steht in `try` (`lib/training/beginnRoute.ts:77`: Umleitung → 401, Lesefehler jetzt 502; die Warteschlange behandelt beide gleich, laut backend);
+    - 5 stehen in Hüllen: `guard` (`diagnostics-actions.ts:468`, `vbg/consent-actions.ts:123` und `:207`) und `guarded` (`templates/actions.ts:1103` und `:1204`). Bei allen fünf ist `require*` die erste Anweisung in der Hülle. Der Satz lautet dann „Nicht gespeichert. Dein Profil konnte nicht gelesen werden (Code X).“ bzw. „Nicht ausgeführt – …“; beides stimmt, weil vorher nichts geschrieben wurde.
+  - `.catch(` über ganz `src`: `admin/monitoring/import/page.tsx:33` (`messgeraetVorschlaege().catch(() => null)`). Die Seite ruft `requireManagerWrite` vorher selbst, also nur ein zweites, gleichzeitiges Lesen. `MonitoringNav` / `getEnabledMethods` ruft kein `require*` (backend hat es als h gemeldet).
+  - Freie Aufrufe in Server-Aktionen: Ein Lesefehler lässt die Aktion jetzt ablehnen statt auf `/login` umzuleiten. Vorher war das die Schleife; jetzt ist es keine. Kein Befund.
+  - Fehlerseiten: `app/error.tsx` plus fünf Bereichs-`error.tsx`. Wirft ein Layout, greift die nächsthöhere (`app/error.tsx`); siehe Befund Fehlerbox.
+- **Punkt 4:**
+  - Test im Arbeitsbaum: `node scripts/check.mjs -q zugang` → „GRUEN – tsc und 4 Testskripte (23.6 s)“.
+  - Mutanten auf einer Kopie (`kopie/`, rsync ohne `node_modules`, `.git`, `.next`, `.env*`, `.lokal` und `angriffe.mjs`; `node_modules` verlinkt), je ein Lauf `node kopie/scripts/test-zugang-gesperrt.mjs`:
+    - Ausgang (Kopie unverändert): „OK – 76“.
+    - M1, `auth.ts` ohne `p.active === false`-Sperre: „OK – 76“, **überlebt**.
+    - M4, `auth.ts` `.single().throwOnError()`: „OK – 76“, **überlebt**.
+    - M6, `setOwnUsername` mit `active === null` statt `false`: rot, genau „FAIL … gesperrt oder active === false → Abbruch“, 1/76.
+    - M8, 0168 wirft `PT401`: rot, „Code der Bibliothek = Code aus 0168: "PT403" != "PT401"“ und „nur 0168 wirft den Code“, 2/76.
+    - Danach Kopie zurückgesetzt, wieder „OK – 76“.
+  - Zweite Antwort: `grep` nach `active === false` und Verwandtem in `src` findet drei Stellen (Befund 1). `PT403` steht in `src` nur als Wert in `zugangGesperrt.ts`, das prüft der Test.
+- **Punkt 5, Stichprobe:**
+  - AST-Suche `admin-stichprobe.cjs`: 51 exportierte Funktionen in „use server“-Dateien rufen `createAdminClient` direkt.
+    - 45 haben `require*` bzw. `eigenesProfil` als awaitete Anweisung davor, keine davon bedingt (in `if`, `?:`, `&&`, Schleife) oder ohne `await`;
+    - 6 haben keins: die 4 Token-Wege der VBG-Einwilligung, `getActiveConsentText` (öffentliche Einwilligungsseite) und `getSupersededAfter` (backend: h).
+  - Zwölf davon von mir gewählt und gelesen, alle mit `require*` als erster Anweisung vor dem Dienstschlüssel:
+    - `hub/actions.ts` `setTopupCompleted`, `setTopupCompletedForGroup`, `setInjuryStatus`;
+    - `akte/actions.ts` `savePainReport`, `checkRehabToday`;
+    - `physio/termine/actions.ts` `loadBookedSlots`;
+    - `training/actions.ts` `setWarmupDone`;
+    - `training/acwr/actions.ts` `saveNichtTrainiert`;
+    - `admin/players/actions.ts` `toggleActive`;
+    - `admin/progress/vbg/export-actions.ts` `buildVbgExport`;
+    - `training/profil/actions.ts` `saveBodyMetrics`;
+    - `admin/groups/actions.ts` `setMembership`.
+  - `setNickname` und `setOwnUsername` gelesen: Gelesen wird mit dem Client des Nutzers, dann folgen Abbruch bei gesperrt, `active === false`, Fehler und (bei setNickname) keine Zeile, erst danach `createAdminClient`.
+- **Punkt 6:** Gelesen sind alle Zweige von `consent`, `consent/physio` (Upsert und Update) und `change-password` (Laden, `setOwnUsername`, `updateUser`, Merker).
+  - Jeder Satz stimmt in seinem Zustand.
+  - Für „Passwort geändert, Merker mit PT403 abgelehnt“ führt die Seite auf `/expired`. Der Satz dort („abgelaufen oder gesperrt“) stimmt; dass das Passwort geändert ist, sagt keine Seite (vertretbar).
+  - Bei einem anderen Fehler am Merker schweigt die Seite weiter (frontend hat h gemeldet).
+  - Offen ist nur `updateUser` für ein gesperrtes Konto (Befund).
+  - „Unten kannst du dich abmelden“: Beide Consent-Seiten haben `SignOutForm`.
+- **Punkt 7:**
+  - `zugang.mjs` gelesen. Grün nur, wenn je Rolle Stand A mindestens eine Zeile liest und deaktiviert an allen 8 Endpunkten genau 403/PT403 kommt; dazu bleiben andere Konten, anon und service_role unverändert, und ein PATCH schreibt nichts (mit Dienstschlüssel nachgelesen).
+  - Die HTTP-Mutanten 1 bis 4 von storage decken Einstellung weg, wirft nie, wirft für alle und `service_role` ohne Recht ab. Ich habe sie nicht wiederholt (keine Datenbank laut Brief).
+  - Nicht lokal: Das Skript verlangt `http:` und einen Host aus 127.0.0.1, localhost, [::1] (exakter Vergleich; `user@host` und `localhost.x` fallen durch). Alle Anfragen gehen an dieselbe geprüfte Basis. Den Weg dorthin hätte nur ein selbst gebauter lokaler Weiterleiter mit echtem Dienstschlüssel; den sieht kein Agent, und `stack-env.sh` verweigert nicht lokale Stacks.
+  - Abschnitt 0b (Diff gelesen, Datei ab Zeile 40 mit Read):
+    - Jede Probe läuft in `begin … rollback`, ein Abbruch lässt nichts stehen.
+    - Die Vorbedingung `daten()` beendet mit Exit 2, wenn das Konto nicht aktiv ist.
+    - Die Zähne belegen die 12 Mutanten von storage.
+    - Die Schicht PostgREST sieht 0b nicht (Befund CI).
+- Arbeitsbaum unberührt, nach allen Mutanten und nach `check.mjs`: `git diff --exit-code` → keine Ausgabe, Exit 0; `git diff --exit-code --stat` → keine Ausgabe; `git status --untracked-files=all --short` → keine Ausgabe.
+
+Not checked:
+- Kein Lauf gegen die Datenbank oder PostgREST (Brief), also auch keine Wiederholung von storages HTTP- und SQL-Mutanten; deren Zählungen (466/529/530 Prüfungen, 1096 Proben) sind nicht nachgerechnet.
+- `next build`, Browser, Ladezeit: keine Seite ändert ihre Abfragen, nur deren Auswertung.
+- `ci.yml`: nicht gelesen.
+- Die 113 übrigen Endpunkte aus backends Liste der 165: über die AST-Suche nur für direkte `createAdminClient`-Aufrufe in „use server“-Dateien erfasst, nicht für Seiten und transitive Helfer.
+- Ob Supabase gehostet supautils, einen Rollenwähler im SQL-Editor, asymmetrische JWT-Schlüssel oder eine andere PostgREST-Fassung hat: Vermutung, nicht prüfbar.
+
+Blocked tool calls:
+- `grep -n` nach Helferdefinitionen über die ganze Datei `scripts/sicherheit/angriffe.mjs` → vom Auto-Mode-Klassifikator abgelehnt („Unauthorized Access“). Der Brief verbietet es ebenfalls; mein Fehler. Nicht wiederholt; stattdessen Read ab Zeile 40 (Zeilen 40–149) und `git diff 05ff89b..HEAD -- scripts/sicherheit/angriffe.mjs`.
+
+Leftovers: im Scratch-Ordner `fange.cjs`, `admin-stichprobe.cjs` und `kopie/` (Kopie des Arbeitsbaums ohne `angriffe.mjs`, `.env*` und `.lokal`; `node_modules` als Symlink auf den Arbeitsbaum). Die Kopie ist auf den Stand des Arbeitsbaums zurückgesetzt. Im Arbeitsbaum nichts. `test-zugang-gesperrt.mjs` legt wie sonst ein `zugang-gesperrt-*`-Verzeichnis im System-Temp an (sechs Läufe: fünf in der Kopie, einer über check.mjs).
