@@ -1,0 +1,240 @@
+BASIS (unveraenderte Kopie): alt exit 0 „OK – 493 Pruefungen gruen (161 Migrationen)“ · neu exit 0 „OK – 415 Pruefungen gruen (161 Migrationen)“
+
+M1 — 0157: grant-Zeile fuer block_week_cells entfernt (0157_block_erfasst_wie_sperre.sql)
+  alt: exit 1 „1 von 493 Pruefungen fehlgeschlagen“
+    FAIL anon: Entzug nach jeder Vergabe, danach keine Vergabe und jede Funktion mit grant
+    0157_block_erfasst_wie_sperre.sql: Funktion public.block_week_cells ohne grant execute in derselben Datei (seit 0155 kein Standardrecht mehr)
+  neu: exit 1 „2 von 415 Pruefungen fehlgeschlagen“
+    FAIL Funktionen: Rechtepruefung, search_path und Ausfuehrrecht
+    block_week_cells(uuid, date, date): die App ruft sie, aber authenticated hat kein Ausfuehrrecht – kein grant execute … to authenticated nach „0127_block_counts_ohne_warmup.sql: neu angelegt“; ohne grant scheitert sie erst zur Laufzeit
+    FAIL anon: Entzug nach jeder Vergabe, danach keine Vergabe und jede Funktion mit grant
+    0157_block_erfasst_wie_sperre.sql: Funktion public.block_week_cells ohne grant execute in derselben Datei (seit 0155 kein Standardrecht mehr)
+
+M2 — 0015: search_path aus coaches_team entfernt (0015_athletic_trainer.sql)
+  alt: exit 0 „OK – 493 Pruefungen gruen (161 Migrationen)“
+  neu: exit 1 „1 von 415 Pruefungen fehlgeschlagen“
+    FAIL Funktionen: Rechtepruefung, search_path und Ausfuehrrecht
+    0015_athletic_trainer.sql: coaches_team nagelt den search_path nicht fest – ohne set search_path = public kann eine untergeschobene Tabelle die Namen kapern
+
+M3 — 0115: Pruefaufruf aus set_player_position entfernt (Pruefname steht hinter dem Rumpf im comment on) (0115_player_position.sql)
+  alt: exit 0 „OK – 493 Pruefungen gruen (161 Migrationen)“
+  neu: exit 1 „1 von 415 Pruefungen fehlgeschlagen“
+    FAIL Funktionen: Rechtepruefung, search_path und Ausfuehrrecht
+    0115_player_position.sql: set_player_position prueft die Rechte nicht selbst: security definer ohne Pruefname im Rumpf – ohne eigene Pruefung ist das ein Loch
+
+M3b — 0144: is_strict_admin aus exercise_in_use entfernt (steht hinter dem Rumpf noch einmal) (0144_uebung_loeschen_topup_lesen.sql)
+  alt: exit 0 „OK – 493 Pruefungen gruen (161 Migrationen)“
+  neu: exit 1 „1 von 415 Pruefungen fehlgeschlagen“
+    FAIL Funktionen: Rechtepruefung, search_path und Ausfuehrrecht
+    0144_uebung_loeschen_topup_lesen.sql: exercise_in_use prueft die Rechte nicht selbst: security definer ohne Pruefname im Rumpf – ohne eigene Pruefung ist das ein Loch
+
+M4 — 0145: Pruefaufruf in athlet_uebungen nur noch im Kommentar (0145_uebungshistorie.sql)
+  alt: exit 0 „OK – 493 Pruefungen gruen (161 Migrationen)“
+  neu: exit 1 „1 von 415 Pruefungen fehlgeschlagen“
+    FAIL Funktionen: Rechtepruefung, search_path und Ausfuehrrecht
+    0145_uebungshistorie.sql: athlet_uebungen prueft die Rechte nicht selbst: security definer ohne Pruefname im Rumpf – ohne eigene Pruefung ist das ein Loch
+
+M5 — 0127: create function block_week_cells als security definer, ohne search_path (0127_block_counts_ohne_warmup.sql)
+  alt: exit 0 „OK – 493 Pruefungen gruen (161 Migrationen)“
+  neu: exit 1 „1 von 415 Pruefungen fehlgeschlagen“
+    FAIL Funktionen: Rechtepruefung, search_path und Ausfuehrrecht
+    0127_block_counts_ohne_warmup.sql: block_week_cells prueft die Rechte nicht selbst: security definer ohne Pruefname im Rumpf – ohne eigene Pruefung ist das ein Loch
+    0127_block_counts_ohne_warmup.sql: block_week_cells nagelt den search_path nicht fest – ohne set search_path = public kann eine untergeschobene Tabelle die Namen kapern
+
+M6 — 0161: neues can_x mit select true (mit grant) (0161_physio_traegt_nicht_ein.sql)
+  alt: exit 0 „OK – 493 Pruefungen gruen (161 Migrationen)“
+  neu: exit 1 „1 von 415 Pruefungen fehlgeschlagen“
+    FAIL Funktionen: Rechtepruefung, search_path und Ausfuehrrecht
+    0161_physio_traegt_nicht_ein.sql: can_x prueft die Rechte nicht selbst: security definer ohne Pruefname im Rumpf – ohne eigene Pruefung ist das ein Loch
+
+M7 — 0006: search_path aus is_strict_admin entfernt (0006_trainer_permissions.sql)
+  alt: exit 0 „OK – 493 Pruefungen gruen (161 Migrationen)“
+  neu: exit 1 „1 von 415 Pruefungen fehlgeschlagen“
+    FAIL Funktionen: Rechtepruefung, search_path und Ausfuehrrecht
+    0006_trainer_permissions.sql: is_strict_admin nagelt den search_path nicht fest – ohne set search_path = public kann eine untergeschobene Tabelle die Namen kapern
+
+M8 — 0153: drop athlet_gps_tag nach grant, neu angelegt ohne grant (0153_leserechte_messwerte.sql)
+  alt: exit 0 „OK – 493 Pruefungen gruen (161 Migrationen)“
+  neu: exit 1 „1 von 415 Pruefungen fehlgeschlagen“
+    FAIL Funktionen: Rechtepruefung, search_path und Ausfuehrrecht
+    athlet_gps_tag(uuid, date): die App ruft sie, aber authenticated hat kein Ausfuehrrecht – kein grant execute … to authenticated nach „0153_leserechte_messwerte.sql: neu angelegt“; ohne grant scheitert sie erst zur Laufzeit
+
+M8b — 0153: drop athlet_gps_tag nach grant, nicht neu angelegt (0153_leserechte_messwerte.sql)
+  alt: exit 0 „OK – 493 Pruefungen gruen (161 Migrationen)“
+  neu: exit 1 „1 von 415 Pruefungen fehlgeschlagen“
+    FAIL Funktionen: Rechtepruefung, search_path und Ausfuehrrecht
+    athlet_gps_tag: die App ruft sie, aber es gibt sie nicht mehr (zuletzt „0153_leserechte_messwerte.sql: drop function public.athlet_gps_tag(uuid, date)“)
+
+M9 — 0145: grant fuer athlet_uebungen nur noch im Kommentar (0145_uebungshistorie.sql)
+  alt: exit 0 „OK – 493 Pruefungen gruen (161 Migrationen)“
+  neu: exit 1 „1 von 415 Pruefungen fehlgeschlagen“
+    FAIL Funktionen: Rechtepruefung, search_path und Ausfuehrrecht
+    athlet_uebungen(uuid): die App ruft sie, aber authenticated hat kein Ausfuehrrecht – kein grant execute … to authenticated nach „0145_uebungshistorie.sql: neu angelegt“; ohne grant scheitert sie erst zur Laufzeit
+
+M10 — 0153: exercise_in_use mit anderer Argumentliste, ohne grant (0153_leserechte_messwerte.sql)
+  alt: exit 0 „OK – 496 Pruefungen gruen (161 Migrationen)“
+  neu: exit 1 „1 von 415 Pruefungen fehlgeschlagen“
+    FAIL Funktionen: Rechtepruefung, search_path und Ausfuehrrecht
+    exercise_in_use(uuid, integer): die App ruft sie, aber authenticated hat kein Ausfuehrrecht – kein grant execute … to authenticated nach „0153_leserechte_messwerte.sql: neu angelegt“; ohne grant scheitert sie erst zur Laufzeit
+
+M11 — 0153: revoke execute athlet_uebungen from authenticated nach dem grant (0153_leserechte_messwerte.sql)
+  alt: exit 0 „OK – 493 Pruefungen gruen (161 Migrationen)“
+  neu: exit 1 „1 von 415 Pruefungen fehlgeschlagen“
+    FAIL Funktionen: Rechtepruefung, search_path und Ausfuehrrecht
+    athlet_uebungen(uuid): die App ruft sie, aber authenticated hat kein Ausfuehrrecht – kein grant execute … to authenticated nach „0153_leserechte_messwerte.sql: revoke execute on function public.athlet_uebungen(uuid) from authenticated“; ohne grant scheitert sie erst zur Laufzeit
+
+M12 — 0153: security definer per alter function nachgereicht (0153_leserechte_messwerte.sql)
+  alt: exit 0 „OK – 493 Pruefungen gruen (161 Migrationen)“
+  neu: exit 1 „1 von 415 Pruefungen fehlgeschlagen“
+    FAIL Funktionen: Rechtepruefung, search_path und Ausfuehrrecht
+    0153_leserechte_messwerte.sql: „alter function public.analytics_bucket_field(text) security definer“ – alter function liest die Pruefung nicht; Klauseln in die Anlage (create or replace) schreiben
+
+O1 — 0145: Pruefaufruf aus athlet_uebung_saetze entfernt (0145_uebungshistorie.sql)
+  alt: exit 1 „1 von 493 Pruefungen fehlgeschlagen“
+    FAIL 0145_uebungshistorie.sql: athlet_uebung_saetze prueft die Rechte selbst
+    security definer umgeht die Zeilenrechte – ohne eigene Pruefung ist das ein Loch
+  neu: exit 1 „1 von 415 Pruefungen fehlgeschlagen“
+    FAIL Funktionen: Rechtepruefung, search_path und Ausfuehrrecht
+    0145_uebungshistorie.sql: athlet_uebung_saetze prueft die Rechte nicht selbst: security definer ohne Pruefname im Rumpf – ohne eigene Pruefung ist das ein Loch
+
+O2 — 0145: search_path aus athlet_uebungen entfernt (0145_uebungshistorie.sql)
+  alt: exit 1 „1 von 493 Pruefungen fehlgeschlagen“
+    FAIL 0145_uebungshistorie.sql: athlet_uebungen nagelt den search_path fest
+    ohne festen search_path kann eine untergeschobene Tabelle die Namen kapern
+  neu: exit 1 „1 von 415 Pruefungen fehlgeschlagen“
+    FAIL Funktionen: Rechtepruefung, search_path und Ausfuehrrecht
+    0145_uebungshistorie.sql: athlet_uebungen nagelt den search_path nicht fest – ohne set search_path = public kann eine untergeschobene Tabelle die Namen kapern
+
+O3 — 0144: einziges grant fuer exercise_in_use entfernt (0144_uebung_loeschen_topup_lesen.sql)
+  alt: exit 1 „1 von 493 Pruefungen fehlgeschlagen“
+    FAIL 0144_uebung_loeschen_topup_lesen.sql: exercise_in_use ist fuer authenticated freigegeben
+    die App ruft sie auf – ohne grant scheitert sie erst zur Laufzeit
+  neu: exit 1 „1 von 415 Pruefungen fehlgeschlagen“
+    FAIL Funktionen: Rechtepruefung, search_path und Ausfuehrrecht
+    exercise_in_use(uuid): die App ruft sie, aber authenticated hat kein Ausfuehrrecht – kein grant execute … to authenticated nach „0144_uebung_loeschen_topup_lesen.sql: neu angelegt“; ohne grant scheitert sie erst zur Laufzeit
+
+O4 — 0142: revoke fuer handle_new_user entfernt (0142_trigger_nicht_ausfuehrbar.sql)
+  alt: exit 1 „4 von 493 Pruefungen fehlgeschlagen“
+    FAIL 0001_init.sql: handle_new_user (Trigger) entzieht execute fuer anon und authenticated
+    Ausnahme nur mit revoke execute ... from public, anon, authenticated
+    FAIL 0003_features.sql: handle_new_user (Trigger) entzieht execute fuer anon und authenticated
+    Ausnahme nur mit revoke execute ... from public, anon, authenticated
+    FAIL 0139_sicherheit.sql: handle_new_user (Trigger) entzieht execute fuer anon und authenticated
+    Ausnahme nur mit revoke execute ... from public, anon, authenticated
+    FAIL 0140_rolle_nur_vom_server.sql: handle_new_user (Trigger) entzieht execute fuer anon und authenticated
+    Ausnahme nur mit revoke execute ... from public, anon, authenticated
+  neu: exit 1 „1 von 415 Pruefungen fehlgeschlagen“
+    FAIL Funktionen: Rechtepruefung, search_path und Ausfuehrrecht
+    0001_init.sql: handle_new_user (Trigger) entzieht execute nicht fuer anon und authenticated – Ausnahme nur mit revoke execute … from public, anon, authenticated
+    0003_features.sql: handle_new_user (Trigger) entzieht execute nicht fuer anon und authenticated – Ausnahme nur mit revoke execute … from public, anon, authenticated
+    0139_sicherheit.sql: handle_new_user (Trigger) entzieht execute nicht fuer anon und authenticated – Ausnahme nur mit revoke execute … from public, anon, authenticated
+    0140_rolle_nur_vom_server.sql: handle_new_user (Trigger) entzieht execute nicht fuer anon und authenticated – Ausnahme nur mit revoke execute … from public, anon, authenticated
+
+O5 — 0153: grant execute fuer handle_new_user zurueck (0153_leserechte_messwerte.sql)
+  alt: exit 1 „4 von 493 Pruefungen fehlgeschlagen“
+    FAIL 0001_init.sql: handle_new_user (Trigger) bekommt kein execute zurueck
+    ein grant execute hebt den revoke auf
+    FAIL 0003_features.sql: handle_new_user (Trigger) bekommt kein execute zurueck
+    ein grant execute hebt den revoke auf
+    FAIL 0139_sicherheit.sql: handle_new_user (Trigger) bekommt kein execute zurueck
+    ein grant execute hebt den revoke auf
+    FAIL 0140_rolle_nur_vom_server.sql: handle_new_user (Trigger) bekommt kein execute zurueck
+    ein grant execute hebt den revoke auf
+  neu: exit 1 „1 von 415 Pruefungen fehlgeschlagen“
+    FAIL Funktionen: Rechtepruefung, search_path und Ausfuehrrecht
+    0001_init.sql: handle_new_user (Trigger) bekommt execute zurueck – ein grant hebt den revoke auf
+    0003_features.sql: handle_new_user (Trigger) bekommt execute zurueck – ein grant hebt den revoke auf
+    0139_sicherheit.sql: handle_new_user (Trigger) bekommt execute zurueck – ein grant hebt den revoke auf
+    0140_rolle_nur_vom_server.sql: handle_new_user (Trigger) bekommt execute zurueck – ein grant hebt den revoke auf
+
+D1 — 0153: grant fuer handle_new_user nur im Kommentar (0153_leserechte_messwerte.sql)
+  alt: exit 1 „4 von 493 Pruefungen fehlgeschlagen“
+    FAIL 0001_init.sql: handle_new_user (Trigger) bekommt kein execute zurueck
+    ein grant execute hebt den revoke auf
+    FAIL 0003_features.sql: handle_new_user (Trigger) bekommt kein execute zurueck
+    ein grant execute hebt den revoke auf
+    FAIL 0139_sicherheit.sql: handle_new_user (Trigger) bekommt kein execute zurueck
+    ein grant execute hebt den revoke auf
+    FAIL 0140_rolle_nur_vom_server.sql: handle_new_user (Trigger) bekommt kein execute zurueck
+    ein grant execute hebt den revoke auf
+  neu: exit 0 „OK – 415 Pruefungen gruen (161 Migrationen)“
+
+D2 — 0153: definer-Funktion, die nur ueber betreute_spieler() prueft (Plan Storage 4) (0153_leserechte_messwerte.sql)
+  alt: exit 1 „1 von 495 Pruefungen fehlgeschlagen“
+    FAIL 0153_leserechte_messwerte.sql: nur_ueber_menge prueft die Rechte selbst
+    security definer umgeht die Zeilenrechte – ohne eigene Pruefung ist das ein Loch
+  neu: exit 0 „OK – 415 Pruefungen gruen (161 Migrationen)“
+
+MUTANTEN DER NEUEN PRUEFUNG (echte Migrationen unveraendert):
+T1 — Rumpf reicht bis zum Dateiende (alte Blockgrenze): exit 1 „3 von 415 Pruefungen fehlgeschlagen“
+    FAIL Selbsttest Funktionen: Pruefname nur hinter dem Rumpf
+    FAIL Selbsttest Funktionen: Pruefname nur hinter dem markierten Rumpf
+    FAIL Selbsttest Funktionen: abgeleiteter Pruefname ohne Grundpruefung
+T2 — Kommentare bleiben stehen: exit 1 „13 von 415 Pruefungen fehlgeschlagen“
+    FAIL Selbsttest Funktionen: heile Fassung
+    FAIL Selbsttest Funktionen: Pruefname nur im Kommentar
+    FAIL Selbsttest Funktionen: Pruefname nur in einer Zeichenkette
+    FAIL Selbsttest Funktionen: Trigger revoke in zwei Anweisungen
+    FAIL Selbsttest Funktionen: drop, neu angelegt, grant danach (0127/0157)
+    FAIL Selbsttest Funktionen: grant nur im Kommentar
+    FAIL Selbsttest Funktionen: gleiche Argumentliste behaelt das Recht
+    FAIL Selbsttest Funktionen: revoke von PUBLIC nach grant an authenticated
+    FAIL Selbsttest Funktionen: grant ohne Argumentliste und ohne Schema
+    FAIL Selbsttest Funktionen: int und integer sind ein Typ
+    FAIL Selbsttest Funktionen: grant mit Argumentnamen
+    FAIL Selbsttest Funktionen: revoke grant option ist kein Verlust
+    FAIL Funktionen: Rechtepruefung, search_path und Ausfuehrrecht
+T3 — nur create or replace: exit 1 „8 von 415 Pruefungen fehlgeschlagen“
+    FAIL Selbsttest Funktionen: abgeleiteter Pruefname ohne Grundpruefung
+    FAIL Selbsttest Funktionen: security definer erst hinter dem Rumpf, ohne Pruefung
+    FAIL Selbsttest Funktionen: Rumpf ohne Dollar-Zitat
+    FAIL Selbsttest Funktionen: create function ohne or replace, ohne search_path
+    FAIL Selbsttest Funktionen: search_path nur in der naechsten Anweisung
+    FAIL Selbsttest Funktionen: drop nach grant, neu angelegt ohne grant
+    FAIL Selbsttest Funktionen: drop, neu angelegt, grant danach (0127/0157)
+    FAIL Selbsttest Funktionen: grant vor dem drop in derselben Datei
+T4 — Namensmuster can_/is_/coaches_ wieder uebersprungen: exit 1 „2 von 415 Pruefungen fehlgeschlagen“
+    FAIL Selbsttest Funktionen: neues can_x mit select true
+    FAIL Selbsttest Funktionen: Hilfsfunktion der Liste ohne search_path
+T5 — Hilfsfunktionen auch vom search_path befreit: exit 1 „1 von 415 Pruefungen fehlgeschlagen“
+    FAIL Selbsttest Funktionen: Hilfsfunktion der Liste ohne search_path
+T6 — Schluessel nur der Name: exit 1 „1 von 415 Pruefungen fehlgeschlagen“
+    FAIL Selbsttest Funktionen: andere Argumentliste ohne grant
+T7 — drop nimmt kein Recht: exit 1 „3 von 415 Pruefungen fehlgeschlagen“
+    FAIL Selbsttest Funktionen: drop nach grant, neu angelegt ohne grant
+    FAIL Selbsttest Funktionen: drop nach grant, nicht neu angelegt
+    FAIL Selbsttest Funktionen: grant vor dem drop in derselben Datei
+T8 — revoke wird nicht gelesen: exit 1 „13 von 415 Pruefungen fehlgeschlagen“
+    FAIL Selbsttest Funktionen: heile Fassung
+    FAIL Selbsttest Funktionen: Trigger revoke in zwei Anweisungen
+    FAIL Selbsttest Funktionen: drop, neu angelegt, grant danach (0127/0157)
+    FAIL Selbsttest Funktionen: gleiche Argumentliste behaelt das Recht
+    FAIL Selbsttest Funktionen: revoke nach grant
+    FAIL Selbsttest Funktionen: revoke fuer alle Funktionen in public
+    FAIL Selbsttest Funktionen: revoke von PUBLIC nach grant an PUBLIC
+    FAIL Selbsttest Funktionen: revoke von PUBLIC nach grant an authenticated
+    FAIL Selbsttest Funktionen: grant ohne Argumentliste und ohne Schema
+    FAIL Selbsttest Funktionen: int und integer sind ein Typ
+    FAIL Selbsttest Funktionen: grant mit Argumentnamen
+    FAIL Selbsttest Funktionen: revoke grant option ist kein Verlust
+    FAIL Funktionen: Rechtepruefung, search_path und Ausfuehrrecht
+T9 — abgeleitete Pruefnamen ungeprueft: exit 1 „1 von 415 Pruefungen fehlgeschlagen“
+    FAIL Selbsttest Funktionen: abgeleiteter Pruefname ohne Grundpruefung
+T10 — Klauseln aus dem Rest der Datei: exit 1 „12 von 415 Pruefungen fehlgeschlagen“
+    FAIL Selbsttest Funktionen: heile Fassung
+    FAIL Selbsttest Funktionen: Hilfsfunktion der Liste ohne search_path
+    FAIL Selbsttest Funktionen: search_path nur in der naechsten Anweisung
+    FAIL Selbsttest Funktionen: Trigger revoke in zwei Anweisungen
+    FAIL Selbsttest Funktionen: drop, neu angelegt, grant danach (0127/0157)
+    FAIL Selbsttest Funktionen: gleiche Argumentliste behaelt das Recht
+    FAIL Selbsttest Funktionen: revoke von PUBLIC nach grant an authenticated
+    FAIL Selbsttest Funktionen: grant ohne Argumentliste und ohne Schema
+    FAIL Selbsttest Funktionen: int und integer sind ein Typ
+    FAIL Selbsttest Funktionen: grant mit Argumentnamen
+    FAIL Selbsttest Funktionen: revoke grant option ist kein Verlust
+    FAIL Funktionen: Rechtepruefung, search_path und Ausfuehrrecht
+T11 — grant zaehlt fuer jede Rolle (wie alt): exit 1 „2 von 415 Pruefungen fehlgeschlagen“
+    FAIL Selbsttest Funktionen: grant nur an anon und service_role
+    FAIL Selbsttest Funktionen: revoke von PUBLIC nach grant an PUBLIC
+T12 — alter function nicht gelesen: exit 1 „1 von 415 Pruefungen fehlgeschlagen“
+    FAIL Selbsttest Funktionen: security definer per alter function
