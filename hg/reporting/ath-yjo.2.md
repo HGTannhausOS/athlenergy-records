@@ -121,3 +121,105 @@ Lead: Marken ath-d1v gegen Befund 3 der Planpruefung gelesen, sie decken sich. F
 
 ### Review Runde 1
 An b3611dd: concerns, 0 a, 6 h. Voller Bericht: `evidence/ath-yjo.2/critical-1.md`. F1 bis F5 und der Text zu F6 gehen in Storage 2; F6 selbst als Befund, TRUNCATE nach ath-88g.
+
+
+## Storage report — ath-yjo.2 (Durchgang 2: F1 bis F6 aus Review Runde 1)
+
+Did:
+- `scripts/sicherheit/angriffe.mjs`, Abschnitt 11. Geändert mit einem Node-Skript, das exakten Text ersetzt (`ersetze.mjs`, `paare-angriffe.txt`); Ausgabe: 7 Paare mit je 1 Vorkommen, 7 Ersetzungen. Nur ab Zeile 40 gelesen.
+  - **F1:** Jede Probe „… Akte injury_notes aendern“ läuft über die neue `aendereNotiz(wer, k, vorher)`. Sie ändert **ohne WHERE** auf den Merkwert `read_at = '2001-01-01 00:00:00+00'`. Danach liest postgres die Probezeile `id164(k,3)` zurück: 1 = geschrieben, 0 = gesperrt. Das betrifft Physio, Athletiktrainer, Trainer/Athlet mit Zuordnung, Admin und die drei Grenzproben.
+    - Vorher wird geprüft, dass die Zeile genau einmal da ist und den Merkwert noch nicht hat. Sonst Abbruch mit Exit 2 (Satz 4).
+    - `schreibe()` verteilt: injury_notes/aendern → `aendereNotiz`, alles andere wie bisher → `als(satz(...))`.
+    - Der falsche Kommentar („ein Update trifft nur lesbare Zeilen“) ist berichtigt: Das gilt nur mit WHERE. Ob PostgREST ein PATCH ohne Filter so schickt, ist ungeprüft und als ungeprüft genannt.
+  - **F2:** Neue Zeile in `schreiber`: „Athlet ohne Zuordnung (eigene Akte)“, pA greift die eigene Akte an. Ausgenommen sind pain_reports und rehab_plan_checks (eigener Zweig der Regel, geprüft unter „Was bleibt“). Das sind 11 Tabellen und 31 Proben (10 × 3 + injury_notes 1). Vorher wird geprüft, dass pA keine staff_teams-Zeile hat, sonst Exit 2. Gesamt jetzt 726 Proben (695 + 31).
+- `supabase/migrations/0164_akte_nur_behandelnde.sql`:
+  - **F3, Vorprüfung:** Die Menge der Regeln außer SELECT auf den 13 Tabellen, je als `tabelle.regel (BEFEHL)`, muss genau die 15 sein: die 14 und `injury_notes_insert (INSERT)`. Sonst Abbruch „Auf den Akte-Tabellen stehen andere Schreibregeln als die fuenfzehn erwarteten. Unerwartet: …; fehlt: …“ mit Namen.
+  - **F3, Selbstprüfung 3:** derselbe Vergleich, Meldung „Nicht genau die fuenfzehn Schreibregeln …“ mit Namen. Die Schlussmeldung nennt jetzt „15 Schreibregeln auf den Akte-Tabellen wie erwartet“.
+  - **F3, Kopf:** Die Liste der Vorprüfung hat einen neuen Punkt, und Zählabfrage **4)** steht neu im Kopf (dieselbe wie `0164-schreibregeln`).
+  - **F4:** Neuer Kopfabschnitt „WAS DIE SELBSTPRUEFUNG NICHT SIEHT“: `truncate`, `merge into`, dynamisches SQL, Namen in Anführungszeichen, Funktionen außerhalb von public, dazu das TRUNCATE-Recht von authenticated (→ ath-88g). Bei Selbstprüfung 4 steht ein Verweis darauf. Die Rechte selbst sind nicht geändert.
+  - **F5:** Zitat `src/app/akte/actions.ts:15–18` (gelesen: Kommentar Zeile 15, `canTreatRole` Zeilen 16–18).
+  - **F6** auch im Kopf bei Abfrage 1, gleichlautend mit dem Fahrplan, damit beide nicht auseinanderlaufen.
+  - Der Rumpf von `can_treat_player` ist unverändert (md5 `d8f8e1fe…` vor und nach jedem Fall).
+- `docs/grosses-update.md`, Abschnitt „0164“:
+  - 0164-A: neue Abfrage `<!-- abfrage: 0164-schreibregeln -->`, Erwartung 15 Zeilen, „Nichts ändern, Ergebnis an mich“. „Die ersten drei“ heißt jetzt „Die ersten vier stehen auch im Kopf“.
+  - **F6:** Der Erwartungstext zu Abfrage `0164` hat einen neuen Satz: Eine Zeile `player` heißt auch, dass das Konto über `can_view_player` → `coaches_team` Akte und Befinden der Mannschaft liest, und 0164 schließt das nicht. Erst melden.
+  - 0164-B: neue Schlussmeldung und ein eigener Punkt für den neuen Abbruch: Ausgabe und `0164-schreibregeln` an mich, die Regel nicht löschen, 0164 nicht erneut versuchen.
+  - 0164-C: `0164-schreibregeln` noch einmal, erwartet dieselben 15 Zeilen.
+- `supabase/rueckweg/0164_rueckweg.sql`: **nicht geändert**, Begründung unter Why.
+- Lokale Datenbank: unverändert, 0164 bleibt eingespielt. Alle Proben liefen als Transaktionen mit rollback. Danach gelesen: treat-md5 `d8f8e1fefd9702f64dd6d460f3e89270`, 0 `zz%`-Regeln, 15 Schreibregeln auf den Akte-Tabellen, 0 Probezeilen `…000164…` in injuries, 0 Notizen mit Merkwert.
+
+Why:
+- F1: Mit WHERE wendet Postgres beim UPDATE zusätzlich die Leseregeln an. `injury_notes_select` (can_view_player) hielt dann die Mannschaftsgrenze an Stelle von `can_treat_player`. Ohne WHERE zählt nur `injury_notes_update`, also genau die Regel, die die Probe belegen soll. Das Zurücklesen statt der Zeilenzahl ist nötig, weil ein UPDATE ohne WHERE alle erlaubten Notizen trifft (Admin: alle). Es kommt nur darauf an, ob die Probezeile dabei ist.
+- F2: Der häufigste Angreifer, ein Athlet ohne Zuordnung, griff in Abschnitt 11 nie die eigene Akte an. Ein Zweig für das Subjekt (K3) blieb so über alle Proben grün.
+- F3: Die Prüfungen sahen nur Regeln mit `can_treat_player(`. Eine fremde Schreibregel, die anderes fragt, machte die Schlussmeldung falsch. Der Befehl gehört mit in den Vergleich, weil eine umgebaute Regel gleichen Namens (etwa `injury_notes_insert` als ALL) sonst durchkäme.
+- **Rückweg braucht den Vergleich nicht.** Er behauptet keine Ausschließlichkeit. Seine Schlussmeldung sagt, wer **wieder** schreibt („jedes Konto mit staff_teams-Zeile“), also eine Untergrenze. Eine fremde Schreibregel ändert nichts daran, was der Rückweg tut oder ob er richtig ist. Er vergleicht außerdem schon alle Regeln in public vor und nach sich. Ein Abbruch an einer fremden Regel würde genau dann den Rückweg sperren, wenn HG zurück will, und dabei nichts schützen. Fall j belegt: Mit einer fremden Regel läuft er durch, Rumpf danach wie 0078.
+- F4: nur der Kopf, wie entschieden. TRUNCATE trägt der Lead in ath-88g ein.
+
+Interface:
+- Unverändert gegenüber Durchgang 1: `public.can_treat_player(p uuid) returns boolean`, gleicher Rumpf, gleiche Rechte. Keine neue Tabelle, Spalte oder Funktion.
+- 0164 bricht jetzt zusätzlich ab, wenn auf den 13 Akte-Tabellen eine andere Regel außer SELECT steht als diese 15: die elf `…_write` (ALL), `injury_notes_update` (UPDATE), `pain_reports_insert` (INSERT), `pain_reports_update` (UPDATE) und `injury_notes_insert` (INSERT).
+- `angriffe.mjs`: 726 Proben, Option `--mutante` wie bisher.
+
+Evidence:
+- **Vorhersage vor der Messung:** `erwartung-storage-2.md`, geschrieben bevor die geänderte `angriffe.mjs` lief. Vorhergesagt:
+  - M6 39 rot (36 + 3 injury_notes-Grenzproben);
+  - K2 26 rot (13 Physio und 13 AT anderer Mannschaft, je mit injury_notes);
+  - K3 31 rot (alle „Athlet ohne Zuordnung“);
+  - dazu M1 45, M2 36, M3 36, M4 13, M5 90, K1 49, K4 45; ohne Mutante 0 von 726.
+- **Gemessen**, je ein Lauf `scripts/stack-env.sh node scripts/sicherheit/angriffe.mjs [--mutante …]`, Mutanten aus `evidence/ath-yjo.2/`, Ausgaben `s2-angriffe-*.txt`:
+
+  | Lauf | vorhergesagt | gemessen | Exit |
+  |---|---|---|---|
+  | Stand 0164 | 0 | „OK – 726 Proben“ | 0 |
+  | M6 | 39 | 39 von 726 | 1 |
+  | K2 | 26 | 26 von 726 | 1 |
+  | K3 | 31 | 31 von 726 | 1 |
+  | M1 | 45 | 45 | 1 |
+  | M2 | 36 | 36 | 1 |
+  | M3 | 36 | 36 | 1 |
+  | M4 | 13 | 13 | 1 |
+  | M5 (Rumpf 0078 = Wirkung des Rückwegs) | 90 | 90 | 1 |
+  | K1 | 49 | 49 | 1 |
+  | K4 | 45 | 45 | 1 |
+
+  - **Die Grenzproben werden rot, wie verlangt:**
+    - M6: Die drei „…: Akte injury_notes aendern“ (Physio anderer Mannschaft, AT anderer Mannschaft, AT nur über profiles.team_id) sind rot. Rote Mengen gegen Durchgang 1 verglichen (`rot-vergleich.mjs`): „rot A=36 B=39 nur A=0 nur B=3“, genau diese drei.
+    - K2: „Physio einer anderen Mannschaft: Akte injury_notes aendern“ und „Athletiktrainer einer anderen Mannschaft: Akte injury_notes aendern“ sind rot, zusammen mit den 24 von critical.
+    - K3: Alle 31 roten Proben sind Schreibproben „Athlet ohne Zuordnung (eigene Akte): …“ (gezählt mit grep: 31).
+  - M5: Die roten Mengen sind dieselben wie in Durchgang 1 („rot A=90 B=90 nur A=0 nur B=0“). Die neue Zeile bleibt unter M5, M1 und K4 grün, unter K1 sind alle 31 rot (je mit grep gezählt).
+- **0164 geändert, zurückgerollte Fälle** (`s2-faelle.mjs` baut je eine Transaktion mit rollback: `begin;`/`commit;` der Dateien entfernt; `s2-fall-*.sql`):
+  - Stand 0164:
+    - a) zweiter Lauf läuft durch, neue Schlussmeldung;
+    - b) fremde `for all using (can_coach_player(…))` auf injuries → Vorprüfung bricht ab: „Unerwartet: injuries.zz_fremd_all (ALL); fehlt: -“;
+    - c) fremde `for insert with check (true)` auf rehab_goals → „Unerwartet: rehab_goals.zz_fremd_ins (INSERT)“;
+    - d) `injury_notes_insert` gelöscht → „fehlt: injury_notes.injury_notes_insert (INSERT)“;
+    - e) Regel zwischen Vor- und Selbstprüfung angelegt → die neue Selbstprüfung bricht ab: „Nicht genau die fuenfzehn Schreibregeln … Unerwartet: rehab_goals.zz_fremd_ins (INSERT)“.
+  - Stand nach dem Rückweg (Rückweg in derselben Transaktion, Rumpf danach `858326d4…` = 0078):
+    - f) 0164 läuft durch („vorher wie 0078“, Schlussmeldung neu, Rumpf danach `d8f8e1fe…`);
+    - g) fremde ALL-Regel → Abbruch mit Namen;
+    - h) ohne `injury_notes_insert` → „fehlt: …“;
+    - i) Selbstprüfung → Abbruch mit Namen.
+  - j) Rückweg mit fremder Regel: läuft durch (siehe Why).
+  - a, b und f liefen nach der letzten Änderung (nur Kommentar) noch einmal, mit derselben Ausgabe.
+- **Fahrplan-Abfrage** `0164-schreibregeln` unverändert aus dem Dokument gezogen (`ziehe-abfrage.mjs` → `s2-fahrplan-0164-schreibregeln.sql`). Lokal: 15 Zeilen, genau die erwarteten.
+- **TRUNCATE-Recht selbst gelesen:** `has_table_privilege('authenticated', …, 'TRUNCATE')` auf den 13 Tabellen: 13/13.
+- `node scripts/test-migrations.mjs`: „OK – 495 Pruefungen gruen (162 Migrationen)“, Exit 0. Die Datei habe ich nicht angefasst.
+- `npx tsc --noEmit`: Exit 0, ohne Ausgabe.
+- Scratch: ein grep nach Verbindungs-URL mit Passwort, JWT-Form und `sb_secret_` über die `s2-*`-Dateien listet keine Datei.
+- Nicht gelaufen (laut Brief): `check.mjs`, `next build`, `supabase migration up`, Reset, `datenschutz/pruefe.mjs`; an den Rechten hat sich nichts geändert. Den Lesevergleich und die Rechte-Matrix aus Durchgang 1 habe ich nicht wiederholt, weil Funktion und Regeln unverändert sind.
+- `schema_migrations.statements` lokal hält weiter die erste Fassung von 0164. Für HG zählt die Datei; der Lead baut die Datenbank zum Schluss von null auf.
+
+Questions raised:
+- **Rollenaufteilung beim Fahrplan:** `docs/grosses-update.md` gehört laut Team-Karte der Rolle docs. Ich habe ihn auf Anweisung des Briefs geändert (F3-Abfrage, Abbruchpunkt, F6-Text), wie schon storage 1.
+- **F6, Datenschutz** (Gesundheitsdaten Minderjähriger, über eine Rechtegrenze gelesen): Ein Konto `player` mit staff_teams-Zeile liest nach 0164 weiter die Akte und das Befinden der Mannschaft. Ich habe es nur im Text genannt, nicht behoben. Der Befund-Bead liegt beim Lead. Wenn die Abfrage `0164` auf der echten Datenbank eine Zeile `player` zeigt, ist der Befund nach critical Klasse a. Ob es eine gibt, ist eine Vermutung, ich kann sie nicht prüfen. Die Abfrage `0164` im Fahrplan bestätigt oder widerlegt sie.
+- **Lesbarkeit einer fremden SELECT-Regel:** Der neue Vergleich sieht nur Regeln außer SELECT. Eine fremde Leseregel auf den Akte-Tabellen fiele weiter nur dem Vergleich „alle Regeln unverändert“ auf, und der vergleicht vor und nach 0164, nicht gegen das Repo. Das ist nicht Teil von F3. Ich nenne es als möglichen Befund class:h für den Lead.
+- `test-migrations.mjs` nicht angefasst, wie verlangt.
+
+Blockers: none
+
+Blocked tool calls: none. Die Änderungen an `angriffe.mjs` liefen wie verlangt über ein Node-Skript im Scratch, das nur Zahlen ausgibt; kein Edit-Tool auf diese Datei. Die Datei habe ich nur ab Zeile 40 gelesen, dazu einmal `grep -n "ON_ERROR_STOP"` (Zeilen 27 und 60, ohne Zugangswert). Keine Meldung des secret-guard.
+
+Dateien im Scratch (für den Lead, nichts gelöscht): `erwartung-storage-2.md`, `ersetze.mjs`, `paare-angriffe.txt`, `rot-vergleich.mjs`, `s2-faelle.mjs`, `s2-fall-*.sql` (10), `ziehe-abfrage.mjs`, `s2-fahrplan-0164-schreibregeln.sql`, `s2-angriffe-*.txt` (11), `s2-test-migrations.txt`.
+
+
+Lead: uebernommen. Fremde Leseregel als Befund notiert.
