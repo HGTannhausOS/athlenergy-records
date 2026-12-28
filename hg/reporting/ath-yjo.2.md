@@ -264,3 +264,7 @@ Blocked tool calls: none
 
 
 Lead: In der Aufzaehlung der neun Tabellen fehlte `injury_notes` als vierte Ausnahme (13 minus 4), in ARCHITEKTUR.md und gesundheitsdaten.md ergaenzt.
+
+
+### CI
+GitHub startet keine Laeufe. Lokaler Endlauf an 5da4075 (28.12.2026, 05:39): Datenbank von null 162/162 Migrationen, angriffe.mjs 726 Proben, pruefe.mjs Exit 0, tsc 0, 130 Testskripte 0 rot, next build 0. Das neue test-migrations aus ath-yjo.3 lief hier nicht (eigener Branch), folgt in der Sammelprobe.
