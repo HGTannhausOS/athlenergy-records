@@ -10,10 +10,26 @@ Jede Aktion, die Pläne, Plantage, Plan-Übungen, Blöcke oder Trackerwerte änd
 - **Bestand:** `lib/auth/teamZugang` (Regel) und `teamZugangServer` (`darfTeam`, `darfAthlet`, `darfAthleten`); `lib/tracker/schreibrecht.darfSchreiben`. Schon geprüft: `setDayStartTime`, `loescheEintraegeDerUebung`.
 - **Falle, gelesen:** `darfTeam` lässt einen Athletiktrainer auch über seine eigene `team_id` zu. Die Datenbank (`can_plan_team`, 0158) verlangt beim Planen eine Zeile in `staff_teams`. Mit `darfAthlet` sagte die App „ja“ und die Datenbank schriebe nichts. Zum **Schreiben an Plänen** gilt darum dieselbe Bedingung wie in `can_plan_team`: Admin, oder Athletiktrainer mit `staff_teams`-Zeile.
 - **Nicht dabei:** Aktionen, die nur eine Vorlage ändern (Regel ist dort der Eigentümer, `can_write_template`), der Übungskatalog, Seiten zum Lesen.
+- **Planprüfung** (critical, deep, concerns, 10 Befunde, `evidence/ath-yjo.1/planpruefung-1.md`, dort die Tabelle „Kennungen je Aktion“): eingearbeitet unter „Festlegungen“; sie gelten vor den Aufgaben, wo beide sich widersprechen. **Gate A: vom Lead freigegeben am 28.12.2026 nach HGs Nachtlauf-Antwort.**
+- **Sichtbare Änderung, im Bericht für HG:** Supersatz auflösen oder ändern wirkt künftig nur im Plan, in dem es geschieht (F1). Heute trifft es jeden Plan, der ihn aus derselben Vorlage oder Kopie hat.
+- **Offen für HG (Zahl, hält nichts auf):** Q1 aus der Prüfung: gibt es Athletiktrainer mit `team_id` ohne passende `staff_teams`-Zeile? Sie könnten danach in der Live-Erfassung nicht mehr für diese Mannschaft eintragen, wie die Datenbank es schon vorsieht.
 - Ledger: N 47/60 · G 0/15 (nach ath-5sf).
 
 ## Overall goal
 Eine fremde Kennung in einem Aufruf ändert nichts und bekommt eine klare Absage, unabhängig von der Datenbankregel.
+
+## Festlegungen aus der Planprüfung
+1. **Regel (F4):** Der Admin-Zweig steht vor jeder Prüfung auf eine leere Mannschaft: Admin ja, auch ohne Mannschaft; Athletiktrainer ohne Mannschaft nein. Testmatrix: 5 Rollen × `staff_teams` ja/nein × `team_id` gleich/ungleich × Mannschaft leer. Dazu Lader: archivierter Plan und Block (erlaubt), gewechselter Athlet, Liste aus zwei eigenen Mannschaften (erlaubt).
+2. **Weitere Kennungen (F2):** Alternative, Mannschaft direkt, Import. Nimmt eine Aktion eine Unterkennung, wird **sie** über ihren Plan geprüft, und `planId` muss dieser Plan sein.
+3. **Gruppen (F1):** `ungroupTrainingExercises` und `updateTrainingGroup` ändern nur Übungen von Tagen dieses Plans. Test mit zwei Plänen und demselben `group_key`.
+4. **Blöcke (F3):** Ganz abgelehnt wird nur wegen Kennungen **aus dem Aufruf**. Abgeleitete Mitglieder, die die Mannschaft gewechselt haben, werden ausgelassen und in der Meldung genannt; die übrigen gehen weiter. Testfall.
+5. **Umstellen (F5, F7a):** auch `setDayStartTime`, `loescheEintraegeDerUebung` und in `training/actions.ts` `saveDayLogsForPlayer`, `setWarmupDone` für einen Athleten von `darfAthlet` auf die Planregel. Dort nur diese Aufrufe ändern: ath-laz.1 ändert dieselbe Datei auf eigenem Branch.
+6. **Dazu (F7b):** `admin/blocks/matchday-actions.ts`. Nicht dabei: `setExerciseSelectionForPlayer`, `saveExerciseSetting` (Slot gehört zum Athleten?) und `import-actions.importiere` → eigener Befund; `ensureRollingWeeks` beim Laden → Ausnahme mit Grund.
+7. **Tracker (F6):** Der Admin kann die Seite nicht öffnen, also gilt die Tracker-Regel (er bekommt eine Absage, keine Umleitung). Rollenwächter **ersetzen**, nicht ergänzen; Mannschaft und `staff_teams` gleichzeitig lesen.
+8. **Eine Regel (F9):** `darfSchreiben` ruft den Athletiktrainer-Zweig der neuen Regel und sagt das Admin-Nein ausdrücklich.
+9. **Mechanischer Test (F8):** **jede** exportierte Aktion der `"use server"`-Dateien unter `admin/{plans,blocks,live,templates}` und `admin/monitoring/tracker`, nicht nur die mit Rollenwächter, dazu die Live-Wege aus 5. Aufruf im Rumpf, Ergebnis ausgewertet, vor dem ersten Schreiben; Kommentare zählen nicht; Ausnahmen mit Grund, rot bei verwaister Ausnahme. Selbsttest: Lücke, Aufruf nur im Kommentar, Ergebnis verworfen.
+10. **Runden:** Lader zusammen mit der ersten vorhandenen Lesung (`Promise.all`), wo keine Schreibung davor liegt.
+11. **Gleichheit mit der Datenbank (F10):** Der Lead vergleicht am Ende lokal `can_plan_team` und die App-Regel für alle Demo-Konten und Mannschaften.
 
 ## Agent tasks
 ### Frontend
