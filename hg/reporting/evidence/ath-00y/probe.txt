@@ -1,0 +1,22 @@
+== ohne Fall: Exit 3
+
+ERROR:  ath-00y abgebrochen: 0 Faelle statt genau 1. Nichts wurde geaendert.
+CONTEXT:  PL/pgSQL function inline_code_block line 17 at RAISE
+== ein Fall: Exit 0
+2026-01-05|Kreuzheben|Wall Sit|93.30|3|80.00|f
+Wahlen 1, davon richtig 1
+danach in Schritt 1:
+NOTICE:  ath-00y: 1 Uebungswahl nachgetragen.
+== zweiter Lauf: Exit 3
+
+NOTICE:  ath-00y: 1 Uebungswahl nachgetragen.
+ERROR:  ath-00y abgebrochen: 0 Faelle statt genau 1. Nichts wurde geaendert.
+CONTEXT:  PL/pgSQL function inline_code_block line 17 at RAISE
+== Slot auch an anderem Tag: Exit 3
+
+ERROR:  ath-00y abgebrochen: Der Fall ist nicht eindeutig. Nichts wurde geaendert, Ausgabe von Schritt 1 an Claude.
+CONTEXT:  PL/pgSQL function inline_code_block line 29 at RAISE
+== Wert kann aus anderer Uebung stammen: Exit 3
+zweiter Satz 1
+ERROR:  ath-00y abgebrochen: Der Fall ist nicht eindeutig. Nichts wurde geaendert, Ausgabe von Schritt 1 an Claude.
+CONTEXT:  PL/pgSQL function inline_code_block line 29 at RAISE
