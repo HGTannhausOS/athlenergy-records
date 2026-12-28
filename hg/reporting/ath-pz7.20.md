@@ -916,3 +916,16 @@ Scratch (bleibt liegen, der Lead räumt auf): `kopie-3/` (Kopie von `src`, `scri
 ### CI (lokal, GitHub startet keine Läufe)
 
 28.12.2026, 13:03, an 1b782c8: `tsc` Exit 0, 138 Testskripte 0 rot, `next build` Exit 0. Datenbankteil und Browser folgen.
+
+#### Datenbankteil, Rollenprobe und Browser (Lead, 28.12.2026, an 1b782c8)
+
+- Datenbank von null: 164 Dateien, 164 angewandt; Demodaten Exit 0; `angriffe.mjs` „OK – 798 Proben“; `pruefe.mjs` Exit 0, „Fingerabdruck gleich“.
+- Rollenprobe (`evidence/ath-pz7.20/rollen-beginn.mjs`, 8 Fälle, zurückgerollt): Wer eine Übung löschen darf, liest auch ihren Beginn (2 Fälle); die anderen 6 löschen nicht. 0 rot.
+- Browser (`evidence/ath-pz7.20/browser-beginn.mjs`, `next start`, Athlet am Handy-Fenster, Betreuer am iPad-Fenster), alle 5 Fälle wie erwartet:
+  1. Öffnen und Starten ohne Eingabe meldet nichts.
+  2. Ein Satz sperrt die Übung (gemeldet nach 653 ms). Betreuer kann sie weder entfernen noch tauschen und liest den Beginn-Satz; eine nicht begonnene Übung lässt sich entfernen; Verwerfen gibt frei.
+  3. Speichern löscht den Beginn, 1 Satz gespeichert.
+  4. Ohne Netz zur Meldung bleibt der Entwurf da, nach dem Neuladen wird gemeldet.
+  5. Sofort in den Hintergrund: Die Meldung geht noch hinaus.
+- Der erste Lauf hatte 3 rote Stellen, alle im Messskript: Es wählte die Zeile nach einer anderen Sortierung und verlangte in Fall 3 ein Feld „Dauer“, das der Bildschirm dort nicht zeigte. Skript berichtigt, zweiter Lauf ohne Rot. Code unverändert.
+- Nicht geprüft: ein echtes iPhone (Meldung beim Wechsel in den Hintergrund); steht in ath-pz7.22. GitHub-CI läuft nicht.
