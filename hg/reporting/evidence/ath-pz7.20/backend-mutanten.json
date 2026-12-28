@@ -1,0 +1,266 @@
+[
+ {
+  "name": "Datumsfilter weg (belegung)",
+  "datei": "src/lib/blocks/belegung.ts",
+  "von": "    [\"training_exercise_id\"],\n    { eq: { gemeldet_am: heute } }\n  );",
+  "zu": "    [\"training_exercise_id\"]\n  );",
+  "test": "test-belegung.mjs",
+  "rot": "15 tagesBelegung: heute sperrt, gestern (UTC-Datum) nicht"
+ },
+ {
+  "name": "Datumsfilter weg (Tausch)",
+  "datei": "src/lib/blocks/belegung.ts",
+  "von": "    [\"training_exercise_id\"],\n    { eq: { gemeldet_am: heute } }\n  );",
+  "zu": "    [\"training_exercise_id\"]\n  );",
+  "test": "test-e1rm-tausch.mjs",
+  "rot": "Beginn gestern: getauscht"
+ },
+ {
+  "name": "belegungAus ohne Beginne in erfasst",
+  "datei": "src/lib/blocks/belegung.ts",
+  "von": "return { belegt, erfasst: new Set([...eingetragen, ...begonnen]), eingetragen, begonnen };",
+  "zu": "return { belegt, erfasst: new Set([...eingetragen]), eingetragen, begonnen };",
+  "test": "test-belegung.mjs",
+  "rot": "14b clearDay: Tag mit Beginn"
+ },
+ {
+  "name": "uebungsSperreAus ohne Beginne",
+  "datei": "src/lib/blocks/belegung.ts",
+  "von": "return { gesperrt: new Set([...eintraege, ...nurBegonnen]), nurBegonnen };",
+  "zu": "return { gesperrt: new Set([...eintraege]), nurBegonnen };",
+  "test": "test-belegung.mjs",
+  "rot": "14b removeExerciseFromDay: begonnen"
+ },
+ {
+  "name": "Katalog ohne Beginne",
+  "datei": "src/lib/blocks/belegung.ts",
+  "von": "  if ((a.beginne ?? []).some(trifft)) return \"begonnen\";\n",
+  "zu": "",
+  "test": "test-belegung.mjs",
+  "rot": "14b deleteExercise: begonnen"
+ },
+ {
+  "name": "Katalog: Beginn nur an Plan-Übung",
+  "datei": "src/lib/blocks/belegung.ts",
+  "von": "if ((a.beginne ?? []).some(trifft)) return \"begonnen\";",
+  "zu": "if ((a.beginne ?? []).some((e) => plan.has(e.training_exercise_id))) return \"begonnen\";",
+  "test": "test-belegung.mjs",
+  "rot": "15 Katalog: Beginn des Wählenden"
+ },
+ {
+  "name": "Beginne ohne player_id",
+  "datei": "src/lib/blocks/belegung.ts",
+  "von": "`training_exercise_id${optionen.mitAthlet ? \", player_id\" : \"\"}`",
+  "zu": "`training_exercise_id`",
+  "test": "test-belegung.mjs",
+  "rot": "15 katalogUebungSperre: gewählt und begonnen"
+ },
+ {
+  "name": "Lesefehler der Beginne verschluckt",
+  "datei": "src/lib/blocks/belegung.ts",
+  "von": ": beginneVonHeute(supabase, stueck, beginneAm, { mitAthlet: optionen.mitAthlet }),",
+  "zu": ": beginneVonHeute(supabase, stueck, beginneAm, { mitAthlet: optionen.mitAthlet }).catch(() => []),",
+  "test": "test-belegung.mjs",
+  "rot": "15 Lesefehler: tagesBelegung wirft"
+ },
+ {
+  "name": "Tausch prüft Beginn nicht",
+  "datei": "src/lib/training/e1rmNachTausch.ts",
+  "von": "    if (beginne.length > 0) {",
+  "zu": "    if (false) {",
+  "test": "test-e1rm-tausch.mjs",
+  "rot": "Beginn heute: nicht getauscht"
+ },
+ {
+  "name": "Tausch verschluckt Lesefehler",
+  "datei": "src/lib/training/e1rmNachTausch.ts",
+  "von": "beginneVonHeute(supabase as never, [id], heute),",
+  "zu": "beginneVonHeute(supabase as never, [id], heute).catch(() => []),",
+  "test": "test-e1rm-tausch.mjs",
+  "rot": "Beginne nicht lesbar"
+ },
+ {
+  "name": "begonneneUebungen zählt Warm-up",
+  "datei": "src/lib/training/beginn.ts",
+  "von": "    if (ex.is_warmup) continue;\n",
+  "zu": "",
+  "test": "test-beginn.mjs",
+  "rot": "1 Warm-up mit Satz: übersprungen"
+ },
+ {
+  "name": "meldbar ohne Athlet",
+  "datei": "src/lib/training/beginn.ts",
+  "von": "      z.plan.player_id === a.playerId &&\n",
+  "zu": "",
+  "test": "test-beginn.mjs",
+  "rot": "4 abgelehnt"
+ },
+ {
+  "name": "meldbar ohne heuteTrainierbar",
+  "datei": "src/lib/training/beginn.ts",
+  "von": "      heuteTrainierbar({ plan: z.plan, tag: z.tag, heute: a.heute });",
+  "zu": "      true;",
+  "test": "test-beginn.mjs",
+  "rot": "4 abgelehnt"
+ },
+ {
+  "name": "meldbar ohne Warm-up-Regel",
+  "datei": "src/lib/training/beginn.ts",
+  "von": "      z.is_warmup !== true &&\n",
+  "zu": "",
+  "test": "test-beginn.mjs",
+  "rot": "4 abgelehnt"
+ },
+ {
+  "name": "ohne Obergrenze",
+  "datei": "src/lib/training/beginn.ts",
+  "von": "  if (uebungen.length > MAX_BEGINNE) return { fehler: \"Zu viele Übungen.\" };\n",
+  "zu": "",
+  "test": "test-beginn.mjs",
+  "rot": "2 101: abgewiesen"
+ },
+ {
+  "name": "ohne UUID-Prüfung",
+  "datei": "src/lib/training/beginn.ts",
+  "von": "!b.uebungen.every((x) => typeof x === \"string\" && isUuid(x))",
+  "zu": "!b.uebungen.every((x) => typeof x === \"string\")",
+  "test": "test-beginn.mjs",
+  "rot": "2 abgewiesen: keine UUID"
+ },
+ {
+  "name": "heuteTrainierbar mit heute statt Datum der Einheit",
+  "datei": "src/lib/training/einheitDatum.ts",
+  "von": "logDate: datumDerEinheit(o)",
+  "zu": "logDate: o.heute",
+  "test": "test-beginn.mjs",
+  "rot": "3 Wochentags-Plan, gestern"
+ },
+ {
+  "name": "Zurücknehmen auch fremde",
+  "datei": "src/lib/training/beginnServer.ts",
+  "von": ".delete().eq(\"player_id\", playerId).in(\"training_exercise_id\", [...ids])",
+  "zu": ".delete().in(\"training_exercise_id\", [...ids])",
+  "test": "test-beginn.mjs",
+  "rot": "5 zurücknehmen: nur eigene"
+ },
+ {
+  "name": "Wegräumen auch fremde",
+  "datei": "src/lib/training/beginnServer.ts",
+  "von": ".delete().eq(\"player_id\", playerId).lt(\"gemeldet_am\", heute)",
+  "zu": ".delete().lt(\"gemeldet_am\", heute)",
+  "test": "test-beginn.mjs",
+  "rot": "5 melden: wegräumen nur eigene"
+ },
+ {
+  "name": "Wegräumen nacheinander",
+  "datei": "src/lib/training/beginnServer.ts",
+  "von": "    raeumeFruehereWeg(sb, playerId, heute),\n  ]);",
+  "zu": "  ]);\n  await raeumeFruehereWeg(sb, playerId, heute);",
+  "test": "test-beginn.mjs",
+  "rot": "5 melden: zwei Runden"
+ },
+ {
+  "name": "Route ohne Rollenprüfung",
+  "datei": "src/lib/training/beginnRoute.ts",
+  "von": "  if (profil.role !== \"player\") return antwort({ ok: false }, 403);\n",
+  "zu": "",
+  "test": "test-beginn.mjs",
+  "rot": "6 Betreuer → 403"
+ },
+ {
+  "name": "Route ohne JSON-Prüfung",
+  "datei": "src/lib/training/beginnRoute.ts",
+  "von": ".startsWith(\"application/json\"))",
+  "zu": ".startsWith(\"\"))",
+  "test": "test-beginn.mjs",
+  "rot": "6 kein JSON → 415"
+ },
+ {
+  "name": "Route protokolliert den Athleten",
+  "datei": "src/lib/training/beginnRoute.ts",
+  "von": "console.error(`[beginn] ${anfrage.art} gescheitert`);",
+  "zu": "console.error(`[beginn] ${anfrage.art} gescheitert ${profil.id}`);",
+  "test": "test-beginn.mjs",
+  "rot": "6 Protokoll"
+ },
+ {
+  "name": "Korrekturweg verspricht trotz Beginn",
+  "datei": "src/app/admin/live/actions.ts",
+  "von": "begonnen === false ? \" Die Übung lässt sich jetzt entfernen.\"",
+  "zu": "true ? \" Die Übung lässt sich jetzt entfernen.\"",
+  "test": "test-belegung.mjs",
+  "rot": "14b loescheEintraegeDerUebung mit Beginn:"
+ },
+ {
+  "name": "copyWeek ohne Beginn-Wortlaut",
+  "datei": "src/app/admin/plans/actions.ts",
+  "von": "nichtGeaendertAn(r.gesperrt.map((a) => tagName(a, false)), r.nurBegonnen)",
+  "zu": "nichtGeaendertAn(r.gesperrt.map((a) => tagName(a, false)))",
+  "test": "test-belegung.mjs",
+  "rot": "14b copyWeek"
+ },
+ {
+  "name": "clearDay ohne Beginn-Wortlaut",
+  "datei": "src/app/admin/plans/actions.ts",
+  "von": "\"geleert\", nurBegonnenUnter(b, b.erfasst)",
+  "zu": "\"geleert\"",
+  "test": "test-belegung.mjs",
+  "rot": "14b clearDay: Tag mit Beginn"
+ },
+ {
+  "name": "removeTrainingExercise ohne Beginn-Wortlaut",
+  "datei": "src/app/admin/plans/actions.ts",
+  "von": "sperre.nurBegonnen.has(id)",
+  "zu": "false",
+  "test": "test-belegung.mjs",
+  "rot": "14b removeTrainingExercise: begonnen"
+ },
+ {
+  "name": "deleteExercise ohne Beginn-Zweig",
+  "datei": "src/app/admin/exercises/actions.ts",
+  "von": "  if (sperre === \"begonnen\")",
+  "zu": "  if (false)",
+  "test": "test-belegung.mjs",
+  "rot": "14b deleteExercise: begonnen"
+ },
+ {
+  "name": "Matrix sperrt Begonnenes nicht",
+  "datei": "src/lib/blocks/matrix.ts",
+  "von": "if (c.state === \"logged\" || c.begonnen === true)",
+  "zu": "if (c.state === \"logged\")",
+  "test": "test-block-matrix.mjs",
+  "rot": "Begonnen: gesperrt wie erfasst"
+ },
+ {
+  "name": "loadBlock ohne begonnen",
+  "datei": "src/app/admin/blocks/actions.ts",
+  "von": "begonnen: first?.begonnen === true,",
+  "zu": "begonnen: false,",
+  "test": "test-belegung.mjs",
+  "rot": "14b loadBlock: begonnen"
+ },
+ {
+  "name": "loadBlock ohne Lesefehler",
+  "datei": "src/app/admin/blocks/actions.ts",
+  "von": "    if (cellError) zellenFehler = cellError.message;\n",
+  "zu": "",
+  "test": "test-belegung.mjs",
+  "rot": "14b loadBlock: Lesefehler"
+ },
+ {
+  "name": "Blockwochenkopie ohne Beginn-Wortlaut",
+  "datei": "src/app/admin/blocks/week-actions.ts",
+  "von": "nichtGeaendertBei(gesperrtBei, \"geändert\", nurBegonnen)",
+  "zu": "nichtGeaendertBei(gesperrtBei)",
+  "test": "test-belegung.mjs",
+  "rot": "14b copyBlockWeek: begonnener Mo bleibt"
+ },
+ {
+  "name": "Blockwochenkopie: nurBegonnen über alle Tage",
+  "datei": "src/app/admin/blocks/week-actions.ts",
+  "von": "nurBegonnenUnter(b, tage.filter((t) => gesperrt.has(schluessel(t))).map((t) => t.id))",
+  "zu": "false",
+  "test": "test-belegung.mjs",
+  "rot": "14b copyBlockWeek: begonnener Mo bleibt"
+ }
+]

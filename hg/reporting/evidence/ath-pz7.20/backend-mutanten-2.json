@@ -1,0 +1,10 @@
+[
+ {
+  "name": "Route ohne Größengrenze",
+  "datei": "src/lib/training/beginnRoute.ts",
+  "von": "  if (text.length > MAX_KOERPER) return antwort({ ok: false }, 413);\n",
+  "zu": "",
+  "test": "test-beginn.mjs",
+  "rot": "6 Körper zu groß → 413"
+ }
+]
