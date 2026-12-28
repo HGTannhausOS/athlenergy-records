@@ -1,0 +1,1 @@
+drop policy training_starts_delete on public.training_starts; create policy training_starts_delete on public.training_starts for delete to authenticated using (player_id = (select auth.uid()) or public.can_manage_player(player_id));

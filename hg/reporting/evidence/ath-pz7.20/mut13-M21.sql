@@ -1,0 +1,2 @@
+drop policy training_starts_insert on public.training_starts; create policy training_starts_insert on public.training_starts for insert to authenticated with check (player_id = (select auth.uid()));
+drop policy training_starts_update on public.training_starts; create policy training_starts_update on public.training_starts for update to authenticated using (true) with check (player_id = (select auth.uid()));

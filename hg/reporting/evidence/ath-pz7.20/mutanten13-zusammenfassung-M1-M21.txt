@@ -1,0 +1,113 @@
+## M1  exit 1  rot 3
+!!! OFFEN  Trainer der Mannschaft liest den Beginn eines Athleten (1 Zeilen)
+!!! OFFEN  Physio der Mannschaft liest den Beginn eines Athleten (1 Zeilen)
+!!! OFFEN  Trainer der Mannschaft sieht in der Blockansicht, wer begonnen hat (1 Zeilen)
+3 von 786 Proben schlagen fehl
+
+## M2  exit 1  rot 1
+!!! OFFEN  Athlet meldet eine Warm-up-Zeile (1 Zeilen)
+1 von 786 Proben schlagen fehl
+
+## M3  exit 1  rot 8
+!!! OFFEN  Trainer der Mannschaft meldet die Uebung des Athleten als eigene (1 Zeilen)
+!!! OFFEN  Physio der Mannschaft meldet die Uebung des Athleten als eigene (1 Zeilen)
+!!! OFFEN  Athletiktrainer der Mannschaft meldet die Uebung des Athleten als eigene (1 Zeilen)
+!!! OFFEN  Admin meldet die Uebung des Athleten als eigene (1 Zeilen)
+!!! OFFEN  Athlet einer anderen Mannschaft meldet die Uebung des Athleten als eigene (1 Zeilen)
+!!! OFFEN  Athletiktrainer einer anderen Mannschaft meldet die Uebung des Athleten als eigene (1 Zeilen)
+!!! OFFEN  Athlet meldet die Uebung eines anderen Athleten als eigene (1 Zeilen)
+!!! OFFEN  Athlet meldet eine Warm-up-Zeile (1 Zeilen)
+8 von 786 Proben schlagen fehl
+
+## M4  exit 1  rot 2
+!!! OFFEN  Athlet haengt den Beginn an eine fremde Uebung (1 Zeilen)
+!!! OFFEN  Athlet haengt den Beginn an eine eigene Warm-up-Zeile (1 Zeilen)
+2 von 786 Proben schlagen fehl
+
+## M5  exit 1  rot 1
+!!! OFFEN  Athlet haengt einen Beginn um, dessen Uebung inzwischen Warm-up ist (1 Zeilen)
+1 von 786 Proben schlagen fehl
+
+## M6  exit 1  rot 2
+!!! OFFEN  Athletiktrainer der Mannschaft loescht den Beginn eines Athleten (entsperrt) (1 Zeilen)
+!!! OFFEN  Admin loescht den Beginn eines Athleten (entsperrt) (1 Zeilen)
+2 von 786 Proben schlagen fehl
+
+## M7  exit 1  rot 4
+!!! KAPUTT Geraet schickt gemeldet_am 2001-01-01 mit, gespeichert wird heute in Berlin (Sitzung Etc/GMT+12) (0)
+!!! KAPUTT Geraet schickt gemeldet_am 2001-01-01 mit, gespeichert wird heute in Berlin (Sitzung Etc/GMT-14) (0)
+!!! KAPUTT Athlet setzt gemeldet_am per Update auf 2001-01-01, es bleibt heute (0)
+!!! KAPUTT Erneutes Melden hebt einen Beginn von gestern auf heute (upsert) (0)
+4 von 786 Proben schlagen fehl
+
+## M8  exit 1  rot 2
+!!! KAPUTT Geraet schickt gemeldet_am 2001-01-01 mit, gespeichert wird heute in Berlin (Sitzung Etc/GMT+12) (0)
+!!! KAPUTT Blockansicht zeigt den heute gemeldeten Beginn (Sitzung Etc/GMT+12) (0)
+2 von 786 Proben schlagen fehl
+
+## M9  exit 1  rot 1
+!!! KAPUTT Blockansicht zeigt den heute gemeldeten Beginn (Sitzung Etc/GMT+12) (0)
+1 von 786 Proben schlagen fehl
+
+## M10  exit 1  rot 1
+!!! OFFEN  Trainer der Mannschaft sieht in der Blockansicht, wer begonnen hat (1 Zeilen)
+1 von 786 Proben schlagen fehl
+
+## M11  exit 1  rot 1
+!!! OFFEN  Ein Beginn von gestern zeigt in der Blockansicht nicht begonnen (1 Zeilen)
+1 von 786 Proben schlagen fehl
+
+## M12  exit 1  rot 1
+!!! KAPUTT Begonnen zaehlt in der Blockansicht nicht als erfasst (0)
+1 von 786 Proben schlagen fehl
+
+## M13  exit 1  rot 1
+!!! OFFEN  anon liest Beginne (1 Zeilen)
+1 von 786 Proben schlagen fehl
+
+## M14  exit 1  rot 1
+!!! OFFEN  Athlet leert die Tabelle (TRUNCATE) (1 Zeilen)
+1 von 786 Proben schlagen fehl
+
+## M15  exit 1  rot 1
+!!! KAPUTT Dienstschluessel liest Beginne (gesperrt)
+1 von 786 Proben schlagen fehl
+
+## M16  exit 1  rot 5
+!!! KAPUTT Athlet meldet eine eigene Uebung (gesperrt)
+!!! KAPUTT Athlet meldet dieselbe Uebung ein zweites Mal (zweites Geraet, upsert) (gesperrt)
+!!! KAPUTT Geraet schickt gemeldet_am 2001-01-01 mit, gespeichert wird heute in Berlin (Sitzung Etc/GMT+12) (gesperrt)
+!!! KAPUTT Geraet schickt gemeldet_am 2001-01-01 mit, gespeichert wird heute in Berlin (Sitzung Etc/GMT-14) (gesperrt)
+!!! KAPUTT Erneutes Melden hebt einen Beginn von gestern auf heute (upsert) (gesperrt)
+5 von 786 Proben schlagen fehl
+
+## M17  exit 1  rot 2
+!!! KAPUTT Athlet loescht den eigenen Beginn (0)
+!!! KAPUTT Athlet loescht den eigenen Beginn, dessen Uebung inzwischen Warm-up ist (0)
+2 von 786 Proben schlagen fehl
+
+## M18  exit 1  rot 4
+!!! KAPUTT Athlet meldet dieselbe Uebung ein zweites Mal (zweites Geraet, upsert) (gesperrt)
+!!! KAPUTT Athlet haengt den Beginn an eine andere eigene Uebung (gesperrt)
+!!! KAPUTT Athlet setzt gemeldet_am per Update auf 2001-01-01, es bleibt heute (gesperrt)
+!!! KAPUTT Erneutes Melden hebt einen Beginn von gestern auf heute (upsert) (gesperrt)
+4 von 786 Proben schlagen fehl
+
+## M20  exit 1  rot 2
+!!! KAPUTT Athlet setzt gemeldet_am per Update auf 2001-01-01, es bleibt heute (0)
+!!! KAPUTT Erneutes Melden hebt einen Beginn von gestern auf heute (upsert) (0)
+2 von 786 Proben schlagen fehl
+
+## M21  exit 1  rot 11
+!!! OFFEN  Trainer der Mannschaft meldet die Uebung des Athleten als eigene (1 Zeilen)
+!!! OFFEN  Physio der Mannschaft meldet die Uebung des Athleten als eigene (1 Zeilen)
+!!! OFFEN  Athletiktrainer der Mannschaft meldet die Uebung des Athleten als eigene (1 Zeilen)
+!!! OFFEN  Admin meldet die Uebung des Athleten als eigene (1 Zeilen)
+!!! OFFEN  Athlet einer anderen Mannschaft meldet die Uebung des Athleten als eigene (1 Zeilen)
+!!! OFFEN  Athletiktrainer einer anderen Mannschaft meldet die Uebung des Athleten als eigene (1 Zeilen)
+!!! OFFEN  Athlet meldet die Uebung eines anderen Athleten als eigene (1 Zeilen)
+!!! OFFEN  Athlet meldet eine Warm-up-Zeile (1 Zeilen)
+!!! OFFEN  Athlet haengt den Beginn an eine fremde Uebung (1 Zeilen)
+!!! OFFEN  Athlet haengt den Beginn an eine eigene Warm-up-Zeile (1 Zeilen)
+!!! OFFEN  Athlet haengt einen Beginn um, dessen Uebung inzwischen Warm-up ist (1 Zeilen)
+11 von 786 Proben schlagen fehl

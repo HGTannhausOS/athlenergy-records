@@ -1,0 +1,61 @@
+=== testblock.sql
+      ?column?       
+---------------------
+ TESTBLOCK tage=1476
+(1 row)
+
+=== kat-vorher.sql
+        ?column?         
+-------------------------
+ KAT vorher: 382 Objekte
+(1 row)
+
+=== 0162_beginn_je_uebung.sql
+=== 0163_block_zeigt_beginn.sql
+=== 0163_rueckweg.sql
+=== 0163_rueckweg.sql
+=== 0162_rueckweg.sql
+=== 0162_rueckweg.sql
+=== 0162_beginn_je_uebung.sql
+=== 0163_block_zeigt_beginn.sql
+=== kat-nachher.sql
+               ?column?                
+---------------------------------------
+ KAT nachher: 1 Objekte, abweichend: 0
+(1 row)
+
+ ?column? 
+----------
+(0 rows)
+
+NOTICE:  0162: training_starts schon da, in dieser Form (zweiter Lauf); Zeilen bleiben
+NOTICE:  relation "training_starts" already exists, skipping
+NOTICE:  relation "training_starts_player_idx" already exists, skipping
+NOTICE:  0162: training_starts mit RLS, 4 Regeln, Ausloeser fuer den Berliner Tag; authenticated select/insert/update/delete, anon und PUBLIC nichts; Selbstpruefung ohne Abweichung.
+NOTICE:  0163: block_week_cells vorher schon wie 0163 (zweiter Lauf)
+NOTICE:  table "vor_0163" does not exist, skipping
+NOTICE:  table "vor_0163_zellen" does not exist, skipping
+NOTICE:  0163: 1476 Zellen in 1 Bloecken festgehalten
+NOTICE:  0163: block_week_cells mit begonnen (0 Zellen begonnen); alte Spalten in 1476 Zellen unveraendert; Rechte nur authenticated und service_role; Selbstpruefung ohne Abweichung.
+NOTICE:  table "vor_0163_rueckweg" does not exist, skipping
+NOTICE:  0163-Rueckweg: block_week_cells vorher wie 0163
+NOTICE:  0163-Rueckweg: block_week_cells wie nach 0157 (ohne begonnen); Selbstpruefung ohne Abweichung.
+NOTICE:  0163-Rueckweg: block_week_cells vorher schon wie 0157 (zweiter Lauf)
+NOTICE:  0163-Rueckweg: block_week_cells wie nach 0157 (ohne begonnen); Selbstpruefung ohne Abweichung.
+NOTICE:  0162-Rueckweg: training_starts da, 0 Zeilen gehen verloren
+NOTICE:  0162-Rueckweg: training_starts und training_starts_tag entfernt; Selbstpruefung ohne Abweichung.
+NOTICE:  0162-Rueckweg: training_starts schon weg (zweiter Lauf)
+NOTICE:  table "training_starts" does not exist, skipping
+NOTICE:  function public.training_starts_tag() does not exist, skipping
+NOTICE:  0162-Rueckweg: training_starts und training_starts_tag entfernt; Selbstpruefung ohne Abweichung.
+NOTICE:  0162: training_starts neu
+NOTICE:  trigger "training_starts_tag" for relation "public.training_starts" does not exist, skipping
+NOTICE:  policy "training_starts_select" for relation "public.training_starts" does not exist, skipping
+NOTICE:  policy "training_starts_insert" for relation "public.training_starts" does not exist, skipping
+NOTICE:  policy "training_starts_update" for relation "public.training_starts" does not exist, skipping
+NOTICE:  policy "training_starts_delete" for relation "public.training_starts" does not exist, skipping
+NOTICE:  0162: training_starts mit RLS, 4 Regeln, Ausloeser fuer den Berliner Tag; authenticated select/insert/update/delete, anon und PUBLIC nichts; Selbstpruefung ohne Abweichung.
+NOTICE:  0163: block_week_cells vorher wie 0157
+NOTICE:  0163: 1476 Zellen in 1 Bloecken festgehalten
+NOTICE:  0163: block_week_cells mit begonnen (0 Zellen begonnen); alte Spalten in 1476 Zellen unveraendert; Rechte nur authenticated und service_role; Selbstpruefung ohne Abweichung.
+EXIT 0

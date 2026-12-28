@@ -1,0 +1,24 @@
+=== laufzeit-0163.sql
+      ?column?       
+---------------------
+ TESTBLOCK tage=1476
+(1 row)
+
+                 ?column?                 
+------------------------------------------
+ MD5 alt bbde40ef04410066edefbb0a771aaec5
+(1 row)
+
+                                 set_config                                 
+----------------------------------------------------------------------------
+ {"sub" : "75498499-8907-4a98-b569-1335d1037380", "role" : "authenticated"}
+(1 row)
+
+            ?column?            
+--------------------------------
+ BEGINNE 1968, davon heute 1968
+(1 row)
+
+NOTICE:  LAUFZEIT ohne Beginne | Zellen alt 1476 neu 1476, begonnen 0 | alt Median 26.97 ms (min 26.47, max 28.83) | neu Median 27.35 ms (min 26.89, max 33.69)
+NOTICE:  LAUFZEIT mit Beginnen | Zellen alt 1476 neu 1476, begonnen 246 | alt Median 30.22 ms (min 27.45, max 32.19) | neu Median 210.77 ms (min 198.18, max 244.75)
+EXIT 0
