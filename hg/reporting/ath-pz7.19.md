@@ -87,3 +87,5 @@ Blocked tool calls: none
 
 ### CI
 GitHub startet keine Laeufe (HG 27.12.2026: vorerst lokal). Lokal an f52f361, 28.12.2026: tsc ok, 126 von 126 Testskripten gruen (drei Teile), next build ok. Keine Migration.
+
+**Sammelprobe, 28.12.2026:** ath-laz 62d57f6, ath-pz7.19 f52f361, ath-cs5 00d4e5a, ath-3uw ed250a4 und ath-pz7.21 7b15d8a in dieser Reihenfolge auf b6546b7 zusammengefuehrt (Wegwerf-Branch review/sammelprobe, 16eeab3). Konflikte nur in vier Dokumenten (`evidence/sammelprobe-28-12/aufloesen.py`). `tsc` 0, 129 von 129 Testskripten, `angriffe.mjs` 278 Proben, `next build` 0.
