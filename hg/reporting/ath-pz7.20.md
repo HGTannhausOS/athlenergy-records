@@ -860,3 +860,55 @@ Blockers: none
 Blocked tool calls: none. Eigene Fehler: ein `Edit` mit gleichem alten und neuen Text und ein Fehlgriff beim Ersetzen von Kopfzeilen (Text passte nicht, ohne Folge); keine Sperre.
 
 Leftovers: nur `/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-pz720/frontend/` mit `erwartung-frontend-3.md`, `probe-schlange-2.mjs` und diesem Bericht. Geändert im Worktree: `scripts/test-beginn-warteschlange.mjs`, `src/components/training/beginnWarteschlange.ts` (nicht committet).
+
+#### backend 3 (28.12.2026, critical 2, Befund 4)
+
+Lead: Diff gelesen, passt. Zwei Kommentare berichtigt: Nach dem Speichern sperren die gespeicherten Werte weiter; frei wird der Tag nur nach dem Verwerfen.
+
+## Backend report — ath-pz7.20 (Durchgang 3: critical 2, Befund 4)
+
+Did:
+- `src/lib/blocks/belegung.ts`: Die Regel steht jetzt hier, als reine Funktion (Wortlaut der Absage ist eine prüfbare Regel, und `belegung` beantwortet schon `nurBegonnenUnter` und `beginnSatz`). Neu sind `SperrArt` = `"eingetragen" | "begonnen" | "gemischt"`, `sperrArtAus(gruende)` und `sperrArtDerTage(b, tage)`. Den Grund je Tag bestimmt `sperrArtDerTage` wie `dayHasLogs`: Ein Eintrag geht vor, ein Tag mit Eintrag und Beginn zählt also als „eingetragen“. „gemischt“ heißt: ein Tag nur begonnen, ein anderer mit Eintrag. `GesperrtNach` (von `gesperrteEinheiten` und `gesperrteWochentage`) hat das neue Feld `art`; `nurBegonnen` ist geblieben.
+- `src/app/admin/templates/actions.ts`, `loadDayTemplate` und `tagGesperrt`: `tagGesperrt` nimmt jetzt `art: SperrArt | null` statt `nurBegonnen`.
+  - „begonnen“ → `beginnSatz(name, "tag")`, wie bisher.
+  - „gemischt“ → „Nicht überschrieben: Ben hat an diesem Tag schon etwas eingetragen oder heute begonnen. Heute Begonnenes ist gesperrt, bis der Athlet speichert oder verwirft, sonst bis Mitternacht.“ (über `eingetragenOderBegonnen(true)`).
+  - sonst der alte Satz, Zeichen für Zeichen gleich (`eingetragenOderBegonnen(false)` gibt `"eingetragen"` und `""`).
+  - Die Vorprüfung nimmt `art` aus `gesperrteEinheiten`. Der innere Fall sammelt den `Sperrgrund` jeder übersprungenen Einheit und ruft `sperrArtAus(gruende)`. `skippedNurBegonnen` bleibt nur für den Sammelsatz bei einem Teilerfolg (`uebersprungen`); den hat critical als richtig bestätigt.
+- `scripts/test-belegung.mjs`: Kopf ergänzt. In Abschnitt 15 sechs reine Prüfungen (nur begonnen, Eintrag und Beginn am selben Tag, gemischt, ein freier Tag zählt nicht, zwei Tage nur begonnen, `sperrArtAus`). In 14c vier Prüfungen an der echten Aktion gegen die Attrappe, an Bens Montag in Woche 2, Vorlage `tpl` mit zwei Einheiten:
+  - außen: Einheit 1 gespeichert (Satz), Einheit 2 begonnen → der Satz „gemischt“, der Tag bleibt, der Satz bleibt;
+  - außen, Gegenprobe: beide nur begonnen → Beginn-Satz;
+  - innen (beide Tage ohne `week`, sie entgehen der Vorprüfung, `applyTemplateDay` findet sie über das Datum): gespeichert und begonnen → der Satz „gemischt“;
+  - innen, Gegenprobe: beide nur begonnen → Beginn-Satz.
+- Die anderen Aufrufer von `beginnSatz(…, "tag")`, mechanisch gesucht (`grep -rn "beginnSatz\|tagGesperrt" src`): nur `tagGesperrt` in `src/app/admin/plans/actions.ts:824`. Dessen drei Aufrufer betreffen je genau einen Tag, ein zweiter kann nicht gemischt hinzukommen. Darum dort nichts geändert.
+  - `removeUnit:849`: `tagesBelegung(supabase, [dayId])`, eine Kennung.
+  - `clearDay:1299`: ein Tag über `.limit(1).maybeSingle()`.
+  - `copyDay:1853`: `kopiereTage(…, "einheit")` → `zielTage` gibt höchstens `[tagDerEinheit(…)]` zurück (`:1765-1767`), einen Tag.
+  - Sonst ruft nur `live/actions.ts` und `lib/training/e1rmNachTausch.ts` `beginnSatz`, beide mit `"uebung"`.
+
+Why: Der Beginn-Satz sagt „Gesperrt, bis Ben speichert oder verwirft“. Das stimmt für den Tag nur, wenn keine gesperrte Einheit einen Eintrag trägt. Bisher reichte eine nur begonnene Einheit (`nurBegonnenUnter`, „mindestens einer“). Die Unterscheidung gehört in `belegung` neben `nurBegonnenUnter`; die Aktion wählt nur noch den Satz.
+
+Evidence:
+- Vorhersage vor dem Lauf: alle neuen Prüfungen grün, 10 mehr (6 rein, 4 Aktion).
+- `node scripts/check.mjs belegung` → „GRUEN – tsc und 1 Testskripte (10.8 s)“. `node scripts/test-belegung.mjs` → „belegung: 357/357 Prüfungen bestanden“.
+- Das Testskript aus HEAD gegen den neuen Code (Kopie im Scratch) → „belegung: 347/347 Prüfungen bestanden“. Also genau 10 mehr, und alle alten Erwartungen, auch jeder alte Wortlaut, halten unverändert.
+- `node scripts/check.mjs plan-zugang` → „GRUEN – tsc und 2 Testskripte (5.3 s)“.
+- Mutanten auf der Kopie `kopie-3/` im Scratch, mit dem Läufer `mutanten-b2.mjs` aus Durchgang 2. Er zählt, ob genau die vorhergesagte FAIL-Zeile kommt, stellt danach die Datei wieder her und vergleicht sie. Liste: `mutanten-b3.json`, Ausgabe: `mutanten-b3.txt`. Grundlauf exit 0. Danach alle 7 Mutanten rot an der vorhergesagten Prüfung, jede wiederhergestellt; „7 Mutanten, 0 anders als vorhergesagt“:
+  - M1: außen die alte Regel (`nurBegonnen ? "begonnen" : …`) → rot „14c …, außen: Einheit 1 gespeichert, Einheit 2 begonnen“ (1 FAIL);
+  - M2: innen die alte Regel (`skippedNurBegonnen ? …`) → rot „14c …, innen: Einheit 1 gespeichert, Einheit 2 begonnen“ (1 FAIL);
+  - M3: in der lib heißt gemischt „begonnen“ → rot „15 sperrArtDerTage: … → gemischt“ (4 FAIL);
+  - M4: in der lib heißt gemischt „eingetragen“ → rot „14c …, außen: …“ (4 FAIL);
+  - M5: `eingetragenOderBegonnen(false)` in `tagGesperrt` → rot „14c …, außen: …“ (2 FAIL);
+  - M6: `gruende.push` fehlt → rot „14c …, innen: beide Einheiten nur begonnen“ (3 FAIL);
+  - M7: in `sperrArtDerTage` geht der Beginn vor dem Eintrag → rot „15 sperrArtDerTage: Satz und Beginn am selben Tag → eingetragen“ (2 FAIL).
+  - M1 und M2 zusammen sind der Stand vor diesem Durchgang.
+- Nicht gelaufen (laut Brief): die ganze Suite, `next build`, die lokale Datenbank, der Bildschirm.
+
+Questions raised:
+- Für docs: Die Zeile in `ARCHITEKTUR.md` (Frage „Steht an diesem Tag … schon etwas vom Athleten?“) nennt `nurBegonnen`, aber noch nicht `sperrArtAus`, `sperrArtDerTage` und `GesperrtNach.art`. Die Datei liegt außerhalb meiner drei Dateien.
+- Beobachtung, nicht bearbeitet: „Gesperrt, bis Ben speichert“ heißt wörtlich gelesen „danach frei“. Speichert Ben aber Werte, trägt dieselbe Einheit danach einen Eintrag und bleibt gesperrt, auch an einem Tag mit einer Einheit. Der Satz beschreibt also, wie lange der **Beginn** sperrt, nicht wann der Tag frei ist. Der Wortlaut ist eine frühere Entscheidung (Plan Backend 6, G7). Ob er so bleibt, entscheidet HG oder der Lead.
+
+Blockers: none
+
+Blocked tool calls: none. Ein eigener Fehler ohne Sperre: `git show HEAD:… --output=<datei>` schrieb bei einem Blob nichts in die Datei, sondern auf die Standardausgabe. Die leere Datei ließ ich in der Kopie stehen. Danach habe ich mit einer Umleitung auf denselben Dateinamen im Scratch neu geschrieben.
+
+Scratch (bleibt liegen, der Lead räumt auf): `kopie-3/` (Kopie von `src`, `scripts`, `supabase`, `package.json`, `tsconfig.json`, `node_modules` verlinkt, ohne env-Datei; dazu `scripts/test-belegung-head.mjs`), `mutanten-b3.json`, `mutanten-b3.txt`, dieser Bericht. Im Worktree geändert sind nur die drei Dateien oben (`git status --short`); nichts committet.
