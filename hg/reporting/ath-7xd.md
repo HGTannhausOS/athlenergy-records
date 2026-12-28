@@ -508,3 +508,39 @@ Questions raised: none.
 Blockers: none.
 
 Blocked tool calls: none. Neu im Scratch-Ordner liegen von mir: `pass2/` mit `baue-abbruch.mjs`, `abbruch-ohne.sql`, `abbruch-anders.sql`, `ausloeser.sql` und den fünf `.txt`-Ausgaben. Den Worktree habe ich nur in `docs/grosses-update.md` geändert.
+
+## Documentation report — ath-7xd
+
+Did:
+- `ARCHITEKTUR.md`, Zeile ath-wam (Frage „Hat die Datenbank dieses Konto gesperrt …“): Titel „deaktiviert ab 0168, abgelaufen ab 0169“; Satz zur SQL-Gegenseite neu (ab 0169 wirft `zugang_pruefen` nach „Konto deaktiviert“ `PT403` „Zugang abgelaufen“ über die reine Funktion `public.zugang_abgelaufen(…, now())`; Rückweg `0169_rueckweg.sql`; ein erneutes 0168 nimmt die Frist still weg); „steht aus“ und „bis 0169“ entfernt; `zugang.mjs` jetzt sieben Wegwerfkonten plus Verein und Mannschaft und Frist-Teil; Abschnitt 0c von `angriffe.mjs`; „Nicht erfasst“ um Browser-Altbestand und ath-e3y ergänzt statt „abgelaufener Zugang“.
+- `ARCHITEKTUR.md`, Zeile ath-7xd: SQL-Gegenseite (`left join teams` über `team_id`, `left join clubs` über `teams.club_id`, nie `profiles.club_id`), `angriffe.mjs` Abschnitt 0c statt „folgt“, die Pflichtliste mit 28 Namen und Zählprüfungen, die benannten offenen Grenzen (RLS liefert Einbettung nicht → App lässt durch; Mitternacht). Die Zeile ath-wam zu `kontoGesperrt` stimmte mit dem Code überein (geprüft, `git grep`: `kontoGesperrt`, `zugangAbgelaufen`, `fristAusProfil`, `KontoStand` existieren in `src/lib/auth/zugangGesperrt.ts`).
+- `docs/aenderungen.md`: neue Zeile für ath-7xd (mit offenen Punkten: Browser-Altbestand bleibt sichtbar, ath-e3y, ath-20k, Realtime/Storage, B-61 Passwortwechsel, Mitternacht, RLS-Einbettung); in der Zeile von ath-wam den Satz „abgelaufener Zugang sperrt weiter nur die App“ auf „mit 0168 allein … erst ab 0169 auch die Schnittstelle“ korrigiert.
+- `docs/fehlerarchiv.md`: drei Zeilen: Pflichtliste enger als die Fallmenge (Prüfwerkzeug ohne Zähne); falsche Erklärung `/expired` im Fahrplan und überholte Sätze (Halb umgestellt); `tsc`-Kommentar und „Abbruch nicht zurückrollbar“ gelesen statt gemessen (Behauptung statt Rechnung).
+- `docs/befunde.md`: B-61 und B-108 nur Statusnotizen (Teil „abgelaufener Zugang“ mit 0169 erledigt; offen bleibt Passwortwechsel, Browser-Altbestand, Realtime/Storage, ath-20k).
+- `docs/datenschutz/gesundheitsdaten.md`: Abschnitt „Was ein deaktiviertes Konto noch erreicht“: Überschrift und Einleitung um 0169 ergänzt; der Punkt „Abgelaufener Zugang sperrt weiter nur die App“ ersetzt (ab 0169 Datenbank-Sperre auch für Art.-9-Daten; Grenze RLS-Einbettung; erneutes 0168 nimmt Frist weg). ath-e3y, ath-20k, Realtime/Storage, Browser-Altbestand blieben stehen.
+- `docs/grosses-update.md`: nicht geändert. Alle Treffer auf ath-7xd durchgesehen (Zeilen 20, 151, 198, 930, 4208, 4240, 4379, 4385): keiner nennt ath-7xd als offen außer als Folge des Rückwegs („wieder offen“), das stimmt.
+
+Why:
+- Diff und Report: backend 1–3 (`zugangAbgelaufen`, `fristAusProfil`, Verdrahtung, Falldatei 28 + 14 Fälle), storage 1–2 (0169, Rückweg, 0c, Fahrplan), Lead-Messung im Browser (vier Fälle), critical Runde 1 Befund 7 (ARCHITEKTUR-Zeilen überholt) und die Befunde 1, 2, 3, 4, die als Fehlerarchiv-Zeilen eingehen.
+- Zahlen stammen aus dem Report (28 und 14 Fälle, 22 von 28 Namen, 42 von 42 rot, 1534 Prüfungen, 11 `tsc`-Fälle, „sieben“ Konten nach critical). Nichts über den Inhalt der echten Datenbank als Tatsache; „ab 0169“ überall, wo es zählt.
+
+Checks: `node scripts/check.mjs zugang` → GRUEN (tsc und 5 Testskripte); `node scripts/check.mjs belege` → GRUEN (tsc und 1 Testskript). Nicht gelaufen: ganze Suite, Build, Browser, Datenbank.
+
+Left for the lead:
+- Kein Statuswort für diese Aufgabe geschrieben. In `docs/aenderungen.md` steht das Datum 29.12. (Datum des Durchgangs); CI-Stand und Freigabe trägt der Lead nach, falls gewünscht.
+- B-61 und B-108 in `docs/befunde.md`: Statusnotizen wie im Brief; die Migration nach Beads bleibt beim Lead.
+
+Task summary (draft for the user):
+- Ein Athlet mit abgelaufenem Zugang (eigenes Datum, Mannschaft oder Verein der Mannschaft) liest und schreibt ab 0169 auch an der App vorbei nichts mehr: Die Datenbank antwortet 403 „Zugang abgelaufen“. Betreuer und Admin sperrt ein Datum nie.
+- Die App rechnet die Frage mit einer Regel; SQL und App rechnen dieselbe Falldatei (28 Fälle am Stichtag, 14 um Mitternacht).
+- Neu in der App: Nickname und Benutzername werden für einen abgelaufenen Athleten nicht mehr gespeichert; eine Frist im Jahr 10000 sperrt nicht mehr.
+- Zum Durchklicken (Athlet, Handy): Mannschaftsfrist auf gestern setzen → `/`, `/training`, `/nickname` führen auf „Kein Zugang“ bzw. den Satz „Dein Zugang ist abgelaufen oder gesperrt“; Trainer, Athletiktrainer, Physio, Admin arbeiten weiter (Lead-Messung, Chromium).
+- Migration 0169 direkt nach 0168 und 0168-C, nach jedem erneuten 0168 noch einmal; 0168 und 0169 sind auf der echten Datenbank noch nicht eingespielt.
+- Offen: vom Browser schon geladene Seiten bleiben sichtbar, bis neue Daten geholt werden; abgelaufene oder gesperrte Konten können Zyklus-Freigabe und VBG-Einwilligung nicht widerrufen (ath-e3y); Passwortwechsel beim Anmeldedienst (ath-20k); Realtime und Storage; erzwungener Passwortwechsel (B-61).
+
+Questions raised:
+- storage meldete in „Blocked tool calls“, dass der secret-guard nach einem Edit an `scripts/sicherheit/angriffe.mjs` meldete, die Ausgabe habe eine Verbindungs-URL mit Passwort enthalten (lokal vermutet; ich habe die Datei nicht geöffnet). Ob dort ein Passwort im Repo steht, kann ich nicht beurteilen; der Lead sollte vor dem Commit `node scripts/zaehle-geheimnisse.mjs`-artig oder per Diff-Durchsicht prüfen. Keine Fehlerarchiv-Zeile dafür geschrieben, weil der Report keinen Schaden zeigt.
+- `docs/grosses-update.md` Zeile 930 sagt „ath-7xd ist wieder offen“ beim Rückweg; richtig, aber wer nur diesen Satz liest, könnte es als Ist-Zustand lesen. Nicht geändert.
+- Befund-Vorschläge aus den Reports (Beads, nur Lead): `accessUntil` in `briefing/load.ts:1001` ist ein toter Wert (h, S); `0168` Vorprüfung-Wächter wurde vom Lead nicht übernommen.
+
+Blocked tool calls: none.
