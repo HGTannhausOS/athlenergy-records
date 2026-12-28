@@ -1,0 +1,26 @@
+Server-Action fehlgeschlagen: saveDayLogs lesen
+Server-Action fehlgeschlagen: saveDayLogs lesen
+Server-Action fehlgeschlagen: saveDayLogs lesen
+Server-Action fehlgeschlagen: saveDayLogs lesen
+Server-Action fehlgeschlagen: saveDayLogs lesen
+FAIL Gegenprobe F immer alter Weg greift nicht: lib: 0 Treffer für "    if (e.bekannteSaetze === undefined) {"
+FAIL Gegenprobe F fehlendes Feld wie [] greift nicht: lib: 0 Treffer für "    if (e.bekannteSaetze === undefined) {"
+FAIL Gegenprobe F Slot zählt für die Plan-Übung: „F Übungswahl: Maximalwert unter Frontkniebeuge, keiner unter Kniebeuge“ blieb grün (rot: ["F Wahl gewechselt: Maximalwert unter Frontkniebeuge aus dem Endstand, keiner unter Kniebeuge"])
+FAIL Gegenprobe Werte nach der Wahl: „Betreuer stellt um und speichert sofort (alte Seite): alles unter der gespeicherten Übung“ blieb grün (rot: [])
+Server-Action fehlgeschlagen: saveDayLogs lesen
+Server-Action fehlgeschlagen: saveDayLogs lesen
+Server-Action fehlgeschlagen: saveDayLogs lesen
+Server-Action fehlgeschlagen: saveDayLogs lesen
+Server-Action fehlgeschlagen: saveDayLogs lesen
+Server-Action fehlgeschlagen: saveDayLogs lesen
+Server-Action fehlgeschlagen: saveDayLogs lesen
+Server-Action fehlgeschlagen: saveDayLogs lesen
+Server-Action fehlgeschlagen: saveDayLogs lesen
+Server-Action fehlgeschlagen: saveDayLogs lesen
+Server-Action fehlgeschlagen: saveDayLogs lesen
+Server-Action fehlgeschlagen: saveDayLogs lesen
+Server-Action fehlgeschlagen: saveDayLogs lesen
+Server-Action fehlgeschlagen: saveDayLogs lesen
+Server-Action fehlgeschlagen: saveDayLogs lesen
+
+einheit-datum: 4 von 283 Prüfungen fehlgeschlagen (TZ=Europe/Berlin).

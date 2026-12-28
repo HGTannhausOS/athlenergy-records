@@ -1,0 +1,157 @@
+FAIL B1 Referenz: gespeichert
+  erwartet true  erhalten false
+FAIL B2 Referenz: kein Wert dieses Namens bei einem anderen Athleten der Mannschaft
+  erwartet 0  erhalten 1187
+FAIL B2 Referenz: weggefallen sind genau die doppelten
+  erwartet ["e01209","e01210","e01212"]  erhalten []
+FAIL B2 Referenz: alle uebrigen beim Ziel, Tag, Kennzahl und Wert unveraendert
+  erwartet true  erhalten false
+FAIL B2 Referenz: beim Ziel 1211 minus 3 doppelte angekommen
+  erwartet 1208  erhalten 24
+FAIL B2 Referenz: alles andere unberuehrt (Ziel, fremde Mannschaft, andere Namen)
+  erwartet true  erhalten false
+FAIL B3 X: behaltene 2 bleibt, abweichende 1 → 3
+  erwartet [2,3]  erhalten [2,null]
+FAIL B4 X2: verschiedene Kennzahlen nicht verschmolzen
+  erwartet [2,3]  erhalten [null,null]
+FAIL B5 V: C (inaktiv) → 2
+  erwartet [1,2]  erhalten [null,null]
+FAIL B6 Z: Luecke → 2
+  erwartet 2  erhalten undefined
+FAIL B7 Meldung nennt umgehaengte und weggefallene
+  erwartet [true,true,true]  erhalten [false,false,false]
+FAIL B9 keine Gruppe auf zwei Schreibaufrufe verteilt
+  erwartet 0  erhalten 3
+FAIL B10 Zuordnung ist der letzte Schreibaufruf
+  erwartet "tracker_name_map"  erhalten "load_entries"
+FAIL B13 Abbruch fehler bei 1/8: „Nicht gespeichert.“
+  erwartet true  erhalten false
+FAIL B13 Abbruch fehler bei 1/8: zweiter Lauf gespeichert
+  erwartet true  erhalten false
+FAIL B13 Abbruch verloren bei 1/8: Meldung sagt, was steht, und wie es fertig wird
+  erwartet [true,true]  erhalten [false,false]
+FAIL B13 Abbruch verloren bei 1/8: Zuordnung bis zuletzt alt
+  erwartet "p-a"  erhalten "p-b"
+FAIL B13 Abbruch verloren bei 1/8: zweiter Lauf → derselbe Endstand wie ohne Abbruch
+  erwartet true  erhalten false
+FAIL B13 Abbruch fehler bei 2/8: Meldung sagt, was steht, und wie es fertig wird
+  erwartet [true,true]  erhalten [false,false]
+FAIL B13 Abbruch fehler bei 2/8: Zuordnung bis zuletzt alt
+  erwartet "p-a"  erhalten "p-b"
+FAIL B13 Abbruch fehler bei 2/8: zweiter Lauf → derselbe Endstand wie ohne Abbruch
+  erwartet true  erhalten false
+FAIL B13 Abbruch verloren bei 2/8: Meldung sagt, was steht, und wie es fertig wird
+  erwartet [true,true]  erhalten [false,false]
+FAIL B13 Abbruch verloren bei 2/8: Zuordnung bis zuletzt alt
+  erwartet "p-a"  erhalten "p-b"
+FAIL B13 Abbruch verloren bei 2/8: zweiter Lauf → derselbe Endstand wie ohne Abbruch
+  erwartet true  erhalten false
+FAIL B13 Abbruch fehler bei 3/8: Meldung sagt, was steht, und wie es fertig wird
+  erwartet [true,true]  erhalten [false,false]
+FAIL B13 Abbruch fehler bei 3/8: Zuordnung bis zuletzt alt
+  erwartet "p-a"  erhalten "p-b"
+FAIL B13 Abbruch fehler bei 3/8: zweiter Lauf → derselbe Endstand wie ohne Abbruch
+  erwartet true  erhalten false
+FAIL B13 Abbruch verloren bei 3/8: Meldung sagt, was steht, und wie es fertig wird
+  erwartet [true,true]  erhalten [false,false]
+FAIL B13 Abbruch verloren bei 3/8: Zuordnung bis zuletzt alt
+  erwartet "p-a"  erhalten "p-b"
+FAIL B13 Abbruch verloren bei 3/8: zweiter Lauf → derselbe Endstand wie ohne Abbruch
+  erwartet true  erhalten false
+FAIL B13 Abbruch fehler bei 4/8: Meldung sagt, was steht, und wie es fertig wird
+  erwartet [true,true]  erhalten [false,false]
+FAIL B13 Abbruch fehler bei 4/8: Zuordnung bis zuletzt alt
+  erwartet "p-a"  erhalten "p-b"
+FAIL B13 Abbruch fehler bei 4/8: zweiter Lauf → derselbe Endstand wie ohne Abbruch
+  erwartet true  erhalten false
+FAIL B13 Abbruch verloren bei 4/8: Meldung sagt, was steht, und wie es fertig wird
+  erwartet [true,true]  erhalten [false,false]
+FAIL B13 Abbruch verloren bei 4/8: Zuordnung bis zuletzt alt
+  erwartet "p-a"  erhalten "p-b"
+FAIL B13 Abbruch verloren bei 4/8: zweiter Lauf → derselbe Endstand wie ohne Abbruch
+  erwartet true  erhalten false
+FAIL B13 Abbruch fehler bei 5/8: Meldung sagt, was steht, und wie es fertig wird
+  erwartet [true,true]  erhalten [false,false]
+FAIL B13 Abbruch fehler bei 5/8: Zuordnung bis zuletzt alt
+  erwartet "p-a"  erhalten "p-b"
+FAIL B13 Abbruch fehler bei 5/8: zweiter Lauf → derselbe Endstand wie ohne Abbruch
+  erwartet true  erhalten false
+FAIL B13 Abbruch verloren bei 5/8: Meldung sagt, was steht, und wie es fertig wird
+  erwartet [true,true]  erhalten [false,false]
+FAIL B13 Abbruch verloren bei 5/8: Zuordnung bis zuletzt alt
+  erwartet "p-a"  erhalten "p-b"
+FAIL B13 Abbruch verloren bei 5/8: zweiter Lauf → derselbe Endstand wie ohne Abbruch
+  erwartet true  erhalten false
+FAIL B13 Abbruch fehler bei 6/8: Meldung sagt, was steht, und wie es fertig wird
+  erwartet [true,true]  erhalten [false,false]
+FAIL B13 Abbruch fehler bei 6/8: Zuordnung bis zuletzt alt
+  erwartet "p-a"  erhalten "p-b"
+FAIL B13 Abbruch fehler bei 6/8: zweiter Lauf → derselbe Endstand wie ohne Abbruch
+  erwartet true  erhalten false
+FAIL B13 Abbruch verloren bei 6/8: Meldung sagt, was steht, und wie es fertig wird
+  erwartet [true,true]  erhalten [false,false]
+FAIL B13 Abbruch verloren bei 6/8: Zuordnung bis zuletzt alt
+  erwartet "p-a"  erhalten "p-b"
+FAIL B13 Abbruch verloren bei 6/8: zweiter Lauf → derselbe Endstand wie ohne Abbruch
+  erwartet true  erhalten false
+FAIL B13 Abbruch fehler bei 7/8: Meldung sagt, was steht, und wie es fertig wird
+  erwartet [true,true]  erhalten [false,false]
+FAIL B13 Abbruch fehler bei 7/8: Zuordnung bis zuletzt alt
+  erwartet "p-a"  erhalten "p-b"
+FAIL B13 Abbruch fehler bei 7/8: zweiter Lauf → derselbe Endstand wie ohne Abbruch
+  erwartet true  erhalten false
+FAIL B13 Abbruch verloren bei 7/8: Meldung sagt, was steht, und wie es fertig wird
+  erwartet [true,true]  erhalten [false,false]
+FAIL B13 Abbruch verloren bei 7/8: Zuordnung bis zuletzt alt
+  erwartet "p-a"  erhalten "p-b"
+FAIL B13 Abbruch fehler bei 8/8: Meldung sagt, was steht, und wie es fertig wird
+  erwartet [true,true]  erhalten [false,false]
+FAIL B13 Abbruch fehler bei 8/8: Zuordnung bis zuletzt alt
+  erwartet "p-a"  erhalten "p-b"
+FAIL B13 Abbruch verloren bei 8/8: Meldung sagt, was steht, und wie es fertig wird
+  erwartet [true,true]  erhalten [false,false]
+FAIL B14 Karte zeigt schon auf das Ziel: Werte wandern trotzdem
+  erwartet 0  erhalten 1209
+FAIL B15 Abbruch, dann anderer Athlet: nichts bleibt beim ersten Ziel
+  erwartet 0  erhalten 1211
+FAIL B19 Lesefehler load_entries: abgelehnt
+  erwartet [false,true]  erhalten [false,false]
+FAIL B20 Lesefehler load_entries: nichts geaendert
+  erwartet true  erhalten false
+FAIL B19 Lesefehler profiles: abgelehnt
+  erwartet [false,true]  erhalten [false,false]
+FAIL B20 Lesefehler profiles: nichts geaendert
+  erwartet true  erhalten false
+FAIL B22 zehnte Einheit: Meldung nennt den Tag
+  erwartet true  erhalten false
+FAIL B23 zehnte Einheit: nichts geaendert
+  erwartet true  erhalten false
+FAIL B24 fremde Mannschaft: nichts geaendert
+  erwartet true  erhalten false
+FAIL B25 Admin (nur der Athletiktrainer der Mannschaft): nichts geaendert
+  erwartet true  erhalten false
+FAIL B26 Ziel aus fremder Mannschaft: nichts geaendert
+  erwartet true  erhalten false
+FAIL B27 Ziel inaktiv: abgelehnt
+  erwartet false  erhalten true
+FAIL B27 Ziel inaktiv: nichts geaendert
+  erwartet true  erhalten false
+FAIL B28 Vergessen in fremder Mannschaft: abgelehnt
+  erwartet false  erhalten true
+FAIL B28 Vergessen in fremder Mannschaft: nichts geaendert
+  erwartet true  erhalten false
+FAIL B31 weniger Zeilen: Meldung „Teilweise gespeichert“
+  erwartet true  erhalten false
+FAIL Gegenprobe alte Leseform (ohne Blaettern) greift nicht: 0 Treffer fuer "const quelle = await s.liesAlle(\n        selectIn<UmhaengZei"
+  erwartet true  erhalten false
+FAIL Gegenprobe alte Reihenfolge (Zuordnung zuerst) greift nicht: 0 Treffer fuer "    // ZUORDNUNG ZULETZT\n    await zuordnungSpeichern(s);\n"
+  erwartet true  erhalten false
+FAIL Gegenprobe setNameMapping ohne darfSchreiben greift nicht: 0 Treffer fuer "const recht = await darfSchreiben(teamId);\n  if (!recht.ok) "
+  erwartet true  erhalten false
+FAIL Gegenprobe forgetNameMapping ohne darfSchreiben greift nicht: 0 Treffer fuer "const recht = await darfSchreiben(teamId);\n  if (!recht.ok) "
+  erwartet true  erhalten false
+FAIL Gegenprobe ohne Kaderpruefung des Ziels greift nicht: 0 Treffer fuer "if (playerId && !aktiv.has(playerId))"
+  erwartet true  erhalten false
+FAIL Gegenprobe Zahl geaenderter Zeilen ungeprueft greift nicht: 0 Treffer fuer "if (n < erwartet)"
+  erwartet true  erhalten false
+78 von 159 Pruefungen fehlgeschlagen

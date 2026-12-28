@@ -1,0 +1,18 @@
+FAIL Gegenprobe ohne Slotprüfung: fremder Slot greift nicht: 0 Treffer
+FAIL Gegenprobe ohne Slotprüfung: anderer eigener Tag greift nicht: 0 Treffer
+FAIL Gegenprobe verschwundener leerer Slot wird doch geschrieben: „verschwundener leerer Slot: Sätze und Notizen nur für s1“ wird rot
+  erwartet true  erhalten false
+FAIL Gegenprobe Notiz zählt nicht als Inhalt greift nicht: 0 Treffer
+FAIL Gegenprobe ohne Übungsprüfung greift nicht: 0 Treffer
+FAIL Gegenprobe Slotprüfung erst nach der Wahl greift nicht: [0,1] Treffer
+FAIL Gegenprobe Übungsprüfung erst nach der Wahl greift nicht: [0,1] Treffer
+FAIL Gegenprobe Teil D ohne Übungsprüfung greift nicht
+FAIL E ohne Kennzeichen: Zahl der Lesungen wie vorher
+  erwartet 2  erhalten 5
+FAIL E gelöscht, unverändert: eine Lesung mehr (Sätze), keine für Notizen
+  erwartet 3  erhalten 5
+FAIL E noch da: zwei Lesungen mehr (Sätze, Notizen)
+  erwartet 4  erhalten 5
+Server-Action fehlgeschlagen: saveDayLogs lesen
+
+einheit-datum: 11 von 212 Prüfungen fehlgeschlagen (TZ=Europe/Berlin).

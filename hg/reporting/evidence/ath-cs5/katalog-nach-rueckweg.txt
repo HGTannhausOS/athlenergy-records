@@ -1,0 +1,496 @@
+FUNK|analytics_attendance(uuid[],date,date,numeric)|28ad196e7af075f857e884acad8f56ad|postgres | true | s | {search_path=public} | {postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}
+FUNK|analytics_bucket_field(text)|f8d62bbd0f4a7a83b6e7d51ee2ece5d6|postgres | false | i | {postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}
+FUNK|analytics_completed_sessions(uuid[],date,date)|6f6640b5a67cb23c9f728b365e49a643|postgres | false | s | {search_path=public} | {postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}
+FUNK|analytics_exercise_best(uuid[])|3da3c197ed90c8dcc748be2e607a87af|postgres | true | s | {search_path=public} | {postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}
+FUNK|analytics_exercise_intro(uuid[],uuid[],integer)|ec72684c700f2cae7b23878b8b499fed|postgres | true | s | {search_path=public} | {postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}
+FUNK|analytics_exercise_series(uuid[])|ec7e4ebdcd9603b8812044de7d7ae790|postgres | true | s | {search_path=public} | {postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}
+FUNK|analytics_focus_e1rm(uuid[],uuid[],date,date)|2b53f9d62355ea725cc1f5b9245450b1|postgres | true | s | {search_path=public} | {postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}
+FUNK|analytics_load_buckets(uuid[],date,date,text)|b1ca622d0cb394c33a0d2a188ec12b1f|postgres | true | s | {search_path=public} | {postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}
+FUNK|analytics_planned_sessions(uuid[],date,date)|73f4b1f83845b0478147d2802d06cc5e|postgres | false | s | {search_path=public} | {postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}
+FUNK|analytics_player_buckets(uuid[],date,date,text)|0375770d3087aa2848ab36736ee7d93d|postgres | true | s | {search_path=public} | {postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}
+FUNK|analytics_player_load(uuid[],date,date)|40128ddae2ab66cde5677b5f3e1fbd26|postgres | true | s | {search_path=public} | {postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}
+FUNK|analytics_wellness(uuid[],date,date)|be9e11b5ad7905c6f855362c83a69dcb|postgres | false | s | {search_path=public} | {postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}
+FUNK|are_friends(uuid,uuid)|cd5615a9e7c6707a5a3d4000bc03d12e|postgres | true | s | {search_path=public} | {postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}
+FUNK|athlet_belastung(uuid,date,integer)|7c16b593e0db32a241dbf5cabae525b8|postgres | true | s | {search_path=public} | {postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}
+FUNK|athlet_gps_tag(uuid,date)|560d0720d6e79b58d72d4d51529e5c97|postgres | true | s | {search_path=public} | {postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}
+FUNK|athlet_uebung_saetze(uuid,uuid)|5c932b450faaa48eedbcbae9dfea088c|postgres | true | s | {search_path=public} | {postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}
+FUNK|athlet_uebungen(uuid)|855835983eb881065c4d4103da8c86de|postgres | true | s | {search_path=public} | {postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}
+FUNK|betreute_spieler()|65f594c32a2d91090b29c0da26b2ce85|postgres | true | s | {search_path=public} | {postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}
+FUNK|block_day_fill(uuid)|950d304fb16951337a595b49cf5e029c|postgres | true | s | {search_path=public} | {postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}
+FUNK|block_fill_counts(uuid)|8e9a312c4c1903226cabbc17cd66bb29|postgres | true | s | {search_path=public} | {postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}
+FUNK|block_week_cells(uuid,date,date)|bbde40ef04410066edefbb0a771aaec5|postgres | false | s | {search_path=public} | {postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}
+FUNK|can_coach_player(uuid)|c86c65b8cc1b0746299bfa4515ecbfb8|postgres | true | s | {search_path=public} | {postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}
+FUNK|can_manage_player(uuid)|858326d4e8d3c41c45551a8d5ee2b64f|postgres | true | s | {search_path=public} | {postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}
+FUNK|can_read_template(uuid)|81b36e73aac8d774b61f3b472b7e1a55|postgres | true | s | {search_path=public} | {postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}
+FUNK|can_treat_player(uuid)|858326d4e8d3c41c45551a8d5ee2b64f|postgres | true | s | {search_path=public} | {postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}
+FUNK|can_view_player(uuid)|996bd4721ce57afc6419a83022bafa4c|postgres | true | s | {search_path=public} | {postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}
+FUNK|can_write_template(uuid)|df090e3ca0b5a5b3564cd2992e1e50c0|postgres | true | s | {search_path=public} | {postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}
+FUNK|coaches_team(uuid)|08f3e8b369b84bdd71ce7f2cfc9b7fb2|postgres | true | s | {search_path=public} | {postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}
+FUNK|current_team()|bf46f6657d0f0f8fac8cdbb58599b07e|postgres | true | s | {search_path=public} | {postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}
+FUNK|cycle_can_see(uuid,text)|432a5b8477dfc0ec8785e5caf8140046|postgres | true | s | {search_path=public} | {postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}
+FUNK|cycle_freigaben_aufraeumen()|24bbb6d6147127617a7104d935e140e6|postgres | true | v | {search_path=public} | {postgres=X/postgres,service_role=X/postgres}
+FUNK|cycle_staff_zustaendig(uuid,uuid)|ee5e43ed2f55ba360e562b9165e0d3b6|postgres | false | s | {search_path=public} | {postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}
+FUNK|eigene_plaene()|b6117a2dab0c5215b3f11e927fafe316|postgres | true | s | {search_path=public} | {postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}
+FUNK|exercise_in_use(uuid)|6d58230c552b792de3db4cbd49ce0b16|postgres | true | s | {search_path=public} | {postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}
+FUNK|friendships_freeze_parties()|b360b57b052cb27c778e044db87a7ba0|postgres | false | v | {search_path=public} | {postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}
+FUNK|handle_new_user()|768c08d4e2ef29e20dd9b9d958a9d6cb|postgres | true | v | {search_path=public} | {postgres=X/postgres,service_role=X/postgres}
+FUNK|is_admin()|1054a9123c1e5706389c0762592bb401|postgres | true | s | {search_path=public} | {postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}
+FUNK|is_athletic_trainer()|ec90751dcb02529778acc389bd5c0894|postgres | true | s | {search_path=public} | {postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}
+FUNK|is_strict_admin()|eee58b071877fdb2ce5f3bdb27599ef2|postgres | true | s | {search_path=public} | {postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}
+FUNK|is_trainer()|0ada93e5dc3798ab7d98b6f4a8dc71c5|postgres | true | s | {search_path=public} | {postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}
+FUNK|lesbare_plaene()|2d48554aac4188244f5331f0f205d611|postgres | true | s | {search_path=public} | {postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}
+FUNK|lesbare_spieler()|d2c97b94b5d7f6a3b726163b02eb11a4|postgres | true | s | {search_path=public} | {postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}
+FUNK|lesbare_spieler_kraft()|d98013d10117f15797294aa079f173ed|postgres | true | s | {search_path=public} | {postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}
+FUNK|physio_appt_fest()|806385ce0c400fc25a481d0b0636b4aa|postgres | false | v | {search_path=public} | {postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}
+FUNK|set_player_meta(uuid,date,boolean,integer,boolean)|a9f348fa986ec0780ba4078b1751f1bc|postgres | true | v | {search_path=public} | {postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}
+FUNK|set_player_position(uuid,text)|b7c9f16048b468ac01b0c3257fdd5b41|postgres | true | v | {search_path=public} | {postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}
+FUNK|setze_tageswerte_einrichtung(uuid,boolean,boolean)|258ff4994630f73f7061eb375d4c2dab|postgres | true | v | {search_path=public} | {postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}
+FUNK|vbg_purge_consent_proof()|5f5ab016c3b581393b53821ca713530f|postgres | true | v | {search_path=public} | {postgres=X/postgres,service_role=X/postgres}
+REGEL|akte_access_log|akte_access_log_insert|PERMISSIVE|{public}|INSERT||((actor_id = auth.uid()) AND can_view_player(player_id))
+REGEL|akte_access_log|akte_access_log_select|PERMISSIVE|{public}|SELECT|is_strict_admin()|
+REGEL|anamnesis_records|anamnesis_records_select|PERMISSIVE|{public}|SELECT|(can_view_player(player_id) AND (auth.uid() <> player_id))|
+REGEL|anamnesis_records|anamnesis_records_write|PERMISSIVE|{public}|ALL|can_treat_player(player_id)|can_treat_player(player_id)
+REGEL|anamnesis_templates|anamnesis_templates_select|PERMISSIVE|{public}|SELECT|(is_standard OR (owner_id = auth.uid()) OR is_strict_admin())|
+REGEL|anamnesis_templates|anamnesis_templates_write|PERMISSIVE|{public}|ALL|((owner_id = auth.uid()) OR is_strict_admin())|(((owner_id = auth.uid()) AND (NOT is_standard)) OR is_strict_admin())
+REGEL|clubs|clubs_select|PERMISSIVE|{public}|SELECT|(auth.uid() IS NOT NULL)|
+REGEL|clubs|clubs_write|PERMISSIVE|{public}|ALL|is_strict_admin()|is_strict_admin()
+REGEL|cmj_tests|cmj_delete|PERMISSIVE|{public}|DELETE|can_coach_player(player_id)|
+REGEL|cmj_tests|cmj_insert|PERMISSIVE|{public}|INSERT||can_coach_player(player_id)
+REGEL|cmj_tests|cmj_select|PERMISSIVE|{public}|SELECT|((player_id = ( SELECT auth.uid() AS uid)) OR (player_id IN ( SELECT lesbare_spieler() AS lesbare_spieler)))|
+REGEL|cmj_tests|cmj_update|PERMISSIVE|{public}|UPDATE|can_coach_player(player_id)|can_coach_player(player_id)
+REGEL|consent_records|consent_records_insert|PERMISSIVE|{public}|INSERT||(profile_id = auth.uid())
+REGEL|consent_records|consent_records_select|PERMISSIVE|{public}|SELECT|((profile_id = auth.uid()) OR is_strict_admin())|
+REGEL|cycle_access_grants|cycle_grants_player|PERMISSIVE|{public}|ALL|(player_id = auth.uid())|(player_id = auth.uid())
+REGEL|cycle_access_grants|cycle_grants_staff_read|PERMISSIVE|{public}|SELECT|(staff_id = auth.uid())|
+REGEL|cycle_access_log|cycle_access_log_player|PERMISSIVE|{public}|ALL|(player_id = auth.uid())|(player_id = auth.uid())
+REGEL|cycle_bleeding_items|cycle_bleeding_items_own|PERMISSIVE|{public}|ALL|(EXISTS ( SELECT 1
+   FROM cycle_checkins c
+  WHERE ((c.id = cycle_bleeding_items.checkin_id) AND (c.player_id = auth.uid()))))|(EXISTS ( SELECT 1
+   FROM cycle_checkins c
+  WHERE ((c.id = cycle_bleeding_items.checkin_id) AND (c.player_id = auth.uid()))))
+REGEL|cycle_bleeding_items|cycle_bleeding_items_staff_read|PERMISSIVE|{public}|SELECT|(EXISTS ( SELECT 1
+   FROM cycle_checkins c
+  WHERE ((c.id = cycle_bleeding_items.checkin_id) AND cycle_can_see(c.player_id, 'detail'::text))))|
+REGEL|cycle_checkin_symptoms|cycle_checkin_symptoms_own|PERMISSIVE|{public}|ALL|(EXISTS ( SELECT 1
+   FROM cycle_checkins c
+  WHERE ((c.id = cycle_checkin_symptoms.checkin_id) AND (c.player_id = auth.uid()))))|(EXISTS ( SELECT 1
+   FROM cycle_checkins c
+  WHERE ((c.id = cycle_checkin_symptoms.checkin_id) AND (c.player_id = auth.uid()))))
+REGEL|cycle_checkin_symptoms|cycle_checkin_symptoms_staff_read|PERMISSIVE|{public}|SELECT|(EXISTS ( SELECT 1
+   FROM cycle_checkins c
+  WHERE ((c.id = cycle_checkin_symptoms.checkin_id) AND cycle_can_see(c.player_id, 'detail'::text))))|
+REGEL|cycle_checkins|cycle_checkins_own|PERMISSIVE|{public}|ALL|(player_id = auth.uid())|(player_id = auth.uid())
+REGEL|cycle_checkins|cycle_checkins_staff_read|PERMISSIVE|{public}|SELECT|cycle_can_see(player_id, 'detail'::text)|
+REGEL|cycle_custom_symptoms|cycle_custom_symptoms_own|PERMISSIVE|{public}|ALL|(player_id = auth.uid())|(player_id = auth.uid())
+REGEL|cycle_custom_symptoms|cycle_custom_symptoms_staff_read|PERMISSIVE|{public}|SELECT|cycle_can_see(player_id, 'detail'::text)|
+REGEL|cycle_settings|cycle_settings_own|PERMISSIVE|{public}|ALL|(player_id = auth.uid())|(player_id = auth.uid())
+REGEL|cycle_settings|cycle_settings_staff_read|PERMISSIVE|{public}|SELECT|cycle_can_see(player_id, 'contraceptive'::text)|
+REGEL|daily_loads|daily_loads_delete|PERMISSIVE|{public}|DELETE|can_coach_player(player_id)|
+REGEL|daily_loads|daily_loads_insert|PERMISSIVE|{public}|INSERT||can_coach_player(player_id)
+REGEL|daily_loads|daily_loads_select|PERMISSIVE|{public}|SELECT|((player_id = ( SELECT auth.uid() AS uid)) OR (player_id IN ( SELECT lesbare_spieler() AS lesbare_spieler)))|
+REGEL|daily_loads|daily_loads_update|PERMISSIVE|{public}|UPDATE|can_coach_player(player_id)|can_coach_player(player_id)
+REGEL|diagnostics|diagnostics_delete|PERMISSIVE|{public}|DELETE|can_manage_player(player_id)|
+REGEL|diagnostics|diagnostics_insert|PERMISSIVE|{public}|INSERT||can_manage_player(player_id)
+REGEL|diagnostics|diagnostics_select|PERMISSIVE|{public}|SELECT|((player_id = ( SELECT auth.uid() AS uid)) OR (player_id IN ( SELECT lesbare_spieler_kraft() AS lesbare_spieler_kraft)))|
+REGEL|diagnostics|diagnostics_update|PERMISSIVE|{public}|UPDATE|can_manage_player(player_id)|can_manage_player(player_id)
+REGEL|equipment|equipment_select|PERMISSIVE|{public}|SELECT|(is_admin() OR is_athletic_trainer())|
+REGEL|equipment|equipment_write|PERMISSIVE|{public}|ALL|(is_admin() OR is_athletic_trainer())|(is_admin() OR is_athletic_trainer())
+REGEL|estimated_1rm|e1rm_delete|PERMISSIVE|{public}|DELETE|((player_id = auth.uid()) OR can_manage_player(player_id))|
+REGEL|estimated_1rm|e1rm_insert|PERMISSIVE|{public}|INSERT||((player_id = auth.uid()) OR can_manage_player(player_id))
+REGEL|estimated_1rm|e1rm_select|PERMISSIVE|{public}|SELECT|((player_id = ( SELECT auth.uid() AS uid)) OR (player_id IN ( SELECT lesbare_spieler_kraft() AS lesbare_spieler_kraft)))|
+REGEL|exercise_selections|sel_delete|PERMISSIVE|{public}|DELETE|((player_id = auth.uid()) OR can_manage_player(player_id))|
+REGEL|exercise_selections|sel_insert|PERMISSIVE|{public}|INSERT||((player_id = auth.uid()) OR can_manage_player(player_id))
+REGEL|exercise_selections|sel_select|PERMISSIVE|{public}|SELECT|((player_id = ( SELECT auth.uid() AS uid)) OR (player_id IN ( SELECT lesbare_spieler() AS lesbare_spieler)))|
+REGEL|exercise_selections|sel_update|PERMISSIVE|{public}|UPDATE|((player_id = auth.uid()) OR can_manage_player(player_id))|((player_id = auth.uid()) OR can_manage_player(player_id))
+REGEL|exercise_settings|exset_delete|PERMISSIVE|{public}|DELETE|((player_id = auth.uid()) OR can_manage_player(player_id))|
+REGEL|exercise_settings|exset_insert|PERMISSIVE|{public}|INSERT||((player_id = auth.uid()) OR can_manage_player(player_id))
+REGEL|exercise_settings|exset_select|PERMISSIVE|{public}|SELECT|((player_id = ( SELECT auth.uid() AS uid)) OR (player_id IN ( SELECT lesbare_spieler() AS lesbare_spieler)))|
+REGEL|exercise_settings|exset_update|PERMISSIVE|{public}|UPDATE|((player_id = auth.uid()) OR can_manage_player(player_id))|((player_id = auth.uid()) OR can_manage_player(player_id))
+REGEL|exercises|exercises_delete|PERMISSIVE|{public}|DELETE|(is_strict_admin() OR ((is_athletic_trainer() OR is_trainer()) AND (NOT exercise_in_use(id))))|
+REGEL|exercises|exercises_insert|PERMISSIVE|{public}|INSERT||(is_strict_admin() OR is_athletic_trainer() OR is_trainer())
+REGEL|exercises|exercises_select|PERMISSIVE|{public}|SELECT|(auth.uid() IS NOT NULL)|
+REGEL|exercises|exercises_update|PERMISSIVE|{public}|UPDATE|(is_strict_admin() OR is_athletic_trainer() OR is_trainer())|(is_strict_admin() OR is_athletic_trainer() OR is_trainer())
+REGEL|friendships|friendships_delete|PERMISSIVE|{public}|DELETE|((requester_id = auth.uid()) OR (addressee_id = auth.uid()))|
+REGEL|friendships|friendships_insert|PERMISSIVE|{public}|INSERT||((requester_id = auth.uid()) AND (status = 'pending'::text))
+REGEL|friendships|friendships_select|PERMISSIVE|{public}|SELECT|((requester_id = auth.uid()) OR (addressee_id = auth.uid()))|
+REGEL|friendships|friendships_update|PERMISSIVE|{public}|UPDATE|(addressee_id = auth.uid())|(addressee_id = auth.uid())
+REGEL|group_members|gm_select|PERMISSIVE|{public}|SELECT|(EXISTS ( SELECT 1
+   FROM training_groups g
+  WHERE ((g.id = group_members.group_id) AND (coaches_team(g.team_id) OR (g.team_id = current_team())))))|
+REGEL|group_members|gm_write|PERMISSIVE|{public}|ALL|(EXISTS ( SELECT 1
+   FROM training_groups g
+  WHERE ((g.id = group_members.group_id) AND coaches_team(g.team_id))))|(EXISTS ( SELECT 1
+   FROM training_groups g
+  WHERE ((g.id = group_members.group_id) AND coaches_team(g.team_id))))
+REGEL|hrv_entries|hrv_delete|PERMISSIVE|{public}|DELETE|(player_id = auth.uid())|
+REGEL|hrv_entries|hrv_insert|PERMISSIVE|{public}|INSERT||(player_id = auth.uid())
+REGEL|hrv_entries|hrv_select|PERMISSIVE|{public}|SELECT|((player_id = ( SELECT auth.uid() AS uid)) OR (player_id IN ( SELECT lesbare_spieler() AS lesbare_spieler)))|
+REGEL|hrv_entries|hrv_update|PERMISSIVE|{public}|UPDATE|(player_id = auth.uid())|(player_id = auth.uid())
+REGEL|hub_events|hub_events_all|PERMISSIVE|{public}|ALL|(owner_id = auth.uid())|(owner_id = auth.uid())
+REGEL|hub_notes|hub_notes_all|PERMISSIVE|{public}|ALL|(owner_id = auth.uid())|(owner_id = auth.uid())
+REGEL|injuries|injuries_select|PERMISSIVE|{public}|SELECT|(can_view_player(player_id) AND (auth.uid() <> player_id))|
+REGEL|injuries|injuries_write|PERMISSIVE|{public}|ALL|can_treat_player(player_id)|can_treat_player(player_id)
+REGEL|injury_events|injury_events_select|PERMISSIVE|{public}|SELECT|can_view_player(player_id)|
+REGEL|injury_events|injury_events_write|PERMISSIVE|{public}|ALL|can_coach_player(player_id)|can_coach_player(player_id)
+REGEL|injury_history|injury_history_select|PERMISSIVE|{public}|SELECT|(can_view_player(player_id) AND (auth.uid() <> player_id))|
+REGEL|injury_history|injury_history_write|PERMISSIVE|{public}|ALL|can_treat_player(player_id)|can_treat_player(player_id)
+REGEL|injury_notes|injury_notes_insert|PERMISSIVE|{public}|INSERT||((author_id = auth.uid()) AND (EXISTS ( SELECT 1
+   FROM injuries i
+  WHERE ((i.id = injury_notes.injury_id) AND can_coach_player(i.player_id)))))
+REGEL|injury_notes|injury_notes_select|PERMISSIVE|{public}|SELECT|(EXISTS ( SELECT 1
+   FROM injuries i
+  WHERE ((i.id = injury_notes.injury_id) AND can_view_player(i.player_id) AND (auth.uid() <> i.player_id))))|
+REGEL|injury_notes|injury_notes_update|PERMISSIVE|{public}|UPDATE|(EXISTS ( SELECT 1
+   FROM injuries i
+  WHERE ((i.id = injury_notes.injury_id) AND can_treat_player(i.player_id))))|(EXISTS ( SELECT 1
+   FROM injuries i
+  WHERE ((i.id = injury_notes.injury_id) AND can_treat_player(i.player_id))))
+REGEL|injury_phases|injury_phases_select|PERMISSIVE|{public}|SELECT|(EXISTS ( SELECT 1
+   FROM injuries i
+  WHERE ((i.id = injury_phases.injury_id) AND can_view_player(i.player_id) AND (auth.uid() <> i.player_id))))|
+REGEL|injury_phases|injury_phases_write|PERMISSIVE|{public}|ALL|(EXISTS ( SELECT 1
+   FROM injuries i
+  WHERE ((i.id = injury_phases.injury_id) AND can_treat_player(i.player_id))))|(EXISTS ( SELECT 1
+   FROM injuries i
+  WHERE ((i.id = injury_phases.injury_id) AND can_treat_player(i.player_id))))
+REGEL|injury_todos|injury_todos_select|PERMISSIVE|{public}|SELECT|(EXISTS ( SELECT 1
+   FROM injuries i
+  WHERE ((i.id = injury_todos.injury_id) AND can_view_player(i.player_id) AND (auth.uid() <> i.player_id))))|
+REGEL|injury_todos|injury_todos_write|PERMISSIVE|{public}|ALL|(EXISTS ( SELECT 1
+   FROM injuries i
+  WHERE ((i.id = injury_todos.injury_id) AND can_treat_player(i.player_id))))|(EXISTS ( SELECT 1
+   FROM injuries i
+  WHERE ((i.id = injury_todos.injury_id) AND can_treat_player(i.player_id))))
+REGEL|load_entries|load_entries_delete|PERMISSIVE|{public}|DELETE|can_manage_player(player_id)|
+REGEL|load_entries|load_entries_insert|PERMISSIVE|{public}|INSERT||can_manage_player(player_id)
+REGEL|load_entries|load_entries_select|PERMISSIVE|{public}|SELECT|(player_id IN ( SELECT betreute_spieler() AS betreute_spieler))|
+REGEL|load_entries|load_entries_update|PERMISSIVE|{public}|UPDATE|can_manage_player(player_id)|can_manage_player(player_id)
+REGEL|load_parameters|load_parameters_select|PERMISSIVE|{public}|SELECT|(auth.uid() IS NOT NULL)|
+REGEL|match_days|match_days_select|PERMISSIVE|{public}|SELECT|(coaches_team(team_id) OR (EXISTS ( SELECT 1
+   FROM profiles me
+  WHERE ((me.id = auth.uid()) AND ((me.role)::text = ANY (ARRAY['trainer'::text, 'player'::text])) AND (me.team_id = match_days.team_id)))))|
+REGEL|match_days|match_days_write|PERMISSIVE|{public}|ALL|coaches_team(team_id)|coaches_team(team_id)
+REGEL|monitoring_config|monitoring_config_select|PERMISSIVE|{public}|SELECT|(coaches_team(team_id) OR (EXISTS ( SELECT 1
+   FROM profiles me
+  WHERE ((me.id = auth.uid()) AND ((me.role)::text = 'trainer'::text) AND (me.team_id = monitoring_config.team_id)))))|
+REGEL|monitoring_config|monitoring_config_write|PERMISSIVE|{public}|ALL|coaches_team(team_id)|coaches_team(team_id)
+REGEL|pain_reports|pain_reports_insert|PERMISSIVE|{public}|INSERT||((player_id = auth.uid()) OR can_treat_player(player_id))
+REGEL|pain_reports|pain_reports_select|PERMISSIVE|{public}|SELECT|((player_id = ( SELECT auth.uid() AS uid)) OR (player_id IN ( SELECT lesbare_spieler() AS lesbare_spieler)))|
+REGEL|pain_reports|pain_reports_update|PERMISSIVE|{public}|UPDATE|((player_id = auth.uid()) OR can_treat_player(player_id))|((player_id = auth.uid()) OR can_treat_player(player_id))
+REGEL|physio_appointments|physio_appt_delete|PERMISSIVE|{public}|DELETE|(physio_id = auth.uid())|
+REGEL|physio_appointments|physio_appt_insert|PERMISSIVE|{public}|INSERT||(((player_id = auth.uid()) AND (booked_by = auth.uid()) AND (team_id = current_team()) AND ((EXISTS ( SELECT 1
+   FROM physio_availability_rules v
+  WHERE ((v.physio_id = physio_appointments.physio_id) AND (v.team_id = physio_appointments.team_id)))) OR (EXISTS ( SELECT 1
+   FROM physio_availability_exceptions v
+  WHERE ((v.physio_id = physio_appointments.physio_id) AND (v.team_id = physio_appointments.team_id) AND (v.kind = 'extra'::text)))))) OR ((physio_id = auth.uid()) AND coaches_team(team_id) AND can_view_player(player_id)))
+REGEL|physio_appointments|physio_appt_select|PERMISSIVE|{public}|SELECT|((player_id = auth.uid()) OR (physio_id = auth.uid()) OR is_strict_admin())|
+REGEL|physio_appointments|physio_appt_update|PERMISSIVE|{public}|UPDATE|(physio_id = auth.uid())|(physio_id = auth.uid())
+REGEL|physio_availability_exceptions|physio_ex_select|PERMISSIVE|{public}|SELECT|((physio_id = auth.uid()) OR coaches_team(team_id) OR (EXISTS ( SELECT 1
+   FROM profiles p
+  WHERE ((p.id = auth.uid()) AND (p.team_id = physio_availability_exceptions.team_id)))))|
+REGEL|physio_availability_exceptions|physio_ex_write|PERMISSIVE|{public}|ALL|(physio_id = auth.uid())|((physio_id = auth.uid()) AND coaches_team(team_id))
+REGEL|physio_availability_rules|physio_rules_select|PERMISSIVE|{public}|SELECT|((physio_id = auth.uid()) OR coaches_team(team_id) OR (EXISTS ( SELECT 1
+   FROM profiles p
+  WHERE ((p.id = auth.uid()) AND (p.team_id = physio_availability_rules.team_id)))))|
+REGEL|physio_availability_rules|physio_rules_write|PERMISSIVE|{public}|ALL|(physio_id = auth.uid())|((physio_id = auth.uid()) AND coaches_team(team_id))
+REGEL|physio_recommendations|physio_recos_select|PERMISSIVE|{public}|SELECT|((player_id = auth.uid()) OR can_view_player(player_id))|
+REGEL|physio_recommendations|physio_recos_write|PERMISSIVE|{public}|ALL|can_treat_player(player_id)|can_treat_player(player_id)
+REGEL|physio_sessions|physio_sessions_select|PERMISSIVE|{public}|SELECT|(EXISTS ( SELECT 1
+   FROM injuries i
+  WHERE ((i.id = physio_sessions.injury_id) AND can_view_player(i.player_id) AND (auth.uid() <> i.player_id))))|
+REGEL|physio_sessions|physio_sessions_write|PERMISSIVE|{public}|ALL|(EXISTS ( SELECT 1
+   FROM injuries i
+  WHERE ((i.id = physio_sessions.injury_id) AND can_treat_player(i.player_id))))|(EXISTS ( SELECT 1
+   FROM injuries i
+  WHERE ((i.id = physio_sessions.injury_id) AND can_treat_player(i.player_id))))
+REGEL|profiles|profiles_delete|PERMISSIVE|{public}|DELETE|is_strict_admin()|
+REGEL|profiles|profiles_insert|PERMISSIVE|{public}|INSERT||is_strict_admin()
+REGEL|profiles|profiles_select|PERMISSIVE|{public}|SELECT|((id = auth.uid()) OR is_strict_admin() OR (is_trainer() AND (team_id IS NOT NULL) AND (team_id = current_team())) OR coaches_team(team_id))|
+REGEL|profiles|profiles_update|PERMISSIVE|{public}|UPDATE|((id = auth.uid()) OR is_strict_admin())|((id = auth.uid()) OR is_strict_admin())
+REGEL|reference_datasets|refset_select|PERMISSIVE|{public}|SELECT|(is_admin() OR is_athletic_trainer())|
+REGEL|reference_datasets|refset_write|PERMISSIVE|{public}|ALL|is_strict_admin()|is_strict_admin()
+REGEL|reference_rows|refrows_select|PERMISSIVE|{public}|SELECT|(is_admin() OR is_athletic_trainer())|
+REGEL|reference_rows|refrows_write|PERMISSIVE|{public}|ALL|is_strict_admin()|is_strict_admin()
+REGEL|rehab_goals|rehab_goals_select|PERMISSIVE|{public}|SELECT|(EXISTS ( SELECT 1
+   FROM injuries i
+  WHERE ((i.id = rehab_goals.injury_id) AND can_view_player(i.player_id) AND (auth.uid() <> i.player_id))))|
+REGEL|rehab_goals|rehab_goals_write|PERMISSIVE|{public}|ALL|(EXISTS ( SELECT 1
+   FROM injuries i
+  WHERE ((i.id = rehab_goals.injury_id) AND can_treat_player(i.player_id))))|(EXISTS ( SELECT 1
+   FROM injuries i
+  WHERE ((i.id = rehab_goals.injury_id) AND can_treat_player(i.player_id))))
+REGEL|rehab_plan_checks|rehab_plan_checks_select|PERMISSIVE|{public}|SELECT|((player_id = auth.uid()) OR can_view_player(player_id))|
+REGEL|rehab_plan_checks|rehab_plan_checks_write|PERMISSIVE|{public}|ALL|((player_id = auth.uid()) OR can_treat_player(player_id))|((player_id = auth.uid()) OR can_treat_player(player_id))
+REGEL|rehab_plan_items|rehab_plan_items_select|PERMISSIVE|{public}|SELECT|(EXISTS ( SELECT 1
+   FROM injuries i
+  WHERE ((i.id = rehab_plan_items.injury_id) AND (can_view_player(i.player_id) OR (i.player_id = auth.uid())))))|
+REGEL|rehab_plan_items|rehab_plan_items_write|PERMISSIVE|{public}|ALL|(EXISTS ( SELECT 1
+   FROM injuries i
+  WHERE ((i.id = rehab_plan_items.injury_id) AND can_treat_player(i.player_id))))|(EXISTS ( SELECT 1
+   FROM injuries i
+  WHERE ((i.id = rehab_plan_items.injury_id) AND can_treat_player(i.player_id))))
+REGEL|rehab_test_defs|rehab_test_defs_select|PERMISSIVE|{public}|SELECT|(is_standard OR (owner_id = auth.uid()) OR is_strict_admin())|
+REGEL|rehab_test_defs|rehab_test_defs_write|PERMISSIVE|{public}|ALL|((owner_id = auth.uid()) OR is_strict_admin())|(((owner_id = auth.uid()) AND (NOT is_standard)) OR is_strict_admin())
+REGEL|rehab_test_results|rehab_test_results_select|PERMISSIVE|{public}|SELECT|(EXISTS ( SELECT 1
+   FROM injuries i
+  WHERE ((i.id = rehab_test_results.injury_id) AND can_view_player(i.player_id) AND (auth.uid() <> i.player_id))))|
+REGEL|rehab_test_results|rehab_test_results_write|PERMISSIVE|{public}|ALL|(EXISTS ( SELECT 1
+   FROM injuries i
+  WHERE ((i.id = rehab_test_results.injury_id) AND can_treat_player(i.player_id))))|(EXISTS ( SELECT 1
+   FROM injuries i
+  WHERE ((i.id = rehab_test_results.injury_id) AND can_treat_player(i.player_id))))
+REGEL|report_config|report_config_select|PERMISSIVE|{public}|SELECT|(coaches_team(team_id) OR (EXISTS ( SELECT 1
+   FROM profiles me
+  WHERE ((me.id = auth.uid()) AND ((me.role)::text = 'trainer'::text) AND (me.team_id = report_config.team_id)))))|
+REGEL|report_config|report_config_write|PERMISSIVE|{public}|ALL|coaches_team(team_id)|coaches_team(team_id)
+REGEL|report_notes|report_notes_select|PERMISSIVE|{public}|SELECT|(coaches_team(team_id) OR (EXISTS ( SELECT 1
+   FROM profiles me
+  WHERE ((me.id = auth.uid()) AND ((me.role)::text = 'trainer'::text) AND (me.team_id = report_notes.team_id)))))|
+REGEL|report_notes|report_notes_write|PERMISSIVE|{public}|ALL|coaches_team(team_id)|coaches_team(team_id)
+REGEL|report_snapshots|report_snapshots_select|PERMISSIVE|{public}|SELECT|(coaches_team(team_id) OR (EXISTS ( SELECT 1
+   FROM profiles me
+  WHERE ((me.id = auth.uid()) AND ((me.role)::text = 'trainer'::text) AND (me.team_id = report_snapshots.team_id)))))|
+REGEL|report_snapshots|report_snapshots_write|PERMISSIVE|{public}|ALL|coaches_team(team_id)|coaches_team(team_id)
+REGEL|staff_clubs|staff_clubs_select|PERMISSIVE|{public}|SELECT|((profile_id = auth.uid()) OR is_strict_admin())|
+REGEL|staff_clubs|staff_clubs_write|PERMISSIVE|{public}|ALL|is_strict_admin()|is_strict_admin()
+REGEL|staff_teams|staff_teams_select|PERMISSIVE|{public}|SELECT|((profile_id = auth.uid()) OR is_strict_admin())|
+REGEL|staff_teams|staff_teams_write|PERMISSIVE|{public}|ALL|is_strict_admin()|is_strict_admin()
+REGEL|submax_hr_tests|submax_delete|PERMISSIVE|{public}|DELETE|can_coach_player(player_id)|
+REGEL|submax_hr_tests|submax_insert|PERMISSIVE|{public}|INSERT||can_coach_player(player_id)
+REGEL|submax_hr_tests|submax_select|PERMISSIVE|{public}|SELECT|((player_id = ( SELECT auth.uid() AS uid)) OR (player_id IN ( SELECT lesbare_spieler() AS lesbare_spieler)))|
+REGEL|submax_hr_tests|submax_update|PERMISSIVE|{public}|UPDATE|can_coach_player(player_id)|can_coach_player(player_id)
+REGEL|team_focus_exercises|team_focus_exercises_select|PERMISSIVE|{public}|SELECT|(coaches_team(team_id) OR (EXISTS ( SELECT 1
+   FROM profiles me
+  WHERE ((me.id = auth.uid()) AND ((me.role)::text = 'trainer'::text) AND (me.team_id = team_focus_exercises.team_id)))))|
+REGEL|team_focus_exercises|team_focus_exercises_write|PERMISSIVE|{public}|ALL|coaches_team(team_id)|coaches_team(team_id)
+REGEL|team_load_config|team_load_config_select|PERMISSIVE|{public}|SELECT|(coaches_team(team_id) OR (EXISTS ( SELECT 1
+   FROM profiles me
+  WHERE ((me.id = auth.uid()) AND ((me.role)::text = 'trainer'::text) AND (me.team_id = team_load_config.team_id)))))|
+REGEL|team_load_config|team_load_config_write|PERMISSIVE|{public}|ALL|coaches_team(team_id)|coaches_team(team_id)
+REGEL|teams|teams_select|PERMISSIVE|{public}|SELECT|(auth.uid() IS NOT NULL)|
+REGEL|teams|teams_write|PERMISSIVE|{public}|ALL|is_strict_admin()|is_strict_admin()
+REGEL|template_days|tpl_days_select|PERMISSIVE|{public}|SELECT|can_read_template(template_id)|
+REGEL|template_days|tpl_days_write|PERMISSIVE|{public}|ALL|can_write_template(template_id)|can_write_template(template_id)
+REGEL|template_exercise_alternatives|tpl_alt_select|PERMISSIVE|{public}|SELECT|(EXISTS ( SELECT 1
+   FROM (template_exercises te
+     JOIN template_days d ON ((d.id = te.template_day_id)))
+  WHERE ((te.id = template_exercise_alternatives.template_exercise_id) AND can_read_template(d.template_id))))|
+REGEL|template_exercise_alternatives|tpl_alt_write|PERMISSIVE|{public}|ALL|(EXISTS ( SELECT 1
+   FROM (template_exercises te
+     JOIN template_days d ON ((d.id = te.template_day_id)))
+  WHERE ((te.id = template_exercise_alternatives.template_exercise_id) AND can_write_template(d.template_id))))|(EXISTS ( SELECT 1
+   FROM (template_exercises te
+     JOIN template_days d ON ((d.id = te.template_day_id)))
+  WHERE ((te.id = template_exercise_alternatives.template_exercise_id) AND can_write_template(d.template_id))))
+REGEL|template_exercises|tpl_ex_select|PERMISSIVE|{public}|SELECT|(EXISTS ( SELECT 1
+   FROM template_days d
+  WHERE ((d.id = template_exercises.template_day_id) AND can_read_template(d.template_id))))|
+REGEL|template_exercises|tpl_ex_write|PERMISSIVE|{public}|ALL|(EXISTS ( SELECT 1
+   FROM template_days d
+  WHERE ((d.id = template_exercises.template_day_id) AND can_write_template(d.template_id))))|(EXISTS ( SELECT 1
+   FROM template_days d
+  WHERE ((d.id = template_exercises.template_day_id) AND can_write_template(d.template_id))))
+REGEL|templates|templates_delete|PERMISSIVE|{public}|DELETE|((owner_id = auth.uid()) OR is_strict_admin())|
+REGEL|templates|templates_insert|PERMISSIVE|{public}|INSERT||(((owner_id = auth.uid()) AND is_athletic_trainer()) OR is_strict_admin())
+REGEL|templates|templates_select|PERMISSIVE|{public}|SELECT|((owner_id = auth.uid()) OR (visibility = 'public'::text) OR ((visibility = 'club'::text) AND (club_id IS NOT NULL) AND (EXISTS ( SELECT 1
+   FROM staff_clubs sc
+  WHERE ((sc.profile_id = auth.uid()) AND (sc.club_id = templates.club_id))))) OR is_strict_admin())|
+REGEL|templates|templates_update|PERMISSIVE|{public}|UPDATE|((owner_id = auth.uid()) OR is_strict_admin())|((owner_id = auth.uid()) OR is_strict_admin())
+REGEL|topup_runs|topup_runs_delete|PERMISSIVE|{public}|DELETE|(is_admin() AND can_view_player(player_id))|
+REGEL|topup_runs|topup_runs_insert|PERMISSIVE|{public}|INSERT||(is_admin() AND can_view_player(player_id))
+REGEL|topup_runs|topup_runs_select|PERMISSIVE|{public}|SELECT|((player_id = ( SELECT auth.uid() AS uid)) OR (player_id IN ( SELECT lesbare_spieler() AS lesbare_spieler)))|
+REGEL|topup_runs|topup_runs_update|PERMISSIVE|{public}|UPDATE|(is_admin() AND can_view_player(player_id))|(is_admin() AND can_view_player(player_id))
+REGEL|tracker_name_map|tracker_name_map_select|PERMISSIVE|{public}|SELECT|(coaches_team(team_id) OR (EXISTS ( SELECT 1
+   FROM profiles me
+  WHERE ((me.id = auth.uid()) AND ((me.role)::text = 'trainer'::text) AND (me.team_id = tracker_name_map.team_id)))))|
+REGEL|tracker_name_map|tracker_name_map_write|PERMISSIVE|{public}|ALL|coaches_team(team_id)|coaches_team(team_id)
+REGEL|tracker_profiles|tracker_profiles_select|PERMISSIVE|{public}|SELECT|(coaches_team(team_id) OR (EXISTS ( SELECT 1
+   FROM profiles me
+  WHERE ((me.id = auth.uid()) AND ((me.role)::text = 'trainer'::text) AND (me.team_id = tracker_profiles.team_id)))))|
+REGEL|tracker_profiles|tracker_profiles_write|PERMISSIVE|{public}|ALL|coaches_team(team_id)|coaches_team(team_id)
+REGEL|tracker_uploads|tracker_uploads_select|PERMISSIVE|{public}|SELECT|(coaches_team(team_id) OR (EXISTS ( SELECT 1
+   FROM profiles me
+  WHERE ((me.id = auth.uid()) AND ((me.role)::text = 'trainer'::text) AND (me.team_id = tracker_uploads.team_id)))))|
+REGEL|tracker_uploads|tracker_uploads_write|PERMISSIVE|{public}|ALL|coaches_team(team_id)|coaches_team(team_id)
+REGEL|training_absences|training_absences_delete|PERMISSIVE|{public}|DELETE|(player_id = auth.uid())|
+REGEL|training_absences|training_absences_insert|PERMISSIVE|{public}|INSERT||(player_id = auth.uid())
+REGEL|training_absences|training_absences_select|PERMISSIVE|{public}|SELECT|((player_id = auth.uid()) OR (EXISTS ( SELECT 1
+   FROM profiles pl
+  WHERE ((pl.id = training_absences.player_id) AND (coaches_team(pl.team_id) OR (EXISTS ( SELECT 1
+           FROM profiles me
+          WHERE ((me.id = auth.uid()) AND ((me.role)::text = 'trainer'::text) AND (me.team_id = pl.team_id)))))))))|
+REGEL|training_blocks|training_blocks_select|PERMISSIVE|{public}|SELECT|(is_strict_admin() OR coaches_team(team_id) OR (is_trainer() AND (team_id = current_team())))|
+REGEL|training_blocks|training_blocks_write|PERMISSIVE|{public}|ALL|(is_strict_admin() OR coaches_team(team_id))|(is_strict_admin() OR coaches_team(team_id))
+REGEL|training_days|days_delete|PERMISSIVE|{public}|DELETE|(EXISTS ( SELECT 1
+   FROM training_plans p
+  WHERE ((p.id = training_days.plan_id) AND can_manage_player(p.player_id))))|
+REGEL|training_days|days_insert|PERMISSIVE|{public}|INSERT||(EXISTS ( SELECT 1
+   FROM training_plans p
+  WHERE ((p.id = training_days.plan_id) AND can_manage_player(p.player_id))))
+REGEL|training_days|days_select|PERMISSIVE|{public}|SELECT|((plan_id IN ( SELECT eigene_plaene() AS eigene_plaene)) OR (plan_id IN ( SELECT lesbare_plaene() AS lesbare_plaene)))|
+REGEL|training_days|days_update|PERMISSIVE|{public}|UPDATE|(EXISTS ( SELECT 1
+   FROM training_plans p
+  WHERE ((p.id = training_days.plan_id) AND can_manage_player(p.player_id))))|(EXISTS ( SELECT 1
+   FROM training_plans p
+  WHERE ((p.id = training_days.plan_id) AND can_manage_player(p.player_id))))
+REGEL|training_exercise_alternatives|alt_select|PERMISSIVE|{public}|SELECT|(EXISTS ( SELECT 1
+   FROM ((training_exercises te
+     JOIN training_days d ON ((d.id = te.day_id)))
+     JOIN training_plans p ON ((p.id = d.plan_id)))
+  WHERE ((te.id = training_exercise_alternatives.training_exercise_id) AND can_view_player(p.player_id))))|
+REGEL|training_exercise_alternatives|alt_write|PERMISSIVE|{public}|ALL|(EXISTS ( SELECT 1
+   FROM ((training_exercises te
+     JOIN training_days d ON ((d.id = te.day_id)))
+     JOIN training_plans p ON ((p.id = d.plan_id)))
+  WHERE ((te.id = training_exercise_alternatives.training_exercise_id) AND can_manage_player(p.player_id))))|(EXISTS ( SELECT 1
+   FROM ((training_exercises te
+     JOIN training_days d ON ((d.id = te.day_id)))
+     JOIN training_plans p ON ((p.id = d.plan_id)))
+  WHERE ((te.id = training_exercise_alternatives.training_exercise_id) AND can_manage_player(p.player_id))))
+REGEL|training_exercises|tex_delete|PERMISSIVE|{public}|DELETE|(EXISTS ( SELECT 1
+   FROM (training_days d
+     JOIN training_plans p ON ((p.id = d.plan_id)))
+  WHERE ((d.id = training_exercises.day_id) AND can_manage_player(p.player_id))))|
+REGEL|training_exercises|tex_insert|PERMISSIVE|{public}|INSERT||(EXISTS ( SELECT 1
+   FROM (training_days d
+     JOIN training_plans p ON ((p.id = d.plan_id)))
+  WHERE ((d.id = training_exercises.day_id) AND can_manage_player(p.player_id))))
+REGEL|training_exercises|tex_select|PERMISSIVE|{public}|SELECT|(EXISTS ( SELECT 1
+   FROM training_days d
+  WHERE (d.id = training_exercises.day_id)))|
+REGEL|training_exercises|tex_update|PERMISSIVE|{public}|UPDATE|(EXISTS ( SELECT 1
+   FROM (training_days d
+     JOIN training_plans p ON ((p.id = d.plan_id)))
+  WHERE ((d.id = training_exercises.day_id) AND can_manage_player(p.player_id))))|(EXISTS ( SELECT 1
+   FROM (training_days d
+     JOIN training_plans p ON ((p.id = d.plan_id)))
+  WHERE ((d.id = training_exercises.day_id) AND can_manage_player(p.player_id))))
+REGEL|training_groups|groups_select|PERMISSIVE|{public}|SELECT|(coaches_team(team_id) OR (team_id = current_team()))|
+REGEL|training_groups|groups_write|PERMISSIVE|{public}|ALL|coaches_team(team_id)|coaches_team(team_id)
+REGEL|training_logs|logs_delete|PERMISSIVE|{public}|DELETE|((player_id = auth.uid()) OR can_manage_player(player_id))|
+REGEL|training_logs|logs_insert|PERMISSIVE|{public}|INSERT||((player_id = auth.uid()) OR can_manage_player(player_id))
+REGEL|training_logs|logs_select|PERMISSIVE|{public}|SELECT|((player_id = ( SELECT auth.uid() AS uid)) OR (player_id IN ( SELECT lesbare_spieler() AS lesbare_spieler)))|
+REGEL|training_logs|logs_update|PERMISSIVE|{public}|UPDATE|((player_id = auth.uid()) OR can_manage_player(player_id))|((player_id = auth.uid()) OR can_manage_player(player_id))
+REGEL|training_notes|notes_delete|PERMISSIVE|{public}|DELETE|((player_id = auth.uid()) OR can_manage_player(player_id))|
+REGEL|training_notes|notes_insert|PERMISSIVE|{public}|INSERT||((player_id = auth.uid()) OR can_manage_player(player_id))
+REGEL|training_notes|notes_select|PERMISSIVE|{public}|SELECT|((player_id = ( SELECT auth.uid() AS uid)) OR (player_id IN ( SELECT lesbare_spieler() AS lesbare_spieler)))|
+REGEL|training_notes|notes_update|PERMISSIVE|{public}|UPDATE|((player_id = auth.uid()) OR can_manage_player(player_id))|((player_id = auth.uid()) OR can_manage_player(player_id))
+REGEL|training_plans|plans_delete|PERMISSIVE|{public}|DELETE|can_manage_player(player_id)|
+REGEL|training_plans|plans_insert|PERMISSIVE|{public}|INSERT||can_manage_player(player_id)
+REGEL|training_plans|plans_select|PERMISSIVE|{public}|SELECT|((player_id = ( SELECT auth.uid() AS uid)) OR (player_id IN ( SELECT lesbare_spieler() AS lesbare_spieler)))|
+REGEL|training_plans|plans_update|PERMISSIVE|{public}|UPDATE|can_manage_player(player_id)|can_manage_player(player_id)
+REGEL|training_sessions|sessions_delete|PERMISSIVE|{public}|DELETE|((player_id = auth.uid()) OR can_manage_player(player_id))|
+REGEL|training_sessions|sessions_insert|PERMISSIVE|{public}|INSERT||((player_id = auth.uid()) OR can_manage_player(player_id))
+REGEL|training_sessions|sessions_select|PERMISSIVE|{public}|SELECT|((player_id = ( SELECT auth.uid() AS uid)) OR (player_id IN ( SELECT lesbare_spieler() AS lesbare_spieler)))|
+REGEL|training_sessions|sessions_update|PERMISSIVE|{public}|UPDATE|((player_id = auth.uid()) OR can_manage_player(player_id))|((player_id = auth.uid()) OR can_manage_player(player_id))
+REGEL|vbg_consent_texts|vbg_consent_texts_select|PERMISSIVE|{public}|SELECT|(auth.uid() IS NOT NULL)|
+REGEL|vbg_consent_texts|vbg_consent_texts_write|PERMISSIVE|{public}|ALL|is_strict_admin()|is_strict_admin()
+REGEL|vbg_consents|vbg_consents_select|PERMISSIVE|{public}|SELECT|(can_view_player(player_id) AND ((player_id IS DISTINCT FROM auth.uid()) OR (scope <> 'guardian'::text)))|
+REGEL|vbg_consents|vbg_consents_write|PERMISSIVE|{public}|ALL|can_coach_player(player_id)|can_coach_player(player_id)
+REGEL|vbg_controller_settings|vbg_ctrl_select|PERMISSIVE|{public}|SELECT|(auth.uid() IS NOT NULL)|
+REGEL|vbg_controller_settings|vbg_ctrl_write|PERMISSIVE|{public}|ALL|(is_strict_admin() OR (is_athletic_trainer() AND ((EXISTS ( SELECT 1
+   FROM staff_clubs sc
+  WHERE ((sc.profile_id = auth.uid()) AND (sc.club_id = vbg_controller_settings.club_id)))) OR (EXISTS ( SELECT 1
+   FROM (staff_teams st
+     JOIN teams t ON ((t.id = st.team_id)))
+  WHERE ((st.profile_id = auth.uid()) AND (t.club_id = vbg_controller_settings.club_id)))))))|(is_strict_admin() OR (is_athletic_trainer() AND ((EXISTS ( SELECT 1
+   FROM staff_clubs sc
+  WHERE ((sc.profile_id = auth.uid()) AND (sc.club_id = vbg_controller_settings.club_id)))) OR (EXISTS ( SELECT 1
+   FROM (staff_teams st
+     JOIN teams t ON ((t.id = st.team_id)))
+  WHERE ((st.profile_id = auth.uid()) AND (t.club_id = vbg_controller_settings.club_id)))))))
+REGEL|vbg_export_log|vbg_export_log_insert|PERMISSIVE|{public}|INSERT||(actor_id = auth.uid())
+REGEL|vbg_export_log|vbg_export_log_select|PERMISSIVE|{public}|SELECT|is_strict_admin()|
+REGEL|warmup_completions|warmup_completions_delete|PERMISSIVE|{public}|DELETE|(is_admin() AND can_view_player(player_id))|
+REGEL|warmup_completions|warmup_completions_insert|PERMISSIVE|{public}|INSERT||(is_admin() AND can_view_player(player_id))
+REGEL|warmup_completions|warmup_completions_select|PERMISSIVE|{public}|SELECT|((player_id = ( SELECT auth.uid() AS uid)) OR (player_id IN ( SELECT lesbare_spieler() AS lesbare_spieler)))|
+REGEL|warmup_completions|warmup_completions_update|PERMISSIVE|{public}|UPDATE|(is_admin() AND can_view_player(player_id))|(is_admin() AND can_view_player(player_id))
+REGEL|wellness_entries|wellness_delete|PERMISSIVE|{public}|DELETE|(player_id = auth.uid())|
+REGEL|wellness_entries|wellness_insert|PERMISSIVE|{public}|INSERT||(player_id = auth.uid())
+REGEL|wellness_entries|wellness_select|PERMISSIVE|{public}|SELECT|((player_id = ( SELECT auth.uid() AS uid)) OR (player_id IN ( SELECT lesbare_spieler() AS lesbare_spieler)))|
+REGEL|wellness_entries|wellness_update|PERMISSIVE|{public}|UPDATE|(player_id = auth.uid())|(player_id = auth.uid())
+SPALTE|profiles.consent_accepted_at|{authenticated=w/postgres}
+SPALTE|profiles.must_change_password|{authenticated=w/postgres}
+TAB|akte_access_log|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|anamnesis_records|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|anamnesis_templates|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|clubs|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|cmj_tests|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|consent_records|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|cycle_access_grants|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|cycle_access_log|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|cycle_bleeding_items|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|cycle_checkin_symptoms|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|cycle_checkins|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|cycle_custom_symptoms|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|cycle_settings|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|daily_loads|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|data_fixes|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|diagnostics|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|equipment|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|estimated_1rm|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|exercise_selections|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|exercise_settings|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|exercises|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|friendships|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|group_members|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|hrv_entries|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|hub_events|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|hub_notes|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|injuries|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|injury_events|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|injury_history|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|injury_notes|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|injury_phases|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|injury_todos|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|load_entries|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|load_parameters|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|match_days|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|monitoring_config|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|pain_reports|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|physio_appointments|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|physio_availability_exceptions|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|physio_availability_rules|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|physio_recommendations|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|physio_sessions|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|profiles|{postgres=arwdDxtm/postgres,authenticated=ardDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|reference_datasets|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|reference_rows|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|rehab_goals|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|rehab_plan_checks|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|rehab_plan_items|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|rehab_test_defs|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|rehab_test_results|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|report_config|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|report_notes|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|report_snapshots|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|staff_clubs|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|staff_teams|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|submax_hr_tests|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|team_focus_exercises|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|team_load_config|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|teams|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|template_days|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|template_exercise_alternatives|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|template_exercises|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|templates|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|topup_runs|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|tracker_name_map|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|tracker_profiles|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|tracker_uploads|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|training_absences|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|training_blocks|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|training_days|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|training_exercise_alternatives|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|training_exercises|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|training_groups|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|training_logs|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|training_notes|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|training_plans|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|training_sessions|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|vbg_consent_texts|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|vbg_consents|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|vbg_controller_settings|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|vbg_export_log|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|warmup_completions|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true
+TAB|wellness_entries|{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}|rls=true

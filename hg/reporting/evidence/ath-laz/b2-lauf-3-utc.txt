@@ -1,0 +1,49 @@
+Server-Action fehlgeschlagen: saveDayLogs lesen
+Server-Action fehlgeschlagen: saveDayLogs lesen
+Server-Action fehlgeschlagen: saveDayLogs lesen
+Server-Action fehlgeschlagen: saveDayLogs lesen
+Server-Action fehlgeschlagen: saveDayLogs lesen
+Gegenprobe F Kennzeichen wird übergangen: rot ["F korrigiert: Meldung nennt den geänderten Satz","F korrigiert: Satz 1 von der Athletin, Satz 2 vom Betreuer, Satz 3 unberührt","F entfernt: gespeichert, Hinweis auf Satz 1","F entfernt: nur Satz 3 weg, Satz 1 vom Betreuer","F geleert: nur Satz 3 weg, Satz 1 vom Betreuer","F ohne Feld: unberührter Satz 2 bleibt, Satz 4 wie vorher gelöscht","F Meldung: zwei Sätze und eine Notiz"]
+Gegenprobe F immer alter Weg: rot ["F dazugekommen: Satz 4 des Betreuers bleibt","F beide Satz 4 gleich: keine Meldung, nichts geschrieben","F Altdaten: ohne Änderung gespeichert, nichts geschrieben","F alle geleert: keine Sätze mehr an f1","F alle geleert, einzige Übung: Maximalwert Kniebeuge entfernt","F leer: Satz 1 von der Athletin, 2 und 3 vom Betreuer","F alle gekennzeichnet: Satz 4 bleibt","F alle gekennzeichnet: keine Satzzeile geschrieben","F einseitig: nichts geschrieben","F zweimal: Satz 3 des Betreuers bleibt, f2 gespeichert","F ohne Änderung: nichts geschrieben","F Datum: leerer Endstand sichert kein Datum"]
+Gegenprobe F geleerte Zeile gilt als geschickt: rot ["F geleert: nur Satz 3 weg, Satz 1 vom Betreuer","F alle geleert: keine Sätze mehr an f1","F alle geleert, einzige Übung: Maximalwert Kniebeuge entfernt","F Datum: leerer Endstand sichert kein Datum"]
+Gegenprobe F Entfernen nur, wenn geschrieben wird: rot ["F entfernt: nur Satz 3 weg, Satz 1 vom Betreuer","F geleert: nur Satz 3 weg, Satz 1 vom Betreuer","F alle geleert: keine Sätze mehr an f1","F alle geleert: Maximalwert Bankdrücken nur aus f3","F zweimal: erstes Speichern entfernt Satz 3","F Datum: leerer Endstand sichert kein Datum"]
+Gegenprobe F fehlendes Feld wie []: rot ["F beide Satz 4 ohne Feld: keine Meldung","F alte Seite: wie vorher (Satz 2 überschrieben, Satz 4 gelöscht)","F ohne Feld: unberührter Satz 2 bleibt, Satz 4 wie vorher gelöscht"]
+Gegenprobe F alter Weg nur aus geschriebenen Sätzen: rot ["F beide Satz 4 ohne Feld: keine Meldung","F Altdaten, f1 getippt: kein Wert unter Kniebeuge","F alte Seite: wie vorher (Satz 2 überschrieben, Satz 4 gelöscht)","F ohne Feld: unberührter Satz 2 bleibt, Satz 4 wie vorher gelöscht","F einseitig: Maximalwert unverändert"]
+Gegenprobe F gekennzeichnete Notiz wird ersetzt: rot ["F Notiz geändert: bleibt vom Betreuer","F Notiz geändert: Meldung","F Notiz neu: bleibt","F Meldung: zwei Sätze und eine Notiz"]
+Gegenprobe F Wahl für jeden Eintrag mit Sätzen: rot ["F Übungswahl: bleibt die des Betreuers","F Übungswahl: Maximalwert unter Frontkniebeuge, keiner unter Kniebeuge"]
+Gegenprobe F Übungsprüfung für jeden Eintrag mit Sätzen: rot ["F Plan-Übung getauscht: gespeichert","F Plan-Übung getauscht: Plan bleibt Beinpresse, Maximalwert dort, Satz 1 gespeichert"]
+Gegenprobe F Maximalwert des letzten Slots: rot ["F korrigiert: Maximalwert aus dem Endstand","F dazugekommen: Maximalwert zählt Satz 4","F beide Satz 4: Maximalwert aus dem Endstand","F Zeitfenster: genau ein Maximalwert je Übung, aus dem Endstand","F entfernt: Maximalwert aus dem Endstand","F zwei Slots: Maximalwert Bankdrücken bleibt der von f1","F zwei Slots: gleicher Maximalwert nicht neu geschrieben"]
+Gegenprobe F Slot zählt für die Plan-Übung: rot ["F Wahl gewechselt: Maximalwert unter Frontkniebeuge aus dem Endstand, keiner unter Kniebeuge"]
+Gegenprobe F Maximalwert immer geschrieben: rot ["F zwei Slots: gleicher Maximalwert nicht neu geschrieben"]
+Gegenprobe F Vergleich ohne Rundung: rot ["F einseitig: gleich nach Spaltenrundung – kein Hinweis","F einseitig ohne Kennzeichen: keine Satzzeile geschrieben"]
+Gegenprobe F Geändertes nicht gezählt: rot ["F korrigiert: Meldung nennt den geänderten Satz","F entfernt: gespeichert, Hinweis auf Satz 1","F Meldung: zwei Sätze und eine Notiz"]
+Gegenprobe F gelöscht ohne Inhalt gezählt: rot ["F Zeile ohne Inhalt: nie als gelöscht gemeldet"]
+Gegenprobe F Datum nur bei Geschriebenem: rot ["F Datum: Endstand mit Sätzen sichert das Datum"]
+Gegenprobe F Werte nach der Wahl nicht frisch gelesen: rot ["F Wahl gewechselt ohne Gewicht: kein Maximalwert unter Frontkniebeuge, keiner unter Kniebeuge"]
+Gegenprobe F auch Angelegtes nicht gezählt: rot ["F beide Satz 4: Meldung nennt den auch angelegten Satz"]
+Gegenprobe F auch angelegt ohne Feld gemeldet: rot ["F beide Satz 4 ohne Feld: keine Meldung"]
+Gegenprobe F Maximalwert für alle Slots der Seite: rot ["F Altdaten: ohne Änderung gespeichert, nichts geschrieben","F Altdaten, f1 getippt: kein Wert unter Kniebeuge"]
+Gegenprobe F aendert = loeschen gesetzt: rot ["F Altdaten, alte Seite ohne Änderung: kein Maximalwert geschrieben","F Altdaten, f1 getippt: kein Wert unter Kniebeuge"]
+Gegenprobe F Geschriebenes ändert nicht: rot ["F dazugekommen: Maximalwert zählt Satz 4","F Wahl gewechselt: Maximalwert unter Frontkniebeuge aus dem Endstand, keiner unter Kniebeuge","F Wahl gewechselt ohne Gewicht: kein Maximalwert unter Frontkniebeuge, keiner unter Kniebeuge","F Zeitfenster: genau ein Maximalwert je Übung, aus dem Endstand"]
+Gegenprobe F Entferntes ändert nicht: rot ["F entfernt: Maximalwert aus dem Endstand","F alle geleert: Maximalwert Bankdrücken nur aus f3","F alle geleert, einzige Übung: Maximalwert Kniebeuge entfernt"]
+Gegenprobe F Löschen nur nach gelesenem Wert: rot ["F Zeitfenster: genau ein Maximalwert je Übung, aus dem Endstand"]
+Server-Action fehlgeschlagen: saveDayLogs lesen
+Server-Action fehlgeschlagen: saveDayLogs lesen
+Server-Action fehlgeschlagen: saveDayLogs lesen
+Gegenprobe E Sätze verschluckt: rot ["E Lesefehler: nicht gespeichert, nichts geschrieben","E Lesefehler Sätze (getippt): nicht gespeichert, nichts geschrieben"]
+Server-Action fehlgeschlagen: saveDayLogs lesen
+Server-Action fehlgeschlagen: saveDayLogs lesen
+Server-Action fehlgeschlagen: saveDayLogs lesen
+Server-Action fehlgeschlagen: saveDayLogs lesen
+Gegenprobe E Notizen verschluckt: rot ["E Lesefehler Notizen: nicht gespeichert, nichts geschrieben"]
+Server-Action fehlgeschlagen: saveDayLogs lesen
+Server-Action fehlgeschlagen: saveDayLogs lesen
+Server-Action fehlgeschlagen: saveDayLogs lesen
+Server-Action fehlgeschlagen: saveDayLogs lesen
+Gegenprobe E Maximalwerte in liesTag verschluckt: rot ["E Lesefehler Maximalwerte vor dem Schreiben: nicht gespeichert, nichts geschrieben"]
+Server-Action fehlgeschlagen: saveDayLogs lesen
+Server-Action fehlgeschlagen: saveDayLogs lesen
+Server-Action fehlgeschlagen: saveDayLogs lesen
+Server-Action fehlgeschlagen: saveDayLogs lesen
+Gegenprobe E Maximalwerte nach der Wahl verschluckt: rot ["E Lesefehler Maximalwerte nach der Wahl: teilweise gespeichert, danach kein Maximalwert"]
+einheit-datum: 285 Prüfungen bestanden (TZ=UTC).

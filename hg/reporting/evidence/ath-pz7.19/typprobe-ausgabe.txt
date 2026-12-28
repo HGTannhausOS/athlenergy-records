@@ -1,0 +1,12 @@
+../../../../.cache/claude-team/scratch/athlenergy/ath-pz719/backend/typprobe.ts(11,14): error TS2322: Type '{ ok: false; message: string; base64: string; }' is not assignable to type 'VbgExportResult'.
+  Types of property 'base64' are incompatible.
+    Type 'string' is not assignable to type 'undefined'.
+../../../../.cache/claude-team/scratch/athlenergy/ath-pz719/backend/typprobe.ts(12,14): error TS2322: Type '{ ok: false; message: string; keyList: string; }' is not assignable to type 'VbgExportResult'.
+  Types of property 'keyList' are incompatible.
+    Type 'string' is not assignable to type 'undefined'.
+../../../../.cache/claude-team/scratch/athlenergy/ath-pz719/backend/typprobe.ts(13,14): error TS2322: Type '{ ok: false; message: string; summary: VbgExportSummary; }' is not assignable to type 'VbgExportResult'.
+  Types of property 'summary' are incompatible.
+    Type 'VbgExportSummary' is not assignable to type 'undefined'.
+../../../../.cache/claude-team/scratch/athlenergy/ath-pz719/backend/typprobe.ts(14,14): error TS2322: Type '{ ok: true; message: string; }' is not assignable to type 'VbgExportResult'.
+  Type '{ ok: true; message: string; }' is missing the following properties from type '{ ok: true; message: string; base64: string; filename: string; keyList: string; keyListFilename: string; summary: VbgExportSummary; }': base64, filename, keyList, keyListFilename, summary
+../../../../.cache/claude-team/scratch/athlenergy/ath-pz719/backend/typprobe.ts(15,71): error TS2353: Object literal may only specify known properties, and 'hinweis' does not exist in type '{ ok: false; message: string; base64?: undefined; filename?: undefined; keyList?: undefined; keyListFilename?: undefined; summary?: undefined; }'.

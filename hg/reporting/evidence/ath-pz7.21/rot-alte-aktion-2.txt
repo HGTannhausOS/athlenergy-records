@@ -1,0 +1,73 @@
+FAIL B7b Meldung nennt die Tage mit weiterer Einheit (hoechstens drei, Rest gezaehlt)
+  erwartet true  erhalten false
+FAIL B13 Abbruch fehler bei 2/13: „von N“ ohne die doppelten
+  erwartet 1210  erhalten 1218
+FAIL B13 Abbruch verloren bei 2/13: „von N“ ohne die doppelten
+  erwartet 1210  erhalten 1218
+FAIL B13 Abbruch fehler bei 3/13: „von N“ ohne die doppelten
+  erwartet 1210  erhalten 1218
+FAIL B13 Abbruch verloren bei 3/13: „von N“ ohne die doppelten
+  erwartet 1210  erhalten 1218
+FAIL B13 Abbruch fehler bei 4/13: „von N“ ohne die doppelten
+  erwartet 1210  erhalten 1218
+FAIL B13 Abbruch verloren bei 4/13: „von N“ ohne die doppelten
+  erwartet 1210  erhalten 1218
+FAIL B13 Abbruch fehler bei 5/13: „von N“ ohne die doppelten
+  erwartet 1210  erhalten 1218
+FAIL B13 Abbruch verloren bei 5/13: „von N“ ohne die doppelten
+  erwartet 1210  erhalten 1218
+FAIL B13 Abbruch fehler bei 6/13: „von N“ ohne die doppelten
+  erwartet 1210  erhalten 1218
+FAIL B13 Abbruch verloren bei 6/13: „von N“ ohne die doppelten
+  erwartet 1210  erhalten 1218
+FAIL B13 Abbruch fehler bei 7/13: „von N“ ohne die doppelten
+  erwartet 1210  erhalten 1218
+FAIL B13 Abbruch verloren bei 7/13: „von N“ ohne die doppelten
+  erwartet 1210  erhalten 1218
+FAIL B13 Abbruch fehler bei 8/13: „von N“ ohne die doppelten
+  erwartet 1210  erhalten 1218
+FAIL B13 Abbruch verloren bei 8/13: „von N“ ohne die doppelten
+  erwartet 1210  erhalten 1218
+FAIL B13 Abbruch fehler bei 9/13: „von N“ ohne die doppelten
+  erwartet 1210  erhalten 1218
+FAIL B13 Abbruch verloren bei 9/13: „von N“ ohne die doppelten
+  erwartet 1210  erhalten 1218
+FAIL B13 Abbruch fehler bei 10/13: „von N“ ohne die doppelten
+  erwartet 1210  erhalten 1218
+FAIL B13 Abbruch verloren bei 10/13: „von N“ ohne die doppelten
+  erwartet 1210  erhalten 1218
+FAIL B13 Abbruch fehler bei 11/13: „von N“ ohne die doppelten
+  erwartet 1210  erhalten 1218
+FAIL B13 Abbruch verloren bei 11/13: „von N“ ohne die doppelten
+  erwartet 1210  erhalten 1218
+FAIL B13 Abbruch fehler bei 12/13: „von N“ ohne die doppelten
+  erwartet 1210  erhalten 1218
+FAIL B13 Abbruch verloren bei 12/13: „von N“ ohne die doppelten
+  erwartet 1210  erhalten 1218
+FAIL B13 Abbruch fehler bei 13/13: „von N“ ohne die doppelten
+  erwartet 1210  erhalten 1218
+FAIL B13 Abbruch verloren bei 13/13: „von N“ ohne die doppelten
+  erwartet 1210  erhalten 1218
+FAIL B32 nichts mehr umzuhaengen: gespeichert, nichts geaendert, Meldung sagt es
+  erwartet [true,true,"p-b","Zuordnung gespeichert. Bei anderen Athleten der Mannschaft lagen keine Werte dieses Namens mehr."]  erhalten [true,true,"p-b","Zuordnung gespeichert."]
+FAIL B35 Vergessen ohne Zuordnung: kein Erfolg, Meldung sagt es
+  erwartet [false,"Zuordnung wurde nicht gelöscht: schon weg oder keine Berechtigung. Bitte die Seite neu laden und prüfen."]  erhalten [true,"Zuordnung entfernt. Beim nächsten Import wird der Name neu vorgeschlagen; bereits importierte Werte bleiben unverändert."]
+FAIL B36 Vergessen, fehler: kein Erfolg, Meldung beginnt mit „Nicht gelöscht.“
+  erwartet [false,true]  erhalten [false,false]
+FAIL B36 Vergessen, verloren: kein Erfolg, Meldung beginnt mit „Ergebnis unbekannt.“
+  erwartet [false,true]  erhalten [false,false]
+FAIL B31b weniger Zeilen: kein „erneut speichern“
+  erwartet false  erhalten true
+FAIL B34 weniger doppelte geloescht als verlangt: kein Erfolg, kein „erneut speichern“
+  erwartet [false,true,false]  erhalten [false,true,true]
+FAIL Gegenprobe forgetNameMapping ohne darfSchreiben greift nicht: 0 Treffer fuer "const recht = await darfSchreiben(teamId);\n  if (!recht.ok) "
+  erwartet true  erhalten false
+FAIL Gegenprobe Vergessen zaehlt nicht, was es loeschte greift nicht: 0 Treffer fuer "s.geloescht(\n        await supabase\n          .from(\"tracker"
+  erwartet true  erhalten false
+FAIL Gegenprobe gesamt mit den doppelten greift nicht: 0 Treffer fuer "gesamt = v.gruppen.filter((g) => g.art !== \"doppelt\").reduce"
+  erwartet true  erhalten false
+FAIL Gegenprobe erneut speichern auch bei weniger Zeilen greift nicht: 0 Treffer fuer "const offen = !wenigerZeilen && ("
+  erwartet true  erhalten false
+FAIL Gegenprobe Meldung ohne die Tage greift nicht: 0 Treffer fuer ": ${tageListe(neueTage)}.`"
+  erwartet true  erhalten false
+36 von 265 Pruefungen fehlgeschlagen

@@ -1,0 +1,163 @@
+FAIL B7 Meldung nennt umgehaengte und weggefallene
+  erwartet [true,true,true]  erhalten [true,true,false]
+FAIL B13 Abbruch verloren bei 1/13: Meldung sagt, was steht, und wie es fertig wird
+  erwartet [true,true]  erhalten [true,false]
+FAIL B13 Abbruch verloren bei 1/13: nennt das Ziel im Auswahlfeld beim Namen
+  erwartet [true,false,false]  erhalten [false,false,false]
+FAIL B13 Abbruch verloren bei 1/13: nennt die geplanten Tage mit weiterer Einheit
+  erwartet true  erhalten false
+FAIL B13 Abbruch fehler bei 2/13: Meldung sagt, was steht, und wie es fertig wird
+  erwartet [true,true]  erhalten [true,false]
+FAIL B13 Abbruch fehler bei 2/13: nennt das Ziel im Auswahlfeld beim Namen
+  erwartet [true,false,false]  erhalten [false,false,false]
+FAIL B13 Abbruch fehler bei 2/13: nennt die geplanten Tage mit weiterer Einheit
+  erwartet true  erhalten false
+FAIL B13 Abbruch verloren bei 2/13: Meldung sagt, was steht, und wie es fertig wird
+  erwartet [true,true]  erhalten [true,false]
+FAIL B13 Abbruch verloren bei 2/13: nennt das Ziel im Auswahlfeld beim Namen
+  erwartet [true,false,false]  erhalten [false,false,false]
+FAIL B13 Abbruch verloren bei 2/13: nennt die geplanten Tage mit weiterer Einheit
+  erwartet true  erhalten false
+FAIL B13 Abbruch fehler bei 3/13: Meldung sagt, was steht, und wie es fertig wird
+  erwartet [true,true]  erhalten [true,false]
+FAIL B13 Abbruch fehler bei 3/13: nennt das Ziel im Auswahlfeld beim Namen
+  erwartet [true,false,false]  erhalten [false,false,false]
+FAIL B13 Abbruch fehler bei 3/13: nennt die geplanten Tage mit weiterer Einheit
+  erwartet true  erhalten false
+FAIL B13 Abbruch verloren bei 3/13: Meldung sagt, was steht, und wie es fertig wird
+  erwartet [true,true]  erhalten [true,false]
+FAIL B13 Abbruch verloren bei 3/13: nennt das Ziel im Auswahlfeld beim Namen
+  erwartet [true,false,false]  erhalten [false,false,false]
+FAIL B13 Abbruch verloren bei 3/13: nennt die geplanten Tage mit weiterer Einheit
+  erwartet true  erhalten false
+FAIL B13 Abbruch fehler bei 4/13: Meldung sagt, was steht, und wie es fertig wird
+  erwartet [true,true]  erhalten [true,false]
+FAIL B13 Abbruch fehler bei 4/13: nennt das Ziel im Auswahlfeld beim Namen
+  erwartet [true,false,false]  erhalten [false,false,false]
+FAIL B13 Abbruch fehler bei 4/13: nennt die geplanten Tage mit weiterer Einheit
+  erwartet true  erhalten false
+FAIL B13 Abbruch verloren bei 4/13: Meldung sagt, was steht, und wie es fertig wird
+  erwartet [true,true]  erhalten [true,false]
+FAIL B13 Abbruch verloren bei 4/13: nennt das Ziel im Auswahlfeld beim Namen
+  erwartet [true,false,false]  erhalten [false,false,false]
+FAIL B13 Abbruch verloren bei 4/13: nennt die geplanten Tage mit weiterer Einheit
+  erwartet true  erhalten false
+FAIL B13 Abbruch fehler bei 5/13: Meldung sagt, was steht, und wie es fertig wird
+  erwartet [true,true]  erhalten [true,false]
+FAIL B13 Abbruch fehler bei 5/13: nennt das Ziel im Auswahlfeld beim Namen
+  erwartet [true,false,false]  erhalten [false,false,false]
+FAIL B13 Abbruch fehler bei 5/13: nennt die geplanten Tage mit weiterer Einheit
+  erwartet true  erhalten false
+FAIL B13 Abbruch verloren bei 5/13: Meldung sagt, was steht, und wie es fertig wird
+  erwartet [true,true]  erhalten [true,false]
+FAIL B13 Abbruch verloren bei 5/13: nennt das Ziel im Auswahlfeld beim Namen
+  erwartet [true,false,false]  erhalten [false,false,false]
+FAIL B13 Abbruch verloren bei 5/13: nennt die geplanten Tage mit weiterer Einheit
+  erwartet true  erhalten false
+FAIL B13 Abbruch fehler bei 6/13: Meldung sagt, was steht, und wie es fertig wird
+  erwartet [true,true]  erhalten [true,false]
+FAIL B13 Abbruch fehler bei 6/13: nennt das Ziel im Auswahlfeld beim Namen
+  erwartet [true,false,false]  erhalten [false,false,false]
+FAIL B13 Abbruch fehler bei 6/13: nennt die geplanten Tage mit weiterer Einheit
+  erwartet true  erhalten false
+FAIL B13 Abbruch verloren bei 6/13: Meldung sagt, was steht, und wie es fertig wird
+  erwartet [true,true]  erhalten [true,false]
+FAIL B13 Abbruch verloren bei 6/13: nennt das Ziel im Auswahlfeld beim Namen
+  erwartet [true,false,false]  erhalten [false,false,false]
+FAIL B13 Abbruch verloren bei 6/13: nennt die geplanten Tage mit weiterer Einheit
+  erwartet true  erhalten false
+FAIL B13 Abbruch fehler bei 7/13: Meldung sagt, was steht, und wie es fertig wird
+  erwartet [true,true]  erhalten [true,false]
+FAIL B13 Abbruch fehler bei 7/13: nennt das Ziel im Auswahlfeld beim Namen
+  erwartet [true,false,false]  erhalten [false,false,false]
+FAIL B13 Abbruch fehler bei 7/13: nennt die geplanten Tage mit weiterer Einheit
+  erwartet true  erhalten false
+FAIL B13 Abbruch verloren bei 7/13: Meldung sagt, was steht, und wie es fertig wird
+  erwartet [true,true]  erhalten [true,false]
+FAIL B13 Abbruch verloren bei 7/13: nennt das Ziel im Auswahlfeld beim Namen
+  erwartet [true,false,false]  erhalten [false,false,false]
+FAIL B13 Abbruch verloren bei 7/13: nennt die geplanten Tage mit weiterer Einheit
+  erwartet true  erhalten false
+FAIL B13 Abbruch fehler bei 8/13: Meldung sagt, was steht, und wie es fertig wird
+  erwartet [true,true]  erhalten [true,false]
+FAIL B13 Abbruch fehler bei 8/13: nennt das Ziel im Auswahlfeld beim Namen
+  erwartet [true,false,false]  erhalten [false,false,false]
+FAIL B13 Abbruch fehler bei 8/13: nennt die geplanten Tage mit weiterer Einheit
+  erwartet true  erhalten false
+FAIL B13 Abbruch verloren bei 8/13: Meldung sagt, was steht, und wie es fertig wird
+  erwartet [true,true]  erhalten [true,false]
+FAIL B13 Abbruch verloren bei 8/13: nennt das Ziel im Auswahlfeld beim Namen
+  erwartet [true,false,false]  erhalten [false,false,false]
+FAIL B13 Abbruch verloren bei 8/13: nennt die geplanten Tage mit weiterer Einheit
+  erwartet true  erhalten false
+FAIL B13 Abbruch fehler bei 9/13: Meldung sagt, was steht, und wie es fertig wird
+  erwartet [true,true]  erhalten [true,false]
+FAIL B13 Abbruch fehler bei 9/13: nennt das Ziel im Auswahlfeld beim Namen
+  erwartet [true,false,false]  erhalten [false,false,false]
+FAIL B13 Abbruch fehler bei 9/13: nennt die geplanten Tage mit weiterer Einheit
+  erwartet true  erhalten false
+FAIL B13 Abbruch verloren bei 9/13: Meldung sagt, was steht, und wie es fertig wird
+  erwartet [true,true]  erhalten [true,false]
+FAIL B13 Abbruch verloren bei 9/13: nennt das Ziel im Auswahlfeld beim Namen
+  erwartet [true,false,false]  erhalten [false,false,false]
+FAIL B13 Abbruch verloren bei 9/13: nennt die geplanten Tage mit weiterer Einheit
+  erwartet true  erhalten false
+FAIL B13 Abbruch fehler bei 10/13: Meldung sagt, was steht, und wie es fertig wird
+  erwartet [true,true]  erhalten [true,false]
+FAIL B13 Abbruch fehler bei 10/13: nennt das Ziel im Auswahlfeld beim Namen
+  erwartet [true,false,false]  erhalten [false,false,false]
+FAIL B13 Abbruch fehler bei 10/13: nennt die geplanten Tage mit weiterer Einheit
+  erwartet true  erhalten false
+FAIL B13 Abbruch verloren bei 10/13: Meldung sagt, was steht, und wie es fertig wird
+  erwartet [true,true]  erhalten [true,false]
+FAIL B13 Abbruch verloren bei 10/13: nennt das Ziel im Auswahlfeld beim Namen
+  erwartet [true,false,false]  erhalten [false,false,false]
+FAIL B13 Abbruch verloren bei 10/13: nennt die geplanten Tage mit weiterer Einheit
+  erwartet true  erhalten false
+FAIL B13 Abbruch fehler bei 11/13: Meldung sagt, was steht, und wie es fertig wird
+  erwartet [true,true]  erhalten [true,false]
+FAIL B13 Abbruch fehler bei 11/13: nennt das Ziel im Auswahlfeld beim Namen
+  erwartet [true,false,false]  erhalten [false,false,false]
+FAIL B13 Abbruch fehler bei 11/13: nennt die geplanten Tage mit weiterer Einheit
+  erwartet true  erhalten false
+FAIL B13 Abbruch verloren bei 11/13: Meldung sagt, was steht, und wie es fertig wird
+  erwartet [true,true]  erhalten [true,false]
+FAIL B13 Abbruch verloren bei 11/13: nennt das Ziel im Auswahlfeld beim Namen
+  erwartet [true,false,false]  erhalten [false,false,false]
+FAIL B13 Abbruch verloren bei 11/13: nennt die geplanten Tage mit weiterer Einheit
+  erwartet true  erhalten false
+FAIL B13 Abbruch fehler bei 12/13: Meldung sagt, was steht, und wie es fertig wird
+  erwartet [true,true]  erhalten [true,false]
+FAIL B13 Abbruch fehler bei 12/13: nennt das Ziel im Auswahlfeld beim Namen
+  erwartet [true,false,false]  erhalten [false,false,false]
+FAIL B13 Abbruch fehler bei 12/13: nennt die geplanten Tage mit weiterer Einheit
+  erwartet true  erhalten false
+FAIL B13 Abbruch verloren bei 12/13: Meldung sagt, was steht, und wie es fertig wird
+  erwartet [true,true]  erhalten [true,false]
+FAIL B13 Abbruch verloren bei 12/13: nennt das Ziel im Auswahlfeld beim Namen
+  erwartet [true,false,false]  erhalten [false,false,false]
+FAIL B13 Abbruch verloren bei 12/13: nennt die geplanten Tage mit weiterer Einheit
+  erwartet true  erhalten false
+FAIL B13 Abbruch fehler bei 13/13: Meldung sagt, was steht, und wie es fertig wird
+  erwartet [true,true]  erhalten [true,false]
+FAIL B13 Abbruch fehler bei 13/13: nennt das Ziel im Auswahlfeld beim Namen
+  erwartet [true,false,false]  erhalten [false,false,false]
+FAIL B13 Abbruch fehler bei 13/13: nennt die geplanten Tage mit weiterer Einheit
+  erwartet true  erhalten false
+FAIL B13 Abbruch verloren bei 13/13: Meldung sagt, was steht, und wie es fertig wird
+  erwartet [true,true]  erhalten [true,false]
+FAIL B13 Abbruch verloren bei 13/13: nennt das Ziel im Auswahlfeld beim Namen
+  erwartet [true,false,false]  erhalten [false,false,false]
+FAIL B13 Abbruch verloren bei 13/13: nennt die geplanten Tage mit weiterer Einheit
+  erwartet true  erhalten false
+FAIL B37 Abbruch, Ziel ohne Namen: „denselben Athleten“
+  erwartet [false,true,false]  erhalten [false,false,false]
+FAIL Gegenprobe erneut waehlen auch bei weniger Zeilen greift nicht: 0 Treffer fuer "const offen = !wenigerZeilen && vielleichtGeschrieben;"
+  erwartet true  erhalten false
+FAIL Gegenprobe Meldung ohne die Tage greift nicht: 0 Treffer fuer ": ${tageListe(tage)}.`"
+  erwartet true  erhalten false
+FAIL Gegenprobe Abbruchmeldung ohne die geplanten Tage greift nicht: 0 Treffer fuer "const tage = vielleichtGeschrieben ? tageSatz(neueTage, fals"
+  erwartet true  erhalten false
+FAIL Gegenprobe Kader ohne Namen gelesen greift nicht: 0 Treffer fuer "select(\"id, active, name\")"
+  erwartet true  erhalten false
+81 von 319 Pruefungen fehlgeschlagen

@@ -1,0 +1,6 @@
+FAIL Gegenprobe ohne Slotprüfung: fremder Slot: „fremder Slot (Plan von B): nichts geschrieben“ wird rot
+  erwartet true  erhalten false
+Server-Action fehlgeschlagen: saveDayLogs lesen
+FAIL Gegenprobe F Vergleich ohne Rundung: „F einseitig: nichts geschrieben“ blieb grün (rot: ["F einseitig: gleich nach Spaltenrundung – kein Hinweis","F einseitig ohne Kennzeichen: keine Satzzeile geschrieben"])
+
+einheit-datum: 2 von 252 Prüfungen fehlgeschlagen (TZ=Europe/Berlin).

@@ -250,3 +250,57 @@ Blocked tool calls: none
 
 ### CI
 GitHub startet keine Laeufe (Abrechnung), darum lokal, 28.12.2026. Endstand 4bb5a82: `tsc` 0; Testskripte 42 + 42 + 41 = 125 von 125, 0 rot; `next build` 0. Datenbank von null mit den Migrationen des Stands 4eccccf (danach nur Doku): 159 Dateien, 159 angewandt, ein Auftrag; Demodaten neu; `angriffe.mjs` OK, 296 Proben; `datenschutz/pruefe.mjs` 0, Fingerabdruck gleich.
+
+#### Critical 2 (41d2980)
+
+## Critical review — ath-dh4
+Reviewing: diff at 41d29809b71eb2dc612fcf02c0178651e15c028c (Fixes aus Runde 1), dazu die Zeilen in ARCHITEKTUR.md und docs/vbg-einwilligung-pruefbericht.md aus f9b387b, depth quick, round 2
+Verdict: pass (drei h-Befunde, alle Wortlaut, keiner blockiert; kein Befund der Klasse a)
+
+Findings:
+  - scripts/sicherheit/angriffe.mjs:66-70 (`als()`, „does not exist or you don't own it“) — Problem: pg_cron schickt dieselbe Meldung für einen Auftrag, der fremd ist, und für eine jobid, die es nicht gibt („Job <id> does not exist or you don't own it“; gemessen ist nur die Eigentümer-Hälfte, Variante B mit echter jobid; die Hälfte „fehlende jobid“ stammt aus meiner Erinnerung an die pg_cron-Quelle, ungeprüft). Die Probe „hält an“ allein kann eine falsche oder fehlende jobid also nicht von „gesperrt“ unterscheiden. Verdeckt wird dadurch nichts: Die einzige falsche jobid, die entstehen kann, ist 0 bei fehlendem Auftrag (`loeschAuftrag[1] || 0`). Dann wird „Loeschauftrag … genau einmal geplant“ zu „!!! KAPUTT“, `fail` steigt und das Skript endet mit exit 1 (Zeile 577). Bei zwei Aufträgen ebenso. „entfernt“ über `unschedule(0::bigint)` würde bei offenem Riegel mit „could not find valid entry“ als „Probe selbst fehlerhaft“ abbrechen, also auch rot. Im Stand nach 0159 entscheidet ohnehin „permission denied for schema cron“, bevor eine jobid gelesen wird. Was fehlt, ist der Satz dazu: Der Kommentar in `als()` nennt nur den Eigentümer. · Trigger: Jemand nimmt später die Probe „genau einmal geplant“ heraus oder verschiebt sie hinter eine Bedingung. Dann bleibt „hält an“ bei fehlendem Auftrag grün, und der Kommentar warnt nicht. · Fix: Einen Halbsatz an den Kommentar in `als()` oder an `loeschAuftrag`: „Dieselbe Meldung kommt auch für eine jobid, die es nicht gibt; einen fehlenden Auftrag fängt ‚genau einmal geplant‘.“ · Owner: storage · Class: h — Heute fängt die Gegenseite jeden fehlenden Auftrag, es bleibt kein Weg offen; es fehlt nur die Begründung im Kopf der Kontrolle. · In diff: yes
+
+  - docs/vbg-einwilligung-pruefbericht.md:46-47 — Problem: „bis 0159 rief sie nichts auf, und unvollständige Einwilligungen übergeht sie“. Der zweite Teil steht im Präsens und ist für die Funktion im Repo seit 0159 falsch: Sie nimmt unvollständige Einwilligungen jetzt (Fristbeginn `greatest(…, token_expires_at)`). Gemeint ist der Stand vor 0159 auf der echten Datenbank. · Trigger: Ein Leser des Prüfberichts (VBG-Prüfung, Datenschutz) liest, dass unvollständige Einwilligungen nie gelöscht werden. · Fix: „… bis 0159 rief sie nichts auf und überging unvollständige Einwilligungen.“ · Owner: docs · Class: h — Wortlaut; die Aussage über den Zustand der echten Datenbank verweist richtig auf 0159-C. · In diff: yes (f9b387b)
+
+  - docs/grosses-update.md:1620 (Abschnitt 3, „Regelmäßig“) — Problem: Die Fälle für „Ausgabe vollständig an mich“ sind „Keine Zeile, ‚failed‘, `active` f oder ein älterer Lauf“. Nicht genannt ist der Fall, dass die Abfrage selbst scheitert, etwa „relation "cron.job" does not exist“, wenn pg_cron entfernt wurde (der Rückweg lässt es stehen, aber jemand anderes könnte es entfernen). Dann gibt es weder Zeile noch „keine Zeile“. · Trigger: pg_cron auf der echten Datenbank deaktiviert. HG sieht einen Fehler statt einer der vier genannten Antworten. Vermutlich meldet er ihn trotzdem, aber der Haken sagt es nicht. · Fix: „**Keine Zeile, ein Fehler, ‚failed‘, …**“. · Owner: storage (oder docs) · Class: h — Wortlaut einer Prüfanweisung; jede Abweichung vom Erwarteten wird ohnehin gemeldet. · In diff: yes
+
+Class closed: yes, für beide Kontrollen. (1) cron-Proben in angriffe.mjs: Der Befund aus Runde 1 (Kommentar behauptete Zähne, die die Gegenprobe nicht gezeigt hatte) ist geschlossen. Der neue Kommentar sagt je Probe, welcher Riegel sie hält. Das deckt sich Satz für Satz mit dem, was `gegenprobe-cron-3.mjs` ausführt (Varianten 0, A–E). Die „unschedule über den Namen“-Falle ist durch die jobid ersetzt. Offen bleibt nur der Halbsatz aus Befund 1 (h). (2) test-migrations.mjs Abschnitt 6: kann rot werden, Grenzen benannt (siehe Evidence). Keine Achse offen.
+
+Evidence:
+- **angriffe.mjs** (nur über `git show HEAD~1 -- scripts/sicherheit/angriffe.mjs` und Read ab Zeile 40 gelesen):
+  - `als()` 52-76: Die neue Alternative im Regex gilt für alle Proben der Datei. Postgres selbst schreibt „does not exist“ ohne „or you don't own it“ („relation … does not exist“, „function … does not exist“), also trifft sie nur die Meldung von pg_cron.
+  - `angriff`/`erlaubt` (83-84) und Exit (577): Bei fehlendem Auftrag liefert „genau einmal geplant“ `r=0`, also `!ok`, `fail++` und exit 1. Bei zwei Aufträgen liefert `loeschAuftrag[0]` „2“, das Ergebnis ist 0 und ebenso rot. `loeschAuftrag[1]` ist `min(jobid)` des benannten Auftrags, also richtig, solange es genau einen gibt.
+  - Der Kommentar (290-312) gegen `gegenprobe-cron-3.mjs` gelesen (records `hg/reporting/evidence/ath-dh4/`, liegt dort, Verweis zeigt nicht ins Leere): Die Varianten 0, A, B, C, D, E öffnen genau die im Kommentar genannten Riegel; die Sätze sind zeichengleich mit den Proben (`unschedule(<jobid>::bigint)`, `alter_job(<jobid>, active := false)`); der Regex ist eine Kopie aus `als()`. Die Ergebnisse je Variante (Storage 2, Evidence) decken jede Aussage im Kommentar: „plant“ OFFEN in A, „liest“ service_role OFFEN in A, die drei anderen erst in E, „entfernt“ erst in C, „hält an“ erst in D. Einschränkung: Die Gegenprobe ist eine Nachbildung von `als()` (Anmeldung und Einordnung kopiert), nicht `als()` selbst. Für quick genügt das; die Kopie ist zeilengleich mit 44-45/54-55 bzw. 70.
+  - „(EXECUTE auf alter_job hatten die vier Rollen schon vorher nicht)“: Gestützt auf Storage 1 „Ausgangslage“. `probe-cron-rechte.sql` liest dort `proacl` aller Funktionen in `cron` vor dem Entzug (Zeile 7). Die Datei liegt nur im Scratch von storage, nicht im Evidence-Ordner (Hinweis an den Lead, kein Befund).
+- **test-migrations.mjs, Abschnitt 6** (Diff gelesen, `nurCode`/`nurCodeOhneQuotes` 379-384):
+  - Kann rot werden: 15 Selbsttests mit der geforderten Meldung (nicht nur „irgendeine“). Eine `pruefeNotNull`, die immer `[]` liefert, fiele bei 12 von 15 durch. Eine Anlage, die nicht erkannt wird, macht die Prüfung am Bestand rot („genau eine Migration …“). Storage hat am echten Bestand gegengeprobt (erfundene 0160 mit `drop not null`, rot mit der richtigen Zeile).
+  - Am Bestand: 0091_vbg_consent.sql:29 `token_expires_at  timestamptz not null,` wird erkannt.
+  - Plausible Wege, die ich gesucht habe:
+    - doppelte Nummer neben 0091: übersprungen, aber Zeile 203 macht sie rot;
+    - Tabelle verschoben (`set schema`) und neu angelegt: zweite Anlage, also rot;
+    - `rename` ohne `column`: erfasst;
+    - zweite Aktion im `alter table`: erfasst (Selbsttest);
+    - `drop table a, vbg_consents`: erfasst;
+    - Rückwegdateien: nur `0159_rueckweg.sql` nennt die Tabelle, und sie fasst die Spalte nicht an.
+  - Nicht erfasst, aber benannt: dynamisches SQL, `rename to` der Tabelle. Dazu eine selbst benannte not-null-Regel ohne Spaltennamen (`constraint pflicht not null`), die eine spätere Migration per `drop constraint pflicht` entfernt. Heute ohne Anlass (0091 benennt keine), nicht als Befund geführt.
+  - `node scripts/test-migrations.mjs` → „OK – 483 Pruefungen gruen (159 Migrationen)“, wie Storage 2 meldet.
+- **docs/grosses-update.md:**
+  - 0159-A, Abfrage `0159-rumpf`: Der Ausdruck `md5(regexp_replace(btrim(prosrc), '\s+', ' ', 'g'))` und `to_regprocedure('public.vbg_purge_consent_proof()')` sind zeichengleich mit 0159:173-174/268-269. Die Konstanten `5f5ab016…`/`0c634332…` habe ich in Runde 1 nachgerechnet. „Keine Zeile: 0159 bricht dann ab“ stimmt (0159:170-171). „unbekannt: 0159 würde sie ersetzen“ stimmt (0159:178, nur `notice`). Die Abfrage ist ein reines `select` ohne Platzhalter.
+  - 0159-B: Die neue Fassung kennzeichnet die Meldungen als ungeprüft und verweist auf Abfragen, deren Ergebnis HG sicher sieht. Der Befund aus Runde 1 ist erledigt.
+  - 0159-C: Der Wortlaut zur Zahl folgt dem Fix aus Runde 1.
+  - „Regelmäßig“: Die Spalten `active`, `auftraege`, `letzter_lauf`, `lauf_utc` gibt es in der Abfrage `0159-c` (1552-1561). „heute oder gestern“ hält bei einem Lauf um 03:17 UTC zu jeder Uhrzeit, in UTC wie in Berliner Zeit. Ein hängender Lauf („running“ mit altem `start_time`) fällt unter „älterer Lauf“. Fehlender Fall: Befund 3.
+- **ARCHITEKTUR.md**, neue Zeile: gegen 0159 und den Fahrplan gelesen; Fristbeginn, Spalten, Frist, Zeitplan, Abbruch, Prüfungen und Grenzen stimmen. Kein falscher Satz gefunden. „`return_message` = Zahl der geleerten Zeilen“: genauer „<n> rows“, aber nicht falsch.
+- Worktree unverändert: `git status --untracked-files=all` → „nothing to commit, working tree clean“. Nichts mutiert, nichts geschrieben außer diesem Bericht.
+
+Not checked:
+- Die lokale Datenbank (Brief): Ich habe weder die Gegenprobe 3 wiederholt noch geprüft, ob `alter_job` für eine fehlende jobid dieselbe Meldung schickt. Das stammt aus meiner Erinnerung an die pg_cron-Quelle, ungeprüft. Für das Urteil ist es gleich: Auch mit einer anderen Meldung wäre die Probe rot (als „fehlerhaft“).
+- Der Kopf von 0159 (Zeilen 100-103, Storage 2 Frage 3): nicht in diesem Diff, schon als h genannt.
+- `check.mjs`, `tsc`, `next build`, `angriffe.mjs`, Migrationen von null (Brief; Letzteres bleibt beim Lead vor Gate B).
+- Der Rest des Diffs außerhalb der drei Punkte.
+
+Blocked tool calls: none
+
+Lead: Die drei Wortlaute sind behoben (nur ein Kommentar und zwei Saetze in Dokumenten).
+
+### Gate B
+HG 28.12.2026 (Dialog): „Alle sechs freigeben (Recommended)“. Merge f64c2a8 in entwicklung, Stand gleich der Sammelprobe 6cd938b (tsc 0, 129/129, angriffe 296, pruefe 0, build 0).

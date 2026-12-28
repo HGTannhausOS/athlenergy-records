@@ -9,7 +9,7 @@ Eine VBG-Einwilligung kann niemand mehr über die Schnittstelle fälschen, ände
 - **Gelesen, 28.12.2026:** Mit dem Zugang des Nutzers schreiben nur zwei Stellen, `requestConsent` und `revokeConsent` (`src/app/admin/progress/vbg/consent-actions.ts`). Beide prüfen vorher Rolle (Athletiktrainer, Admin) und Athlet (`darfAthlet`). `grantConsent` und `revokeByToken` schreiben schon mit dem Dienstzugang; die Löschfrist (ath-dh4) läuft in der Datenbank.
 - **Weg:** Beide Aktionen schreiben mit dem Dienstzugang, danach fällt das Schreibrecht für Angemeldete ganz weg. Verworfen: „nur `pending` ohne Unterschrift anlegen“ (Vorschlag im Befund). Es ließe weiter selbst gewählte Links zu und verlangte eine Liste aller Unterschriftsfelder, die mit jeder neuen Spalte veraltet.
 - Planprüfung (critical, concerns, `evidence/ath-04b/planpruefung-1.md`): alle Befunde übernommen.
-- **Zweite Lücke (F1, Klasse a):** Trainer und Physio lesen über die Schnittstelle den Link (`token`) und den Widerrufslink jeder Einwilligung ihrer Mannschaft, obwohl die App ihnen beides nicht gibt. Mit dem Link unterschreiben sie als Eltern, mit dem anderen widerrufen sie im Namen der Familie. Vorschlag: hier mitnehmen, sonst bleibt derselbe Schaden über einen Umweg möglich (Frage an HG).
+- **Zweite Lücke (F1, Klasse a):** Trainer und Physio lesen über die Schnittstelle den Link (`token`) und den Widerrufslink jeder Einwilligung ihrer Mannschaft, obwohl die App ihnen beides nicht gibt. Mit dem Link unterschreiben sie als Eltern, mit dem anderen widerrufen sie im Namen der Familie. **HG 28.12.2026 (Gate A, freigegeben):** „Ja, beide zusammen (Recommended)“.
 - **Mitgenommen (S, dieselbe Art):** `vbg_export_log_insert` lässt jeden Angemeldeten, auch Athleten, einen Exporteintrag im eigenen Namen erfinden. Die App schreibt ihn seit jeher nur mit dem Dienstzugang.
 - **Grenzen, benannt:** Athletiktrainer und Admin fordern den Link an, sehen ihn und könnten ihn selbst ausfüllen. Nachprüfbar ist das über IP und Browser, solange die Frist läuft (ab 30 Tage, stellt der Athletiktrainer ein). Ein Athletiktrainer nur mit `profiles.team_id`, ohne Zeile in `staff_teams`, kann danach anfordern; heute weist ihn die Zeilenregel ab, die App hält ihn schon für zuständig (F4).
 - **Lesen sonst unverändert:** `can_coach_player` ist eine Teilmenge von `can_view_player`; mit der `for all`-Regel fällt kein Leserecht weg.
@@ -45,7 +45,7 @@ Lanes: web, Athletiktrainer (iPad quer): Einwilligung anfordern → Link erschei
 - **Aktion:** Test mit Attrappe. **Datenbank:** Angriffsproben je Rolle. **Zusammenspiel:** Durchgang im Browser mit 0160. **Echte Datenbank:** nur HGs Abfrage.
 
 ## Sequencing
-Nach ath-dh4 (Migrationsnummer, gemeinsame Datei `grosses-update.md`); Branch auf ath-dh4, dazu ath-pz7.19. Backend, frontend, dann storage, critical, Messung, docs.
+Nach ath-dh4 (Migrationsnummer, gemeinsame Datei `grosses-update.md`); Branch von `entwicklung` f64c2a8 (enthält ath-cs5, ath-dh4 und ath-pz7.19). Backend, frontend, dann storage, critical, Messung, docs.
 
 ## Acceptance criteria
 - [ ] Keine Rolle kann über die Schnittstelle eine Einwilligung anlegen, ändern oder löschen oder einen Exporteintrag erfinden.

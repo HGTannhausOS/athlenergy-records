@@ -1,0 +1,25 @@
+FAIL Eintrag fehler: ok false
+  erwartet false  erhalten true
+FAIL Eintrag fehler: Schlüssel genau ok und message
+  erwartet ["message","ok"]  erhalten ["base64","filename","hinweis","keyList","keyListFilename","message","ok","summary"]
+FAIL Eintrag fehler: Meldung
+  erwartet "Nicht exportiert: Der Protokolleintrag konnte nicht gespeichert werden. Bitte erneut versuchen."  erhalten "Export erstellt. Achtung: Der Protokolleintrag zu diesem Export konnte nicht gespeichert werden (new row violates row-level security policy) – bitte festhalten, wer wann exportiert hat."
+FAIL Eintrag wurf: kein Wurf nach außen
+  erwartet false  erhalten true
+FAIL Eintrag wurf: ok false
+  erwartet false  erhalten undefined
+FAIL Eintrag wurf: Schlüssel genau ok und message
+  erwartet ["message","ok"]  erhalten ["geworfen"]
+FAIL Eintrag wurf: Meldung
+  erwartet "Nicht exportiert: Der Protokolleintrag konnte nicht gespeichert werden. Bitte erneut versuchen."  erhalten undefined
+FAIL Eintrag wurf: genau eine Zeile im Server-Protokoll
+  erwartet 1  erhalten 0
+FAIL Eintrag wurf: Server-Protokoll nennt den Vorgang
+  erwartet true  erhalten false
+FAIL Gegenprobe „Export trotz gescheitertem Eintrag“: Stelle genau einmal im Text
+  erwartet 1  erhalten 0
+FAIL Gegenprobe „Datei bei ok: false“: Stelle genau einmal im Text
+  erwartet 1  erhalten 0
+FAIL Gegenprobe „Wurf nicht gefangen“: Stelle genau einmal im Text
+  erwartet 1  erhalten 0
+12 von 29 Pruefungen fehlgeschlagen

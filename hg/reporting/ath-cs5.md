@@ -398,3 +398,6 @@ Blocked tool calls: none
 GitHub startet keine Laeufe (Abrechnung), darum lokal am Endstand 00d4e5a, 28.12.2026: `tsc` 0; Testskripte in drei Teilen 42 + 42 + 41 = 125 von 125, 0 rot; `angriffe.mjs` OK, 278 Proben; `datenschutz/pruefe.mjs` 0, Fingerabdruck gleich; `next build` 0 (mit Warnungen).
 
 **Sammelprobe, 28.12.2026:** ath-laz 62d57f6, ath-pz7.19 f52f361, ath-cs5 00d4e5a, ath-3uw ed250a4 und ath-pz7.21 7b15d8a in dieser Reihenfolge auf b6546b7 zusammengefuehrt (Wegwerf-Branch review/sammelprobe, 16eeab3). Konflikte nur in vier Dokumenten (`evidence/sammelprobe-28-12/aufloesen.py`). `tsc` 0, 129 von 129 Testskripten, `angriffe.mjs` 278 Proben, `next build` 0.
+
+### Gate B
+HG 28.12.2026 (Dialog): „Alle sechs freigeben (Recommended)“. Merge f64c2a8 in entwicklung, Stand gleich der Sammelprobe 6cd938b (tsc 0, 129/129, angriffe 296, pruefe 0, build 0).

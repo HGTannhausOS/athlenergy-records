@@ -1,0 +1,65 @@
+Server-Action fehlgeschlagen: saveDayLogs lesen
+FAIL F korrigiert: Meldung nennt den geänderten Satz
+  erwartet {"ok":true,"message":"Training gespeichert. 1 Satz wurde inzwischen geändert; die neuere Fassung bleibt.","hinweis":true}  erhalten {"ok":true,"message":"Training gespeichert."}
+FAIL F korrigiert: Satz 1 von der Athletin, Satz 2 vom Betreuer, Satz 3 unberührt
+  erwartet [[1,65,8],[2,70,8],[3,80,5]]  erhalten [[1,65,8],[2,60,8],[3,80,5]]
+FAIL F korrigiert: Maximalwert aus dem Endstand
+  erwartet [["ausfallschritt",25.7],["bankdruecken",93.3],["kniebeuge",116.7]]  erhalten [["ausfallschritt",25.7],["bankdruecken",84],["kniebeuge",116.7]]
+FAIL F dazugekommen: Satz 4 des Betreuers bleibt
+  erwartet [[1,65,8],[2,60,8],[3,80,5],[4,90,3]]  erhalten [[1,65,8],[2,60,8],[3,80,5]]
+FAIL F dazugekommen: Maximalwert zählt Satz 4
+  erwartet [["ausfallschritt",25.7],["bankdruecken",93.3],["kniebeuge",116.7]]  erhalten [["ausfallschritt",25.7],["bankdruecken",84],["kniebeuge",116.7]]
+FAIL F Notiz geändert: bleibt vom Betreuer
+  erwartet ["Knie besser"]  erhalten ["Knie ok"]
+FAIL F Notiz geändert: Meldung
+  erwartet {"ok":true,"message":"Training gespeichert. 1 Notiz wurde inzwischen geändert; die neuere Fassung bleibt.","hinweis":true}  erhalten {"ok":true,"message":"Training gespeichert."}
+FAIL F Notiz neu: bleibt
+  erwartet ["Rücken"]  erhalten []
+FAIL F Übungswahl: bleibt die des Betreuers
+  erwartet ["frontkniebeuge"]  erhalten ["kniebeuge"]
+FAIL F Übungswahl: Maximalwert unter Frontkniebeuge, keiner unter Kniebeuge
+  erwartet ["ausfallschritt","bankdruecken","frontkniebeuge"]  erhalten ["ausfallschritt","bankdruecken","kniebeuge"]
+FAIL F Plan-Übung getauscht: gespeichert
+  erwartet {"ok":true,"message":"Training gespeichert."}  erhalten {"ok":false,"message":"Nicht gespeichert: Der Plan für diesen Tag wurde inzwischen geändert. Deine Eingaben stehen noch hier – schreib sie dir ab, bevor du die Seite neu lädst."}
+FAIL F Plan-Übung getauscht: Plan bleibt Beinpresse, Maximalwert dort, Satz 1 gespeichert
+  erwartet ["beinpresse",["ausfallschritt","bankdruecken","beinpresse"],[1,65,8]]  erhalten ["beinpresse",["ausfallschritt","bankdruecken","beinpresse"],[1,60,8]]
+FAIL F entfernt: gespeichert, Hinweis auf Satz 1
+  erwartet {"ok":true,"message":"Training gespeichert. 1 Satz wurde inzwischen geändert; die neuere Fassung bleibt.","hinweis":true}  erhalten {"ok":true,"message":"Training gespeichert."}
+FAIL F entfernt: nur Satz 3 weg, Satz 1 vom Betreuer
+  erwartet [[1,75,8],[2,60,8]]  erhalten [[1,60,8],[2,60,8]]
+FAIL F geleert: nur Satz 3 weg, Satz 1 vom Betreuer
+  erwartet [[1,75,8],[2,60,8]]  erhalten [[1,60,8],[2,60,8]]
+FAIL F alle geleert: keine Sätze mehr an f1
+  erwartet []  erhalten [[1,60,8],[2,60,8],[3,80,5]]
+FAIL F alle geleert: Maximalwert Bankdrücken nur aus f3
+  erwartet [["ausfallschritt",25.7],["bankdruecken",93.3],["kniebeuge",116.7]]  erhalten [["ausfallschritt",25.7],["bankdruecken",84],["kniebeuge",116.7]]
+FAIL F alle geleert, einzige Übung: Maximalwert Kniebeuge entfernt
+  erwartet ["ausfallschritt","bankdruecken"]  erhalten ["ausfallschritt","bankdruecken","kniebeuge"]
+FAIL F ohne Feld: unberührter Satz 2 bleibt, Satz 4 wie vorher gelöscht
+  erwartet [[1,65,8],[2,70,8],[3,80,5]]  erhalten [[1,65,8],[2,60,8],[3,80,5]]
+FAIL F leer: Satz 1 von der Athletin, 2 und 3 vom Betreuer
+  erwartet [[1,50,10],[2,60,8],[3,60,8]]  erhalten [[1,50,10]]
+FAIL F alle gekennzeichnet: Satz 4 bleibt
+  erwartet [1,2,3,4]  erhalten [1,2,3]
+FAIL F alle gekennzeichnet: keine Satzzeile geschrieben
+  erwartet []  erhalten ["upsert","delete","upsert","delete","upsert","delete","upsert","delete"]
+FAIL F zwei Slots: Maximalwert Bankdrücken bleibt der von f1
+  erwartet [[["ausfallschritt",25.7],["bankdruecken",93.3],["kniebeuge",116.7]],[["ausfallschritt",25.7],["bankdruecken",93.3],["kniebeuge",116.7]]]  erhalten [[["ausfallschritt",25.7],["bankdruecken",86.4],["kniebeuge",116.7]],[["ausfallschritt",25.7],["bankdruecken",86.4],["kniebeuge",116.7]]]
+FAIL F einseitig: nichts geschrieben
+  erwartet []  erhalten ["upsert training_logs","delete training_logs","delete estimated_1rm","insert estimated_1rm","delete training_notes","insert training_notes","upsert training_logs","delete training_logs","delete estimated_1rm","insert estimated_1rm","delete training_notes","upsert training_logs","delete training_logs","delete estimated_1rm","insert estimated_1rm","delete training_notes","upsert training_logs","delete training_logs","delete estimated_1rm","insert estimated_1rm","delete training_notes"]
+FAIL F einseitig ohne Kennzeichen: keine Satzzeile geschrieben
+  erwartet 0  erhalten 1
+FAIL F einseitig: Maximalwert unverändert
+  erwartet [["ausfallschritt",25.7],["bankdruecken",93.3],["kniebeuge",116.7]]  erhalten [["ausfallschritt",25.7],["bankdruecken",84],["kniebeuge",116.7]]
+FAIL F zweimal: Satz 3 des Betreuers bleibt, f2 gespeichert
+  erwartet [[[1,60,8],[2,60,8],[3,85,5]],[1,105,5]]  erhalten [[[1,60,8],[2,60,8]],[1,105,5]]
+FAIL F Meldung: zwei Sätze und eine Notiz
+  erwartet {"ok":true,"message":"Training gespeichert. 2 Sätze und 1 Notiz wurden inzwischen geändert; die neuere Fassung bleibt.","hinweis":true}  erhalten {"ok":true,"message":"Training gespeichert."}
+FAIL F Zeile ohne Inhalt: nie als gelöscht gemeldet
+  erwartet {"ok":true,"message":"Training gespeichert."}  erhalten {"ok":true,"message":"Training gespeichert. 1 Satz wurde inzwischen gelöscht und nicht wieder angelegt.","hinweis":true}
+FAIL F ohne Änderung: nichts geschrieben
+  erwartet []  erhalten ["upsert training_logs","delete training_logs","delete estimated_1rm","insert estimated_1rm","delete training_notes","insert training_notes","upsert training_logs","delete training_logs","delete estimated_1rm","insert estimated_1rm","delete training_notes","upsert training_logs","delete training_logs","delete estimated_1rm","insert estimated_1rm","delete training_notes","upsert training_logs","delete training_logs","delete estimated_1rm","insert estimated_1rm","delete training_notes"]
+FAIL F Datum: leerer Endstand sichert kein Datum
+  erwartet [0,null]  erhalten [7,null]
+
+einheit-datum: 31 von 212 Prüfungen fehlgeschlagen (TZ=Europe/Berlin).
