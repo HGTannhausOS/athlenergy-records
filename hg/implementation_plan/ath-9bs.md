@@ -4,7 +4,7 @@
 Hat ein Athlet mit Einheiten-Plan ein Training nicht gespeichert, findet er es am nächsten Tag wieder und kann es unter dem richtigen Datum speichern.
 
 ## Context
-- **HG 28.12.2026:** „Ja, als nächstes einplanen (Recommended)“. Gate A bei HG.
+- **HG 28.12.2026:** „Ja, als nächstes einplanen (Recommended)“. Gate A: HG 28.12.2026 „Freigeben (Recommended)“.
 - **Ursache:** `src/lib/training/einheitDatum.ts` `datumDerEinheit`: Beim Einheiten-Plan ist das Datum einer noch nicht gesicherten Einheit „heute“. Der Entwurf liegt unter `atapp:draft:<wer>:<Tag>:<Datum>` (`TrainingDayView.tsx`, `draftKey`). Morgen fragt die Seite nach einem anderen Schlüssel.
 - **Planprüfung 1** (standard: 5 a, 6 h), `evidence/ath-9bs/planpruefung-1.md`: eingearbeitet, F1 bis F11 stehen dort mit Zeilen.
 - Speichern darf der Athlet unter gestern schon heute: `pruefeDatumDerEinheit` nimmt beim Einheiten-Plan jedes echte Datum bis heute.
@@ -25,7 +25,7 @@ Was ein Athlet eingetippt hat, geht nicht verloren, nur weil Mitternacht war.
 5. Ist die Einheit inzwischen gesichert (auch durch einen Betreuer, auch auf einem anderen Gerät), gilt deren Datum. Der alte Entwurf wird dann nicht angeboten. Grenze, benannt.
 6. Nichts wird still umdatiert, zusammengeführt oder gelöscht. Hat ein Betreuer inzwischen eine Übung entfernt, sagt der Hinweis: „Eingaben zu 1 inzwischen entfernten Übung kommen nicht zurück.“ Liegt nur dazu etwas vor, gibt es kein Angebot, und der Entwurf bleibt unberührt (F5).
 7. **Eine gesicherte Einheit behält ihr Datum.** Speichern unter einem anderen Datum wird abgelehnt: „Diese Einheit ist inzwischen unter dem 28.12. gespeichert. Deine Eingaben stehen noch hier.“ Das schließt eine Lücke, die es heute schon gibt, wenn eine Seite über Mitternacht offen bleibt (F1).
-8. **Fortlaufende Pläne** (jede Woche neue Einheiten): Am Montag steht der Hinweis auf der gleich nummerierten Einheit der neuen Woche und öffnet die Einheit der Vorwoche (F2). **Frage an HG, Empfehlung: ja.**
+8. **Fortlaufende Pläne** (jede Woche neue Einheiten): Am Montag steht der Hinweis auf der gleich nummerierten Einheit der neuen Woche und öffnet die Einheit der Vorwoche (F2). **HG 28.12.2026: „Ja, auch über die Woche (Recommended)“.**
 
 Grenzen, benannt: Vor „Weitermachen“ sperrt der alte Entwurf keine Übung; ein ganz neu angelegter Tag bietet nichts an; ein Entwurf, an dem spät weitergetippt wurde, bleibt etwas länger liegen, als er angeboten wird.
 
