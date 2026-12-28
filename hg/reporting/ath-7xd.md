@@ -334,6 +334,8 @@ Blocked tool calls:
 3. Eigenes Datum gestern: `/`, `/training`, `/login`, `/change-password` führen auf „Kein Zugang“. `/nickname` meldet „Dein Zugang ist abgelaufen oder gesperrt. Der Nickname wurde nicht gespeichert.“, der Name bleibt unverändert. Abmelden geht, eine neue Anmeldung führt wieder auf „Kein Zugang“. Ohne Datum geht alles wieder.
 4. Vereinsfrist gestern: Athlet gesperrt; Trainer mit Mannschaft in diesem Verein, Athletiktrainer, Physio und Admin arbeiten weiter (je Startseite, dazu zwei Unterseiten bei Trainer, Athletiktrainer und Admin; beim Physio nur die Startseite).
 
+Während dieses Laufs schrieb der Server 12-mal „[zugang] Datenbank sperrt Konto (PT403)“ (gezählt): Die Sperre kam also aus der Datenbank, nicht nur aus der App.
+
 Grenzen: kein echtes Handy oder iPad; Benutzername über `/change-password` nur als Weiterleitung geprüft. Der erste Lauf brach mit „Testdaten fehlen“ ab: Die sechswöchigen Demopläne endeten in der Vorwoche. Das Skript verschiebt den Plan des Demokontos jetzt um eine Woche und stellt ihn am Ende zurück.
 
 ## Critical review — ath-7xd
@@ -424,3 +426,30 @@ Not checked:
 Blocked tool calls: none. Im Scratch-Ordner liegen von mir: `kopie/` (Kopie des Worktrees ohne `.git`, `node_modules`, `.next`, `.lokal`, `scripts/sicherheit/`, Env-Dateien und `.claude/`; `node_modules` als Verweis), `stand-4e3e550/` und `stand-4e3e550.tar` (per `git archive`), `mutanten/`, `mutanten.mjs`, `rumpf-md5.mjs`.
 
 **Lead zu Runde 1 (29.12.2026):** Befunde 1, 2, 4, 6 → storage 2; Befund 3 → backend 3; Befund 7 → Docs-Durchgang. Befund 5 (Wächter in 0168) nicht übernommen: 0168 muss nach seinem Notfall-Rückweg wieder laufen können, auch wenn der Rumpf aus 0169 noch da ist, und ob der SQL-Editor Meldungen zeigt, ist ungeprüft; Fahrplan und Spalte `rumpf` tragen es. `next build` lief beim Lead an 77c0e55 mit Ausgang 0 (vor der Browser-Messung).
+
+## Backend report — ath-7xd (Backend 3: Critical-Runde 1, Befund 3)
+
+Did:
+- `scripts/test-zugang-frist.mjs`, Abschnitt 1, die Liste PFLICHT: Sie nennt jetzt alle 28 Fälle aus `faelle` (Stichtag) beim Namen statt 22. Neu dabei sind sechs: „kein Datum an keiner Quelle“, „Mannschaft morgen, Verein gestern“, „ohne Mannschaft, kein Datum“, „Verein der Mannschaft morgen, profiles.club_id auf anderem Verein gestern“, „eigenes Datum infinity“, „eigenes Datum -infinity“.
+- Die Namen werden nur in `datei.faelle` gesucht, nicht mehr in der vereinigten Liste mit `mitternacht`. Ein Fall am Stichtag kann also nicht von einem gleichnamigen Fall um Mitternacht vertreten werden.
+- Neue Prüfung „Stichtag: 28 Faelle (Stand ath-7xd)“, gebaut wie die vorhandene „Mitternacht: 14 Zeitpunkte“. Dazu „PFLICHT nennt 28 verschiedene Namen“, damit die Liste nicht still kürzer wird, wenn ein Name doppelt drinsteht.
+- Kommentar über PFLICHT: der Anlass, die Messung von critical und der Satz „Umbenennen oder Streichen heisst: diese Liste bewusst mitaendern.“ Den Dateikopf (Z. 11–13) habe ich angepasst. Weitere Änderungen gibt es nicht: Falldatei, `src/` und `angriffe.mjs` sind unberührt (`git status`: nur `M scripts/test-zugang-frist.mjs`, 18 Zeilen dazu, 7 weg).
+
+Why: Beide Seiten (dieser Test und `angriffe.mjs` 0c A) zählen nur gegen die Datei selbst. Wird ein Fall gestrichen, fehlt er beiden. Jetzt hängt die TypeScript-Seite an einer festen Liste mit Namen und an einer festen Zahl. Weil `angriffe.mjs` dieselbe Datei liest, macht eine gekürzte Datei `check.mjs` rot, bevor die SQL-Seite still Kontrolle verliert. Die SQL-Seite habe ich nicht geändert, das gehört nicht zu backend. Ihr Schutz ist also nur mittelbar: Er hält, solange `test-zugang-frist` in `check.mjs` und CI mitläuft.
+
+Evidence:
+- `node scripts/check.mjs zugang` → `GRUEN – tsc und 5 Testskripte (8.7 s)`.
+- Streich-Lauf auf einer Kopie: `/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-7xd/backend/streiche-je-einen-fall.mjs`. Ein Lauf dauert etwa 0,46–0,57 s (gemessen), also lief ich alle 42 einzeln, nacheinander. Das Skript schreibt die Kopie `faelle-kopie.json` nach scratch und ruft `node scripts/test-zugang-frist.mjs --faelle <kopie>` auf. Es prüft den Exitcode **und** dass die erwartete FAIL-Zeile dabei ist: bei `faelle` „Fall am Stichtag vorhanden: <gestrichener Name>“ und die 28er-Zählprüfung, bei `mitternacht` die 14er-Zählprüfung.
+  - Unverändert: `Exit 0, 0 FAIL, zugang-frist: 960 Pruefungen bestanden (42 Faelle, davon 14 um Mitternacht)`.
+  - Je ein Fall gestrichen: `Gestrichen: 42; rot wie erwartet: 42; anders: 0`. Jeder Lauf hat Exit 1, und an jedem der 28 Stichtag-Läufe ist die Namensprüfung des gestrichenen Falls rot.
+  - Die beiden Fälle aus dem Befund: ohne „Mannschaft morgen, Verein gestern“ sind rot „Fall am Stichtag vorhanden: Mannschaft morgen, Verein gestern“ und „Stichtag: 28 Faelle“. Ohne „eigenes Datum infinity“ bzw. „-infinity“ ist es genauso, je mit Namen.
+  - Erfasst ist nur das Streichen eines einzelnen Falls. Eine Umbenennung trifft dieselbe Namensprüfung, einen eigenen Lauf habe ich dafür nicht gemacht. Ein neuer Fall ohne Eintrag in PFLICHT trifft die 28er-Zählprüfung (folgt aus dem Code, nicht laufen lassen).
+- Nicht gelaufen: die alte Fassung gegen dieselben Streichungen. critical hat sie gemessen (K5b, K6). Eine Kopie des Skripts außerhalb des Repos würde Abschnitt 4 falsch lesen (`root` hängt am Ort des Skripts). Ebenfalls nicht gelaufen: `angriffe.mjs` (braucht den Stack; ich habe es nicht geändert).
+
+Questions raised: none
+
+Blockers: none
+
+Blocked tool calls: none. Nichts verweigert. Ein Zug endete mit einem API-Verbindungsfehler, nicht durch einen Wächter. Danach habe ich den Streich-Lauf und den Bericht vollständig nachgeholt.
+
+Liegt in scratch (nicht von mir gelöscht): `streiche-je-einen-fall.mjs`, `faelle-kopie.json` (zuletzt mit gestrichenem „Neujahr 00:30“ beschrieben). Im Worktree liegt nichts von mir außer der Änderung am Testskript.
