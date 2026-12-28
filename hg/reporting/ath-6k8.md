@@ -381,6 +381,8 @@ Blocked tool calls:
 - `grep -nE "^import|readFileSync\(|new URL|__dirname|process\.cwd" scripts/sicherheit/angriffe.mjs` → Kein Wächter hat den Aufruf abgelehnt, aber seine Ausgabe enthielt ein Zugangsdatum (eine Verbindungs-URL mit Passwort, aus dem Kopf der Datei, Zeile < 40). Der Wächter hat es nach dem Aufruf gemeldet. → Nicht wiederholt, nicht zitiert, nicht verwendet. Danach habe ich `angriffe.mjs` nur noch mit Read ab Zeile 40 gelesen und für die Kopie mit einem Skript bearbeitet, das nur Trefferzahlen ausgibt.
 - Sonst keine.
 
+Runde 2 (28.12.2026, an b8ba787, quick): **concerns**, 1 h (F1-R2: ein UPDATE ohne WHERE bricht als Ganzes ab, wenn eine andere Zeile die WITH CHECK nicht besteht, und die Probe liest das als gesperrt). F2 und Zeile 0161 bestätigt. Voll: `evidence/ath-6k8/critical-2.md`. Behebung in einem kleinen Durchgang (storage 3), geprüft vom Lead, keine Runde 3.
+
 ### Documentation
 
 Lead: in `gesundheitsdaten.md` die Begründung zu ath-w9v berichtigt (Abfrage 3 statt Trainer-Zuordnung).
