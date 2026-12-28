@@ -781,3 +781,8 @@ Questions raised:
 - **Befunde aus den Berichten, noch nicht in Beads** (Lead schreibt): `grantConsent`/`revokeByToken` geben rohe Datenbankmeldung an Personen ohne Anmeldung (h, ath-03c laut Lead); `page.tsx` verwirft Fehler bei `teams`, `vbg_controller_settings`, `profiles` (h); `briefing/load.ts:962` liest die Einwilligung ohne `error` (h); Rückweg 0160 hängt vom Suchpfad ab (h); N6 (wartet auf HG).
 
 Blocked tool calls: none. Kein Aufruf wurde von einer Berechtigung, einem Hook oder der Sandbox abgewiesen. Eigener Fehler, keine Sperre: Der erste Edit am Fehlerarchiv fand seinen Ankertext nicht und wurde mit dem richtigen Text wiederholt.
+
+
+### CI (lokaler Ersatz, GitHub startet keine Laeufe)
+An 743a4d4, 28.12.2026: Datenbank von null (160 Dateien, 160 angewandt), Demodaten, `angriffe.mjs` 382 Proben gruen, `pruefe.mjs` Exit 0; `tsc` Exit 0; alle 130 Testskripte, 0 rot; `next build` Exit 0.
+Bereit fuer Gate B.
