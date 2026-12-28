@@ -1,0 +1,32 @@
+4 Athletiktrainer: alles eintragen und entfernen
+   ok  Behandlung da: 1
+   ok  Behandlung entfernt: 0
+   ok  Testergebnis da: 3
+   ok  Testergebnis entfernt: 2
+   ok  To-do da: 1
+   ok  To-do erledigt: 1
+   ok  To-do entfernt: 0
+   ok  Ziel da: 1
+   ok  Ziel erreicht: 1
+   ok  Ziel entfernt: 0
+   ok  Reha-Uebung M-athletic_trainer: 1
+   ok  Reha-Uebung M-athletic_trainer-bleibt: 1
+   ok  Reha-Uebung entfernt: 0
+   ok  Empfehlung da: 1
+   ok  Empfehlung abgeschaltet: 1
+   ROT Uebergabe da: 2 (soll 1)
+   ok  Anamnese zweimal gespeichert, ein Bogen: true,true,1
+   ok  VBG gespeichert: M-athletic_trainer
+   ok  Phase gesetzt: rtp
+   ok  Phasenzeile dazu: true
+   ok  Rueckkehr gesetzt: 2027-02-02
+   ok  Vorgeschichte da: 1
+   ok  Vorgeschichte entfernt: 0
+5 Athlet: Schmerz zweimal am selben Tag, Reha abhaken (zwei Reiter)
+   ok  Schmerz 3, eine Zeile: 1 3
+   ok  Schmerz 6, eine Zeile: 1 6
+   ok  Haken, eine Zeile: 1
+   ok  Knopf zeigt erledigt: 1
+   ok  Haken, eine Zeile: 1
+   ok  Knopf zeigt erledigt: 1
+1 ROT

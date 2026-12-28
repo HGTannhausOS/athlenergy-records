@@ -511,3 +511,11 @@ Not checked:
   - Statistik und Ladezeit: Die Zahl der Abfragen im Lader bleibt gleich, es kommt nur ein Filter dazu.
 
 Blocked tool calls: none. Hinweis: Die Selbsttest-Gegenproben von `test-briefing-load.mjs` legen bei jedem Lauf Ordner `briefing-load-*` unter dem System-tmpdir an. Meine Läufe haben mehrere davon hinterlassen, außerhalb von Repo und Scratch. Gelöscht habe ich nichts. Weitere Dateien von mir, alle im Scratch-Ordner `/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-a3f-crit2/critical/`: `r2-rollen.sql`, `r2-rollen-b.sql`, `r2-mutanten-briefing.mjs`, `mutante-C5.sql`, `mutante-C6.sql`, `angriffe-basis.txt`, `angriffe-C1/C3/C5/C6.txt`, `r2-katalog.sql`, `katalog-*.txt`, `r2-abfragen.mjs`, `q-*.sql`, `r2-status.mjs`, `s-alt.sql`, `s-using.sql`, `r2-kette.mjs/.sql/.txt`, `angriffe-diff.txt` (Diff von angriffe.mjs ab Zeile 892, ohne Kopf) und die Kopie `kopie/` mit `src/faelle.ts`, `src/helfer.ts`, `src/r2/*.ts`. Der Brief nennt keinen Proben-Ordner in den Records, deshalb liegen sie dort. Der Lead übernimmt, was er als Beleg braucht.
+
+### Device check
+**Lead, im Browser gegen `next start` am Stand 0845843, 28.12.2026** (`evidence/ath-a3f/browser.mjs`, Läufe 1 und 2, jede Wirkung in der Datenbank gezählt):
+- Physio, Admin und Athletiktrainer tragen je Behandlung, Testergebnis, To-do, Ziel, Reha-Übung, Empfehlung, Übergabe, Anamnese (zweimal, ein Bogen), VBG-Daten, Phase, Rückkehrdatum und Vorgeschichte ein und entfernen, was die App entfernen lässt: wie erwartet.
+- Athletiktrainer bestätigt eine Übergabe: `read_by` ist das Konto, der Haken steht im Bild.
+- Athlet meldet Schmerz zweimal am selben Tag (zwei Reiter): eine Zeile, letzter Wert gilt. Reha-Haken zweimal: eine Zeile.
+- Physio legt eine Verletzung samt erster Phase an.
+- Rot in Lauf 1 (2) und Lauf 2 (1) war jedes Mal ein Rest aus dem vorigen Lauf im Skript: Phase stand schon auf RTS, der Haken war schon gesetzt, die Übergabe lag schon da. Ein allererster Lauf brach an einer falschen Reiterauswahl im Skript ab. Kein roter Punkt aus der App.

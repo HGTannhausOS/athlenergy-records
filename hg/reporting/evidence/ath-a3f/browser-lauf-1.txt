@@ -1,0 +1,87 @@
+1 Physio: alles eintragen und entfernen
+   ok  Behandlung da: 1
+   ok  Behandlung entfernt: 0
+   ok  Testergebnis da: 3
+   ok  Testergebnis entfernt: 2
+   ok  To-do da: 1
+   ok  To-do erledigt: 1
+   ok  To-do entfernt: 0
+   ok  Ziel da: 1
+   ok  Ziel erreicht: 1
+   ok  Ziel entfernt: 0
+   ok  Reha-Uebung M-physio: 1
+   ok  Reha-Uebung M-physio-bleibt: 1
+   ok  Reha-Uebung entfernt: 0
+   ok  Empfehlung da: 1
+   ok  Empfehlung abgeschaltet: 1
+   ok  Uebergabe da: 1
+   ok  Anamnese zweimal gespeichert, ein Bogen: true,true,1
+   ok  VBG gespeichert: M-physio
+   ok  Phase gesetzt: rtp
+   ok  Phasenzeile dazu: true
+   ok  Rueckkehr gesetzt: 2027-02-01
+   ok  Vorgeschichte da: 1
+   ok  Vorgeschichte entfernt: 0
+2 Admin: dasselbe
+   ok  Behandlung da: 1
+   ok  Behandlung entfernt: 0
+   ok  Testergebnis da: 3
+   ok  Testergebnis entfernt: 2
+   ok  To-do da: 1
+   ok  To-do erledigt: 1
+   ok  To-do entfernt: 0
+   ok  Ziel da: 1
+   ok  Ziel erreicht: 1
+   ok  Ziel entfernt: 0
+   ok  Reha-Uebung M-admin: 1
+   ok  Reha-Uebung M-admin-bleibt: 1
+   ok  Reha-Uebung entfernt: 0
+   ok  Empfehlung da: 1
+   ok  Empfehlung abgeschaltet: 1
+   ok  Uebergabe da: 1
+   ok  Anamnese zweimal gespeichert, ein Bogen: true,true,1
+   ok  VBG gespeichert: M-admin
+   ok  Phase gesetzt: rts
+   ok  Phasenzeile dazu: true
+   ok  Rueckkehr gesetzt: 2027-02-02
+   ok  Vorgeschichte da: 1
+   ok  Vorgeschichte entfernt: 0
+3 Athletiktrainer bestaetigt eine Uebergabe
+   ok  gelesen vom AT: athletic_trainer
+   ok  Haken im Bild: 1
+4 Athletiktrainer: alles eintragen und entfernen
+   ok  Behandlung da: 1
+   ok  Behandlung entfernt: 0
+   ok  Testergebnis da: 3
+   ok  Testergebnis entfernt: 2
+   ok  To-do da: 1
+   ok  To-do erledigt: 1
+   ok  To-do entfernt: 0
+   ok  Ziel da: 1
+   ok  Ziel erreicht: 1
+   ok  Ziel entfernt: 0
+   ok  Reha-Uebung M-athletic_trainer: 1
+   ok  Reha-Uebung M-athletic_trainer-bleibt: 1
+   ok  Reha-Uebung entfernt: 0
+   ok  Empfehlung da: 1
+   ok  Empfehlung abgeschaltet: 1
+   ok  Uebergabe da: 1
+   ok  Anamnese zweimal gespeichert, ein Bogen: true,true,1
+   ok  VBG gespeichert: M-athletic_trainer
+   ABBRUCH locator.click: Timeout 5000ms exceeded.
+Call log:
+[2m  - waiting for locator('div.card').first().getByRole('button', { name: /RTS/ }).first()[22m
+[2m    - locator resolved to <button disabled type="button" class="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition bg-accent text-bg ">RTS</button>[22m
+[2m  - attempting click action[22m
+[2m    2 × waiting for ele
+5 Athlet: Schmerz zweimal am selben Tag, Reha abhaken (zwei Reiter)
+   ok  Schmerz 3, eine Zeile: 1 3
+   ok  Schmerz 6, eine Zeile: 1 6
+   ABBRUCH locator.click: Timeout 5000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('button', { name: 'Heute erledigt?' })[22m
+
+6 Physio legt eine Verletzung an
+   ok  Verletzung da: 1
+   ok  Phase da: 1
+2 ROT
