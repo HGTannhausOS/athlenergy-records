@@ -1,0 +1,133 @@
+{"sub" : "01de80a6-297a-4ad0-bf7e-4ef702d97463", "role" : "authenticated"}
+=== NEU 1
+Update on pain_reports (actual time=64.209..64.215 rows=0 loops=1)
+  InitPlan 1
+    ->  Result (actual time=0.003..0.004 rows=1 loops=1)
+  InitPlan 3
+    ->  Index Scan using profiles_pkey on profiles me (actual time=0.012..0.013 rows=1 loops=1)
+          Index Cond: (id = (InitPlan 2).col1)
+          Filter: (((id = (COALESCE(NULLIF(current_setting('request.jwt.claim.sub'::text, true), ''::text), ((NULLIF(current_setting('request.jwt.claims'::text, true), ''::text))::jsonb ->> 'sub'::text)))::uuid) OR is_strict_admin() OR (is_trainer() AND (team_id IS NOT NULL) AND (team_id = current_team())) OR coaches_team(team_id)) AND ((role)::text = 'player'::text))
+          InitPlan 2
+            ->  Result (actual time=0.003..0.003 rows=1 loops=1)
+  InitPlan 4
+    ->  Result (actual time=0.003..0.003 rows=1 loops=1)
+  InitPlan 6
+    ->  Result (actual time=0.013..0.013 rows=1 loops=1)
+  InitPlan 8
+    ->  Index Scan using profiles_pkey on profiles me_1 (actual time=0.022..0.022 rows=1 loops=1)
+          Index Cond: (id = (InitPlan 7).col1)
+          Filter: (((id = (COALESCE(NULLIF(current_setting('request.jwt.claim.sub'::text, true), ''::text), ((NULLIF(current_setting('request.jwt.claims'::text, true), ''::text))::jsonb ->> 'sub'::text)))::uuid) OR is_strict_admin() OR (is_trainer() AND (team_id IS NOT NULL) AND (team_id = current_team())) OR coaches_team(team_id)) AND ((role)::text = 'player'::text))
+          InitPlan 7
+            ->  Result (actual time=0.004..0.005 rows=1 loops=1)
+  InitPlan 9
+    ->  Result (actual time=0.003..0.004 rows=1 loops=1)
+  ->  Index Scan using idx_pain_reports_player_date on pain_reports (actual time=0.078..1.260 rows=5000 loops=1)
+        Index Cond: ((player_id = (InitPlan 6).col1) AND (report_date < '1920-01-01'::date))
+        Filter: ((InitPlan 8).col1 AND ((player_id = (InitPlan 9).col1) OR (ANY (player_id = (hashed SubPlan 10).col1))))
+        SubPlan 10
+          ->  ProjectSet (never executed)
+                ->  Result (never executed)
+  SubPlan 5
+    ->  ProjectSet (never executed)
+          ->  Result (never executed)
+Planning Time: 1.777 ms
+Trigger for constraint pain_reports_player_id_fkey: time=54.801 calls=5000
+Execution Time: 119.448 ms
+Insert on pain_reports (actual time=54.908..54.910 rows=0 loops=1)
+  InitPlan 1
+    ->  Result (actual time=0.008..0.008 rows=1 loops=1)
+  InitPlan 2
+    ->  Result (actual time=0.003..0.003 rows=1 loops=1)
+  InitPlan 4
+    ->  Index Scan using profiles_pkey on profiles me (actual time=0.022..0.023 rows=1 loops=1)
+          Index Cond: (id = (InitPlan 3).col1)
+          Filter: (((id = (COALESCE(NULLIF(current_setting('request.jwt.claim.sub'::text, true), ''::text), ((NULLIF(current_setting('request.jwt.claims'::text, true), ''::text))::jsonb ->> 'sub'::text)))::uuid) OR is_strict_admin() OR (is_trainer() AND (team_id IS NOT NULL) AND (team_id = current_team())) OR coaches_team(team_id)) AND ((role)::text = 'player'::text))
+          InitPlan 3
+            ->  Result (actual time=0.003..0.003 rows=1 loops=1)
+  ->  Function Scan on generate_series g (actual time=0.457..7.232 rows=5000 loops=1)
+Planning Time: 0.815 ms
+Trigger for constraint pain_reports_player_id_fkey: time=84.927 calls=5000
+Trigger for constraint pain_reports_injury_id_fkey: time=5.450 calls=5000
+Execution Time: 146.044 ms
+=== ALT (22efd93, ohne Rolle)
+Update on pain_reports (actual time=59.848..59.851 rows=0 loops=1)
+  InitPlan 1
+    ->  Result (actual time=0.002..0.002 rows=1 loops=1)
+  InitPlan 2
+    ->  Result (actual time=0.001..0.001 rows=1 loops=1)
+  InitPlan 4
+    ->  Result (actual time=0.008..0.009 rows=1 loops=1)
+  InitPlan 5
+    ->  Result (actual time=0.002..0.002 rows=1 loops=1)
+  ->  Index Scan using idx_pain_reports_player_date on pain_reports (actual time=0.028..3.190 rows=5000 loops=1)
+        Index Cond: ((player_id = (InitPlan 4).col1) AND (report_date < '1920-01-01'::date))
+        Filter: ((player_id = (InitPlan 5).col1) OR (ANY (player_id = (hashed SubPlan 6).col1)))
+        SubPlan 6
+          ->  ProjectSet (never executed)
+                ->  Result (never executed)
+  SubPlan 3
+    ->  ProjectSet (never executed)
+          ->  Result (never executed)
+Planning Time: 0.220 ms
+Trigger for constraint pain_reports_player_id_fkey: time=40.166 calls=5000
+Execution Time: 100.341 ms
+Insert on pain_reports (actual time=45.641..45.643 rows=0 loops=1)
+  InitPlan 1
+    ->  Result (actual time=0.010..0.010 rows=1 loops=1)
+  InitPlan 2
+    ->  Result (actual time=0.002..0.002 rows=1 loops=1)
+  ->  Function Scan on generate_series g (actual time=0.225..6.174 rows=5000 loops=1)
+Planning Time: 0.097 ms
+Trigger for constraint pain_reports_player_id_fkey: time=36.263 calls=5000
+Trigger for constraint pain_reports_injury_id_fkey: time=2.852 calls=5000
+Execution Time: 85.282 ms
+=== NEU 2
+Update on pain_reports (actual time=70.980..70.985 rows=0 loops=1)
+  InitPlan 1
+    ->  Result (actual time=0.001..0.001 rows=1 loops=1)
+  InitPlan 3
+    ->  Index Scan using profiles_pkey on profiles me (actual time=0.004..0.005 rows=1 loops=1)
+          Index Cond: (id = (InitPlan 2).col1)
+          Filter: (((id = (COALESCE(NULLIF(current_setting('request.jwt.claim.sub'::text, true), ''::text), ((NULLIF(current_setting('request.jwt.claims'::text, true), ''::text))::jsonb ->> 'sub'::text)))::uuid) OR is_strict_admin() OR (is_trainer() AND (team_id IS NOT NULL) AND (team_id = current_team())) OR coaches_team(team_id)) AND ((role)::text = 'player'::text))
+          InitPlan 2
+            ->  Result (actual time=0.001..0.001 rows=1 loops=1)
+  InitPlan 4
+    ->  Result (actual time=0.001..0.001 rows=1 loops=1)
+  InitPlan 6
+    ->  Result (actual time=0.002..0.003 rows=1 loops=1)
+  InitPlan 8
+    ->  Index Scan using profiles_pkey on profiles me_1 (actual time=0.008..0.008 rows=1 loops=1)
+          Index Cond: (id = (InitPlan 7).col1)
+          Filter: (((id = (COALESCE(NULLIF(current_setting('request.jwt.claim.sub'::text, true), ''::text), ((NULLIF(current_setting('request.jwt.claims'::text, true), ''::text))::jsonb ->> 'sub'::text)))::uuid) OR is_strict_admin() OR (is_trainer() AND (team_id IS NOT NULL) AND (team_id = current_team())) OR coaches_team(team_id)) AND ((role)::text = 'player'::text))
+          InitPlan 7
+            ->  Result (actual time=0.002..0.002 rows=1 loops=1)
+  InitPlan 9
+    ->  Result (actual time=0.001..0.002 rows=1 loops=1)
+  ->  Index Scan using idx_pain_reports_player_date on pain_reports (actual time=0.026..4.381 rows=5000 loops=1)
+        Index Cond: ((player_id = (InitPlan 6).col1) AND (report_date < '1920-01-01'::date))
+        Filter: ((InitPlan 8).col1 AND ((player_id = (InitPlan 9).col1) OR (ANY (player_id = (hashed SubPlan 10).col1))))
+        SubPlan 10
+          ->  ProjectSet (never executed)
+                ->  Result (never executed)
+  SubPlan 5
+    ->  ProjectSet (never executed)
+          ->  Result (never executed)
+Planning Time: 0.707 ms
+Trigger for constraint pain_reports_player_id_fkey: time=59.884 calls=5000
+Execution Time: 131.226 ms
+Insert on pain_reports (actual time=74.328..74.332 rows=0 loops=1)
+  InitPlan 1
+    ->  Result (actual time=0.005..0.005 rows=1 loops=1)
+  InitPlan 2
+    ->  Result (actual time=0.002..0.002 rows=1 loops=1)
+  InitPlan 4
+    ->  Index Scan using profiles_pkey on profiles me (actual time=0.012..0.012 rows=1 loops=1)
+          Index Cond: (id = (InitPlan 3).col1)
+          Filter: (((id = (COALESCE(NULLIF(current_setting('request.jwt.claim.sub'::text, true), ''::text), ((NULLIF(current_setting('request.jwt.claims'::text, true), ''::text))::jsonb ->> 'sub'::text)))::uuid) OR is_strict_admin() OR (is_trainer() AND (team_id IS NOT NULL) AND (team_id = current_team())) OR coaches_team(team_id)) AND ((role)::text = 'player'::text))
+          InitPlan 3
+            ->  Result (actual time=0.001..0.002 rows=1 loops=1)
+  ->  Function Scan on generate_series g (actual time=0.435..11.576 rows=5000 loops=1)
+Planning Time: 0.389 ms
+Trigger for constraint pain_reports_player_id_fkey: time=34.438 calls=5000
+Trigger for constraint pain_reports_injury_id_fkey: time=2.769 calls=5000
+Execution Time: 112.053 ms

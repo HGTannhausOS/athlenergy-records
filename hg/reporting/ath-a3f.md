@@ -7,6 +7,7 @@ Plan: `hg/implementation_plan/ath-a3f.md` · Branch: `task/ath-a3f-akte-sperren`
 - 28.12.2026 critical 1 (deep)
 - 28.12.2026 backend 1 (critical 1, Befund a: Briefing)
 - 28.12.2026 storage 2 (critical 1, Befunde a und h)
+- 28.12.2026 critical 2 (Fixes aus Runde 1)
 
 ### Specialist reports
 ## Storage report — ath-a3f (Durchgang 1; ath-d1v und ath-4ln eingefaltet)
@@ -326,3 +327,101 @@ Blockers: none
 Blocked tool calls: none. Der Lauf `node scripts/check.mjs akte` überschritt die 300 s des Werkzeugs und lief im Hintergrund zu Ende (Exit 0). Kein Wächter und keine Berechtigung hat etwas abgelehnt.
 
 Dateien im Repo: geändert `src/lib/briefing/load.ts`; neu `scripts/test-briefing-load.mjs`. Nichts committet. Temporäre Kopien der Gegenproben legt das Skript unter `os.tmpdir()` an (`briefing-load-*`), wie `test-akte-protokoll.mjs`.
+
+
+## Storage report — ath-a3f (Durchgang 2)
+
+Did:
+- **Befund a, Rolle Athlet** (`supabase/migrations/0166_akte_nur_was_die_app_anbietet.sql`, in der Datei selbst, weil sie auf keiner anderen Datenbank liegt): `pain_reports_insert/_update` und `rehab_plan_checks_insert/_update` verlangen jetzt `player_id = (select auth.uid()) and exists (select 1 from public.profiles me where me.id = (select auth.uid()) and me.role::text = 'player')`, bei UPDATE in USING und WITH CHECK. Bis zum Ende durchgezogen:
+  - Kopf: WAS FALSCH WAR mit einem Absatz „Durchgang 2“, UEBERSETZT, WER WAS DARF, GRENZEN und LAUFZEIT (mit Messung).
+  - Neue **Abfrage 4** (Zeilen, deren Subjekt kein Athlet ist), mit Erwartung und dem lokalen Ergebnis.
+  - Beide `nachher`-Listen (Vorpruefung und Selbstpruefung), die vier Kommentare zu den Regeln und die Schlussmeldung.
+  - `supabase/rueckweg/0166_rueckweg.sql`: `nachher`-Liste und Kopfzeile.
+- **Grenze Admin-Standardvorlage** (Bedingung wie im Plan) steht im Kopf von 0166 (GRENZEN) und im Fahrplan unter „Nicht Teil, offen“. Dort steht auch: Vorhandene Zeilen mit einem Nicht-Athleten als Subjekt bleiben und sind über die API nicht mehr änderbar.
+- **Fahrplan** `docs/grosses-update.md`:
+  - Tabelle 2.1 und Schritt-1-SQL für 0166: zusätzlich die Zählung, dass 4 Regeln `'player'` nennen.
+  - Erklärung, Abschnitt „0166“, neuer Block `<!-- abfrage: 0166-nicht-athleten -->`, erwartete Meldung zu 0166-B, Zeile zum Rückweg in 2.6.
+  - Zeile „Lokal belegt“: Die erste Fassung ergibt in Schritt 1 false.
+  - Absatz Reihenfolgen: Durchgang 2 eingespielt, Rechte-Matrix nicht neu gemessen.
+- **Angriffe** `scripts/sicherheit/angriffe.mjs` Abschnitt 11, nur über das Ersetzungsskript `d2-setze-angriffe.mjs` geändert; Kopf (Zeilen 1–39) unverändert. 60 neue Proben, 924 statt 864:
+  - Je 4 für Trainer, Athletiktrainer, Physio und Admin: Schmerzbericht und Haken für sich an der Verletzung von pA anlegen, die eigene Zeile beider Tabellen ändern. Zusammen 16.
+  - h (a): Ein Athlet ohne Zuordnung schreibt den eigenen Schmerzbericht bzw. Haken pB zu (2).
+  - h (b): Für die sieben Tabellen ohne Löschweg löscht jeder der sechs Schreiber zusätzlich mit DELETE-Recht, das in der Probe zurückgegeben wird. Damit wird die Regel allein gemessen (42).
+- **Statische Prüfung** `scripts/test-akte-schreibwege.mjs` (Befund h):
+  - F1: `.from("<tabelle>")` ohne Befehl dahinter gilt als rot, „nicht lesbar“.
+  - F2: Die Nutzlast nimmt die *nächste* Definition vor dem Aufruf, deren `{ }`-Block den Aufruf umschließt. Steht sie in einer anderen Funktion, ist die Nutzlast nicht lesbar.
+  - F3: Zuweisungen dazwischen werden mitgelesen. `x.k =` und `x["k"] =` zählen als Schlüssel. `x[k] =` gilt als berechnet und ist rot, wo nur bestimmte Spalten erlaubt sind. Neu zugewiesen, `Object.assign` oder `delete`: nicht lesbar.
+  - F5: Ein Template mit `${…}` ist eine nicht lesbare Tabelle.
+  - F6: `"<t>" as const` wird als Tabelle gelesen, ein anderes `as` ist nicht lesbar.
+  - F7 steht unter WAS ER NICHT SIEHT.
+  - 9 neue Selbsttest-Fälle (20 → 29 Prüfungen) und eine neue heile Datei `c.ts`.
+  - Unterwegs gefunden und behoben: `VERB[v[1]]` traf `VERB.toString`, also `Buffer.from(out).toString()` in `export-actions.ts:571`. Jetzt `Object.hasOwn`.
+- Lokal: Rückweg der Fassung 22efd93 und dann die neue 0166 eingespielt, gemessen. Am Ende einmal `supabase db reset` (erlaubt, danach nichts Schreibendes mehr; nur der Katalog wurde lesend verglichen). **Die Datenbank hat jetzt keine Demodaten; der Lead lädt sie neu.**
+
+Why:
+- **Keine Hilfsfunktion:** Die Rolle wird in 13 vorhandenen Regeln inline über `profiles me` gefragt, etwa in den Leseregeln von match_days, report_config und training_absences. `is_player()` gibt es nicht. Eine neue Funktion bräuchte seit 0155 ausdrückliche EXECUTE-Rechte und eine Zeile im Rechte-Test. Der Athlet liest seine eigene profiles-Zeile über `profiles_select` (`id = auth.uid()`). Das belegen die grünen Upsert-Proben unten.
+- „Nur Rolle player“ statt „nicht Betreuer“: In der App legt nur der Athlet beides an (savePainReport, checkRehabToday). Jede andere Rolle zählte als Therapietreue des Athleten (Befund a: 3 Haken eines Trainers ergaben „3/14“).
+- Die Löschproben ohne DELETE-Recht prüften nur die zweite Schicht (Rechte). Mutante C3 überlebte deshalb. Mit dem Recht in der Probe misst jede Probe die Regel allein.
+
+Interface:
+- `public.pain_reports`: INSERT nur wenn `player_id = auth.uid()` und das Konto die Rolle `player` hat; UPDATE ebenso in USING und WITH CHECK. SELECT unverändert, DELETE ohne Regel und ohne Recht (wie 22efd93).
+- `public.rehab_plan_checks`: dasselbe.
+- Alle anderen Regeln und Rechte von 0166 wie in 22efd93. Keine neue Funktion, keine neuen Rechte. Der App-Code bleibt (Athlet schreibt per Upsert, wie bisher).
+- Reihenfolge: wie in 22efd93, unverändert (Code zuerst, Abschnitt „0166“ im Fahrplan).
+- **Zählabfrage neu**, Abfrage 4 in 0166 bzw. `0166-nicht-athleten` im Fahrplan: Je Tabelle zählt sie alle Zeilen, Subjekt Athlet, Subjekt kein Athlet (mit Rollen), Subjekt ohne Profil und Zeilen an fremder Verletzung.
+  - Lokal nach Reset (vor dem Reset gemessen, Demodaten): `pain_reports|150|150|0|-|0|0`, `rehab_plan_checks|0|0|0|-|0|0`.
+  - Gegenprobe, zurückgerollt mit einem Schmerzbericht des Trainers an fremder Verletzung: `pain_reports|151|150|1|trainer|0|1`, wie vorhergesagt.
+- Echte Datenbank: Vermutung, ich kann sie nicht prüfen. Dort gibt es keine Zeile mit einem Nicht-Athleten als Subjekt (die bd-Notiz `echte-db-abfrage-28-12-2026` sagt „keine Akte-Eintraege fremder Rollen“; welche Spalten jene Abfrage zählte, habe ich nicht gesehen). Abfrage 4 bestätigt oder widerlegt es, ohne Änderung lauffähig. Daneben die Abfrage des Backend-Berichts: `select count(*) from rehab_plan_checks c join injuries i on i.id = c.injury_id where c.player_id <> i.player_id;`.
+
+Evidence (Vorhersagen vor jedem Lauf in `d2-erwartung.md`; alle Dateien im Scratch-Ordner):
+- **angriffe.mjs auf der 0166 von 22efd93** mit den neuen Proben: „16 von 924 Proben schlagen fehl“. Das sind genau die 16 vorhergesagten (4 Konten × anlegen/ändern × 2 Tabellen). Die 42 Löschproben „nur die Regel“ und die 2 Umschreibe-Proben waren dort schon abgewehrt (`d2-angriffe-alt-0166.txt`).
+- **angriffe.mjs auf der neuen 0166:** „OK – 924 Proben“ (`d2-angriffe-neue-0166.txt`). Darin `geht` für den Athleten: Schmerzbericht und Haken per Upsert, erster und zweiter am selben Tag (Zeilen 840–843).
+- **Mutanten** gegen Abschnitt 11, je ein Lauf nacheinander, rote Proben Name für Name mit der Vorhersage verglichen: „alle 6 Mutanten wie vorhergesagt“ (`d2-mutanten-lauf.txt`).
+  - C1 (critical, unverändert): 5 rot.
+  - C3 (critical, unverändert): 42 rot.
+  - N1 (Schmerzbericht-INSERT ohne Rolle): 4.
+  - N2 (Haken-UPDATE ohne Rolle): 4.
+  - M9: 7.
+  - M12: 9.
+- **Kette d2-k0** (zurückgerollt; S1 heißt Schritt 1 des Fahrplans):
+  - Mit 22efd93 ergibt S1 für 0166 false. Die neue 0166 auf dem alten Stand bricht ab.
+  - Alter Rückweg führt auf R, und R ist gleich dem Stand vor 0166 aus Durchgang 1 (0 Abweichungen).
+  - Neue 0166 meldet „vorher 15“ und erreicht N; S1 ist 32/32 true. Ein zweiter Lauf meldet „nachher 15“ und lässt N unverändert.
+  - Neuer Rückweg zweimal: beide Male R. 0166 erneut: N.
+  - Der alte Rückweg bricht auf N ab.
+  - Altes A gegen N: genau 8 Zeilen (4 Regeln, 4 Kommentare).
+- **Ketten K2–K7** aus Durchgang 1 mit den neuen Dateien (`d2-k2…k7.txt`, Vergleich `d2-vergleiche-ketten.mjs`, `d2-vergleiche-meldungen.mjs`):
+  - Jeder Katalog mit 0166 weicht in genau den 8 Zeilen ab. Die Stände ohne 0166 (RR; R1, R2) weichen in 0 Zeilen ab.
+  - S1-Werte und Zahl der Abbrüche gleich (K2 5, K3 3, K4 1, K5 0, K6 2, K7 0).
+  - Meldungen gleich, nachdem der Regeltext normalisiert ist. K2 ist gleich bis auf die Reihenfolge einer ungeordneten Liste: die Wortmengen unterscheiden sich nur im neuen Satz der drei Schlussmeldungen.
+  - Die Kontenzahl der Selbstprüfung von 0154 ist 27 statt 29. Sie hängt an den Demodaten, die zwischen den Durchgängen neu geladen wurden.
+- **Laufzeit** (`d2-kosten.sql`/`.txt`, zurückgerollt; ein Athlet ändert 5 000 eigene Schmerzberichte bzw. legt 5 000 an):
+  - Die Rollenfrage ist ein InitPlan mit loops=1, also ein Zugriff über `profiles_pkey` mit 0,005–0,023 ms.
+  - Ausführung ohne Fremdschlüssel-Auslöser: ändern 64,6 und 71,3 ms mit Rolle gegen 60,2 ms ohne; anlegen 55,7 und 74,8 ms gegen 46,2 ms.
+  - Die zwei Läufe mit Rolle liegen 6,7 bzw. 19,1 ms auseinander. Das ist ein Lauf je Fall, also Rauschen; ein Preis je Zeile ist nicht zu sehen (höchstens 0,006 ms je Zeile). Vorhersage: „im Rauschen“, getroffen.
+- **Echt eingespielt:** Katalog danach gleich Kettenstand N.
+- **Nach `supabase db reset`:**
+  - 164 Migrationen; 0166 meldet „vorher 15“, die neue Schlussmeldung und „Selbstpruefung ohne Abweichung“ (`d2-reset.txt`, `zaehle-geheimnisse` = 0).
+  - Der Katalog ist byte-gleich mit dem von Hand eingespielten Stand (`cmp` ohne Ausgabe, 560 Zeilen; `d2-katalog-nach-reset.txt`). `supabase_migrations` führt jetzt den neuen Text von 0166.
+- **Statische Prüfung:**
+  - Echtes `src`: „OK – 29 Pruefungen gruen“, 33 Aufrufe mit Nutzerzugang (insert 14, update 9, delete 8, upsert 2), 0 mit Dienstzugang.
+  - Auf der Kopie der Fälle von critical: alt (22efd93) nur F4 (`d2-kopie-alt.txt`); neu F1, F4, F5, F2, F3, F6 (6 Meldungen, `d2-kopie-neu.txt`). F7 (`helfer.ts`) wird wie angesagt nicht gemeldet.
+  - Mutanten der Prüfung (`d2-mutanten-statisch.mjs`):
+    - S2 (Zuweisungen nicht gelesen) und S3 (`as const` nicht gelesen) wie vorhergesagt.
+    - S1 (erste statt nächste Definition) anders als vorhergesagt, aber erkannt: 4 Fälle rot statt 2, darunter die heile Fassung. Grund: Die zweite `const payload` gilt dann als neue Zuweisung, also „nicht lesbar“.
+    - S4 (Builder ohne Befehl nicht melden): Der erste Versuch war eine kaputte Mutante (`if (false)` ließ `v[1]` auf null abstürzen, keine FAIL-Zeile). Neu gebaut, dann wie vorhergesagt.
+- `node scripts/test-migrations.mjs`: „OK – 448 Pruefungen gruen (164 Migrationen)“, nach der letzten Änderung am Kopf von 0166 wiederholt.
+- `node scripts/check.mjs schreibwege` und `check.mjs sicherheit`: je „GRUEN – tsc und 1 Testskripte“.
+- `pruefe.mjs` (`d2-pruefe.txt`) gegen Durchgang 1: alle Zählzeilen gleich, Fingerabdruck `rls` gleich. Verschieden sind nur IDs und die Hashes `profiles_team` und `grants`. `grants` hasht Zeilen von `cycle_access_grants`, also Demodaten; neu geladene Demodaten erklären beides. Endet mit „Fingerabdruck gleich – alle Konstruktionen zurueckgerollt“.
+- **Nicht gelaufen:** die ganze Suite (`check.mjs` ohne Filter), `next build`, die Rechte-Matrix und die Lesemengen (Leseregeln unverändert), `angriffe.mjs` nach dem Reset (keine Demodaten mehr; der Katalog ist byte-gleich mit dem Stand des grünen Laufs).
+
+Questions raised:
+- Datenschutz, für HG: Vorhandene Schmerzberichte oder Haken mit einem Nicht-Athleten als Subjekt bleiben nach 0166 stehen. Sie zählen weiter in der Therapietreue, und über die API ändert oder löscht sie niemand mehr. Abfrage 4 zeigt, ob es sie gibt. Wenn ja, entscheidet HG, ob sie per SQL gelöscht werden. 0166 löscht nichts.
+- Vorschläge für Befunde (der Lead entscheidet):
+  - (h) Die statische Prüfung liest Gültigkeitsbereiche nur an `{ }`, nicht mit einem Parser. Steht unter WAS ER NICHT SIEHT; ein Parser wäre Größe M.
+  - (h) F7 (Helfer mit Tabelle als Parameter in einer Datei ohne Akte-Namen) bleibt unsichtbar. Abhilfe wäre, jeden `.from(<Ausdruck>)`-Schreibbefehl in `src` zu melden; das gäbe heute Treffer in Helfern außerhalb der Akte (ungezählt).
+  - Die Grenze der Admin-Standardvorlage entscheidet HG bei Gate B (steht in Kopf und Fahrplan).
+
+Blockers: none
+
+Blocked tool calls: none

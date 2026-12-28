@@ -1,0 +1,99 @@
+Grundlauf test-entwuerfe.mjs: exit 0, FAIL 0
+Grundlauf test-einheit-datum.mjs: exit 0, FAIL 0
+E1 Frist <= statt <: exit 1, rot 6, vorhergesagt ja, wiederhergestellt true
+   FAIL Gegenprobe: Datum genau 7 Tage zurueck: weg: ist {"loeschen":[],"stempeln":[]}, soll {"loeschen":["atapp:draft:self:d1:2026-12-21"],"stempeln":[]}
+   FAIL Maerz: Datumsschutz nach dem Berliner Tag, nicht dem der Uhr: ist [], soll ["atapp:draft:self:d1:2027-03-25"]
+   FAIL Oktober: Datum 28.10., Server 04.11. 00:30 MEZ (7 Tage): nicht geschuetzt: ist [], soll ["atapp:draft:self:d1:2027-10-28"]
+   FAIL Frist: 7 Tage zurueck: nicht: ist true, soll false
+   FAIL Frist: ueber den Jahreswechsel, 7 Tage: nicht: ist true, soll false
+   FAIL Angebot: 7 Tage zurueck: keins (F6, Frist): ist {"schluessel":"atapp:draft:self:d1:2026-12-21","dayId":"d1","datum":"2026-12-21","entfernteUebungen":0}, so
+E1b dieselbe Frist, gesehen vom Wunschdatum: exit 1, rot 4, vorhergesagt ja, wiederhergestellt true
+   FAIL I1 Wunsch 7 Tage zurück: heute (Frist, F6)
+   FAIL I3 Wunsch 7 Tage zurück: Ergebnis wie ohne Wunsch
+   FAIL I3 Wunsch 7 Tage zurück: Abfragen wie ohne Wunsch
+   FAIL I3 Wunsch 7 Tage zurück: wunschdatumGilt false
+E2 wer nicht verglichen: exit 1, rot 2, vorhergesagt ja, wiederhergestellt true
+   FAIL Angebot: Entwurf der Betreuer-Erfassung (wer = Athlet) auf der Seite des Athleten: keins: ist {"schluessel":"atapp:draft:p1:d1:2026-12-27","dayId":"d1","da
+   FAIL Angebot: Entwurf des Athleten (self) in der Betreuer-Erfassung: keins: ist {"schluessel":"atapp:draft:self:d1:2026-12-27","dayId":"d1","datum":"2026-12-27"
+E3 Tag per Anfang statt woertlich: exit 1, rot 2, vorhergesagt ja, wiederhergestellt true
+   FAIL Angebot: Tag, der mit der Kennung beginnt (d1x): keins: ist {"schluessel":"atapp:draft:self:d1x:2026-12-27","dayId":"d1x","datum":"2026-12-27","entfernteUe
+   FAIL Angebot: Kennung des Tages ist Anfang der des Entwurfs (d gegen d1): keins: ist {"schluessel":"atapp:draft:self:d1:2026-12-27","dayId":"d1","datum":"2026-1
+E4 Eingabe an entfernten Uebungen zaehlt: exit 1, rot 1, vorhergesagt ja, wiederhergestellt true
+   FAIL Angebot: Eingabe nur an entfernter Uebung: keins (F5): ist {"schluessel":"atapp:draft:self:d1:2026-12-27","dayId":"d1","datum":"2026-12-27","entfernteUebun
+E5 ohne Regel 4: exit 1, rot 1, vorhergesagt ja, wiederhergestellt true
+   FAIL Angebot: Entwurf der Seite traegt echte Eingabe: keins (Regel 4): ist {"schluessel":"atapp:draft:self:d1:2026-12-27","dayId":"d1","datum":"2026-12-27","ent
+E6 ohne Wunschdatum-moeglich der Seite: exit 1, rot 1, vorhergesagt ja, wiederhergestellt true
+   FAIL Vorwoche: Einheit der neuen Woche schon gesichert: keins (Regel 1, 5): ist {"schluessel":"atapp:draft:self:d1:2026-12-27","dayId":"d1","datum":"2026-12-27"
+E7 aeltester statt juengster: exit 1, rot 2, vorhergesagt ja, wiederhergestellt true
+   FAIL Angebot: zwei alte: der juengste: ist {"schluessel":"atapp:draft:self:d1:2026-12-26","dayId":"d1","datum":"2026-12-26","entfernteUebungen":0}, soll {"schlu
+   FAIL Angebot: zwei alte, umgekehrte Reihenfolge: der juengste: ist {"schluessel":"atapp:draft:self:d1:2026-12-26","dayId":"d1","datum":"2026-12-26","entfernteUe
+E8 ohne untere Grenze des Tages: exit 1, rot 2, vorhergesagt ja, wiederhergestellt true
+   FAIL Angebot: vor dem fruehesten Wunschdatum des Tages: keins: ist {"schluessel":"atapp:draft:self:d1:2026-12-27","dayId":"d1","datum":"2026-12-27","entfernteUe
+   FAIL Vorwoche: Entwurf der neuen Einheit vor ihrem Montag: keins (untere Grenze je Tag): ist {"schluessel":"atapp:draft:self:d2:2026-12-27","dayId":"d2","datum"
+E9 Seite unter frueherem Datum bietet an: exit 1, rot 1, vorhergesagt ja, wiederhergestellt true
+   FAIL Angebot: Seite steht selbst unter einem frueheren Datum: keins: ist {"schluessel":"atapp:draft:self:d1:2026-12-26","dayId":"d1","datum":"2026-12-26","entfe
+E10 entfernte als Angaben statt Uebungen gezaehlt: exit 1, rot 1, vorhergesagt ja, wiederhergestellt true
+   FAIL Angebot: Eingabe an a, zwei Saetze an entfernter c und Notiz an entfernter e: 2 entfernte: ist {"schluessel":"atapp:draft:self:d1:2026-12-27","dayId":"d1",
+E11 Gleichstand: der spaetere Eintrag gewinnt: exit 1, rot 1, vorhergesagt ja, wiederhergestellt true
+   FAIL Gleichstand: auch in der anderen Reihenfolge im Speicher: ist {"schluessel":"atapp:draft:self:y:2026-12-27","dayId":"y","datum":"2026-12-27","entfernteUebu
+E12 ohne Pruefung des Tages auf Wunschdatum-moeglich: exit 1, rot 1, vorhergesagt ja, wiederhergestellt true
+   FAIL Vorwoche gesichert (wunschdatumAb null): keins (Regel 5): ist {"schluessel":"atapp:draft:self:d1:2026-12-27","dayId":"d1","datum":"2026-12-27","entfernteUe
+D1 ohne Regel 7: exit 1, rot 8, vorhergesagt ja, wiederhergestellt true
+   FAIL I1 Regel 7: gesichert 28., Anfrage 27.: abgelehnt
+   FAIL I1 Regel 7: gesichert 28., Anfrage 27., Betreuer: abgelehnt
+   FAIL I1 Regel 7: gesichert 27., Anfrage 28. (heute): abgelehnt
+   FAIL I2 pruefeDatumDerEinheit: Unterschiede nur in Regel 7
+   FAIL I4 Regel 7: gesichert heute, Athlet speichert unter gestern: abgelehnt
+   FAIL I4 Regel 7: nichts geschrieben
+D2 Wunsch auch nach heute: exit 1, rot 6, vorhergesagt ja, wiederhergestellt true
+   FAIL I1 Wunsch morgen: heute
+   FAIL I3 Wunsch morgen: Ergebnis wie ohne Wunsch
+   FAIL I3 Wunsch morgen: Abfragen wie ohne Wunsch
+   FAIL I3 Wunsch morgen: wunschdatumGilt false
+   FAIL I3 Wunsch heute: Ergebnis wie ohne Wunsch
+   FAIL I3 Wunsch heute: wunschdatumGilt false
+D3 Wunsch ohne Frist: exit 1, rot 4, vorhergesagt ja, wiederhergestellt true
+   FAIL I1 Wunsch 7 Tage zurück: heute (Frist, F6)
+   FAIL I3 Wunsch 7 Tage zurück: Ergebnis wie ohne Wunsch
+   FAIL I3 Wunsch 7 Tage zurück: Abfragen wie ohne Wunsch
+   FAIL I3 Wunsch 7 Tage zurück: wunschdatumGilt false
+D4 Wunsch ohne untere Grenze: exit 1, rot 2, vorhergesagt ja, wiederhergestellt true
+   FAIL I1 Wunsch vor Planbeginn: heute (F10)
+   FAIL I1 fortlaufend, Woche 4 (ab 28.12.), Wunsch 27.12.: heute (F10)
+D5 fortlaufend ohne Wochengrenze: exit 1, rot 4, vorhergesagt ja, wiederhergestellt true
+   FAIL I1 fortlaufend, Woche 4 (ab 28.12.), Wunsch 27.12.: heute (F10)
+   FAIL I1 Montag der Planwoche = Umkehrschluss der Wochenzählung (252 Fälle)
+   FAIL I3 Vorwoche: Einheit I der Woche 2 mit ihren Übungen
+   FAIL I3 Vorwoche: wunschdatumAb der Seite = Montag dieser Woche
+D6 wunschdatumAb auch bei gesicherter Einheit: exit 1, rot 5, vorhergesagt ja, wiederhergestellt true
+   FAIL I1 wunschdatumAb: gesichert null
+   FAIL I3 Einheit gesichert, Wunsch gestern: Ergebnis wie ohne Wunsch
+   FAIL I3 Einheit gesichert, Wunsch gestern: wunschdatumGilt false
+   FAIL I3 Vorwoche schon gesichert: keine (Regel 5)
+   FAIL I3 Einheit selbst gesichert: keine Vorwoche, nicht einmal gefragt
+D7 Wochentags-Plan nimmt den Wunsch: exit 1, rot 3, vorhergesagt ja, wiederhergestellt true
+   FAIL I1 Wochentags-Plan übergeht den Wunsch
+   FAIL I3 Wochentags-Plan, Wunsch vor 3 Tagen: Ergebnis wie ohne Wunsch
+   FAIL I3 Wochentags-Plan, Wunsch vor 3 Tagen: Abfragen wie ohne Wunsch
+T1 Seite reicht den Wunsch nicht durch: exit 1, rot 8, vorhergesagt ja, wiederhergestellt true
+   FAIL I3 Einheiten-Plan, Wunsch gestern: logDate gestern
+   FAIL I3 … Sätze von gestern
+   FAIL I3 … Notiz von gestern
+   FAIL I3 … Dauer und Anstrengung von gestern
+   FAIL I3 … Warm-up von gestern
+   FAIL I3 … jede Abfrage am Datum fragt gestern (eq und lt)
+T2 Vorwoche erst nach einer Pause (eigene Runde): exit 1, rot 2, vorhergesagt ja, wiederhergestellt true
+   FAIL I3 Vorwoche: genau eine Abfrage, in derselben Runde wie Profil und Wochenring (keine Runde mehr)
+   FAIL I3 Vorwoche: gleich viele Runden wie ohne fortlaufenden Plan
+T3 Vorwoche auch gesichert: exit 1, rot 1, vorhergesagt ja, wiederhergestellt true
+   FAIL I3 Vorwoche schon gesichert: keine (Regel 5)
+T4 Vorwoche bei zwei Treffern der erste: exit 1, rot 1, vorhergesagt ja, wiederhergestellt true
+   FAIL I3 zwei passende Vorwochen-Einheiten: keine
+T5 Vorwoche auch unter Wunschdatum gefragt: exit 1, rot 1, vorhergesagt ja, wiederhergestellt true
+   FAIL I3 Seite unter Wunschdatum (r2): gilt, keine Vorwoche, nicht gefragt
+T6 Vorwoche ohne Nummer der Einheit: exit 1, rot 2, vorhergesagt ja, wiederhergestellt true
+   FAIL I3 Vorwoche: Einheit I der Woche 2 mit ihren Übungen
+   FAIL I3 Vorwoche: genau eine Abfrage, in derselben Runde wie Profil und Wochenring (keine Runde mehr)
+A1 datumGesichert immer true: exit 1, rot 1, vorhergesagt ja, wiederhergestellt true
+   FAIL I4 Datum nicht gesichert: ok, datumGesichert false, Hinweis
+27 Mutanten, 0 anders als vorhergesagt

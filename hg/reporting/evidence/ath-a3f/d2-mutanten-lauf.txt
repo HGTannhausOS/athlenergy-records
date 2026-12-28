@@ -1,0 +1,7 @@
+C1: vorhergesagt 5, gemessen 5 rot, Exit 1 – WIE VORHERGESAGT
+C3: vorhergesagt 42, gemessen 42 rot, Exit 1 – WIE VORHERGESAGT
+N1: vorhergesagt 4, gemessen 4 rot, Exit 1 – WIE VORHERGESAGT
+N2: vorhergesagt 4, gemessen 4 rot, Exit 1 – WIE VORHERGESAGT
+M9: vorhergesagt 7, gemessen 7 rot, Exit 1 – WIE VORHERGESAGT
+M12: vorhergesagt 9, gemessen 9 rot, Exit 1 – WIE VORHERGESAGT
+alle 6 Mutanten wie vorhergesagt

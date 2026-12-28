@@ -1,0 +1,429 @@
+[
+ {
+  "id": "E1",
+  "was": "Frist <= statt <",
+  "datei": "src/lib/training/entwuerfe.ts",
+  "skript": "test-entwuerfe.mjs",
+  "ersetze": [
+   [
+    "return daysBetween(datum, heute) < FRIST_TAGE;",
+    "return daysBetween(datum, heute) <= FRIST_TAGE;"
+   ]
+  ],
+  "erwartet": [
+   "Frist: 7 Tage zurueck: nicht",
+   "Angebot: 7 Tage zurueck: keins (F6, Frist)",
+   "Gegenprobe: Datum genau 7 Tage zurueck: weg"
+  ]
+ },
+ {
+  "id": "E1b",
+  "was": "dieselbe Frist, gesehen vom Wunschdatum",
+  "datei": "src/lib/training/entwuerfe.ts",
+  "skript": "test-einheit-datum.mjs",
+  "ersetze": [
+   [
+    "return daysBetween(datum, heute) < FRIST_TAGE;",
+    "return daysBetween(datum, heute) <= FRIST_TAGE;"
+   ]
+  ],
+  "erwartet": [
+   "I1 Wunsch 7 Tage zurück: heute (Frist, F6)",
+   "I3 Wunsch 7 Tage zurück: Ergebnis wie ohne Wunsch"
+  ]
+ },
+ {
+  "id": "E2",
+  "was": "wer nicht verglichen",
+  "datei": "src/lib/training/entwuerfe.ts",
+  "skript": "test-entwuerfe.mjs",
+  "ersetze": [
+   [
+    "if (t === null || t.wer !== a.wer) continue;",
+    "if (t === null) continue;"
+   ]
+  ],
+  "erwartet": [
+   "Angebot: Entwurf der Betreuer-Erfassung (wer = Athlet) auf der Seite des Athleten: keins",
+   "Angebot: Entwurf des Athleten (self) in der Betreuer-Erfassung: keins"
+  ]
+ },
+ {
+  "id": "E3",
+  "was": "Tag per Anfang statt woertlich",
+  "datei": "src/lib/training/entwuerfe.ts",
+  "skript": "test-entwuerfe.mjs",
+  "ersetze": [
+   [
+    "const rang = a.tage.findIndex((x) => x.dayId === t.tag);",
+    "const rang = a.tage.findIndex((x) => t.tag.startsWith(x.dayId));"
+   ]
+  ],
+  "erwartet": [
+   "Angebot: Tag, der mit der Kennung beginnt (d1x): keins",
+   "Angebot: Kennung des Tages ist Anfang der des Entwurfs (d gegen d1): keins"
+  ]
+ },
+ {
+  "id": "E4",
+  "was": "Eingabe an entfernten Uebungen zaehlt",
+  "datei": "src/lib/training/entwuerfe.ts",
+  "skript": "test-entwuerfe.mjs",
+  "ersetze": [
+   [
+    "const traegt = sitzung.length > 0 || anUebungen.some((x) => vorhanden.has(x.id));",
+    "const traegt = sitzung.length > 0 || anUebungen.length > 0;"
+   ]
+  ],
+  "erwartet": [
+   "Angebot: Eingabe nur an entfernter Uebung: keins (F5)"
+  ]
+ },
+ {
+  "id": "E5",
+  "was": "ohne Regel 4",
+  "datei": "src/lib/training/entwuerfe.ts",
+  "skript": "test-entwuerfe.mjs",
+  "ersetze": [
+   [
+    "  if (a.eintraege.some((e) => e.schluessel === eigener && traegtEchteEingabe(entwurfLesen(e.text)))) return null;\n",
+    ""
+   ]
+  ],
+  "erwartet": [
+   "Angebot: Entwurf der Seite traegt echte Eingabe: keins (Regel 4)"
+  ]
+ },
+ {
+  "id": "E6",
+  "was": "ohne Wunschdatum-moeglich der Seite",
+  "datei": "src/lib/training/entwuerfe.ts",
+  "skript": "test-entwuerfe.mjs",
+  "ersetze": [
+   [
+    "if (!seite || seite.wunschdatumAb === null || a.datumDerSeite !== a.heute) return null;",
+    "if (!seite || a.datumDerSeite !== a.heute) return null;"
+   ]
+  ],
+  "erwartet": [
+   "Vorwoche: Einheit der neuen Woche schon gesichert: keins (Regel 1, 5)"
+  ]
+ },
+ {
+  "id": "E7",
+  "was": "aeltester statt juengster",
+  "datei": "src/lib/training/entwuerfe.ts",
+  "skript": "test-entwuerfe.mjs",
+  "ersetze": [
+   [
+    "t.datum > bester.datum ||",
+    "t.datum < bester.datum ||"
+   ]
+  ],
+  "erwartet": [
+   "Angebot: zwei alte: der juengste"
+  ]
+ },
+ {
+  "id": "E8",
+  "was": "ohne untere Grenze des Tages",
+  "datei": "src/lib/training/entwuerfe.ts",
+  "skript": "test-entwuerfe.mjs",
+  "ersetze": [
+   [
+    " || t.datum < tag.wunschdatumAb) continue;",
+    ") continue;"
+   ]
+  ],
+  "erwartet": [
+   "Angebot: vor dem fruehesten Wunschdatum des Tages: keins",
+   "Vorwoche: Entwurf der neuen Einheit vor ihrem Montag: keins (untere Grenze je Tag)"
+  ]
+ },
+ {
+  "id": "E9",
+  "was": "Seite unter frueherem Datum bietet an",
+  "datei": "src/lib/training/entwuerfe.ts",
+  "skript": "test-entwuerfe.mjs",
+  "ersetze": [
+   [
+    " || a.datumDerSeite !== a.heute) return null;",
+    ") return null;"
+   ]
+  ],
+  "erwartet": [
+   "Angebot: Seite steht selbst unter einem frueheren Datum: keins"
+  ]
+ },
+ {
+  "id": "E10",
+  "was": "entfernte als Angaben statt Uebungen gezaehlt",
+  "datei": "src/lib/training/entwuerfe.ts",
+  "skript": "test-entwuerfe.mjs",
+  "ersetze": [
+   [
+    "new Set(anUebungen.filter((x) => !vorhanden.has(x.id)).map((x) => x.id)).size",
+    "anUebungen.filter((x) => !vorhanden.has(x.id)).length"
+   ]
+  ],
+  "erwartet": [
+   "Angebot: Eingabe an a, zwei Saetze an entfernter c und Notiz an entfernter e: 2 entfernte"
+  ]
+ },
+ {
+  "id": "E11",
+  "was": "Gleichstand: der spaetere Eintrag gewinnt",
+  "datei": "src/lib/training/entwuerfe.ts",
+  "skript": "test-entwuerfe.mjs",
+  "ersetze": [
+   [
+    "(t.datum === bester.datum && rang < bester.rang)",
+    "(t.datum === bester.datum)"
+   ]
+  ],
+  "erwartet": [
+   "Gleichstand: auch in der anderen Reihenfolge im Speicher"
+  ]
+ },
+ {
+  "id": "E12",
+  "was": "ohne Pruefung des Tages auf Wunschdatum-moeglich",
+  "datei": "src/lib/training/entwuerfe.ts",
+  "skript": "test-entwuerfe.mjs",
+  "ersetze": [
+   [
+    "if (tag.wunschdatumAb === null || t.datum >= a.datumDerSeite",
+    "if (t.datum >= a.datumDerSeite"
+   ]
+  ],
+  "erwartet": [
+   "Vorwoche gesichert (wunschdatumAb null): keins (Regel 5)"
+  ]
+ },
+ {
+  "id": "D1",
+  "was": "ohne Regel 7",
+  "datei": "src/lib/training/einheitDatum.ts",
+  "skript": "test-einheit-datum.mjs",
+  "ersetze": [
+   [
+    "if (o.tag.logged_date != null && logDate !== o.tag.logged_date)",
+    "if (false)"
+   ]
+  ],
+  "erwartet": [
+   "I1 Regel 7: gesichert 28., Anfrage 27.: abgelehnt",
+   "I4 Regel 7: nichts geschrieben",
+   "I4 Regel 7 (Betreuer): nichts geschrieben",
+   "I2 pruefeDatumDerEinheit: Unterschiede nur in Regel 7"
+  ]
+ },
+ {
+  "id": "D2",
+  "was": "Wunsch auch nach heute",
+  "datei": "src/lib/training/einheitDatum.ts",
+  "skript": "test-einheit-datum.mjs",
+  "ersetze": [
+   [
+    "    o.wunsch < o.heute &&\n",
+    ""
+   ]
+  ],
+  "erwartet": [
+   "I1 Wunsch morgen: heute",
+   "I3 Wunsch morgen: Ergebnis wie ohne Wunsch"
+  ]
+ },
+ {
+  "id": "D3",
+  "was": "Wunsch ohne Frist",
+  "datei": "src/lib/training/einheitDatum.ts",
+  "skript": "test-einheit-datum.mjs",
+  "ersetze": [
+   [
+    "innerhalbDerFrist(o.wunsch, o.heute)",
+    "true"
+   ]
+  ],
+  "erwartet": [
+   "I1 Wunsch 7 Tage zurück: heute (Frist, F6)",
+   "I3 Wunsch 7 Tage zurück: Ergebnis wie ohne Wunsch"
+  ]
+ },
+ {
+  "id": "D4",
+  "was": "Wunsch ohne untere Grenze",
+  "datei": "src/lib/training/einheitDatum.ts",
+  "skript": "test-einheit-datum.mjs",
+  "ersetze": [
+   [
+    "    o.wunsch >= ab &&\n",
+    ""
+   ]
+  ],
+  "erwartet": [
+   "I1 Wunsch vor Planbeginn: heute (F10)",
+   "I1 fortlaufend, Woche 4 (ab 28.12.), Wunsch 27.12.: heute (F10)"
+  ]
+ },
+ {
+  "id": "D5",
+  "was": "fortlaufend ohne Wochengrenze",
+  "datei": "src/lib/training/einheitDatum.ts",
+  "skript": "test-einheit-datum.mjs",
+  "ersetze": [
+   [
+    "if (o.plan.rolling !== true) return o.plan.start_date;",
+    "return o.plan.start_date;"
+   ]
+  ],
+  "erwartet": [
+   "I1 fortlaufend, Woche 4 (ab 28.12.), Wunsch 27.12.: heute (F10)",
+   "I1 Montag der Planwoche",
+   "I3 Vorwoche: Einheit I der Woche 2 mit ihren Übungen"
+  ]
+ },
+ {
+  "id": "D6",
+  "was": "wunschdatumAb auch bei gesicherter Einheit",
+  "datei": "src/lib/training/einheitDatum.ts",
+  "skript": "test-einheit-datum.mjs",
+  "ersetze": [
+   [
+    "if (o.plan.mode !== \"unit\" || o.tag.logged_date != null || !istKalenderdatum",
+    "if (o.plan.mode !== \"unit\" || !istKalenderdatum"
+   ]
+  ],
+  "erwartet": [
+   "I1 wunschdatumAb: gesichert null",
+   "I3 Einheit selbst gesichert: keine Vorwoche, nicht einmal gefragt"
+  ]
+ },
+ {
+  "id": "D7",
+  "was": "Wochentags-Plan nimmt den Wunsch",
+  "datei": "src/lib/training/einheitDatum.ts",
+  "skript": "test-einheit-datum.mjs",
+  "ersetze": [
+   [
+    "  return dateForDay(o.plan.start_date, o.tag.week, o.tag.weekday);\n}\n\nconst de",
+    "  if (istKalenderdatum(o.wunsch)) return o.wunsch as string;\n  return dateForDay(o.plan.start_date, o.tag.week, o.tag.weekday);\n}\n\nconst de"
+   ]
+  ],
+  "erwartet": [
+   "I1 Wochentags-Plan übergeht den Wunsch",
+   "I3 Wochentags-Plan, Wunsch vor 3 Tagen: Ergebnis wie ohne Wunsch"
+  ]
+ },
+ {
+  "id": "T1",
+  "was": "Seite reicht den Wunsch nicht durch",
+  "datei": "src/lib/trainingDay.ts",
+  "skript": "test-einheit-datum.mjs",
+  "ersetze": [
+   [
+    "const logDate = datumDerEinheit({ plan, tag: tagDerEinheit, heute: today, wunsch: opts.wunschdatum });",
+    "const logDate = datumDerEinheit({ plan, tag: tagDerEinheit, heute: today });"
+   ]
+  ],
+  "erwartet": [
+   "I3 Einheiten-Plan, Wunsch gestern: logDate gestern",
+   "I3 … jede Abfrage am Datum fragt gestern (eq und lt)"
+  ]
+ },
+ {
+  "id": "T2",
+  "was": "Vorwoche erst nach einer Pause (eigene Runde)",
+  "datei": "src/lib/trainingDay.ts",
+  "skript": "test-einheit-datum.mjs",
+  "ersetze": [
+   [
+    "    vorwocheFragen\n      ? supabase",
+    "    vorwocheFragen\n      ? new Promise((r) => setTimeout(r, 0)).then(() => supabase"
+   ],
+   [
+    ".limit(VORWOCHE_RIEGEL)\n",
+    ".limit(VORWOCHE_RIEGEL))\n"
+   ]
+  ],
+  "erwartet": [
+   "I3 Vorwoche: genau eine Abfrage, in derselben Runde wie Profil und Wochenring (keine Runde mehr)",
+   "I3 Vorwoche: gleich viele Runden wie ohne fortlaufenden Plan"
+  ]
+ },
+ {
+  "id": "T3",
+  "was": "Vorwoche auch gesichert",
+  "datei": "src/lib/trainingDay.ts",
+  "skript": "test-einheit-datum.mjs",
+  "ersetze": [
+   [
+    "      if (ab === null) return null;\n",
+    ""
+   ]
+  ],
+  "erwartet": [
+   "I3 Vorwoche schon gesichert: keine (Regel 5)"
+  ]
+ },
+ {
+  "id": "T4",
+  "was": "Vorwoche bei zwei Treffern der erste",
+  "datei": "src/lib/trainingDay.ts",
+  "skript": "test-einheit-datum.mjs",
+  "ersetze": [
+   [
+    "vorTage.length !== 1",
+    "vorTage.length < 1"
+   ]
+  ],
+  "erwartet": [
+   "I3 zwei passende Vorwochen-Einheiten: keine"
+  ]
+ },
+ {
+  "id": "T5",
+  "was": "Vorwoche auch unter Wunschdatum gefragt",
+  "datei": "src/lib/trainingDay.ts",
+  "skript": "test-einheit-datum.mjs",
+  "ersetze": [
+   [
+    "wunschAb !== null && !wunschGilt && day.week > 1",
+    "wunschAb !== null && day.week > 1"
+   ]
+  ],
+  "erwartet": [
+   "I3 Seite unter Wunschdatum"
+  ]
+ },
+ {
+  "id": "T6",
+  "was": "Vorwoche ohne Nummer der Einheit",
+  "datei": "src/lib/trainingDay.ts",
+  "skript": "test-einheit-datum.mjs",
+  "ersetze": [
+   [
+    "          .eq(\"weekday\", day.weekday)\n          .limit(VORWOCHE_RIEGEL)",
+    "          .limit(VORWOCHE_RIEGEL)"
+   ]
+  ],
+  "erwartet": [
+   "I3 Vorwoche: Einheit I der Woche 2 mit ihren Übungen"
+  ]
+ },
+ {
+  "id": "A1",
+  "was": "datumGesichert immer true",
+  "datei": "src/app/training/actions.ts",
+  "skript": "test-einheit-datum.mjs",
+  "ersetze": [
+   [
+    "    datumGesichert: datumOk,",
+    "    datumGesichert: true,"
+   ]
+  ],
+  "erwartet": [
+   "I4 Datum nicht gesichert: ok, datumGesichert false, Hinweis"
+  ]
+ }
+]
