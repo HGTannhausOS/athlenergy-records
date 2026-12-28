@@ -494,3 +494,13 @@ Questions raised:
 - Hinweis aus critical: `angriffe-m10.mjs` im Scratch von critical enthält lokale Zugangsdaten und gehört nicht in die Records.
 
 Blocked tool calls: none (`git grep` mit zwei Pfadangaben für 0165 lieferte nur viel Ausgabe, wurde nicht abgewiesen).
+
+### CI (lokal, GitHub startet keine Läufe)
+
+28.12.2026, 12:03, an 95a92e6, Datenbank von null: 163 von 163 Migrationen, Demodaten, `angriffe.mjs` OK 741 Proben, `pruefe.mjs` Exit 0, `tsc` Exit 0, 136 Testskripte 0 rot, `next build` Exit 0. Nicht gelaufen: GitHub Actions; kein Gerätetest (die App ändert sich nicht).
+
+### Findings routed
+
+- ath-4ln (h): Akte-Notizen „ändern“ nur ohne WHERE geprobt.
+- ath-u2g (h): Rumpfsatz und Abbruchmeldung nach 0165 veraltet.
+- Offen aus früheren Aufgaben: ath-w9v, ath-88g.
