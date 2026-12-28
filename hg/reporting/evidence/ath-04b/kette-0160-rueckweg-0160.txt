@@ -1,0 +1,265 @@
+BEGIN
+===== supabase/migrations/0160_einwilligung_nur_ueber_link.sql
+SET
+DO
+CREATE SCHEMA
+REVOKE
+CREATE TABLE
+ALTER TABLE
+REVOKE
+INSERT 0 35
+DO
+DROP POLICY
+DROP POLICY
+REVOKE
+REVOKE
+GRANT
+GRANT
+DO
+===== /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-04b/storage/katalog.sql
+----- KATALOG
+?column?
+REL|vbg_consents|{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres}
+REL|vbg_export_log|{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres,authenticated=r/postgres}
+(2 rows)
+?column?
+ATT|vbg_consents.created_at|{authenticated=r/postgres}
+ATT|vbg_consents.created_by|{authenticated=r/postgres}
+ATT|vbg_consents.granted_at|{authenticated=r/postgres}
+ATT|vbg_consents.guardian2_at|{authenticated=r/postgres}
+ATT|vbg_consents.guardian2_name|{authenticated=r/postgres}
+ATT|vbg_consents.guardian2_relation|{authenticated=r/postgres}
+ATT|vbg_consents.id|{authenticated=r/postgres}
+ATT|vbg_consents.minor_cosign_at|{authenticated=r/postgres}
+ATT|vbg_consents.minor_cosign_name|{authenticated=r/postgres}
+ATT|vbg_consents.player_id|{authenticated=r/postgres}
+ATT|vbg_consents.purposes|{authenticated=r/postgres}
+ATT|vbg_consents.revoked_at|{authenticated=r/postgres}
+ATT|vbg_consents.revoked_by|{authenticated=r/postgres}
+ATT|vbg_consents.revoked_note|{authenticated=r/postgres}
+ATT|vbg_consents.scope|{authenticated=r/postgres}
+ATT|vbg_consents.signer_name|{authenticated=r/postgres}
+ATT|vbg_consents.signer_relation|{authenticated=r/postgres}
+ATT|vbg_consents.sole_custody|{authenticated=r/postgres}
+ATT|vbg_consents.status|{authenticated=r/postgres}
+ATT|vbg_consents.text_id|{authenticated=r/postgres}
+ATT|vbg_consents.token_expires_at|{authenticated=r/postgres}
+(21 rows)
+?column?
+POL|vbg_consents|vbg_consents_select|SELECT|{public}|(can_view_player(player_id) AND ((player_id IS DISTINCT FROM auth.uid()) OR (scope <> 'guardian'::text)))|
+POL|vbg_export_log|vbg_export_log_select|SELECT|{public}|is_strict_admin()|
+(2 rows)
+?column?
+EFF|public.vbg_consents|anon|-|spalten_select=0|spalten_ins_upd=0
+EFF|public.vbg_consents|authenticated|-|spalten_select=21|spalten_ins_upd=0
+EFF|public.vbg_consents|postgres|DELETE,INSERT,MAINTAIN,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE|spalten_select=25|spalten_ins_upd=50
+EFF|public.vbg_consents|public|-|spalten_select=0|spalten_ins_upd=0
+EFF|public.vbg_consents|service_role|DELETE,INSERT,MAINTAIN,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE|spalten_select=25|spalten_ins_upd=50
+EFF|public.vbg_export_log|anon|-|spalten_select=0|spalten_ins_upd=0
+EFF|public.vbg_export_log|authenticated|SELECT|spalten_select=8|spalten_ins_upd=0
+EFF|public.vbg_export_log|postgres|DELETE,INSERT,MAINTAIN,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE|spalten_select=8|spalten_ins_upd=16
+EFF|public.vbg_export_log|public|-|spalten_select=0|spalten_ins_upd=0
+EFF|public.vbg_export_log|service_role|DELETE,INSERT,MAINTAIN,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE|spalten_select=8|spalten_ins_upd=16
+(10 rows)
+?column?
+FN|vbg_purge_consent_proof|{postgres=X/postgres}
+(1 row)
+----- ENDE
+===== supabase/rueckweg/0160_rueckweg.sql
+SET
+DO
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DO
+===== /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-04b/storage/katalog.sql
+----- KATALOG
+?column?
+REL|vbg_consents|{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres,authenticated=arwdDxtm/postgres}
+REL|vbg_export_log|{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres,authenticated=arwdDxtm/postgres}
+(2 rows)
+?column?
+(0 rows)
+?column?
+POL|vbg_consents|vbg_consents_select|SELECT|{public}|(can_view_player(player_id) AND ((player_id IS DISTINCT FROM auth.uid()) OR (scope <> 'guardian'::text)))|
+POL|vbg_consents|vbg_consents_write|ALL|{public}|can_coach_player(player_id)|can_coach_player(player_id)
+POL|vbg_export_log|vbg_export_log_insert|INSERT|{public}||(actor_id = auth.uid())
+POL|vbg_export_log|vbg_export_log_select|SELECT|{public}|is_strict_admin()|
+(4 rows)
+?column?
+EFF|public.vbg_consents|anon|-|spalten_select=0|spalten_ins_upd=0
+EFF|public.vbg_consents|authenticated|DELETE,INSERT,MAINTAIN,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE|spalten_select=25|spalten_ins_upd=50
+EFF|public.vbg_consents|postgres|DELETE,INSERT,MAINTAIN,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE|spalten_select=25|spalten_ins_upd=50
+EFF|public.vbg_consents|public|-|spalten_select=0|spalten_ins_upd=0
+EFF|public.vbg_consents|service_role|DELETE,INSERT,MAINTAIN,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE|spalten_select=25|spalten_ins_upd=50
+EFF|public.vbg_export_log|anon|-|spalten_select=0|spalten_ins_upd=0
+EFF|public.vbg_export_log|authenticated|DELETE,INSERT,MAINTAIN,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE|spalten_select=8|spalten_ins_upd=16
+EFF|public.vbg_export_log|postgres|DELETE,INSERT,MAINTAIN,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE|spalten_select=8|spalten_ins_upd=16
+EFF|public.vbg_export_log|public|-|spalten_select=0|spalten_ins_upd=0
+EFF|public.vbg_export_log|service_role|DELETE,INSERT,MAINTAIN,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE|spalten_select=8|spalten_ins_upd=16
+(10 rows)
+?column?
+FN|vbg_purge_consent_proof|{postgres=X/postgres}
+(1 row)
+----- ENDE
+===== supabase/rueckweg/0160_rueckweg.sql
+SET
+DO
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DO
+===== /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-04b/storage/katalog.sql
+----- KATALOG
+?column?
+REL|vbg_consents|{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres,authenticated=arwdDxtm/postgres}
+REL|vbg_export_log|{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres,authenticated=arwdDxtm/postgres}
+(2 rows)
+?column?
+(0 rows)
+?column?
+POL|vbg_consents|vbg_consents_select|SELECT|{public}|(can_view_player(player_id) AND ((player_id IS DISTINCT FROM auth.uid()) OR (scope <> 'guardian'::text)))|
+POL|vbg_consents|vbg_consents_write|ALL|{public}|can_coach_player(player_id)|can_coach_player(player_id)
+POL|vbg_export_log|vbg_export_log_insert|INSERT|{public}||(actor_id = auth.uid())
+POL|vbg_export_log|vbg_export_log_select|SELECT|{public}|is_strict_admin()|
+(4 rows)
+?column?
+EFF|public.vbg_consents|anon|-|spalten_select=0|spalten_ins_upd=0
+EFF|public.vbg_consents|authenticated|DELETE,INSERT,MAINTAIN,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE|spalten_select=25|spalten_ins_upd=50
+EFF|public.vbg_consents|postgres|DELETE,INSERT,MAINTAIN,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE|spalten_select=25|spalten_ins_upd=50
+EFF|public.vbg_consents|public|-|spalten_select=0|spalten_ins_upd=0
+EFF|public.vbg_consents|service_role|DELETE,INSERT,MAINTAIN,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE|spalten_select=25|spalten_ins_upd=50
+EFF|public.vbg_export_log|anon|-|spalten_select=0|spalten_ins_upd=0
+EFF|public.vbg_export_log|authenticated|DELETE,INSERT,MAINTAIN,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE|spalten_select=8|spalten_ins_upd=16
+EFF|public.vbg_export_log|postgres|DELETE,INSERT,MAINTAIN,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE|spalten_select=8|spalten_ins_upd=16
+EFF|public.vbg_export_log|public|-|spalten_select=0|spalten_ins_upd=0
+EFF|public.vbg_export_log|service_role|DELETE,INSERT,MAINTAIN,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE|spalten_select=8|spalten_ins_upd=16
+(10 rows)
+?column?
+FN|vbg_purge_consent_proof|{postgres=X/postgres}
+(1 row)
+----- ENDE
+===== supabase/migrations/0160_einwilligung_nur_ueber_link.sql
+SET
+DO
+CREATE SCHEMA
+REVOKE
+CREATE TABLE
+ALTER TABLE
+REVOKE
+INSERT 0 0
+DO
+DROP POLICY
+DROP POLICY
+REVOKE
+REVOKE
+GRANT
+GRANT
+DO
+===== /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-04b/storage/katalog.sql
+----- KATALOG
+?column?
+REL|vbg_consents|{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres}
+REL|vbg_export_log|{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres,authenticated=r/postgres}
+(2 rows)
+?column?
+ATT|vbg_consents.created_at|{authenticated=r/postgres}
+ATT|vbg_consents.created_by|{authenticated=r/postgres}
+ATT|vbg_consents.granted_at|{authenticated=r/postgres}
+ATT|vbg_consents.guardian2_at|{authenticated=r/postgres}
+ATT|vbg_consents.guardian2_name|{authenticated=r/postgres}
+ATT|vbg_consents.guardian2_relation|{authenticated=r/postgres}
+ATT|vbg_consents.id|{authenticated=r/postgres}
+ATT|vbg_consents.minor_cosign_at|{authenticated=r/postgres}
+ATT|vbg_consents.minor_cosign_name|{authenticated=r/postgres}
+ATT|vbg_consents.player_id|{authenticated=r/postgres}
+ATT|vbg_consents.purposes|{authenticated=r/postgres}
+ATT|vbg_consents.revoked_at|{authenticated=r/postgres}
+ATT|vbg_consents.revoked_by|{authenticated=r/postgres}
+ATT|vbg_consents.revoked_note|{authenticated=r/postgres}
+ATT|vbg_consents.scope|{authenticated=r/postgres}
+ATT|vbg_consents.signer_name|{authenticated=r/postgres}
+ATT|vbg_consents.signer_relation|{authenticated=r/postgres}
+ATT|vbg_consents.sole_custody|{authenticated=r/postgres}
+ATT|vbg_consents.status|{authenticated=r/postgres}
+ATT|vbg_consents.text_id|{authenticated=r/postgres}
+ATT|vbg_consents.token_expires_at|{authenticated=r/postgres}
+(21 rows)
+?column?
+POL|vbg_consents|vbg_consents_select|SELECT|{public}|(can_view_player(player_id) AND ((player_id IS DISTINCT FROM auth.uid()) OR (scope <> 'guardian'::text)))|
+POL|vbg_export_log|vbg_export_log_select|SELECT|{public}|is_strict_admin()|
+(2 rows)
+?column?
+EFF|public.vbg_consents|anon|-|spalten_select=0|spalten_ins_upd=0
+EFF|public.vbg_consents|authenticated|-|spalten_select=21|spalten_ins_upd=0
+EFF|public.vbg_consents|postgres|DELETE,INSERT,MAINTAIN,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE|spalten_select=25|spalten_ins_upd=50
+EFF|public.vbg_consents|public|-|spalten_select=0|spalten_ins_upd=0
+EFF|public.vbg_consents|service_role|DELETE,INSERT,MAINTAIN,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE|spalten_select=25|spalten_ins_upd=50
+EFF|public.vbg_export_log|anon|-|spalten_select=0|spalten_ins_upd=0
+EFF|public.vbg_export_log|authenticated|SELECT|spalten_select=8|spalten_ins_upd=0
+EFF|public.vbg_export_log|postgres|DELETE,INSERT,MAINTAIN,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE|spalten_select=8|spalten_ins_upd=16
+EFF|public.vbg_export_log|public|-|spalten_select=0|spalten_ins_upd=0
+EFF|public.vbg_export_log|service_role|DELETE,INSERT,MAINTAIN,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE|spalten_select=8|spalten_ins_upd=16
+(10 rows)
+?column?
+FN|vbg_purge_consent_proof|{postgres=X/postgres}
+(1 row)
+----- ENDE
+ROLLBACK
+[stderr] NOTICE:  0160: vorher Regeln vbg_consents.vbg_consents_select, vbg_consents.vbg_consents_write, vbg_export_log.vbg_export_log_insert, vbg_export_log.vbg_export_log_select
+[stderr] NOTICE:  schema "rechte_sicherung" already exists, skipping
+[stderr] NOTICE:  schema "pg_temp" does not exist, skipping
+[stderr] NOTICE:  table "vor_0160_genannt" does not exist, skipping
+[stderr] NOTICE:  table "vor_0160_regeln" does not exist, skipping
+[stderr] NOTICE:  table "nach_0160_rechte" does not exist, skipping
+[stderr] NOTICE:  0160: Schreibregeln weg; PUBLIC und anon ohne Rechte; authenticated liest vbg_consents nur in 21 Spalten (ohne token, revoke_token, proof_ip, proof_user_agent) und vbg_export_log; service_role unveraendert; Selbstpruefung ohne Abweichung.
+[stderr] NOTICE:  0160-Rueckweg: revoke SELECT (created_at) on table public.vbg_consents from authenticated
+[stderr] NOTICE:  0160-Rueckweg: revoke SELECT (created_by) on table public.vbg_consents from authenticated
+[stderr] NOTICE:  0160-Rueckweg: revoke SELECT (granted_at) on table public.vbg_consents from authenticated
+[stderr] NOTICE:  0160-Rueckweg: revoke SELECT (guardian2_at) on table public.vbg_consents from authenticated
+[stderr] NOTICE:  0160-Rueckweg: revoke SELECT (guardian2_name) on table public.vbg_consents from authenticated
+[stderr] NOTICE:  0160-Rueckweg: revoke SELECT (guardian2_relation) on table public.vbg_consents from authenticated
+[stderr] NOTICE:  0160-Rueckweg: revoke SELECT (id) on table public.vbg_consents from authenticated
+[stderr] NOTICE:  0160-Rueckweg: revoke SELECT (minor_cosign_at) on table public.vbg_consents from authenticated
+[stderr] NOTICE:  0160-Rueckweg: revoke SELECT (minor_cosign_name) on table public.vbg_consents from authenticated
+[stderr] NOTICE:  0160-Rueckweg: revoke SELECT (player_id) on table public.vbg_consents from authenticated
+[stderr] NOTICE:  0160-Rueckweg: revoke SELECT (purposes) on table public.vbg_consents from authenticated
+[stderr] NOTICE:  0160-Rueckweg: revoke SELECT (revoked_at) on table public.vbg_consents from authenticated
+[stderr] NOTICE:  0160-Rueckweg: revoke SELECT (revoked_by) on table public.vbg_consents from authenticated
+[stderr] NOTICE:  0160-Rueckweg: revoke SELECT (revoked_note) on table public.vbg_consents from authenticated
+[stderr] NOTICE:  0160-Rueckweg: revoke SELECT (scope) on table public.vbg_consents from authenticated
+[stderr] NOTICE:  0160-Rueckweg: revoke SELECT (signer_name) on table public.vbg_consents from authenticated
+[stderr] NOTICE:  0160-Rueckweg: revoke SELECT (signer_relation) on table public.vbg_consents from authenticated
+[stderr] NOTICE:  0160-Rueckweg: revoke SELECT (sole_custody) on table public.vbg_consents from authenticated
+[stderr] NOTICE:  0160-Rueckweg: revoke SELECT (status) on table public.vbg_consents from authenticated
+[stderr] NOTICE:  0160-Rueckweg: revoke SELECT (text_id) on table public.vbg_consents from authenticated
+[stderr] NOTICE:  0160-Rueckweg: revoke SELECT (token_expires_at) on table public.vbg_consents from authenticated
+[stderr] NOTICE:  0160-Rueckweg: grant TRIGGER on table public.vbg_consents to authenticated
+[stderr] NOTICE:  0160-Rueckweg: grant REFERENCES on table public.vbg_consents to authenticated
+[stderr] NOTICE:  0160-Rueckweg: grant MAINTAIN on table public.vbg_consents to authenticated
+[stderr] NOTICE:  0160-Rueckweg: grant TRUNCATE on table public.vbg_consents to authenticated
+[stderr] NOTICE:  0160-Rueckweg: grant SELECT on table public.vbg_consents to authenticated
+[stderr] NOTICE:  0160-Rueckweg: grant DELETE on table public.vbg_consents to authenticated
+[stderr] NOTICE:  0160-Rueckweg: grant UPDATE on table public.vbg_consents to authenticated
+[stderr] NOTICE:  0160-Rueckweg: grant INSERT on table public.vbg_consents to authenticated
+[stderr] NOTICE:  0160-Rueckweg: grant TRIGGER on table public.vbg_export_log to authenticated
+[stderr] NOTICE:  0160-Rueckweg: grant REFERENCES on table public.vbg_export_log to authenticated
+[stderr] NOTICE:  0160-Rueckweg: grant MAINTAIN on table public.vbg_export_log to authenticated
+[stderr] NOTICE:  0160-Rueckweg: grant TRUNCATE on table public.vbg_export_log to authenticated
+[stderr] NOTICE:  0160-Rueckweg: grant DELETE on table public.vbg_export_log to authenticated
+[stderr] NOTICE:  0160-Rueckweg: grant UPDATE on table public.vbg_export_log to authenticated
+[stderr] NOTICE:  0160-Rueckweg: grant INSERT on table public.vbg_export_log to authenticated
+[stderr] NOTICE:  0160-Rueckweg: 36 Rechte zurueckgestellt.
+[stderr] NOTICE:  policy "vbg_consents_write" for relation "public.vbg_consents" does not exist, skipping
+[stderr] NOTICE:  policy "vbg_export_log_insert" for relation "public.vbg_export_log" does not exist, skipping
+[stderr] NOTICE:  0160-Rueckweg: Rechte und Regeln wie vor 0160; ath-04b ist wieder offen. Selbstpruefung ohne Abweichung.
+[stderr] NOTICE:  0160-Rueckweg: 0 Rechte zurueckgestellt.
+[stderr] NOTICE:  0160-Rueckweg: Rechte und Regeln wie vor 0160; ath-04b ist wieder offen. Selbstpruefung ohne Abweichung.
+[stderr] NOTICE:  0160: vorher Regeln vbg_consents.vbg_consents_select, vbg_consents.vbg_consents_write, vbg_export_log.vbg_export_log_insert, vbg_export_log.vbg_export_log_select
+[stderr] NOTICE:  schema "rechte_sicherung" already exists, skipping
+[stderr] NOTICE:  relation "vor_0160" already exists, skipping
+[stderr] NOTICE:  0160: Schreibregeln weg; PUBLIC und anon ohne Rechte; authenticated liest vbg_consents nur in 21 Spalten (ohne token, revoke_token, proof_ip, proof_user_agent) und vbg_export_log; service_role unveraendert; Selbstpruefung ohne Abweichung.
+
+exit 0

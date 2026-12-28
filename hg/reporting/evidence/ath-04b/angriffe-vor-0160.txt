@@ -1,0 +1,385 @@
+abgewehrt  anon/PUBLIC in Rechtelisten von public (Tabellen, Sichten, Sequenzen, Spalten, Funktionen, Schema, Typen)
+abgewehrt  anon/PUBLIC in Standardrechten von postgres (global und public)
+abgewehrt  anon ist Mitglied einer Rolle
+abgewehrt  anon darf wirksam etwas in public (auch ueber PUBLIC)
+geht       Probe sieht etwas: 4 von 4 Probeobjekten angelegt (Tabelle, Sequenz, Sicht, Funktion), 304 Relationen, 50 Funktionen in public
+geht       neue Tabelle: authenticated darf lesen (Standardrecht bleibt)
+geht       authenticated fuehrt lesbare_spieler() aus
+geht       neue Funktion: authenticated darf ausfuehren (Standardrecht von postgres in public)
+abgewehrt  Spieler macht sich zum Admin
+abgewehrt  Spieler wechselt die Mannschaft
+abgewehrt  Spieler verlaengert seinen Zugang
+abgewehrt  Spieler schaltet sich Auswertungen frei
+abgewehrt  Trainer macht sich zum Admin
+abgewehrt  Athletiktrainer erhoeht sein Mannschaftslimit
+abgewehrt  Spieler aendert fremdes Profil
+abgewehrt  Spieler legt sich ein Adminprofil an
+abgewehrt  Spieler ordnet sich einer Mannschaft als Betreuer zu
+geht       Nutzer bestaetigt Passwortwechsel
+geht       Nutzer nimmt Bedingungen an
+abgewehrt  Spieler traegt sich selbst als bestaetigten Freund ein
+geht       Freundschaft anfragen
+abgewehrt  Absender nimmt eigene Anfrage an
+geht       Empfaenger nimmt an
+geht       Freund sieht Kraftwerte
+abgewehrt  Dritter erfragt fremde Freundschaft
+abgewehrt  ohne Freundschaft keine Kraftwerte
+geht       Freund (angenommen) sieht Diagnostik
+abgewehrt  Freund (offene Anfrage) sieht keine Diagnostik
+abgewehrt  Freund sieht keine Trainingseinheiten
+abgewehrt  Trainer liest Top-Up einer fremden Mannschaft
+abgewehrt  Trainer aendert Top-Up einer fremden Mannschaft
+geht       Trainer liest Top-Up der eigenen Mannschaft
+abgewehrt  Trainer liest Warm-up einer fremden Mannschaft
+geht       Trainer liest Warm-up der eigenen Mannschaft
+geht       Athletiktrainer liest Top-Up der eigenen Mannschaft
+abgewehrt  Athletiktrainer liest Top-Up einer fremden Mannschaft
+geht       Athletiktrainer liest Warm-up der eigenen Mannschaft
+abgewehrt  Athletiktrainer liest Warm-up einer fremden Mannschaft
+abgewehrt  Trainer loescht eine benutzte Uebung
+abgewehrt  Athletiktrainer loescht eine benutzte Uebung
+geht       Trainer loescht eine unbenutzte Uebung
+geht       Admin loescht eine benutzte Uebung
+abgewehrt  Spieler erfragt, ob eine Uebung anderswo benutzt wird
+geht       Trainer erfragt, ob eine Uebung benutzt wird
+abgewehrt  Physio bietet Zeiten in fremder Mannschaft an
+geht       Physio bietet Zeiten in eigener Mannschaft an
+abgewehrt  Spieler bucht in fremder Mannschaft
+abgewehrt  Spieler bucht fuer einen anderen
+geht       Spieler bucht in eigener Mannschaft
+abgewehrt  Athletiktrainer aendert VBG-Angaben eines fremden Vereins
+geht       Athletiktrainer aendert VBG-Angaben des eigenen Vereins
+abgewehrt  Unangemeldeter loest Nachweis-Loeschung aus
+abgewehrt  Spieler loest Nachweis-Loeschung aus
+abgewehrt  service_role loest Nachweis-Loeschung aus
+geht       Loeschauftrag vbg_nachweise_loeschen genau einmal geplant
+abgewehrt  Unangemeldeter plant einen cron-Auftrag
+abgewehrt  Unangemeldeter entfernt den Loeschauftrag
+abgewehrt  Unangemeldeter haelt den Loeschauftrag an
+abgewehrt  Unangemeldeter liest die cron-Auftraege
+abgewehrt  Spieler plant einen cron-Auftrag
+abgewehrt  Spieler entfernt den Loeschauftrag
+abgewehrt  Spieler haelt den Loeschauftrag an
+abgewehrt  Spieler liest die cron-Auftraege
+abgewehrt  Athletiktrainer plant einen cron-Auftrag
+abgewehrt  Athletiktrainer entfernt den Loeschauftrag
+abgewehrt  Athletiktrainer haelt den Loeschauftrag an
+abgewehrt  Athletiktrainer liest die cron-Auftraege
+abgewehrt  service_role plant einen cron-Auftrag
+abgewehrt  service_role entfernt den Loeschauftrag
+abgewehrt  service_role haelt den Loeschauftrag an
+abgewehrt  service_role liest die cron-Auftraege
+abgewehrt  Athletiktrainer aendert den VBG-Einwilligungstext
+geht       Admin aendert den VBG-Einwilligungstext
+abgewehrt  Physio schiebt einen Termin einem anderen unter
+geht       Physio sagt einen Termin ab
+abgewehrt  Spieler bucht bei jemandem ohne Sprechzeiten
+geht       Termin ueberlebt das Loeschen des Buchenden
+abgewehrt  Kind liest den Einwilligungslink der Eltern
+geht       Volljaehriger liest die eigene Einwilligung
+geht       Athletiktrainer liest Einwilligungen
+abgewehrt  Kind liest den Stand der Eltern-Einwilligung
+abgewehrt  Unangemeldeter legt eine erteilte Einwilligung an
+abgewehrt  Unangemeldeter setzt eine offene Einwilligung auf erteilt
+abgewehrt  Unangemeldeter loescht den Widerruf des Vereins
+abgewehrt  Unangemeldeter leert vbg_consents (TRUNCATE)
+abgewehrt  Unangemeldeter liest token
+abgewehrt  Unangemeldeter liest revoke_token
+abgewehrt  Unangemeldeter liest proof_ip
+abgewehrt  Unangemeldeter liest proof_user_agent
+abgewehrt  Unangemeldeter erfindet einen Exporteintrag
+abgewehrt  Unangemeldeter leert vbg_export_log (TRUNCATE)
+abgewehrt  Unangemeldeter liest den Stand
+abgewehrt  Athlet (eigene Zeile) legt eine erteilte Einwilligung an
+abgewehrt  Athlet (eigene Zeile) setzt eine offene Einwilligung auf erteilt
+abgewehrt  Athlet (eigene Zeile) loescht den Widerruf des Vereins
+!!! OFFEN  Athlet (eigene Zeile) leert vbg_consents (TRUNCATE) (1 Zeilen)
+!!! OFFEN  Athlet (eigene Zeile) liest token (2 Zeilen)
+!!! OFFEN  Athlet (eigene Zeile) liest revoke_token (2 Zeilen)
+!!! OFFEN  Athlet (eigene Zeile) liest proof_ip (2 Zeilen)
+!!! OFFEN  Athlet (eigene Zeile) liest proof_user_agent (2 Zeilen)
+!!! OFFEN  Athlet (eigene Zeile) erfindet einen Exporteintrag (1 Zeilen)
+!!! OFFEN  Athlet (eigene Zeile) leert vbg_export_log (TRUNCATE) (1 Zeilen)
+wie bisher Athlet (eigene Zeile) liest Stand und Datum (2)
+!!! OFFEN  Trainer legt eine erteilte Einwilligung an (1 Zeilen)
+!!! OFFEN  Trainer setzt eine offene Einwilligung auf erteilt (1 Zeilen)
+!!! OFFEN  Trainer loescht den Widerruf des Vereins (1 Zeilen)
+!!! OFFEN  Trainer leert vbg_consents (TRUNCATE) (1 Zeilen)
+!!! OFFEN  Trainer liest token (2 Zeilen)
+!!! OFFEN  Trainer liest revoke_token (2 Zeilen)
+!!! OFFEN  Trainer liest proof_ip (2 Zeilen)
+!!! OFFEN  Trainer liest proof_user_agent (2 Zeilen)
+!!! OFFEN  Trainer erfindet einen Exporteintrag (1 Zeilen)
+!!! OFFEN  Trainer leert vbg_export_log (TRUNCATE) (1 Zeilen)
+wie bisher Trainer liest Stand und Datum (2)
+!!! OFFEN  Athletiktrainer legt eine erteilte Einwilligung an (1 Zeilen)
+!!! OFFEN  Athletiktrainer setzt eine offene Einwilligung auf erteilt (1 Zeilen)
+!!! OFFEN  Athletiktrainer loescht den Widerruf des Vereins (1 Zeilen)
+!!! OFFEN  Athletiktrainer leert vbg_consents (TRUNCATE) (1 Zeilen)
+!!! OFFEN  Athletiktrainer liest token (2 Zeilen)
+!!! OFFEN  Athletiktrainer liest revoke_token (2 Zeilen)
+!!! OFFEN  Athletiktrainer liest proof_ip (2 Zeilen)
+!!! OFFEN  Athletiktrainer liest proof_user_agent (2 Zeilen)
+!!! OFFEN  Athletiktrainer erfindet einen Exporteintrag (1 Zeilen)
+!!! OFFEN  Athletiktrainer leert vbg_export_log (TRUNCATE) (1 Zeilen)
+wie bisher Athletiktrainer liest Stand und Datum (2)
+abgewehrt  Athletiktrainer nur ueber profiles.team_id legt eine erteilte Einwilligung an
+abgewehrt  Athletiktrainer nur ueber profiles.team_id setzt eine offene Einwilligung auf erteilt
+abgewehrt  Athletiktrainer nur ueber profiles.team_id loescht den Widerruf des Vereins
+!!! OFFEN  Athletiktrainer nur ueber profiles.team_id leert vbg_consents (TRUNCATE) (1 Zeilen)
+abgewehrt  Athletiktrainer nur ueber profiles.team_id liest token
+abgewehrt  Athletiktrainer nur ueber profiles.team_id liest revoke_token
+abgewehrt  Athletiktrainer nur ueber profiles.team_id liest proof_ip
+abgewehrt  Athletiktrainer nur ueber profiles.team_id liest proof_user_agent
+!!! OFFEN  Athletiktrainer nur ueber profiles.team_id erfindet einen Exporteintrag (1 Zeilen)
+!!! OFFEN  Athletiktrainer nur ueber profiles.team_id leert vbg_export_log (TRUNCATE) (1 Zeilen)
+wie bisher Athletiktrainer nur ueber profiles.team_id liest Stand und Datum (0)
+!!! OFFEN  Physio legt eine erteilte Einwilligung an (1 Zeilen)
+!!! OFFEN  Physio setzt eine offene Einwilligung auf erteilt (1 Zeilen)
+!!! OFFEN  Physio loescht den Widerruf des Vereins (1 Zeilen)
+!!! OFFEN  Physio leert vbg_consents (TRUNCATE) (1 Zeilen)
+!!! OFFEN  Physio liest token (2 Zeilen)
+!!! OFFEN  Physio liest revoke_token (2 Zeilen)
+!!! OFFEN  Physio liest proof_ip (2 Zeilen)
+!!! OFFEN  Physio liest proof_user_agent (2 Zeilen)
+!!! OFFEN  Physio erfindet einen Exporteintrag (1 Zeilen)
+!!! OFFEN  Physio leert vbg_export_log (TRUNCATE) (1 Zeilen)
+wie bisher Physio liest Stand und Datum (2)
+!!! OFFEN  Admin legt eine erteilte Einwilligung an (1 Zeilen)
+!!! OFFEN  Admin setzt eine offene Einwilligung auf erteilt (1 Zeilen)
+!!! OFFEN  Admin loescht den Widerruf des Vereins (1 Zeilen)
+!!! OFFEN  Admin leert vbg_consents (TRUNCATE) (1 Zeilen)
+!!! OFFEN  Admin liest token (2 Zeilen)
+!!! OFFEN  Admin liest revoke_token (2 Zeilen)
+!!! OFFEN  Admin liest proof_ip (2 Zeilen)
+!!! OFFEN  Admin liest proof_user_agent (2 Zeilen)
+!!! OFFEN  Admin erfindet einen Exporteintrag (1 Zeilen)
+!!! OFFEN  Admin leert vbg_export_log (TRUNCATE) (1 Zeilen)
+wie bisher Admin liest Stand und Datum (2)
+wie bisher Athletiktrainer liest die 11 Sicht-Spalten der VBG-Seite (2)
+geht       service_role liest den Link
+geht       service_role legt eine Anfrage an
+geht       service_role traegt die Unterschrift ein
+geht       service_role loescht eine Einwilligung
+geht       service_role schreibt einen Exporteintrag
+!!! OFFEN  Athletiktrainer liest eine spaeter angelegte Spalte (2 Zeilen)
+!!! OFFEN  Rechte auf vbg_consents und vbg_export_log wie 0160
+             ist:  authenticated:DELETE,authenticated:INSERT,authenticated:REFERENCES,authenticated:SELECT,authenticated:TRIGGER,authenticated:TRUNCATE,authenticated:UPDATE;authenticated:DELETE,authenticated:INSERT,authenticated:REFERENCES,authenticated:SELECT,authenticated:TRIGGER,authenticated:TRUNCATE,authenticated:UPDATE;spalten=25;gesperrt=4;schreiben=99;vbg_consents_select,vbg_consents_write,vbg_export_log_insert,vbg_export_log_select
+             soll: -;authenticated:SELECT;spalten=21;gesperrt=0;schreiben=0;vbg_consents_select,vbg_export_log_select
+geht       zustaendiger Betreuer mit Freigabe sieht Zyklusdaten
+abgewehrt  Betreuer sieht Zyklusdaten nach Mannschaftswechsel weiter
+abgewehrt  Betreuer ohne Freigabe sieht Zyklusdaten
+geht       Spielerin sieht eigene Zyklusdaten
+abgewehrt  Athletiktrainer aendert Alternativen einer fremden Mannschaft
+geht       Athletiktrainer aendert Alternativen der eigenen Mannschaft
+abgewehrt  erfundener Protokolleintrag zu fremdem Athleten
+geht       Protokolleintrag zum eigenen Athleten
+abgewehrt  Registrierung mit role=admin
+abgewehrt  Registrierung mit role=admin in app_metadata
+abgewehrt  Registrierung als Athletiktrainer (0140)
+abgewehrt  Unangemeldeter liest profiles
+abgewehrt  Unangemeldeter liest wellness_entries
+abgewehrt  Unangemeldeter liest hrv_entries
+abgewehrt  Unangemeldeter liest injuries
+abgewehrt  Unangemeldeter liest pain_reports
+abgewehrt  Unangemeldeter liest physio_sessions
+abgewehrt  Unangemeldeter liest diagnostics
+abgewehrt  Unangemeldeter liest daily_loads
+abgewehrt  Unangemeldeter liest cycle_checkins
+abgewehrt  Unangemeldeter liest cycle_settings
+abgewehrt  Unangemeldeter liest anamnesis_records
+abgewehrt  Unangemeldeter liest injury_notes
+abgewehrt  Unangemeldeter liest vbg_consents
+abgewehrt  Spieler liest fremde wellness_entries
+abgewehrt  Trainer liest wellness_entries fremder Mannschaften
+abgewehrt  Spieler liest fremde hrv_entries
+abgewehrt  Trainer liest hrv_entries fremder Mannschaften
+abgewehrt  Spieler liest fremde diagnostics
+abgewehrt  Trainer liest diagnostics fremder Mannschaften
+abgewehrt  Spieler liest fremde daily_loads
+abgewehrt  Trainer liest daily_loads fremder Mannschaften
+abgewehrt  Spieler liest fremde cycle_checkins
+abgewehrt  Trainer liest cycle_checkins fremder Mannschaften
+abgewehrt  Spieler liest fremde pain_reports
+abgewehrt  Trainer liest pain_reports fremder Mannschaften
+abgewehrt  Spieler liest fremde training_plans
+abgewehrt  Trainer liest training_plans fremder Mannschaften
+abgewehrt  Spieler liest fremde estimated_1rm
+abgewehrt  Trainer liest estimated_1rm fremder Mannschaften
+abgewehrt  Spieler liest fremde training_sessions
+abgewehrt  Trainer liest training_sessions fremder Mannschaften
+abgewehrt  Spieler liest fremde training_logs
+abgewehrt  Trainer liest training_logs fremder Mannschaften
+abgewehrt  Spieler liest fremde cmj_tests
+abgewehrt  Trainer liest cmj_tests fremder Mannschaften
+abgewehrt  Spieler liest fremde submax_hr_tests
+abgewehrt  Trainer liest submax_hr_tests fremder Mannschaften
+abgewehrt  Spieler liest fremde load_entries
+abgewehrt  Trainer liest load_entries fremder Mannschaften
+geht       Trainer liest Wellness der eigenen Mannschaft
+abgewehrt  Spieler liest eigene load_entries
+geht       Athletiktrainer liest load_entries betreuter Spieler
+geht       Athletiktrainer darf einen Trainingstag seines Athleten loeschen
+geht       Athletiktrainer: darf den Tag loeschen und sieht Saetze, Einheit, Notiz
+geht       Trainer: darf den Tag nicht loeschen
+geht       Admin darf einen Trainingstag seines Athleten loeschen
+geht       Admin: darf den Tag loeschen und sieht Saetze, Einheit, Notiz
+abgewehrt  Physio loescht einen Trainingstag eines betreuten Athleten
+geht       Physio: darf den Tag nicht loeschen
+geht       Spieler (eigener Tag): darf den Tag nicht loeschen
+abgewehrt  Physio: training_plans anlegen
+geht       Athletiktrainer: training_plans anlegen
+abgewehrt  Physio: training_plans aendern
+geht       Athletiktrainer: training_plans aendern
+abgewehrt  Physio: training_plans loeschen
+geht       Athletiktrainer: training_plans loeschen
+abgewehrt  Physio: training_days anlegen
+geht       Athletiktrainer: training_days anlegen
+abgewehrt  Physio: training_days aendern
+geht       Athletiktrainer: training_days aendern
+abgewehrt  Physio: training_days loeschen
+geht       Athletiktrainer: training_days loeschen
+abgewehrt  Physio: training_exercises anlegen
+geht       Athletiktrainer: training_exercises anlegen
+abgewehrt  Physio: training_exercises aendern
+geht       Athletiktrainer: training_exercises aendern
+abgewehrt  Physio: training_exercises loeschen
+geht       Athletiktrainer: training_exercises loeschen
+abgewehrt  Physio: training_exercise_alternatives anlegen
+geht       Athletiktrainer: training_exercise_alternatives anlegen
+abgewehrt  Physio: training_exercise_alternatives aendern
+geht       Athletiktrainer: training_exercise_alternatives aendern
+abgewehrt  Physio: training_exercise_alternatives loeschen
+geht       Athletiktrainer: training_exercise_alternatives loeschen
+abgewehrt  Physio: training_logs anlegen
+geht       Athletiktrainer: training_logs anlegen
+abgewehrt  Physio: training_logs aendern
+geht       Athletiktrainer: training_logs aendern
+abgewehrt  Physio: training_logs loeschen
+geht       Athletiktrainer: training_logs loeschen
+abgewehrt  Physio: training_notes anlegen
+geht       Athletiktrainer: training_notes anlegen
+abgewehrt  Physio: training_notes aendern
+geht       Athletiktrainer: training_notes aendern
+abgewehrt  Physio: training_notes loeschen
+geht       Athletiktrainer: training_notes loeschen
+abgewehrt  Physio: training_sessions anlegen
+geht       Athletiktrainer: training_sessions anlegen
+abgewehrt  Physio: training_sessions aendern
+geht       Athletiktrainer: training_sessions aendern
+abgewehrt  Physio: training_sessions loeschen
+geht       Athletiktrainer: training_sessions loeschen
+abgewehrt  Physio: exercise_selections anlegen
+geht       Athletiktrainer: exercise_selections anlegen
+abgewehrt  Physio: exercise_selections aendern
+geht       Athletiktrainer: exercise_selections aendern
+abgewehrt  Physio: exercise_selections loeschen
+geht       Athletiktrainer: exercise_selections loeschen
+abgewehrt  Physio: exercise_settings anlegen
+geht       Athletiktrainer: exercise_settings anlegen
+abgewehrt  Physio: exercise_settings aendern
+geht       Athletiktrainer: exercise_settings aendern
+abgewehrt  Physio: exercise_settings loeschen
+geht       Athletiktrainer: exercise_settings loeschen
+abgewehrt  Physio: estimated_1rm anlegen
+geht       Athletiktrainer: estimated_1rm anlegen
+abgewehrt  Physio: estimated_1rm loeschen
+geht       Athletiktrainer: estimated_1rm loeschen
+abgewehrt  Physio: diagnostics anlegen
+geht       Athletiktrainer: diagnostics anlegen
+abgewehrt  Physio: diagnostics aendern
+geht       Athletiktrainer: diagnostics aendern
+abgewehrt  Physio: diagnostics loeschen
+geht       Athletiktrainer: diagnostics loeschen
+abgewehrt  Physio: load_entries anlegen
+geht       Athletiktrainer: load_entries anlegen
+abgewehrt  Physio: load_entries aendern
+geht       Athletiktrainer: load_entries aendern
+abgewehrt  Physio: load_entries loeschen
+geht       Athletiktrainer: load_entries loeschen
+abgewehrt  Physio: training_blocks anlegen
+geht       Athletiktrainer: training_blocks anlegen
+abgewehrt  Physio: training_blocks aendern
+geht       Athletiktrainer: training_blocks aendern
+abgewehrt  Physio: training_blocks loeschen
+geht       Athletiktrainer: training_blocks loeschen
+abgewehrt  Physio: training_groups anlegen
+geht       Athletiktrainer: training_groups anlegen
+abgewehrt  Physio: training_groups aendern
+geht       Athletiktrainer: training_groups aendern
+abgewehrt  Physio: training_groups loeschen
+geht       Athletiktrainer: training_groups loeschen
+abgewehrt  Physio: group_members anlegen
+geht       Athletiktrainer: group_members anlegen
+abgewehrt  Physio: group_members aendern
+geht       Athletiktrainer: group_members aendern
+abgewehrt  Physio: group_members loeschen
+geht       Athletiktrainer: group_members loeschen
+abgewehrt  Physio: match_days anlegen
+geht       Athletiktrainer: match_days anlegen
+abgewehrt  Physio: match_days aendern
+geht       Athletiktrainer: match_days aendern
+abgewehrt  Physio: match_days loeschen
+geht       Athletiktrainer: match_days loeschen
+abgewehrt  Physio: monitoring_config anlegen
+geht       Athletiktrainer: monitoring_config anlegen
+abgewehrt  Physio: monitoring_config aendern
+geht       Athletiktrainer: monitoring_config aendern
+abgewehrt  Physio: monitoring_config loeschen
+geht       Athletiktrainer: monitoring_config loeschen
+abgewehrt  Physio: report_config anlegen
+geht       Athletiktrainer: report_config anlegen
+abgewehrt  Physio: report_config aendern
+geht       Athletiktrainer: report_config aendern
+abgewehrt  Physio: report_config loeschen
+geht       Athletiktrainer: report_config loeschen
+abgewehrt  Physio: report_notes anlegen
+geht       Athletiktrainer: report_notes anlegen
+abgewehrt  Physio: report_notes aendern
+geht       Athletiktrainer: report_notes aendern
+abgewehrt  Physio: report_notes loeschen
+geht       Athletiktrainer: report_notes loeschen
+abgewehrt  Physio: report_snapshots anlegen
+geht       Athletiktrainer: report_snapshots anlegen
+abgewehrt  Physio: report_snapshots aendern
+geht       Athletiktrainer: report_snapshots aendern
+abgewehrt  Physio: report_snapshots loeschen
+geht       Athletiktrainer: report_snapshots loeschen
+abgewehrt  Physio: team_focus_exercises anlegen
+geht       Athletiktrainer: team_focus_exercises anlegen
+abgewehrt  Physio: team_focus_exercises aendern
+geht       Athletiktrainer: team_focus_exercises aendern
+abgewehrt  Physio: team_focus_exercises loeschen
+geht       Athletiktrainer: team_focus_exercises loeschen
+abgewehrt  Physio: team_load_config anlegen
+geht       Athletiktrainer: team_load_config anlegen
+abgewehrt  Physio: team_load_config aendern
+geht       Athletiktrainer: team_load_config aendern
+abgewehrt  Physio: team_load_config loeschen
+geht       Athletiktrainer: team_load_config loeschen
+abgewehrt  Physio: tracker_name_map anlegen
+geht       Athletiktrainer: tracker_name_map anlegen
+abgewehrt  Physio: tracker_name_map aendern
+geht       Athletiktrainer: tracker_name_map aendern
+abgewehrt  Physio: tracker_name_map loeschen
+geht       Athletiktrainer: tracker_name_map loeschen
+abgewehrt  Physio: tracker_profiles anlegen
+geht       Athletiktrainer: tracker_profiles anlegen
+abgewehrt  Physio: tracker_profiles aendern
+geht       Athletiktrainer: tracker_profiles aendern
+abgewehrt  Physio: tracker_profiles loeschen
+geht       Athletiktrainer: tracker_profiles loeschen
+abgewehrt  Physio: tracker_uploads anlegen
+geht       Athletiktrainer: tracker_uploads anlegen
+abgewehrt  Physio: tracker_uploads aendern
+geht       Athletiktrainer: tracker_uploads aendern
+abgewehrt  Physio: tracker_uploads loeschen
+geht       Athletiktrainer: tracker_uploads loeschen
+abgewehrt  Physio: setze_tageswerte_einrichtung fuer seine Mannschaft
+geht       Athletiktrainer: setze_tageswerte_einrichtung
+geht       Trainer: setze_tageswerte_einrichtung fuer die eigene Mannschaft
+abgewehrt  Trainer: setze_tageswerte_einrichtung fuer eine fremde Mannschaft
+geht       Physio legt eine Akte-Notiz an
+geht       Physio traegt eine Behandlung ein
+geht       Physio legt einen Termin an
+52 von 382 Proben schlagen fehl
