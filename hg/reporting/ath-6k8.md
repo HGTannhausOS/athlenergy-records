@@ -383,6 +383,78 @@ Blocked tool calls:
 
 Runde 2 (28.12.2026, an b8ba787, quick): **concerns**, 1 h (F1-R2: ein UPDATE ohne WHERE bricht als Ganzes ab, wenn eine andere Zeile die WITH CHECK nicht besteht, und die Probe liest das als gesperrt). F2 und Zeile 0161 bestätigt. Voll: `evidence/ath-6k8/critical-2.md`. Behebung in einem kleinen Durchgang (storage 3), geprüft vom Lead, keine Runde 3.
 
+#### storage 3 (F1-R2)
+
+Lead: Diff gelesen, Vorhersage und Messung stimmen überein (28 rot, 28 vorhergesagt); behoben. ARCHITEKTUR und Fehlerarchiv vom Lead nachgezogen.
+
+## Storage report — ath-6k8 (Durchgang 3: critical Runde 2, F1-R2)
+
+Did:
+- `scripts/sicherheit/angriffe.mjs`, nur Abschnitt 10, mit dem Ersetzungsskript `p3-ersetze.mjs` geändert (5 Fragmente aus `p3-frag/`, jedes genau einmal getroffen, 1122 → 1143 Zeilen). Die Datei habe ich nie mit Edit angefasst und ab Zeile 40 nur nach Zeilenbereich gelesen. Danach kommt `ohneWo` 0 Mal vor, `schreibProbe` 5 Mal, „erst recht“ 0 Mal und „aendern (ohne WHERE)“ 0 Mal (Zählung des Skripts). `git diff --stat`: 40 Zeilen hinzu, 19 weg, nur diese Datei.
+  - `:810` `ohneWo` heißt jetzt `schreibProbe(wer, t, weg, vorher, mitWo = false)`. Mit `mitWo` hängt die Funktion `where id='R'` an den Satz. Vorprüfung (D=1, M=0), Zurücklesen als postgres und Fehlerbehandlung bleiben gleich, für beide Formen.
+  - `:847-853` Jeder Angriff „aendern“ läuft ohne und mit WHERE. Er gilt als offen, sobald eine der beiden Formen die Probezeile schreibt, und die Ausgabe nennt diese Form („geschrieben ohne/mit/ohne und mit WHERE“). Neuer Name: „… aendern (ohne und mit WHERE)“. „loeschen“ bleibt unverändert ohne WHERE. Die Zahl der Proben bleibt 741.
+  - `:701-729` Kopf: Der Satz „was mit WHERE gelingt, gelingt ohne erst recht“ ist gestrichen. Er gilt jetzt ausdrücklich nur für DELETE: keine WITH CHECK, also löschen die Zeilenregeln ohne WHERE mindestens das, was sie mit WHERE löschen. Für UPDATE steht im Kopf, was gemessen wird und warum beide Formen nötig sind: Ohne WHERE bricht der ganze Satz ab, sobald eine andere getroffene Zeile die WITH CHECK nicht besteht (K6, F1-R2). Die Form ohne WHERE misst die Schreibregel ohne die Leseregel, die Form mit WHERE die Probezeile ohne den Abbruch an fremden Zeilen. Die Erlaubt-Proben begründet der Kopf nur noch mit dem Weg der App.
+  - `:749-752` Verweis auf die Vorhersage dieses Durchgangs: `p3-vorhersage.md` in `evidence/ath-6k8/`. **Lead: diese Datei bitte dorthin kopieren**, sonst zeigt der Verweis ins Leere.
+- Migration, Rückweg und Regeln sind unverändert. Die lokale Datenbank steht wie zu Beginn bei 0165: zz-Regeln 0, Katalog gleich (siehe Evidence).
+
+Why: Ein UPDATE ohne WHERE ist bei UPDATE nicht die schwerere Form. Eine Änderungsregel, deren USING weiter ist als ihre WITH CHECK, ließ die Probe über den Abbruch an fremden Zeilen grün, obwohl die Probezeile schreibbar war. Mit WHERE kehrt die Lücke aus Runde 1 zurück: Dann misst die Probe die Leseregel. Deshalb laufen beide Formen, verknüpft mit ODER. Jede einzelne Form war schon ein Angriff, der rot werden konnte. Mit ODER ist die Probe mindestens so streng wie jede der beiden allein, und die Zahl der Proben ändert sich nicht.
+
+Interface: unverändert. Keine Tabelle, Spalte, Funktion oder Regel ist neu oder anders. Nur das Prüfwerkzeug `angriffe.mjs` misst schärfer.
+
+Evidence:
+- **Vorhersage vor jedem Lauf:** `p3-vorhersage.md`, md5 `f65526630692bc8dd9cbc0e8a0adcac4`, genommen, bevor der geänderte Abschnitt 10 oder eine Mutante lief. Die Datei ist danach unverändert. Grundlage waren die live gelesenen Regeln (`p3-regeln.sql`): Die drei Messwert-Tabellen haben `_update` mit USING = WITH CHECK = `can_enter_player(player_id)` und dieselbe Leseregel über `lesbare_spieler()`. `injury_events` hat nur `injury_events_select`. `authenticated` hat UPDATE auf allen vier Tabellen.
+- **Ohne Mutante** (`p3-angriffe-basis.txt`, `p3-angriffe-schluss.txt`, Byte für Byte gleich, `cmp` ohne Ausgabe): „OK – 741 Proben“, Exit 0, 0 rot, 15 Zeilen „aendern (ohne und mit WHERE)“ und 15 Zeilen „loeschen (ohne WHERE)“, alle „abgewehrt“. `diff` gegen `p2-angriffe-basis.txt` (Durchgang 2): Genau die 15 Namen „aendern (ohne WHERE)“ → „(ohne und mit WHERE)“ unterscheiden sich, sonst nichts.
+- **Mutanten**, live eingespielt, nacheinander mit `p3-mutanten-lauf.mjs` / `p3-mutante.mjs` (Kopien aus Durchgang 2). Vor dem ersten Lauf war der Katalog gleich dem Schluss von Durchgang 2 (498 Zeilen). Nach jeder Mutante kam die richtige Fassung zurück: md5 von `can_enter_player` wieder `bf179c83…`, zz-Regeln 0, Katalog jedes Mal GLEICH dem Stand vom Beginn. Jede rote Zeile habe ich in der Ausgabe gelesen.
+
+| Mutante | vorhergesagt | gemessen (Datei) |
+|---|---|---|
+| K6 (`K6.sql`, wörtlich: daily_loads `for update using (true) with check (can_view_player(player_id))`) | 2: Physio (ohne und mit), Trainer (staff_teams) (nur mit) | 2, genau diese, mit diesen Formen (`p3-angriffe-K6.txt`). Fremder Athletiktrainer zu Recht grün |
+| K6c (dieselbe Form auf cmj_tests) | 2: Physio (mit sicher, ohne vermutet), Trainer (staff_teams) (nur mit) | 2: Physio „geschrieben ohne und mit WHERE“, Trainer „geschrieben mit WHERE“ (`p3-angriffe-K6c.txt`) |
+| M5 | 9 wie gemessen; aendern nur ohne | 9, aendern je „geschrieben ohne WHERE“ (`p3-angriffe-M5.txt`) |
+| K5 | 6 wie gemessen; aendern Physio und Trainer ohne und mit, fremder Athletiktrainer nur ohne | 6, genau so (`p3-angriffe-K5.txt`) |
+| K2 | 9 wie gemessen; aendern ohne und mit | 9, genau so (`p3-angriffe-K2.txt`) |
+
+  Summe 28 rot, vorhergesagt 28. Jeder Lauf endete mit Exit 1 und „n von 741 Proben schlagen fehl“. Für M5, K5 und K2 habe ich keine andere Zahl vorhergesagt: Die drei waren schon über die Form ohne WHERE rot, und eine zusätzliche Form kann eine rote Probe nicht grün machen.
+- **K6 zeigt die geschlossene Achse:** Die Probe „Trainer (staff_teams): daily_loads aendern“ war unter K6 bisher grün. Jetzt ist sie rot, und zwar nur über die Form mit WHERE. Die Form ohne WHERE bricht wie von critical beschrieben ab.
+- **Schlussprüfungen ohne Mutante:**
+  - `scripts/stack-env.sh node scripts/sicherheit/angriffe.mjs`: „OK – 741 Proben“, Exit 0.
+  - `node scripts/test-migrations.mjs`: „OK – 446 Pruefungen gruen (163 Migrationen)“, Exit 0.
+  - `node scripts/check.mjs sicherheit`: „GRUEN – tsc und 1 Testskripte (13.9 s)“, Exit 0. Hinweis: `check.mjs` lässt `tsc` selbst mitlaufen („Typen … ok“); ein eigenes `tsc` habe ich nicht gestartet.
+- `node scripts/zaehle-geheimnisse.mjs` über die 7 Ausgaben `p3-angriffe-*.txt`: 0.
+- **Nicht gelaufen** (laut Auftrag oder nicht nötig): das ganze `check.mjs`, `next build`, `scripts/datenschutz/pruefe.mjs` (keine Rechteänderung), `messwerte-rechte.mjs`. Gegen PostgREST ist weiter nichts gemessen; die Probe misst die Regel, nicht die Schnittstelle.
+
+**Punkt 3: derselbe Satz an anderen Stellen**
+- `grep -rn` nach „erst recht“, „gelingt ohne“ und „schwerer zu bestehen“ über das Repo, ohne `angriffe.mjs`, `node_modules`, `.git` und `.next`. Treffer gab es nur in fremden Zusammenhängen (Testnamen in `test-*.mjs`, ein Kommentar in `src/app/admin/…/einrichtung/page.tsx`, `src/lib/address.ts`), keiner zu WHERE. In `angriffe.mjs` selbst kommt „erst recht“ nach der Änderung 0 Mal vor.
+- In den Dateien des Zweigs (`git diff --name-only 26970ec..HEAD`) steht keine Fassung des Satzes. Zwei docs-Stellen beschreiben aber den alten Stand, „aendern ohne WHERE“. Sie gehören docs, nicht storage; Vorschlag für den docs-Durchgang:
+  - `ARCHITEKTUR.md:31`: „**Ändern und Löschen der 30 Angriffe auf den vier Tabellen laufen ohne WHERE** und lesen danach die Probezeile zurück …“ → „**Die 15 Angriffe „löschen“ laufen ohne WHERE, die 15 Angriffe „ändern“ ohne und mit WHERE**; danach wird die Probezeile zurückgelesen, und „ändern“ gilt als offen, sobald eine Form sie schreibt: Ein UPDATE ohne WHERE bricht ab, sobald eine andere Zeile die WITH CHECK nicht besteht (critical Runde 2, Mutante K6, Trainer über `staff_teams` vorher grün).“ Die Zählung der Mutanten dort („Neun Mutanten … zusammen 56“) kann bleiben. Dazu käme: „in Durchgang 3 K6 und K6c dazu, je 2 rot wie vorhergesagt“.
+  - `docs/fehlerarchiv.md:277`, an den Absatz „Dasselbe noch einmal bei ath-6k8“ anhängen: „Runde 2: Die Umstellung auf ohne WHERE öffnete bei UPDATE eine neue Achse. Ein UPDATE ohne WHERE bricht als Ganzes ab, wenn eine andere Zeile die WITH CHECK nicht besteht; die Probe las das als ‚gesperrt‘. Unter K6 (`using (true) with check (can_view_player)`) blieb der Trainer über `staff_teams` grün, obwohl `UPDATE 1` mit WHERE ging. Behoben in Durchgang 3: ‚ändern‘ läuft in beiden Formen. Gegenmittel: ‚was mit WHERE gelingt, gelingt ohne erst recht‘ gilt nur für DELETE.“ Das allgemeine Gegenmittel in derselben Zeile („ein Update wird ohne Filter geprobt und zurückgelesen“) wäre dann zu ergänzen: „… und mit Filter“.
+- **Die Zeile für `evidence/ath-6k8/erwartung-vor-0165-nachtrag.md`** (nicht von mir geändert), ans Ende der Datei anzuhängen:
+
+  > Berichtigung 28.12.2026 (storage Durchgang 3, critical Runde 2 F1-R2): Der Satz „Trifft ein Angriff ohne WHERE die Probezeile nicht, trifft er sie mit WHERE erst recht nicht“ im Abschnitt „Warum gemischt“ stimmt nur für DELETE; ein UPDATE ohne WHERE bricht als Ganzes ab, sobald eine andere getroffene Zeile die WITH CHECK nicht besteht (Mutante K6: Trainer (staff_teams) grün, mit WHERE UPDATE 1). Seit Durchgang 3 läuft jeder Angriff „aendern“ ohne und mit WHERE und gilt als offen, sobald eine Form die Probezeile schreibt; Vorhersage vor dem Lauf in p3-vorhersage.md, gemessen K6 2, K6c 2, M5 9, K5 6, K2 9 wie vorhergesagt.
+
+**Derselbe Fehler an anderer Stelle** (conventions B: dieselbe Form anderswo suchen): Abschnitt 11, `aendereNotiz` (`angriffe.mjs:985-1003` nach der Änderung, vorher `:964-982`; 14 + 2 + 1 + 4 = 21 Zeilen mehr davor), probt „injury_notes aendern“ nur ohne WHERE. Damit hat Abschnitt 11 dieselbe offene Achse. Erreichbar ist heute nichts: `injury_notes_update` hat live USING = WITH CHECK = `exists (… can_treat_player(i.player_id))` (gelesen mit `p3-notiz-regeln.sql`). Nicht behoben, weil die Stelle außerhalb dieses Diffs liegt (ath-yjo.2, schon in `entwicklung`) und weil der Auftrag nur Abschnitt 10 nennt. Vorschlag für eine Befund-Bead:
+  - Files: `scripts/sicherheit/angriffe.mjs`
+  - Behauptung: Die Angriffe „injury_notes aendern“ in Abschnitt 11 laufen nur ohne WHERE und bleiben grün bei einer Änderungsregel, deren USING weiter ist als ihre WITH CHECK.
+  - Quelle: ath-6k8, storage Durchgang 3, nach critical Runde 2 F1-R2; 28.12.2026
+  - Class: h, weil die lebende Regel USING = WITH CHECK hat
+  - Size: S
+  - group: angriffe-proben
+
+Questions raised: keine. Datenschutz: Die Proben laufen nur in zurückgerollten Transaktionen bzw. mit live eingespielten Mutanten, die wieder entfernt sind. Kein Gesundheitswert steht in einer Ausgabe; die Ausgaben enthalten nur Probennamen.
+
+Blockers: keine.
+
+Blocked tool calls: keine.
+
+Artefakte (Scratch `/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-6k8/storage/`, vom Lead in die Records zu kopieren, mindestens die erste Zeile):
+- `p3-vorhersage.md` (Verweis darauf im Kopf von `angriffe.mjs`);
+- `p3-mutante.mjs`, `p3-mutanten-lauf.mjs`, `p3-sql.mjs`, `p3-regeln.sql`, `p3-notiz-regeln.sql`;
+- Ausgaben `p3-angriffe-{K6,K6c,M5,K5,K2,basis,schluss}.txt` (Geheimniszählung 0);
+- Werkzeug `p3-ersetze.mjs` und `p3-frag/` (nur Text aus Abschnitt 10, ohne den Kopf der Datei).
+- `p3-katalog-*.txt` sind Fingerabdrücke und müssen nicht in die Records.
+
+Ich habe keine Datei gelöscht. Übrig im Worktree ist nur die Änderung an `scripts/sicherheit/angriffe.mjs` (`git status --short`: ` M scripts/sicherheit/angriffe.mjs`).
+
 ### Documentation
 
 Lead: in `gesundheitsdaten.md` die Begründung zu ath-w9v berichtigt (Abfrage 3 statt Trainer-Zuordnung).

@@ -161,3 +161,5 @@ von storage).
 - Nicht neu gemessen: die Vorhersage „am Stand 0161: 28 rot“ (Abschnitt 1).
   Ohne WHERE aendert sich dort nichts (der fremde Athletiktrainer hat ohne
   Zuordnung kein can_coach_player); das ist gelesen, nicht gemessen.
+
+Berichtigung 28.12.2026 (storage Durchgang 3, critical Runde 2 F1-R2): Der Satz „Trifft ein Angriff ohne WHERE die Probezeile nicht, trifft er sie mit WHERE erst recht nicht“ im Abschnitt „Warum gemischt“ stimmt nur für DELETE; ein UPDATE ohne WHERE bricht als Ganzes ab, sobald eine andere getroffene Zeile die WITH CHECK nicht besteht (Mutante K6: Trainer (staff_teams) grün, mit WHERE UPDATE 1). Seit Durchgang 3 läuft jeder Angriff „aendern“ ohne und mit WHERE und gilt als offen, sobald eine Form die Probezeile schreibt; Vorhersage vor dem Lauf in p3-vorhersage.md, gemessen K6 2, K6c 2, M5 9, K5 6, K2 9 wie vorhergesagt.
