@@ -450,4 +450,15 @@ Questions raised: Der Critical-Bericht Runde 3 nennt eine ältere Beobachtung (`
 Blocked tool calls: none
 
 ### CI (lokaler Ersatz, GitHub startet keine Laeufe)
-- 28.12.2026: tsc gruen und 129 Testskripte in drei Teilen, 0 rot, am Arbeitsstand vor einer reinen Wortberichtigung in ARCHITEKTUR.md; die vier Tests, die Dokumente lesen, danach erneut gruen; `next build` Ausgang 0 an 2151d51. Browser-Messung steht aus.
+- 28.12.2026: tsc gruen und 129 Testskripte in drei Teilen, 0 rot, am Arbeitsstand vor einer reinen Wortberichtigung in ARCHITEKTUR.md; die vier Tests, die Dokumente lesen, danach erneut gruen; `next build` Ausgang 0 an 2151d51.
+
+### Browser-Messung des Leads (28.12.2026, 2151d51, Produktionsbau, Demo-Daten)
+Skripte: `evidence/ath-laz.1/browser-betreuer.mjs` (iPad quer), `browser-athlet.mjs` (393x852). Alle Erwartungen getroffen.
+1. Seite kennt 30, inzwischen 60, Seite aendert nur die Anstrengung: 60 / RPE 7, Meldung „Die Dauer wurde inzwischen geändert; die neuere Fassung bleibt.“; zweites Speichern 60 / RPE 8.
+2. Beide aendern die Dauer: Seite gilt (45), Meldung „auch eingetragen; deine Fassung gilt“.
+3. Dauer geleert, inzwischen Anstrengung gespeichert: abgelehnt mit Satz, Datenbank unveraendert.
+4. Waehrend des Speicherns Anstrengung 7 getippt: „Training gespeichert.“ und „Ungespeicherte Eingaben“ untereinander; spaeter 45 von anderer Seite, wieder geoeffnet: 45 und 7; gespeichert 45 / RPE 7, nichts mehr offen.
+5. Entwurf ohne Ausgangswerte neben gespeicherter Dauer: das Gespeicherte (60) gilt.
+6. Athlet, Vorschlag der Uhr 25, inzwischen 60 eingetragen: 60 bleibt, Satz „Die Dauer aus der Uhr wurde nicht übernommen; die gespeicherte bleibt.“, „Weiter“ statt Selbstlauf.
+7. Athlet tippt waehrend „Speichern …“ von 7 auf 8 um: 45 / RPE 8, Abschluss mit Hinweis.
+Nicht gemessen: Wechsel zwischen zwei Einheiten auf derselben Seite (nur Test und Lesen), Safari auf einem echten iPhone.
