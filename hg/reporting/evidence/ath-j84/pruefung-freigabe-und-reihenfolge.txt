@@ -1,0 +1,21 @@
+== A: Betreuer mit bestehender Zyklus-Freigabe loeschen (heutige Schluessel, 0133 da)
+Paar gefunden: 1
+Freigaben: 1
+Loeschen lief durch, Profil noch da: 0
+== B: Reihenfolge der Ausloeser auf profiles fuer akte_access_log, heute
+RI_ConstraintTrigger_a_18252 | akte_access_log_actor_id_fkey | c
+RI_ConstraintTrigger_a_18253 | akte_access_log_actor_id_fkey | c
+RI_ConstraintTrigger_a_18257 | akte_access_log_player_id_fkey | c
+RI_ConstraintTrigger_a_18258 | akte_access_log_player_id_fkey | c
+== C: Athlet ist selbst Akteur; actor_id auf NO ACTION, Schluessel actor NACH player angelegt
+C geloescht, Profil noch da: 0
+== D: wie C, aber player_id danach neu angelegt (Pruefung sortiert VOR der Kaskade)
+ERROR:  update or delete on table "profiles" violates foreign key constraint "akte_access_log_actor_id_fkey" on table "akte_access_log"
+ERROR:  current transaction is aborted, commands ignored until end of transaction block
+== E: wie D, actor_id deferrable initially deferred, am Ende erzwungen
+E geloescht, Profil noch da: 0
+== F: Betreuer als Akteur an fremder Akte, deferred: muss am Ende scheitern
+ERROR:  update or delete on table "profiles" violates foreign key constraint "injuries_created_by_fkey" on table "injuries"
+ERROR:  current transaction is aborted, commands ignored until end of transaction block
+== Stand danach (muss gleich bleiben)
+Profile 86, Protokoll 0, Freigaben 7

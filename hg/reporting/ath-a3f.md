@@ -425,3 +425,89 @@ Questions raised:
 Blockers: none
 
 Blocked tool calls: none
+
+
+## Critical review — ath-a3f (mit ath-d1v, ath-4ln)
+Reviewing: diff 22efd93..0845843 (nur die Fixes aus Runde 1), depth deep, round 2
+Verdict: pass
+
+Kurz: Befund a ist geschlossen. Trainer, Athletiktrainer, Physio und Admin legen keinen Schmerzbericht und keinen Reha-Haken mehr an, weder an fremder Verletzung noch ohne Verletzung, und ändern auch keine alte eigene Zeile. Der Athlet speichert per Upsert wie die App, den ersten und den zweiten am selben Tag (live, alle Rollen, zurückgerollt). Das Briefing zählt nur Haken des Athleten. Der Test wird dabei an der richtigen Prüfung rot. In Abschnitt 11 von angriffe.mjs werden C1 und C3 jetzt rot, ebenso zwei eigene Mutanten, jeweils genau wie vorhergesagt. Die Proben, die das DELETE-Recht zurückgeben, hinterlassen den Katalog byte-gleich. Kopf, Rückweg und Fahrplan sind nachgerechnet. Es bleiben nur Befunde der Klasse h: Fehlalarme und Lücken der statischen Prüfung (neue Formen) und ein unvollständiger Satz zur Abfrage 4.
+
+Findings:
+  - scripts/test-akte-schreibwege.mjs:298-304 — Problem: Die Suche nach `.from(` überspringt keine Kommentare, und für „Befehl dahinter“ muss die nächste Methode direkt folgen. Daraus folgen zwei **Fehlalarme auf heilem Code**, beide laut (rot) und mit irreführender Meldung. G1: Zwischen `.from("injuries")` und `.select("id")` steht ein Kommentar; das meldet „ohne Befehl dahinter (Builder in einer Variablen …)“. G2: Ein Kommentar erwähnt `supabase.from("injuries").delete()`; das meldet „injuries .delete() braucht DELETE“. · Trigger: Ein Entwickler kommentiert eine Abfragekette oder beschreibt den alten Weg im Kommentar. Der Test ist rot, und die Meldung zeigt nicht auf den Kommentar. · Fix: In `schreiber()` Kommentare und Strings vor der Suche ausblenden (gleiche Länge, `ueberspringe()` gibt es schon). Beim Blick auf die Methode Kommentare überspringen. Dazu je ein heiler Selbsttestfall. · Owner: storage · Class: h — Robustheit eines Prüfwerkzeugs. Heute nicht ausgelöst: echter Lauf grün, 33 Aufrufe; laut, nicht still. · In diff: yes
+  - scripts/test-akte-schreibwege.mjs:258-286, 183-214 — Problem: Vier weitere Formen, in denen die App verbotene Spalten schreibt oder `created_by` weglässt, bleiben **still grün**. Gemessen auf einer Kopie mit eigenen Dateien:
+    - X1: `patch.text += …` (zusammengesetzte Zuweisung; das Muster verlangt `=` direkt nach dem Namen);
+    - X2: Ein Parameter `payload` verdeckt eine `const payload` mit `created_by` weiter oben in der Datei. Gelesen wird die Konstante;
+    - X3: berechneter Schlüssel im Literal, `{ read_at, read_by, ["text"]: … }`. `schluessel()` übergeht ihn;
+    - X4: Die Nutzlast wird in einer Funktion verändert, `fuelle(patch)`.
+
+    Das sind andere Formen als F1–F7 aus Runde 1; der Kopf (WAS ER NICHT SIEHT) nennt sie nicht. · Trigger: Eine neue Funktion schreibt `injury_notes` oder legt eine Zeile in einer dieser Formen an. Der Test bleibt grün; scheitern würde es erst an der Datenbank (0166 sperrt es dort, angriffe.mjs misst das). · Fix: Kleinste Form: X1 (`[+\-*/?|&]*=` statt `=`), X3 (Schlüssel `[...]` im Literal als „berechnet“ werten) und X2/X4 (Parameter gleichen Namens bzw. Aufruf mit der Variablen als Argument zwischen Definition und Aufruf: „nicht lesbar“) im Kopf unter WAS ER NICHT SIEHT nennen oder erkennen. Ein echter Parser wäre Größe M (storage hat ihn schon als h vorgeschlagen). · Owner: storage · Class: h — Prüfwerkzeug ohne Zähne für Formen, die heute in `src` nicht vorkommen. Die Datenbank sperrt die Wirkung selbst. · In diff: yes
+  - supabase/migrations/0166_akte_nur_was_die_app_anbietet.sql:364-372 (gleich docs/grosses-update.md:3383-3391) — Problem: Die Erklärung zu `subjekt_kein_athlet` > 0 nennt zwei Ursachen: Ein Betreuer hat für sich eingetragen, oder vor 0166 ein Behandelnder für so ein Konto. Es fehlt eine dritte: Das Konto war **Athlet, als es eintrug, und hat seitdem eine andere Rolle**. Abfrage 4 liest die Rolle von heute. Gemessen, zurückgerollt: Ein Athlet, dessen Rolle auf trainer gesetzt wird, ändert danach seine eigene Zeile nicht mehr (`ok 0`). Seine Zeilen zählen in Abfrage 4 als `subjekt_kein_athlet`. · Trigger: Ein ehemaliger Spieler arbeitet heute als Trainer oder Athletiktrainer. HG liest die Zeilen als Missbrauch und löscht per SQL echte Schmerzangaben dieses Menschen aus seiner Zeit als Athlet. Ob es so ein Konto in der echten Datenbank gibt, ist eine Vermutung, ich kann sie nicht prüfen. · Fix: Im Kopf und im Fahrplan je einen Halbsatz ergänzen: „… oder das Konto war beim Eintragen Athlet und hat heute eine andere Rolle (Rolle geändert); dann sind es seine eigenen Angaben.“ · Owner: storage · Class: h — Wortlaut einer Abfrage-Erklärung; gelöscht wird nur auf HGs ausdrückliche Entscheidung. · In diff: yes
+  - supabase/migrations/0166_akte_nur_was_die_app_anbietet.sql:213-220 (LAUFZEIT) — Problem: Die Differenzen sind aus den schon gerundeten Werten gebildet. Mit den Rohwerten aus `d2-kosten.txt` (Ausführungszeit minus Auslöserzeiten) ergeben sich 4,5 und 11,2 statt 4,4 und 11,1 ms, 28,7 statt 28,6 ms und 19,2 statt 19,1 ms. „Im Rauschen“ stützt ein einziger Lauf ohne Rolle nur schwach: Alle vier Differenzen sind positiv. Was trägt, ist der Plan: InitPlan mit `loops=1` und die Obergrenze 0,0057 ms je Zeile. · Trigger: keiner im Betrieb; eine Zahl im Kommentar ist eine Zusage. · Fix: Rohwerte nennen oder „aus gerundeten Werten“ dazuschreiben. „Im Rauschen“ durch „höchstens 0,006 ms je Zeile, Rollenfrage einmal je Abfrage (loops=1)“ ersetzen. · Owner: storage · Class: h — Wortlaut, die Aussage (kein Preis je Zeile) bleibt richtig. · In diff: yes
+  - Bericht storage Durchgang 2, Why (nicht im Diff) — Problem: „in 13 vorhandenen Regeln inline über `profiles me`“. Live gezählt sind es 11 Regeln außerhalb von `pain_reports`/`rehab_plan_checks` mit `FROM profiles` und `.role)::text`: match_days, monitoring_config, report_config, report_notes, report_snapshots, team_focus_exercises, team_load_config, tracker_name_map, tracker_profiles, tracker_uploads, training_absences. Mit den vier neuen sind es 15. Der Kopf von 0166 sagt nur „u. a.“ und stimmt. · Trigger: — · Fix: Zahl im Bericht berichtigen oder ihre Zählweise nennen. · Owner: storage (Bericht) · Class: h — Zahl in einem Bericht, ohne Wirkung auf Code. · In diff: no
+
+Class closed (je Kontrolle aus Runde 1):
+  - **0166, vier Regeln Schmerzbericht/Haken (Befund a): Klasse geschlossen.** Jede Rolle gemessen, Upsert erster und zweiter am Tag, Rollenwechsel und `staff_teams`-Zeile verhalten sich wie die Regel sagt.
+  - **load.ts + test-briefing-load.mjs: geschlossen für die Achse des Befunds (`player_id`).** Kein Leser übersehen. Offen, aber nicht Teil des Befunds: Den `injury_id`-Filter derselben Abfrage hält der Test nicht (Mutante B6 bleibt grün).
+  - **angriffe.mjs Abschnitt 11 (C1, C3): geschlossen.** C1, C3, C5, C6 rot wie vorhergesagt; Katalog nach allen Läufen byte-gleich.
+  - **test-akte-schreibwege.mjs: F1–F6 geschlossen.** Offen sind F7 (benannt im Kopf), die Fehlalarme G1/G2 (Kommentare) und die stillen Formen X1–X4 (Befunde h oben).
+  - **Kopf 0166, Rückweg, Fahrplan:** Zahlen und Abfragen stimmen. Offen sind nur zwei Sätze zum Wortlaut (h oben).
+
+Evidence:
+  - **Befund a, Probe aus Runde 1 mit jeder Rolle** (`r2-rollen.sql`, `r2-rollen-b.sql`, je eine Transaktion, zurückgerollt; Vorhersage im Dateikopf, alles getroffen). Konten: Athlet A mit offener Verletzung, Athlet B derselben Mannschaft, Trainer, Athletiktrainer (5 `staff_teams`-Zeilen), Physio (5), Admin.
+    - T, AT, PH, ADM je: Schmerz an der Verletzung von A, Schmerz ohne Verletzung, Schmerz als Upsert, Haken, Haken als Upsert → alle `ERR 42501`. Eine schon vorhandene eigene Zeile (als postgres angelegt, wie aus der Zeit vor 0166) ändern → `ok 0`, Haken ebenso. Upsert auf diese Zeile → `ERR 42501`. Wirkung als postgres: 0 geänderte Zeilen.
+    - A: Schmerz-Upsert an einem Tag ohne Zeile: zuerst `ok 1`, dann 1 Zeile mit pain 2.0; der zweite `ok 1`, weiter 1 Zeile, pain 6.0. Am Tag mit einer Demo-Zeile (heute) ebenso, Ergebnis „1 Zeilen, pain 7.0/zweiter“. Haken-Upsert zweimal `ok 1`, 1 Zeile.
+    - B legt Schmerz oder Haken für A an → `ERR 42501`. A schreibt die eigene Zeile B zu → `ERR 42501` (WITH CHECK).
+    - A mit `staff_teams`-Zeile seiner Mannschaft: eigener Upsert weiter `ok 1`; für B anlegen → `ERR 42501`.
+    - Rollenwechsel (als postgres): A wird trainer → Upsert `ERR 42501`, Haken `ERR 42501`, eigene Zeile ändern `ok 0`. T wird player → T legt für sich an, ohne Verletzung und an der Verletzung von A → `ok 1`. Die Regel fragt also die Rolle von jetzt. Das zweite ist der benannte Rest P9 (Athlet an fremder Verletzung); das Briefing zählt es nicht mehr.
+    - B setzt seine eigene Rolle → `ERR 42501`. Dazu gelesen: `authenticated` hat auf `profiles.role` nur INSERT, SELECT und REFERENCES, kein UPDATE. Den Rollenwechsel kann also nur der Dienstzugang auslösen.
+  - **Briefing:** Diff von `load.ts` gelesen. Leser in `src` mit `grep -rn "rehab_plan_checks\|pain_reports" src`: genau 7 Treffer, wie im backend-Bericht. Weitere Treffer zu `plan_checks|pain_report|painReport|adherence` liegen nur in Komponenten, die Werte des Laders oder von `akteData` (filtert nach `player_id`) übernehmen. In der Datenbank liest keine Funktion, keine Sicht und keine materialisierte Sicht die beiden Tabellen (0 Treffer in `pg_proc`, `pg_views`, `pg_matviews`).
+    - `node scripts/check.mjs briefing-load` → „GRUEN – tsc und 1 Testskripte (34.4 s)“.
+    - Mutanten in der Kopie (`r2-mutanten-briefing.mjs`, Vorhersage im Kopf, alle getroffen):
+      - B1 (Filter weg): rot, „FAIL A. Therapietreue …“ und C;
+      - B3 (`.neq`): rot, A und C;
+      - B4 (Schmerz-Filter weg): rot, „FAIL B. Schmerz nur vom Athleten“ und C;
+      - B5 (`injury_id` doppelt statt `player_id`): rot, A und C;
+      - B2 (`openInj.player_id`, gleichwertig): rot nur über C „Ersetzung greift nicht“, ein lauter Fehlalarm bei einem gleichwertigen Umbau, so angesagt;
+      - B6 (`injury_id`-Filter weg): grün, siehe Class closed.
+
+      Bei jeder roten Mutante ist die gemeinte Prüfung (A bzw. B) rot, nicht nur C.
+  - **angriffe.mjs Abschnitt 11:** Diff in eine Datei im Scratch-Ordner geschrieben, zuerst nur die Hunk-Köpfe gelesen (alle ab Zeile 892), dann den Diff und die Zeilen 884–1143 gelesen.
+    - Basislauf: „OK – 924 Proben“, darin 42 Proben „nur die Regel“ und die 18 neuen Proben zu Schmerzbericht und Haken (Zeilen 844–861), alle „abgewehrt“.
+    - C1 (Runde 1, unverändert): „5 von 924“. Rot sind die vier Betreuer bei „eigene Zeile in pain_reports aendern“ (C1 nimmt auch USING die Rolle) und „Athlet ohne Zuordnung: … pB zuschreiben, geschrieben ohne WHERE“.
+    - C3: „42 von 924“, genau die 42 Proben „nur die Regel“, 6 Konten × 7 Tabellen.
+    - Eigene C5 (Haken-UPDATE: WITH CHECK nur die Rolle, ohne Bindung an `player_id`): vorhergesagt 1, gemessen „1 von 924“, „… rehab_plan_checks pB zuschreiben“.
+    - Eigene C6 (Schmerz-INSERT: „keine staff_teams-Zeile“ statt „Rolle player“): vorhergesagt 2, gemessen „2 von 924“, Trainer und Admin „Schmerzbericht fuer sich … anlegen“.
+    - **Zustand unverändert:** Katalog (Tabellen- und Spaltenrechte aller Tabellen in `public`, alle Regeln, Zeilenzahlen der 15 Tabellen und von `staff_teams` und `profiles`, 519 Zeilen) vor den fünf Läufen und danach: `cmp` ohne Ausgabe. `authenticated` hat auf den sieben Tabellen weiter kein `d` (`arwDxtm`, bei `injury_notes` `arDxtm`). Das `grant delete` in der Probe läuft innerhalb von `begin … rollback`; `wirkung()` rollt auch die Vorprobe zurück.
+  - **test-akte-schreibwege.mjs:** ganz gelesen.
+    - Echter Lauf: „OK – 29 Pruefungen gruen“, 33 Aufrufe mit Nutzerzugang (insert 14, update 9, delete 8, upsert 2).
+    - Auf einer Kopie (rsync ohne node_modules, .git, .next, .lokal und env-Dateien; node_modules verlinkt) mit `critical-faelle.ts` und `critical-helfer.ts` aus Runde 1: gemeldet F1 (Zeile 6), F4 (27), F5 (30), F2 (16, `created_by` fehlt), F3 (23, `text`) und F6 (33). F7 nicht, wie im Kopf angesagt.
+    - Eigene Fälle in `kopie/src/r2/`: G1 und G2 gemeldet (Fehlalarme), G3 still (Nutzlast im äußeren Block, Template ohne `${}`, heil), X1–X4 still (Lücken). Vorhersagen in den Dateien, alle getroffen.
+    - Die neue Rollenbedingung erzeugt keinen Fehlalarm. Das Muster für `bindet` liest aus der Anlegeregel nur `player_id`, nicht `me.id`.
+  - **Kopf 0166, Rückweg, Fahrplan:**
+    - Diff von Migration, Rückweg und Fahrplan ganz gelesen. Die vier Regeltexte in `nachher` (Vorprüfung, Selbstprüfung, Rückweg) entsprechen `pg_policies` live.
+    - Abfrage 4 im Kopf ist nach Normalisieren der Leerräume gleich `0166-nicht-athleten` im Fahrplan (`r2-abfragen.mjs` → true). Lokal ergibt sie `pain_reports | 150 | 150 | 0 | - | 0 | 0` und `rehab_plan_checks | 0 | 0 | 0 | - | 0 | 0`, zwei Zeilen wie angegeben.
+    - `0166-schreibregeln` nach 0166: 33 Zeilen, die Befehle je Tabelle wie in 0166-C. `0166-zahlen`: 150, 0, 100010, 1000008, keine Zeile mit einem Subjekt außer Athleten.
+    - Schritt 1, wörtlich aus dem Fahrplan: 32 Zeilen, alle `t`.
+    - Statuszeile 0166 mit den vier Regeln der Fassung 22efd93 (zurückgerollt): `f`, wie der Fahrplan sagt. Ohne Rolle nur im USING der beiden UPDATE-Regeln: `t`. Das ist gleichwertig: Beim UPDATE muss die neue Zeile WITH CHECK bestehen, also gilt die Rolle trotzdem. Kein Befund.
+    - Schlussmeldung „27 Schreibregeln auf 13 Tabellen, 22 mit can_treat_player“ nachgezählt: 33 − 6 Vorlagenregeln = 27; 27 − 4 (Schmerzbericht/Haken) − 1 (`injury_notes_insert`, `can_coach_player`) = 22.
+    - LAUFZEIT mit Node aus `d2-kosten.txt` nachgerechnet: 64,6 / 71,3 / 60,2 und 55,7 / 74,8 / 46,2 ms stimmen; die Differenzen siehe Befund h.
+    - Belegter Satz „wie die Leseregeln von match_days, report_config, training_absences“: alle drei live so (`FROM profiles me … me.role`).
+  - **Kette, eine Transaktion, zurückgerollt** (`r2-kette.mjs` → `r2-kette.sql`/`.txt`): `begin;`/`commit;` der Dateien durch Sicherungspunkte ersetzt. Ablauf: Rückweg, Rückweg, 0166, 0166.
+    - Start: 33 Regeln, 0166 `true`.
+    - Nach dem ersten Rückweg 17 und `false`, dazu die Schlussmeldung aus dem Fahrplan. Nach dem zweiten ebenso.
+    - 0166 meldet „Schreibregeln vorher: vorher 15“ und die neue Schlussmeldung, dann 33 und `true`. Der zweite Lauf meldet „nachher 15“, 33, `true`.
+    - Katalog danach (519 Zeilen) gegen den vor der Kette: `cmp` ohne Ausgabe.
+  - `node scripts/test-migrations.mjs` → „OK – 448 Pruefungen gruen (164 Migrationen)“.
+  - **Lokale Daten:** Katalog zum Schluss gegen den Anfang: `cmp` ohne Ausgabe (auch die Zeilenzahlen).
+  - **Repo unberührt:** `git status --untracked-files=all --short` und `git diff --exit-code --stat`: keine Ausgabe, Exit 0. HEAD 0845843.
+
+Not checked:
+  - PostgREST selbst (HTTP, `Prefer`, die SQL-Form des Upserts): gemessen ist die Regel in SQL, in der Upsert-Form, die angriffe.mjs als PostgREST-Form nennt. „Athlet meldet Schmerz zweimal am selben Tag und hakt Reha ab“ gehört in den Device-Durchgang des Leads, ebenso „Athletiktrainer bestätigt eine Übergabe“.
+  - Die echte Datenbank: Ob es dort Zeilen mit einem Nicht-Athleten als Subjekt gibt, auch nach einem Rollenwechsel, ist eine Vermutung, ich kann sie nicht prüfen. `0166-nicht-athleten` bestätigt oder widerlegt sie, ohne Änderung.
+  - Die Ketten K2–K7 und d2-k0 von storage, die Lesemengen und die Rechte-Matrix habe ich nicht wiederholt. Die Leseregeln sind gegenüber 22efd93 unverändert, der Diff berührt nur die vier Schreibregeln.
+  - Die Mutanten N1, N2, M9 und M12 von storage nicht wiederholt.
+  - Das ganze `check.mjs`, `next build`, die App: wie im Brief.
+  - Statistik und Ladezeit: Die Zahl der Abfragen im Lader bleibt gleich, es kommt nur ein Filter dazu.
+
+Blocked tool calls: none. Hinweis: Die Selbsttest-Gegenproben von `test-briefing-load.mjs` legen bei jedem Lauf Ordner `briefing-load-*` unter dem System-tmpdir an. Meine Läufe haben mehrere davon hinterlassen, außerhalb von Repo und Scratch. Gelöscht habe ich nichts. Weitere Dateien von mir, alle im Scratch-Ordner `/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-a3f-crit2/critical/`: `r2-rollen.sql`, `r2-rollen-b.sql`, `r2-mutanten-briefing.mjs`, `mutante-C5.sql`, `mutante-C6.sql`, `angriffe-basis.txt`, `angriffe-C1/C3/C5/C6.txt`, `r2-katalog.sql`, `katalog-*.txt`, `r2-abfragen.mjs`, `q-*.sql`, `r2-status.mjs`, `s-alt.sql`, `s-using.sql`, `r2-kette.mjs/.sql/.txt`, `angriffe-diff.txt` (Diff von angriffe.mjs ab Zeile 892, ohne Kopf) und die Kopie `kopie/` mit `src/faelle.ts`, `src/helfer.ts`, `src/r2/*.ts`. Der Brief nennt keinen Proben-Ordner in den Records, deshalb liegen sie dort. Der Lead übernimmt, was er als Beleg braucht.
