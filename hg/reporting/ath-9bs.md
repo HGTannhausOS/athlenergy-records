@@ -311,6 +311,6 @@ Blocked tool calls: none
 3. Befund 3 bestätigt: „1 von 3 Einheiten diese Woche“ nach dem Nachtrag in die Vorwoche.
 4. Befund 5 bestätigt: Sichert ein Betreuer das Datum, während der Athlet speichert, wird nichts gespeichert und der Entwurf bleibt auf dem Gerät, aber die Seite springt ohne Meldung auf den Startbildschirm von heute. Ursache im Quelltext: `revalidatePath` auch nach der Absage; Backend 2 baut die Korrektur (`neuZeichnenAusser`).
 
-Betreuer am iPad (1180×820): Hinweis, Tippflächen, Weitermachen und Zu heute wie erwartet; der Wert im Entwurf entstand durch Tippen in ein Feld.
+Betreuer am iPad (1180×820): Hinweis, Tippflächen, Weitermachen und Zu heute wie erwartet; den Entwurf legte die App an, den Wert darin (7 Wdh.) setzte das Skript im Speicher. Dass Tippen am iPad einen Entwurf mit Wert ergibt, ist hier nicht gemessen.
 Berichtigung zur Absage oben: Dort waren nur Sätze und Entwurf geprüft, nicht die Meldung.
 Noch nicht gemessen: zwei Geräte gleichzeitig (nach der Korrektur).
