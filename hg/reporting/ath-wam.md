@@ -456,3 +456,136 @@ Blocked tool calls:
 - `grep -n` nach Helferdefinitionen über die ganze Datei `scripts/sicherheit/angriffe.mjs` → vom Auto-Mode-Klassifikator abgelehnt („Unauthorized Access“). Der Brief verbietet es ebenfalls; mein Fehler. Nicht wiederholt; stattdessen Read ab Zeile 40 (Zeilen 40–149) und `git diff 05ff89b..HEAD -- scripts/sicherheit/angriffe.mjs`.
 
 Leftovers: im Scratch-Ordner `fange.cjs`, `admin-stichprobe.cjs` und `kopie/` (Kopie des Arbeitsbaums ohne `angriffe.mjs`, `.env*` und `.lokal`; `node_modules` als Symlink auf den Arbeitsbaum). Die Kopie ist auf den Stand des Arbeitsbaums zurückgesetzt. Im Arbeitsbaum nichts. `test-zugang-gesperrt.mjs` legt wie sonst ein `zugang-gesperrt-*`-Verzeichnis im System-Temp an (sechs Läufe: fünf in der Kopie, einer über check.mjs).
+
+## Backend report — ath-wam (Durchgang 2, Befunde critical 1)
+
+Did:
+- **Punkt 1, eine Antwort auf „ist dieses Konto gesperrt?“** (`src/lib/auth/zugangGesperrt.ts`):
+  - Neu `kontoGesperrt(konto: KontoStand): boolean` mit `KontoStand = { active: boolean | null | undefined }`. Heute `konto.active === false`; ein fehlender Wert sperrt nicht. Verhalten wie vorher.
+  - Form für ath-7xd: ein Objekt statt eines Werts. Die zweite Bedingung kommt als Feld in `KontoStand` und als Zeile in `kontoGesperrt` dazu. Gebaut ist davon nichts.
+  - `active` ist ein Pflichtfeld, nicht `active?`. supabase-js leitet den Typ der Zeile aus dem select-Text ab. Liest eine Aufrufer-Abfrage `active` nicht, meldet tsc den Aufruf, statt dass die Regel still nie sperrt (auf der Kopie gemessen, siehe Evidence). Ein neues Feld für ath-7xd zwingt die Aufrufer also über tsc, es mitzulesen.
+  - Keine Protokollzeile in `kontoGesperrt`. Die Zeile bleibt der Sperre der Datenbank vorbehalten, damit die beiden Sperren zu unterscheiden sind (Plan, Backend 2).
+  - Gerufen an allen drei Stellen:
+    - `src/lib/auth.ts:68`: `if (kontoGesperrt(p)) redirect("/expired");` an derselben Stelle wie vorher.
+    - `src/app/nickname/actions.ts:30`: `lesen === "gesperrt" || (eigen.data != null && kontoGesperrt(eigen.data))`.
+    - `src/app/change-password/actions.ts:36`: `lesen === "gesperrt" || (profile != null && kontoGesperrt(profile))`.
+    - Gleichwertig mit vorher: Mit `.maybeSingle()` ist `data` genau dann nicht null, wenn `eigenesProfil` „zeile“ sagt. `!= null` steht nur für die Typen da.
+  - Kommentare angepasst, damit sie auf die Regel zeigen. Im Kopf von `eigenesProfil` heißt „zeile“ jetzt „weiter mit kontoGesperrt“.
+- **Mechanische Suche in `src`** (grep über `.active`, `active ===`, `!x.active`, `"active"`, `access_until`, `/expired`):
+  - **Fragen dasselbe über das angemeldete Konto:** nur die drei Stellen oben. Alle drei rufen jetzt `kontoGesperrt`.
+  - Außerhalb von `src` steht dieselbe Regel in SQL: `public.zugang_pruefen` in 0168 (`active = false`), übersetzt aus lib/auth. ath-7xd muss dort mitziehen; das steht schon im Plan.
+  - **Liest das eigene `active` und fragt nicht:** `src/app/page.tsx:17`. Es wird gelesen und nicht benutzt (h-Vorschlag aus backend 1). Ein deaktiviertes Konto ohne 0168 läuft dort über die Rollenweiche und `requireUser` auf `/expired`. Nicht geändert, weil nicht im Brief.
+  - **Fragen nur nach der Sperre der Datenbank, nicht nach `active`:** `consent/page.tsx`, `consent/physio/page.tsx` und `change-password/page.tsx` (frontend), über `zugangGesperrt` und `eigenesProfil`.
+  - **Fragen etwas anderes:**
+    - Andere Personen:
+      - die `.eq("active", true)`-Filter in Kader- und Listen-Ladern (`lib/analytics/load.ts`, `lib/briefing/load.ts`, `lib/physio/sichtbar.ts`, `lib/hub.ts`, `lib/cockpit.ts`, `lib/rail.ts`, `lib/addressServer.ts`, `admin/monitoring/*`, `hub/mannschaft/*` usw.);
+      - `p.active` in Verwaltungslisten (`PlayersManager`, `KadersettingManager`, `PhysioManager`, `ConsentManager`, `vbg/export-actions.ts:359`, `tracker/zuordnung-actions.ts:170`, `tracker/zuordnung/page.tsx:83`, `hub/physios`, `hub/kadersetting`, `vbg/page.tsx`).
+    - Andere Tabellen:
+      - `r.active` bei Verfügbarkeitsregeln (`lib/physio/slots.ts:164`, `AvailabilityManager`) und Empfehlungen (`InjuryDetailView`);
+      - `is_active` bei Einwilligungstexten (`ConsentTextManager`, `vbg/text-actions.ts`);
+      - `phase: "active"` in der Akte;
+      - `result.active` / `data.active` in der Zyklusauswertung.
+    - UI-Zustände wie Reiter (`active === t.key` usw.).
+    - Ein Schreiber: `lib/staff/aktivSchalten.ts`.
+- **Punkt 2 und 3, `scripts/test-zugang-gesperrt.mjs`** (vorher 76, jetzt 109 Prüfungen):
+  - Bibliothek: `kontoGesperrt` für false, true, null, ein fehlendes Feld und den Text `"false"`, jeweils ohne Protokollzeile.
+  - 3, Lesen ohne Wurf (`lesenOhneWurf`): Das eigene Profil wird in **einer** Anweisung `const <name> = await supabase.from("profiles")…;` gelesen, darin kein `throwOnError` und kein `head:`. Das gilt für `lib/auth.ts` und `app/page.tsx` (Brief), dazu für dieselbe Form in `setNickname` und `setOwnUsername`. „Eine Anweisung“ fängt auch ein `throwOnError()`, das in einer Variablen davor steht.
+  - 3b, requireUser:
+    - `kontoGesperrt` wird aus `lib/auth/zugangGesperrt` importiert.
+    - In `requireUserMitMannschaft` steht genau eine Zeile `if (kontoGesperrt(p)) redirect("/expired");`, und zwar am Zeilenanfang, nicht unter einer anderen Bedingung.
+    - Sie steht nach dem „keine-zeile“-Ausgang, vor jeder anderen Weiterleitung (`/change-password`, `/consent…`, `/nickname`) und vor dem `return`.
+  - 3c, Server-Aktionen:
+    - `kontoGesperrt` wird importiert, und das Lesen holt `active`.
+    - Eine Bedingung `lesen === "gesperrt" || (<zeile> != null && kontoGesperrt(<zeile>))` endet mit `return { ok: false`.
+    - Das erste `createAdminClient()` kommt erst danach. Die Prüfungen von vorher (Lesen mit dem Client des Nutzers, `fehler` vor dem Dienstschlüssel) bleiben.
+  - 3d, eine Antwort: In `src` steht außerhalb von `zugangGesperrt.ts` kein `active === false`, `false === …active` und kein `active !== true`.
+  - Kopfkommentar des Tests ergänzt.
+- **`ARCHITEKTUR.md`**, Zeile `lib/auth/zugangGesperrt`:
+  - Die Frage „Ist dieses Konto in der App gesperrt?“ → `kontoGesperrt` ist dazugekommen, mit Aufrufern und dem Hinweis auf ath-7xd.
+  - Dazu stehen jetzt die drei fehlenden Browser-Aufrufer drin (critical-Befund an docs). Ich habe die Zeile ohnehin umgeschrieben, und eine bekannt falsche Liste wollte ich nicht stehen lassen. Für docs bleibt damit von diesem Befund nichts übrig.
+- **Punkt 4, gemessen:** Der Anmeldedienst nimmt `auth.updateUser({ password })` für ein Konto an, das nach der Anmeldung gesperrt und deaktiviert wurde: kein Fehler, das Passwort ist geändert. **`speicherFehler` (`src/lib/zugang/passwort.ts`) ist deshalb nicht geändert.**
+
+Why:
+- Critical 1, Befund 1 (Klasse b): ath-7xd ändert genau diese Frage. Eine Funktion mit Objekt-Parameter nimmt die zweite Bedingung an einer Stelle auf. Das Pflichtfeld sorgt dafür, dass tsc jeden Aufrufer meldet, der das neue Feld nicht liest.
+- Befund 2 (Klasse b): Die Zeile in requireUser ist ohne 0168 und nach dem Rückweg 0168 die einzige Sperre. Die Regel „vor jeder anderen Weiterleitung“ steht zusätzlich zum Brief im Test: Stünde die Sperre nach `must_change_password`, käme ein deaktiviertes Konto ohne 0168 auf `/change-password`, und dort ändert der Anmeldedienst sein Passwort (Punkt 4).
+- Befund 3 (h, im Diff): Prüfung wie vorgeschlagen. Die beiden Aktionen haben dieselbe Form; nach conventions B („gleiche Form anderswo“) habe ich sie mitgenommen.
+- Punkt 4: Der Anmeldedienst lehnt nicht ab, also gibt es keinen Code, auf den `speicherFehler` abbilden könnte. Was die Seite dann tut, hat frontend schon gebaut: Das Passwort ist geändert, das Merker-Update scheitert mit PT403, und die Seite geht auf `/expired`. Ohne 0168 geht das Merker-Update durch, die Seite geht auf „/“ → Rollenweiche → `requireUser` → `kontoGesperrt` → `/expired`. So habe ich es aus dem Quelltext gelesen, nicht im Browser gesehen.
+
+Evidence:
+- `npx tsc --noEmit` → keine Ausgabe, exit 0. Der erste Lauf meldete TS2345 (`… | null` nicht zuweisbar an `KontoStand`) in beiden Aktionen. Behoben mit `!= null` vor dem Aufruf.
+- `node scripts/test-zugang-gesperrt.mjs` → „OK – 109 Pruefungen gruen (Code aus 0168_deaktiviert_liest_nichts.sql)“.
+- Gefilterte Läufe nach den Änderungen:
+  - `node scripts/check.mjs -q zugang` → „GRUEN – tsc und 4 Testskripte (15.3 s)“;
+  - `-q belege` → „GRUEN – tsc und 1 Testskripte (1.7 s)“ (liest ARCHITEKTUR.md);
+  - `-q zyklusflaggen` → „GRUEN – tsc und 1 Testskripte (2.2 s)“ (liest ARCHITEKTUR.md);
+  - `-q passwort` → „GRUEN – tsc und 1 Testskripte (2.3 s)“.
+- `node scripts/check.mjs -q` (ganz, am Ende, Ausgabe in `check-voll.txt`) → „GRUEN – tsc und 141 Testskripte (286.8 s)“. Ein erster Lauf im Hintergrund endete mit exit 0, aber seine Ausgabedatei war leer. Deshalb habe ich ihn mit Umleitung in die Datei wiederholt; zählen sollte dieser zweite Lauf.
+- **Mutanten** (`mutanten-2.mjs`, Ausgabe `mutanten-2.txt`):
+  - Aufbau:
+    - Sie laufen auf der Kopie `kopie/` im Scratch-Ordner (`src`, `supabase/migrations`, `docs/grosses-update.md`, das Testskript, `tsconfig.json`, `package.json`, `next-env.d.ts`; `node_modules` verlinkt; ohne `angriffe.mjs`, `.env*` und `.lokal`).
+    - Je Mutante gibt es eine Ersetzung, die genau einmal greifen muss, und einen Lauf. Danach wird die Datei zurückgesetzt.
+    - Vorher war die Kopie grün (109), danach auch, und `diff -r src kopie/src` ist leer.
+  - Rote Prüfungen je Mutante (wörtlich aus der Ausgabe):
+    - **M1** Zeile `if (kontoGesperrt(p)) …` entfernt → 4 rot, darunter „src/lib/auth.ts: genau eine Zeile „if (kontoGesperrt(p)) redirect("/expired");“ in requireUserMitMannschaft: 0 != 1“. Am Stand 269c671 überlebte M1 (critical 1: 76 grün).
+    - **M1b** Sperre vor den „keine-zeile“-Ausgang gesetzt → 1 rot: „Sperre der App nach „keine-zeile“: false != true“.
+    - **M1c** Sperre hinter das `return` gesetzt → 2 rot: „Sperre der App vor dem return“ und „… vor jeder anderen Weiterleitung …“.
+    - **M1d** Sperre hinter die Weiterleitung `must_change_password` gesetzt → 1 rot: „Sperre der App vor jeder anderen Weiterleitung (Passwort, Einwilligung, Nickname)“.
+    - **M1e** Sperre in `requireManager` statt `requireUserMitMannschaft` → 4 rot (genau eine Zeile: 0 != 1 …).
+    - **M1f** wieder `if (p.active === false) …` → 5 rot, darunter „kein zweites `active === false` in src (nur kontoGesperrt): "src/lib/auth.ts" != ""“.
+    - **M1g** Sperre nur unter `if (p.role === "player")` → 4 rot (genau eine Zeile: 0 != 1 …).
+    - **A1** setNickname ohne `|| (eigen.data != null && kontoGesperrt(eigen.data))` → 2 rot: „gesperrt (Datenbank) oder kontoGesperrt (App) → Abbruch“ und „Dienstschluessel erst nach dem Abbruch bei gesperrt“.
+    - **A2** setNickname mit `createAdminClient()` direkt nach `getUser` → 2 rot: „Dienstschluessel erst nach dem Abbruch bei gesperrt“ und „fehler → Abbruch vor dem Dienstschluessel“.
+    - **A3** setOwnUsername wieder mit `profile?.active === false` → 3 rot, darunter „kein zweites `active === false` in src …: "src/app/change-password/actions.ts" != ""“.
+    - **A4** setOwnUsername mit `createAdminClient()` vor dem Lesen → 2 rot (wie A2).
+    - **A5** setNickname liest `select("id")` ohne `active` → 1 rot: „das Lesen holt active“. **Dieselbe Mutante unter tsc** (Kopie, `npx tsc --noEmit -p kopie/tsconfig.json`) → exit 2: „TS2345 … Property 'active' is missing in type '{ id: any; }' but required in type 'KontoStand'“. Danach von Hand zurückgesetzt, `diff -r` leer.
+    - **M4** auth.ts `.single().throwOnError()` → 1 rot: „src/lib/auth.ts: Lesen des eigenen Profils ohne .throwOnError(): true != false“. Am Stand 269c671 überlebte M4 (critical 1).
+    - **M4b** page.tsx `.single().throwOnError()` → 1 rot: „src/app/page.tsx: Lesen des eigenen Profils ohne .throwOnError()“.
+    - **M4c** page.tsx `select(…, { head: true })` → 1 rot: „src/app/page.tsx: Lesen des eigenen Profils ohne head:“.
+    - **M4d** auth.ts `throwOnError()` in einer Variablen vor der Anweisung → 1 rot: „src/lib/auth.ts: eigenes Profil in einer Anweisung gelesen (const antwort = await supabase.from("profiles")…)“.
+    - **M4e** setNickname `.maybeSingle().throwOnError()` → 1 rot: „src/app/nickname/actions.ts: Lesen des eigenen Profils ohne .throwOnError()“.
+    - **L1** `kontoGesperrt` sagt immer false → 1 rot: „kontoGesperrt: active false: false != true“.
+    - **L2** `kontoGesperrt` als `active !== true` (fehlender Wert sperrt) → 3 rot: „active null“, „active fehlt“, „active "false" (Text …)“.
+  - Keine Mutante hat überlebt. Jede rote Prüfung ist die, die für die Mutante gemeint war. Bei M1, M1c, M1e und M1g schlagen dazu die Reihenfolge-Prüfungen mit an, weil die Zeile an der erwarteten Stelle fehlt.
+- **Punkt 4, Probe** `probe-passwort-gesperrt.mjs` (Ausgabe `probe-passwort-gesperrt.txt`), lokaler Stack über `scripts/stack-env.sh`, 2 Wegwerfkonten `wam-backend-pw-*@probe.invalid`:
+  - Ablauf:
+    - Beide Konten werden mit Rolle player angelegt und angemeldet.
+    - Konto „gesperrt“ wird nach der Anmeldung deaktiviert wie in `aktivSchalten`: erst `ban_duration 876000h`, dann `active = false`.
+  - Gegenprobe aktiv: `updateUser({password})` → error null; Anmeldung mit dem neuen Passwort geht.
+  - Gesperrt:
+    - `getUser()` → user da, error null.
+    - **`updateUser({password})` → user da, error null.**
+    - Nach Aufheben der Sperre (nur zur Kontrolle) geht die Anmeldung **mit dem neuen Passwort**, das Passwort wurde also wirklich geändert.
+  - Schluss: „Wegwerfkonten geloescht: 2“, „OK – Gegenprobe wie erwartet“. Ich habe zweimal gemessen (einmal mit Ausgabe auf dem Schirm, einmal in die Datei), mit demselben Ergebnis. Zu Beginn gab es jeweils 0 Reste, am Ende wurden je 2 Konten gelöscht.
+  - Es wurden kein Token, kein Passwort, kein Schlüssel und keine Kennung ausgegeben.
+  - Grenze: Gemessen ist der lokale Anmeldedienst mit `secure_password_change = false` (`supabase/config.toml:235`). Version und Einstellung des echten Projekts sind ungeprüft; dort könnte die Antwort anders ausfallen (Vermutung).
+- Nicht gelaufen (Brief): `next build`, Browser.
+
+Questions raised:
+- Keine an den Lead während der Arbeit.
+- Für Lead/critical:
+  - (1) Punkt 4: Ein gesperrtes und deaktiviertes Konto mit gültigem Token kann sein **eigenes Passwort ändern** (lokal gemessen). Zugriff bekommt es dadurch keinen: Die Anmeldung bleibt gesperrt, PostgREST sperrt über 0168 und die App über `kontoGesperrt`. Nach dem Wiederaktivieren gilt aber das Passwort, das die Person im gesperrten Zustand gesetzt hat. Das gehört zum Plan-Punkt „Endpunkte des Anmeldedienstes selbst (eigenes Konto)“, der ausdrücklich nicht dabei ist. Vorschlag: Klasse h (kein fremder Zugriff, kein geplanter Ausbau darauf), oder eine Notiz am Bead für die Endpunkte des Anmeldedienstes, falls es einen gibt.
+  - (2) Weil die Aktion angenommen wird, bekommt `speicherFehler` keinen Fall „user_banned“. Der critical-Befund zu `change-password/page.tsx:92-96` ist damit erledigt: Der Weg über `/expired` ist der richtige, und die Seite geht ihn schon.
+  - (3) `ARCHITEKTUR.md`: Der critical-Befund mit Owner docs (fehlende Browser-Aufrufer) ist in dieser Zeile mit behoben, siehe Did.
+  - (4) Gesundheitsdaten: keine berührt. Geändert sind nur die Sperrlogik des eigenen Kontos und ein Testskript.
+
+Blockers: none
+
+Blocked tool calls: none
+
+Leftovers:
+- Im Arbeitsbaum geändert, nichts angelegt:
+  - `src/lib/auth/zugangGesperrt.ts`
+  - `src/lib/auth.ts`
+  - `src/app/nickname/actions.ts`
+  - `src/app/change-password/actions.ts`
+  - `scripts/test-zugang-gesperrt.mjs`
+  - `ARCHITEKTUR.md`
+  - (`git status --short`: 6 geändert, 0 neu)
+- Neu im Scratch-Ordner:
+  - `probe-passwort-gesperrt.mjs` und `.txt`
+  - `build-pw/` (kompilierte `passwort.js` samt tsconfig)
+  - `mutanten-2.mjs` und `.txt`
+  - `kopie/` (auf den Stand des Arbeitsbaums zurückgesetzt, `node_modules` als Symlink)
+  - `check-voll.txt`
+- Die Testskripte legen wie sonst `zugang-gesperrt-*`-Verzeichnisse im System-Temp an, mehrere durch die Mutantenläufe.
+- Lokale Datenbank: unverändert bis auf die 2 × 2 Wegwerfkonten, die die Probe angelegt und wieder gelöscht hat. Kein Reset.

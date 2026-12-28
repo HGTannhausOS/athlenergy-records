@@ -1,0 +1,81 @@
+Ausgang (Kopie unveraendert): exit 0, OK – 109 Pruefungen gruen (Code aus 0168_deaktiviert_liest_nichts.sql)
+
+M1  auth.ts: Sperre der App entfernt: exit 1, rot – 4/109 fehlgeschlagen
+    FAIL src/lib/auth.ts: genau eine Zeile „if (kontoGesperrt(p)) redirect("/expired");“ in requireUserMitMannschaft: 0 != 1
+    FAIL src/lib/auth.ts: Sperre der App nach „keine-zeile“: false != true
+    FAIL src/lib/auth.ts: Sperre der App vor jeder anderen Weiterleitung (Passwort, Einwilligung, Nickname): false != true
+    FAIL src/lib/auth.ts: Sperre der App vor dem return: false != true
+
+M1b auth.ts: Sperre vor dem keine-zeile-Ausgang: exit 1, rot – 1/109 fehlgeschlagen
+    FAIL src/lib/auth.ts: Sperre der App nach „keine-zeile“: false != true
+
+M1c auth.ts: Sperre nach dem return: exit 1, rot – 2/109 fehlgeschlagen
+    FAIL src/lib/auth.ts: Sperre der App vor jeder anderen Weiterleitung (Passwort, Einwilligung, Nickname): false != true
+    FAIL src/lib/auth.ts: Sperre der App vor dem return: false != true
+
+M1d auth.ts: Sperre nach der Passwort-Weiterleitung: exit 1, rot – 1/109 fehlgeschlagen
+    FAIL src/lib/auth.ts: Sperre der App vor jeder anderen Weiterleitung (Passwort, Einwilligung, Nickname): false != true
+
+M1e auth.ts: Sperre in requireManager statt requireUserMitMannschaft: exit 1, rot – 4/109 fehlgeschlagen
+    FAIL src/lib/auth.ts: genau eine Zeile „if (kontoGesperrt(p)) redirect("/expired");“ in requireUserMitMannschaft: 0 != 1
+    FAIL src/lib/auth.ts: Sperre der App nach „keine-zeile“: false != true
+    FAIL src/lib/auth.ts: Sperre der App vor jeder anderen Weiterleitung (Passwort, Einwilligung, Nickname): false != true
+    FAIL src/lib/auth.ts: Sperre der App vor dem return: false != true
+
+M1f auth.ts: alte zweite Antwort p.active === false: exit 1, rot – 5/109 fehlgeschlagen
+    FAIL src/lib/auth.ts: genau eine Zeile „if (kontoGesperrt(p)) redirect("/expired");“ in requireUserMitMannschaft: 0 != 1
+    FAIL src/lib/auth.ts: Sperre der App nach „keine-zeile“: false != true
+    FAIL src/lib/auth.ts: Sperre der App vor jeder anderen Weiterleitung (Passwort, Einwilligung, Nickname): false != true
+    FAIL src/lib/auth.ts: Sperre der App vor dem return: false != true
+    FAIL kein zweites `active === false` in src (nur kontoGesperrt): "src/lib/auth.ts" != ""
+
+M1g auth.ts: Sperre unter falscher Bedingung: exit 1, rot – 4/109 fehlgeschlagen
+    FAIL src/lib/auth.ts: genau eine Zeile „if (kontoGesperrt(p)) redirect("/expired");“ in requireUserMitMannschaft: 0 != 1
+    FAIL src/lib/auth.ts: Sperre der App nach „keine-zeile“: false != true
+    FAIL src/lib/auth.ts: Sperre der App vor jeder anderen Weiterleitung (Passwort, Einwilligung, Nickname): false != true
+    FAIL src/lib/auth.ts: Sperre der App vor dem return: false != true
+
+A1  setNickname: App-Sperre entfernt: exit 1, rot – 2/109 fehlgeschlagen
+    FAIL src/app/nickname/actions.ts: gesperrt (Datenbank) oder kontoGesperrt (App) → Abbruch: false != true
+    FAIL src/app/nickname/actions.ts: Dienstschluessel erst nach dem Abbruch bei gesperrt: false != true
+
+A2  setNickname: Dienstschluessel vor der Pruefung: exit 1, rot – 2/109 fehlgeschlagen
+    FAIL src/app/nickname/actions.ts: Dienstschluessel erst nach dem Abbruch bei gesperrt: false != true
+    FAIL src/app/nickname/actions.ts: fehler → Abbruch vor dem Dienstschluessel: false != true
+
+A3  setOwnUsername: alte zweite Antwort profile?.active === false: exit 1, rot – 3/109 fehlgeschlagen
+    FAIL src/app/change-password/actions.ts: gesperrt (Datenbank) oder kontoGesperrt (App) → Abbruch: false != true
+    FAIL src/app/change-password/actions.ts: Dienstschluessel erst nach dem Abbruch bei gesperrt: false != true
+    FAIL kein zweites `active === false` in src (nur kontoGesperrt): "src/app/change-password/actions.ts" != ""
+
+A4  setOwnUsername: Dienstschluessel vor der Pruefung: exit 1, rot – 2/109 fehlgeschlagen
+    FAIL src/app/change-password/actions.ts: Dienstschluessel erst nach dem Abbruch bei gesperrt: false != true
+    FAIL src/app/change-password/actions.ts: fehler → Abbruch vor dem Dienstschluessel: false != true
+
+A5  setNickname: liest active nicht mit: exit 1, rot – 1/109 fehlgeschlagen
+    FAIL src/app/nickname/actions.ts: das Lesen holt active: false != true
+
+M4  auth.ts: .single().throwOnError(): exit 1, rot – 1/109 fehlgeschlagen
+    FAIL src/lib/auth.ts: Lesen des eigenen Profils ohne .throwOnError(): true != false
+
+M4b page.tsx: .single().throwOnError(): exit 1, rot – 1/109 fehlgeschlagen
+    FAIL src/app/page.tsx: Lesen des eigenen Profils ohne .throwOnError(): true != false
+
+M4c page.tsx: head: true: exit 1, rot – 1/109 fehlgeschlagen
+    FAIL src/app/page.tsx: Lesen des eigenen Profils ohne head:: true != false
+
+M4d auth.ts: throwOnError in einer Variablen davor: exit 1, rot – 1/109 fehlgeschlagen
+    FAIL src/lib/auth.ts: eigenes Profil in einer Anweisung gelesen (const antwort = await supabase.from("profiles")…): false != true
+
+M4e setNickname: .maybeSingle().throwOnError(): exit 1, rot – 1/109 fehlgeschlagen
+    FAIL src/app/nickname/actions.ts: Lesen des eigenen Profils ohne .throwOnError(): true != false
+
+L1  kontoGesperrt sagt immer nein: exit 1, rot – 1/109 fehlgeschlagen
+    FAIL kontoGesperrt: active false: false != true
+
+L2  kontoGesperrt: fehlender Wert sperrt: exit 1, rot – 3/109 fehlgeschlagen
+    FAIL kontoGesperrt: active null: true != false
+    FAIL kontoGesperrt: active fehlt: true != false
+    FAIL kontoGesperrt: active "false" (Text, kein Wert der Spalte): true != false
+
+Kopie zurueckgesetzt: exit 0, OK – 109 Pruefungen gruen (Code aus 0168_deaktiviert_liest_nichts.sql)

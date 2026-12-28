@@ -1,0 +1,10 @@
+Reste frueherer Laeufe geloescht: 0
+[aktiv]    updateUser({password}): user da, error null
+ok       aktiv: updateUser ohne Fehler: true
+ok       aktiv: Anmeldung mit dem neuen Passwort: true
+[gesperrt] getUser(): user da, error null
+[gesperrt] updateUser({password}): user da, error null
+[gesperrt] nach Aufheben der Sperre: Anmeldung mit dem NEUEN Passwort geht
+
+Wegwerfkonten geloescht: 2
+OK – Gegenprobe wie erwartet
