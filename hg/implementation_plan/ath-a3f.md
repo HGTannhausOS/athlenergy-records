@@ -4,7 +4,7 @@
 In der Akte lässt die Datenbank nur noch zu, was die App anbietet: Verletzungen löscht niemand mehr über die Schnittstelle, Schmerzbericht und Reha-Haken trägt nur der Athlet selbst ein, fremde Notizen ändert niemand.
 
 ## Context
-- **HG 28.12.2026:** „Beides sperren (Recommended)“, eine Aufgabe, zuerst das Löschen von Verletzungen. Gate A offen.
+- **HG 28.12.2026:** „Beides sperren (Recommended)“, eine Aufgabe, zuerst das Löschen von Verletzungen. Gate A: „Freigeben (Recommended)“, 28.12.2026.
 - Herkunft: Planprüfung ath-yjo.2, Befunde 2 und 3 (`evidence/ath-yjo.2/`).
 - **Planprüfung 1** (deep: 11 h, keine a oder b), `evidence/ath-a3f/planpruefung-1.md`: eingearbeitet, unten als P1 bis P11 in ihrer Reihenfolge. Die Tabelle ist dort Zelle für Zelle bestätigt.
 - `0164_akte_nur_behandelnde.sql`: `can_treat_player` (Physio, Athletiktrainer, Admin, mit Mannschaft) ist die eine Antwort auf „wer behandelt“. Bleibt. Muster für Vorprüfung, Selbstprüfung, Rückweg und Abfragen.
@@ -26,8 +26,8 @@ In der Akte lässt die Datenbank nur noch zu, was die App anbietet: Verletzungen
 
 - **Nicht dabei:** Lesen; `rehab_test_defs` und `anamnesis_templates` (Vorlagen des Eigentümers); Akte-Notizen anlegen (ath-n0a); TRUNCATE (ath-88g); Termine.
 - **Folge, die HG kennen soll:** Eine versehentlich angelegte Verletzung kann auch ein Admin nicht löschen, nur abschließen. Das bietet die App schon heute nicht an. Löschen eines Athleten samt Akte bleibt möglich (Dienstzugang, Kaskade).
-- **Eigene Akte (P2), Frage an HG:** Wer sich selbst behandeln dürfte (Admin; Physio oder Athletiktrainer der eigenen Mannschaft) und selbst eine Akte hat, liest sie heute nur, weil die Schreibregeln auch Lesen erlauben. Nach 0166 nicht mehr. 0078 will es so („Subjekt sieht die Akte nicht direkt“). Empfehlung: hinnehmen.
-- **Standardvorlagen (P3), Frage an HG:** Ein Admin kann über die Schnittstelle Standard-Anamnesebögen und Standardtests löschen, und damit alle ausgefüllten Bögen und Ergebnisse daran. Die App bietet das nicht an. Empfehlung: mitnehmen.
+- **Eigene Akte (P2), HG 28.12.2026: „Ja, wie vorgesehen (Recommended)“:** Wer sich selbst behandeln dürfte (Admin; Physio oder Athletiktrainer der eigenen Mannschaft) und selbst eine Akte hat, liest sie heute nur, weil die Schreibregeln auch Lesen erlauben. Nach 0166 nicht mehr. 0078 will es so („Subjekt sieht die Akte nicht direkt“).
+- **Standardvorlagen (P3), HG 28.12.2026: „Ja, gleich mitnehmen (Recommended)“:** Ein Admin kann über die Schnittstelle Standard-Anamnesebögen und Standardtests löschen, und damit alle ausgefüllten Bögen und Ergebnisse daran. Die App bietet das nicht an.
 - **Grenzen, benannt (P4, P9):** Wer behandelt, kann über die Schnittstelle weiter jede Spalte einer Zeile ändern, die er ändern darf. Ein Athlet könnte einen Schmerzbericht an eine fremde Verletzung hängen, wenn er deren Kennung kennte (eigener Befund).
 - Findings gefaltet: ath-d1v. Ledger: beim Gate messen (Ausnahme: Klasse a).
 
@@ -39,7 +39,7 @@ Kein Konto kann in Gesundheitsakten über die Schnittstelle etwas anlegen, ände
 1. **0166**, nach 0164 und 0165:
    - Die Regeln `for all` der Tabellen oben werden durch Regeln je Befehl ersetzt; nur die Befehle der Tabelle, mit den Bedingungen von heute (`can_treat_player`). `injury_notes_insert` behält seinen Namen (0161 und 0165 nennen ihn). Jede Anlegeregel verlangt dazu, dass der Eintragende er selbst ist (`created_by`, wie die App es überall setzt; vorher je Aufruf belegen). Lesen läuft nur noch über die Leseregeln.
    - Zweite Schicht: `authenticated` verliert das Tabellenrecht DELETE, wo niemand löscht (sieben Tabellen). Kaskaden und Dienstzugang bleiben.
-   - Standardvorlagen löscht über die Schnittstelle niemand (wenn HG zustimmt); eigene Vorlagen wie bisher, samt der Kaskade, vor der die App warnt.
+   - Standardvorlagen löscht über die Schnittstelle niemand; eigene Vorlagen wie bisher, samt der Kaskade, vor der die App warnt.
    - `injury_notes`: Ändern nur Athletiktrainer und Admin, die den Athleten behandeln; Tabellenrecht UPDATE entziehen, dann nur `read_at` und `read_by` geben; `read_by` ist der Anmeldende. Die Selbstprüfung liest die wirksamen Rechte (P5).
    - `pain_reports`, `rehab_plan_checks`: Anlegen und Ändern nur `player_id = auth.uid()`. Der Upsert der App muss weiter gehen, auch der zweite am selben Tag.
    - Vorprüfung, Selbstprüfung, Rückweg, ausdrückliche Rechte (nie `grant all`), Kommentare. Die Vorprüfung erkennt und entfernt eine `for all`-Regel, die ein erneuter Teil von 0078 oder 0080 wieder angelegt hat. Erneutes 0164 oder 0154: Rückweg 0166, Datei, 0166, lokal geprobt (P6).
