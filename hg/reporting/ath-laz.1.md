@@ -448,3 +448,6 @@ Task summary (draft for the user):
 - Offen für HG: F5b (Dauer leeren neben neuer Anstrengung: ablehnen, wie gebaut, oder mitlöschen); Device-Durchgang steht aus.
 Questions raised: Der Critical-Bericht Runde 3 nennt eine ältere Beobachtung (`clearDraft()` und sofortiges Neuschreiben bei `curIdx !== 0`) und schlägt einen h-Befund vor; ich habe ihn nirgends eingetragen (Beads gehört dem Lead). Sonst none.
 Blocked tool calls: none
+
+### CI (lokaler Ersatz, GitHub startet keine Laeufe)
+- 28.12.2026: tsc gruen und 129 Testskripte in drei Teilen, 0 rot, am Arbeitsstand vor einer reinen Wortberichtigung in ARCHITEKTUR.md; die vier Tests, die Dokumente lesen, danach erneut gruen; `next build` Ausgang 0 an 2151d51. Browser-Messung steht aus.
