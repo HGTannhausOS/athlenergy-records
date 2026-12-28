@@ -12,6 +12,7 @@ Plan: `hg/implementation_plan/ath-9bs.md` · Branch `task/ath-9bs-training-von-g
 - 28.12.2026 backend 2 (critical 1, Befunde 1 und 5)
 - 28.12.2026 frontend 2 (critical 1, Befunde 2 bis 4; Ueberschrift bei 375x667; Neuzeichnen beim Uebungswechsel)
 - 28.12.2026 critical 2 (nur die Korrekturen)
+- 28.12.2026 docs 1
 
 ### Cross-agent adjustments
 
@@ -584,3 +585,72 @@ Vorschläge Beads (Lead): Befund Klasse h, backend, Größe S: `woche.laufend` v
 
 Nicht gemessen: Sperre nach gescheitertem Wechsel (Netz aus), Übungswechsel nach einer Absage (benannte Grenze), Speichern am iPad unter dem alten Datum, echtes iPhone (ath-pz7.22).
 Beobachtung (h): Nach der Absage steht „Erneut speichern“ da, obwohl es unter diesem Datum nicht gelingen kann.
+
+## Critical review — ath-9bs
+Reviewing: diff at 436e59b (`git diff efef2cb..HEAD`, nur die Korrekturen aus Runde 1), depth standard, round 2
+Verdict: pass
+
+Findings:
+  - `src/app/training/actions.ts:893-902` (`setWarmupDone`), mit `modus/Start.tsx:102` — **outside the list** — Problem: Der Warm-up-Haken schreibt `warmup_completions` unter dem `logDate` der Seite. Er setzt das Datum der Einheit nicht und fragt Regel 7 nicht. Seit dem Wunschdatum kann dieselbe ungesicherte Einheit unter zwei Daten offen sein. Ein Haken unter dem einen Datum steht dann neben einem Speichern unter dem anderen. Die Seite liest den Haken nur unter `log_date = logDate` (`trainingDay.ts:153-157`) und zeigt dann „Warm-up abschließen“, obwohl er gesetzt war. · Trigger: Seite von heute mit Hinweis, „Warm-up abschließen“ tippen (der Knopf steht im Start unter dem Hinweis), dann „Weitermachen“ und unter gestern speichern. Oder umgekehrt: unter gestern abhaken, „Zu heute“, unter heute speichern. · Fix: entweder als benannte Grenze in den Kopf von `nachtrag.ts` bzw. Regel 7 schreiben, oder in `setWarmupDone` bei einer ungesicherten Einheit unter einem Datum ≠ heute nur bei `logged_date` null oder gleich schreiben. Kein Umbau in diesem Task. · Owner: backend · Class: h — es geht nur ein Haken ohne Messwert verloren, die Zeile bleibt in der Datenbank, der Athlet sieht den leeren Knopf sofort und kann ihn neu setzen; `belegung.ts:21` sperrt damit nichts, gezählt wird er nirgends · In diff: no (`setWarmupDone` unverändert; erreichbar erst durch den Weg über `?datum` aus ath-9bs)
+  - `src/app/training/actions.ts:265-276` (Freigabe in `coreSave`) — Problem: Scheitert die Freigabe **ohne Antwort**, setzt `freigegeben = !error` das gleich mit einer Ablehnung. Dann kommt `DATUM_SCHRITT` als erledigt in die Meldung („Teilweise gespeichert: Datum der Einheit sichern. …“), obwohl die Freigabe vielleicht doch durchging und das Datum leer ist. · Trigger: Der erste Schritt am Datum scheitert mit Antwort der Datenbank, unmittelbar danach reißt das Netz zum Server der Datenbank ab. Das sind zwei Fehler hintereinander in einem Speichern. · Fix: Bei Fehler ohne Antwort (`ohneAntwort`) in der Meldung „Datum der Einheit: unbekannt“ sagen statt „sichern“. · Owner: backend · Class: h — nur der Wortlaut einer seltenen Doppelfehler-Meldung, ein neuer Versuch unter demselben Datum gelingt in beiden Zuständen (`is null` oder `eq`) · In diff: yes
+  - `src/app/training/actions.ts:496-498` mit `:822`, `:929` — Problem: `neuZeichnenAusser` stützt sich auf die Zusage „nach diesem Block gibt `speichereTag` kein `ok: false` mehr zurück“. Die steht nur im Kommentar. Fügt später jemand hinter dem ersten Schreiben eine Absage ein, wird nach einem Teilschreiben nicht neu gezeichnet, und kein Test wird rot. Heute hält die Zusage: Hinter Zeile 523 gibt es kein `return { ok: false … }` mehr, gelesen bis `:797`. · Trigger: eine künftige Änderung, keine heutige. · Fix: In `test-einheit-datum.mjs` per Quelltext prüfen, dass zwischen dem Block „DAS DATUM DER EINHEIT BEANSPRUCHEN“ und dem Ende von `speichereTag` kein `ok: false` steht, mit einer Gegenprobe. · Owner: backend · Class: h — eine Kontrolle könnte stärker sein, erreichbar ist heute nichts · In diff: yes
+
+Class closed: Regel 7 unter gleichzeitigem Speichern (Befund 1): **yes**, bis auf die benannte Grenze (zweites Gerät unter demselben Datum, Fehler im ersten). Kein Neuzeichnen nach einer Absage (Befund 5): **yes**. Für die Satzzusage bleibt eine Achse offen: Ein Übungswechsel zeichnet die Seite neu, und das deckt der Satz nicht ab. Sie ist im Kopf von Regel 7 benannt, frontend und backend haben sie als Frage an den Lead gestellt. Ich führe sie nicht doppelt. Verwerfen gibt die Sperre frei (Befund 2): yes, als Text-Kontrolle; ob es wirklich wirkt, zeigt die Device-Messung. Wort der Woche (3), `inert` (4): yes.
+
+Evidence:
+- **1. Datum vorab beanspruchen und Freigabe** (`actions.ts:258-797` ganz gelesen):
+  - **Reihenfolge.** Alle Absagen stehen vor dem Anspruch (`:358-463`): Tag, Regel 7, mehrere Sitzungen, Sitzungsfehler, zweimal `PLAN_GEAENDERT`. Davor wird nichts geschrieben. Jeder Schreiber am Datum steht dahinter: Sätze `:576`, Löschen `:594`, Notiz `:611`/`:620`, Maximalwert `:688`/`:698`, Dauer `:714`/`:723`. Die Übungswahl `:558-561` steht auch dahinter.
+  - **Wochentags-Plan** unverändert (`datumSichern` `:758-761`). Dort hält `pruefeDatumDerEinheit` das Datum am Plan fest.
+  - **Athlet und Betreuer** laufen beide durch `coreSave`. Den Unterschied macht nur `wer`, und beide sind in I5 im Rennen geprüft.
+  - **Die Datenbank** entscheidet richtig. Ein `UPDATE … WHERE id = … AND logged_date IS NULL` wartet unter READ COMMITTED auf die Zeilensperre des Siegers und prüft das WHERE danach am neuen Stand. Das ergibt 0 Zeilen, dann ein frisches Lesen und die Absage nach Regel 7 mit dem Datum des Siegers. Das ist das Verhalten von Postgres, nicht hier gemessen. Die Messung mit zwei Geräten macht der Lead.
+  - **Den Zweig mit 0 Zeilen** (`:509-522`) bin ich für drei frische Stände durchgegangen. Gleiches Datum: weiter ohne `vonHier`. Anderes Datum: Regel 7. Leer: der neue Satz. In keinem Fall wird geschrieben.
+  - **Freigabe** (`:262-279`). Sie greift nur bei `vonHier`, wenn am Datum nichts steht und mit `eq logged_date`. Alle Schreibschritte nach `vorDemDatum` laufen über `s.muss`, der erst nach Erfolg einträgt (`actionGuard.ts:183-187`). Gleiche Länge plus `SchrittFehler` mit Antwort heißt also: Der erste Schritt am Datum scheiterte atomar. Upsert und Delete sind je eine Anweisung.
+  - **Lesefehler bei den Maximalwerten** (`:666`): Gelesen wird dort nur, wenn `wahlen.length > 0`. Eine Wahl gibt es nur für schreibende Einträge, also steht davor schon ein Schritt. `amDatumNichts` ist dann falsch.
+  - **Weitere Fälle, die das Datum nehmen könnten**, habe ich keine gefunden. Der benannte Fall (zweites Gerät unter demselben Datum, danach ein Fehler im ersten) ist der einzige; ich habe ihn nachvollzogen.
+  - **Neuer Versuch:**
+    - freigegeben → `is null` trifft;
+    - Datum geblieben (Teilschreiben, ohne Antwort, Freigabe gescheitert) → `eq` trifft;
+    - der Anspruch selbst ohne Antwort → `vonHier` bleibt falsch, keine Freigabe; danach `eq` oder `is null`, je nachdem, was die Datenbank getan hat;
+    - die Meldung „Datum … eben geändert“ → beim nächsten Mal `is null`.
+
+    Nach einem geworfenen Fehler zeichnet die Seite neu. Ob unter `?datum` mit ungesicherter Einheit oder unter `logged_date` = Datum: Der `key` bleibt Tag:Datum, die Eingaben bleiben.
+- **2. Kein Neuzeichnen nach Absage.**
+  - `guard` ruft `danach` nach der Rückgabe von `run` auf (`actionGuard.ts:374-386`). `abgelehnt` ist dann schon gesetzt, je Aufruf ein eigenes `let`.
+  - Bei einem Wurf bleibt `abgelehnt` falsch, und die Seite zeichnet neu, wie gewollt.
+  - Kein `ok: false` kommt nach einem Schreiben, siehe Befund 3, heute gültig.
+  - Der Client tut nach `!r.ok` nichts (`TrainingDayView.tsx:2061-2147`). `router.refresh` steht nur im Erfolgszweig `:2136` und nach einem Übungswechsel. Einen Refresh bei `visibilitychange` gibt es nicht (`:1644-1657` meldet nur Beginne). Wer die Eingaben in eine andere App abschreibt, behält sie also, solange iOS den Tab nicht verwirft. Das deckt „neu lädst“.
+  - **Meldungen:**
+    - `PLAN_GEAENDERT` („bevor du die Seite neu lädst“): jetzt wahr.
+    - Regel 7 („verlässt oder neu lädst“): wahr bis auf den Übungswechsel, siehe Class closed.
+    - Der neue Satz „bitte noch einmal speichern“: wahr.
+    - „Kein Trainingstag.“ und `MEHRERE_SITZUNGEN` zeichnen jetzt auch nicht mehr neu. Ich sehe darin keinen Schaden, der Satz steht da.
+- **3. `angebotVerwerfen` / `uebungenDesAngebots`** (`TrainingDayView.tsx:1429-1458`, `nachtrag.ts:139-154`):
+  - **Wie die Sperre gespeichert ist.** `training_starts` hat als Schlüssel `training_exercise_id` und kein Datum (`0162:250-253`). `nimmBeginneZurueck` löscht nach Kennung, ohne Bindung an Tag oder Datum (`beginnRoute.ts:110`). Das Zurücknehmen unter heute löst also auch, was unter gestern gemeldet war.
+  - **Welche Übungen frei werden.** Beim eigenen Tag sind es die Übungen der Seite ohne Warm-up (`beginnTag` `:1636`). Danach meldet die Seite neu, was sie jetzt begonnen hat. Der Hinweis steht nur ohne Eingabe (`:3448`), die Liste ist also leer, außer es wurde während der Rückfrage getippt. Bei der Vorwoche sind es nur deren Kennungen, mit `[]`. Bei einem anderen Tag ist es `[]`: nichts Fremdes.
+  - **Betreuer:** `beginnMeldet = !coachMode && startAb == null` (`:1629`), also unberührt.
+  - **Obergrenze:** `MAX_BEGINNE` = 100 je Anfrage (`beginn.ts:44,103`). Bei einer Vorwochen-Einheit nicht erreichbar.
+  - **Kontrolle:** W3b prüft nur den Quelltext. Ob der Server wirklich freigibt, zeigt nur der Device-Schritt 2 aus frontend 2.
+- **4. Start, Wort der Woche, `inert`:**
+  - **Start ohne Hinweis.** Die Klassenmenge ist gleich (`flex min-h-0 flex-1 flex-col gap-4 py-4 justify-end`, nur in anderer Reihenfolge). `hinweis` ist ohne Angebot `null` (`:3445-3457`), die Ausgabe ist also gleich.
+  - **Wort der Woche.** `datumLage` geben beide Seiten immer mit (`training/[dayId]/page.tsx:58`, `admin/live/[dayId]/page.tsx:136`). Ohne Hinweis ändert sich das Wort nur, wenn die Einheit in einer früheren Kalenderwoche steht: eine gesicherte alte Einheit oder ein vergangener Wochentag. Dort war „diese Woche“ vorher falsch, denn der Ring zählt die Woche des Tages (`trainingDay.ts:707-708`). Die Grenze „Einheit einer früheren Planwoche, gespeichert unter heute“ ist alt und benannt.
+  - **Jahreswechsel:** Die Fälle 2027-01-03/04 („Woche vom 28.12.“) und 2026-12-29/2027-01-03 („diese Woche“) sind in `test-nachtrag.mjs:159-160` geprüft und laufen grün.
+  - **`inert`.** Die Sperre hängt an `wegLaeuft && gehtWeg.current`. `gehtWeg` wird nur direkt vor `startWeg` gesetzt (`:1745-1747`) und zurückgesetzt, sobald `wegLaeuft` fällt. Endet der Übergang, wird ohne Sperre neu gezeichnet. Für immer gesperrt wäre die Ansicht nur, wenn `isPending` hängen bliebe, also nur im Browser zu prüfen (Device-Schritt 4). React 18.3 (`package.json:20`) reicht `inert=""` als unbekanntes Attribut an das DOM durch.
+- **5. Attrappen und Prüfungen** (`test-einheit-datum.mjs`, Diff ganz gelesen):
+  - **Bedingungen.** `attrappe` und `lebend` wenden `eq` und `is` selbst an und geben nach `.select()` die getroffenen Zeilen zurück, eine Liste, bei 0 Treffern `[]`. Ohne `.select()` geben sie `null` zurück. So antwortet auch PostgREST (`Prefer: return=minimal` gegen `representation`).
+  - **Das Rennen nimmt wirklich den neuen Zweig.** „geschrieben nur der Versuch, das Datum zu setzen“ verlangt das `update training_days` mit 0 Zeilen. Käme die Absage schon aus dem ersten Regel-7-Test, etwa weil der Betreuerweg den Tag vorher läse, wäre diese Prüfung rot. Sie kann also nicht leer grün werden.
+  - **Mutanten.** Die 17 Mutanten von backend (B1–B17) und die 14 Quelltext-Mutanten von frontend (S1–S14) habe ich nach ihren Tabellen gelesen und nicht nachgefahren.
+  - **Gelaufen:** `node scripts/check.mjs einheit-datum` → `GRUEN – tsc und 1 Testskripte (12.1 s)`; `node scripts/check.mjs nachtrag` → `GRUEN – tsc und 1 Testskripte (63.7 s)`.
+- **Berichte.** backend 2 und frontend 2 tragen `Blocked tool calls:`. Ich stimme diesen Vorschlägen für die Klasse h zu:
+  - Wochentags-Plan `datumSichern` ohne `is null`;
+  - Freigabe unter demselben Datum (die benannte Grenze);
+  - `woche.laufend`;
+  - Gegenprobe S11 in `test-beginn-warteschlange.mjs`.
+- **Repo unberührt** (keine Mutation, nur gelesen, zwei gefilterte Läufe): `git status --short --untracked-files=all` → leer.
+
+Not checked:
+- App, Browser, Datenbank und `next build` (laut Brief). Nicht geprüft habe ich, ob PostgREST das bedingte `update … is … select` als eine Anweisung ausführt (Lauf gegen die lokale Datenbank). Ebenso nicht, ob `inert` und `isPending` sich im Browser so verhalten, ob der Start bei 375×667 scrollt und ob das Verwerfen über den Hinweis die Beginne auf dem Server löst. All das gehört zur Messung des Leads.
+- `waehleUebung` innen (Rückgabe statt Wurf, Umzug der Maximalwerte). Das ist unverändert und nur auf seine Lage vor `vorDemDatum` geprüft.
+- Den Fall zweier Geräte unter demselben Datum mit veraltetem `gelesen.stand` (ath-laz). Er ist alt und nicht Teil der Korrekturen.
+- Die Mutanten der Spezialisten habe ich nicht nachgefahren.
+
+Blocked tool calls: none
