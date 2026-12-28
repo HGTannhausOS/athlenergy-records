@@ -583,6 +583,8 @@ Entscheidungen des Leads:
 - F6 (Zeilenangabe 0162, Leserecht vor 0158): Lead, erledigt.
 - Lint ohne Konfiguration (Frage 2 von frontend 1): Befund ath-0fy.
 
+Runde 2 (28.12.2026, an 7f37311, standard): **concerns**, 4 h, keine Klasse a; F1 und F2 aus Runde 1 bestätigt. Voll: `evidence/ath-pz7.20/critical-2.md`. Alle vier werden in einem kleinen Durchgang behoben (frontend 3: Befunde 1 bis 3; backend 3: Befund 4), geprüft vom Lead, keine Runde 3.
+
 #### backend 2 (28.12.2026, critical 1 F4 und F7)
 
 ## Backend report — ath-pz7.20 (Durchgang 2: critical 1, F4 und F7)
