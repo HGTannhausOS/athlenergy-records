@@ -912,3 +912,7 @@ Blockers: none
 Blocked tool calls: none. Ein eigener Fehler ohne Sperre: `git show HEAD:… --output=<datei>` schrieb bei einem Blob nichts in die Datei, sondern auf die Standardausgabe. Die leere Datei ließ ich in der Kopie stehen. Danach habe ich mit einer Umleitung auf denselben Dateinamen im Scratch neu geschrieben.
 
 Scratch (bleibt liegen, der Lead räumt auf): `kopie-3/` (Kopie von `src`, `scripts`, `supabase`, `package.json`, `tsconfig.json`, `node_modules` verlinkt, ohne env-Datei; dazu `scripts/test-belegung-head.mjs`), `mutanten-b3.json`, `mutanten-b3.txt`, dieser Bericht. Im Worktree geändert sind nur die drei Dateien oben (`git status --short`); nichts committet.
+
+### CI (lokal, GitHub startet keine Läufe)
+
+28.12.2026, 13:03, an 1b782c8: `tsc` Exit 0, 138 Testskripte 0 rot, `next build` Exit 0. Datenbankteil und Browser folgen.

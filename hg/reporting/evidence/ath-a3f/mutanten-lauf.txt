@@ -1,0 +1,15 @@
+M1: vorhergesagt 6, gemessen 6 rot, Exit 1 – WIE VORHERGESAGT
+M2: vorhergesagt 3, gemessen 3 rot, Exit 1 – WIE VORHERGESAGT
+M3: vorhergesagt 3, gemessen 3 rot, Exit 1 – WIE VORHERGESAGT
+M4: vorhergesagt 1, gemessen 1 rot, Exit 1 – WIE VORHERGESAGT
+M5: vorhergesagt 2, gemessen 2 rot, Exit 1 – WIE VORHERGESAGT
+M6a: vorhergesagt 6, gemessen 6 rot, Exit 1 – WIE VORHERGESAGT
+M6b: vorhergesagt 4, gemessen 4 rot, Exit 1 – WIE VORHERGESAGT
+M7: vorhergesagt 2, gemessen 2 rot, Exit 1 – WIE VORHERGESAGT
+M8: vorhergesagt 1, gemessen 1 rot, Exit 1 – WIE VORHERGESAGT
+M9: vorhergesagt 3, gemessen 3 rot, Exit 1 – WIE VORHERGESAGT
+M10: vorhergesagt 1, gemessen 1 rot, Exit 1 – WIE VORHERGESAGT
+M11: vorhergesagt 1, gemessen 1 rot, Exit 1 – WIE VORHERGESAGT
+M12: vorhergesagt 5, gemessen 5 rot, Exit 1 – WIE VORHERGESAGT
+M13: vorhergesagt 1, gemessen 1 rot, Exit 1 – WIE VORHERGESAGT
+alle 14 Mutanten wie vorhergesagt

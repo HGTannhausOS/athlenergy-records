@@ -1,0 +1,24 @@
+can_treat_player md5 d8f8e1fefd9702f64dd6d460f3e89270
+Konten: 87 (alle Profile und anon); Lesemengen: 1305
+Zeilen je Tabelle (postgres, mit Probezeilen): {"injuries":16,"physio_sessions":117,"injury_notes":26,"injury_phases":44,"pain_reports":155,"anamnesis_records":15,"injury_history":39,"rehab_test_results":13,"rehab_plan_items":20,"rehab_plan_checks":5,"physio_recommendations":15,"injury_todos":5,"rehab_goals":5,"anamnesis_templates":1,"rehab_test_defs":10}
+Lesefehler: authenticated 0; anon 15 von 15
+erwartet admin_ADM|anamnesis_records: +0 [-] -1 [ADM]
+erwartet admin_ADM|injuries: +0 [-] -1 [ADM]
+erwartet admin_ADM|injury_history: +0 [-] -1 [ADM]
+erwartet admin_ADM|injury_phases: +0 [-] -1 [ADM]
+erwartet admin_ADM|injury_todos: +0 [-] -1 [ADM]
+erwartet admin_ADM|physio_sessions: +0 [-] -1 [ADM]
+erwartet admin_ADM|rehab_goals: +0 [-] -1 [ADM]
+erwartet admin_ADM|rehab_plan_items: +0 [-] -1 [ADM]
+erwartet admin_ADM|rehab_test_results: +0 [-] -1 [ADM]
+erwartet physio_PH|anamnesis_records: +0 [-] -1 [PH]
+erwartet physio_PH|injuries: +0 [-] -1 [PH]
+erwartet physio_PH|injury_history: +0 [-] -1 [PH]
+erwartet physio_PH|injury_phases: +0 [-] -1 [PH]
+erwartet physio_PH|injury_todos: +0 [-] -1 [PH]
+erwartet physio_PH|physio_sessions: +0 [-] -1 [PH]
+erwartet physio_PH|rehab_goals: +0 [-] -1 [PH]
+erwartet physio_PH|rehab_plan_items: +0 [-] -1 [PH]
+erwartet physio_PH|rehab_test_results: +0 [-] -1 [PH]
+Verglichen: 1305 Lesemengen (87 Konten x 15 Tabellen), 18 Abweichungen, davon 0 nicht erwartet
+WIE FESTGELEGT (18 erwartete Abweichungen, keine andere)
