@@ -1,0 +1,30 @@
+Kopie unveraendert: tsc exit 0, 0 Fehler
+
+T1 setNickname ohne role: tsc exit 2, 1 Fehler – tsc meldet
+    src/app/nickname/actions.ts(39,68): error TS2345: Argument of type '{ id: any; active: any; access_until: any; team_id: any; teams: { access_until: any; clubs: { access_until: any; }[]; }[]; }' is not assignable to parameter of type 'KontoStand'.
+
+T2 setNickname ohne access_until: tsc exit 2, 1 Fehler – tsc meldet
+    src/app/nickname/actions.ts(39,68): error TS2345: Argument of type '{ id: any; active: any; role: any; team_id: any; teams: { access_until: any; clubs: { access_until: any; }[]; }[]; }' is not assignable to parameter of type 'KontoStand'.
+
+T3 setNickname ohne team_id: tsc exit 2, 1 Fehler – tsc meldet
+    src/app/nickname/actions.ts(39,68): error TS2345: Argument of type '{ id: any; active: any; role: any; access_until: any; teams: { access_until: any; clubs: { access_until: any; }[]; }[]; }' is not assignable to parameter of type 'KontoStand'.
+
+T4 setNickname ohne teams-Einbettung: tsc exit 2, 1 Fehler – tsc meldet
+    src/app/nickname/actions.ts(39,68): error TS2345: Argument of type '{ id: any; active: any; role: any; access_until: any; team_id: any; }' is not assignable to parameter of type 'KontoStand'.
+
+T5 setNickname: teams ohne access_until: tsc exit 0, 0 Fehler – tsc SCHWEIGT
+
+T6 setNickname: teams ohne clubs: tsc exit 0, 0 Fehler – tsc SCHWEIGT
+
+T7 setOwnUsername ohne active: tsc exit 2, 1 Fehler – tsc meldet
+    src/app/change-password/actions.ts(41,65): error TS2345: Argument of type '{ can_set_username: any; username: any; role: any; access_until: any; team_id: any; teams: { access_until: any; clubs: { access_until: any; }[]; }[]; }' is not assignable to parameter of type 'KontoStand'.
+
+T8 setOwnUsername: clubs ohne access_until: tsc exit 0, 0 Fehler – tsc SCHWEIGT
+
+T9 auth.ts: select ohne teams: tsc exit 0, 0 Fehler – tsc SCHWEIGT
+
+T10 auth.ts: Aufruf mit p statt Zeile mit teams: tsc exit 2, 1 Fehler – tsc meldet
+    src/lib/auth.ts(73,21): error TS2345: Argument of type 'Profile' is not assignable to parameter of type 'KontoStand'.
+
+T11 auth.ts: Aufruf ohne heute: tsc exit 2, 1 Fehler – tsc meldet
+    src/lib/auth.ts(73,7): error TS2554: Expected 2 arguments, but got 1.

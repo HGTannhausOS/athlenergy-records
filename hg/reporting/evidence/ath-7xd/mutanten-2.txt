@@ -1,0 +1,703 @@
+Ausgang (Kopie unveraendert) frist: exit 0, zugang-frist: 952 Pruefungen bestanden (42 Faelle, davon 14 um Mitternacht).
+Ausgang (Kopie unveraendert) gesperrt: exit 0, OK – 157 Pruefungen gruen (Code aus 0168_deaktiviert_liest_nichts.sql)
+
+N1  auth.ts: Sperre mehrzeilig nur fuer player: frist exit 0, gesperrt exit 1 – WIE VORHERGESAGT
+    [frist] zugang-frist: 952 Pruefungen bestanden (42 Faelle, davon 14 um Mitternacht).
+    [gesperrt] FAIL src/lib/auth.ts: Sperre der App auf Klammertiefe 1 (Rumpf der Funktion): false != true
+
+N2  auth.ts: einzeiliges fruehes return vor der Sperre: frist exit 0, gesperrt exit 1 – WIE VORHERGESAGT
+    [frist] zugang-frist: 952 Pruefungen bestanden (42 Faelle, davon 14 um Mitternacht).
+    [gesperrt] FAIL src/lib/auth.ts: kein return vor der Sperre der App (an keiner Stelle der Zeile): false != true
+
+N3  auth.ts: mehrzeiliges fruehes return vor der Sperre: frist exit 0, gesperrt exit 1 – WIE VORHERGESAGT
+    [frist] zugang-frist: 952 Pruefungen bestanden (42 Faelle, davon 14 um Mitternacht).
+    [gesperrt] FAIL src/lib/auth.ts: Sperre der App vor dem return: false != true
+    [gesperrt] FAIL src/lib/auth.ts: kein return vor der Sperre der App (an keiner Stelle der Zeile): false != true
+
+N4  setNickname: Abbruch nur unter Bedingung: frist exit 0, gesperrt exit 1 – WIE VORHERGESAGT
+    [frist] zugang-frist: 952 Pruefungen bestanden (42 Faelle, davon 14 um Mitternacht).
+    [gesperrt] FAIL src/app/nickname/actions.ts: gesperrt (Datenbank) oder kontoGesperrt (App) → Abbruch: false != true
+    [gesperrt] FAIL src/app/nickname/actions.ts: Dienstschluessel erst nach dem Abbruch bei gesperrt: false != true
+    [gesperrt] FAIL src/app/nickname/actions.ts: Abbruch bei gesperrt auf Klammertiefe 1 (Rumpf der Funktion): false != true
+    [gesperrt] FAIL src/app/nickname/actions.ts: Abbruch bei gesperrt mit der Einrueckung des Rumpfs: false != true
+    [gesperrt] FAIL src/app/nickname/actions.ts: Abbruch bei gesperrt: davor eine abgeschlossene Anweisung, kein if/else ohne Klammern: false != true
+    [gesperrt] FAIL src/app/nickname/actions.ts: vor dem Abbruch bei gesperrt kein Schreiben (update/insert/upsert/delete/rpc/auth.updateUser/auth.admin/storage): false != true
+
+N5  setNickname: Schreiben mit Nutzer-Client vor dem Abbruch: frist exit 0, gesperrt exit 1 – WIE VORHERGESAGT
+    [frist] zugang-frist: 952 Pruefungen bestanden (42 Faelle, davon 14 um Mitternacht).
+    [gesperrt] FAIL src/app/nickname/actions.ts: vor dem Abbruch bei gesperrt kein Schreiben (update/insert/upsert/delete/rpc/auth.updateUser/auth.admin/storage): false != true
+
+N6  setOwnUsername: Abbruch nur unter Bedingung: frist exit 0, gesperrt exit 1 – WIE VORHERGESAGT
+    [frist] zugang-frist: 952 Pruefungen bestanden (42 Faelle, davon 14 um Mitternacht).
+    [gesperrt] FAIL src/app/change-password/actions.ts: gesperrt (Datenbank) oder kontoGesperrt (App) → Abbruch: false != true
+    [gesperrt] FAIL src/app/change-password/actions.ts: Dienstschluessel erst nach dem Abbruch bei gesperrt: false != true
+    [gesperrt] FAIL src/app/change-password/actions.ts: Abbruch bei gesperrt auf Klammertiefe 1 (Rumpf der Funktion): false != true
+    [gesperrt] FAIL src/app/change-password/actions.ts: Abbruch bei gesperrt mit der Einrueckung des Rumpfs: false != true
+    [gesperrt] FAIL src/app/change-password/actions.ts: Abbruch bei gesperrt: davor eine abgeschlossene Anweisung, kein if/else ohne Klammern: false != true
+    [gesperrt] FAIL src/app/change-password/actions.ts: vor dem Abbruch bei gesperrt kein Schreiben (update/insert/upsert/delete/rpc/auth.updateUser/auth.admin/storage): false != true
+
+N7  setOwnUsername: zweite Antwort als !profile.active: frist exit 1, gesperrt exit 1 – WIE VORHERGESAGT
+    [frist] FAIL kontoGesperrt wird genau in lib/auth, setNickname und setOwnUsername gerufen
+    [frist] FAIL src/app/change-password/actions.ts: genau ein Aufruf von kontoGesperrt
+    [frist] FAIL src/app/change-password/actions.ts: kontoGesperrt mit zwei Argumenten
+    [frist] FAIL src/app/change-password/actions.ts: zweites Argument ist woertlich heuteBerlin()
+    [gesperrt] FAIL src/app/change-password/actions.ts: gesperrt (Datenbank) oder kontoGesperrt (App) → Abbruch: false != true
+    [gesperrt] FAIL src/app/change-password/actions.ts: Dienstschluessel erst nach dem Abbruch bei gesperrt: false != true
+    [gesperrt] FAIL src/app/change-password/actions.ts: Abbruch bei gesperrt auf Klammertiefe 1 (Rumpf der Funktion): false != true
+    [gesperrt] FAIL src/app/change-password/actions.ts: Abbruch bei gesperrt mit der Einrueckung des Rumpfs: false != true
+    [gesperrt] FAIL src/app/change-password/actions.ts: Abbruch bei gesperrt: davor eine abgeschlossene Anweisung, kein if/else ohne Klammern: false != true
+    [gesperrt] FAIL src/app/change-password/actions.ts: vor dem Abbruch bei gesperrt kein Schreiben (update/insert/upsert/delete/rpc/auth.updateUser/auth.admin/storage): false != true
+    [gesperrt] FAIL kein `!x.active` in einer Datei, die das angemeldete Konto holt (nur kontoGesperrt): "src/app/change-password/actions.ts" != ""
+
+N8  neue Stelle in src mit zweiter Antwort `!p.active`: frist exit 0, gesperrt exit 1 – WIE VORHERGESAGT
+    [frist] zugang-frist: 952 Pruefungen bestanden (42 Faelle, davon 14 um Mitternacht).
+    [gesperrt] FAIL kein `!x.active` in einer Datei, die das angemeldete Konto holt (nur kontoGesperrt): "src/app/page.tsx" != ""
+
+N1b auth.ts: Sperre unter if ohne Klammern: frist exit 0, gesperrt exit 1 – WIE VORHERGESAGT
+    [frist] zugang-frist: 952 Pruefungen bestanden (42 Faelle, davon 14 um Mitternacht).
+    [gesperrt] FAIL src/lib/auth.ts: Sperre der App: davor eine abgeschlossene Anweisung, kein if/else ohne Klammern: false != true
+
+N1c auth.ts: Sperre in Klammern, eingerueckt: frist exit 0, gesperrt exit 1 – WIE VORHERGESAGT
+    [frist] zugang-frist: 952 Pruefungen bestanden (42 Faelle, davon 14 um Mitternacht).
+    [gesperrt] FAIL src/lib/auth.ts: Sperre der App auf Klammertiefe 1 (Rumpf der Funktion): false != true
+    [gesperrt] FAIL src/lib/auth.ts: Sperre der App mit der Einrueckung des Rumpfs: false != true
+
+N4b setNickname: Abbruch unter if ohne Klammern davor: frist exit 0, gesperrt exit 1 – WIE VORHERGESAGT
+    [frist] zugang-frist: 952 Pruefungen bestanden (42 Faelle, davon 14 um Mitternacht).
+    [gesperrt] FAIL src/app/nickname/actions.ts: Abbruch bei gesperrt: davor eine abgeschlossene Anweisung, kein if/else ohne Klammern: false != true
+
+N5b setOwnUsername: upsert mit Nutzer-Client vor dem Abbruch: frist exit 0, gesperrt exit 1 – WIE VORHERGESAGT
+    [frist] zugang-frist: 952 Pruefungen bestanden (42 Faelle, davon 14 um Mitternacht).
+    [gesperrt] FAIL src/app/change-password/actions.ts: vor dem Abbruch bei gesperrt kein Schreiben (update/insert/upsert/delete/rpc/auth.updateUser/auth.admin/storage): false != true
+
+N6b setOwnUsername: Abbruch in eingeruecktem Block: frist exit 0, gesperrt exit 1 – WIE VORHERGESAGT
+    [frist] zugang-frist: 952 Pruefungen bestanden (42 Faelle, davon 14 um Mitternacht).
+    [gesperrt] FAIL src/app/change-password/actions.ts: Abbruch bei gesperrt auf Klammertiefe 1 (Rumpf der Funktion): false != true
+    [gesperrt] FAIL src/app/change-password/actions.ts: Abbruch bei gesperrt mit der Einrueckung des Rumpfs: false != true
+
+M1  auth.ts: Sperre der App entfernt: frist exit 1, gesperrt exit 1 – WIE VORHERGESAGT
+    [frist] FAIL kontoGesperrt wird genau in lib/auth, setNickname und setOwnUsername gerufen
+    [frist] FAIL src/lib/auth.ts: genau ein Aufruf von kontoGesperrt
+    [frist] FAIL src/lib/auth.ts: kontoGesperrt mit zwei Argumenten
+    [frist] FAIL src/lib/auth.ts: zweites Argument ist woertlich heuteBerlin()
+    [gesperrt] FAIL src/lib/auth.ts: genau eine Zeile „if (kontoGesperrt({ ...p, teams: teamEmbed }, heuteBerlin())) redirect("/expired");“ in requireUserMitMannschaft: 0 != 1
+    [gesperrt] FAIL src/lib/auth.ts: Sperre der App nach „keine-zeile“: false != true
+    [gesperrt] FAIL src/lib/auth.ts: Sperre der App vor jeder anderen Weiterleitung (Passwort, Einwilligung, Nickname): false != true
+    [gesperrt] FAIL src/lib/auth.ts: Sperre der App vor dem return: false != true
+    [gesperrt] FAIL src/lib/auth.ts: Sperre der App auf Klammertiefe 1 (Rumpf der Funktion): false != true
+    [gesperrt] FAIL src/lib/auth.ts: Sperre der App mit der Einrueckung des Rumpfs: false != true
+    [gesperrt] FAIL src/lib/auth.ts: Sperre der App: davor eine abgeschlossene Anweisung, kein if/else ohne Klammern: false != true
+    [gesperrt] FAIL src/lib/auth.ts: kein return vor der Sperre der App (an keiner Stelle der Zeile): false != true
+
+M1b auth.ts: Sperre vor dem keine-zeile-Ausgang: frist exit 0, gesperrt exit 1 – WIE VORHERGESAGT
+    [frist] zugang-frist: 952 Pruefungen bestanden (42 Faelle, davon 14 um Mitternacht).
+    [gesperrt] FAIL src/lib/auth.ts: Sperre der App nach „keine-zeile“: false != true
+
+M1c auth.ts: Sperre nach dem return: frist exit 0, gesperrt exit 1 – WIE VORHERGESAGT
+    [frist] zugang-frist: 952 Pruefungen bestanden (42 Faelle, davon 14 um Mitternacht).
+    [gesperrt] FAIL src/lib/auth.ts: Sperre der App vor jeder anderen Weiterleitung (Passwort, Einwilligung, Nickname): false != true
+    [gesperrt] FAIL src/lib/auth.ts: Sperre der App vor dem return: false != true
+    [gesperrt] FAIL src/lib/auth.ts: kein return vor der Sperre der App (an keiner Stelle der Zeile): false != true
+
+M1d auth.ts: Sperre nach der Passwort-Weiterleitung: frist exit 0, gesperrt exit 1 – WIE VORHERGESAGT
+    [frist] zugang-frist: 952 Pruefungen bestanden (42 Faelle, davon 14 um Mitternacht).
+    [gesperrt] FAIL src/lib/auth.ts: Sperre der App vor jeder anderen Weiterleitung (Passwort, Einwilligung, Nickname): false != true
+
+M1e auth.ts: Sperre in requireManager: frist exit 0, gesperrt exit 1 – WIE VORHERGESAGT
+    [frist] zugang-frist: 952 Pruefungen bestanden (42 Faelle, davon 14 um Mitternacht).
+    [gesperrt] FAIL src/lib/auth.ts: genau eine Zeile „if (kontoGesperrt({ ...p, teams: teamEmbed }, heuteBerlin())) redirect("/expired");“ in requireUserMitMannschaft: 0 != 1
+    [gesperrt] FAIL src/lib/auth.ts: Sperre der App nach „keine-zeile“: false != true
+    [gesperrt] FAIL src/lib/auth.ts: Sperre der App vor jeder anderen Weiterleitung (Passwort, Einwilligung, Nickname): false != true
+    [gesperrt] FAIL src/lib/auth.ts: Sperre der App vor dem return: false != true
+    [gesperrt] FAIL src/lib/auth.ts: Sperre der App auf Klammertiefe 1 (Rumpf der Funktion): false != true
+    [gesperrt] FAIL src/lib/auth.ts: Sperre der App mit der Einrueckung des Rumpfs: false != true
+    [gesperrt] FAIL src/lib/auth.ts: Sperre der App: davor eine abgeschlossene Anweisung, kein if/else ohne Klammern: false != true
+    [gesperrt] FAIL src/lib/auth.ts: kein return vor der Sperre der App (an keiner Stelle der Zeile): false != true
+
+M1f auth.ts: alte zweite Antwort p.active === false: frist exit 1, gesperrt exit 1 – WIE VORHERGESAGT
+    [frist] FAIL kontoGesperrt wird genau in lib/auth, setNickname und setOwnUsername gerufen
+    [frist] FAIL src/lib/auth.ts: genau ein Aufruf von kontoGesperrt
+    [frist] FAIL src/lib/auth.ts: kontoGesperrt mit zwei Argumenten
+    [frist] FAIL src/lib/auth.ts: zweites Argument ist woertlich heuteBerlin()
+    [gesperrt] FAIL src/lib/auth.ts: genau eine Zeile „if (kontoGesperrt({ ...p, teams: teamEmbed }, heuteBerlin())) redirect("/expired");“ in requireUserMitMannschaft: 0 != 1
+    [gesperrt] FAIL src/lib/auth.ts: Sperre der App nach „keine-zeile“: false != true
+    [gesperrt] FAIL src/lib/auth.ts: Sperre der App vor jeder anderen Weiterleitung (Passwort, Einwilligung, Nickname): false != true
+    [gesperrt] FAIL src/lib/auth.ts: Sperre der App vor dem return: false != true
+    [gesperrt] FAIL src/lib/auth.ts: Sperre der App auf Klammertiefe 1 (Rumpf der Funktion): false != true
+    [gesperrt] FAIL src/lib/auth.ts: Sperre der App mit der Einrueckung des Rumpfs: false != true
+    [gesperrt] FAIL src/lib/auth.ts: Sperre der App: davor eine abgeschlossene Anweisung, kein if/else ohne Klammern: false != true
+    [gesperrt] FAIL src/lib/auth.ts: kein return vor der Sperre der App (an keiner Stelle der Zeile): false != true
+    [gesperrt] FAIL kein zweites `active === false` in src (nur kontoGesperrt): "src/lib/auth.ts" != ""
+
+M1g auth.ts: Sperre unter falscher Bedingung: frist exit 0, gesperrt exit 1 – WIE VORHERGESAGT
+    [frist] zugang-frist: 952 Pruefungen bestanden (42 Faelle, davon 14 um Mitternacht).
+    [gesperrt] FAIL src/lib/auth.ts: genau eine Zeile „if (kontoGesperrt({ ...p, teams: teamEmbed }, heuteBerlin())) redirect("/expired");“ in requireUserMitMannschaft: 0 != 1
+    [gesperrt] FAIL src/lib/auth.ts: Sperre der App nach „keine-zeile“: false != true
+    [gesperrt] FAIL src/lib/auth.ts: Sperre der App vor jeder anderen Weiterleitung (Passwort, Einwilligung, Nickname): false != true
+    [gesperrt] FAIL src/lib/auth.ts: Sperre der App vor dem return: false != true
+    [gesperrt] FAIL src/lib/auth.ts: Sperre der App auf Klammertiefe 1 (Rumpf der Funktion): false != true
+    [gesperrt] FAIL src/lib/auth.ts: Sperre der App mit der Einrueckung des Rumpfs: false != true
+    [gesperrt] FAIL src/lib/auth.ts: Sperre der App: davor eine abgeschlossene Anweisung, kein if/else ohne Klammern: false != true
+    [gesperrt] FAIL src/lib/auth.ts: kein return vor der Sperre der App (an keiner Stelle der Zeile): false != true
+
+A1  setNickname: App-Sperre entfernt: frist exit 1, gesperrt exit 1 – WIE VORHERGESAGT
+    [frist] FAIL kontoGesperrt wird genau in lib/auth, setNickname und setOwnUsername gerufen
+    [frist] FAIL src/app/nickname/actions.ts: genau ein Aufruf von kontoGesperrt
+    [frist] FAIL src/app/nickname/actions.ts: kontoGesperrt mit zwei Argumenten
+    [frist] FAIL src/app/nickname/actions.ts: zweites Argument ist woertlich heuteBerlin()
+    [gesperrt] FAIL src/app/nickname/actions.ts: gesperrt (Datenbank) oder kontoGesperrt (App) → Abbruch: false != true
+    [gesperrt] FAIL src/app/nickname/actions.ts: Dienstschluessel erst nach dem Abbruch bei gesperrt: false != true
+    [gesperrt] FAIL src/app/nickname/actions.ts: Abbruch bei gesperrt auf Klammertiefe 1 (Rumpf der Funktion): false != true
+    [gesperrt] FAIL src/app/nickname/actions.ts: Abbruch bei gesperrt mit der Einrueckung des Rumpfs: false != true
+    [gesperrt] FAIL src/app/nickname/actions.ts: Abbruch bei gesperrt: davor eine abgeschlossene Anweisung, kein if/else ohne Klammern: false != true
+    [gesperrt] FAIL src/app/nickname/actions.ts: vor dem Abbruch bei gesperrt kein Schreiben (update/insert/upsert/delete/rpc/auth.updateUser/auth.admin/storage): false != true
+
+A2  setNickname: Dienstschluessel vor der Pruefung: frist exit 0, gesperrt exit 1 – WIE VORHERGESAGT
+    [frist] zugang-frist: 952 Pruefungen bestanden (42 Faelle, davon 14 um Mitternacht).
+    [gesperrt] FAIL src/app/nickname/actions.ts: Dienstschluessel erst nach dem Abbruch bei gesperrt: false != true
+    [gesperrt] FAIL src/app/nickname/actions.ts: fehler → Abbruch vor dem Dienstschluessel: false != true
+
+A3  setOwnUsername: alte zweite Antwort profile?.active === false: frist exit 1, gesperrt exit 1 – WIE VORHERGESAGT
+    [frist] FAIL kontoGesperrt wird genau in lib/auth, setNickname und setOwnUsername gerufen
+    [frist] FAIL src/app/change-password/actions.ts: genau ein Aufruf von kontoGesperrt
+    [frist] FAIL src/app/change-password/actions.ts: kontoGesperrt mit zwei Argumenten
+    [frist] FAIL src/app/change-password/actions.ts: zweites Argument ist woertlich heuteBerlin()
+    [gesperrt] FAIL src/app/change-password/actions.ts: gesperrt (Datenbank) oder kontoGesperrt (App) → Abbruch: false != true
+    [gesperrt] FAIL src/app/change-password/actions.ts: Dienstschluessel erst nach dem Abbruch bei gesperrt: false != true
+    [gesperrt] FAIL src/app/change-password/actions.ts: Abbruch bei gesperrt auf Klammertiefe 1 (Rumpf der Funktion): false != true
+    [gesperrt] FAIL src/app/change-password/actions.ts: Abbruch bei gesperrt mit der Einrueckung des Rumpfs: false != true
+    [gesperrt] FAIL src/app/change-password/actions.ts: Abbruch bei gesperrt: davor eine abgeschlossene Anweisung, kein if/else ohne Klammern: false != true
+    [gesperrt] FAIL src/app/change-password/actions.ts: vor dem Abbruch bei gesperrt kein Schreiben (update/insert/upsert/delete/rpc/auth.updateUser/auth.admin/storage): false != true
+    [gesperrt] FAIL kein zweites `active === false` in src (nur kontoGesperrt): "src/app/change-password/actions.ts" != ""
+
+A4  setOwnUsername: Dienstschluessel vor der Pruefung: frist exit 0, gesperrt exit 1 – WIE VORHERGESAGT
+    [frist] zugang-frist: 952 Pruefungen bestanden (42 Faelle, davon 14 um Mitternacht).
+    [gesperrt] FAIL src/app/change-password/actions.ts: Dienstschluessel erst nach dem Abbruch bei gesperrt: false != true
+    [gesperrt] FAIL src/app/change-password/actions.ts: fehler → Abbruch vor dem Dienstschluessel: false != true
+
+A5  setNickname: liest active nicht mit: frist exit 0, gesperrt exit 1 – WIE VORHERGESAGT
+    [frist] zugang-frist: 952 Pruefungen bestanden (42 Faelle, davon 14 um Mitternacht).
+    [gesperrt] FAIL src/app/nickname/actions.ts: select liest active: false != true
+
+M4  auth.ts: .single().throwOnError(): frist exit 0, gesperrt exit 1 – WIE VORHERGESAGT
+    [frist] zugang-frist: 952 Pruefungen bestanden (42 Faelle, davon 14 um Mitternacht).
+    [gesperrt] FAIL src/lib/auth.ts: Lesen des eigenen Profils ohne .throwOnError(): true != false
+
+M4b page.tsx: .single().throwOnError(): frist exit 0, gesperrt exit 1 – WIE VORHERGESAGT
+    [frist] zugang-frist: 952 Pruefungen bestanden (42 Faelle, davon 14 um Mitternacht).
+    [gesperrt] FAIL src/app/page.tsx: Lesen des eigenen Profils ohne .throwOnError(): true != false
+
+M4c page.tsx: head: true: frist exit 0, gesperrt exit 1 – WIE VORHERGESAGT
+    [frist] zugang-frist: 952 Pruefungen bestanden (42 Faelle, davon 14 um Mitternacht).
+    [gesperrt] FAIL src/app/page.tsx: Lesen des eigenen Profils ohne head:: true != false
+
+M4d auth.ts: throwOnError in einer Variablen davor: frist exit 0, gesperrt exit 1 – WIE VORHERGESAGT
+    [frist] zugang-frist: 952 Pruefungen bestanden (42 Faelle, davon 14 um Mitternacht).
+    [gesperrt] FAIL src/lib/auth.ts: eigenes Profil in einer Anweisung gelesen (const antwort = await supabase.from("profiles")…): false != true
+    [gesperrt] FAIL src/lib/auth.ts: select mit festem Text: false != true
+    [gesperrt] FAIL src/lib/auth.ts: select liest active: false != true
+    [gesperrt] FAIL src/lib/auth.ts: select liest role: false != true
+    [gesperrt] FAIL src/lib/auth.ts: select liest access_until: false != true
+    [gesperrt] FAIL src/lib/auth.ts: select liest team_id: false != true
+    [gesperrt] FAIL src/lib/auth.ts: select bettet teams(…) genau einmal ein, unter diesem Namen: 0 != 1
+    [gesperrt] FAIL src/lib/auth.ts: teams(…) liest access_until: false != true
+    [gesperrt] FAIL src/lib/auth.ts: teams(…) bettet clubs(…) genau einmal ein, unter diesem Namen: 0 != 1
+    [gesperrt] FAIL src/lib/auth.ts: teams(clubs(…)) liest access_until: false != true
+
+M4e setNickname: .maybeSingle().throwOnError(): frist exit 0, gesperrt exit 1 – WIE VORHERGESAGT
+    [frist] zugang-frist: 952 Pruefungen bestanden (42 Faelle, davon 14 um Mitternacht).
+    [gesperrt] FAIL src/app/nickname/actions.ts: Lesen des eigenen Profils ohne .throwOnError(): true != false
+
+L1  kontoGesperrt sagt immer nein: frist exit 1, gesperrt exit 1 – WIE VORHERGESAGT
+    [frist] FAIL kontoGesperrt (active true, Einbettung als objekt): eigenes Datum gestern
+    [frist] FAIL kontoGesperrt (active null, Einbettung als objekt): eigenes Datum gestern
+    [frist] FAIL kontoGesperrt (active false, Einbettung als objekt): eigenes Datum gestern
+    [frist] FAIL kontoGesperrt (active true, Einbettung als liste): eigenes Datum gestern
+    [frist] FAIL kontoGesperrt (active null, Einbettung als liste): eigenes Datum gestern
+    [frist] FAIL kontoGesperrt (active false, Einbettung als liste): eigenes Datum gestern
+    [frist] FAIL kontoGesperrt (active false, Einbettung als objekt): eigenes Datum heute
+    [frist] FAIL kontoGesperrt (active false, Einbettung als liste): eigenes Datum heute
+    [frist] FAIL kontoGesperrt (active false, Einbettung als objekt): eigenes Datum morgen
+    [frist] FAIL kontoGesperrt (active false, Einbettung als liste): eigenes Datum morgen
+    [frist] FAIL kontoGesperrt (active false, Einbettung als objekt): eigenes Datum keines, Mannschaft und Verein morgen
+    [frist] FAIL kontoGesperrt (active false, Einbettung als liste): eigenes Datum keines, Mannschaft und Verein morgen
+    [frist] FAIL kontoGesperrt (active true, Einbettung als objekt): Mannschaft gestern
+    [frist] FAIL kontoGesperrt (active null, Einbettung als objekt): Mannschaft gestern
+    [frist] FAIL kontoGesperrt (active false, Einbettung als objekt): Mannschaft gestern
+    [frist] FAIL kontoGesperrt (active true, Einbettung als liste): Mannschaft gestern
+    [frist] FAIL kontoGesperrt (active null, Einbettung als liste): Mannschaft gestern
+    [frist] FAIL kontoGesperrt (active false, Einbettung als liste): Mannschaft gestern
+    [frist] FAIL kontoGesperrt (active false, Einbettung als objekt): Mannschaft heute
+    [frist] FAIL kontoGesperrt (active false, Einbettung als liste): Mannschaft heute
+    [frist] FAIL kontoGesperrt (active false, Einbettung als objekt): Mannschaft morgen
+    [frist] FAIL kontoGesperrt (active false, Einbettung als liste): Mannschaft morgen
+    [frist] FAIL kontoGesperrt (active false, Einbettung als objekt): Mannschaft keines, eigenes Datum und Verein morgen
+    [frist] FAIL kontoGesperrt (active false, Einbettung als liste): Mannschaft keines, eigenes Datum und Verein morgen
+    [frist] FAIL kontoGesperrt (active true, Einbettung als objekt): Verein gestern
+    [frist] FAIL kontoGesperrt (active null, Einbettung als objekt): Verein gestern
+    [frist] FAIL kontoGesperrt (active false, Einbettung als objekt): Verein gestern
+    [frist] FAIL kontoGesperrt (active true, Einbettung als liste): Verein gestern
+    [frist] FAIL kontoGesperrt (active null, Einbettung als liste): Verein gestern
+    [frist] FAIL kontoGesperrt (active false, Einbettung als liste): Verein gestern
+    [frist] FAIL kontoGesperrt (active false, Einbettung als objekt): Verein heute
+    [frist] FAIL kontoGesperrt (active false, Einbettung als liste): Verein heute
+    [frist] FAIL kontoGesperrt (active false, Einbettung als objekt): Verein morgen
+    [frist] FAIL kontoGesperrt (active false, Einbettung als liste): Verein morgen
+    [frist] FAIL kontoGesperrt (active false, Einbettung als objekt): Verein keines, eigenes Datum und Mannschaft morgen
+    [frist] FAIL kontoGesperrt (active false, Einbettung als liste): Verein keines, eigenes Datum und Mannschaft morgen
+    [frist] FAIL kontoGesperrt (active false, Einbettung als objekt): kein Datum an keiner Quelle
+    [frist] FAIL kontoGesperrt (active false, Einbettung als liste): kein Datum an keiner Quelle
+    [frist] FAIL kontoGesperrt (active false, Einbettung als objekt): Trainer in abgelaufener Mannschaft
+    [frist] FAIL kontoGesperrt (active false, Einbettung als liste): Trainer in abgelaufener Mannschaft
+    [frist] FAIL kontoGesperrt (active false, Einbettung als objekt): Trainer in abgelaufenem Verein
+    [frist] FAIL kontoGesperrt (active false, Einbettung als liste): Trainer in abgelaufenem Verein
+    [frist] FAIL kontoGesperrt (active false, Einbettung als objekt): Admin mit eigenem Datum gestern
+    [frist] FAIL kontoGesperrt (active false, Einbettung als liste): Admin mit eigenem Datum gestern
+    [frist] FAIL kontoGesperrt (active false, Einbettung als objekt): Trainer mit eigenem Datum gestern
+    [frist] FAIL kontoGesperrt (active false, Einbettung als liste): Trainer mit eigenem Datum gestern
+    [frist] FAIL kontoGesperrt (active false, Einbettung als objekt): Athletiktrainer mit eigenem Datum gestern
+    [frist] FAIL kontoGesperrt (active false, Einbettung als liste): Athletiktrainer mit eigenem Datum gestern
+    [frist] FAIL kontoGesperrt (active false, Einbettung als objekt): Physio mit eigenem Datum gestern
+    [frist] FAIL kontoGesperrt (active false, Einbettung als liste): Physio mit eigenem Datum gestern
+    [frist] FAIL kontoGesperrt (active true, Einbettung als objekt): eigenes Datum morgen, Mannschaft gestern
+    [frist] FAIL kontoGesperrt (active null, Einbettung als objekt): eigenes Datum morgen, Mannschaft gestern
+    [frist] FAIL kontoGesperrt (active false, Einbettung als objekt): eigenes Datum morgen, Mannschaft gestern
+    [frist] FAIL kontoGesperrt (active true, Einbettung als liste): eigenes Datum morgen, Mannschaft gestern
+    [frist] FAIL kontoGesperrt (active null, Einbettung als liste): eigenes Datum morgen, Mannschaft gestern
+    [frist] FAIL kontoGesperrt (active false, Einbettung als liste): eigenes Datum morgen, Mannschaft gestern
+    [frist] FAIL kontoGesperrt (active true, Einbettung als objekt): Mannschaft morgen, Verein gestern
+    [frist] FAIL kontoGesperrt (active null, Einbettung als objekt): Mannschaft morgen, Verein gestern
+    [frist] FAIL kontoGesperrt (active false, Einbettung als objekt): Mannschaft morgen, Verein gestern
+    [frist] FAIL kontoGesperrt (active true, Einbettung als liste): Mannschaft morgen, Verein gestern
+    [frist] FAIL kontoGesperrt (active null, Einbettung als liste): Mannschaft morgen, Verein gestern
+    [frist] FAIL kontoGesperrt (active false, Einbettung als liste): Mannschaft morgen, Verein gestern
+    [frist] FAIL kontoGesperrt (active true, Einbettung als objekt): ohne Mannschaft, eigenes Datum gestern
+    [frist] FAIL kontoGesperrt (active null, Einbettung als objekt): ohne Mannschaft, eigenes Datum gestern
+    [frist] FAIL kontoGesperrt (active false, Einbettung als objekt): ohne Mannschaft, eigenes Datum gestern
+    [frist] FAIL kontoGesperrt (active true, Einbettung als liste): ohne Mannschaft, eigenes Datum gestern
+    [frist] FAIL kontoGesperrt (active null, Einbettung als liste): ohne Mannschaft, eigenes Datum gestern
+    [frist] FAIL kontoGesperrt (active false, Einbettung als liste): ohne Mannschaft, eigenes Datum gestern
+    [frist] FAIL kontoGesperrt (active false, Einbettung als objekt): ohne Mannschaft, kein Datum
+    [frist] FAIL kontoGesperrt (active false, Einbettung als liste): ohne Mannschaft, kein Datum
+    [frist] FAIL kontoGesperrt (active false, Einbettung als objekt): ohne Mannschaft, Verein nur ueber profiles.club_id gestern
+    [frist] FAIL kontoGesperrt (active false, Einbettung als liste): ohne Mannschaft, Verein nur ueber profiles.club_id gestern
+    [frist] FAIL kontoGesperrt (active false, Einbettung als objekt): Verein der Mannschaft morgen, profiles.club_id auf anderem Verein gestern
+    [frist] FAIL kontoGesperrt (active false, Einbettung als liste): Verein der Mannschaft morgen, profiles.club_id auf anderem Verein gestern
+    [frist] FAIL kontoGesperrt (active false, Einbettung als objekt): fuenfstelliges Jahr
+    [frist] FAIL kontoGesperrt (active false, Einbettung als liste): fuenfstelliges Jahr
+    [frist] FAIL kontoGesperrt (active false, Einbettung als objekt): eigenes Datum infinity
+    [frist] FAIL kontoGesperrt (active false, Einbettung als liste): eigenes Datum infinity
+    [frist] FAIL kontoGesperrt (active true, Einbettung als objekt): eigenes Datum -infinity
+    [frist] FAIL kontoGesperrt (active null, Einbettung als objekt): eigenes Datum -infinity
+    [frist] FAIL kontoGesperrt (active false, Einbettung als objekt): eigenes Datum -infinity
+    [frist] FAIL kontoGesperrt (active true, Einbettung als liste): eigenes Datum -infinity
+    [frist] FAIL kontoGesperrt (active null, Einbettung als liste): eigenes Datum -infinity
+    [frist] FAIL kontoGesperrt (active false, Einbettung als liste): eigenes Datum -infinity
+    [frist] FAIL kontoGesperrt (active false, Einbettung als objekt): Winter 23:30
+    [frist] FAIL kontoGesperrt (active false, Einbettung als liste): Winter 23:30
+    [frist] FAIL kontoGesperrt (active true, Einbettung als objekt): Winter 00:00
+    [frist] FAIL kontoGesperrt (active null, Einbettung als objekt): Winter 00:00
+    [frist] FAIL kontoGesperrt (active false, Einbettung als objekt): Winter 00:00
+    [frist] FAIL kontoGesperrt (active true, Einbettung als liste): Winter 00:00
+    [frist] FAIL kontoGesperrt (active null, Einbettung als liste): Winter 00:00
+    [frist] FAIL kontoGesperrt (active false, Einbettung als liste): Winter 00:00
+    [frist] FAIL kontoGesperrt (active true, Einbettung als objekt): Winter 00:30
+    [frist] FAIL kontoGesperrt (active null, Einbettung als objekt): Winter 00:30
+    [frist] FAIL kontoGesperrt (active false, Einbettung als objekt): Winter 00:30
+    [frist] FAIL kontoGesperrt (active true, Einbettung als liste): Winter 00:30
+    [frist] FAIL kontoGesperrt (active null, Einbettung als liste): Winter 00:30
+    [frist] FAIL kontoGesperrt (active false, Einbettung als liste): Winter 00:30
+    [frist] FAIL kontoGesperrt (active true, Einbettung als objekt): Sommer 00:30
+    [frist] FAIL kontoGesperrt (active null, Einbettung als objekt): Sommer 00:30
+    [frist] FAIL kontoGesperrt (active false, Einbettung als objekt): Sommer 00:30
+    [frist] FAIL kontoGesperrt (active true, Einbettung als liste): Sommer 00:30
+    [frist] FAIL kontoGesperrt (active null, Einbettung als liste): Sommer 00:30
+    [frist] FAIL kontoGesperrt (active false, Einbettung als liste): Sommer 00:30
+    [frist] FAIL kontoGesperrt (active true, Einbettung als objekt): Sommer 01:30
+    [frist] FAIL kontoGesperrt (active null, Einbettung als objekt): Sommer 01:30
+    [frist] FAIL kontoGesperrt (active false, Einbettung als objekt): Sommer 01:30
+    [frist] FAIL kontoGesperrt (active true, Einbettung als liste): Sommer 01:30
+    [frist] FAIL kontoGesperrt (active null, Einbettung als liste): Sommer 01:30
+    [frist] FAIL kontoGesperrt (active false, Einbettung als liste): Sommer 01:30
+    [frist] FAIL kontoGesperrt (active true, Einbettung als objekt): 29.03. 00:30 MEZ
+    [frist] FAIL kontoGesperrt (active null, Einbettung als objekt): 29.03. 00:30 MEZ
+    [frist] FAIL kontoGesperrt (active false, Einbettung als objekt): 29.03. 00:30 MEZ
+    [frist] FAIL kontoGesperrt (active true, Einbettung als liste): 29.03. 00:30 MEZ
+    [frist] FAIL kontoGesperrt (active null, Einbettung als liste): 29.03. 00:30 MEZ
+    [frist] FAIL kontoGesperrt (active false, Einbettung als liste): 29.03. 00:30 MEZ
+    [frist] FAIL kontoGesperrt (active true, Einbettung als objekt): 29.03. 01:59 MEZ
+    [frist] FAIL kontoGesperrt (active null, Einbettung als objekt): 29.03. 01:59 MEZ
+    [frist] FAIL kontoGesperrt (active false, Einbettung als objekt): 29.03. 01:59 MEZ
+    [frist] FAIL kontoGesperrt (active true, Einbettung als liste): 29.03. 01:59 MEZ
+    [frist] FAIL kontoGesperrt (active null, Einbettung als liste): 29.03. 01:59 MEZ
+    [frist] FAIL kontoGesperrt (active false, Einbettung als liste): 29.03. 01:59 MEZ
+    [frist] FAIL kontoGesperrt (active true, Einbettung als objekt): 29.03. 03:00 MESZ
+    [frist] FAIL kontoGesperrt (active null, Einbettung als objekt): 29.03. 03:00 MESZ
+    [frist] FAIL kontoGesperrt (active false, Einbettung als objekt): 29.03. 03:00 MESZ
+    [frist] FAIL kontoGesperrt (active true, Einbettung als liste): 29.03. 03:00 MESZ
+    [frist] FAIL kontoGesperrt (active null, Einbettung als liste): 29.03. 03:00 MESZ
+    [frist] FAIL kontoGesperrt (active false, Einbettung als liste): 29.03. 03:00 MESZ
+    [frist] FAIL kontoGesperrt (active true, Einbettung als objekt): 25.10. 00:30 MESZ
+    [frist] FAIL kontoGesperrt (active null, Einbettung als objekt): 25.10. 00:30 MESZ
+    [frist] FAIL kontoGesperrt (active false, Einbettung als objekt): 25.10. 00:30 MESZ
+    [frist] FAIL kontoGesperrt (active true, Einbettung als liste): 25.10. 00:30 MESZ
+    [frist] FAIL kontoGesperrt (active null, Einbettung als liste): 25.10. 00:30 MESZ
+    [frist] FAIL kontoGesperrt (active false, Einbettung als liste): 25.10. 00:30 MESZ
+    [frist] FAIL kontoGesperrt (active true, Einbettung als objekt): 25.10. 01:30 MESZ
+    [frist] FAIL kontoGesperrt (active null, Einbettung als objekt): 25.10. 01:30 MESZ
+    [frist] FAIL kontoGesperrt (active false, Einbettung als objekt): 25.10. 01:30 MESZ
+    [frist] FAIL kontoGesperrt (active true, Einbettung als liste): 25.10. 01:30 MESZ
+    [frist] FAIL kontoGesperrt (active null, Einbettung als liste): 25.10. 01:30 MESZ
+    [frist] FAIL kontoGesperrt (active false, Einbettung als liste): 25.10. 01:30 MESZ
+    [frist] FAIL kontoGesperrt (active true, Einbettung als objekt): 25.10. 02:30 MESZ
+    [frist] FAIL kontoGesperrt (active null, Einbettung als objekt): 25.10. 02:30 MESZ
+    [frist] FAIL kontoGesperrt (active false, Einbettung als objekt): 25.10. 02:30 MESZ
+    [frist] FAIL kontoGesperrt (active true, Einbettung als liste): 25.10. 02:30 MESZ
+    [frist] FAIL kontoGesperrt (active null, Einbettung als liste): 25.10. 02:30 MESZ
+    [frist] FAIL kontoGesperrt (active false, Einbettung als liste): 25.10. 02:30 MESZ
+    [frist] FAIL kontoGesperrt (active true, Einbettung als objekt): 25.10. 02:30 MEZ
+    [frist] FAIL kontoGesperrt (active null, Einbettung als objekt): 25.10. 02:30 MEZ
+    [frist] FAIL kontoGesperrt (active false, Einbettung als objekt): 25.10. 02:30 MEZ
+    [frist] FAIL kontoGesperrt (active true, Einbettung als liste): 25.10. 02:30 MEZ
+    [frist] FAIL kontoGesperrt (active null, Einbettung als liste): 25.10. 02:30 MEZ
+    [frist] FAIL kontoGesperrt (active false, Einbettung als liste): 25.10. 02:30 MEZ
+    [frist] FAIL kontoGesperrt (active false, Einbettung als objekt): Silvester 23:59
+    [frist] FAIL kontoGesperrt (active false, Einbettung als liste): Silvester 23:59
+    [frist] FAIL kontoGesperrt (active true, Einbettung als objekt): Neujahr 00:30
+    [frist] FAIL kontoGesperrt (active null, Einbettung als objekt): Neujahr 00:30
+    [frist] FAIL kontoGesperrt (active false, Einbettung als objekt): Neujahr 00:30
+    [frist] FAIL kontoGesperrt (active true, Einbettung als liste): Neujahr 00:30
+    [frist] FAIL kontoGesperrt (active null, Einbettung als liste): Neujahr 00:30
+    [frist] FAIL kontoGesperrt (active false, Einbettung als liste): Neujahr 00:30
+    [gesperrt] FAIL kontoGesperrt: active false: false != true
+
+L2  kontoGesperrt: fehlender Wert sperrt: frist exit 1, gesperrt exit 1 – WIE VORHERGESAGT
+    [frist] FAIL kontoGesperrt (active null, Einbettung als objekt): eigenes Datum heute
+    [frist] FAIL kontoGesperrt (active null, Einbettung als liste): eigenes Datum heute
+    [frist] FAIL kontoGesperrt (active null, Einbettung als objekt): eigenes Datum morgen
+    [frist] FAIL kontoGesperrt (active null, Einbettung als liste): eigenes Datum morgen
+    [frist] FAIL kontoGesperrt (active null, Einbettung als objekt): eigenes Datum keines, Mannschaft und Verein morgen
+    [frist] FAIL kontoGesperrt (active null, Einbettung als liste): eigenes Datum keines, Mannschaft und Verein morgen
+    [frist] FAIL kontoGesperrt (active null, Einbettung als objekt): Mannschaft heute
+    [frist] FAIL kontoGesperrt (active null, Einbettung als liste): Mannschaft heute
+    [frist] FAIL kontoGesperrt (active null, Einbettung als objekt): Mannschaft morgen
+    [frist] FAIL kontoGesperrt (active null, Einbettung als liste): Mannschaft morgen
+    [frist] FAIL kontoGesperrt (active null, Einbettung als objekt): Mannschaft keines, eigenes Datum und Verein morgen
+    [frist] FAIL kontoGesperrt (active null, Einbettung als liste): Mannschaft keines, eigenes Datum und Verein morgen
+    [frist] FAIL kontoGesperrt (active null, Einbettung als objekt): Verein heute
+    [frist] FAIL kontoGesperrt (active null, Einbettung als liste): Verein heute
+    [frist] FAIL kontoGesperrt (active null, Einbettung als objekt): Verein morgen
+    [frist] FAIL kontoGesperrt (active null, Einbettung als liste): Verein morgen
+    [frist] FAIL kontoGesperrt (active null, Einbettung als objekt): Verein keines, eigenes Datum und Mannschaft morgen
+    [frist] FAIL kontoGesperrt (active null, Einbettung als liste): Verein keines, eigenes Datum und Mannschaft morgen
+    [frist] FAIL kontoGesperrt (active null, Einbettung als objekt): kein Datum an keiner Quelle
+    [frist] FAIL kontoGesperrt (active null, Einbettung als liste): kein Datum an keiner Quelle
+    [frist] FAIL kontoGesperrt (active null, Einbettung als objekt): Trainer in abgelaufener Mannschaft
+    [frist] FAIL kontoGesperrt (active null, Einbettung als liste): Trainer in abgelaufener Mannschaft
+    [frist] FAIL kontoGesperrt (active null, Einbettung als objekt): Trainer in abgelaufenem Verein
+    [frist] FAIL kontoGesperrt (active null, Einbettung als liste): Trainer in abgelaufenem Verein
+    [frist] FAIL kontoGesperrt (active null, Einbettung als objekt): Admin mit eigenem Datum gestern
+    [frist] FAIL kontoGesperrt (active null, Einbettung als liste): Admin mit eigenem Datum gestern
+    [frist] FAIL kontoGesperrt (active null, Einbettung als objekt): Trainer mit eigenem Datum gestern
+    [frist] FAIL kontoGesperrt (active null, Einbettung als liste): Trainer mit eigenem Datum gestern
+    [frist] FAIL kontoGesperrt (active null, Einbettung als objekt): Athletiktrainer mit eigenem Datum gestern
+    [frist] FAIL kontoGesperrt (active null, Einbettung als liste): Athletiktrainer mit eigenem Datum gestern
+    [frist] FAIL kontoGesperrt (active null, Einbettung als objekt): Physio mit eigenem Datum gestern
+    [frist] FAIL kontoGesperrt (active null, Einbettung als liste): Physio mit eigenem Datum gestern
+    [frist] FAIL kontoGesperrt (active null, Einbettung als objekt): ohne Mannschaft, kein Datum
+    [frist] FAIL kontoGesperrt (active null, Einbettung als liste): ohne Mannschaft, kein Datum
+    [frist] FAIL kontoGesperrt (active null, Einbettung als objekt): ohne Mannschaft, Verein nur ueber profiles.club_id gestern
+    [frist] FAIL kontoGesperrt (active null, Einbettung als liste): ohne Mannschaft, Verein nur ueber profiles.club_id gestern
+    [frist] FAIL kontoGesperrt (active null, Einbettung als objekt): Verein der Mannschaft morgen, profiles.club_id auf anderem Verein gestern
+    [frist] FAIL kontoGesperrt (active null, Einbettung als liste): Verein der Mannschaft morgen, profiles.club_id auf anderem Verein gestern
+    [frist] FAIL kontoGesperrt (active null, Einbettung als objekt): fuenfstelliges Jahr
+    [frist] FAIL kontoGesperrt (active null, Einbettung als liste): fuenfstelliges Jahr
+    [frist] FAIL kontoGesperrt (active null, Einbettung als objekt): eigenes Datum infinity
+    [frist] FAIL kontoGesperrt (active null, Einbettung als liste): eigenes Datum infinity
+    [frist] FAIL kontoGesperrt (active null, Einbettung als objekt): Winter 23:30
+    [frist] FAIL kontoGesperrt (active null, Einbettung als liste): Winter 23:30
+    [frist] FAIL kontoGesperrt (active null, Einbettung als objekt): Silvester 23:59
+    [frist] FAIL kontoGesperrt (active null, Einbettung als liste): Silvester 23:59
+    [gesperrt] FAIL kontoGesperrt: active null: true != false
+    [gesperrt] FAIL kontoGesperrt: active fehlt: true != false
+    [gesperrt] FAIL kontoGesperrt: active "false" (Text, kein Wert der Spalte): true != false
+
+W1  setNickname uebergibt einen festen Tag: frist exit 1, gesperrt exit 1 – WIE VORHERGESAGT
+    [frist] FAIL src/app/nickname/actions.ts: zweites Argument ist woertlich heuteBerlin()
+    [gesperrt] FAIL src/app/nickname/actions.ts: gesperrt (Datenbank) oder kontoGesperrt (App) → Abbruch: false != true
+    [gesperrt] FAIL src/app/nickname/actions.ts: Dienstschluessel erst nach dem Abbruch bei gesperrt: false != true
+    [gesperrt] FAIL src/app/nickname/actions.ts: Abbruch bei gesperrt auf Klammertiefe 1 (Rumpf der Funktion): false != true
+    [gesperrt] FAIL src/app/nickname/actions.ts: Abbruch bei gesperrt mit der Einrueckung des Rumpfs: false != true
+    [gesperrt] FAIL src/app/nickname/actions.ts: Abbruch bei gesperrt: davor eine abgeschlossene Anweisung, kein if/else ohne Klammern: false != true
+    [gesperrt] FAIL src/app/nickname/actions.ts: vor dem Abbruch bei gesperrt kein Schreiben (update/insert/upsert/delete/rpc/auth.updateUser/auth.admin/storage): false != true
+
+W1b setOwnUsername uebergibt den Tag von gestern: frist exit 1, gesperrt exit 1 – WIE VORHERGESAGT
+    [frist] FAIL src/app/change-password/actions.ts: zweites Argument ist woertlich heuteBerlin()
+    [gesperrt] FAIL src/app/change-password/actions.ts: gesperrt (Datenbank) oder kontoGesperrt (App) → Abbruch: false != true
+    [gesperrt] FAIL src/app/change-password/actions.ts: Dienstschluessel erst nach dem Abbruch bei gesperrt: false != true
+    [gesperrt] FAIL src/app/change-password/actions.ts: Abbruch bei gesperrt auf Klammertiefe 1 (Rumpf der Funktion): false != true
+    [gesperrt] FAIL src/app/change-password/actions.ts: Abbruch bei gesperrt mit der Einrueckung des Rumpfs: false != true
+    [gesperrt] FAIL src/app/change-password/actions.ts: Abbruch bei gesperrt: davor eine abgeschlossene Anweisung, kein if/else ohne Klammern: false != true
+    [gesperrt] FAIL src/app/change-password/actions.ts: vor dem Abbruch bei gesperrt kein Schreiben (update/insert/upsert/delete/rpc/auth.updateUser/auth.admin/storage): false != true
+
+W1c setNickname uebergibt todayISO() (andere Funktion): frist exit 1, gesperrt exit 1 – WIE VORHERGESAGT
+    [frist] FAIL src/app/nickname/actions.ts: zweites Argument ist woertlich heuteBerlin()
+    [gesperrt] FAIL src/app/nickname/actions.ts: gesperrt (Datenbank) oder kontoGesperrt (App) → Abbruch: false != true
+    [gesperrt] FAIL src/app/nickname/actions.ts: Dienstschluessel erst nach dem Abbruch bei gesperrt: false != true
+    [gesperrt] FAIL src/app/nickname/actions.ts: Abbruch bei gesperrt auf Klammertiefe 1 (Rumpf der Funktion): false != true
+    [gesperrt] FAIL src/app/nickname/actions.ts: Abbruch bei gesperrt mit der Einrueckung des Rumpfs: false != true
+    [gesperrt] FAIL src/app/nickname/actions.ts: Abbruch bei gesperrt: davor eine abgeschlossene Anweisung, kein if/else ohne Klammern: false != true
+    [gesperrt] FAIL src/app/nickname/actions.ts: vor dem Abbruch bei gesperrt kein Schreiben (update/insert/upsert/delete/rpc/auth.updateUser/auth.admin/storage): false != true
+
+W2  auth.ts: heute in UTC: frist exit 1, gesperrt exit 1, heute-berlin exit 1 – WIE VORHERGESAGT
+    [frist] FAIL src/lib/auth.ts: zweites Argument ist woertlich heuteBerlin()
+    [gesperrt] FAIL src/lib/auth.ts: genau eine Zeile „if (kontoGesperrt({ ...p, teams: teamEmbed }, heuteBerlin())) redirect("/expired");“ in requireUserMitMannschaft: 0 != 1
+    [gesperrt] FAIL src/lib/auth.ts: Sperre der App nach „keine-zeile“: false != true
+    [gesperrt] FAIL src/lib/auth.ts: Sperre der App vor jeder anderen Weiterleitung (Passwort, Einwilligung, Nickname): false != true
+    [gesperrt] FAIL src/lib/auth.ts: Sperre der App vor dem return: false != true
+    [gesperrt] FAIL src/lib/auth.ts: Sperre der App auf Klammertiefe 1 (Rumpf der Funktion): false != true
+    [gesperrt] FAIL src/lib/auth.ts: Sperre der App mit der Einrueckung des Rumpfs: false != true
+    [gesperrt] FAIL src/lib/auth.ts: Sperre der App: davor eine abgeschlossene Anweisung, kein if/else ohne Klammern: false != true
+    [gesperrt] FAIL src/lib/auth.ts: kein return vor der Sperre der App (an keiner Stelle der Zeile): false != true
+    [heute-berlin] FAIL keine alte Form von „heute“ in src/ außer den Ausnahmen (heuteBerlin aus lib/format nehmen)
+
+W2b setOwnUsername: heuteBerlin lokal als UTC-Tag neu gebunden: frist exit 1, gesperrt exit 0, heute-berlin exit 1 – WIE VORHERGESAGT
+    [frist] FAIL src/app/change-password/actions.ts: heuteBerlin genau einmal importiert, aus "@/lib/format", ohne Umbenennung
+    [frist] FAIL src/app/change-password/actions.ts: heuteBerlin in der Datei nicht neu gebunden
+    [gesperrt] OK – 157 Pruefungen gruen (Code aus 0168_deaktiviert_liest_nichts.sql)
+    [heute-berlin] FAIL keine alte Form von „heute“ in src/ außer den Ausnahmen (heuteBerlin aus lib/format nehmen)
+
+W2c setNickname: heuteBerlin aus anderem Modul: frist exit 1, gesperrt exit 0 – WIE VORHERGESAGT
+    [frist] FAIL src/app/nickname/actions.ts: heuteBerlin genau einmal importiert, aus "@/lib/format", ohne Umbenennung
+    [gesperrt] OK – 157 Pruefungen gruen (Code aus 0168_deaktiviert_liest_nichts.sql)
+
+W3  setNickname: teams fehlt im select: frist exit 0, gesperrt exit 1 – WIE VORHERGESAGT
+    [frist] zugang-frist: 952 Pruefungen bestanden (42 Faelle, davon 14 um Mitternacht).
+    [gesperrt] FAIL src/app/nickname/actions.ts: select bettet teams(…) genau einmal ein, unter diesem Namen: 0 != 1
+    [gesperrt] FAIL src/app/nickname/actions.ts: teams(…) liest access_until: false != true
+    [gesperrt] FAIL src/app/nickname/actions.ts: teams(…) bettet clubs(…) genau einmal ein, unter diesem Namen: 0 != 1
+    [gesperrt] FAIL src/app/nickname/actions.ts: teams(clubs(…)) liest access_until: false != true
+
+W3b setOwnUsername: teams ohne access_until (tsc schweigt): frist exit 0, gesperrt exit 1 – WIE VORHERGESAGT
+    [frist] zugang-frist: 952 Pruefungen bestanden (42 Faelle, davon 14 um Mitternacht).
+    [gesperrt] FAIL src/app/change-password/actions.ts: teams(…) liest access_until: false != true
+
+W3c setNickname: clubs fehlt in teams (tsc schweigt): frist exit 0, gesperrt exit 1 – WIE VORHERGESAGT
+    [frist] zugang-frist: 952 Pruefungen bestanden (42 Faelle, davon 14 um Mitternacht).
+    [gesperrt] FAIL src/app/nickname/actions.ts: teams(…) bettet clubs(…) genau einmal ein, unter diesem Namen: 0 != 1
+    [gesperrt] FAIL src/app/nickname/actions.ts: teams(clubs(…)) liest access_until: false != true
+
+W3d auth.ts: select ohne teams (tsc schweigt): frist exit 0, gesperrt exit 1 – WIE VORHERGESAGT
+    [frist] zugang-frist: 952 Pruefungen bestanden (42 Faelle, davon 14 um Mitternacht).
+    [gesperrt] FAIL src/lib/auth.ts: select bettet teams(…) genau einmal ein, unter diesem Namen: 0 != 1
+    [gesperrt] FAIL src/lib/auth.ts: teams(…) liest access_until: false != true
+    [gesperrt] FAIL src/lib/auth.ts: teams(…) bettet clubs(…) genau einmal ein, unter diesem Namen: 0 != 1
+    [gesperrt] FAIL src/lib/auth.ts: teams(clubs(…)) liest access_until: false != true
+
+W3e auth.ts: teams!inner: frist exit 0, gesperrt exit 1 – WIE VORHERGESAGT
+    [frist] zugang-frist: 952 Pruefungen bestanden (42 Faelle, davon 14 um Mitternacht).
+    [gesperrt] FAIL src/lib/auth.ts: select ohne ! (kein !inner, kein Hinweis): true != false
+    [gesperrt] FAIL src/lib/auth.ts: select bettet teams(…) genau einmal ein, unter diesem Namen: 0 != 1
+    [gesperrt] FAIL src/lib/auth.ts: teams(…) liest access_until: false != true
+    [gesperrt] FAIL src/lib/auth.ts: teams(…) bettet clubs(…) genau einmal ein, unter diesem Namen: 0 != 1
+    [gesperrt] FAIL src/lib/auth.ts: teams(clubs(…)) liest access_until: false != true
+
+W3f setOwnUsername: role fehlt im select: frist exit 0, gesperrt exit 1 – WIE VORHERGESAGT
+    [frist] zugang-frist: 952 Pruefungen bestanden (42 Faelle, davon 14 um Mitternacht).
+    [gesperrt] FAIL src/app/change-password/actions.ts: select liest role: false != true
+
+W3g setNickname: Einbettung unter Alias team:teams(…): frist exit 0, gesperrt exit 1 – WIE VORHERGESAGT
+    [frist] zugang-frist: 952 Pruefungen bestanden (42 Faelle, davon 14 um Mitternacht).
+    [gesperrt] FAIL src/app/nickname/actions.ts: select bettet teams(…) genau einmal ein, unter diesem Namen: 0 != 1
+    [gesperrt] FAIL src/app/nickname/actions.ts: teams(…) liest access_until: false != true
+    [gesperrt] FAIL src/app/nickname/actions.ts: teams(…) bettet clubs(…) genau einmal ein, unter diesem Namen: 0 != 1
+    [gesperrt] FAIL src/app/nickname/actions.ts: teams(clubs(…)) liest access_until: false != true
+
+W4  kontoGesperrt rechnet nur mit dem Datum des Athleten: frist exit 1, gesperrt exit 0 – WIE VORHERGESAGT
+    [frist] FAIL kontoGesperrt (active true, Einbettung als objekt): Mannschaft gestern
+    [frist] FAIL kontoGesperrt (active null, Einbettung als objekt): Mannschaft gestern
+    [frist] FAIL kontoGesperrt (active true, Einbettung als liste): Mannschaft gestern
+    [frist] FAIL kontoGesperrt (active null, Einbettung als liste): Mannschaft gestern
+    [frist] FAIL kontoGesperrt (active true, Einbettung als objekt): Verein gestern
+    [frist] FAIL kontoGesperrt (active null, Einbettung als objekt): Verein gestern
+    [frist] FAIL kontoGesperrt (active true, Einbettung als liste): Verein gestern
+    [frist] FAIL kontoGesperrt (active null, Einbettung als liste): Verein gestern
+    [frist] FAIL kontoGesperrt (active true, Einbettung als objekt): eigenes Datum morgen, Mannschaft gestern
+    [frist] FAIL kontoGesperrt (active null, Einbettung als objekt): eigenes Datum morgen, Mannschaft gestern
+    [frist] FAIL kontoGesperrt (active true, Einbettung als liste): eigenes Datum morgen, Mannschaft gestern
+    [frist] FAIL kontoGesperrt (active null, Einbettung als liste): eigenes Datum morgen, Mannschaft gestern
+    [frist] FAIL kontoGesperrt (active true, Einbettung als objekt): Mannschaft morgen, Verein gestern
+    [frist] FAIL kontoGesperrt (active null, Einbettung als objekt): Mannschaft morgen, Verein gestern
+    [frist] FAIL kontoGesperrt (active true, Einbettung als liste): Mannschaft morgen, Verein gestern
+    [frist] FAIL kontoGesperrt (active null, Einbettung als liste): Mannschaft morgen, Verein gestern
+    [gesperrt] OK – 157 Pruefungen gruen (Code aus 0168_deaktiviert_liest_nichts.sql)
+
+W4b auth.ts: Aufruf ohne die Einbettung (teams: null, tsc schweigt): frist exit 0, gesperrt exit 1 – WIE VORHERGESAGT
+    [frist] zugang-frist: 952 Pruefungen bestanden (42 Faelle, davon 14 um Mitternacht).
+    [gesperrt] FAIL src/lib/auth.ts: genau eine Zeile „if (kontoGesperrt({ ...p, teams: teamEmbed }, heuteBerlin())) redirect("/expired");“ in requireUserMitMannschaft: 0 != 1
+    [gesperrt] FAIL src/lib/auth.ts: Sperre der App nach „keine-zeile“: false != true
+    [gesperrt] FAIL src/lib/auth.ts: Sperre der App vor jeder anderen Weiterleitung (Passwort, Einwilligung, Nickname): false != true
+    [gesperrt] FAIL src/lib/auth.ts: Sperre der App vor dem return: false != true
+    [gesperrt] FAIL src/lib/auth.ts: Sperre der App auf Klammertiefe 1 (Rumpf der Funktion): false != true
+    [gesperrt] FAIL src/lib/auth.ts: Sperre der App mit der Einrueckung des Rumpfs: false != true
+    [gesperrt] FAIL src/lib/auth.ts: Sperre der App: davor eine abgeschlossene Anweisung, kein if/else ohne Klammern: false != true
+    [gesperrt] FAIL src/lib/auth.ts: kein return vor der Sperre der App (an keiner Stelle der Zeile): false != true
+
+W4c kontoGesperrt ohne Frist (nur deaktiviert, Stand vor ath-7xd): frist exit 1, gesperrt exit 0 – WIE VORHERGESAGT
+    [frist] FAIL kontoGesperrt (active true, Einbettung als objekt): eigenes Datum gestern
+    [frist] FAIL kontoGesperrt (active null, Einbettung als objekt): eigenes Datum gestern
+    [frist] FAIL kontoGesperrt (active true, Einbettung als liste): eigenes Datum gestern
+    [frist] FAIL kontoGesperrt (active null, Einbettung als liste): eigenes Datum gestern
+    [frist] FAIL kontoGesperrt (active true, Einbettung als objekt): Mannschaft gestern
+    [frist] FAIL kontoGesperrt (active null, Einbettung als objekt): Mannschaft gestern
+    [frist] FAIL kontoGesperrt (active true, Einbettung als liste): Mannschaft gestern
+    [frist] FAIL kontoGesperrt (active null, Einbettung als liste): Mannschaft gestern
+    [frist] FAIL kontoGesperrt (active true, Einbettung als objekt): Verein gestern
+    [frist] FAIL kontoGesperrt (active null, Einbettung als objekt): Verein gestern
+    [frist] FAIL kontoGesperrt (active true, Einbettung als liste): Verein gestern
+    [frist] FAIL kontoGesperrt (active null, Einbettung als liste): Verein gestern
+    [frist] FAIL kontoGesperrt (active true, Einbettung als objekt): eigenes Datum morgen, Mannschaft gestern
+    [frist] FAIL kontoGesperrt (active null, Einbettung als objekt): eigenes Datum morgen, Mannschaft gestern
+    [frist] FAIL kontoGesperrt (active true, Einbettung als liste): eigenes Datum morgen, Mannschaft gestern
+    [frist] FAIL kontoGesperrt (active null, Einbettung als liste): eigenes Datum morgen, Mannschaft gestern
+    [frist] FAIL kontoGesperrt (active true, Einbettung als objekt): Mannschaft morgen, Verein gestern
+    [frist] FAIL kontoGesperrt (active null, Einbettung als objekt): Mannschaft morgen, Verein gestern
+    [frist] FAIL kontoGesperrt (active true, Einbettung als liste): Mannschaft morgen, Verein gestern
+    [frist] FAIL kontoGesperrt (active null, Einbettung als liste): Mannschaft morgen, Verein gestern
+    [frist] FAIL kontoGesperrt (active true, Einbettung als objekt): ohne Mannschaft, eigenes Datum gestern
+    [frist] FAIL kontoGesperrt (active null, Einbettung als objekt): ohne Mannschaft, eigenes Datum gestern
+    [frist] FAIL kontoGesperrt (active true, Einbettung als liste): ohne Mannschaft, eigenes Datum gestern
+    [frist] FAIL kontoGesperrt (active null, Einbettung als liste): ohne Mannschaft, eigenes Datum gestern
+    [frist] FAIL kontoGesperrt (active true, Einbettung als objekt): eigenes Datum -infinity
+    [frist] FAIL kontoGesperrt (active null, Einbettung als objekt): eigenes Datum -infinity
+    [frist] FAIL kontoGesperrt (active true, Einbettung als liste): eigenes Datum -infinity
+    [frist] FAIL kontoGesperrt (active null, Einbettung als liste): eigenes Datum -infinity
+    [frist] FAIL kontoGesperrt (active true, Einbettung als objekt): Winter 00:00
+    [frist] FAIL kontoGesperrt (active null, Einbettung als objekt): Winter 00:00
+    [frist] FAIL kontoGesperrt (active true, Einbettung als liste): Winter 00:00
+    [frist] FAIL kontoGesperrt (active null, Einbettung als liste): Winter 00:00
+    [frist] FAIL kontoGesperrt (active true, Einbettung als objekt): Winter 00:30
+    [frist] FAIL kontoGesperrt (active null, Einbettung als objekt): Winter 00:30
+    [frist] FAIL kontoGesperrt (active true, Einbettung als liste): Winter 00:30
+    [frist] FAIL kontoGesperrt (active null, Einbettung als liste): Winter 00:30
+    [frist] FAIL kontoGesperrt (active true, Einbettung als objekt): Sommer 00:30
+    [frist] FAIL kontoGesperrt (active null, Einbettung als objekt): Sommer 00:30
+    [frist] FAIL kontoGesperrt (active true, Einbettung als liste): Sommer 00:30
+    [frist] FAIL kontoGesperrt (active null, Einbettung als liste): Sommer 00:30
+    [frist] FAIL kontoGesperrt (active true, Einbettung als objekt): Sommer 01:30
+    [frist] FAIL kontoGesperrt (active null, Einbettung als objekt): Sommer 01:30
+    [frist] FAIL kontoGesperrt (active true, Einbettung als liste): Sommer 01:30
+    [frist] FAIL kontoGesperrt (active null, Einbettung als liste): Sommer 01:30
+    [frist] FAIL kontoGesperrt (active true, Einbettung als objekt): 29.03. 00:30 MEZ
+    [frist] FAIL kontoGesperrt (active null, Einbettung als objekt): 29.03. 00:30 MEZ
+    [frist] FAIL kontoGesperrt (active true, Einbettung als liste): 29.03. 00:30 MEZ
+    [frist] FAIL kontoGesperrt (active null, Einbettung als liste): 29.03. 00:30 MEZ
+    [frist] FAIL kontoGesperrt (active true, Einbettung als objekt): 29.03. 01:59 MEZ
+    [frist] FAIL kontoGesperrt (active null, Einbettung als objekt): 29.03. 01:59 MEZ
+    [frist] FAIL kontoGesperrt (active true, Einbettung als liste): 29.03. 01:59 MEZ
+    [frist] FAIL kontoGesperrt (active null, Einbettung als liste): 29.03. 01:59 MEZ
+    [frist] FAIL kontoGesperrt (active true, Einbettung als objekt): 29.03. 03:00 MESZ
+    [frist] FAIL kontoGesperrt (active null, Einbettung als objekt): 29.03. 03:00 MESZ
+    [frist] FAIL kontoGesperrt (active true, Einbettung als liste): 29.03. 03:00 MESZ
+    [frist] FAIL kontoGesperrt (active null, Einbettung als liste): 29.03. 03:00 MESZ
+    [frist] FAIL kontoGesperrt (active true, Einbettung als objekt): 25.10. 00:30 MESZ
+    [frist] FAIL kontoGesperrt (active null, Einbettung als objekt): 25.10. 00:30 MESZ
+    [frist] FAIL kontoGesperrt (active true, Einbettung als liste): 25.10. 00:30 MESZ
+    [frist] FAIL kontoGesperrt (active null, Einbettung als liste): 25.10. 00:30 MESZ
+    [frist] FAIL kontoGesperrt (active true, Einbettung als objekt): 25.10. 01:30 MESZ
+    [frist] FAIL kontoGesperrt (active null, Einbettung als objekt): 25.10. 01:30 MESZ
+    [frist] FAIL kontoGesperrt (active true, Einbettung als liste): 25.10. 01:30 MESZ
+    [frist] FAIL kontoGesperrt (active null, Einbettung als liste): 25.10. 01:30 MESZ
+    [frist] FAIL kontoGesperrt (active true, Einbettung als objekt): 25.10. 02:30 MESZ
+    [frist] FAIL kontoGesperrt (active null, Einbettung als objekt): 25.10. 02:30 MESZ
+    [frist] FAIL kontoGesperrt (active true, Einbettung als liste): 25.10. 02:30 MESZ
+    [frist] FAIL kontoGesperrt (active null, Einbettung als liste): 25.10. 02:30 MESZ
+    [frist] FAIL kontoGesperrt (active true, Einbettung als objekt): 25.10. 02:30 MEZ
+    [frist] FAIL kontoGesperrt (active null, Einbettung als objekt): 25.10. 02:30 MEZ
+    [frist] FAIL kontoGesperrt (active true, Einbettung als liste): 25.10. 02:30 MEZ
+    [frist] FAIL kontoGesperrt (active null, Einbettung als liste): 25.10. 02:30 MEZ
+    [frist] FAIL kontoGesperrt (active true, Einbettung als objekt): Neujahr 00:30
+    [frist] FAIL kontoGesperrt (active null, Einbettung als objekt): Neujahr 00:30
+    [frist] FAIL kontoGesperrt (active true, Einbettung als liste): Neujahr 00:30
+    [frist] FAIL kontoGesperrt (active null, Einbettung als liste): Neujahr 00:30
+    [gesperrt] OK – 157 Pruefungen gruen (Code aus 0168_deaktiviert_liest_nichts.sql)
+
+W5  zweite Regel in briefing/load.ts (Vergleich): frist exit 1, gesperrt exit 0 – WIE VORHERGESAGT
+    [frist] FAIL keine andere Stelle in src vergleicht access_until mit einem Tag (nur zugangAbgelaufen)
+    [gesperrt] OK – 157 Pruefungen gruen (Code aus 0168_deaktiviert_liest_nichts.sql)
+
+W5b alter Block zurueck in auth.ts: frist exit 1, gesperrt exit 0 – WIE VORHERGESAGT
+    [frist] FAIL keine andere Stelle in src vergleicht access_until mit einem Tag (nur zugangAbgelaufen)
+    [gesperrt] OK – 157 Pruefungen gruen (Code aus 0168_deaktiviert_liest_nichts.sql)
+
+W5c zweite Regel als Datenbankfilter in page.tsx: frist exit 1, gesperrt exit 0 – WIE VORHERGESAGT
+    [frist] FAIL keine andere Stelle in src vergleicht access_until mit einem Tag (nur zugangAbgelaufen)
+    [gesperrt] OK – 157 Pruefungen gruen (Code aus 0168_deaktiviert_liest_nichts.sql)
+
+W5d zweite Regel mit umbenanntem Wert teamUntil: frist exit 1, gesperrt exit 0 – WIE VORHERGESAGT
+    [frist] FAIL keine andere Stelle in src vergleicht access_until mit einem Tag (nur zugangAbgelaufen)
+    [gesperrt] OK – 157 Pruefungen gruen (Code aus 0168_deaktiviert_liest_nichts.sql)
+
+W6  zugangAbgelaufen ausserhalb der Bibliothek gerufen: frist exit 1, gesperrt exit 0 – WIE VORHERGESAGT
+    [frist] FAIL zugangAbgelaufen kommt in src nur in der Bibliothek vor (gerufen ueber kontoGesperrt)
+    [gesperrt] OK – 157 Pruefungen gruen (Code aus 0168_deaktiviert_liest_nichts.sql)
+
+W6b vierter Aufrufer von kontoGesperrt (page.tsx): frist exit 1, gesperrt exit 0 – WIE VORHERGESAGT
+    [frist] FAIL kontoGesperrt wird genau in lib/auth, setNickname und setOwnUsername gerufen
+    [gesperrt] OK – 157 Pruefungen gruen (Code aus 0168_deaktiviert_liest_nichts.sql)
+
+W6c zweiter Aufruf von kontoGesperrt in setNickname: frist exit 1, gesperrt exit 0 – WIE VORHERGESAGT
+    [frist] FAIL src/app/nickname/actions.ts: genau ein Aufruf von kontoGesperrt
+    [gesperrt] OK – 157 Pruefungen gruen (Code aus 0168_deaktiviert_liest_nichts.sql)
+
+S0  0169 definiert zugang_pruefen mit zwei raise PT403 (gruen erwartet): frist exit 0, gesperrt exit 0 – WIE VORHERGESAGT (gruen erwartet)
+    [frist] zugang-frist: 952 Pruefungen bestanden (42 Faelle, davon 14 um Mitternacht).
+    [gesperrt] OK – 157 Pruefungen gruen (Code aus 0169_ausgedacht.sql)
+
+S0b 0169 mit Dollar-Marke $fn$ (gruen erwartet): frist exit 0, gesperrt exit 0 – WIE VORHERGESAGT (gruen erwartet)
+    [frist] zugang-frist: 952 Pruefungen bestanden (42 Faelle, davon 14 um Mitternacht).
+    [gesperrt] OK – 157 Pruefungen gruen (Code aus 0169_ausgedacht.sql)
+
+S1  0169 wirft fuer die Frist einen anderen Code: frist exit 0, gesperrt exit 1 – WIE VORHERGESAGT
+    [frist] zugang-frist: 952 Pruefungen bestanden (42 Faelle, davon 14 um Mitternacht).
+    [gesperrt] FAIL die Funktion wirft genau einen Code: 2 != 1
+
+S2  0169 wirft nur einen anderen Code: frist exit 0, gesperrt exit 1 – WIE VORHERGESAGT
+    [frist] zugang-frist: 952 Pruefungen bestanden (42 Faelle, davon 14 um Mitternacht).
+    [gesperrt] FAIL Code der Bibliothek = Code aus 0169_ausgedacht.sql: "PT403" != "PT499"
+
+S3  0169 ohne raise (Wurf in eine Hilfsfunktion verschoben): frist exit 0, gesperrt exit 1 – WIE VORHERGESAGT
+    [frist] zugang-frist: 952 Pruefungen bestanden (42 Faelle, davon 14 um Mitternacht).
+    [gesperrt] FAIL die Funktion wirft mindestens einmal: false != true
+    [gesperrt] FAIL die Funktion wirft genau einen Code: 0 != 1
+    [gesperrt] FAIL Code der Bibliothek = Code aus 0169_ausgedacht.sql: "PT403" != null
+
+S4  0170 wirft den Code auch: frist exit 0, gesperrt exit 1 – WIE VORHERGESAGT
+    [frist] zugang-frist: 952 Pruefungen bestanden (42 Faelle, davon 14 um Mitternacht).
+    [gesperrt] FAIL nur 0168 und 0169 werfen den Code: "0170_ausgedacht.sql" != ""
+
+S5  0170 definiert zugang_pruefen neu: frist exit 0, gesperrt exit 1 – WIE VORHERGESAGT
+    [frist] zugang-frist: 952 Pruefungen bestanden (42 Faelle, davon 14 um Mitternacht).
+    [gesperrt] FAIL die juengste Definition von zugang_pruefen steht in 0168 oder 0169: false != true
+    [gesperrt] FAIL die Funktion wirft mindestens einmal: false != true
+    [gesperrt] FAIL die Funktion wirft genau einen Code: 0 != 1
+    [gesperrt] FAIL Code der Bibliothek = Code aus 0170_ausgedacht.sql: "PT403" != null
+
+S6  0169 zeigt die Einstellung auf eine andere Funktion: frist exit 0, gesperrt exit 1 – WIE VORHERGESAGT
+    [frist] zugang-frist: 952 Pruefungen bestanden (42 Faelle, davon 14 um Mitternacht).
+    [gesperrt] FAIL die juengste Migration, die pgrst.db_pre_request setzt, nennt public.zugang_pruefen: "public.andere" != "public.zugang_pruefen"
+    [gesperrt] FAIL die juengste Definition von zugang_pruefen steht in 0168 oder 0169: false != true
+    [gesperrt] FAIL Rumpf der Funktion aus der Einstellung gefunden: false != true
+    [gesperrt] FAIL die Funktion wirft mindestens einmal: false != true
+    [gesperrt] FAIL die Funktion wirft genau einen Code: 0 != 1
+    [gesperrt] FAIL Code der Bibliothek = Code aus null: "PT403" != null
+
+S7  zwei Dateien 0169: frist exit 0, gesperrt exit 1 – WIE VORHERGESAGT
+    [frist] zugang-frist: 952 Pruefungen bestanden (42 Faelle, davon 14 um Mitternacht).
+    [gesperrt] FAIL hoechstens eine Datei 0169_*.sql: false != true
+
+Kopie zurueckgesetzt frist: exit 0, zugang-frist: 952 Pruefungen bestanden (42 Faelle, davon 14 um Mitternacht).
+
+Kopie zurueckgesetzt gesperrt: exit 0, OK – 157 Pruefungen gruen (Code aus 0168_deaktiviert_liest_nichts.sql)
+
+wie vorhergesagt 64, Abweichung 0
