@@ -9,6 +9,7 @@ Plan: `hg/implementation_plan/ath-wam.md` · Branch `task/ath-wam-deaktiviert-li
 - 28.12.2026 storage 1 (0168, HTTP-Probe)
 - 28.12.2026 backend 1 (Erkennung, Schleife, setNickname)
 - 28.12.2026 frontend 1 (Saetze auf consent, consent/physio, change-password)
+- 28.12.2026 critical 1 (deep)
 
 ### Cross-agent adjustments
 
@@ -265,3 +266,68 @@ Blockers: none
 Blocked tool calls: none
 
 Leftovers: Im Arbeitsbaum nur die Änderungen oben (`git status`: 6 geändert, 2 neu). Die Testskripte legen wie die vorhandenen ein Verzeichnis per `mkdtemp` im System-Temp an (`zugang-gesperrt-*`). Meine Dateien in `/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-wam/backend/`: `admin-suche.mjs` (erste, nicht transitive Fassung), `admin-suche-2.mjs`/`.txt`, `probe-eigenes-profil.mjs`/`.txt`, `mutanten.mjs`, `mutanten/`, `build/`. Die lokale Datenbank ist unverändert bis auf die drei Wegwerfkonten, die die Probe angelegt und gelöscht hat.
+
+## Frontend report — ath-wam
+
+Did:
+- `src/app/consent/page.tsx`: Schlägt das Speichern fehl, ruft die Seite `zugangGesperrt(antwort)` mit der GANZEN Antwort auf. Bei PT403 mit Status 403 steht der Satz von `/expired` samt Hinweis auf den Knopf darunter im vorhandenen Fehlerkasten. Jeder andere Fehler behält den alten Satz.
+- `src/app/consent/physio/page.tsx`: dasselbe an beiden Schreibschritten (`consent_records`-Upsert und `profiles`-Update mit `.select("id")`). Der Upsert kommt zuerst dran, ein gesperrtes Konto scheitert also schon dort. Der Satz „Konnte nicht gespeichert werden. Bitte erneut versuchen." steht jetzt einmal als Konstante `FEHLER_SPEICHERN`, Wortlaut unverändert. Die Null-Zeilen-Prüfung (`upd.data.length === 0`) ist unverändert: Null Zeilen sind weiter ein Fehler, aber nie „gesperrt“, weil `zugangGesperrt` Code und Status verlangt.
+- `src/app/change-password/page.tsx`:
+  - Profil lesen (`useEffect`): Antwort geht durch `eigenesProfil`. „gesperrt“ → `router.replace("/expired")`. Anderer Lesefehler → Satz im vorhandenen Fehlerkasten und ein Merker (`profilFehler`), der das Absenden anhält (Satz erscheint dann wieder). „keine-zeile“ und „zeile“ verhalten sich wie vorher.
+  - Nach `auth.updateUser`: Die Antwort des `must_change_password`-Updates wird nicht mehr verworfen. PT403 → `router.replace("/expired")`. Jeder andere Fehler bleibt wie bisher (weiter auf „/“).
+- `src/app/nickname/page.tsx`: nur geprüft, nicht geändert.
+- Keine neue Komponente, kein neues Element, keine Klassen und keine `text-[…]`-Größen geändert.
+
+Why:
+- **Meldung oder Weiterleitung, je Seite:**
+  - `consent`, `consent/physio` → **Meldung.** Die Seite trägt den Abmelden-Knopf schon („Ablehnen & abmelden“, `SignOutForm`, dasselbe Bauteil wie auf `/expired`). Die Meldung steht dort, wo der Fehler entstand, und der Ausweg liegt direkt darunter. Eine Weiterleitung wäre auch schleifenfrei, ist aber kein reiner Text und nimmt den Kontext. Im Satz steht „Unten kannst du dich abmelden.“, damit der Knopf mit seiner Beschriftung „Ablehnen“ nicht missverstanden wird.
+  - `change-password` → **Weiterleitung auf `/expired`.** Die Seite hat keinen Abmelden-Knopf (nur „Abbrechen“ = `router.back()`); eine Meldung wäre eine Sackgasse. Beim zweiten Fall (Merker nach dem Passwort) ist das Passwort schon geändert: Die Seite sagt dann weder „nicht gespeichert“ noch „gespeichert“, `/expired` sagt „Kein Zugang“ und bietet Abmelden. Das ist derselbe Weg, den `app/page.tsx` danach ohnehin genommen hätte, nur ohne den Umweg.
+  - `nickname` → keine Änderung, siehe unten.
+- **Keine Schleife.** `/expired` liest kein Profil und ruft keinen Wächter (Textprüfung in `test-zugang-gesperrt.mjs`, backend 1); `/auth/signout` geht für ein gesperrtes Konto (backend 1 gemessen). Alle Weiterleitungen führen auf `/expired`, nie auf `/login` oder `/`.
+- **`getUser()` → null auf den Consent-Seiten** (`router.push("/login")`): Für ein gesperrtes Konto kommt das nicht vor, `getUser()` liefert den Nutzer ohne Fehler (storage 1 und backend 1 gemessen), also kommt das Konto bis zum Schreiben und scheitert erst dort mit PT403. `null` heißt: keine Sitzung. Dann zeigt `/login` die Anmeldung, und die Middleware leitet nur bei gültigem Token von dort weg. Gäbe `getUser()` im Browser null zurück, während die Middleware ein gültiges Token sieht (Netzfehler im Browser), ginge der Weg `/login` → `/` → Weiche → `/consent` zurück: Das ist keine Selbstschleife, jeder Umlauf braucht einen Klick auf „Zustimmen“. Unverändert gelassen. Dabei bleibt `loading` auf `true` stehen, weil die Seite verlassen wird; schon vorher so, nicht angefasst.
+- **Warum Merker statt Weiterlesen bei `fehler` in `change-password`:** Ohne gelesenes Profil fehlt `person`, und `passwortFehler(pw1, person)` kann die Regel „nicht dein Name“ nicht prüfen. Ein Absenden wäre ein stiller Ersatzwert (Satz 2). Das ist eine Änderung für aktive Konten, aber nur im Fehlerfall, der vorher still war; sonst läuft der Ablauf wie vorher.
+- **Der Merker-Fehler nach `updateUser` ist nur für PT403 behandelt.** Ein anderer Fehler dort bleibt wie heute. Ein zweites `updateUser` würde mit „Das ist dein bisheriges Passwort“ abgelehnt, ein „Bitte erneut versuchen“ wäre also falsch; eine richtige Meldung braucht eine Entscheidung (Befund unten).
+
+Antworten vorher/nachher (nur Text, alles im vorhandenen Fehlerkasten; `ZG` = „Dein Zugang ist abgelaufen oder gesperrt. Bitte wende dich an deinen Trainer oder Administrator. Unten kannst du dich abmelden.“):
+
+| Stelle | Fall | vorher | nachher |
+|---|---|---|---|
+| consent | Update scheitert mit PT403/403 | „Konnte nicht gespeichert werden. Bitte erneut versuchen.“ | `ZG` |
+| consent | anderer Fehler | „Konnte nicht gespeichert werden. Bitte erneut versuchen.“ | unverändert |
+| consent/physio | Upsert `consent_records` mit PT403/403 | „Konnte nicht gespeichert werden. Bitte erneut versuchen.“ | `ZG` |
+| consent/physio | Update `profiles` mit PT403/403 | „Konnte nicht gespeichert werden. Bitte erneut versuchen.“ | `ZG` |
+| consent/physio | anderer Fehler, null Zeilen | „Konnte nicht gespeichert werden. Bitte erneut versuchen.“ | unverändert |
+| change-password | Profil lesen: PT403/403 | nichts (still, Formular wie ohne Profil) | Weiterleitung `/expired` („Kein Zugang“, Abmelden) |
+| change-password | Profil lesen: anderer Fehler | nichts (still; Namensregel fehlt) | „Dein Profil konnte nicht gelesen werden. Bitte lade die Seite neu.“, Absenden zeigt denselben Satz |
+| change-password | Profil lesen: keine Zeile | nichts | unverändert (nichts) |
+| change-password | Passwort geändert, Merker-Update PT403/403 | nichts, dann „/“ → `/expired` | Weiterleitung `/expired` |
+| change-password | Merker-Update anderer Fehler | nichts, dann „/“ | unverändert |
+| change-password | `setOwnUsername` bei gesperrtem Konto | (backend 1) | „Dein Zugang ist abgelaufen oder gesperrt. Nichts geändert.“ (unverändert, aus der Aktion) |
+| nickname | `setNickname` bei gesperrtem Konto | (backend 1) | „Dein Zugang ist abgelaufen oder gesperrt. Der Nickname wurde nicht gespeichert.“ (unverändert) |
+
+**`nickname/page.tsx` geprüft:** `submit` ruft `setNickname`, bei `!r.ok` zeigt `setError(r.message)` die Aktions-Sätze unverändert im Fehlerkasten. Alle Sätze aus backend 1 (gesperrt, `fehler`, keine Zeile) kommen dort an; `setLoading(false)` läuft, es gibt keine Schleife. Nicht geändert. **Grenze, benannt:** Die Seite hat keinen Abmelden-Knopf. Ein gesperrtes Konto liest den Satz, aber der Ausweg `/expired` ist von dort nur über eine andere Adresse erreichbar (jede andere Seite führt über `requireUser` dorthin). Das ist keine Schleife, aber eine Sackgasse; ein Knopf wäre ein neues Element und liegt außerhalb dieses Auftrags.
+
+Evidence:
+- `npx tsc --noEmit` → keine Ausgabe (exit 0).
+- `node scripts/check.mjs -q zugang` → „GRUEN – tsc und 4 Testskripte (9.1 s)“ (enthält `test-zugang-gesperrt`).
+- `node scripts/check.mjs -q design` → „GRUEN – tsc und 2 Testskripte (5.8 s)“ (Ratsche `test-design`).
+- `node scripts/check.mjs -q entwurf` → „GRUEN – tsc und 2 Testskripte (23.3 s)“ (`test-entwurf-verdrahtung` liest `consent/page.tsx` und `consent/physio/page.tsx`: `SignOutForm` bleibt, Gegenprobe R2 unverändert).
+- `node scripts/check.mjs -q consent` → „GRUEN – tsc und 2 Testskripte (7.6 s)“; `node scripts/check.mjs -q passwort` → „GRUEN – tsc und 1 Testskripte (3.1 s)“.
+- `scripts/stack-env.sh npx next build` → Build fertig, exit 0 (mit Warnung zu `process.version` in supabase-js/Middleware, vorher schon da). Route-Tabelle: `/consent` 3,95 kB / First Load 159 kB, `/consent/physio` 3,56 kB / 159 kB, `/change-password` 3,53 kB / 156 kB, `/nickname` 1,17 kB / 89 kB. Vorher-Zahlen habe ich nicht gemessen. Der Build bleibt im Arbeitsbaum (`.next`) für die Messung des Leads.
+- **Nicht geprüft:** Verhalten im Browser (Brief: kein Browser; Device check des Leads), und dass die Komponenten tatsächlich PT403 aus supabase-js bekommen: Der Aufruf `zugangGesperrt(antwort)` an der ganzen Antwort ist durch die Fixtures in `test-zugang-gesperrt` und die Probe von backend belegt, die Verdrahtung in diesen drei Seiten nur durch Lesen und `tsc` (JSX wird von den Testskripten nicht kompiliert). Kein Mutant gegen die Seiten, weil es dafür kein Skript gibt, das sie ausführt.
+- Nicht gemessen: Was der Anmeldedienst für ein gesperrtes Konto bei `auth.updateUser({ password })` antwortet. Geht es durch, ist das Passwort geändert, und die Seite führt auf `/expired` (Merker-Fall). Lehnt er ab, kommt `speicherFehler(pwErr)`, im Zweifel „Speichern hat nicht geklappt (Verbindung?)“. Ohne Änderung der (lokalen) Datenbank nicht zu messen; gehört zum Plan-Punkt „Endpunkte des Anmeldedienstes“.
+- **Ohne 0168 (Code zuerst live):** PT403 kommt nie vor. `zugangGesperrt` und `eigenesProfil` geben dann false bzw. „zeile“/„keine-zeile“/„fehler“ wie ein gewöhnlicher Fehler, alle Seiten verhalten sich wie heute. Neu auch ohne 0168: ein Lesefehler auf `change-password` zeigt den Satz und hält das Absenden an.
+
+Questions raised:
+- Meldung oder Weiterleitung → selbst entschieden, siehe Why. Keine Frage an den Lead.
+- **Zur Entscheidung für den Lead / Befund-Vorschläge (nicht angelegt, nicht mitgemacht):**
+  1. `change-password`, anderer Fehler beim `must_change_password`-Update (kein PT403): bleibt still, die Weiche schickt zurück auf die Seite, ohne ein Wort. Eine richtige Meldung hängt an einer Produktentscheidung („Passwort geändert, bitte neu anmelden“?). Klasse h, Größe S.
+  2. `nickname` hat keinen Weg hinaus für ein gesperrtes Konto (siehe oben). Klasse h, Größe S, betrifft ein neues Element (Gestaltung).
+  3. Der Satz „Dein Zugang ist abgelaufen oder gesperrt. …“ steht jetzt an fünf Stellen (`expired/page.tsx`, zwei Consent-Seiten als Konstante, zwei Server-Aktionen mit eigenem Zusatz). Eine gemeinsame Quelle wäre sinnvoll, gehört aber in `src/lib` (backend) und ist nur Text. Klasse h, Größe S.
+- Gesundheitsdaten: keine; es werden nur Texte und Weiterleitungen geändert, kein Lesen oder Schreiben von Art.-9-Daten.
+
+Blockers: none
+
+Blocked tool calls: none
+
+Leftovers: Geändert im Arbeitsbaum: `src/app/consent/page.tsx`, `src/app/consent/physio/page.tsx`, `src/app/change-password/page.tsx` (nichts committet). `.next` stammt vom Build und bleibt stehen. Außerhalb des Scratch-Ordners habe ich nichts angelegt.
