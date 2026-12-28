@@ -304,3 +304,8 @@ Questions raised:
 - `docs/befunde.md`: keine Zeile geprüft; ich habe keine `B-…`-Zeile gefunden, die diese Aufgabe erwähnt (nicht gesucht über die Dateinamen der Aufgabe hinaus).
 
 Blocked tool calls: none. Ein Edit-Aufruf war ein Versehen (leere Ersetzung, abgelehnt, ohne Wirkung); ein Edit schlug fehl, weil der gesuchte Text im Fehlerarchiv anders lautete, und lief mit dem richtigen Text.
+
+
+### CI (lokaler Ersatz, GitHub startet keine Laeufe)
+An bf2cdf0, 28.12.2026: `tsc` Exit 0; alle 131 Testskripte in drei Teilen, 0 rot; `next build` Exit 0. Keine Migration, darum kein Lauf mit Datenbank von null.
+Bereit fuer Gate B.
