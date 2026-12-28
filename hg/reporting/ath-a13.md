@@ -453,3 +453,52 @@ Skript und Ausgabe: `evidence/ath-a13/browser-abmelden.mjs` / `.txt`, letzter La
 - Drei Laeufe davor rot wegen des Skripts (Warm-up nicht abgeschlossen; Browserfrage beim Verlassen der Trainingsseite mitgezaehlt), nicht wegen der App.
 - Nicht gemessen: Safari am iPhone (Zurueck-Cache), voller Speicher, die Abmelde-Knoepfe in Physio-Ansicht, auf den Einwilligungsseiten und auf /expired.
 - Beobachtet, nicht aus dieser Aufgabe: Bei ganz ausgeschaltetem JavaScript bleibt die Profilseite beim Ladeplatzhalter, Abmelden ist dort nicht erreichbar.
+
+
+### Documentation
+## Documentation report — ath-a13
+
+Did:
+- `ARCHITEKTUR.md`: eine neue Zeile direkt unter der Zeile zu `lib/training/entwuerfe` (Abschnitt der slotStand-Fragen). Frage: Was passiert mit nicht gespeicherten Eingaben auf dem Gerät beim Abmelden, wann räumt die App alte Entwürfe weg? Antwort: `components/SignOutForm`, `components/entwuerfe/` (`speicher`, `schreiber`, `ablauf`, `texte`, `Waechter`), Route `POST /auth/signout`. Die Zeile nennt: nur 2xx mit `{ ok: true }` löscht; alles andere (Weiterleitung, undurchsichtig, HTML, kein Netz) löscht nichts; `ABMELDEN_FRIST_MS` = 30 s; fehlender Seitenteil (ohne Entwurf nativ, mit Entwurf „Nicht abgemeldet“ und Neuladen); ohne JavaScript; andere Tabs und Zurück-Taste; die vier Testskripte; die benannten Grenzen.
+- `docs/aenderungen.md`: eine Zeile, 28.12., sichtbar **ja**, Migration nein (mit Beleg). Enthält Frage beim Abmelden, Löschen erst nach Bestätigung des Servers, keine Frage ohne ungespeicherte Eingaben, Aufräumen nach 7 Tagen, andere Tabs, neuer Satz bei nicht bestätigtem Abmelden, gesperrter Knopf, ath-ry8 (kurz), Middleware-Ausnahme, Grenzen.
+- `docs/datenschutz/gesundheitsdaten.md`: neuer Abschnitt „Auf dem Gerät (localStorage des Browsers)“ am Ende, bewusst **ohne Tabelle** (`pruefe.mjs` liest nur die Abschnitte „Art. 9“, „Gesundheitsspalten“, „Personenbezogen“ und ist von dem neuen nicht berührt): was dort liegt, wie lange, was es entfernt, die benannten Grenzen (Abmelden ohne Skript der Seite, abgelaufene Sitzung, gelöschtes Konto, App nie wieder geöffnet, stellvertretender Entwurf, Downloads, Tab-B-Aufräumen, Gerätezeit).
+- `docs/grosses-update.md`: in 2.4 („Code live“) ein Haken: offene Tabs nach dem Ausrollen neu laden (Review-Befund 7), mit dem Beleg, dass kein SQL-Block sich ändert.
+- `docs/fehlerarchiv.md`: eine Zeile, Muster „Leerwert als Messwert“ (Weiterleitung auf /login als gelungenes Abmelden gelesen; die Middleware erzeugte sie selbst).
+
+Why:
+- Funktionen, Konstanten und Zeiten stehen im Diff `5250ded...HEAD` und in den Berichten; ich habe sie nicht anhand der Pläne übernommen. `git grep` findet jeden in `ARCHITEKTUR.md` genannten Namen in `src` (`entwurfEntfernen`, `entwurfSchreiben`, `nativAbmeldenVorbereiten`, `ungesichertMelden`, `abmeldenUndLoeschen`, `aufraeumenLaufen`, `restauriertIstEcht`, `ABMELDEN_FRIST_MS`, `ENTWURF_VORABFRAGE`, `liegenEntwuerfe`, `fremdAbgemeldet`, …).
+- Keine SQL-Änderung, gezeigt: `git diff 5250ded...HEAD --stat -- supabase package.json` gibt nichts aus; die 21 geänderten Dateien des Diffs liegen unter `ARCHITEKTUR.md`, `scripts/`, `src/`. Die Migrationsprobe unten bestätigt es nicht (sie liest den Fahrplan), der Diff-Beleg trägt es.
+- Zahlen: 7 Tage = 168 h = 604 800 000 ms (Bericht Backend, `FRIST_MS`); 30 s = `ABMELDEN_FRIST_MS` 30 000; „5 s“ Aufräumverzögerung und „25,4 s“ aus dem Frontend-/Storage-Bericht (storage hat 25 400 ms mit Node gerechnet, frontend nachgerechnet); „3 von 7 Befunden Klasse a, 4 Klasse h“ und „Runde 2: 0 a, 4 h“ aus dem Berichtsabschnitt Review. Keine Zahl neu geschätzt.
+- Das Fehlerarchiv trägt nur den Vorfall aus dem Auftrag; die Fassung des Fehlersatzes („fehlgeschlagen“ in jedem Zustand) steht als Teil derselben Zeile. Ich habe kein zweites Muster erfunden.
+
+Prüfläufe (nach den Änderungen):
+- `node scripts/test-migrations.mjs` → `OK – 483 Pruefungen gruen (159 Migrationen)`.
+- `node scripts/test-belege.mjs` → `ok – Belege-Ratsche haelt (unbelegt 0 von 61 Quellenangaben, 46 gelesene Quellen)`.
+- Nicht gelaufen (laut Auftrag): `check.mjs`, `tsc`, `next build`, `pruefe.mjs` (braucht die lokale Datenbank). `test-datenschutz-zitate` und `pruefe.mjs` lesen `gesundheitsdaten.md`; ich habe sie nicht laufen lassen. Der Abschnitt hat keine Tabellenzeile, die das Parsen von `pruefe.mjs` (`## `-Abschnitte, Zeilen mit `| `) treffen könnte, aber das ist an der Datei gelesen, nicht ausgeführt.
+
+Left for the lead:
+- Das Wort „sichtbar: ja“ in `docs/aenderungen.md` und der Satz „gemessen im Browser (Chromium, Handy und Desktop), nicht gemessen: Safari am iPhone, voller Speicher, Abmelde-Knöpfe in Physio, Consent, /expired“ folgen dem Stand des Device-Checks im Bericht (b3a44b9). Ändert sich die Messung, bitte die Zeile anpassen. Der Branchname in der Zeile ist `task/ath-a13-entwuerfe-loeschen`, ohne Stand-SHA: Der Lead kann ihn wie bei ath-pz7.19 ergänzen.
+- Keine Status-Wörter (CI, Freigabe, Merge) geschrieben.
+
+Task summary (draft for the user):
+- Abmelden fragt jetzt, wenn auf dem Gerät ein Training nicht gespeichert ist („Auf diesem Gerät ist 1 Training nicht gespeichert …“, „Abmelden und löschen“ / „Abbrechen“); ohne ungespeicherte Eingaben meldet es sofort ab, ohne Frage.
+- Gelöscht wird erst, wenn der Server das Abmelden bestätigt hat; bei Fehler, ohne Netz oder nach 30 s ohne Antwort bleibt alles stehen, und ein neuer Satz erscheint („Abmelden ließ sich nicht bestätigen … es wurde nichts gelöscht“).
+- Entwürfe, die 7 Tage nicht geändert wurden, räumt die App beim nächsten Öffnen weg; andere offene Tabs gehen beim Abmelden mit.
+- Zum Anklicken: Athlet am Handy und Betreuer am Desktop, Trainingsseite mit nur einer eingetragenen Dauer, dann Abmelden (Frage), nach dem Update offene Tabs einmal neu laden. Grenzen: ohne JavaScript oder bei nur abgelaufener Sitzung bleiben Entwürfe bis zum nächsten Abmelden oder 7 Tage; Safari am iPhone ist nicht gemessen.
+- Keine Migration, nichts an der echten Datenbank.
+
+Questions raised:
+- `docs/befunde.md` enthält laut Plan keine Zeile, die diese Aufgabe schließt; ich habe dort nichts geändert.
+- Offene Befund-Vorschläge aus den Berichten, die der Lead als Beads anlegen kann (ich schreibe keine): (1) `slotStand` unter `lib/training/` (Richtung des Imports), (2) Liste offener Tage je Tab, (3) doppelte Konstante `atapp:draft:`, (4) Einheiten-Entwurf von gestern unerreichbar, aber als ungespeichert gezählt, (5) Kommentar „bis rund 25 s“ in `scripts/test-middleware-abmelden.mjs:9`, (6) das Refresh-Token bleibt nach einem gescheiterten Abmelden ohne JavaScript im Cookie (storage, Art. 9, Klasse a laut Storage-Bericht; Entscheidung für HG, ob lokal abgemeldet werden soll).
+- Alte Hinweise des Skills `datenschutz`: Der neue Abschnitt in `gesundheitsdaten.md` ist eine Deklaration ohne Tabelle; ob die Beratung (Frage 02) Geräte-Speicher überhaupt als Teil der Deklaration will, ist offen.
+- `test-middleware-abmelden.mjs` hinterlässt je Lauf einen Ordner `middleware-abmelden-*` im System-Temp (aus den Berichten von storage und frontend übernommen; ich habe den Test nicht ausgeführt).
+
+Blocked tool calls: none
+
+
+Lead: Diff geprueft; im Fahrplan ein Halbsatz gestrichen (die alte Version hat keinen nachgeladenen Teil `ablauf`). Offene Vorschlaege: ath-4mw, ath-9bs, ath-6h2.
+
+
+### CI (lokaler Ersatz, GitHub startet keine Laeufe)
+An 2003f45, 28.12.2026: `tsc` Exit 0; alle Testskripte in drei Teilen, 0 rot; `next build` Exit 0. Keine Migration, darum kein Datenbanklauf. Der Zweig steht auf ath-laz.1 (5250ded), ohne dessen docs-Commit.
+Bereit fuer Gate B, nach ath-laz.1.
