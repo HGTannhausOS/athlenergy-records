@@ -519,3 +519,76 @@ Blocked tool calls: none. Hinweis: Die Selbsttest-Gegenproben von `test-briefing
 - Athlet meldet Schmerz zweimal am selben Tag (zwei Reiter): eine Zeile, letzter Wert gilt. Reha-Haken zweimal: eine Zeile.
 - Physio legt eine Verletzung samt erster Phase an.
 - Rot in Lauf 1 (2) und Lauf 2 (1) war jedes Mal ein Rest aus dem vorigen Lauf im Skript: Phase stand schon auf RTS, der Haken war schon gesetzt, die Übergabe lag schon da. Ein allererster Lauf brach an einer falschen Reiterauswahl im Skript ab. Kein roter Punkt aus der App.
+
+
+## Storage report — ath-a3f (Durchgang 3: h-Befunde aus critical Runde 2)
+
+Did:
+- `scripts/test-akte-schreibwege.mjs`
+  - G1/G2: Neue Funktion `ohneKommentare()`. Sie ersetzt Kommentare durch Leerzeichen gleicher Länge, Zeilenumbrüche bleiben. Strings bleiben lesbar, und ein `//` in einem String gilt nicht als Kommentar (sie nutzt das vorhandene `ueberspringe()`). `lauf()` gibt die bereinigten Quellen an `schreiber()` (Suche nach `.from(`, Empfänger, nächste Methode) und an `pruefeAufrufe()`/`nutzlast()`. Für die nächste Methode muss nichts mehr übersprungen werden: Ein Kommentar ist danach Leerraum, und `^\s*\.(\w+)` überspringt ihn.
+  - X1: Konstante `ZUWEISUNG`, einfache oder zusammengesetzte Zuweisung (`+= -= *= /= %= **= <<= >>= >>>= &= |= ^= &&= ||= ??=`), aber nicht `==`, `<=`, `>=`, `!=`. Sie gilt an allen drei Stellen in `nutzlast()` (Neuzuweisung der Variablen, `x.k op=`, `x[k] op=`).
+  - X3: `schluessel()` setzt `berechnet` bei einem Teil, der mit `[` beginnt, also auch bei `["text"]: …`. Ein Literal als Nutzlast gibt `berechnet` jetzt weiter; vorher war es fest `false`. Die Meldung heißt jetzt „Nutzlast mit berechnetem Schluessel (x[k] = … oder { [k]: … })“.
+  - Kopf: WAS ER IN src SUCHT nennt das Ausblenden der Kommentare (G1/G2). Unter „nicht lesbar“ stehen jetzt die zusammengesetzte Zuweisung und `[k]:` im Literal. Unter WAS ER NICHT SIEHT stehen jetzt X2 (ein Parameter verdeckt eine Variable gleichen Namens), X4 (eine Funktion verändert die Nutzlast zwischen Definition und Aufruf) und ein Regex-Literal mit Anführungszeichen (verschiebt die Erkennung von Strings und Kommentaren, wie schon in `klammer()`). Ein Parser ist nicht eingebaut.
+  - 6 neue Selbsttestfälle (29 → 35 Prüfungen):
+    - heil: „G1 Kommentare zwischen from und select“, „G2 alter Aufruf im Kommentar“ (`//` und `/* */`);
+    - kaputt: „// in einem String ist kein Kommentar“ und „Aufruf nach Blockkommentar in derselben Zeile“, beide erwartet „c.ts:16: injuries .delete() braucht DELETE“. Sie zeigen, dass das Ausblenden keinen echten Aufruf verschluckt. Die Brief verlangte sie nicht, aber ohne sie hätte das Ausblenden selbst keine Gegenprobe.
+    - kaputt: „X1 zusammengesetzte Zuweisung patch.text +=“ (erwartet „injury_notes .update(): aendert text“) und „X3 berechneter Schluessel im Literal“ (erwartet „… Nutzlast mit berechnetem Schluessel“).
+- `scripts/test-briefing-load.mjs`
+  - Im Bestand steht jetzt ein eigener Haken von A an einer früheren Verletzung W (`tag(4)`, im Fenster, an einem Tag ohne andere Haken). Ohne den `injury_id`-Filter zählt A deshalb 3 statt 2.
+  - `ohneFilter(tabelle, spalte, wert)` ist verallgemeinert. Neue dritte Gegenprobe „Haken ohne injury_id“. Die Gegenproben stehen jetzt in einer Liste, und die Schlusszeile zählt sie aus dieser Liste („davon 3 Gegenproben“).
+  - Kopf (Bestand, A, C) angepasst.
+- `supabase/migrations/0166_akte_nur_was_die_app_anbietet.sql`, nur Kommentare:
+  - Abfrage 4: dritte Ursache für `subjekt_kein_athlet` > 0. Das Konto war beim Eintragen Athlet und hat heute eine andere Rolle; dann sind es seine eigenen Angaben, kein Missbrauch, nicht deswegen löschen. Dazu der Grund, warum die Abfrage die drei Ursachen nicht unterscheidet: Sie liest die Rolle von heute.
+  - LAUFZEIT: Die Differenzen sind jetzt aus den Rohwerten gerechnet und als solche benannt. Statt „im Rauschen“ steht dort jetzt: alle vier Differenzen mit gegen ohne positiv, aus je einem Lauf ohne Rolle, ohne Aussage über die Streuung; es trägt der Plan (InitPlan, loops=1), und selbst die größte Differenz ist höchstens 0,006 ms je Zeile (28,7 ms / 5 000).
+- `docs/grosses-update.md` (Schritt 0166-A, Ergebnis Abfrage 4): dieselbe dritte Ursache im Fahrplan. Laut Profil ist das ein docs-Pfad; die Brief hat die Änderung ausdrücklich mir gegeben. LAUFZEIT steht nur in 0166 (grep: kein „Rauschen“, „28,6“, „0,006 ms“ in docs/ und supabase/ außer 0166).
+
+Why: Das sind die h-Befunde aus critical Runde 2, genau im Umfang der Brief.
+- G1/G2 waren laute Fehlalarme auf heilem Code.
+- X1 und X3 blieben still grün; jetzt werden beide erkannt. X2 und X4 bräuchten einen Parser und sind deshalb nur benannt.
+- B6 blieb grün, weil der Bestand nur Haken an einer einzigen Verletzung hatte.
+- Die Kommentare in 0166 waren Wortlaut. Zahlen in Kommentaren sind Zusagen, darum neu gerechnet.
+
+Interface: unverändert. Keine Tabelle, Spalte, Regel und kein Recht geändert, keine SQL-Anweisung in 0166 geändert (Beleg unten).
+
+Evidence:
+- **0166, keine SQL-Anweisung geändert.** `s3-ohne-kommentare.mjs` entfernt jede Zeile, die mit `--` beginnt.
+  - Vorher: 967 Zeilen, davon 439 Kommentarzeilen, 528 bleiben (`s3-0166-vorher.sql`).
+  - Nachher: 979 Zeilen, davon 451 Kommentarzeilen, 528 bleiben (`s3-0166-nachher.sql`).
+  - `cmp` der beiden Dateien: ohne Ausgabe.
+  - Dazu `git diff -U0` auf 0166: nur Zeilen, die mit `--` beginnen (zwei Hunks, Kopfzeilen 218 ff. und 365 ff.).
+- **LAUFZEIT mit node aus `d2-kosten.txt`** (Ausführungszeit minus Auslöserzeiten).
+  - aendern: 64,647 / 71,342 ms mit Rolle, 60,175 ms ohne;
+  - anlegen: 55,667 / 74,846 ms mit Rolle, 46,167 ms ohne.
+  - Differenzen roh, gerundet: mit gegen mit 6,7 und 19,2; mit gegen ohne 4,5 bis 11,2 bzw. 9,5 bis 28,7 ms.
+  - Aus den gerundeten Werten wären es 6,7, 19,1, 4,4, 11,1, 9,5 und 28,6 gewesen; das ist der alte Text, critical hatte recht.
+  - Größte Differenz / 5 000 Zeilen = 0,0057 ms, also höchstens 0,006 ms je Zeile.
+- `node scripts/check.mjs akte-schreibwege` → „GRUEN – tsc und 1 Testskripte (2.2 s)“; direkt: „33 mit Nutzerzugang (insert 14, update 9, delete 8, upsert 2), 0 mit Dienstzugang / OK – 35 Pruefungen gruen“.
+- `node scripts/check.mjs briefing-load` → „GRUEN – tsc und 1 Testskripte (3.1 s)“; direkt: „OK – 5 Pruefungen gruen (davon 3 Gegenproben)“.
+- `node scripts/test-migrations.mjs` → „OK – 448 Pruefungen gruen (164 Migrationen)“.
+- **Mutanten** (Runner `s3-mutanten.mjs`, Vorhersage vorher in `s3-vorhersage.md`). Nur auf Kopien im Scratch-Ordner; das Repo wurde dabei nur gelesen. Alle Vorhersagen getroffen; die rote Prüfung ist jeweils die gemeinte:
+  - D0 Aufrufliste des echten Laufs (Datei, Zeile, Tabelle, Befehl, Dienstzugang), HEAD-Fassung gegen neue: alt 33, neu 33, gleich: true. Das Ausblenden ändert in src keinen Fund.
+  - M1, ohne Ausblenden: 2 von 35, genau „G1 … (heil)“ und „G2 … (heil)“; der echte Lauf blieb grün.
+  - M2, Strings auch ausgeblendet: 25 von 35, die 24 Fälle mit Meldung aus den Quellen plus „Akte: Schreibwege gefunden“ (0 Aufrufe).
+  - M3, naive `//`-Regex: 1 von 35, „// in einem String ist kein Kommentar“; echter Lauf grün, 33.
+  - M4, Blockkommentar bis zum Zeilenende ausgeblendet: 2 von 35, „G1 … (heil)“ und „Aufruf nach Blockkommentar in derselben Zeile“.
+  - M5, `ZUWEISUNG` nur `=`: 1 von 35, „X1 …“.
+  - M6, `[k]:` nicht als berechnet gewertet: 1 von 35, „X3 …“.
+  - B0, gesunde Kopie des Briefing-Tests mit Kopie von load.ts: „OK – 5 Pruefungen gruen“. Das Kopieren selbst ändert also nichts.
+  - B6 (critical), Haken ohne `injury_id`-Filter: „FAIL A. Therapietreue …“ (erhalten 3/14) und „FAIL C. Haken ohne injury_id: Ersetzung greift nicht“, ROT 2 von 5. Damit wird B6 an der gemeinten Prüfung A rot.
+  - B1, Haken ohne `player_id`-Filter: A (erhalten 5/14) und C „Haken ohne player_id: Ersetzung greift nicht“, 2 von 5.
+  - T1, Mutante am Test, Bestand ohne den Haken an W: „FAIL C. Haken ohne injury_id: ohne Filter bleibt die Prüfung grün“, 1 von 5. Die neue Gegenprobe hat also Zähne, und der neue Bestand ist nötig.
+- Keine Datenbank benutzt, nichts zurückgesetzt, kein `next build`, nicht die ganze Suite (wie in der Brief).
+
+Questions raised: none.
+
+Blockers: none.
+
+Blocked tool calls: none.
+
+Hinweise für den Lead:
+- Geänderte Dateien, nicht committet: `docs/grosses-update.md`, `scripts/test-akte-schreibwege.mjs`, `scripts/test-briefing-load.mjs`, `supabase/migrations/0166_akte_nur_was_die_app_anbietet.sql`. Sonst kein Rest im Worktree (`git status --short --untracked-files=all`: nur diese vier).
+- Die Gegenproben von `test-briefing-load.mjs` legen bei jedem Lauf einen Ordner `briefing-load-*` im System-tmpdir an. Meine Läufe haben mehrere davon hinterlassen (2 Läufe direkt bzw. über `check.mjs` und 4 Kopien im Runner: B0, B6, B1, T1). Gelöscht habe ich nichts. Das ist ein Muster des Tests selbst; als h-Befund vorgeschlagen, wenn gewünscht.
+- Meine Dateien im Scratch-Ordner: `s3-ohne-kommentare.mjs`, `s3-0166-vorher.sql`, `s3-0166-nachher.sql`, `s3-schreibwege-alt.mjs` (HEAD-Fassung), `s3-vorhersage.md`, `s3-mutanten.mjs`, `s3-m-*.mjs` (D0-alt, D0-neu, M1–M6, B0, B6, B1, T1), `s3-load-heil.ts`, `s3-load-B6.ts`, `s3-load-B1.ts`.
+- Bericht storage Durchgang 2, Why: Critical hat dort „13 vorhandene Regeln“ als falsch gezählt gemeldet (live 11; mit den vier neuen 15). Den Bericht im Records-Repo darf ich nicht schreiben, das ist Sache des Leads. Richtig ist: 11 Regeln außerhalb von `pain_reports`/`rehab_plan_checks` mit `FROM profiles … .role` (gezählt von critical, nicht von mir nachgezählt).
+
+**Lead:** Zahl im Bericht storage 2 berichtigt: 11 vorhandene Regeln statt 13 (critical 2, live gezaehlt).
