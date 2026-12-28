@@ -5,6 +5,7 @@ Ein Betreuerkonto, das etwas in Athletenakten hinterlassen hat, lässt sich nich
 
 ## Context
 - **HG 28.12.2026 (Dialog):** „Ja, als nächstes (Recommended)“; „Ablehnen, dafür deaktivieren (Recommended)“ (ersetzt „Vorlagen behalten“). Leere oder falsch angelegte Konten bleiben löschbar.
+- **HG 28.12.2026 (Gate A):** benutzte Vorlagen und Tests: „Löschen ablehnen (Recommended)“; ath-wam: „Direkt nach ath-j84 (Recommended)“; Gate A „Freigeben (Recommended)“.
 - **Gemessen** (zurückgerollt, `evidence/ath-j84/`): Löschen eines Kontos nimmt mit: Notizen in Verletzungsakten (1 → 0), Zugriffsprotokoll der Akte (1 → 0), Anamnesebögen und Testergebnisse nach eigenen Vorlagen (je 1 → 0).
 - **Ursache:** Fremdschlüssel von Betreuerspalten auf `profiles` mit `on delete cascade`: `injury_notes.author_id`, `akte_access_log.actor_id`, `cycle_access_log.staff_id`, `vbg_export_log.actor_id`, `physio_appointments.physio_id`, `anamnesis_templates.owner_id`, `rehab_test_defs.owner_id`.
 - Andere Betreuerspalten (`created_by`, `filled_by`, …) halten das Löschen schon auf (B-06). `deleteAccount` (`src/app/admin/players/actions.ts`) meldet das über `src/lib/staff/loeschen.ts` `kontoLoeschen`, Ursache „eintraege“ bei Status 500.
@@ -14,7 +15,7 @@ Ein Betreuerkonto, das etwas in Athletenakten hinterlassen hat, lässt sich nich
 - **Nicht dabei:** Löschfristen und Auskunft/Löschung nach DSGVO für Betreuer selbst; Übertragen von Vorlagen; Löschen eines Athletenkontos (nimmt seine Daten weiter mit).
 - **ath-d49** (h, S: Athletin kann ihr Zyklus-Freigabeprotokoll ändern, löschen, erfinden): eingefaltet, weil sie nach 0167 sonst jedes Konto unlöschbar machen könnte (Planprüfung F1).
 - **Planprüfung 1 (28.12.2026, concerns):** Liste der sieben Spalten bestätigt. Eingearbeitet F1 bis F12. **Nachgemessen vom Lead** (`evidence/ath-j84/pruefung-freigabe-und-reihenfolge.sql/.txt`, zurückgerollt): F2 stimmt (ein Athlet, der selbst Akteur ist, wird je nach Anlegereihenfolge der Schlüssel abgelehnt; mit `deferrable initially deferred` in beiden Fällen gelöscht). Die Vermutung in F1, ein Betreuer mit Freigabe lasse sich wegen 0133 schon heute nicht löschen, ist lokal widerlegt. F5: Wir behalten „vermutlich“ statt einer neuen Funktion. F13 (deaktiviertes Konto liest bis zum Ablauf des Tokens), F14, F15: eigene Befunde.
-- Ledger: N 72/60 · G 15 überschritten schon vorher; Ausnahme: Befund der Klasse a, von HG am 28.12. als nächstes bestimmt. Sweep-Bead ath-9b1 ist offen.
+- Ledger: N 74/60 · G 15 überschritten schon vorher; Ausnahme: Befund der Klasse a, von HG am 28.12. als nächstes bestimmt. Sweep-Bead ath-9b1 ist offen.
 
 ## Overall goal
 Was über einen Athleten dokumentiert ist, verschwindet nicht, weil ein Betreuer den Verein verlässt.
