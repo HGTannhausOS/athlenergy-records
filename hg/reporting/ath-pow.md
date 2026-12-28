@@ -6,6 +6,7 @@ Plan: `hg/implementation_plan/ath-pow.md` · Branch: `task/ath-pow-physio-eintra
 - Planprüfung (critical, deep): concerns (2 b, 8 h), eingearbeitet (`evidence/ath-pow/planpruefung-1.md`)
 - 28.12.2026: storage 1
 - 28.12.2026: critical Diff Runde 1 (deep)
+- 28.12.2026: storage 2 (F1 aus Runde 1), sobald ath-04b die lokale Datenbank freigibt
 
 ### Cross-agent adjustments
 - Gate A vom Lead nach HGs Antwort „Ja, nach der Gegenprüfung (Recommended)“ (28.12.2026). H1 bis H3 an HG, halten nicht auf.
@@ -152,3 +153,7 @@ Zurückgelassen: die Migration, der Rückweg und die vier geänderten Dateien (u
 #### Anmerkung des Leads
 
 Zu den Blocked tool calls: Es war der Demo-Zugang der lokalen Datenbank aus dem Kopf von `angriffe.mjs` (Verbindungsadresse mit Passwort, nur lokal). Der Wert steht in keinem Bericht; die abgelegten Belege sind mit `zaehle-geheimnisse.mjs` gezaehlt: 0.
+
+### Review
+
+Runde 1 (deep) an cf5b17a: concerns, 1 b (Fahrplan und Rueckweg 0153), 3 h. Voller Bericht: `evidence/ath-pow/critical-1.md`. F1 behebt Storage 2; Laufzeit und TRUNCATE werden Befunde, der Kommentar der Leseprobe geht mit.
