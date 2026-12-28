@@ -1,0 +1,30 @@
+Stand A (alle aktiv):
+  admin            GET Tabelle: 200 (1 Zeilen) · HEAD Tabelle: 200 (1 Zeilen) · POST Tabelle: 409 23505 · PATCH Tabelle: 200 (1 Zeilen) · rpc POST: 200 (92 Zeilen) · rpc GET: 200 (92 Zeilen) · Wurzelpfad: 200 · graphql: 200
+  athletic_trainer GET Tabelle: 200 (1 Zeilen) · HEAD Tabelle: 200 (1 Zeilen) · POST Tabelle: 403 42501 · PATCH Tabelle: 200 (1 Zeilen) · rpc POST: 200 (3 Zeilen) · rpc GET: 200 (3 Zeilen) · Wurzelpfad: 200 · graphql: 200
+  trainer          GET Tabelle: 200 (1 Zeilen) · HEAD Tabelle: 200 (1 Zeilen) · POST Tabelle: 403 42501 · PATCH Tabelle: 200 (1 Zeilen) · rpc POST: 200 (2 Zeilen) · rpc GET: 200 (2 Zeilen) · Wurzelpfad: 200 · graphql: 200
+  physio           GET Tabelle: 200 (1 Zeilen) · HEAD Tabelle: 200 (1 Zeilen) · POST Tabelle: 403 42501 · PATCH Tabelle: 200 (1 Zeilen) · rpc POST: 200 (3 Zeilen) · rpc GET: 200 (3 Zeilen) · Wurzelpfad: 200 · graphql: 200
+  player           GET Tabelle: 200 (1 Zeilen) · HEAD Tabelle: 200 (1 Zeilen) · POST Tabelle: 403 42501 · PATCH Tabelle: 200 (1 Zeilen) · rpc POST: 200 (1 Zeilen) · rpc GET: 200 (1 Zeilen) · Wurzelpfad: 200 · graphql: 200
+  ohne_profil      GET Tabelle: 200 (0 Zeilen) · HEAD Tabelle: 200 (0 Zeilen) · POST Tabelle: 403 42501 · PATCH Tabelle: 200 (0 Zeilen) · rpc POST: 200 (0 Zeilen) · rpc GET: 200 (0 Zeilen) · Wurzelpfad: 200 · graphql: 200
+  player_ohne_mannschaft GET Tabelle: 200 (1 Zeilen) · HEAD Tabelle: 200 (1 Zeilen) · POST Tabelle: 403 42501 · PATCH Tabelle: 200 (1 Zeilen) · rpc POST: 200 (1 Zeilen) · rpc GET: 200 (1 Zeilen) · Wurzelpfad: 200 · graphql: 200
+  anon             GET Tabelle: 401 42501 · HEAD Tabelle: 401 42501 · POST Tabelle: 401 42501 · PATCH Tabelle: 401 42501 · rpc POST: 401 42501 · rpc GET: 401 42501 · Wurzelpfad: 401 42501 · graphql: 401 42501
+  service_role     GET Tabelle: 200 (1 Zeilen) · HEAD Tabelle: 200 (1 Zeilen) · POST Tabelle: 409 23505 · PATCH Tabelle: 200 (1 Zeilen) · rpc POST: 200 (0 Zeilen) · rpc GET: 200 (0 Zeilen) · Wurzelpfad: 200 · graphql: 200
+admin deaktiviert: GET Tabelle: 403 PT403 · HEAD Tabelle: 403 PT403 · POST Tabelle: 403 PT403 · PATCH Tabelle: 403 PT403 · rpc POST: 403 PT403 · rpc GET: 403 PT403 · Wurzelpfad: 403 PT403 · graphql: 403 PT403
+athletic_trainer deaktiviert: GET Tabelle: 403 PT403 · HEAD Tabelle: 403 PT403 · POST Tabelle: 403 PT403 · PATCH Tabelle: 403 PT403 · rpc POST: 403 PT403 · rpc GET: 403 PT403 · Wurzelpfad: 403 PT403 · graphql: 403 PT403
+trainer deaktiviert: GET Tabelle: 403 PT403 · HEAD Tabelle: 403 PT403 · POST Tabelle: 403 PT403 · PATCH Tabelle: 403 PT403 · rpc POST: 403 PT403 · rpc GET: 403 PT403 · Wurzelpfad: 403 PT403 · graphql: 403 PT403
+physio deaktiviert: GET Tabelle: 403 PT403 · HEAD Tabelle: 403 PT403 · POST Tabelle: 403 PT403 · PATCH Tabelle: 403 PT403 · rpc POST: 403 PT403 · rpc GET: 403 PT403 · Wurzelpfad: 403 PT403 · graphql: 403 PT403
+player deaktiviert: GET Tabelle: 403 PT403 · HEAD Tabelle: 403 PT403 · POST Tabelle: 403 PT403 · PATCH Tabelle: 403 PT403 · rpc POST: 403 PT403 · rpc GET: 403 PT403 · Wurzelpfad: 403 PT403 · graphql: 403 PT403
+Frist „keine Frist“: alle wie Stand A: true
+Frist „Athlet: eigenes Datum gestern“: player GET 200 (1 Zeilen)
+Frist „Athlet: eigenes Datum heute (verlaengert, letzter gueltiger Tag)“: alle wie Stand A: true
+Frist „Athlet: eigenes Datum morgen“: alle wie Stand A: true
+Frist „Mannschaft gestern (Trainer derselben Mannschaft frei)“: player GET 200 (1 Zeilen)
+Frist „Mannschaft heute (verlaengert)“: alle wie Stand A: true
+Frist „Verein gestern (Trainer frei; Athlet ohne Mannschaft mit profiles.club_id dort frei)“: player GET 200 (1 Zeilen)
+Frist „Verein heute (verlaengert)“: alle wie Stand A: true
+Frist „eigenes Datum morgen, Mannschaft gestern“: player GET 200 (1 Zeilen)
+Frist „Mannschaft morgen, Verein gestern“: player GET 200 (1 Zeilen)
+Frist „Athlet ohne Mannschaft: eigenes Datum gestern“: player_ohne_mannschaft GET 200 (1 Zeilen)
+Frist „Admin, Athletiktrainer, Trainer, Physio: eigenes Datum gestern“: alle wie Stand A: true
+Frist „keine Frist (zurueck)“: alle wie Stand A: true
+Basislinie geschrieben (9 Konten, 8 Endpunkte)
+OK – 1462 Pruefungen (sperre, Frist ohne-sperre)

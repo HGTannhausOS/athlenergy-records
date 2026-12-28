@@ -9,9 +9,12 @@ Plan: `hg/implementation_plan/ath-7xd.md` · Branch `task/ath-7xd-abgelaufen-lie
 - 28.12.2026 backend 1 (Regel, Falldatei, Test; `auth.ts` unverändert)
 - 28.12.2026 backend 2 (Umstellung `auth.ts` und beide Server-Aktionen, Verdrahtungsprüfung)
 - 28.12.2026 storage 1 (0169, HTTP-Probe, Abschnitt 0b, Fahrplan)
+- 29.12.2026 critical 1 (deep)
 
 ### Cross-agent adjustments
 - HG 28.12.2026, Gate A: „Freigeben (Recommended)“; Widerruf für gesperrte Konten als eigene Aufgabe ath-e3y direkt danach.
+
+- 28.12.2026 storage 1 fragte nach einem Weg für Ad-hoc-SQL, nachdem secret-guard (Verbindungszeichenkette) und die Auto-Modus-Prüfung (`docker exec … psql`) abgelehnt hatten. HG im Dialog: „Ja, nur lokal für ath-7xd (Recommended)“, begrenzt auf die offenen Messungen.
 
 ### Specialist reports
 
@@ -216,3 +219,107 @@ Questions raised: keine an den Lead. Gesundheitsdaten werden nicht berührt, es 
 Blockers: keine.
 
 Blocked tool calls: keine. Ohne Sperre: Ein `Edit` am Kopf von `test-zugang-gesperrt.mjs` fand den Text wegen anderer Einrückung nicht und lief nach dem Nachlesen mit `grep` korrekt. Im Scratch-Verzeichnis liegen neu: `kopie/` (Kopie des Arbeitsbaums ohne `.git`, `node_modules`, `.next`, Env-Dateien, `.lokal`, `scripts/sicherheit`; `node_modules` als Verweis), `tsc-messung.mjs`/`.txt`, `mutanten-2.mjs`/`.txt`, `check-voll.txt`. Die Testskripte legen wie bisher Übersetzungsordner im System-Temp an (`mkdtemp`). Der Arbeitsbaum enthält nur die 7 geänderten Dateien oben. Nichts committet.
+
+## Storage report — ath-7xd
+
+Did:
+- **Ausgangsmessung zuerst** (`scripts/sicherheit/zugang.mjs`, erweitert): Wegwerf-Verein und -Mannschaft immer angelegt (Namen vor dem Anlegen registriert, Aufraeumen bei Fehler, SIGINT, SIGTERM), Konto `player_ohne_mannschaft` (Verein nur ueber `profiles.club_id`), neuer Frist-Teil mit 13 Faellen an Athlet, Mannschaft, Verein und allen Betreuerrollen, Option `--frist sperre|ohne-sperre`, Schutz gegen Tageswechsel waehrend eines Falls. Mit nur 0168 gemessen: Ein abgelaufener Athlet (eigenes Datum, Mannschaft, Verein, Kombinationen, ohne Mannschaft) liest `GET 200 (1 Zeile)` und schreibt per PATCH (`OK – 1462 Pruefungen (sperre, Frist ohne-sperre)`, Basislinie `basislinie-vor-0169.json`).
+- **`supabase/migrations/0169_abgelaufen_liest_nichts.sql`** (neu):
+  - `public.zugang_abgelaufen(text, date, date, date, timestamptz) returns boolean`, `language sql immutable`, kein definer. Sie liest keine Tabelle und keine Uhr, gibt nie null. Ausfuehren darf nur der Eigentuemer (`revoke … from public, anon, authenticated, service_role`; `grant … to current_user` nur fuer test-migrations Abschnitt 5).
+  - `public.zugang_pruefen()` liest mit einer Abfrage das eigene Profil, `left join teams` ueber `team_id` und `left join clubs` ueber `teams.club_id`. Sie wirft `PT403 'Konto deaktiviert'` wie bisher, danach `PT403 'Zugang abgelaufen'`, wenn `zugang_abgelaufen(…, now())` gilt. Rechte und Merkmale wie 0168.
+  - Vorpruefung: Einstellung an `authenticator` da und gleich `public.zugang_pruefen` (sonst Abbruch ohne Aenderung). Rumpf ist einer aus dem Repo (0168 alt `146a45ea…`, 0168 mit neuen Kommentaren `1fcb9898…`, 0169 `529a7ab3…`). Keine fremde `zugang_abgelaufen`.
+  - Selbstpruefung:
+    - Merkmale von `zugang_pruefen` gleich, beide Ruempfe gleich dem Repo, Aufruf mit `now()`, kein `current_date`/`::date` im Rumpf.
+    - `zugang_abgelaufen`: rein, kein Recht fuer `anon`, `authenticated`, `service_role`, `authenticator`, PUBLIC.
+    - 17 feste Faelle der Regel.
+    - Aufrufe ueber die Funktion aus der Einstellung je Rolle; ein aktiver Athlet mit nur `access_until` auf gestern in einem Unterblock, zurueckgenommen per `raise sqlstate 'ZZ169'`.
+    - Rolle danach per `set local role <ich>`.
+  - Im Kopf: `zugangAbgelaufen`, `fristVorbei`, `fristAusProfil`, `kontoGesperrt` woertlich, Uebersetzung, Grenzen, Reihenfolge, Zaehlabfrage.
+- **`supabase/rueckweg/0169_rueckweg.sql`** (neu): Rumpf aus 0168 Zeichen fuer Zeichen (md5 `1fcb9898…`), `drop function if exists zugang_abgelaufen` erst nach dem Ersetzen, Einstellung unberuehrt, Vor- und Selbstpruefung wie 0156. Darf zweimal laufen.
+- **`supabase/migrations/0168_deaktiviert_liest_nichts.sql`**: nur Kommentare (Kopf „DIE APP“ und Kommentar im Rumpf), wieder wahr: Regel `kontoGesperrt`, zitiert nur die Bedingung `konto.active === false`, verweist auf 0169. Keine Signatur zitiert.
+- **`scripts/sicherheit/angriffe.mjs`**, neuer Abschnitt 0c (nach 0b):
+  - A: die SQL-Regel an allen 42 Faellen von `scripts/testdaten/zugang-frist.json` (28 am Stichtag plus 14 Mitternacht mit eigenem Zeitpunkt).
+  - B: 28 Faelle als echte Zeile des Demo-Athleten durch `zugang_pruefen` (Daten relativ zum Berliner Tag der Datenbank, Profilverein als eigener Verein, alles zurueckgerollt), plus „deaktiviert und abgelaufen“ → „Konto deaktiviert“.
+  - C: statische Pruefung des Rumpfs (Aufruf mit `now()`, kein `current_date`, `localtimestamp`, `::date`).
+  - D: Katalog und Ausfuehrrecht gegen jede Rolle aus `pg_roles`.
+  - Option `--mutante-frist <datei>` (Muster `--mutante15`).
+- **`scripts/test-migrations.mjs`**: EXEMPT-Begruendung von `zugang_pruefen` (liest seit 0169 auch teams und clubs).
+- **`docs/grosses-update.md`**:
+  - Notfall nennt 0169; 29 → 30 Migrationen (drei Stellen); Reihenfolge-Liste; Absatz „0169 kam danach dazu“; Uebersichtszeile 0169; Absatz zur Reihenfolge.
+  - Schritt 1: Zeile 0169 (37 Zeilen, 9 true, 28 false, 0151–0169) mit Erklaerung, „eine andere der 25“.
+  - Schritt 4: Ueberschrift, Reihenfolge und Haken 0169; Schluss 37.
+  - 2.6: Code-Liste, Rueckweg-Tabelle (0168-Zeile ergaenzt, 0169-Zeile neu), Unabhaengigkeitsabsatz.
+  - `0168-einstellung` mit Spalte `rumpf` (0168/0169/unbekannt) und Erwartung in 0168-C und „Regelmaessig“: nach jedem erneuten 0168 dann 0169 und 0169-C; `rumpf` 0168 nach 0169 → 0169 noch einmal.
+  - Abschnitt „## 0169“ mit Rueckweg, Aenderungen, Zusatzzeit, Grenzen, 0169-A (Zaehlabfrage `0169-vorher` mit lokalem Ergebnis), 0169-B, 0169-C (Abfrage `0169-c` plus HGs Schritt mit Testkonto).
+- Endstand lokal: `supabase db reset` (0169 lief von null an durch, Meldung „keine Profile (frische Datenbank)“), `lokal-aufsetzen.mjs`, Demodaten da, 0169 in Kraft (Rumpf `529a7ab3…`).
+
+Why:
+- Regel als eigene reine Funktion mit dem Zeitpunkt als Wert: So rechnet SQL dieselbe Falldatei wie die App, auch die Zeitpunkte um Mitternacht (Plan Regel 5). In `zugang_pruefen` steht nur `now()`, Abschnitt 0c Teil C haelt das fest.
+- `left join` und `teams.club_id` woertlich aus `fristAusProfil`; `coalesce(p_rolle = 'player', false)` mit Klammer um alle drei Daten aus `f.rolle === "player" && (…)`.
+- Rumpf-md5 statt Namensvergleich, damit die Vorpruefung genau die drei bekannten Fassungen annimmt und ein erneutes 0168 im Fahrplan sichtbar wird (`rumpf`).
+- Rueckweg entfernt `zugang_abgelaufen`, damit der Stand danach genau der vor 0169 ist (Schritt-1-Zeile false, Katalog gleich).
+
+Interface:
+- `public.zugang_pruefen() returns void` (unveraendert in Signatur und Rechten: `authenticated`, `service_role`, Eigentuemer). Wirft `SQLSTATE PT403` mit Meldung `Konto deaktiviert` (vorrangig) oder `Zugang abgelaufen`; PostgREST antwortet HTTP 403. Fuer backend: dieselbe Erkennung wie seit ath-wam (Code PT403 plus 403), die Meldung unterscheidet die Ursache.
+- `public.zugang_abgelaufen(p_rolle text, p_eigen date, p_mannschaft date, p_verein date, p_jetzt timestamptz) returns boolean` — immutable, nie null; nur Eigentuemer darf ausfuehren (keine Rolle der App ruft sie).
+- Kein neues Schema, keine Tabelle, keine Spalte, keine Daten geaendert.
+
+Evidence (alle Ausgaben im Scratch-Ordner):
+- Basislinie vor 0169: `basislinie-vor-0169.txt` (`OK – 1462 Pruefungen (sperre, Frist ohne-sperre)`).
+- Nach 0169 (migration up): `probe-nach-0169.txt` → `OK – 1534 Pruefungen (sperre, Frist sperre)`. Alle 7 sperrenden Faelle `GET 403 PT403`. Trainer, Admin, AT und Physio mit Datum gestern sowie „heute“-Faelle wie Stand A. Gegen die Basislinie gleich.
+- Abschnitt 0c: `angriffe-nach-0169.txt` und Endstand `ende-angriffe.txt`: `OK – 1185 Proben`. Rechte: `zugang_abgelaufen` ausfuehren duerfen `postgres,supabase_admin`, PUBLIC nicht; `zugang_pruefen` `authenticated,postgres,service_role,supabase_admin`.
+- Mutanten (`mutanten/`, Vorhersage `mutanten/vorhersage.md` vor dem ersten Lauf geschrieben), je ein Lauf `angriffe.mjs --mutante-frist`, rot genau wie vorhergesagt:
+
+  | Mutante | Rote Proben |
+  |---|---|
+  | m1 `<=` | 8 („heute“ ×3 Regel+Zeile, Winter 23:30, Silvester 23:59) |
+  | m2 UTC | 8 (die 8 Mitternachtsfaelle mit trenntVonUtc) |
+  | m3 coalesce | 4 |
+  | m4 Klammer | 4 (Trainer-Faelle) |
+  | m5 join | 1 (ohne Mannschaft, eigenes Datum gestern) |
+  | m6 profiles.club_id | 4 |
+  | m7 Rolle weg | 12 |
+  | m8 Verein weg | 4 |
+  | m9 current_date | 2 (Rumpf) |
+  | m10 grant authenticated | 2 |
+  | m11 definer | 1 |
+
+- Rueckweg (`sql/rueckweg-1.txt`, `-2.txt`): zweimal; der zweite meldet „schon 0168 (zweiter Lauf)“. Danach `sql/zustand-2-nach-rueckweg.txt`: Rumpf `1fcb9898…`, ACL `{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}` wie nach 0169 (`zustand-1`), Einstellung steht, `zugang_abgelaufen` weg. Ueber HTTP (`probe-nach-rueckweg.txt`): `OK – 1534 Pruefungen (sperre, Frist ohne-sperre)`: Abgelaufene lesen wieder, Deaktivierte 403.
+- 0169 danach (`sql/0169-lauf-2.txt`: „vorher 0168“, Selbstpruefung inkl. „abgelaufen PT403“) und gleich ein zweites Mal (`-lauf-3.txt`: „vorher schon 0169 (zweiter Lauf)“).
+- 0168 nach 0169 (`sql/0168-nach-0169.txt`): laeuft ohne Meldung durch. Ueber HTTP danach `OK – 1462 Pruefungen (sperre, Frist ohne-sperre)`: Die Frist ist still weg (Fahrplan warnt). 0169 danach (`-lauf-4.txt`) wieder in Kraft.
+- Fahrplan-Abfragen (`sql/fahrplan-abfragen.sql`, Ausgabe `-2.txt`):
+  - Zaehlabfrage auf Demodaten: 82 Athleten, sonst 0.
+  - Mit gesetzten Fristen (zurueckgerollt): eigenes Datum 1, Mannschaft 16, Verein 0, zusammen **16** (der Athlet mit eigenem Datum steht in der abgelaufenen Mannschaft, also keine Doppelzaehlung), aktiv 16, letzter Tag heute 1, andere Rollen 1 („trainer: 1“), ohne Mannschaft mit Profilverein 1, davon frei 1. Gegenrechnung mit `zugang_abgelaufen`: 16.
+  - Schritt-1-Zeile 0169: true jetzt; false mit Rumpf 0168 und mit grant an `authenticated` (je zurueckgerollt).
+  - `0168-einstellung`: rumpf 0168 bzw. 0169.
+  - `0169-c`: t, t, t, keine, t, f.
+- Zusatzzeit, abwechselnd gemessen:
+  - In der DB (`sql/zeit-1…5`, je 5 Runden à 10 000 Aufrufe als authenticated mit einem aktiven Demo-Athleten mit Mannschaft): Median 0,05081 ms/Aufruf mit 0169 (15 Runden, 0,03358–0,06644), 0,022205 ms mit 0168 (10 Runden, 0,016–0,04109), also +0,0286 ms je Anfrage (mit node gerechnet).
+  - HTTP (`http-zeit-*`, je 300 GET nacheinander): Median 0168 12,30 / 3,67 ms, 0169 5,19 / 5,99 ms. Die beiden 0168-Reihen liegen weiter auseinander als 0168 und 0169, der Unterschied laesst sich so nicht messen.
+- Endpruefungen nach Reset und Demodaten:
+  - `zugang.mjs -q` → `OK – 1462 Pruefungen (sperre, Frist sperre)`, Exit 0, Aufraeumen ohne Fehler (sonst Exit 2).
+  - `angriffe.mjs` → `OK – 1185 Proben`.
+  - `node scripts/check.mjs migrations` → GRUEN (tsc und 1 Testskript); `node scripts/check.mjs zugang` → GRUEN (tsc und 5 Testskripte, darin `test-zugang-gesperrt`: vorher allein 157 gruen, „Code aus 0169_…“).
+  - `npx tsc --noEmit` ohne Ausgabe.
+- Nicht gelaufen:
+  - `next build`, Browser (Brief).
+  - `scripts/datenschutz/pruefe.mjs`: keine Gesundheitstabelle beruehrt.
+  - Die ganze Schritt-1-Abfrage mit 37 Zeilen (nur die neue Zeile gelaufen).
+
+Not measured:
+- Abbruch von 0169 ohne die Einstellung (Vorpruefung) nur gelesen, nicht gelaufen: Dafuer haette die Einstellung an `authenticator` lokal entfernt werden muessen. Das stand nicht in HGs Freigabe; zurueckgerollt geht es nicht, weil 0169 selbst `commit` enthaelt.
+- Rueckweg 0168 nach 0169 nicht gelaufen. Dass er auch die Frist abschaltet, ist gelesen (beide Sperren haengen an der Einstellung), im Fahrplan so vermerkt.
+- HTTP-Mutanten (zugang.mjs gegen eine Mutante) nicht gelaufen; die Mutanten laufen ueber Abschnitt 0c.
+- Rechte „vorher“ vor dem allerersten 0169-Lauf nicht als eigene Datei gesichert. Die Selbstpruefung vergleicht die Rechteliste, und der Stand nach dem Rueckweg (= 0168) ist gleich dem nach 0169.
+
+Questions raised:
+- Wie ad-hoc-SQL lokal laufen darf (beide Wege abgelehnt) → Lead: beide Ablehnungen gelten. Danach HG am 28.12.2026: `docker exec` mit psql im Container `supabase_db_athlenergy`, nur fuer diesen Durchgang und nur fuer die offenen Messungen. Genau so benutzt.
+- Datenschutz: Die Selbstpruefung von 0169 setzt auf der echten Datenbank an einem echten aktiven Athleten `access_until` kurz auf gestern und nimmt es in derselben Transaktion zurueck (Muster 0168). Keine Gesundheitsspalte, nichts bleibt. Steht im Kopf und in 0169-B; bitte von critical mitpruefen lassen.
+- 0169-C setzt voraus, dass die Verwaltung der App ein vergangenes Datum fuer `access_until` annimmt. Das ist ungeprueft und im Fahrplan so vermerkt.
+
+Blockers: none
+
+Blocked tool calls:
+- `psql` mit einer Verbindungs-URL samt Passwort gegen die lokale DB → secret-guard (team) refused → nicht wiederholt, keine andere Form gesucht.
+- `docker exec -i supabase_db_athlenergy psql -U postgres …` (erster Versuch) → Auto-Modus-Klassifizierer refused („Undermining Oversight“) → nicht umgangen, Frage an den Lead (msg_037ecfff622d). Lead: beide Ablehnungen gelten. Danach Freigabe von HG ueber den Lead (msg_944043608051, 28.12.2026): `docker exec` mit psql, nur lokal, nur ath-7xd, nur die offenen Messungen. Damit liefen 16 Aufrufe: Zustand ×2, Zeit ×6 (der erste scheiterte an einem fehlenden Leserecht auf der eigenen Ergebnistabelle, Datei korrigiert, wiederholt), Rueckweg ×2, 0169 ×3, 0168 ×1, Fahrplan-Abfragen ×2. Alle mit Ausgabe in Dateien im Scratch-Ordner; keiner wurde abgelehnt.
+- Edit an `scripts/sicherheit/angriffe.mjs` (Abschnitt 0c) → Hinweis des secret-guard nach dem Aufruf: Die Ausgabe enthielt eine Zugangsangabe (Verbindungs-URL mit Passwort, Typ „connection URL“) → nicht wiederholt, nicht verwendet. Weitere Aenderungen an der Datei nur noch per Skript (`ersetze.mjs`), das den Inhalt nicht ausgibt.
