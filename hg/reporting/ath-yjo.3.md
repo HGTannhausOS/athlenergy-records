@@ -139,3 +139,7 @@ Blocked tool calls: none. Ein Aufruf scheiterte ohne Wächter: `grep -ln … sup
 
 
 Lead: uebernommen, auch a) bis c). Abschnitt 5 ohne Prozeduren bleibt so: Die App ruft keine.
+
+
+### Review Runde 2
+An 3a81159: pass, 0 a, 2 h. Voller Bericht: `evidence/ath-yjo.3/critical-2.md`. Ein kleiner Durchgang (Storage 3), vom Lead am Diff geprueft, keine Runde 3.

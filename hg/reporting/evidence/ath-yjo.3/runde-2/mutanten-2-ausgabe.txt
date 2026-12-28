@@ -1,0 +1,6 @@
+v2                                       X12=rot  X13=rot  X14=rot
+C2 drop-Ziel ohne Zeilenumbruch          X12=GRUEN  X13=rot  X14=rot
+C3 revoke-Objekt ohne Zeilenumbruch      X12=rot  X13=GRUEN  X14=rot
+C4 drop mit einem Leerzeichen            X12=GRUEN  X13=rot  X14=rot
+C5 revoke mit einem Leerzeichen          X12=rot  X13=GRUEN  X14=rot
+C6 alter mit einem Leerzeichen           X12=rot  X13=rot  X14=GRUEN
