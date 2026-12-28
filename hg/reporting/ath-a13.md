@@ -228,9 +228,80 @@ none
 
 Offen für den Device-Durchgang (nichts davon habe ich im Browser gesehen): zwei Tabs mit Entwurf und Abmelden im ersten; Zurück-Taste nach dem Abmelden; Abmelden ohne Netz (Fehlersatz, nichts gelöscht); Dialog im iPad-Querformat mit Seitenleiste; `beforeunload` in iPad-Safari; die fünf Abmelde-Knöpfe auf Aussehen und Tippfläche; Abmelden mit deaktiviertem JavaScript.
 
+## Storage report — ath-a13 (Durchgang 1: Middleware, Befunde 2 und 3 aus critical Runde 1)
+
+Did:
+- `src/lib/supabase/middleware.ts:99-107`: `const isSignOutRoute = path === "/auth/signout";` (genauer Vergleich, kein Präfix) und `&& !isSignOutRoute` in der Bedingung „nicht angemeldet → /login“. Sonst nichts geändert: Frist, Cookie-Weiche, Einwilligungsrouten und „angemeldet auf /login → /“ sind unverändert. Kommentar auf Deutsch, nennt ath-a13 / critical Runde 1 Befund 3.
+- Neu: `scripts/test-middleware-abmelden.mjs` (wird von `check.mjs` über `test-*.mjs` automatisch mitgenommen). Er lädt das **echte** `updateSession` (per `ts.transpileModule`, wie die anderen Testskripte) mit dem **echten** `NextRequest`/`NextResponse` aus `next/server` 14.2.35. Ersetzt ist nur `@supabase/ssr`: `createServerClient` gibt ein `getClaims()` zurück, das je Fall antwortet. Die Frist von 3000 ms läuft im Test sofort ab (`setTimeout` auf 0). Abweichung vom Auftrag: Der Auftrag sagte „Supabase- und Next-Teile ersetzt“. Ich habe Next echt gelassen, weil sich nur so prüfen lässt, welche Cookies die Route sieht (`x-middleware-request-cookie`) und welche die Antwort setzt (`set-cookie`). Der Teil ist leicht, es startet kein Server.
+- Nicht angefasst: `src/components/**`, `src/app/**`, `test-entwurf-*.mjs`, `test-entwuerfe.mjs`, die lokale Datenbank.
+
+Why:
+- **Die Behauptung des Reviews, nachgelesen in auth-js 2.108.1** (`node_modules/@supabase/auth-js/dist/main/GoTrueClient.js`, supabase-js 2.108.1, @supabase/ssr 0.5.2):
+  - `getClaims()` gibt den Fehler von `getSession()` zurück (`:5087-5090`): `const { data, error } = await this.getSession(); if (error || !data.session) { return this._returnResult({ data: null, error }); }`
+  - `__loadSession` erneuert eine ablaufende Sitzung und gibt dessen Fehler weiter (`:2465-2468`): `const { data: session, error } = await this._callRefreshToken(currentSession.refresh_token); if (error) { return this._returnResult({ data: { session: null }, error }); }`
+  - `_callRefreshToken` entfernt die Sitzung nur bei Fehlern, die nicht wiederholt werden (`:4097-4101`): `if (!(0, errors_1.isAuthRetryableFetchError)(error)) { await this._removeSession(); }`
+  - `_signOut` ohne Sitzung (`:3293-3313`): Ein Sitzungsfehler, der kein `AuthSessionMissingError` ist, kommt als `{ error: sessionError }` zurück, **bevor** etwas entfernt wird. Ohne Sitzung gibt es `{ error: null }` nach `_removeSession()`.
+- **Korrektur am Mechanismus (wichtig für Befund 2 und 3):** Netz- und 502/503/504/52x/530-Fehler kommen **nicht** schnell als Fehler zurück. `lib/fetch.js:32-41,122` macht daraus `AuthRetryableFetchError`, und `_refreshAccessToken` (`:3865-3881`) wiederholt mit Backoff, solange `Date.now() + 200·2^attempt - startedAt < 30000` gilt. Gerechnet mit `node -e`: Scheitert jede Anfrage sofort, laufen die Versuche bei 0, 200, 600, 1400, 3000, 6200, 12600 und 25400 ms, und der Fehler kommt nach 25400 ms. Bei 50 ms je Anfrage nach 25800 ms, bei 500 ms nach 29400 ms. Die Middleware bricht nach 3000 ms ab (`claims === null`). Mit Cookie lässt sie dann **schon vor dieser Änderung** durch (`middleware.ts:86`). Schnell zurück kommt dagegen ein Fehler, den auth-js **nicht** wiederholt: HTTP 500 oder 429 (`AuthApiError`, `fetch.js:82`) oder eine Fehlerantwort ohne JSON (`AuthUnknownError`, `fetch.js:47`). Dann gilt:
+  - `_removeSession()` läuft, und über `SIGNED_OUT` ruft `@supabase/ssr` `setAll` mit dem geleerten Cookie auf (`createServerClient.js:36-53`). Das geschieht **vor** der Rückgabe, weil `_notifyAllSubscribers` auf die Rückrufe wartet (`GoTrueClient.js:4121-4129`).
+  - `setAll` schreibt das Löschen in `supabaseResponse`. Die alte Umleitung gab aber ein neues `NextResponse.redirect` zurück, und das Löschen ging verloren.
+  - Das Refresh-Token blieb also im Cookie, `signOut()` lief nie. War der 500/429 vorübergehend, gilt das Token auf dem Server weiter, und der nächste Aufruf nach der Erholung erneuert die Sitzung.
+  - Befund 3 ist also erreichbar, Klasse a bleibt, nur der Auslöser ist ein anderer: 500, 429 oder eine Antwort ohne JSON beim Erneuern statt „Netz oder 5xx“. Dasselbe gilt für den Auslöser von Befund 2 (`opaqueredirect`).
+- **Cookies auf diesem Weg** (im Test geprüft, mit dem echten Next-Response-Objekt):
+  - Fehler mit Entfernen: Die Route sieht `sb-…-auth-token=` (geleert), und die Antwort trägt `Set-Cookie` mit `Max-Age=0`.
+  - Erneuerung: Die Route sieht das neue Cookie, und die Antwort setzt es.
+  - Fehler ohne Entfernen: Die Route sieht das alte Cookie unverändert. `signOut()` kann es also lesen und versucht selbst zu erneuern.
+  - Wie Next die überschriebenen Request-Köpfe an die Route gibt und `set-cookie` in die Antwort übernimmt, habe ich gelesen, nicht laufen lassen: `next/dist/server/lib/router-utils/resolve-routes.js:353-378` (Request-Köpfe, auch `cookie`) und `:397-403` (Antwortköpfe). Das ist der Weg des eigenen Next-Servers. Für Vercels Edge-Laufzeit ist es nicht nachgelesen.
+- **Was ohne Anmeldung neu erreichbar wird:** nur die Route `/auth/signout`.
+  - Sie exportiert nur `POST`. Next beantwortet jede andere Methode mit 405 und leerem Körper (`next/dist/server/future/route-modules/app-route/helpers/auto-implement-methods.js:20-25`: `handlers[method] ?? handleMethodNotAllowedResponse`). OPTIONS beantwortet Next mit 204 und `Allow: OPTIONS, POST` (`:45-67`).
+  - Ein POST ohne Sitzung führt zu `signOut()` mit `{ error: null }`: 303 auf /login oder `{ ok: true }`. Daten liest die Route nicht.
+  - Ein fremdes Formular schickt mit SameSite=Lax keine Cookies mit, also gibt es nichts abzumelden. Das war vorher genauso.
+  - Kein Präfix: `/auth/signoutx`, `/auth/signout/x` und `/auth` leiten weiter auf /login um (im Test). `next.config` setzt weder `trailingSlash` noch `basePath` (grep, keine Treffer).
+- **Folge für den Frontend-Durchgang (Befund 2):** Ein POST auf `/auth/signout` bekommt von der Middleware keine Weiterleitung mehr. Die einzige verbleibende Umleitung der Middleware betrifft `/login` mit Sitzung. Eine Weiterleitung kann nur noch der Nicht-JSON-Zweig der Route schicken, und den erreicht `fetch` mit `Accept: application/json` nicht. `opaqueredirect` kann also als Misserfolg gelten.
+
+Interface:
+- `updateSession(request)` (`src/lib/supabase/middleware.ts`): gleiche Signatur. Neu: Für `pathname === "/auth/signout"` gibt es nie die Umleitung „nicht angemeldet → /login“. Die Middleware gibt `supabaseResponse` zurück, mit allen Cookies, die sie beim Erneuern gesetzt oder geleert hat, in der Anfrage an die Route und in der Antwort.
+- Für frontend: `abmeldungGelungen` in `src/components/entwuerfe/ablauf.ts` kann `opaqueredirect` als `false` werten. Test und Gegenprobe in `scripts/test-entwurf-ablauf.mjs:462,569` drehen sich um (Befund 2). Bleibt die Auth-Störung bestehen, antwortet die Route auf dem JSON-Weg mit 502, nachdem `signOut()` bis rund 25 s erneuert hat (gerechnet, siehe oben). Ob Vercel die Funktion vorher abbricht (dann 504), habe ich nicht geprüft (Vermutung: hängt von der eingestellten `maxDuration` ab). Beides ist „nicht ok“, und die Seite löscht nichts.
+
+Evidence:
+- `node scripts/test-middleware-abmelden.mjs` → `middleware-abmelden: 36 Prüfungen bestanden (davon 7 Gegenproben).` Exitcode 0.
+- `node scripts/test-middleware-abmelden.mjs --zeige` listet, was je Gegenprobe rot wurde. In keiner Gegenprobe wurde etwas als „Ausnahme“ rot:
+  - „ohne Ausnahme“ (`isSignOutRoute = false`): 9 rot, alle 9 Prüfungen „/auth/signout geht durch“ und die Cookie-Prüfungen an der Route, darunter „Refresh-Fehler mit Cookie: POST /auth/signout geht durch“ und „Refresh-Fehler ohne Cookie: …“.
+  - „Ausnahme nicht in der Bedingung“: dieselben 9.
+  - „Präfix statt genauer Pfad“ (`startsWith`): genau 4 rot, nämlich `/auth/signoutx` und `/auth/signout/x`, je mit und ohne Cookie.
+  - „Ausnahme für alles“ (`true`): 11 rot, alle Fälle mit geschützter Seite und Präfix.
+  - Route-Exporte: Die Prüfung „route.ts exportiert nur POST“ (TypeScript-AST) wird bei jeder der drei eingepflanzten GET-Formen rot (Funktion, Konstante, `export { G as GET }`).
+- Fälle im Test: Fehler mit und ohne Cookie, Fehler mit Entfernen, keine Sitzung, Frist mit und ohne Cookie, angemeldet, erneuert. Jeder Fall läuft gegen `/auth/signout` (POST, ein GET), `/training`, `/auth/signoutx`, `/auth/signout/x`, `/auth` und `/login`.
+- `npx tsc --noEmit` → keine Ausgabe, Exitcode 0.
+- Nicht gelaufen (laut Auftrag): `check.mjs`, `next build`, Dev-Server, Datenbank, `angriffe.mjs`, `pruefe.mjs`. Es ändert sich kein Recht in der Datenbank, deshalb gibt es keine Live-Probe gegen Rollen. Die Route selbst lief nicht in einem Server: ihr 405 auf GET steht im Next-Quelltext, nicht in einer Messung. Ein Durchgang im Browser (Auth-Server liefert beim Erneuern 500 oder 429, dann „Abmelden“) wäre der Beleg am laufenden System. Er gehört zum Device-Check.
+- `ARCHITEKTUR.md`: kein neues `lib/`-Modul, also keine Zeile. Ob das neue Testskript dort genannt werden soll, entscheidet der Docs-Durchgang.
+
+Nennen, nicht bauen — das Formular ohne JavaScript bei Fehler von `signOut()`:
+- `src/app/auth/signout/route.ts:24-27` ruft `await supabase.auth.signOut()`, übergeht das Ergebnis und leitet immer mit 303 auf /login.
+- Fall „Auth-Server nicht erreichbar oder 502–504“:
+  - Die Middleware lässt mit Cookie durch (Frist). In der Route versucht `signOut()` bis rund 25 s lang zu erneuern und bekommt dann `{ error }`, ohne dass etwas entfernt wurde (`GoTrueClient.js:3293-3294`).
+  - Die Route leitet trotzdem auf /login. Dort läuft die Middleware wieder in die Frist und lässt mit Cookie durch, und die Anmeldeseite erscheint.
+  - **Der Nutzer sieht das normale Anmeldeformular und hält sich für abgemeldet.** Das Refresh-Token liegt aber weiter im Cookie. Erholt sich der Auth-Server, erneuert der nächste Aufruf auf dem Gerät die Sitzung: Wer dann /login öffnet oder eine Seite der Leiste antippt, ist wieder angemeldet, auf einem gemeinsam genutzten Gerät auch der nächste Nutzer (Art. 9: Gesundheitsdaten der Mannschaft).
+  - Ob Vercel die Route vorher abbricht und eine eigene Fehlerseite zeigt: Vermutung, nicht geprüft.
+- Kleiner Fix, zwei Teile, beide in der Route:
+  - (a) Meldet `signOut()` einen Fehler, löscht die Route die `sb-…-auth-token*`-Cookies trotzdem selbst. Das geht über `cookies()` aus `next/headers` mit Löschen je Name, die Namen aus `cookies().getAll()`. So verlässt das Refresh-Token das Gerät, auch wenn der Server nicht erreichbar ist. Auf dem Server bleibt die Sitzung bis zu ihrem Ablauf gültig, das gehört in den Satz.
+  - (b) Statt stumm auf `/login` leiten: auf `/login?abmelden=fehler` mit einem Satz auf der Anmeldeseite („Abmelden auf dem Server ist nicht gelungen. Auf diesem Gerät bist du abgemeldet.“). Ohne (a) lautete der Satz „…du bist noch angemeldet, bitte erneut abmelden“, mit Knopf.
+  - (a) hilft dem JSON-Weg genauso. Er meldet heute ehrlich 502, lässt das Token aber ebenfalls liegen.
+  - Ob (a) gewollt ist, also lokal abmelden, ohne auf dem Server zu widerrufen, ist eine Entscheidung für HG. Owner: frontend (Route in `src/app/**`) und Anmeldeseite. Vorschlag Klasse a: heute erreichbar während einer Auth-Störung, auch nach dieser Änderung.
+
+Questions raised:
+- Datenschutz (Art. 9), damit es schriftlich steht: Das stehengebliebene Refresh-Token nach einem gescheiterten Abmelden (siehe oben) bleibt auch nach diesem Durchgang auf dem Weg „Server nicht erreichbar“ bestehen. Die Seite meldet es mit JavaScript inzwischen ehrlich (502), ohne JavaScript nicht. → an den Lead, Befund für frontend.
+- Der Auslöser in Befund 2 und 3 („Netz oder 5xx“) stimmt für auth-js 2.108.1 nur für 500, nicht für 502/503/504 und nicht für Netzfehler. Die greifen über die Frist und gingen schon vorher durch. Erreichbar bleibt der Defekt über 500, 429 und Antworten ohne JSON. Bitte den Befundtext beim Eintragen anpassen. Die Klasse ändert sich nicht.
+
+Blockers: none
+
+Blocked tool calls: none
+
+Hinterlassenes: Jeder Lauf des Testskripts legt, wie die anderen Testskripte (`test-akte-leer.mjs` u. a.), einen Ordner `middleware-abmelden-*` im Temp-Verzeichnis des Systems an (`os.tmpdir()`). Fünf Läufe ergaben fünf Ordner. Sie sind nicht entfernt, weil `rm` laut Auftrag nicht erlaubt ist. Im Worktree stehen nur die zwei Dateien des Diffs (`git status`: `M src/lib/supabase/middleware.ts`, `?? scripts/test-middleware-abmelden.mjs`).
+
 ### Review
 Runde 1 (standard) an 59616e5: concerns, 3 Klasse a, 4 Klasse h. Voller Bericht: `evidence/ath-a13/critical-1.md`.
 - Befund 1 (a, im Diff): nach einem Deployment laesst sich der nachgeladene Teil nicht holen, Abmelden geht nicht → frontend 2.
 - Befund 2 (a, im Diff): eine Weiterleitung galt als gelungenes Abmelden → frontend 2.
 - Befund 3 (a, ausserhalb des Diffs): die Middleware leitet das Abmelden um, wenn das Erneuern der Sitzung scheitert → storage 1. Aufgenommen, weil Befund 2 ohne ihn nicht zu beheben ist (Entscheidung des Leads).
 - Befunde 4, 5, 6 (h) → frontend 2. Befund 7 (h, offene Tabs beim Ausrollen neu laden) → docs.
+- Berichtigung zu Befund 2 und 3 (storage 1): Ausloeser sind 500, 429 oder eine Antwort ohne JSON beim Erneuern, nicht Netzfehler oder 502 bis 504; die Klasse bleibt.
