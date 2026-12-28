@@ -20,7 +20,7 @@ Wer deaktiviert ist, liest und schreibt ab diesem Moment nichts mehr, auch nicht
 2. Bedingung, übersetzt aus `src/lib/auth.ts` (`if (p.active === false) redirect("/expired")`, „Ein fehlender Wert sperrt nicht“): `exists (select 1 from public.profiles where id = auth.uid() and active = false)`. Keine Zeile sperrt nicht. `service_role` läuft weiter wie heute. `anon` bekommt wie heute keine Daten.
 3. Eine Funktion `public.zugang_pruefen()`: `security definer`, `set search_path = ''`, nur lesend. Ausführrecht für `authenticated` und `service_role`, **keines** für `anon` und PUBLIC (0155).
 4. Die App erkennt Code **und** Status und führt auf `/expired`. In `auth.ts` und `app/page.tsx` führt jeder andere Lesefehler auf die Fehlerseite statt in die Schleife `/login` ↔ `/`; nur „keine Zeile ohne Fehler“ führt zu `/login`.
-5. Server-Aktionen mit Dienstschlüssel prüfen das Konto vorher mit dem Zugang des Nutzers. Offen ist heute `src/app/nickname/actions.ts` (`setNickname`).
+5. Server-Aktionen mit Dienstschlüssel prüfen das Konto vorher mit dem Zugang des Nutzers. Offen ist heute `src/app/nickname/actions.ts` (`setNickname`, B-108).
 6. Aktivieren wirkt sofort, ohne neue Einstellung.
 7. Rückweg, eine Zeile, ganz oben im Fahrplan: `alter role authenticator reset pgrst.db_pre_request; notify pgrst, 'reload config';`. Die Funktion bleibt dabei stehen.
 
