@@ -380,3 +380,43 @@ Not checked:
 Blocked tool calls:
 - `grep -nE "^import|readFileSync\(|new URL|__dirname|process\.cwd" scripts/sicherheit/angriffe.mjs` → Kein Wächter hat den Aufruf abgelehnt, aber seine Ausgabe enthielt ein Zugangsdatum (eine Verbindungs-URL mit Passwort, aus dem Kopf der Datei, Zeile < 40). Der Wächter hat es nach dem Aufruf gemeldet. → Nicht wiederholt, nicht zitiert, nicht verwendet. Danach habe ich `angriffe.mjs` nur noch mit Read ab Zeile 40 gelesen und für die Kopie mit einem Skript bearbeitet, das nur Trefferzahlen ausgibt.
 - Sonst keine.
+
+### Documentation
+
+Lead: in `gesundheitsdaten.md` die Begründung zu ath-w9v berichtigt (Abfrage 3 statt Trainer-Zuordnung).
+
+## Documentation report — ath-6k8
+
+Did:
+- `ARCHITEKTUR.md`, Zeile „Wer darf Messwerte und Stammdaten … eintragen“: neu gefasst. `can_enter_player` (Admin jeder Athlet, Trainer nur eigene `profiles.team_id`, Athletiktrainer über `coaches_team`, nie `null`, 9 Regeln); `can_edit_player_meta` (neu, nur Athletiktrainer der Mannschaft, Ziel Rolle `player`); `injury_events` ohne Schreibregel; Prüfung (85 Schreibproben, 56 Angriffe, 29 erlaubt, 4 Leseproben, Lauf 741; 30 Angriffe ohne WHERE; 9 Mutanten; 297 erwartete Abweichungen von 38182 Schlüsseln); Grenzen (ath-w9v, ath-88g, keine Autorenspalte).
+- `ARCHITEKTUR.md`, Zeile zur VBG-Einwilligung: Satz zum Geburtsdatum (jetzt nur Athletiktrainer der Mannschaft, seit 0165), Verweis nach Thema.
+- `ARCHITEKTUR.md`, Zeile zu `can_plan_team`, Abschnitt „Grenzen“: Position seit 0165 `can_edit_player_meta`, `injury_events` ohne Schreiber.
+- `docs/aenderungen.md`: eine Zeile (28.12.) mit Vorher/Jetzt/Bleibt, Migration 0165 samt Reihenfolge, 741 Proben.
+- `docs/datenschutz/gesundheitsdaten.md`: Abschnitt „Wer über die Schnittstelle schreibt“ neu gefasst (Messwerte, Stammdaten, `injury_events`, Grenzen); HGs Abfrage vom 28.12. als Angabe von HG gekennzeichnet.
+- `docs/fehlerarchiv.md`: die Zeile ath-yjo.2 „Grenzproben belegten die Leseregel …“ (Muster „Prüfwerkzeug ohne Zähne“) erweitert statt neuer Zeile: 8 Proben des fremden Athletiktrainers, M5 3 statt 9, K5, Behebung ohne WHERE (M5 9, K5 6).
+- `docs/grosses-update.md`: nicht angefasst.
+
+Why:
+- Storage 1 listet unter „Questions raised“ genau diese Stellen als veraltet (ARCHITEKTUR Z. 30 und 31, gesundheitsdaten Z. 85–95). Alle Zahlen stammen aus den Berichten (storage 1 und 2, critical 1). Eine Zahl habe ich selbst gezählt: 18 + 12 = 30 Angriffe ohne WHERE (Bericht storage 2: 18 Messwert-Angriffe, 12 `injury_events`-Angriffe), 4 Tabellen × 2 = 8 Proben.
+- Das Fehlerarchiv hat dasselbe Muster schon bei ath-yjo.2 (28.12.); der Vorfall hier ist die Wiederholung, daher dort ergänzt.
+- Geprüft: `node scripts/test-migrations.mjs` → „OK – 446 Pruefungen gruen (163 Migrationen)“; `node scripts/test-belege.mjs` → „ok – Belege-Ratsche haelt (unbelegt 0 von 61 …)“. Namen gegen die Migration gegrept: `can_enter_player`, `can_edit_player_meta`, `set_player_position`, `set_player_meta` stehen in `supabase/migrations/0165_eintragen_wie_app.sql`. `src/app/admin/monitoring/validierung/page.tsx` als einziger Leser von `injury_events` ist der Angabe in beiden Berichten entnommen, nicht neu gegrept.
+
+Left for the lead:
+- Keine Statuswörter gesetzt. In `docs/aenderungen.md` steht kein „grün“ und kein „gemergt“; die Zeile sagt „Gemessen lokal“.
+- Ledger (N/G): nicht beurteilt, das misst der Lead beim Gate.
+
+Task summary (draft for the user):
+- Über die Schnittstelle trägt niemand mehr ein als die App anbietet; die App selbst ändert sich nicht.
+- Messwerte (Tageswerte, Sprung-, Submax-Tests): Admin jeder Athlet, Trainer nur seine Mannschaft aus `profiles.team_id`, Athletiktrainer die betreuten Mannschaften. Ein Trainer mit `staff_teams`-Zeile für eine andere Mannschaft verliert dort das Eintragen.
+- Position, Geburtsdatum, Größe setzt nur noch der Athletiktrainer der Mannschaft; `injury_events` hat keine Schreibregel mehr, Lesen bleibt.
+- Migration 0165 (nach 0164, zum Code frei), lokal 741 Angriffsproben, Lesemengen gleich. Nach deiner Abfrage vom 28.12. hat kein Trainer eine `staff_teams`-Zeile, die Änderung nimmt heute also niemandem etwas weg (Angabe von dir).
+- Zum Anklicken gibt es nichts Neues; offen: Athletiktrainer nur über `profiles.team_id` (ath-w9v).
+
+Questions raised:
+- `docs/grosses-update.md`: die Übersichtszeile 0161 sagt jetzt „drei Funktionen, eine davon neu“ (Zeile 118), die von 0165 „vier Funktionen, eine davon neu“ (Zeile 120). Beides stimmt mit den Migrationen überein, nichts zu melden. Nicht nachgemessen habe ich den Satz „297 Abweichungen“ des Fahrplans (critical hat ihn auch nicht nachgemessen).
+- Befunde, die nicht dokumentiert, sondern Beads-Sache des Leads sind: Der Rumpfsatz von `set_player_position`/`set_player_meta` („dieselbe Berechtigung wie beim Erfassen von Tageswerten“) und die Abbruchmeldung „ausserhalb des Repos geaendert?“ von 0161 nach 0165 (beide h, S, aus storage 1 und critical). In ARCHITEKTUR steht der Rumpfsatz als bekannt veraltet.
+- `docs/befunde.md`: Ich habe keine `B-…`-Zeile gesucht, die 0165 berührt (nicht im Auftrag). Der Lead entscheidet, ob eine nachgezogen werden muss.
+- Nicht nachgemessen und im Text als solcher markiert: dass der Admin über `profiles_insert` ein Profil mit Position und Geburtsdatum anlegen kann (critical „Not checked“).
+- Hinweis aus critical: `angriffe-m10.mjs` im Scratch von critical enthält lokale Zugangsdaten und gehört nicht in die Records.
+
+Blocked tool calls: none (`git grep` mit zwei Pfadangaben für 0165 lieferte nur viel Ausgabe, wurde nicht abgewiesen).

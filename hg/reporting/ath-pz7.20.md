@@ -14,6 +14,8 @@ Plan: `hg/implementation_plan/ath-pz7.20.md` · Branch: `task/ath-pz7.20-beginn-
 
 - Lead, 28.12.2026: Zurücknehmen je Übung des Tages statt über eine Tageskennung (backend 1): angenommen, eine Runde weniger, gleiche Wirkung. Wortlaut von deletePlan, deletePlans und deleteBlock bei nur Begonnenem: wird in dieser Aufgabe mitgemacht, im Durchgang nach critical 1. Ob jeder, der löschen darf, den Beginn auch lesen darf, prüft critical.
 
+- Lead, 28.12.2026: eigener Ref `beginnStand` statt gelockerter Zählung in `test-slot-stand.mjs`: bleibt. Lint: das Repo hat keine ESLint-Konfiguration, `next lint` ist hier keine Prüfung (Befund).
+
 ### Specialist reports
 
 ## Storage report — ath-pz7.20
@@ -461,3 +463,109 @@ Questions raised:
 Blockers: none
 
 Blocked tool calls: none. Kein Aufruf wurde abgewiesen. Ein Hinweis zur Form: Einmal lief ein Befehl mit Pipe (`node scripts/test-einheit-datum.mjs 2>&1 | grep -v …`), entgegen der Regel „ein einfacher Befehl je Aufruf“. Er wurde nicht abgewiesen; danach habe ich keine Pipe mehr benutzt. Mehrere Aufrufe waren `python3 - <<'PY'`-Heredocs für Textersetzungen in eigenen Dateien; auch sie wurden nicht abgewiesen. Liegen geblieben ist nur, was ich selbst im Scratch-Ordner angelegt habe (`mutanten.mjs`, `mutanten.json`, `mutanten-2.json`). Im Worktree liegt nichts außer den gemeldeten Änderungen.
+
+## Frontend report — ath-pz7.20 (Durchgang 1)
+
+### Did
+
+Neu:
+- `src/app/training/beginn/route.ts`: eine Zeile, `export { POST } from "@/lib/training/beginnRoute";` (die Logik hat backend in `lib/`).
+- `src/components/training/beginnWarteschlange.ts`: die Warteschlange, ohne React und ohne Browser (rein, mit Umgebung als Argument), plus `sendenPerFetch`. Kopfkommentar nennt Regeln und Grenzen.
+- `src/components/training/beginnUmgebung.ts`: die echte Umgebung. Berliner Tag aus der Serverzeit (Versatz aus ath-a13: `serverZeit`, `versatzMessen(ladeMessung())`, nicht `logDate`), „abgemeldet“ aus `istAbgemeldet()` des Entwurfsspeichers (keine zweite Antwort).
+- `scripts/test-beginn-warteschlange.mjs`: 120 Prüfungen (Verhalten T1–T22, Verdrahtung V1–V10, 24 Mutanten der Schlange und der Umgebung, 11 des Quelltexts (gezählt in den Listen `MUTANTEN` und `QUELLEN`)).
+
+Geändert:
+- `src/components/training/TrainingDayView.tsx` (Wiederherstellen-Effekt **nicht** angefasst, ath-9bs bleibt klein):
+  - Ref auf die Schlange, `beginnMeldet = !coachMode && startAb == null`.
+  - EIN Effekt auf `[form, notes, beginnMeldet]` ruft `begonneneUebungen(...)` und gibt das Ergebnis an `begonnen(...)`. Das deckt auch den wiederhergestellten Entwurf ab (er setzt form/notes).
+  - Ein Effekt für `visibilitychange(hidden)`, `pagehide` und Abbau: `verlassen()`.
+  - `discardDraft()`: am Ende `zuruecknehmen(alle Übungen ohne Warm-up, [])`.
+  - `handleSave()`: im Zweig `if (r.ok)` direkt nach der neuen Basis `zuruecknehmen(alle, begonneneUebungen(Stand von jetzt, neue Basis))`.
+  - Neuer Ref `beginnStand` (form, notes von JETZT), siehe „Why“.
+  - Kein `await`, kein `fetch`, keine Meldung an den Athleten.
+- `src/components/blocks/BlockMatrix.tsx`: bei `detail.zellenFehler !== null` statt der Tabelle `<div role="alert"><Feedback type="error" message={ZELLEN_NICHT_LESBAR} /></div>` mit dem **einen neuen Satz**: „Die Einheiten dieser Woche konnten nicht gelesen werden. Bitte die Seite neu laden.“ Der Datenbanktext wird nie gezeigt. Import um `Feedback` ergänzt (neben dem vorhandenen `SchliessbareMeldung`); `ZELLEN_NICHT_LESBAR` ist exportiert, damit der Test den Satz findet.
+
+Block-Zelle nach Regel 4: **keine Änderung nötig**. Backend liefert eine begonnene Zelle als `state: "filled"` mit `begonnen: true`, sie zählt über `gesperrteDaten` als gesperrt, ist nicht „logged“/✓ und nicht in „erledigt“. Die Matrix zeigt sie deshalb schon wie jede gesperrte Zelle.
+
+### Why
+
+- Ein Effekt statt Stellen an Eingabe, Vollbild, Versuchen und Notizen: jeder Schreibweg landet in `form`/`notes`. „Halb umgestellt“ wird so unmöglich.
+- Die Rechnung „was ist begonnen“ bleibt in `lib/training/beginn` (backend, `begonneneUebungen`), die Warteschlange rechnet nichts davon nach (Satz 1).
+- Nach dem Speichern wird trotz serverseitiger Rücknahme in `coreSave` zurückgenommen: eine Meldung, die beim Speichern noch unterwegs war, kann sonst nach der Rücknahme beim Server ankommen und die Übung wieder sperren. Die Schlange schickt das Zurücknehmen erst NACH der laufenden Meldung und trägt deren Antwort nicht in die Merkliste ein (Zähler `gen`).
+- **Eigener Ref `beginnStand` statt `eingabenJetzt`**: mein erster Entwurf las in `handleSave` zweimal `eingabenJetzt.current`; `scripts/test-slot-stand.mjs` zählt dessen Leser (genau 2) und wurde rot („nach dem Speichern bleibt Getipptes ungespeichert“, einzige rote Prüfung im ersten Gesamtlauf). Ich habe die Zählung **nicht** angefasst, sondern einen eigenen Ref geschrieben, der im Render denselben Stand trägt. Folge: zwei Refs mit ähnlichem Inhalt. Wenn der Lead das lieber über eine Anpassung der Zählung in `test-slot-stand.mjs` löst, ist das eine Zeile (Frage unten).
+- Warteschlange (Zahlen sind Werte im Quelltext, nicht gemessen): Sammelfrist 500 ms, Antwortfrist 10 s mit Abbruch, Pause je Übung 5 s nach Fehlschlag, höchstens 100 Ids je Anfrage (`MAX_JE_ANFRAGE`, vom Test gegen `MAX_BEGINNE` aus `lib/training/beginn` geprüft). Höchstens eine Anfrage unterwegs, Reihenfolge erhalten. Ein Zurücknehmen entfernt noch nicht gesendete Meldungen derselben Übungen. Ein gescheitertes Zurücknehmen wird der nächsten Anfrage vorangestellt (`nachholen`). Nach dem Abmelden wird alles verworfen und nichts mehr angenommen. Der Tag der Merkliste ist der Tag des **Absendens**, nicht der Antwort (Mitternacht). Nur vom Server bestätigte Ids kommen in die Merkliste; „abgelehnt“ wird je Tag gemerkt und nicht wiederholt.
+
+### Benannte Grenzen (nichts hiervon ist „gelöst“)
+
+1. Eine per Zeitablauf abgebrochene Meldung kann den Server trotzdem erreichen und NACH einem späteren Zurücknehmen ankommen (der Abbruch bricht nur unser Warten ab). Die Merkliste vergisst sie, der Server nicht; frei wird die Übung erst durch Speichern, Verwerfen oder Mitternacht (Regel 7).
+2. Beim Verlassen der Seite geht nur die **erste** wartende Anfrage mit `keepalive` hinaus; weitere bleiben liegen, wenn die Seite danach weg ist. Browser-Grenze von `keepalive` (64 KiB gemeinsam) und Seitenlebensdauer: nicht gemessen, ob ein iPhone sie bei `pagehide` ausliefert.
+3. Ohne Netz gibt es keinen Schutz: gemeldet wird erst, wenn eine Anfrage durchgeht. Ein Betreuer kann in dieser Zeit entfernen.
+4. Ein zweites Gerät desselben Athleten wird durch Speichern oder Verwerfen auf dem ersten frei (Plan Regel 7), nicht durch das zweite.
+5. Auf Abgelehnte (z. B. Tag nicht heute trainierbar) wird je Übung und Tag nicht erneut gefragt; stellt sich später heraus, dass der Tag doch trainierbar war (Serveruhr), meldet erst der nächste Tag oder Speichern/Verwerfen neu.
+
+### Evidence
+
+Befehle und Ausgaben (jeweils einzeln, ohne Ketten):
+
+- `node scripts/test-beginn-warteschlange.mjs` → `GRUEN test-beginn-warteschlange: 120/120`. Erster Lauf war 114/118 (vier rote Zeilen, alle Ursachen im Test, nicht in der Schlange; Einzelheiten in der Messung unten).
+- `npx tsc --noEmit` → keine Ausgabe (grün), zuletzt nach der letzten Änderung am Speichern-Zweig.
+- `node scripts/check.mjs -q` → `GRUEN – tsc und 138 Testskripte (285.9 s)`. Der Lauf davor, mit meiner ersten Fassung des Speichern-Zweigs, war `ROT – 1 von 139`: `test-slot-stand.mjs`, „Ansicht: nach dem Speichern bleibt Getipptes ungespeichert …“ (Leser von `eingabenJetzt.current` waren 4, nicht 2). Behoben wie oben beschrieben, dann grün. Das umfasst `test-entwurf-verdrahtung.mjs` (R1–R10), `test-design.mjs` (Ratsche) und `test-ladezeit.mjs`.
+- `scripts/stack-env.sh npx next build` → Exit ohne Fehler, „Compiled successfully“, 72 Seiten; die Zeile `ƒ /training/beginn 0 B 0 B` (Route-Handler) und `ƒ /training/[dayId] 203 B 144 kB`. Eine Warnung der Edge-Laufzeit zu `@supabase/supabase-js` (`process.version`, Middleware) – nicht von mir, nicht verändert. Zum Vergleich der First-Load-JS von `/training/[dayId]` habe ich **keinen** Vorher-Stand gemessen: ob die Seite durch die Warteschlange wächst, ist offen (die Schlange hat 363 Zeilen, gezählt mit `wc -l`, und keine neue Bibliothek; ob das First-Load-JS wächst, ist geschätzt, ungeprüft). `scripts/ladezeit/zaehle.mjs` ist das Werkzeug von critical, nicht von mir gelaufen.
+- `npx next lint` → **fragt interaktiv nach einer ESLint-Konfiguration** („How would you like to configure ESLint?“); im Repo gibt es keine. Ich habe nichts gewählt, abgebrochen, `git status` zeigt keine neue Datei. Lint ist damit **nicht gelaufen**; `next build` meldet „Skipping linting“. Mein `// eslint-disable-next-line react-hooks/exhaustive-deps` am Effekt steht wie an vier weiteren Stellen derselben Datei.
+
+Mutationen (Vorhersage vorher geschrieben nach `/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-pz720/frontend/erwartung-frontend-1.md`, Messung dort angehängt). Die Mutante wird im Speicher geladen, kein Quelltext wurde verändert, nichts zurückzunehmen:
+
+| Mutante | rot (gemessen = vorhergesagt) |
+|---|---|
+| M1 keine Doppelten in der Schlange | T3, T5 |
+| M2 Antwort nach Zurücknehmen trägt in die Merkliste ein | T6, T8 |
+| M3 Zurücknehmen wartet auf die Sammelfrist | T6b, T7, T9, T14, T16, T18 |
+| M4 „höchstens eine unterwegs“ entfernt | T3, T6, T7, T8 |
+| M5 Zurücknehmen verwirft Wartendes nicht | T9 |
+| M6 Tag bei Antwort statt beim Absenden | T12b |
+| M7 keine Pause nach Fehlschlag | T13, T17, T19 |
+| M8 Zurücknehmen wird nicht nachgeholt | T14 |
+| M9 keine Antwortfrist | T15 |
+| M10 / M10b Abmelden nicht beachtet (senden, weiter / begonnen) | T11b, T11c / T11a |
+| M11 Verlassen ohne `keepalive` | T10 |
+| M12 keine Stücke zu 100 | T18 |
+| M14 erste Antwort gewinnt nicht | T15 |
+| M15 abgelehnt zählt nicht | T16 |
+| M16 alle Ids der Anfrage gelten als gemeldet | T17 |
+| M17 Zurücknehmen leert die Merkliste nicht | T6b |
+| M18 Merkliste ohne Tag | T12a, T12b |
+| M19 Verlassen ohne eigene Prüfung „unterwegs“ | **keine, äquivalent** (`senden` prüft dasselbe; vor dem Lauf so vorhergesagt) |
+| M20 `!res.ok` entfernt (Fehlerstatus mit `{ ok: true }`) | T21 |
+| M21 `{ ok: true }` im Körper nicht verlangt | T21 |
+| M22 Umgebung rechnet mit der Geräteuhr | T22 |
+| M23 Umgebung mit eigenem „abgemeldet“ | T22 |
+| M25 nach einer Antwort geht die nächste nicht weiter | T3, T6, T7, T8, T10, T14, T18 |
+
+Quelltext-Mutanten S1–S10 (Route-Datei, Betreuer-Modus, Verwerfen/Speichern ohne Zurücknehmen, `await` im Verwerfen, Block ohne Hinweis, React-Import, Effekt ohne form/notes, Neumeldung mit alter Basis, `pagehide` entfernt): je die vorgesehene V-Prüfung rot. **S11** (Neumeldung liest den Stand vor dem `await`) kam erst **nach** dem ersten Lauf dazu und ist nicht vorhergesagt; Messung: V4 rot.
+
+Zwei Dinge, die die Zahl „120/120“ nicht sagt:
+- M3: die erste rote Meldung von T14 ist eine **Ausnahme** (`sendungen[0]` fehlt), keine Gleichheitsprüfung. Rot ist es aus dem gemeinten Grund, aber ich habe nicht jede der sechs Prüfungen in M3 einzeln auf Ausnahme oder Gleichheit durchgesehen.
+- M12 wurde im ersten Lauf nur über eine Ausnahme rot; T18 umgeschrieben, jetzt rot an „und hat höchstens 100“.
+- Die Quelltext-Prüfungen V* lesen Text mit regulären Ausdrücken. Sie sagen, dass die Verdrahtung dasteht, nicht dass sie im Browser läuft („Findable is not visible“). Ob ein echter Tastendruck am Ende eine Anfrage auslöst, zeigt erst der Geräteabschnitt.
+
+Nicht gelaufen / nicht abgedeckt: App im Browser (Vorgabe: der Lead misst); `ladezeit/zaehle.mjs`; ob `keepalive` bei `pagehide` auf dem iPhone ausliefert; ob die Middleware die Route mit Cookie erreicht (die Schlange behandelt `opaqueredirect` als Fehlschlag, der Test prüft die Form der Anfrage gegen eine Attrappe, nicht gegen den echten Server).
+
+### Questions raised
+
+1. **`eingabenJetzt` zählen oder eigenen Ref halten?** `test-slot-stand.mjs` zählt die Leser von `eingabenJetzt.current` (genau 2). Ich habe einen eigenen Ref `beginnStand` gebaut statt die Zählung zu lockern. Wollen wir stattdessen die Zählung auf 4 setzen und `beginnStand` streichen? → Entscheidung beim Lead, nichts blockiert.
+2. **Lint**: im Repo ist keine ESLint-Konfiguration; `npx next lint` fragt interaktiv. Heißt das, Lint gehört gar nicht zu den Prüfungen dieses Repos (dann im Profil streichen), oder fehlt die Konfiguration? Befund-Bead, Klasse h (Lint ist weder in `check.mjs` noch in CI).
+3. Sensible Daten: **keine** Gesundheitswerte in Test oder Bericht (Ids sind Buchstaben, kein Wert). Eine Beobachtung: `begonneneUebungen` läuft bei jeder Formularänderung; ein falsch-positives „begonnen“ (z. B. Vorbelegung der Basis nicht erkannt) würde eine Übung für Betreuer sperren, ohne dass der Athlet etwas getippt hat. Das ist die Frage, die backend in `beginn.ts` und deren Test beantwortet; ich habe sie nicht nachgerechnet. Als Befund vorgeschlagen für critical: bei einer Basis, die der Server nach dem Laden ändert (Nachladen der Sitzung), ob `basis.current` rechtzeitig nachzieht.
+
+### Vorschläge für docs / Tracker (der Lead schreibt, ich nicht)
+
+- `ARCHITEKTUR.md`: eine Zeile „Wann und in welcher Reihenfolge ‚begonnen‘ gemeldet und zurückgenommen wird → `components/training/beginnWarteschlange.ts` (Regel in `lib/training/beginn`, Route `lib/training/beginnRoute`)“, mit Verweis auf `scripts/test-beginn-warteschlange.mjs`.
+- `docs/fehlerarchiv.md`: kein Vorfall, aber eine Lehre aus diesem Durchgang als Beobachtung: ein Zähltest über Leser (`test-slot-stand.mjs`) hat eine zweite Leseweise abgewiesen; gut so, nicht umgehen.
+- Tracker: Befund-Beads für (a) Lint-Konfiguration (h), (b) benannte Grenze 1 (abgebrochene Meldung kommt nach Zurücknehmen an), Klasse nach Entscheidung des Leads, ich schlage h vor, weil Speichern/Verwerfen/Mitternacht die Übung freigeben.
+
+### Blockers
+
+none
+
+### Blocked tool calls
+
+none. (`npx next lint` fragte interaktiv nach einer Konfiguration; das war keine Sperre, ich habe nichts bestätigt und nichts angelegt.)
