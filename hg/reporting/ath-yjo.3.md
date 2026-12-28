@@ -64,3 +64,78 @@ Lead: uebernommen, auch Entscheidungen a) bis d).
 
 ### Review Runde 1
 An 4deeba8: concerns, 0 a, 7 h, alle klein. Voller Bericht: `evidence/ath-yjo.3/critical-1.md`. Alle gehen in Storage 2; F2 mit Zeitleiste im Triggerzweig, F4 (2) im Code.
+
+
+## Storage report — ath-yjo.3 (Durchgang 2, Befunde aus Review Runde 1)
+Did: Nur `scripts/test-migrations.mjs` geändert (Worktree `ath-yjo3`, Zweig `task/ath-yjo.3-test-migrations-rumpf`, auf 4deeba8, nicht committet). Je Befund:
+  - **F1 (Selbsttest ohne Zähne):** neue Fälle, je mit der Meldung, die kommen muss: „drop … cascade, neu angelegt ohne grant“ → „kein Ausfuehrrecht“; „grant auf anderes Schema (x.f_app)“ → „kein Ausfuehrrecht“; „grant on all functions in schema x“ → „kein Ausfuehrrecht“ (dazu heil: „… in schema public“ → still); „Pruefname als Teil eines laengeren Namens (v_is_admin)“ → „prueft die Rechte nicht selbst“; „Pruefname, der nur sich selbst ruft“ (`can_coach_player` ruft nur sich) → „prueft die Rechte nicht selbst“; „Dollar-Zitat $fn$ schliesst nicht“ → „schliesst nicht“. S1 bis S5 und S7 werden jetzt **allein durch den Selbsttest** rot (Evidence, Teil B), S6 inzwischen auch.
+  - **F2 (Triggerzweig):** Der Zweig läuft jetzt auf der Zeitleiste von Abschnitt 2 (nach der Schleife, je Schlüssel Name+Argumenttypen). Gezählt werden nur revoke **nach der letzten Neuanlage**; ein revoke im Funktionsrumpf zählt dafür nicht; ein globaler Entzug (`… on all routines in schema public`) zählt nur für Funktionen, die es da schon gibt; `create or replace` mit gleicher Argumentliste behält die gezählten revoke (wie Postgres die Rechte). Der grant-Teil bleibt so streng wie vorher: jeder grant, der die Funktion trifft, wo immer er steht, auch im Rumpf. Neue Fälle: „globaler Entzug vor der Anlage“ → rot; „drop und Neuanlage nach dem revoke“ → rot; „revoke nur im Rumpf einer Funktion“ → rot; „drop nur im Rumpf einer Funktion“ → rot; „globaler Entzug nach der Anlage“ (Form 0142/0155) → still. Die Meldung nennt jetzt die Datei der letzten Anlage und die der letzten Neuanlage und kommt einmal je Schlüssel statt einmal je Anlage.
+  - **F3 (procedure):** Anlage `create [or replace] function|procedure`, `alter function|routine|procedure` rot, `drop … procedure`, grant/revoke `on procedure` und `on all procedures in schema`. Wie in Postgres trifft `all functions` keine Prozedur und `all procedures` keine Funktion (`all routines` beide); ohne diese Unterscheidung hätte `grant … on all procedures in schema public` einer App-Funktion das Recht gegeben, also gelockert. Neue Fälle: „procedure security definer ohne Pruefung“, „procedure ohne search_path“, „security definer per alter procedure“, „grant on all procedures trifft keine Funktion“. Die alter-Meldung heißt jetzt „alter function/procedure liest die Pruefung nicht“.
+  - **F4:** (1) als Zeile im Kopf „WAS SIE NICHT SIEHT“ (perform mit verworfenem Ergebnis, Spaltenalias `as is_admin`, toter Zweig; dafür steht `angriffe.mjs`). (2) im Code: ein grant im Rumpf einer Funktion zählt für das Ausführrecht nicht. Ein revoke im Rumpf nimmt das Recht weiter (vorsichtige Richtung), zählt aber nicht als Trigger-Entzug. Ein drop im Rumpf nimmt die Rechte und die gezählten revoke, lässt die Funktion aber bestehen; sonst hätte er die Triggerprüfung still abgeschaltet. Im do-Block zählt alles. Dafür laufen die Muster für drop/revoke/grant jetzt auf dem rohen Stück mit `\s+` statt auf der normalisierten Zeile, damit die Stelle die des Schlüsselworts ist; vorher begann das erste Stück eines Rumpfs vor der Anlage und wäre vor ihr einsortiert worden. Fälle: „grant nur im Rumpf einer Funktion“ → rot, „grant im do-Block zaehlt“ → still. (3) war nur ein `\s*`: `(?:public\s*\.\s*)?` jetzt in Abschnitt 2/3 und in Abschnitt 5 (Anlage und das grant-Muster dort), Kopf ergänzt. Fälle: „Anlage mit Leerraum nach public.“, „Anlage mit Leerraum um den Punkt, ohne search_path“, in Abschnitt 5 „neue Funktion mit Leerraum um den Punkt, ohne grant“ (rot) und „… mit grant“ (still).
+  - **F5:** `lesbare_spieler_kraft` aus EXEMPT gestrichen, mit Kommentar, warum. Echter Lauf bleibt grün.
+  - **F6:** `teileOben` zählt `[`/`]` mit; `["char", "character"]` in TYP_ALIAS. Fälle „Vorgabe mit Array-Literal“, „char und character sind ein Typ“ (beide still; vorher falscher Alarm).
+  - **F7:** siehe unten unter „Berichtigung zu Durchgang 1“.
+
+Selbsttestfälle, gezählt mit `zaehle-faelle.mjs` (Zeilen mit `["` zwischen `const faelle = [` und `];`): Abschnitt 2/3 **34 → 56**, Abschnitt 5 **24 → 26**, Abschnitt 4 und 6 unverändert (15, 15). Prüfungen im echten Lauf 415 → 439 (+22 +2).
+
+Berichtigung zu Durchgang 1 (F7, der alte Bericht bleibt, wie er ist):
+  - „Selbsttest bei jedem Lauf (35 Fälle)“ ist falsch: An 4deeba8 waren es **34** Fälle (gezählt mit `zaehle-faelle.mjs` an `test-migrations.v1.mjs`, deckt sich mit critical).
+  - „Sonst keine Mutante, bei der alt rot und neu grün ist“ ist falsch. Gegenüber der Fassung **vor** der Aufgabe sind auch diese alt rot und neu grün: R1 (0142 ohne anon im revoke von `handle_new_user`) und R2 (0133, `cycle_freigaben_aufraeumen`, ebenso). In Dateireihenfolge stimmt das Ergebnis, weil 0155 global anon entzieht, nachdem es beide gibt; jetzt steht es auf der Zeitleiste (F2). Ebenso R11 (`grant all on function`), R12 (grant ohne Schema) und `grant … on all functions in schema public`: Dort alarmierte die alte Fassung falsch. R1, R2, R11, R12 habe ich gegen „vor“ laufen lassen (vor exit 1, v2 exit 0). Den Fall `on all functions in schema public` habe ich gegen „vor“ **nicht** an einer echten Datei laufen lassen; das alte Verhalten dort ist critical's Befund, im neuen Selbsttest ist er still. Vollständige Liste der bewussten Lockerungen gegenüber „vor“: D1, D2, R1, R2, R11, R12, `on all functions in schema public`.
+
+Why: Die Entscheidungen des Leads im Wortlaut umgesetzt. Drei Stellen gehen darüber hinaus, bitte prüfen:
+  a) **`nur` bei `all functions|procedures`** (F3): Ohne sie wäre das Lesen von Prozeduren eine Lockerung gewesen (Mutante U5 zeigt es).
+  b) **drop im Rumpf** (F4-2) lässt die Funktion bestehen, nimmt aber Rechte und gezählte revoke. Ein echter drop dort hätte die Funktion für die Prüfung verschwinden lassen und die Triggerprüfung abgeschaltet (Mutante U3).
+  c) **Muster auf dem rohen Stück** statt auf der normalisierten Zeile, damit die Stelle stimmt (F4-2). Sonst gleiche Semantik; der Vergleich v1/v2 zeigt außerhalb der gewollten Stellen keinen Unterschied.
+
+Interface: Für App und andere Rollen keins (kein Schema, keine Migration). Im Prüfskript: `pruefeFunktionen(dateien, appRuft)` unverändert in der Form; Funktionseinträge tragen jetzt `routine` (`function`|`procedure`), `rumpfStart`, `rumpfEnde`; Anweisungen tragen `imRumpf`; `rechteZiele` liefert bei `all …` `{ alle: true, nur }`. Listen: `EXEMPT` ohne `lesbare_spieler_kraft` (sieben Einträge), `HILFSFUNKTIONEN`, `PRUEF_GRUND`, `PRUEF_ABGELEITET` unverändert.
+
+Evidence:
+  - `node scripts/test-migrations.mjs` im Worktree: „OK – 439 Pruefungen gruen (161 Migrationen)“, Exit 0.
+  - `npx tsc --noEmit`: ohne Ausgabe, Exit 0.
+  - `git status --short --untracked-files=all`: nur ` M scripts/test-migrations.mjs`.
+  - **Teil A: drei Fassungen gegen dieselben kaputten Kopien** (`vergleich-2.mjs`; Kopie der 161 Migrationen, `src`, Fahrplan in Scratch; „vor“ = Fassung vor der Aufgabe, „v1“ = 4deeba8, „v2“ = dieser Durchgang; je Mutante Datei geändert, drei Läufe nacheinander, Datei danach zurück; danach `diff -rq` Kopie gegen Worktree: keine Ausgabe). Basis: vor exit 0 (493), v1 exit 0 (415), v2 exit 0 (439). Mutanten: M1–M12, O1–O5, D1–D2 aus Durchgang 1, R1–R12 von critical, neu N1–N9. **Jeder Unterschied zwischen v1 und v2** (`unterschiede.mjs` vergleicht die FAIL-Meldungen einzeln, ohne den Zähler):
+    · M12 (`alter function` in 0153): beide rot, nur der Wortlaut: „alter function liest …“ → „alter function/procedure liest …“.
+    · O4 (revoke `handle_new_user` 0142 entfernt): beide rot; v1 meldet je Anlage (0001, 0003, 0139, 0140), v2 einmal: „0140…: handle_new_user (Trigger) entzieht execute nicht fuer anon und authenticated nach der letzten Neuanlage (0001_init.sql)“.
+    · O5 (grant `handle_new_user` zurück): beide rot; v1 zusätzlich je Anlage 0001, 0003, 0139; die Meldung mit 0140 haben beide.
+    · R5 (procedure definer ohne Prüfung, ohne search_path): v1 grün, **v2 rot** („neu_p prueft die Rechte nicht selbst“, „neu_p nagelt den search_path nicht fest“).
+    · R8 (grant nur im Rumpf von `wartung_y`): v1 grün, **v2 rot** („exercise_in_use(uuid): … kein Ausfuehrrecht … nach „0161…: neu angelegt““).
+    · R10 (`create function public. neu_w(`): v1 grün, **v2 rot** (Prüfung und search_path).
+    · N1 (0161: drop und Neuanlage `handle_new_user` ohne revoke): v1 grün, **v2 rot** („… nach der letzten Neuanlage (0161…)“).
+    · N2 (0142-revoke entfernt, globaler Entzug an anon und authenticated am Anfang von 0001, vor der ersten Anlage): vor rot, v1 grün, **v2 rot**.
+    · N3 (0161 `alter procedure … security definer`): v1 grün, **v2 rot**.
+    · N4 (0161 procedure definer mit search_path, ohne Prüfung): v1 grün, **v2 rot**.
+    · N5 (0161 `lesbare_spieler_kraft` mit geleertem Rumpf): v1 grün, **v2 rot** (F5).
+    · N6 (0161 `exercise_in_use` neu mit `char(3)`, grant mit `character`): **v1 rot** (falscher Alarm, Schlüssel `uuid, char`), v2 grün (richtig).
+    · N7 (dasselbe mit `int[] default array[1,2]`): **v1 rot** (falscher Alarm, Schlüssel `uuid, integer[], 2]`), v2 grün (richtig).
+    · N8 (0161 `public . neu_s(` definer ohne search_path): v1 grün, **v2 rot**.
+    · N9 (0142: revoke ersetzt durch Funktion `w_t`, die ihn nur im Rumpf enthält): v1 grün, **v2 rot**. (In `vergleich-2.mjs` steht in der Beschreibung fälschlich „0161“, geändert wird 0142.)
+    · Sonst v1 = v2, Meldung für Meldung: M1–M11, O1–O3, D1, D2, R1–R4, R6, R7, R9, R11, R12, N2b (0142 ohne anon, globaler Entzug nur an anon am Ende von 0139: vor rot, v1 und v2 grün, richtig: Die Funktion gibt es seit 0001, 0140 ist `create or replace`). **Damit ist v2 bei keiner Mutante grün, wo v1 rot war, außer N6 und N7, und dort war v1 falsch.** R9 (perform) bleibt in allen Fassungen grün, die benannte Grenze F4-1.
+    · Erster Entwurf von N2b entzog global auch authenticated: v1 und v2 waren beide rot, aber über Abschnitt 2 (jede App-Funktion verlor ihr Recht, zu Recht). Die Mutante sagte damit nichts über den Triggerzweig; umgebaut auf „nur anon“ und neu gelaufen.
+  - **Teil B: Mutanten der neuen Prüfung** (echte Migrationen unverändert, je ein Lauf; S1–S7 sind critical's Mutanten, an den neuen Wortlaut angepasst, U1–U12 neu). Ich habe jeweils die FAIL-Zeile gelesen, nicht nur den Exitcode:
+    · S1 drop … cascade ungelesen → rot nur „Selbsttest Funktionen: drop … cascade, neu angelegt ohne grant“ (Meldungen: keine).
+    · S2 grant auf anderes Schema zählt → rot nur „grant auf anderes Schema (x.f_app)“.
+    · S3 `all functions` in jedem Schema → rot „grant on all functions in schema x“ (die erwartete f_app-Meldung fehlt), dazu wie vorher der echte Lauf über 0159 (`… in schema cron`).
+    · S4 eigener Name zählt → rot nur „Pruefname, der nur sich selbst ruft“.
+    · S5 ohne Wortgrenze → rot nur „Pruefname als Teil eines laengeren Namens (v_is_admin)“.
+    · S6 Trigger: globaler Entzug zählt nicht → rot nur „Trigger: globaler Entzug nach der Anlage“ (vorher grün, critical).
+    · S7 nicht schließendes Marken-Zitat ungelesen → rot nur „Dollar-Zitat $fn$ schliesst nicht“.
+    · U1 grant im Rumpf zählt wieder → rot „grant nur im Rumpf einer Funktion“. U2 revoke im Rumpf zählt für den Trigger → rot „Trigger: revoke nur im Rumpf“. U3 drop im Rumpf wie echter drop → rot „Trigger: drop nur im Rumpf“. U4 Trigger zählt jeden revoke wie v1 → rot „globaler Entzug vor der Anlage“, „drop und Neuanlage nach dem revoke“, „drop nur im Rumpf“. U5 `all procedures` trifft Funktionen → rot „grant on all procedures trifft keine Funktion“. U6 procedure ungelesen → rot die zwei procedure-Fälle. U7 `alter procedure` ungelesen → rot „security definer per alter procedure“. U8 Abschnitt 2/3 ohne `\s*` um den Punkt → rot die zwei Leerraum-Fälle. U9 dasselbe in Abschnitt 5 → rot „Selbsttest anon: neue Funktion mit Leerraum um den Punkt, ohne grant“. U10 eckige Klammern nicht gezählt → rot „Vorgabe mit Array-Literal“. U11 char ohne Alias → rot „char und character sind ein Typ“.
+    · **U12 `drop procedure` ungelesen → grün.** Gleichwertige Mutante: Ein drop einer Prozedur ändert nur deren eigenen Schlüssel, und keine Prüfung liest das Ausführrecht einer Prozedur (die App ruft per rpc nur Funktionen, eine Prozedur kann kein Trigger sein; `drop procedure` auf eine Funktion ist in Postgres ein Fehler). Kein Selbsttestfall dafür.
+    · Nachher: v2 an der Kopie exit 0, 439.
+    · Ein Zwischenstand: Der heile Fall „grant on all functions in schema public“ war mit der Triggerdatei rot, weil der globale grant `handle_new_user` das Recht zurückgibt, zu Recht. Der Fall läuft jetzt ohne die Triggerdatei. Ebenso lief „Trigger: globaler Entzug vor der Anlage“ zuerst mit der App-Datei und trug dadurch eine zweite Meldung (f_app verlor sein Recht); jetzt ohne sie, U4 danach neu gelaufen: Meldungen keine, erwartet die Triggermeldung.
+  - Artefakte (Scratch, `/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-yjo3/storage/`): `vergleich-2.mjs`, `vergleich-2-ausgabe.txt` (vollständige Ausgabe des letzten Laufs), `unterschiede.mjs`, `zaehle-faelle.mjs`, `test-migrations.v1.mjs` (4deeba8, per `git show`), in `kopie/scripts/` die Fassungen `vor.mjs`, `v1.mjs`, `v2.mjs` und die letzte Mutante `s.mjs`. Aus Durchgang 1 liegen dort noch `vergleich.mjs`, `vergleich-ausgabe.txt`, `test-migrations.alt.mjs` u. a.
+  - Nicht gelaufen (Auftrag): `node scripts/check.mjs`, `next build`. Die lokale Datenbank nicht berührt.
+
+Offen, benannt (nicht in diesem Durchgang, je Klasse h):
+  - Abschnitt 5 liest Prozeduren nicht (`create procedure` nach 0155 ohne `grant execute` bleibt dort grün). Nicht beauftragt; eine Prozedur ruft die App nicht. Wenn gewünscht: eine Kopfzeile in Abschnitt 5 oder `function|procedure` im Muster dort.
+  - critical's übrige offene Achsen unverändert: `revoke usage on schema public from authenticated`, Abbau über `drop type … cascade`, dynamisches SQL, Reihenfolge auf der echten DB (benannt); S8 (`with grant option` bleibt in der Rolle) laut critical gleichwertig bzw. nur laut.
+  - Mein Befund aus Durchgang 1 (`--` in einer Zeichenkette in `nurCode`) besteht weiter.
+
+Questions raised: none an den Lead während des Durchgangs. Zur Prüfung: a) bis c) unter „Why“. Gesundheitsdaten: keine berührt.
+
+Blockers: none
+
+Blocked tool calls: none. Ein Aufruf scheiterte ohne Wächter: `grep -ln … supabase/migrations/` ohne `-r` („is a directory“); mit `-r` neu gelaufen.
+
+
+Lead: uebernommen, auch a) bis c). Abschnitt 5 ohne Prozeduren bleibt so: Die App ruft keine.
