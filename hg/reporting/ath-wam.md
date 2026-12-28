@@ -13,6 +13,7 @@ Plan: `hg/implementation_plan/ath-wam.md` · Branch `task/ath-wam-deaktiviert-li
 - 28.12.2026 backend 2 (critical 1: eine Funktion fuer die App-Sperre, Test, updateUser)
 - 28.12.2026 storage 2 (critical 1: Selbstpruefung, Fahrplan, Aufraeumen der Probe)
 - 28.12.2026 critical 2 (deep, nur die Korrekturen)
+- 28.12.2026 backend 3 (critical 2: Test schaerfen; Zitat in 0168 vom Lead berichtigt, nur Kommentar)
 
 ### Cross-agent adjustments
 
@@ -693,3 +694,75 @@ Leftovers:
 - Die Ausgaben der Rollen-, Fehler- und Signalläufe stehen oben im Bericht, nicht in eigenen Dateien.
 - Lokale Datenbank: 0168 erneut eingespielt (wiederholbar, kein Reset). Die Wegwerfkonten der Gegenproben (1 und 6) haben Läufe der neuen Probe zu Beginn gelöscht.
 - Keine Prozesse laufen mehr. Die Kindprozesse des Treibers sind alle beendet (Exit 2 bzw. durch SIGTERM in der Gegenprobe).
+
+### Review, critical 2 (28.12.2026, f85f25a)
+
+## Critical review — ath-wam
+Reviewing: diff `269c671..f85f25a` (HEAD f85f25a77c02b573b1723ffaef8b2a68c6cfbdab), depth deep, round 2 (nur die Fixes aus Runde 1)
+Verdict: concerns (keine Klasse a; eine Klasse b im Testskript, zwei h)
+
+Findings:
+  - scripts/test-zugang-gesperrt.mjs:239-258 (bewacht src/lib/auth.ts:68) — Problem: Die Prüfung 3b erkennt die Sperre der App an einer Zeile, die mit beliebiger Einrückung anfängt, und erkennt ein `return` nur, wenn es am Zeilenanfang steht. Zwei Mutanten bleiben grün, und beide kompilieren (tsc exit 0): **N1**, die Sperre steht mehrzeilig in `if (p.role === "player") { … }` → „OK – 109“; **N2**, vor der Sperre steht ein einzeiliges `if (p.role === "admin") return { profil: p, mannschaft: null };` → „OK – 109“. In beiden Fällen gilt die Sperre nur noch für einen Teil der Rollen, und ohne 0168 und nach dem Rückweg 0168 ist sie die einzige. Gegenprobe **N3**, dasselbe frühe `return` mehrzeilig: rot, „Sperre der App vor dem return: false != true“. Die Prüfung hat also Zähne, aber nur gegen die eine Schreibweise. · Trigger: ath-7xd setzt laut ARCHITEKTUR und `kontoGesperrt`-Kopf seine Bedingung (abgelaufener Zugang) in diese Regel. Heute gilt diese Bedingung nur für Athleten (`if (p.role === "player")` direkt unter der Sperre). Den Aufruf beim Zusammenlegen in diesen Block zu ziehen, ist genau N1. · Fix: in 3b zusätzlich prüfen, dass die Sperre dieselbe Einrückung hat wie `const lesen = eigenesProfil(antwort);` (Rumpf der Funktion, nicht verschachtelt), und dass zwischen Funktionsanfang und Sperre kein `return` steht, egal wo in der Zeile (`/\breturn\b/` im Abschnitt davor). Danach N1 und N2 rot. · Owner: backend · Class: b — ath-7xd ist geplant und schreibt genau diesen Block um; die Kontrolle, die Runde 1 aus diesem Grund als b verlangt hat, lässt diesen Umbau durch. · In diff: yes (Testskript)
+  - supabase/migrations/0168_deaktiviert_liest_nichts.sql:33-38 und :150 — Problem: Der Kopf zitiert „DIE APP, woertlich (src/lib/auth.ts:38-41)“ mit `if (p.active === false) redirect("/expired");`, der Funktionsrumpf ebenso (`-- src/lib/auth.ts:41 …`). Diesen Text gibt es seit backend 2 nicht mehr: In auth.ts:68 steht `if (kontoGesperrt(p)) redirect("/expired");`, und die Bedingung steht in `src/lib/auth/zugangGesperrt.ts:123` (`return konto.active === false;`). Die Zeilennummern stimmten schon vorher nicht. Das wörtliche Zitat war bis zu diesem Fix wahr (Fehlerfamilie „Halb umgestellt“, Skill migration §1: wörtlich zitieren mit Datei und Zeile). Die Wirkung der Datei ändert sich nicht. Auch `grosses-update.md:4164` („App-Code dort wörtlich zitiert“) verweist auf dieses Zitat. · Trigger: ath-7xd muss laut Plan die SQL-Übersetzung mitziehen und sucht die TS-Bedingung über dieses Zitat. Es führt auf eine Zeile, die es nicht gibt. · Fix: Kopf und Rumpfkommentar zitieren `kontoGesperrt` aus `src/lib/auth/zugangGesperrt.ts` (Bedingung `konto.active === false`) und den Aufruf in `src/lib/auth.ts:68`, ohne Zeilennummer oder mit der richtigen. Nur Kommentar; 0168 ist auf der echten Datenbank noch nicht eingespielt. · Owner: storage · Class: h — nur Kommentar, keine Wirkung; ath-7xd liest ohnehin den TS-Code, den ARCHITEKTUR richtig nennt. · In diff: yes (Folge des Fixes zu Befund 1)
+  - scripts/test-zugang-gesperrt.mjs:180-200 (3c) und :280-293 (3d) — Problem: Zwei Achsen bleiben offen. (a) In den Server-Aktionen bleibt der Test grün, wenn der Abbruch nur unter einer Bedingung steht: **N4** `if (input.startsWith("#")) if (lesen === "gesperrt" || …)` in setNickname → „OK – 109“, tsc exit 0; **N6** dasselbe in setOwnUsername → „OK – 109“. Er bleibt auch grün, wenn mit dem Client des Nutzers vor dem Abbruch geschrieben wird: **N5** `update({ must_set_nickname: false })` direkt nach `eigenesProfil` → „OK – 109“. 3c misst nur die Lage zu `createAdminClient()`. (b) 3d fängt eine zweite Antwort nur in der Form `active === false` / `active !== true`: **N8**, eine neue Funktion `return !p.active;` in `src/app/page.tsx` → „OK – 109“. Gegenprobe **N7**, `!profile.active` an Stelle von `kontoGesperrt(profile)` in setOwnUsername: rot (2 Prüfungen von 3c), weil dort die Schreibweise des Aufrufs festgelegt ist. · Trigger: ein Umbau der Aktionen oder ein neuer Leser des eigenen Kontos mit `!x.active` oder `.eq("active", false)`. Kein geplanter Ausbau fasst die beiden Aktionen an; ath-7xd ändert `kontoGesperrt`, nicht die Aktionen. · Fix (wenn gewollt): in 3c die Bedingung am Zeilenanfang in Rumpftiefe verlangen (wie bei 3b) und zwischen dem Lesen und dem Abbruch kein `.update(`/`.insert(`/`.upsert(`/`.delete(`; 3d um `!\w+\.active\b` erweitern, mit einer Ausnahmeliste für Leser fremder Konten. · Owner: backend · Class: h — kein geplanter Ausbau baut auf diesen Stellen auf; eine Kontrolle, die stärker sein könnte. · In diff: yes (Testskript)
+
+Class closed: nein. Offen sind die Achsen „Sperre in requireUser verschachtelt oder von einem frühen return übersprungen“ (b, Befund 1), „Abbruch der Aktionen unter Bedingung / Schreiben mit Nutzer-Client davor“ und „zweite Antwort in anderer Schreibweise oder an neuer Stelle“ (h, Befund 3). Geschlossen sind: Zeile fehlt (M1), steht vor „keine-zeile“, hinter dem return, hinter einer anderen Weiterleitung, in einer anderen Funktion, unter einer Bedingung in derselben Zeile (M1–M1g von backend); Lesen mit throwOnError/head (M4–M4e); Regel selbst (L1, L2); Abbruch weg oder Dienstschlüssel davor in beiden Aktionen (A1–A5).
+
+Evidence:
+- **Punkt 1, Befunde aus Runde 1 mit „In diff: yes“:**
+  - B1 (b, drei Antworten): behoben. `kontoGesperrt` in `zugangGesperrt.ts:122-124`, gerufen in auth.ts:68, nickname/actions.ts:30, change-password/actions.ts:36. Daneben nur Kommentare, ARCHITEKTUR und Test. Übersehen hat der Fix den wörtlichen Code-Ausschnitt in 0168 (Befund 2).
+  - B2 (b, M1 überlebt): behoben für M1 und die Varianten von backend. Offen sind N1/N2 (Befund 1).
+  - B3 (h, throwOnError/head): behoben. `lesenOhneWurf` verlangt die ganze Kette in einer Anweisung `const <name> = await supabase.from("profiles")…;`; mit einer Hülle um `supabase` fiele schon die Form durch. Auf beide Aktionen ausgedehnt: dieselbe Form (conventions B), nicht mehr.
+  - B4 (h, reset role): behoben, siehe Punkt 3.
+  - B5 (h, Halt bei admin_option): behoben. Der Halt ist gestrichen, verwiesen wird auf 0168-B. Die Messung ist als lokal und „ungeprüft auf der echten Datenbank“ gekennzeichnet, im Kopf der Migration und im Fahrplan gleich.
+  - B6 (h, dritter Ausgang): behoben, siehe Punkt 4. Notfall-Absatz und Schritt 4 sind mitgezogen, sonst widersprächen sie dem neuen Ausgang; das gehört zum Fix.
+  - B7 (h, ARCHITEKTUR): behoben (backend, mit dem Umschreiben der Zeile). Die drei Browser-Aufrufer stehen drin.
+  - B8 (h, Aufräumen zugang.mjs): behoben, siehe Punkt 5.
+  - B11 (h, updateUser gesperrt): gemessen statt geändert. Der Anmeldedienst nimmt an (lokal, `secure_password_change = false`; Grenze benannt). Damit gibt es keinen Code für `speicherFehler`, und keine Änderung ist richtig. Die Folgefrage von backend (ein gesperrtes Konto kann sein eigenes Passwort ändern) liegt beim Anmeldedienst und außerhalb des Diffs. Sie ist an den Lead gestellt; ich wiederhole sie nicht als Befund.
+  - „In diff: no“ (CI-Job, Fehlerbox, keine-zeile-Schleife): nicht wiederholt, gehen als Finding-Beads.
+- **Punkt 2, `kontoGesperrt` und die drei Aufrufer, gleiches Verhalten:**
+  - requireUser: `p` ist `Profile` (Cast, `active: boolean` in `lib/types.ts:41`). `kontoGesperrt(p)` ist `p.active === false`. null, undefined (Spalte fehlt) und true sperren nicht, wie vorher. Die Stelle ist dieselbe, nach „keine-zeile“ und `!row`.
+  - setNickname: vorher `lesen === "zeile" && eigen.data?.active === false`, jetzt `eigen.data != null && kontoGesperrt(eigen.data)`. supabase-js liefert bei jedem Fehler `data: null`, also auch bei „gesperrt“ und „fehler“. `maybeSingle` ohne Zeile ergibt `data: null` und `error: null`. Damit ist `data != null` genau dann wahr, wenn `eigenesProfil` „zeile“ sagt. Für alle vier Ausgänge kommt dasselbe heraus, die Reihenfolge der Rückgaben ist unverändert.
+  - setOwnUsername: `profile?.active === false` ≡ `profile != null && profile.active === false`, gleich in jedem null-Fall.
+  - Mutanten (Kopie `kopie2/`, rsync ohne `node_modules`, `.git`, `.next`, `.env*`, `.lokal`, `angriffe.mjs`; `node_modules` verlinkt; Treiber `mutanten-r2.mjs`, je eine Ersetzung, die genau einmal greifen muss, ein Lauf `node kopie2/scripts/test-zugang-gesperrt.mjs`, danach zurückgesetzt):
+    - Ausgang: „OK – 109“.
+    - N1 grün · N2 grün · N3 rot („Sperre der App vor dem return: false != true“) · N4 grün · N5 grün · N6 grün · N7 rot („gesperrt (Datenbank) oder kontoGesperrt (App) → Abbruch“ und „Dienstschluessel erst nach dem Abbruch bei gesperrt“) · N8 grün.
+    - Nach allen Mutanten: exit 0, „OK – 109“.
+    - N2 und N4 zusammen eingesetzt, `npx tsc --noEmit -p kopie2/tsconfig.json` → exit 0 (`tsc-n2.mjs`): Die überlebenden Mutanten sind gültiger Code. Für N1, N5, N6 und N8 lief tsc nicht.
+  - Die Mutanten M1–M1g, A1–A5, M4–M4e, L1 und L2 von backend habe ich nicht wiederholt. Die roten Prüfungen, die backend wörtlich nennt, passen zu den Regexen in 3b/3c/3d, die ich gelesen habe.
+- **Punkt 3, 0168:**
+  - `ich text := current_user` wird beim Eintritt in den Block gesetzt. Alle fünf Rückkehrpunkte sind `set local role %I` (Z. 237, 247, 258, 277, 297); `grep "reset role"` findet nur noch den Kommentar.
+  - Fehlerzweig: Jede Probe fängt ihren Fehler im inneren Block, danach folgt die Rückkehr. Die Rückkehr in Z. 277 liegt im ZZ168-Unterblock; dessen Abbruch nimmt auch die Rollenänderungen darin zurück, auf den Stand bei Eintritt, also `ich` (Z. 258 oder davor). Wirft ein `set local role` selbst oder die Schlussmeldung (Z. 312), bricht die Transaktion ab, und jede SET-Änderung fällt mit ihr. Nach `commit` gilt wieder die Rolle, mit der die Sitzung kam.
+  - Recht zum Zurückwechseln: SET ROLE prüft die Mitgliedschaft des Sitzungsnutzers, nicht des aktuellen. `ich` ist der Sitzungsnutzer selbst oder eine Rolle, auf die die Sitzung schon gewechselt hatte. Das ist dieselbe Voraussetzung wie vorher.
+  - Schlussprüfung Z. 307: fängt nur die letzte Rückkehr. Die Grenze nennt storage selbst.
+  - Sonst geändert: nur der Kopfkommentar („ABBRUCH OHNE AENDERUNG“). Funktion, Rechte, Einstellung, Vorprüfung und die übrigen Fälle sind unverändert (Diff gelesen). Den Lauf gegen eine Datenbank habe ich nicht wiederholt (Brief); storage hat alte und neue Fassung mit und ohne `set role` gemessen und die Mutante „letzte Rückkehr reset role“ rot gesehen.
+- **Punkt 4, Fahrplan 0168:**
+  - 0168-A: Halt nur noch bei einem anderen Wert von `pgrst.db_pre_request`. Annahmen sind gekennzeichnet („ungeprüft“, „lokal gemessen … zurückgerollt“).
+  - 0168-C Schritt 2, drei Ausgänge mit je einem Schritt: erwartet → weiter mit „Testkonto wieder aktivieren“; `/expired` ohne Zeile → Rückweg und Meldung; Fehlerseite bei Daten in Schritt 1 → kein Rückweg, drei genannte Angaben an storage.
+  - Dass der dritte Ausgang „die Sperre wirkt“ heißt, folgt aus dem Ausschluss: Ohne geladene Einstellung läse requireUser die Zeile, und `kontoGesperrt` führte auf `/expired` (Ausgang 2). Eine Fehlerseite heißt also, dass das Lesen dieses Kontos scheiterte, während aktive Konten lesen. Die Folgerung trägt; der unsichere Teil (PostgREST-Fassung) ist als „ungeprüft“ markiert.
+  - Notfall-Absatz (Z. 14-20) und Schritt 4 (Z. 754) widersprechen dem nicht mehr.
+  - Den Fall „zu viele Weiterleitungen“ beim Testkonto (alter Code live) nennt Schritt 2 nicht. Ausgeschlossen ist er durch Schritt 3 („Ready“ in Vercel) und die Halt-Zeile Z. 464. Kein Befund.
+  - Rückweg-Datei Z. 14 („die App sperrt … selbst (src/lib/auth.ts)“): stimmt weiter.
+- **Punkt 5, `zugang.mjs`:**
+  - Registrierung: Die E-Mail wird vor dem POST registriert, die Kennung im selben Schritt; Verein und Mannschaft ebenso. Das Aufräumen löscht nur Kennungen aus der eigenen POST-Antwort oder E-Mails aus dem eigenen Satz (`zugang-probe-<rolle>-<8 hex>@probe.invalid`, klein geschrieben, also kein Problem mit GoTrue, das E-Mails klein schreibt), dazu Mannschaft und Verein über die eigene `id`.
+  - Ein fremdes Konto träfe es nur, wenn ein POST an einer schon vorhandenen gleichen E-Mail scheitert. Das kann nur ein Konto mit demselben Präfix sein, das `aufraeumen()` zu Beginn ohnehin löscht, oder ein gleichzeitiger zweiter Lauf mit denselben 8 Hex-Zeichen (2^-32). Kein Befund. Dass das Präfix-Aufräumen zu Beginn die Konten eines parallelen Laufs löscht, war vorher schon so und gehört nicht zum Fix.
+  - Signal: Die Handler hängen beim Laden des Moduls, vor dem `try`. Ein zweites Signal beendet sofort mit Exit 2. Nach einem Signal weist `anlegen()` alles ab. Der Hauptlauf läuft weiter, legt aber nichts mehr an (alle Anlege-Schritte gehen über `anlegen`; PATCH/PUT/DELETE betreffen nur eigene Kennungen).
+  - Exit-Code:
+    - rot → `ergebnisCode = 1`, `||= 2` lässt die 1 stehen, `process.exit(1)`;
+    - Ausnahme → 2;
+    - Signal → der Handler beendet mit 2; der Hauptlauf ruft dann kein `process.exit`.
+    - Die `.then` des Handlers hängt vor dem `await` des Hauptlaufs am selben Promise, und zwischen Microtasks kommt kein Signal an. Ein Ende mit 0 nach einem Signal ist also nicht möglich.
+    - Am Rand: Kommt das Signal ganz am Ende, kann vor „SIGINT: … Probe wertlos“ schon „OK – n Pruefungen“ stehen. Der Exit-Code ist trotzdem 2. Nur Lesart, kein Befund; `check.mjs` ruft die Datei nicht.
+  - Nicht laufen lassen (keine Datenbank laut Brief). Die Gegenproben von storage (Fehler nach dem Anlegen, SIGINT/SIGTERM in drei Lagen, alte Fassung als Gegenprobe) habe ich gelesen, nicht wiederholt.
+- `node scripts/check.mjs -q zugang` im Arbeitsbaum → „GRUEN – tsc und 4 Testskripte (14.7 s)“.
+- Arbeitsbaum unberührt, nach allen Läufen: `git diff --exit-code` → keine Ausgabe, Exit 0; `git status --untracked-files=all --short` → keine Ausgabe.
+
+Not checked:
+- Kein Lauf gegen Datenbank oder PostgREST (Brief): weder 0168 noch `zugang.mjs` noch `angriffe.mjs`. Die Zählungen von storage (466 Prüfungen, 1096 Proben, 86 Konten) habe ich nicht nachgerechnet.
+- `next build`, Browser, Ladezeit: Der Fix ändert keine Abfrage.
+- Ob das echte Projekt supautils mit `authenticator*` als reservierter Rolle, einen Rollenwähler im SQL-Editor oder eine andere PostgREST-Fassung hat: Vermutung, nicht prüfbar.
+- Die Mutanten von backend und storage nicht wiederholt (siehe Evidence); tsc nur auf N2 und N4.
+
+Blocked tool calls: none
+
+Leftovers: im Scratch-Ordner neu `kopie2/` (Kopie des Arbeitsbaums ohne `angriffe.mjs`, `.env*`, `.lokal`; `node_modules` als Symlink; zurückgesetzt, „OK – 109“), `mutanten-r2.mjs`, `tsc-n2.mjs`, dieser Bericht. Aus Runde 1 stehen weiter `kopie/`, `fange.cjs`, `admin-stichprobe.cjs`, `critical-1.md`. Im Arbeitsbaum nichts. `test-zugang-gesperrt.mjs` legt wie sonst je Lauf ein `zugang-gesperrt-*`-Verzeichnis im System-Temp an (elf Läufe: zehn in der Kopie – Ausgang, acht Mutanten, Schlusslauf –, einer über check.mjs).
