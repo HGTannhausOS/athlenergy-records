@@ -14,6 +14,7 @@ Plan: `hg/implementation_plan/ath-j84.md` · Branch `task/ath-j84-konto-mit-eint
 - 28.12.2026 frontend 2 (critical 1, Befund a und Reha-Ziele)
 - 28.12.2026 storage 2 (critical 1: Kontrollen sehen auth.users und andere Schemas; Grenzen benennen)
 - 28.12.2026 critical 2 (deep, nur 4799bab..bc58361)
+- 28.12.2026 docs 1
 
 ### Cross-agent adjustments
 
@@ -716,3 +717,142 @@ none
 
 ### Device check, Runde 2 (Lead, bc58361, 28.12.2026)
 Browser (Chromium, `next start`, lokale Datenbank mit 0167), `evidence/ath-j84/browser.mjs`: 5 Fälle, alle wie erwartet. Neu gegenüber Runde 1 sind nur die Texte: Betreuerkonto (Admin), Athlet (Athletiktrainer), Test und Vorlage (Physio) standen im Dialog wie im Bericht frontend 2. Der Text für ein **Athletenkonto** in `PlayersManager` und der in `TeamsManager` (Mannschaft samt Spielern) wurden nicht im Browser gesehen, nur im Quelltext gelesen. Nicht gemessen: Darstellung der längeren Rückfragen auf echtem iPad und iPhone.
+
+## Critical review — ath-j84 (Runde 2)
+Reviewing: diff `4799bab..bc58361` at bc58361, depth deep (für die Fixes aus Runde 1), round 2
+Verdict: pass
+
+Kein Befund der Klasse a. Die Rückfragetexte sagen vor dem Löschen nichts mehr, was milder ist als das Löschen. Eine Ausnahme ist ein Randfall bei Tests in Reha-Zielen, h wie in Runde 1. Der Parser in Abschnitt 8 liest alle Schlüssel genau wie vorher; das ist gemessen, die Endstände alt und neu sind gleich. Die Ausnahme für das Schema `auth` ist im statischen Test so eng wie benannt, im Katalog etwas weiter (h). Die Kommentare in 0167 und der Fahrplan nennen die Grenze richtig, aber einen falschen Grund, warum sie nicht hier geschlossen wird. Dieser Grund stammt aus meinem eigenen Fix-Vorschlag in Runde 1 (h).
+
+Findings:
+  - `supabase/migrations/0167_konto_mit_eintraegen.sql:128-136` und `:461-463`, `docs/grosses-update.md:3952-3954`, Notiz am Bead ath-as7
+    - Problem: Alle drei Stellen sagen, `cycle_staff_zustaendig` komme „erst mit 0133, die im Fahrplan später läuft“, darum nicht hier. Das ist falsch.
+      - Die Funktion legt schon **0141** an (`0141_zyklus_zustaendig.sql:34`). 0133 legt sie nur wortgleich noch einmal an.
+      - 0141 gehört zu den sieben Migrationen von `main`. Laut HGs Abfrage vom 27.12. ist sie in der echten Datenbank (bd memory `echte-db-stand-27-12-2026`). Schritt 1 hält an, wenn sie fehlt (Zeile 0141). Sie läuft also in jeder Reihenfolge vor 0167.
+      - Das wirkliche Hindernis ist ein anderes: Die Funktion läuft mit den Rechten des Aufrufers (`language sql stable`, kein `security definer`, in beiden Fassungen). In der Einfügeregel der Athletin liest sie `profiles` des Betreuers und `staff_teams` unter den Zeilenrechten der Athletin. Ob das eine Antwort gibt, ist ungeprüft. Vermutlich braucht es eine definer-Hülle wie `ist_betreuerkonto`.
+      - Diesen falschen Grund habe ich in Runde 1 selbst geschrieben („Die Funktion gibt es erst mit 0133“). Storage hat ihn übernommen, die Bead-Notiz ebenso („erst nach 0133 möglich“).
+      - Daneben, auch h: `ist_betreuerkonto` gibt für `admin` true. Die revoke-Zeile hält also auch ein Admin-Konto. „Jedes Betreuerkonto“ meint hier „jedes Konto, das nicht `player` ist“.
+    - Trigger: Wer ath-as7 plant, legt den Fix wegen der Notiz hinter 0133, also hinter den Code. Er könnte schon vorher laufen, braucht aber eine definer-Hülle.
+    - Fix:
+      - In 0167 (zwei Stellen, nur Kommentar) und im Fahrplan den Satz ersetzen, etwa: „Die Funktion gibt es seit 0141; sie läuft mit den Rechten des Aufrufers und liest in der Regel der Athletin den Betreuer unter deren Zeilenrechten. Dafür braucht es eine eigene Hülle (definer). Das wächst über diese Aufgabe hinaus: ath-as7.“
+      - Die Bead-Notiz von ath-as7 entsprechend berichtigen.
+    - Owner: storage (0167, Fahrplan), lead (Bead)
+    - Class: h — Ein falscher Grund in Kommentar und Fahrplan. Kein Nutzer erreicht ihn, und ath-as7 ist selbst h und nicht eingeplant.
+    - In diff: yes
+  - `scripts/sicherheit/angriffe.mjs:1588` (`katalogFehler`, Ausnahme für das Schema `auth`)
+    - Problem: Der Katalog nimmt Schlüssel aus, deren Text `k` mit `auth.` beginnt. `k` ist aber `conrelid::regclass::text || '.' || attname`. Daraus folgt zweierlei:
+      1. Eine Tabelle namens `auth` im Schema `public` hat `k = "auth.<spalte>"` und fiele unter die Ausnahme. Der statische Test fragt dagegen `v.tabelle.startsWith("auth.")`, und `v.tabelle` ist dort `"auth"`. Er meldet diesen Fall; gemessen, Mutante Q5: rot mit „auth.wer: cascade auf auth.users“. Damit gilt in den beiden Kontrollen nicht ganz dieselbe Regel.
+      2. Ob vor dem Namen `auth.` steht, hängt am `search_path` der psql-Sitzung. Stünde `auth` darin, hießen die 8 Tabellen des Dienstes `sessions` usw. Die Probe würde dann rot. Das ist die sichere Richtung, sie scheitert also nicht still.
+      - Gelesen, nicht gefahren: keine Datenbank, keine Kopie von angriffe.mjs.
+    - Trigger: Eine künftige Migration legt `public.auth` mit cascade auf `auth.users` an. Das ist unwahrscheinlich.
+    - Fix: Im Katalog das Schema der Tabelle mitlesen (`join pg_class r on r.oid = c.conrelid join pg_namespace s on s.oid = r.relnamespace`, `s.nspname` als eigenes Feld) und auf `nspname = 'auth'` ausnehmen statt auf das Präfix des Texts.
+    - Owner: storage
+    - Class: h — Die Kontrolle könnte enger sein; kein geplantes Feature legt eine solche Tabelle an.
+    - In diff: yes
+  - `src/components/players/PlayersManager.tsx:884-885` (Betreuertext)
+    - Problem: „Mit dem Konto gehen … Vorlagen oder Tests, die in keiner Akte benutzt wurden“ und „… oder Vorlagen und Tests, die in Akten benutzt wurden, wird es nicht gelöscht“.
+      - Ein Test, der nur in Reha-Zielen als Messgröße steht, ist nach dem Wortsinn „in einer Akte benutzt“. Trotzdem geht er mit dem Konto (`rehab_test_defs.owner_id` cascade). Die Ziele in den Akten verlieren still ihren Test (`rehab_goals.test_def_id` set null, `VORLAGEN_ERLAUBT`).
+      - Der Text ist an dieser Stelle milder als das Löschen. Das ist derselbe Fall wie der Testtext in Runde 1, den `TestDefsManager.tsx:99` jetzt richtig nennt.
+    - Trigger: Ein Physio legt einen eigenen Test an und nutzt ihn in einem Reha-Ziel, ohne Ergebnis. Danach löscht der Admin das Physiokonto.
+    - Fix: In den Betreuertext den Satz „Reha-Ziele, die einen solchen Test nutzen, verlieren den Bezug.“ aufnehmen, wie im Testtext. Oder HG entscheidet, dass Ziele halten.
+    - Owner: frontend
+    - Class: h — Der Titel des Ziels bleibt. Verloren geht nur der Verweis, wie in Runde 1 klassiert.
+    - In diff: yes
+  - `src/components/players/PlayersManager.tsx:883` und `:885`, `src/components/hub/KadersettingManager.tsx:243`, `src/components/teams/TeamsManager.tsx:221`
+    - Problem: Die Gründe, aus denen das Löschen abgelehnt wird, sind enger aufgezählt, als die Datenbank ablehnt.
+      - Im Endstand zeigen 28 Schlüssel ohne Löschregel auf `profiles`. 5 davon stehen in HALTEN, aufgeschoben. 23 sind sofort geprüftes `no action` (B-06): `injuries.created_by`, `physio_sessions.created_by`, `rehab_goals.created_by`, `rehab_test_results.created_by`, `anamnesis_records.filled_by`, `injury_notes.read_by`, `match_days.created_by`, `training_blocks.created_by`, `load_entries.created_by`, `tracker_uploads.uploaded_by`, `vbg_consent_texts.created_by` und weitere (Liste im Scratch). Jeder davon hält ein Konto ebenso.
+      - „Nur wenn das Konto Einträge in fremden Athletenakten hinterlassen hat …“ stimmt darum nicht für ein früheres Betreuerkonto, das etwa Spieltage oder Blöcke angelegt hat.
+      - Im Betreuertext fehlen Verletzungen, Phasen, Behandlungen, Ziele, Ergebnisse und Bögen in der Liste „Notizen, Protokolleinträge … oder Physio-Termine“. „Zyklus-Zugriffe“ beschreibt nur ungenau, was dort steht: Freigaben an den Betreuer.
+      - Die Richtung ist sicher. Wo der Text ein Löschen erwarten lässt, lehnt die Datenbank ab, nichts geht verloren. Die Meldung danach stimmt: `loeschen.ts:103/110`, „… Einträge in Athletenakten oder anderen Daten …“.
+      - Milder als das Löschen ist dabei kein Satz.
+    - Trigger: Der Admin löscht ein früheres Trainerkonto mit Spieltagen. Der Text sagt, es gehe. Es wird abgelehnt, mit richtiger Meldung.
+    - Fix: Den Satz offen halten, etwa „Hat es Einträge über Athleten oder andere Daten hinterlassen, die bleiben müssen (Akten, Protokolle, Termine, Spieltage …), wird es nicht gelöscht“. Bei den Athletentexten „Nur wenn“ zu „Wenn … (etwa …)“. Entscheidung über den Wortlaut: HG.
+    - Owner: frontend
+    - Class: h — Wortlaut in der sicheren Richtung; die Meldung danach ist richtig.
+    - In diff: yes
+  - `docs/grosses-update.md:3931-3932`
+    - Problem: „Der neue Code sagt ‚ein Konto mit Einträgen wird nicht gelöscht‘“ ist die alte, allgemeine Form. Die Texte sagen jetzt „in fremden Athletenakten“. Die Begründung der Reihenfolge stimmt weiter: Ohne 0167 wären die sieben Schlüssel cascade, und der neue Text verspräche Schutz, den es nicht gibt.
+    - Trigger: keiner; die Stelle zeigt nur dem Leser des Fahrplans die Sätze der App ungenau.
+    - Fix: „ein Konto mit Einträgen in fremden Akten wird nicht gelöscht“.
+    - Owner: docs
+    - Class: h — Wortlaut im Fahrplan.
+    - In diff: no (Zeile aus der Runde vor 4799bab), aber im Abschnitt, den die Runde geändert hat
+
+Class closed:
+  - Statischer Test (`test-migrations.mjs` Abschnitt 8): **ja** für die Achsen aus Runde 1, also Spalte auf `auth.users` und Tabelle in anderem Schema. Die Ausnahme für `auth` ist so eng wie benannt: Q4, Q5 und Q6 rot, Q7 grün.
+  - Katalog (`angriffe.mjs` 14A): **eine Achse offen**. Die Ausnahme hängt am Präfix des Texts statt am Schema (Befund 2, h). Die neuen Selbsttestzeilen gehen aus dem richtigen Grund rot, siehe Evidence 3.
+  - Benannte Grenzen beider Kontrollen (Auslöser, zweite Stufe, Tabellen im Schema `auth`, nur statisch `set schema` und dynamisches SQL): bleiben offen, wie benannt. Das sind keine neuen Achsen.
+
+Evidence:
+  1. **Rückfragetexte, Satz für Satz und je Rolle**, gegen `loeschregeln.mjs` und `loeschen.ts`.
+     - PlayersManager, Zeile Athlet (`role === "player"`): „gehen alle Daten mit: Training, Diagnostik, Monitoring, Zyklus und die gesamte Verletzungsakte, auch alles, was Betreuer darin notiert haben“ stimmt.
+       - `injuries.player_id` ist cascade, und alle 11 Tabellen an `injury_id` sind cascade: `anamnesis_records`, `injury_notes`, `injury_phases`, `injury_todos`, `pain_reports`, `physio_recommendations`, `physio_sessions`, `rehab_goals`, `rehab_plan_checks`, `rehab_plan_items`, `rehab_test_results` (aus dem Endstand). `rehab_test_results.injury_id` ist `not null` (0078:257).
+       - Ein Satz, der milder ist, fehlt.
+       - „Nur wenn“: Befund 4.
+       - Die Liste zeigt nur die Rollen player, trainer, athletic_trainer und physio (PlayersManager.tsx:277-285). Die Weiche nach Rolle trifft also jede Zeile.
+     - PlayersManager, Zeile Betreuer: CASCADE „eigen“ (Hub-Notizen, Termine, Verfügbarkeiten, Zuordnungen, unbenutzte Vorlagen und Tests) und SET_NULL (Berichte, Trainingsvorlagen) stimmen. Nicht genannt sind laufende Freigaben an ihn und seine eigene Einwilligung; das ist kein falscher Satz. Dazu Befund 3 und 4.
+     - Kadersetting (AT) und Mannschaft (Admin): wie beim Athleten. „Dann bleibt auch die Mannschaft bestehen“ passt zu `mannschaftLoeschen`.
+     - Test: Der neue Satz stimmt mit `VORLAGEN_ERLAUBT` überein. Vorlage: unverändert und richtig; auf `anamnesis_templates` zeigt nur `anamnesis_records.template_id`, in HALTEN.
+     - grep über `src`, `docs` und `ARCHITEKTUR.md` nach „in Athletenakten“, „eigenen Daten des Kontos“, „nicht gelöscht“:
+       - Die alte Form „Konten mit Einträgen in Athletenakten werden nicht gelöscht“ steht nirgends mehr.
+       - `loeschen.ts:103/110` sagen „Einträge in Athletenakten oder anderen Daten“, aber erst **nach** einer Ablehnung und mit „vermutlich“. Sie stimmen; kein Befund.
+       - `grosses-update.md:3932`: Befund 5.
+     - Anführungszeichen in den geänderten Texten: deutsche „…“, kein ASCII-`"` im Text.
+  2. **Parser in Abschnitt 8.**
+     - Die Fassung vor dieser Runde (`git show 4799bab:…` in die Kopie) und die heutige je mit einem Abzug des Endstands gefahren, Skript `dump-einbauen.mjs`.
+     - `diff endstand-alt.txt endstand-neu.txt`: leer. Beide haben 153 Schlüssel, 80 auf `profiles`, 1 auf `auth.users` (`profiles.id`, cascade) und keinen Schlüssel einer Tabelle mit Schema.
+     - Die einzigen Tabellen außerhalb von `public` in den Migrationen sind `rechte_sicherung.*` und `pg_temp.*` (grep); keine hat einen Schlüssel auf die Ziele.
+     - Läufe: alte Fassung „OK – 500“, neue „OK – 505“.
+     - Randfälle als Mutanten (`0168_mutante.sql` in der Kopie, je ein eigener Lauf, nacheinander; Skript `mutanten-r2.mjs`, Ausgabe `mutanten-r2.txt`). Alle 13 wie vorhergesagt. Exit 1 kommt bei allen von der Fahrplanzeile für 0168; bewertet sind nur die Zeilen aus Abschnitt 8.
+       - Q1: Schema und Tabelle in Anführung, `if not exists`, `"public"."profiles"("id")` → rot, „rechte.befund.wer: cascade auf profiles“.
+       - Q2: `alter table only` → rot.
+       - Q3: `alter table if exists only`, Zeilen- und Blockkommentar davor, set null → rot.
+       - Q4: Schema `auth_log` → rot, also nicht ausgenommen.
+       - Q5: `public."auth"` → rot.
+       - Q6: `auth.befund` mit cascade auf profiles → rot.
+       - Q7: `auth.befund` mit cascade auf `auth.users` → grün (die benannte Ausnahme).
+       - Q8: `profiles.id` auf set null → rot, zwei Zeilen, dazu „Liste veraltet“.
+       - Q9: `rename to` in fremdem Schema → rot als `rechte.befund2.wer`.
+       - Q10: angelegt und gedroppt → grün.
+       - Q11: `alter table auth.users add column … cascade auf profiles` → rot.
+       - Q12: set default auf `auth.users` → rot.
+       - Q13: restrict auf `auth.users` in fremdem Schema → grün.
+       - Nach dem Entfernen der Mutante: „OK – 505“, Exit 0.
+     - Die Zahlen 80 und 1 stehen nur in der Bezeichnung der Prüfung, also nur bei FAIL sichtbar. Fest verlangt sind `n > 0` und über „Liste veraltet“ der Schlüssel `profiles.id`. Fiele das Lesen von `auth.users` aus, würde die Prüfung trotzdem rot (Q8 zeigt diese Zeile).
+  3. **`angriffe.mjs` 14A**, gelesen mit `git diff` und mit Read ab Zeile 1555.
+     - Dieselbe Regel wie im statischen Test: Regeln außer `no action`/`restrict` nur nach `AUTH_USERS`, dazu „Liste veraltet“. Einzige Abweichung: Befund 2.
+     - Die Selbsttestzeile „cascade auf auth.users“ erwartet „zz_kat.wer: cascade auf auth.users“. Diese Meldung erzeugt nur die neue Schleife; die Meldungen über profiles sagen „auf profiles“, die zu „Liste veraltet“ nennen `zz_kat` nicht. Die Zeile wird also genau dann rot, wenn diese Schleife fehlt oder nicht meldet.
+     - Die Zeile „ohne Löschregel erlaubt“ wird rot, wenn `no action` gemeldet würde.
+     - Die Zeile „anderes Schema“ kommt aus der Schleife über profiles (der Text von regclass enthält das Schema). Sie sichert Bestehendes gegen Rückschritt ab.
+     - An der Prüfung selbst nicht mutiert (keine Kopie von angriffe.mjs, keine Datenbank). Gegenprobe ist storages MA1 mit der alten Datei: grün, also war die alte Prüfung blind.
+  4. **0167.** `git diff -U0`: nur zwei Blöcke mit `+--`, 12 Kommentarzeilen, keine gelöscht, keine Codezeile. Beide stehen außerhalb von `$$`-Rümpfen (Kopf, und zwischen zwei `create policy`).
+     - Die Grenze selbst stimmt mit `cycle_access_log_insert` überein (0167:464-472): revoke braucht nur Rolle `player`, `player_id = ich` und `ist_betreuerkonto(staff_id)`.
+     - Der Grund ist falsch: Befund 1.
+  5. **Fahrplan.**
+     - Node: 0133–0167 sind 35 Zeilen, 11 haben eine eigene Zeile in der Tabelle (die sieben von main, 0148, 0150, 0133, 0160), bleiben 24; 0167 ist darunter. Die Abfrage `schritt-1` hat 35 Zeilen (272-306).
+     - Die doppelte Zeile „der 25“ ist weg.
+     - Platz von 0167: Kopf Z. 39-40, Tabelle Z. 150, Liste in Schritt 2 (Z. 507 0152 → Z. 510 0167 → Z. 515 0162) und Abschnitt „0167“ (Z. 3943) sagen dasselbe: nach 0152, vor 0162.
+     - Bead ath-pz7.22 trägt die Probe in Fahrplanreihenfolge (Notiz gelesen).
+  - Projekt unberührt danach: `git diff --exit-code` gab nichts aus, Exit 0. `git status --untracked-files=all` gab: „On branch review/ath-j84-crit2 / nothing to commit, working tree clean“.
+
+Not checked:
+  - Keine Datenbank, keine App, kein `next build`, nicht die ganze Suite (so verlangt). `node scripts/check.mjs` nicht gelaufen. `test-migrations.mjs` lief nur in der Kopie: 505, gleicher Inhalt wie im Worktree, die Datei wurde aus dem Worktree kopiert.
+  - Katalog 14A nicht gefahren und nicht mutiert. Befund 2 ist gelesen.
+  - Ob `cycle_staff_zustaendig` unter den Zeilenrechten einer Athletin eine Antwort gibt (Befund 1): ungeprüft.
+  - Ob die längeren Texte auf iPad und Handy im `confirm` lesbar sind: device-Durchgang.
+  - Ladezeit, Statistik: nicht berührt.
+
+Blocked tool calls: none
+  - Hinweis, keine Ablehnung: `git show 4799bab:scripts/test-migrations.mjs --output=<scratch>` schrieb eine leere Datei und gab den Inhalt in meinen Kontext aus. Die Datei enthält keine Anmeldedaten. Danach habe ich mit Umleitung auf einen festen Dateinamen im Scratch geschrieben.
+
+Reste im Scratch (`/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-j84-crit2/critical/`), nichts gelöscht:
+  - `kopie/`: rsync des Worktrees **ohne** `scripts/sicherheit/angriffe.mjs`, `.env*`, `.lokal`, `.git`, `node_modules`, `.beads`, `.next`. Darin liegen auch `kopie/scripts/test-migrations-alt.mjs` (Fassung 4799bab mit Abzug) und die private `CLAUDE.local.md`/`team/contract.local.md`. Bitte nicht in die Records übernehmen.
+  - `dump-einbauen.mjs`, `endstand-alt.txt`, `endstand-neu.txt`
+  - `mutanten-r2.mjs`, `mutanten-r2.txt` (`0168_mutante.sql` ist in der Kopie wieder entfernt)
+  - dieser Bericht
+
+**Lead, nach critical 2 (pass, 5 h):** Befund 1 (falscher Grund in 0167, Fahrplan, ath-as7), 3, 4 und 5 (Wortlaut) in einem kleinen Durchgang selbst behoben: nur Texte in `confirm`, Kommentarzeilen in 0167 und zwei Saetze im Fahrplan. `tsc` 0, `test-migrations`, `check.mjs design` und `loeschen` gruen. Die Rueckfragen lauten jetzt:
+- Athletenkonto (Admin): „Athlet „X“ endgültig löschen? Unwiderruflich gehen alle Daten mit: Training, Diagnostik, Monitoring, Zyklus und die gesamte Verletzungsakte, auch alles, was Betreuer darin notiert haben. Hat das Konto Einträge über andere hinterlassen (etwa als früheres Betreuerkonto in fremden Athletenakten), wird es nicht gelöscht. Dann bleibt „Deaktivieren“ in der Liste.“
+- Betreuerkonto (Admin): „Betreuerkonto „X“ endgültig löschen? Mit dem Konto gehen seine eigenen Daten: Hub-Notizen, Termine, Verfügbarkeiten, Zuordnungen und Vorlagen oder Tests, mit denen in keiner Akte etwas erfasst wurde. Reha-Ziele, die einen solchen Test nutzen, verlieren den Bezug. Berichte und Trainingsvorlagen bleiben, ohne seinen Namen. Hat es Einträge hinterlassen, die bleiben müssen (in Athletenakten, Zugriffsprotokollen, Physio-Terminen, Spieltagen oder mit eigenen Vorlagen und Tests erfasst), wird es nicht gelöscht. Dann bleibt „Deaktivieren“ in der Liste.“
+- Kadersetting und Mannschaft: „Einträge über andere (etwa als früheres Betreuerkonto in fremden Athletenakten)“ statt „Nur wenn … in fremden Athletenakten“.
+Befund 2 (Katalog erkennt das Schema `auth` am Text): eigener Befund, h.
