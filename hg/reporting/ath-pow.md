@@ -302,3 +302,8 @@ Questions raised:
 - `scripts/sicherheit/angriffe.mjs` enthält im Kopf einen Demo-Zugang der lokalen Datenbank (laut Storage-Bericht, Zeile 21); ich habe die Datei nicht gelesen. Ein Wert im Quelltext ist lokal und Demo, aber der Guard verweigerte deswegen schon zwei Storage-Befehle.
 
 Blocked tool calls: none
+
+
+### CI (lokaler Ersatz, GitHub startet keine Laeufe)
+An 2d63422, 28.12.2026: Datenbank von null (161 Dateien, 161 angewandt), Demodaten, `angriffe.mjs` 456 Proben gruen, `pruefe.mjs` Exit 0; `tsc` Exit 0; alle 130 Testskripte, 0 rot; `next build` Exit 0. Der Zweig steht auf ath-04b (a224d2f), noch ohne dessen letzte Commits.
+Bereit fuer Gate B, nach ath-04b.
