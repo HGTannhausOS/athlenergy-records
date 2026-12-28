@@ -7,7 +7,11 @@ Mit dem ersten eingetragenen Satz meldet das Gerät „Training läuft“. Betre
 - **HG 27.12.2026:** „Beginn beim ersten Satz melden“, bis Tagesende; ohne Netz fehlt der Schutz (benannt). **HG 28.12.2026:** „Sperre fällt sofort weg (Recommended)“; ohne Netz bis Tagesende. **Nachtlauf:** „Ja, nach der Gegenprüfung (Recommended)“; Gate B bei HG.
 - **Eine Antwort, eine Stelle:** `src/lib/blocks/belegung.ts` (`tagesBelegung`, `erfasst`) sagt, ob ein Tag gesperrt ist; alle Lösch- und Überschreibwege fragen sie. Die Anzeige im Block kommt aus `block_week_cells.has_logs` (0157), sie muss dasselbe sagen.
 - Die Sätze liegen bis „Training speichern“ nur im Browser (`TrainingDayView.tsx`, Entwurf).
-- **Umfang:** nur der ganze Tag. Eine einzelne Übung im Live-Bereich tauschen oder entfernen bleibt während des Trainings möglich, das ist dort der gewöhnliche Weg (Grenze, benannt; für HG im Bericht).
+- **OFFEN FÜR HG (F4), darum zurückgelegt am 28.12.2026, Gate A steht aus.** Während des Trainings entfernt ein Betreuer eine einzelne Übung (Live, Plan oder Katalog), für die der Athlet schon Sätze im Browser hat: Diese Sätze sind weg.
+  - (b) **Empfehlung:** Beginn je Übung melden. Dann ist genau diese Übung gesperrt, wie bei gespeicherten Sätzen; die übrigen kann der Betreuer weiter tauschen und entfernen.
+  - (a) Nur der Tag ist gesperrt, einzelne Übungen bleiben offen (Grenze, benannt).
+  - (c) Alle Übungen des Tages sperren: legt Live während des Trainings still.
+- **Planprüfung** (critical, deep, concerns, 13 Befunde, `evidence/ath-pz7.20/planpruefung-1.md`): übernommen im Abschnitt „Festlegungen“ unten; er gilt vor den Aufgaben, wo beide sich widersprechen.
 - **Nicht dabei:** Betreuer, die stellvertretend eintragen, melden keinen Beginn. Anzeige „trainiert gerade“ für Betreuer: nicht beauftragt.
 - `day_id` hängt per Kaskade an `training_days`: Der Marker verschwindet mit dem Tag.
 - Baut auf ath-laz.1 auf (dieselbe Datei `TrainingDayView.tsx`).
@@ -15,10 +19,22 @@ Mit dem ersten eingetragenen Satz meldet das Gerät „Training läuft“. Betre
 ## Overall goal
 Ein begonnenes Training geht nicht verloren, weil ein Betreuer gleichzeitig plant.
 
+## Festlegungen aus der Planprüfung
+1. **Datum der Sperre (F1):** die Berliner Zeit der **Meldung**, gesetzt von der Datenbank, nicht vom Gerät schreibbar; nie das Datum der Einheit. Sonst wäre ein nachgeholter Tag nie gesperrt.
+2. **Zwei Migrationen (F2):** Tabelle und Rechte vor dem Code; `block_week_cells` als eigene Datei nach 0157, mit Vorprüfung auf dessen Rumpf. Fahrplan: nach jedem erneuten 0157 noch einmal.
+3. **Begonnen ist nicht erledigt (F3):** eigene Angabe neben `has_logs`; die Zelle ist gesperrt, zählt aber nicht als „✓“ und nicht in „erledigt“. Sie sieht aus wie heute „befüllt“.
+4. **Melden über einen Route Handler** mit kurzer Frist, nicht als Server-Aktion (F5: Aktionen warten hintereinander, „Speichern“ hinge an der Meldung). Zurücknehmen wartet auf eine laufende Meldung.
+5. **Aufräumen (F6, F12):** nur nach erfolgreichem Speichern, nur im Athletenweg, mit dem Zugang des Athleten; „alt“ heißt Meldedatum vor heute, auch beim Melden. Keine Uhrzeit speichern. Verwerfen auf einem Gerät gibt auch bei Sätzen auf einem zweiten frei (Grenze, benannt).
+6. **Neu melden** je Trainingstag und Berliner Datum (F7); wiederhergestellter Entwurf nur, wenn der Tag heute trainierbar ist.
+7. **Rechte (F8):** `with check` bei Anlegen und Ändern gegen den eigenen Plan; lesen nur Athlet und `can_manage_player`; `anon` und PUBLIC ausdrücklich nichts; künftige Tage lehnt der Server ab.
+8. **Belegung (F9):** eigene Menge `begonnen`, auch bei einem Tag ohne Übungen; Wortlaut in den gemeinsamen Helfern, nennt den Ausweg.
+9. **Kontrollen (F10):** kein `current_date` (statische Regel), Proben mit Zeile in der fremden Mannschaft, Abschnitt 8 von `angriffe.mjs` um die neue Quelle, `heute` einspeisbar, Melderegel in `lib/` mit Test.
+10. Fehler von `block_week_cells` lesen statt leerer Zellen (F13, mitgenommen).
+
 ## Agent tasks
 ### Storage
 1. Migration **0162**: Tabelle `training_starts` (`day_id`, `player_id`, `log_date`, `created_at`; Schlüssel `day_id, player_id`), RLS an. Anlegen, erneuern und löschen nur der Athlet selbst und nur für einen Tag aus seinem eigenen Plan; lesen er selbst und jede Rolle, die den Tag löschen darf (Invariante in `belegung.ts`). `anon` nichts. Rechte ausdrücklich.
-2. `block_week_cells`: letzte Fassung wörtlich (0157), `has_logs` zusätzlich wahr bei einem Beginn von heute (Berliner Datum, vorhandene Funktion aus 0156). Laufzeit für einen ganzen Block vorher/nachher.
+2. `block_week_cells`: letzte Fassung wörtlich (0157), `has_logs` zusätzlich wahr bei einem Beginn von heute (Berliner Datum, derselbe Ausdruck wie 0156). Laufzeit für einen ganzen Block vorher/nachher.
 3. `angriffe.mjs`: fremder Athlet, fremder Tag, Betreuer legt an → abgewiesen; Betreuer der Mannschaft liest, fremde Mannschaft nicht.
 4. Reihenfolge: **erst die Migration, dann der Code** (der Code liest die Tabelle; fehlt sie, lehnt jedes Löschen ab). Rückweg. `docs/grosses-update.md`, `scripts/datenschutz/pruefe.mjs` (neue Tabelle deklarieren).
 ### Backend

@@ -12,7 +12,7 @@ Trainingsentwürfe (Sätze, Notiz, Dauer, Anstrengung) verschwinden beim Abmelde
 - **Grenzen, in die Doku:** Konto gelöscht oder gesperrt leitet um, ohne abzumelden (bis 7 Tage); heruntergeladene PDF und CSV bleiben in den Downloads; ein stellvertretender Entwurf hängt am Athleten, nicht am Betreuer; ohne JavaScript löscht das Abmelden nichts.
 - HGs Antwort zu den 7 Tagen galt der Frage nach „alten, nie gespeicherten Entwürfen“: Das Aufräumen löscht also auch ungespeicherte Eingaben ohne Frage.
 - **Planprüfung** (critical, concerns, `evidence/ath-a13/planpruefung-1.md`): alle Befunde übernommen; der zu Einheiten-Plänen (Entwurf von gestern unerreichbar) wird ein eigener Befund. **Gate A: vom Lead freigegeben am 28.12.2026 nach HGs Nachtlauf-Antwort.**
-- Baut auf ath-laz.1 und ath-pz7.20 auf (dieselbe Datei).
+- Baut auf ath-laz.1 auf (dieselbe Datei). **Vorgezogen am 28.12.2026:** ath-pz7.20 wartet auf HG; dass „Abmelden und löschen“ den Beginn zurücknimmt, baut ath-pz7.20 dann in das Bauteil ein.
 
 ## Overall goal
 Auf einem gemeinsam benutzten Gerät bleiben keine Gesundheitswerte des Vorgängers liegen.
@@ -31,7 +31,6 @@ Reine Regel in `lib/training/entwuerfe.ts` mit Test:
 4. Ein gemeinsamer Zustand „abgemeldet“, den der Entwurfs-Schreiber und `beforeunload` lesen: nur eine Frage, danach schreibt nichts mehr.
 5. Andere Tabs: Ereignis über einen eigenen Schlüssel → nichts mehr schreiben, neu laden. Zurück-Taste (`pageshow`, `persisted`) → neu laden. Nur auf das Ereignis reagieren, nicht auf das Vorhandensein.
 6. Aufräumen einmal je Laden für Athleten und Betreuer, verzögert (`setTimeout`); offene Tage tragen ihren Schlüssel in eine Liste ein und werden übersprungen.
-7. „Abmelden und löschen“ nimmt vorher den eigenen Beginn von heute zurück (ath-pz7.20), mit kurzer Frist; scheitert das, geht es trotzdem weiter und die Sperre gilt bis Tagesende.
 ### Storage
 not needed for this task
 ### Critical
@@ -49,7 +48,7 @@ Lanes: web, Athlet (iPhone) und Betreuer (iPad quer), vom Lead gemessen: im Trai
 - **Regel:** Test. **Oberfläche:** Browser; mechanisch: keine Stelle in `src` schickt `/auth/signout` am Bauteil vorbei, mit eingepflanzter Umgehung als Selbsttest.
 
 ## Sequencing
-Nach ath-pz7.20. Backend, frontend, critical, Messung, docs.
+Nach ath-laz.1, Branch darauf. Backend, frontend, critical, Messung, docs.
 
 ## Acceptance criteria
 - [ ] Nach erfolgreichem Abmelden (mit JavaScript) liegt kein Trainingsentwurf mehr auf dem Gerät, auch ein zweiter Tab zeigt keinen.
