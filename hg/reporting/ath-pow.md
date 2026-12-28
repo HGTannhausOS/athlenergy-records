@@ -251,3 +251,11 @@ Befundvorschläge für den Lead (Beads schreibt der Lead):
 ### Review
 
 Runde 1 (deep) an cf5b17a: concerns, 1 b (Fahrplan und Rueckweg 0153), 3 h. Voller Bericht: `evidence/ath-pow/critical-1.md`. F1 behebt Storage 2; Laufzeit und TRUNCATE werden Befunde, der Kommentar der Leseprobe geht mit.
+
+
+### Browser-Messung des Leads (28.12.2026, 4a74e7c, Produktionsbau, Demo-Daten, 0161 eingespielt)
+Skript und Ausgabe: `evidence/ath-pow/browser-eintragen.mjs`, `.txt`. iPad quer.
+- Trainer und Athletiktrainer speichern je einen Tageswert (60 Minuten, Anstrengung 7); Athletiktrainer speichert einen Sprungtest, ein Geburtsdatum (`set_player_meta`) und eine Position (`set_player_position`). Alles in der Datenbank nachgelesen, danach zurueckgesetzt.
+- Abweichung vom Plan: Eine Groesse kann der Athletiktrainer in der App nicht eintragen, dafuer gibt es kein Feld. Gemessen ist stattdessen das Geburtsdatum ueber dieselbe Datenbankfunktion.
+- Der erste Lauf hatte zwei rote Zeilen: Das Skript traf den Knopf „Dauer fuer alle“ statt der Minuten des Athleten. Berichtigt, zweiter Lauf ohne Abweichung.
+- `next build` Ausgang 0 an 4a74e7c.

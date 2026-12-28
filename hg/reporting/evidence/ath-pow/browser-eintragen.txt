@@ -1,0 +1,17 @@
+A Trainer: Tageswert
+   Meldung: keine
+   ok  neue Tageswerte: 1
+   gespeichert: 60 / 7.0 /  /
+B Athletiktrainer: Tageswert
+   Meldung: keine
+   ok  neue Tageswerte: 1
+   gespeichert: 60 / 7.0 /  /
+C Athletiktrainer: Sprungtest
+   Meldung: Aaron Mayer: Ø 35,0 cm gespeichert.
+   ok  neue Tests: 1
+D Athletiktrainer: Geburtsdatum (set_player_meta)
+   ok  Geburtsdatum in der Datenbank: 1999-09-09
+E Athletiktrainer: Position (set_player_position)
+   ok  Position in der Datenbank: Probe
+   aufgeraeumt: 0 / 0, Probe-Werte: 0
+alles wie erwartet
