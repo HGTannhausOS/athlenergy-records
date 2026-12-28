@@ -715,3 +715,62 @@ Blocked tool calls: none. Kein Aufruf wurde abgewiesen. Ein Befehl scheiterte an
   - diesen Bericht.
 
 Für den Tracker (der Lead schreibt): F4 und F7 aus critical 1 sind in dieser Aufgabe behoben. Neuer Befund-Vorschlag: Bestätigungstexte im Frontend (siehe oben), h, `Files: src/components/plans/PlanEditor.tsx, src/components/plans/RosterWeekCopy.tsx, src/components/plans/RosterDayClear.tsx`, Size S, `group:sperre-wortlaut`.
+
+#### frontend 2 (28.12.2026, critical 1 F1, F2, F3)
+
+## Frontend report — ath-pz7.20 (Durchgang 2: critical 1 F1, F2, F3 und Wortlaut)
+
+Did:
+- `src/components/training/beginnWarteschlange.ts`
+  - **F1:** `verlassen()` schickt bei einer Anfrage unterwegs (oder einem eiligen Zurücknehmen, das noch offen ist) jetzt alle wartenden Zurücknehmen und die gescheiterten (`nachholen`) sofort, mit `keepalive`, in Stücken zu 100, parallel (`rueckSofort`, `schickeEilig`). Wartende Meldungen gehen nicht mit. Das Geschickte verlässt die Reihe. Jedes eilige Zurücknehmen hat eine eigene Antwortfrist (`ANTWORT_FRIST_MS`, Abbruch). `senden` und `planen` halten, solange `eilig > 0`: Eine NEUE Meldung geht erst hinaus, wenn das Zurücknehmen beantwortet oder abgebrochen ist. `stand()` meldet zusätzlich `eilig`.
+  - **F2:** Ein Merkeintrag ist jetzt `{ tag, um }`; eine Konstante `MERKEN_MS = 5 * 60_000` (Grund im Kommentar der Konstante), gerechnet ab dem Absenden nach Geräteuhr. Verfällt ein Eintrag, gehen die frischen begonnenen Übungen in derselben Anfrage mit, damit alle Einträge gleich alt bleiben: höchstens EINE zusätzliche Anfrage je 5 Minuten Tippen, nicht eine je Übung (neu begonnene Übungen zählen nicht als zusätzlich). Kein Zeitgeber, ohne Tastendruck geht nichts hinaus. Abgelehnte verfallen nicht.
+  - **Kopf der Datei:** Die Grenzen sind neu geschrieben, sechs statt drei, und stimmen mit dem Code überein (Einzelheiten unter Why). Der Punkt „Was sie hält“ 3 und 7 nennt Verfall und eiliges Zurücknehmen.
+- `scripts/test-beginn-warteschlange.mjs`: 8 neue T-Fälle (T23–T30), V11, 11 neue Mutanten der Schlange (M26–M36) und 5 des Quelltexts (S12–S16); M19 neu gefasst, M4, M6, M15, M16, M18 an den neuen Quelltext angepasst (gleiche Absicht). Ausgabe: 170/170.
+- **Wortlaut (Punkt 5):** `src/components/plans/begonnenHinweis.ts` (neu) hält den einen Satz „Das gilt auch für Tage, die der Athlet heute begonnen und noch nicht gespeichert hat.“ (`BEGONNEN_BLEIBT`). Er steht hinter „… bleiben unverändert.“ in den drei Bestätigungen `PlanEditor.tsx:321`, `RosterWeekCopy.tsx:146`, `RosterDayClear.tsx:186` (PlanEditor trägt dort „Tage mit Einträgen des Athleten bleiben unverändert.“). Gesucht (`grep -rnE "Einträgen|eingetragen hat|etwas eingetragen|mit Eintr"` über `src/components` und `src/app`) und dazugenommen, weil sie denselben Satz in einer Beschreibung über dem Knopf tragen: `RosterWeekCopy.tsx:84` und `RosterDayClear.tsx:87` (Absatz über dem Formular) und `TemplateEditor.tsx:595` (Absatz zum Einfügen in Athleten-Pläne). V11 prüft, dass jede der vier Dateien den Satz importiert und genau so oft benutzt (1, 2, 2, 1).
+
+Why:
+- Zu F1, was geschieht, wenn die Seite weiterlebt (iPhone: Hintergrund, dann zurück), im Test T23 bis T27 nachgespielt:
+  - Die ältere Meldung antwortet später: `e.gen !== gen`, sie trägt A nicht in die Merkliste ein (M2 → T23 rot). Das nächste Tippen an A meldet neu.
+  - Eine neue Meldung wartet auf die Antwort des eiligen Zurücknehmens (M4/M28/M32 → rot).
+  - Scheitert das eilige Zurücknehmen, kommt es mit der nächsten Anfrage VORAN mit (T24); ohne Antwort wird es nach der Frist abgebrochen und gilt als gescheitert (T26).
+  - Die Schlange geht danach weiter: Jede Antwort ruft `weiter()` (M25/M32 rot).
+  - Verlassen mehrfach (pagehide, visibilitychange, Abbau): schickt nichts doppelt, weil das Geschickte die Reihe verlässt (M30 → T23 rot). Ein zweimal geschicktes Zurücknehmen wäre harmlos, ein zu spätes Zurücknehmen nicht.
+- **Benannte Grenze (Reihenfolge, die möglich bleibt):** Die ÄLTERE Meldung, die beim Verlassen schon unterwegs war, kann nach dem eiligen Zurücknehmen beim Server ankommen. Es laufen zwei Anfragen zugleich, und welche zuerst ankommt, ist nicht festgelegt (dieselbe Wirkung wie die abgebrochene Meldung, Grenze 1a). Die Übung ist dann bis Speichern, Verwerfen oder Mitternacht gesperrt. Nicht mehr möglich: Eine NEUE Meldung überholt ein Zurücknehmen. Das steht als Grenze 1 im Kopf der Datei. Ich habe es nicht geschlossen (z. B. ein erneutes Zurücknehmen nach der späten Antwort der alten Meldung): Der Brief wollte die Grenze benannt, und der Fall braucht ein Seitenleben nach dem Verlassen und eine Meldung, die später ankommt als das Zurücknehmen.
+- **Grenze 2 des ersten Berichts war falsch** („nur die erste wartende Anfrage geht mit keepalive“). Jetzt im Kopf: ist nichts unterwegs, geht nur die erste wartende Anfrage mit keepalive hinaus (`senden(true)` nimmt eine Anfrage); ist etwas unterwegs, gehen alle wartenden Zurücknehmen mit, Meldungen nur, wenn die Seite lebt. Ob ein iPhone sie bei `pagehide` ausliefert und ob die gemeinsame Grenze von keepalive (64 KiB, aus dem Gedächtnis, nicht belegt) reicht, ist ungeprüft.
+- **Grenzen 4 bis 6 des Kopfes (die ehemaligen 4 und 5 des ersten Berichts plus F3):** (4) zweites Gerät: bis `MERKEN_MS` frei, danach meldet der nächste Tastendruck, nur nach Geräteuhr; (5) Abgelehnte werden nicht erneut gefragt und verfallen nicht; (6) F3, wörtlich: eine Zeile, die der Server nicht speichert (`satzTraegtEtwas` falsch: nur Gewicht „0“, nur Wdh. „0“, Distanz „0“, einseitig nur ein Gewicht), steht nach dem Speichern nicht in der Basis, die Übung bleibt „begonnen“, wird sofort neu gemeldet und bleibt bis Mitternacht gesperrt (das nächtliche Löschen räumt sie weg); gewollt, weil dieselbe Rechnung beim Abmelden entscheidet.
+- Zu F2: Die Verfallszeit ab dem Absenden, nicht ab der Antwort: Der Server setzt den Zustand beim Eintreffen, das liegt zwischen beiden. Ab dem Absenden verfällt der Eintrag nie später als 5 Minuten nach dem Eintreffen. „Alle frischen mit“ habe ich eingebaut, weil sonst gestaffelte Meldungen (A um 0 min, B um 2 min) zu zwei zusätzlichen Anfragen im selben Fenster geführt hätten; der Brief verlangte höchstens eine.
+- Die vier Texte benutzen eine Konstante, nicht vier Abschriften: ein Satz an einer Stelle, geprüft von V11.
+
+Evidence:
+- Die Vorhersage steht vor dem ersten Lauf in `/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-pz720/frontend/erwartung-frontend-2.md`, mit einer Berichtigung, die vor dem ersten Lauf nach dem Bau von T30 und dem Verfalls-Umbau eingetragen wurde (M18, M26, M27 und M36 betroffen).
+- `node scripts/test-beginn-warteschlange.mjs` → `GRUEN test-beginn-warteschlange: 170/170`. Alle Gegenproben liefen mit der Messung gleich der Vorhersage, beim ersten Lauf, ohne Abweichung (das Testskript scheitert sonst und nennt beide Listen). Nach der Umbenennung von T10 ein zweiter Lauf: gleich.
+- `node scripts/check.mjs beginn` → `GRUEN – tsc und 2 Testskripte (7.5 s)`. `npx tsc --noEmit` → keine Ausgabe. Zusätzlich `node scripts/check.mjs design` → `GRUEN – tsc und 2 Testskripte (4.4 s)` (die Ratsche liest Komponenten; ich habe vier davon angefasst).
+- Mutanten der Schlange, Vorhersage = Messung (rot):
+  - alte, mit neuen Fällen: M1 T3,T5 · M2 T6,T8,T23 · M3 T6b,T7,T9,T14,T16,T18 (unverändert) · M4 T3,T6,T7,T8,T23,T24,T25,T26,T27 · M5 T9 · M6 T12b · M7 T13,T17,T19 · M8 T14 · M9 T15,T26 · M10 T11b,T11c · M10b T11a · M11 T10 · M12 T18 · M14 T15 · M15 T16 · M16 T17 · M17 T6b · M18 T12a,T12b · M20/M21 T21 · M22/M23 T22 · M25 T3,T6,T7,T8,T10,T14,T18,T23,T24.
+  - M19 war äquivalent („Verlassen ohne eigene Prüfung ‚unterwegs‘“): Jetzt ist es „Verlassen prüft nur ‚unterwegs‘, nicht ‚eilig‘“ → T27.
+  - neu: M26 kein Verfall T28,T29,T30 · M27 `<=` T28,T30 · M36 frische gehen nicht mit T30 · M28 der ursprüngliche Fehler (Verlassen schickt nichts) T23,T24,T25,T26,T27 · M29 nimmt auch Meldungen mit T10,T25 · M30 bleibt in der Reihe T23,T25,T26 · M31 nicht nachgeholt T24,T26 · M32 `eilig` nie gezählt T23,T24,T26 · M33 ohne keepalive T23,T25,T26,T27 · M34 ohne Antwortfrist T26 · M35 ohne Stücke T25.
+  - Quelltext: S12 bis S16 je V11 rot (mit Zähler und Importprüfung); S1 bis S11 wie vorher rot.
+- Was ich gelesen habe: `M3` wird in der ersten roten Prüfung (T14) über eine **Ausnahme** rot (`sendungen[0]` fehlt), nicht über eine Gleichheit; so war es schon in Durchgang 1. Die neuen Fälle prüfen mit `chk`-Gleichheiten die Liste der Anfragen, keepalive und `stand()`.
+- Die Probe von critical (`probe-schlange.mjs`, P1 und P2) habe ich nicht gegen die neue Datei laufen lassen; P1 entspricht T23 (dort mit `keepalive`, Gegenprobe M28 ist der alte Zustand), P2 entspricht T28.
+- Bewusst nicht abgedeckt: kein echtes `fetch`, kein Browser (device), also auch nicht, ob `keepalive` auf dem iPhone ausliefert; die Verdrahtung in `TrainingDayView` (pagehide, visibilitychange, Abbau) ist unverändert und von V10 geprüft. Die Texte der vier Plankomponenten: V11 prüft den Satz im Quelltext, nicht wie er am Bildschirm steht („Findable is not visible“): device.
+- Nicht gelaufen (Brief): die ganze Suite, `next build`, die lokale Datenbank.
+
+Weitere Texte mit demselben Anspruch, die ich NICHT geändert habe (anderer Wortlaut, Entscheidung beim Lead):
+- `PlanEditor.tsx:547` (Plan löschen: „Hat der Athlet schon etwas eingetragen, wird der Plan nicht gelöscht – dann lässt er sich archivieren.“), `:886` und `:902` (Einheit/Übungen entfernen: „Hat der Athlet an diesem Tag schon etwas eingetragen, bleibt sie stehen / bleibt der Tag unverändert“).
+- `PlanList.tsx:192`, `:232` (Pläne löschen/archivieren: „schon etwas eingetragen“).
+- `BlockDeleteButton.tsx:102`; `BlockMatrix.tsx:1265`, `:1338` (dynamisch: „… hat der Athlet schon etwas eingetragen“), `:1462`, `:1800`.
+- Vorschlag: eigene Aufgabe oder `group:sperre-wortlaut`, Größe S bis M, weil bei jedem der Wortlaut anders ist (Plan, Einheit, Zelle, Block) und `BlockMatrix:1338` zusammengesetzt wird.
+
+Questions raised:
+- Die Beschreibungen (`RosterWeekCopy:84`, `RosterDayClear:87`, `TemplateEditor:595`) habe ich zu den drei Bestätigungen dazugenommen („suche weitere“); der Brief sagte zugleich „nichts anderes Sichtbares ändert sich“. Wenn der Lead nur die drei Bestätigungen will: je eine Zeile zurück, und in `HINWEIS_STELLEN` des Tests die Zahlen 2, 2, 1 auf 1, 1, 0 (TemplateEditor dann ganz heraus).
+- Sensible Daten: keine Gesundheitswerte, keine Kennungen in Tests oder Bericht (Buchstaben).
+
+Blockers: none
+
+Blocked tool calls: none. (Ein `Write` mit einem falschen Parameternamen wurde vom Werkzeug abgewiesen; das war mein Fehler, kein Wächter, die Datei wurde danach richtig geschrieben. Ein einzelner `Edit`, dessen Suchtext wegen anderer Anführungszeichen nicht passte, schlug fehl; ich habe die Ankerzeile gekürzt.)
+
+Dateien dieses Durchgangs: `src/components/training/beginnWarteschlange.ts`, `scripts/test-beginn-warteschlange.mjs`, `src/components/plans/begonnenHinweis.ts` (neu), `src/components/plans/PlanEditor.tsx`, `src/components/plans/RosterWeekCopy.tsx`, `src/components/plans/RosterDayClear.tsx`, `src/components/templates/TemplateEditor.tsx`. Im Scratch: `erwartung-frontend-2.md`, dieser Bericht. Im Worktree liegt nichts außer diesen Änderungen.
+
+Für den Tracker (der Lead schreibt): F1 und F2 sind in dieser Aufgabe behoben, F3 als Grenze im Kopf benannt. Neuer Befund-Vorschlag: die oben genannten weiteren Texte, h, `group:sperre-wortlaut`, Size M.
+
+Lead: Befund ath-dek für die übrigen Texte. Beschreibungen über dem Knopf bleiben mit drin.
