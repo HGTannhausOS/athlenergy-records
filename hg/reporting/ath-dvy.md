@@ -10,12 +10,13 @@ Plan: hg/implementation_plan/ath-dvy.md — „Gesamt“ ist das Mittel der vier
 - frontend 1: ein Satz, ein Kommentar · dispatch ctx_541b8896ac2e → fertig, Commit 1bd1e6c
 - critical 1 (Diff, 1bd1e6c): dispatch ctx_e88880b3952f · worktree ath-dvy-r1 → pass, 2 h
 - backend 2: direkte Prüfung der vier Phasen in Teil B → wartet auf einen freien Platz
-- device 1 (1bd1e6c, Port 3116, Worktree ath-dvy-r1) · dispatch ctx_3dcf7eb83f3f → am Wochenlimit des Kontos abgebrochen, ohne Bericht; Neustart: dispatch ctx_f04a1084b8c9 → läuft
+- device 1 (1bd1e6c, Port 3116, Worktree ath-dvy-r1) · dispatch ctx_3dcf7eb83f3f → am Wochenlimit des Kontos abgebrochen, ohne Bericht; Neustart: dispatch ctx_f04a1084b8c9 → fertig: Zahlen, Farben und Beschriftung stimmen; iPad nur im Hochformat, Tabelle scrollt am Handy seitlich (wie vor der Aufgabe, gleiche Spalten, gelesen)
 
 ### Cross-agent adjustments
 - backend 1 fand eine falsche Zahl in der Planprüfung (50,9 % statt 26,8 % als untere Grenze der Simulation). Lead: Plan berichtigt; der Befund gilt weiter.
 
 ### Blocked tool calls
+- device 1 (Neustart): `curl` zur Port-Prüfung vom Projekt-Hook abgelehnt, nicht umgangen. Kein Audit-Log für diese Sitzung (6c450375): Team-Plugin im neuen Kontoprofil nicht geladen (Marketplace-Eintrag v2.0.0-rc.3 statt v2.1.6); `team:device` war nicht geladen, die Wächter des Plugins liefen nicht. Worktree danach unverändert (`git status` leer).
 - critical 1 (Diff): none → Audit-Log gelesen (72d5965c): keine Ablehnung, kein secret_hits
 - Lead: `sed` auf `scripts/lokal-aufsetzen.mjs` → its output held a credential (Muster #8, Demo-Passwort der Betreuer, nur lokale Demo-Datenbank) → not repeated. Spätere Ausgaben maskiert.
 - frontend 1: none → Audit-Log gelesen (40546cbc): keine Ablehnung, kein secret_hits
@@ -173,3 +174,70 @@ Evidence:
 Not checked: wie die Tabelle mit dem längeren Satz auf iPhone und iPad umbricht und färbt (device); ob die Schwelle 0,5 fachlich trägt (im Code richtig „Konvention“ genannt, ath-pz7.35); `assignPhases` bei Zyklen ungleich 28 Tage; volles `check.mjs`, `next build`, `zaehle.mjs` (die Zahl der Abfragen ist unverändert, es wird nur eine Spalte weniger gelesen); die übrigen Abschnitte des Diffs außerhalb der Liste; der Kopfkommentar von `lib/wellness.ts` (SWC ≈ 0,5 × SD, bekannte Abweichung 5 im Skill `statistik`, nicht berührt).
 Blocked tool calls: none
 Leftovers: Kopie im Scratch `/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-dvy-r1/critical/kopie/` (mit Symlink `node_modules` auf den Hauptcheckout). Sie bleibt für den Lead stehen, nach der Regel „Never delete scratch folders“.
+
+# Device-Lauf ath-dvy, Runde 1 (Stand 1bd1e6c)
+
+Lane: web, Port 3116, Dev-Server aus diesem Worktree (`scripts/stack-env.sh npm run dev -- -p 3116`). Beim Lauf gestoppt. Keine Eingaben, keine Schalter in der App.
+Konten: Athletin demo_alina.krause81 (eigenes Profil `ath-dvy-athletin`), Physio testerphysio (Profil `ath-dvy-physio`). Beide Profile am Ende geloescht, Tabs geschlossen.
+Ein Dialog wegen ungespeicherter Trainings erschien im neuen Athletin-Profil nicht (Snapshots nach Anmeldung zeigen keinen; kein Hinweis darauf). Das Default-Profil wurde nicht benutzt.
+Hinweis: `team:device` war in dieser Sitzung nicht geladen (Plugin nicht verfuegbar); gearbeitet nach `athlenergy-device` und dem Planabschnitt "Device check". Die Dateien des frueheren Laufs (device-web-1.ax.txt, device-web-1b.png) liegen unveraendert im Scratch-Ordner; dieser Lauf ist neu.
+
+## Schritt 1: iPhone, Athletin, /training/zyklus (Karte „Zyklus × Wellness")
+
+Geraet: iPhone 12 (Emulation, 390 px Breite).
+
+a. Bildunterschrift endet mit „Gesamt = Mittel der vier Werte.“; sie wird vollstaendig angezeigt (scrollHeight = clientHeight = 88 px).
+
+b. Werte und Farben (Text-Farbe der Zelle; Gesamt, dann Schlaf, Muedigkeit, Muskelkater, Stress):
+
+| Phase | n | Gesamt | Schlaf | Muedigkeit | Muskelkater | Stress | Farbe |
+|---|---|---|---|---|---|---|---|
+| Frueh Follikel | 18 | 2.6 | 2.7 | 2.7 | 2.6 | 2.6 | Gesamt bis Muskelkater gruen; Stress grau |
+| Spaet Follikel | 29 | 2.5 | 2.5 | 2.6 | 2.5 | 2.4 | alle gruen |
+| Frueh Lutealphase | 17 | 4.1 | 4.2 | 4.3 | 4.2 | 3.9 | alle rot |
+| Mittel/spaet Lutealphase | 18 | 4.2 | 4.1 | 4.4 | 4.3 | 4.1 | alle rot |
+| Ø Zyklus | – | 3.2 | 3.2 | 3.3 | 3.2 | 3.1 | alle grau (neutral) |
+
+c. Pruefung „Gesamt = Mittel der vier Werte“ (node, Toleranz 0,1):
+- Frueh Follikel: Mittel 2.65, Gesamt 2.6, Abweichung 0.05 → ok
+- Spaet Follikel: Mittel 2.50, Gesamt 2.5, Abweichung 0.00 → ok
+- Frueh Lutealphase: Mittel 4.15, Gesamt 4.1, Abweichung 0.05 → ok
+- Mittel/spaet Lutealphase: Mittel 4.225, Gesamt 4.2, Abweichung 0.025 → ok
+- Ø Zyklus: Mittel 3.20, Gesamt 3.2, Abweichung 0.00 → ok
+Alle Gesamt-Werte liegen zwischen 1 und 7.
+
+d. Layout: Die Tabelle ist 506 px breit in einem 324 px breiten Rahmen. **Sie scrollt seitlich.** Auf dem Screenshot sind Muedigkeit angeschnitten, Muskelkater und Stress ausserhalb der Karte. Die Karte selbst laeuft nicht ueber den Rand (Seitenbreite 390 = Fensterbreite).
+
+Screenshot: /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-dvy-r1/device/iphone-zyklus-athletin.png
+
+## Schritt 2: iPad, Physio, /physio/akte/7568b216-cc92-4776-8e00-aa4b78b51369
+
+Abweichung: Die Voreinstellungen bieten nur Hochformat (iPad 820 × 1180, iPad Pro 1024 × 1366); Querformat war nicht einstellbar. Gemessen mit iPad Pro (1024 × 1366, Hochformat, Zeile nicht gedreht).
+
+- Bildunterschrift: vollstaendig, endet mit „Gesamt = Mittel der vier Werte.“ (scrollHeight = clientHeight = 56 px).
+- Zahlen: identisch mit Schritt 1, Zelle fuer Zelle.
+- Farben: identisch mit Schritt 1, Zelle fuer Zelle (inkl. grauem Stress-Wert in Frueh Follikel).
+- Layout: Die Tabelle passt auf die Breite (958 px in 958 px), kein seitliches Scrollen.
+
+Screenshots: /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-dvy-r1/device/ipad-akte-physio.png (Gesamtansicht), /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-dvy-r1/device/ipad-akte-physio-tabelle.png (Tabelle)
+
+Beobachtung (nicht bewertet): In der Zeile „Frueh Follikel“ ist der Stress-Wert 2.6 grau, der Muskelkater-Wert 2.6 gruen. Die Schwelle der Farbe ist nicht meine Aufgabe; ich melde nur den Befund.
+
+## Schritt 3: `node scripts/ui/pruefe.mjs`
+
+- Athletin, /training/zyklus (iphone-15, iphone-se, pixel): Ueberlauf 0, ausserhalb 0, abgeschnitten 0, Ueberlappung 0; Tippflaeche 9 je Geraet; Kleinschrift 5 je Geraet (die Zahl wird ohne Elementliste ausgegeben); axe (iphone-15): color-contrast 18 (serious), meta-viewport 1 (moderate), scrollable-region-focusable 1 (serious). Die Scroll-Region ist wahrscheinlich die Tabellen-Huelle dieser Karte (Vermutung, nicht geprueft). Die Tippflaechen liegen auf „Aendern“, „Zum Check-in“ und den Knoepfen der Freigaben-Karte, nicht auf der Tabelle.
+- Physio, /physio/akte (ipad-quer): Die Seite ist die Index-Seite /physio/akte, nicht die Akte 7568b216-…; das Skript hat den Link nicht gefunden. Ergebnis: alle Zaehler 0, axe 1 (meta-viewport, moderate). **Diese Messung deckt die Karte nicht ab.**
+
+Berichte: .lokal/ui/bericht.json (Worktree); Ausgaben: pruefe-athletin.txt und pruefe-physio.txt im Scratch-Ordner.
+
+## Findings auf dieser Karte
+
+1. Die Tabelle scrollt auf dem iPhone seitlich (506 px in 324 px); Muskelkater und Stress liegen ausserhalb der sichtbaren Karte. Das Skript meldet es nicht, weil der Ueberlauf in einem Scroll-Rahmen liegt. Der Plan verlangt „nichts ausserhalb der Karte“.
+2. Die Akte-Messung ist nicht die Akte: Das Skript hat /physio/akte gemessen, nicht die Karte.
+
+## Offen
+
+- Querformat-iPad nicht pruefbar mit dem Tool (nur Hochformat).
+- Akte 7568b216-… nicht ueber pruefe.mjs gemessen.
+
+Blocked tool calls: `curl` fuer die Port-Pruefung des Dev-Servers wurde vom Bash-Hook gesperrt (netz-umweg); nicht umgangen, der Server wurde ueber den Start und die Browser-Ansicht bestaetigt.
