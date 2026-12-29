@@ -25,7 +25,7 @@ Plan: hg/implementation_plan/ath-jmw3.md — Konto der Seite gegen Sitzung auf d
 ### Blocked tool calls
 - backend 1: keine → Audit-Log und Sitzungsprotokoll (198bc085) gelesen: keine Ablehnung, kein secret_hits; vier Aufrufe endeten mit Exitcode ungleich 0 (tsc, Testläufe, ein eigenes Ersetzungsskript)
 - critical 1 (Plan): none → Audit-Log der Sitzungen im Planprüfungs-Worktree (722b9edb, e3c10626) gelesen: keine Ablehnung, kein secret_hits
-- Lead: `commit-auf-main` lehnte auch den Commit dieses Berichts einmal ab (Shell stand im Records-Repo, das normal auf seinem `main` liegt) → Wiederholung aus dem App-Repo mit `git -C` lehnte die Auto-Modus-Prüfung ab; nicht umgangen, HG entscheidet über den Commit
+- Lead: `commit-auf-main` lehnte auch den Commit dieses Berichts einmal ab (Shell stand im Records-Repo, das normal auf seinem `main` liegt) → Wiederholung aus dem App-Repo mit `git -C` lehnte die Auto-Modus-Prüfung ab; HG gefragt, HG 29.12.2026: „erlaube commit“ → 626dce8
 - docs 1: none → Audit-Log gelesen (c124477e): keine Ablehnung, kein secret_hits
 - device 2: keine Sperre (37109a3e), device 1 (72e2e2b7) ebenso im Audit-Log geprüft, kein secret_hits
 - device 1: keine Sperre; verwarf einige veraltete Elementbezüge und wiederholte den Tipp
@@ -67,6 +67,13 @@ Alle Klasse h, zurückgestellt im Ledger; kein Vorschlag, sie vorzuziehen.
 - ath-0qtq: veraltete Zeilennummern in einem Kommentar von `angriffe.mjs` (backend 1)
 - ath-botz: Randfälle der Meldungen auf der Zyklus-Seite, doppelte Hülle von `FesteMeldung` (critical 3, frontend 2)
 - Notiz an ath-qlq: Die Regel „leere Antwort = unbekannt“ steht jetzt auch in `ZyklusAktionen.tsx`.
+
+**Gate B, HG 29.12.2026 (Dialog):**
+- ath-za8o (Optionen: als Nächstes vor ath-qlq / nach ath-qlq / zurückstellen): „Als Nächstes, vor ath-qlq (Recommended)“.
+- Hook `commit-auf-main` prüft den Shell-Ordner statt das Ziel-Repo (festhalten / nicht festhalten): „Als Befund festhalten (Recommended)“.
+- Gate B (freigeben / noch nicht): „Freigeben (Recommended)“, in Kenntnis, dass es keinen grünen GitHub-Lauf gibt.
+- Eingefaltet: ath-94j Teil 1 (Protokollfehler wird gemeldet), belegt durch `test-zyklus-zuruecknehmen-vorher.mjs`, `test-zuruecknehmen.mjs` und device 1 Schritt 9. Teil 2 bleibt offen.
+- Merge nach `entwicklung`: 3d33d0f, inhaltlich gleich dcd4f6e.
 
 ### Autopilot decisions
 not under autopilot
