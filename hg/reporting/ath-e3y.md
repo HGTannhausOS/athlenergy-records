@@ -99,3 +99,115 @@ Not checked:
 
 Blocked tool calls: none
 
+#### backend 1
+## Backend report — ath-e3y
+Did:
+- **Charakterisierungstest zuerst** (c1-1): `scripts/test-zyklus-zuruecknehmen-vorher.mjs`, vom Lead allein committet als `45e2cb4`. Er lässt die echte `src/app/training/zyklus/actions.ts` gegen eine Attrappe laufen, die die Tabellen als Zustand führt. Geprüft wird die Wirkung, nicht die Form der Abfrage, damit der Test den Umbau unverändert übersteht. 50 Prüfungen: `setCycleAccess({on:false})` meldet „Freigabe entzogen.“ und löscht genau eine Zeile, dazu genau ein `revoke` mit dem Zugang der Spielerin; „Keine Freigabe vorhanden.“ ohne Protokolleintrag; rohe `error.message` beim Löschen; Wurf `Freigabe protokollieren fehlgeschlagen: …`, wenn das Protokoll scheitert, und die Freigabe ist trotzdem weg; B-02; „Nicht verfügbar.“, „Unbekannte Kategorie.“, Umleitung. Für `setVbgExportConsent(false)` die Antworten und die Wirkung auf eine **vorhandene** Zeile. Den Fall ohne Zeile prüft er mit Absicht nicht: Dort liegt die eine angesagte Änderung.
+- **Kern** `src/lib/cycle/zuruecknehmen.ts` (neu): die eine Antwort auf „wie nimmt man zurück“. Die Kerne werfen und hüllen nichts ein; jeder Aufrufer hüllt selbst (c1-1, c1-7). Dazu die reinen Regeln für Sitzung, Gruppierung und Eingabe (Signaturen unten).
+- **Lader** `src/lib/cycle/zuruecknehmenServer.ts` (neu): `auth.getUser()` des Nutzer-Clients, danach erst der Dienstzugang. Dann ein `Promise.all` aus den Freigaben mit eingebettetem Namen und Rolle (`.limit(300)`) und `cycle_settings.vbg_export_ok` (`maybeSingle`). Kein Wächter, kein `redirect`, kein `"use server"`.
+- **Aktionen** `src/app/expired/actions.ts` (neu): `freigabeZuruecknehmen({ staffId, category })` und `vbgFreigabeZuruecknehmen()` laufen unter `schreibAktion`. Die Kennung kommt nur aus der Sitzung, es gibt kein `on` und keine Spielerkennung. `staffId` wird als UUID geprüft, `category` gegen `FREIGABE_KATEGORIEN`. Beides geschieht vor der Sitzung, die Sitzung vor dem Dienstzugang.
+- **Umbau** `src/app/training/zyklus/actions.ts`: `setCycleAccess({on:false})` ruft den Kern mit seinem eigenen `createClient()` und übersetzt zurück. `NichtZurueckgenommen` wird zu `{ok:false, message: e.antwort.message}`. Bei `ProtokollFehlt` wirft es `e.ursache`, also genau den alten Fehler (der Wurf bleibt ungefangen, wie heute). `setVbgExportConsent(false)` ruft `vbgZuruecknehmen(supabase, me.id)`. Der Freigabe-Zweig (`on: true`) bleibt in Wirkung gleich: Protokoll `"grant"` statt `input.on ? "grant" : "revoke"`, und `vbg_export_ok: true` statt `on`, weil in diesem Zweig `on` immer `true` ist.
+- **Neuer Test** `scripts/test-zuruecknehmen.mjs`, 178 Prüfungen. Er prüft Regeln, beide Kerne, Lader und Aktionen gegen eine Zustands-Attrappe, dazu den Syntaxbaum: kein insert/upsert/update auf `cycle_access_grants` in den drei Dateien. 13 Gegenproben aus dem echten Text, jede rot an der genannten Prüfung. Darunter die drei aus dem Plan: Löschfehler verschluckt (G1), Protokollfehler verschluckt (G2), „Fehler der Anmeldung → keine Sitzung“ (G3).
+- **`scripts/test-zugang-gesperrt.mjs`** (c1-2): Die Schleifenprüfung gilt jetzt für Kern, Lader, Aktionen und **jede Datei in `src`, die Lader oder Aktionen importiert**. Damit ist die künftige Client-Komponente von frontend ohne Teständerung erfasst, und die Seite ebenso, sobald sie den Lader importiert. Regeln: kein `require[A-Z]\w*(`, kein `redirect(` (`NextResponse.redirect` ausgenommen), im Lader kein `"use server"`. Sechs kaputte Fassungen, je rot an genau ihrer Regel; dazu Gegenproben für die Erfassung einer neuen Komponente und für ein fremdes `./actions`. „Liest kein Profil“ bleibt auf die vier alten Dateien beschränkt.
+- **`scripts/ladezeit/budget.json` nicht geändert.** Heute ruft `/expired` den Lader nicht. Ein Anheben jetzt machte `test-ladezeit.mjs` rot („besser. Budget nachziehen“). Die Zeile gehört dem frontend-Durchgang. Erwartet, **gemessen** mit dem echten `zaehle.mjs` an einer gedachten `page.tsx`, die nur `await freigabenZumZuruecknehmen()` ruft (Skript `backend/zaehle-expired.mjs`): `{"runden":1,"abfragen":2,"ohneRiegel":0}`. Echte Netzrunden sind es 2, weil `auth.getUser()` eine Runde zum Anmeldedienst ist; `zaehle.mjs` zählt sie nicht, da es nur `.from`/`.rpc`/`selectIn*` zählt.
+
+**Schnittstelle für frontend und storage** (exakt so exportiert):
+```ts
+// src/lib/cycle/zuruecknehmenServer.ts  (kein "use server"; nur aus Server-Komponenten)
+export async function freigabenZumZuruecknehmen(): Promise<FreigabenStand>          // für page.tsx; wirft nicht
+export async function freigabenLesen(client: SupabaseClient, playerId: string)
+  : Promise<Exclude<FreigabenStand, { stand: "keine-sitzung" }>>                       // für später die Zyklus-Seite
+export async function eigeneSitzung(): Promise<Sitzung>
+
+// src/app/expired/actions.ts  ("use server")
+export async function freigabeZuruecknehmen(eingabe: { staffId: string; category: FreigabeKategorie }): Promise<ActionResult>
+export async function vbgFreigabeZuruecknehmen(): Promise<ActionResult>
+//   ActionResult = { ok: boolean; message: string; hinweis?: true }  (lib/actionGuard)
+
+// src/lib/cycle/zuruecknehmen.ts
+export type FreigabenStand =
+  | { stand: "keine-sitzung" }
+  | { stand: "nicht-lesbar" }
+  | { stand: "gelesen"; personen: FreigabePerson[]; vbg: boolean; vielleichtMehr: boolean };
+export interface FreigabePerson { staffId: string; name: string | null; rolle: string | null; kategorien: FreigabeKategorie[] }
+export type Sitzung = { art: "keine" } | { art: "fehler"; fehler: DbFehler } | { art: "da"; id: string };
+export async function zyklusFreigabeZuruecknehmen(client: SupabaseClient,
+  eingabe: { playerId: string; staffId: string; category: FreigabeKategorie }): Promise<number>  // Anzahl gelöscht
+export async function vbgZuruecknehmen(client: SupabaseClient, playerId: string): Promise<number> // Anzahl geändert
+export class NichtZurueckgenommen extends Error { readonly antwort: DbFehler }
+export class ProtokollFehlt extends Error { readonly ursache: unknown; readonly unbekannt: boolean; readonly code: string }
+export function sitzungAus(antwort): Sitzung
+export function freigabenJePerson(zeilen: readonly FreigabeZeile[]): FreigabePerson[]
+export function istUuid(x: unknown): x is string
+export function istKategorie(x: unknown): x is FreigabeKategorie
+export const FREIGABEN_GRENZE = 300
+```
+Für frontend:
+- `name: null` bedeutet „Name nicht geladen“ (dieser Wortlaut steht heute auf der Zyklus-Seite); `rolle: null` heißt Rolle unbekannt.
+- `vielleichtMehr: true` heißt: genau 300 Zeilen gelesen, es kann mehr geben, und das sollte dastehen.
+- `"keine-sitzung"` → Seite wie heute. `"nicht-lesbar"` → Zustand 3, nie wie „nichts freigegeben“.
+
+Meldungen der Aktionen:
+- `freigabeZuruecknehmen`:
+  - „Freigabe zurückgenommen.“
+  - „Diese Freigabe bestand schon nicht mehr.“ (ok: true; die Freigabe verschwindet)
+  - „Unbekannte Person.“, „Unbekannte Kategorie.“
+  - „Nicht angemeldet. Bitte neu anmelden.“ (nur ohne Sitzung)
+  - „Nicht gelöscht. Deine Anmeldung konnte nicht geprüft werden: …“ (Anmeldedienst gestört)
+  - „Nicht gelöscht. Freigabe zurücknehmen fehlgeschlagen: …“
+  - „Ergebnis unbekannt. Bitte die Seite neu laden und prüfen. Meldung: …“ → frontend lädt neu.
+  - **Protokoll gescheitert: `{ ok: true, hinweis: true, message: "Freigabe zurückgenommen. Der Protokolleintrag dazu fehlt (Protokoll nicht gespeichert)." }`**, bei keiner Antwort „… Ob der Protokolleintrag dazu gespeichert wurde, ist unbekannt.“ Die Freigabe ist weg und verschwindet also, aber die Meldung darf nicht wie ein glatter Erfolg aussehen (`hinweis`).
+- `vbgFreigabeZuruecknehmen` meldet entsprechend:
+  - „Freigabe für den VBG-Export zurückgenommen.“
+  - „Die Freigabe für den VBG-Export war schon zurückgenommen.“
+  - „Nicht gespeichert. VBG-Freigabe zurücknehmen fehlgeschlagen: …“
+- Beide laden danach `/expired` neu (`revalidatePath("/expired")`).
+
+Für storage (Probe, c1-5): `zyklusFreigabeZuruecknehmen(createAdminClient-Äquivalent, { playerId: <id aus auth.getUser(token)>, staffId, category })` und `vbgZuruecknehmen(client, playerId)` aus `src/lib/cycle/zuruecknehmen.ts`. Beide brauchen nur einen `SupabaseClient` und importieren weder Next noch `lib/supabase/server`.
+
+Why:
+- **Ein Kern, der wirft, und Aufrufer, die selbst hüllen** (c1-1): So bleibt die Zyklus-Seite beim alten Verhalten, belegt durch den unveränderten Charakterisierungstest, und `/expired` meldet mit Zustand. Die Fehlerklassen tragen genau das, was jeder Aufrufer braucht. `antwort` dient `setCycleAccess` als rohe Meldung und `schreibAktion` als `s.muss` (also „Nicht gelöscht“ oder „Ergebnis unbekannt“ über `ohneAntwort`). `ursache` ist bei `ProtokollFehlt` der alte Wurf, `unbekannt` gibt den Zustand an.
+- **Protokoll gescheitert → `ok: true` mit `hinweis`, nicht „Teilweise gespeichert“.** Die Hauptsache, die Rücknahme, ist gelungen. Mit `ok: false` behielte die nicht-optimistische Oberfläche eine Freigabe, die es nicht mehr gibt, und ein zweiter Versuch meldete „bestand schon nicht mehr“. Der Plan verlangt nur „nie als Nicht gespeichert“; `lib/actionGuard` nennt den Protokolleintrag selbst als Beispiel für `hinweis`.
+- **Sitzung** (c1-6): `keine` nur bei `user == null` ohne Fehler oder bei `name === "AuthSessionMissingError"` (dieselbe Bedingung wie `isAuthSessionMissingError` in `@supabase/auth-js/dist/main/lib/errors.js:121-123`, ohne Paketimport, damit die Regel rein bleibt). Jeder andere Fehler, ein Wurf oder ein Nutzer ohne Kennung ergibt `fehler`. In den Aktionen wird daraus ein `SchrittFehler` mit `unbekannt = false`, wie in `lib/auth.ts:49-50`, denn vor dem Schreiben ist nichts geändert. `meldungNachFehler` macht daraus „Nicht gelöscht/gespeichert. …“, nie „Nicht angemeldet“. Die Formulierung „über `ohneAntwort`“ im Plan lese ich so: Die Meldung kommt aus dem Schrittprotokoll. `ohneAntwort` greift erst beim Schreiben (Löschen und Update); beim Prüfen der Sitzung ist der Zustand bekannt.
+- **Lader liest mit dem Dienstzugang in einer Abfrage** (Freigaben mit eingebettetem Namen). Die Zyklus-Seite braucht zwei, weil sie die Freigaben mit dem Nutzerzugang liest; das geht hier nicht (PT403). Geprüft ist, dass keine anderen Felder gelesen werden: exakte Select-Texte im Test, Gegenprobe G10.
+- **VBG `update … eq("vbg_export_ok", true)`**: 0 Zeilen heißt „schon zurückgenommen“, `ok: true`. Ohne Zeile entsteht keine. Das ist die eine Verhaltensänderung an der Zyklus-Seite: Vorher legte `setVbgExportConsent(false)` für eine Spielerin ohne `cycle_settings`-Zeile eine Zeile mit `false` an. Sichtbar ist das nicht, denn Seite und Export lesen fehlende Zeile und `false` gleich (`page.tsx:159` `?? false`, `export-actions.ts:321` Wahrheitswert). Ebenfalls nicht sichtbar: Bei schon ausgeschalteter Freigabe wird `updated_at` nicht mehr gesetzt.
+
+Evidence:
+- Vor dem Umbau, gegen den unveränderten Code:
+  - `node scripts/test-zyklus-zuruecknehmen-vorher.mjs` → `OK – 50 Pruefungen gruen (echte Aktionsdatei)`.
+  - `node scripts/check.mjs zyklus-zuruecknehmen` → `GRUEN – tsc und 1 Testskripte (172.6 s)`.
+  - Zähne: `backend/gegenproben-vorher.mjs` (Scratch) verdirbt die Aktionsdatei elfmal; jede Fassung wird an der genannten Prüfung rot (Exit 1, `FAIL <Label>` in stderr), eine heile Kopie über denselben Weg ist grün: `ALLE 11 Gegenproben rot, heile Kopie gruen`.
+- Nach dem Umbau:
+  - `node scripts/test-zyklus-zuruecknehmen-vorher.mjs` → `OK – 50 Pruefungen gruen (echte Aktionsdatei)`.
+  - `git diff --stat 45e2cb4 -- scripts/test-zyklus-zuruecknehmen-vorher.mjs` → leer.
+- `node scripts/test-zuruecknehmen.mjs` → `OK – 178 Pruefungen gruen`. `ZEIGE=1` zeigt, woran jede der 13 Gegenproben rot wird; jede ist rot an mindestens der verlangten Prüfung, keine nur durch einen Wurf. Beispiele:
+  - G3 ist rot an `sitzungAus: AuthRetryableFetchError → fehler`, `Lader: Anmeldedienst ausfall → nicht-lesbar` und an beiden Aktionen.
+  - G5 ist rot an `vbgFreigabeZuruecknehmen ohne Sitzung (ohne): kein Dienstzugang` und `vbg Aktion: Dienstzugang erst nach der geprüften Sitzung`.
+- `node scripts/test-zugang-gesperrt.mjs` → `OK – 179 Pruefungen gruen (Code aus 0169_abgelaufen_liest_nichts.sql)`. Der erste Lauf war rot, weil mein Zusatz Arrays mit `!==` verglich (der `check` dieser Datei kennt nur `===`); behoben mit `.join(" | ")`, danach grün.
+- `node scripts/test-schreibpruefung.mjs` → `OK – 49 Pruefungen gruen`. Im ersten vollen `check.mjs`-Lauf war es rot: Teil 1 (zeilenweise) fand im Kern „löschen, dann ungeprüft schreiben“ in `zuruecknehmen.ts:87`. Die Prüfung stand damals eine Anweisung tiefer und war für das zeilenweise Werkzeug unsichtbar. Umgebaut zu `({ error: protokollFehler } = await …insert(…))`, danach grün. Die Gegenprobe G2 wurde auf die neue Stelle (`if (protokollFehler) {`) umgestellt und ist rot wie verlangt.
+- `npx tsc --noEmit` → ohne Ausgabe. Das war vor der letzten Änderung am Kern; der volle `check.mjs` danach schließt tsc ein und ist grün.
+- Voller Lauf `node scripts/check.mjs -q` nach allen Änderungen: `GRUEN – tsc und 145 Testskripte (789.3 s)`, Exit 0. Der Lauf davor, vor dem Umbau des Protokollschritts, endete mit `ROT – 1 von 146 Pruefungen fehlgeschlagen`: die Stelle in test-schreibpruefung, siehe oben.
+- Leser und Aufrufer (Familie „halb umgestellt“), per `grep -rn "setCycleAccess\|setVbgExportConsent\|vbg_export_ok\|\"cycle_access_log\"" src`:
+  - `setCycleAccess`: einziger Aufrufer `components/cycle/CycleAccessManager.tsx:56`.
+  - `setVbgExportConsent`: einziger Aufrufer `components/cycle/CycleVbgConsent.tsx:26`.
+  - `vbg_export_ok` lesen `training/zyklus/page.tsx:32`, `admin/progress/vbg/export-actions.ts:309-321` und der neue Lader; geschrieben wird es nur in `setVbgExportConsent` (an, `upsert`) und `vbgZuruecknehmen` (aus).
+  - `cycle_access_log` beschreiben nur `setCycleAccess` (grant) und der Kern (revoke).
+  - RLS für `setVbgExportConsent(false)` mit `.select()`: `cycle_settings_own` gilt `for all using (player_id = auth.uid())` (`0085:25-26`), also liefert das Update mit Auswahl die eigene Zeile zurück.
+
+Nicht gelaufen: `npx next build` (Rolle frontend; die neue `"use server"`-Datei exportiert nur zwei async-Funktionen); die Probe gegen den Stack (storage); `scripts/datenschutz/pruefe.mjs` (keine Änderung an Tabellen oder RLS).
+
+Questions raised:
+- Charakterisierungstest grün, Halt → Lead: „Test allein committet als 45e2cb4. Bitte weitermachen; die Datei bleibt ab jetzt unveraendert.“
+- Datenschutz, keine neue Sorge, nur zur Kenntnis: Der Lader gibt dem gesperrten Konto Name und Rolle der Personen heraus, denen **es selbst** etwas freigegeben hat. Das ist dieselbe Herausgabe wie auf der Zyklus-Seite (`page.tsx:44-50`). Die Kennung stammt nur aus `auth.getUser()`.
+- Vorschläge für die Beads (Schreiben ist Sache des Leads):
+  - **h**, `Files: src/app/training/zyklus/page.tsx, src/lib/cycle/zuruecknehmenServer.ts`: Die Zyklus-Seite liest Freigaben und Namen noch selbst (zweite Antwort, critical Befund 9). `freigabenLesen(client, playerId)` ist dafür vorbereitet. Größe S. Grund: heute keine Abweichung.
+  - **h**, `Files: src/app/training/zyklus/actions.ts, src/components/cycle/CycleAccessManager.tsx`: Scheitert das Protokoll, wirft `setCycleAccess` ungefangen (critical Befund 1, beibehalten). Größe S.
+  - **h** (neu von mir), `Files: scripts/ladezeit/zaehle.mjs`: `auth.getUser()` ist eine Netzrunde zum Anmeldedienst, zählt aber nicht als Runde. `/expired` wird künftig als 1 Runde gemessen und hat 2. Größe S. Grund: Messgenauigkeit, keine Folge für Nutzer.
+- ARCHITEKTUR-Zeile für docs, Vorschlag, Abschnitt Zyklus: „**Wie nimmt eine Spielerin eine Freigabe zurück, auch gesperrt?** (ath-e3y) | `lib/cycle/zuruecknehmen`: `zyklusFreigabeZuruecknehmen(client, { playerId, staffId, category })` (löschen, nur Gelöschtes als `revoke` protokollieren, wirft `NichtZurueckgenommen`/`ProtokollFehlt`), `vbgZuruecknehmen(client, playerId)` (`update … vbg_export_ok = true`, legt keine Zeile an), `sitzungAus` (nur fehlende Sitzung ist „keine“). Gerufen von `setCycleAccess`/`setVbgExportConsent` (Zugang der Spielerin) und `app/expired/actions` (Dienstzugang, Kennung nur aus `auth.getUser()`). Lader `lib/cycle/zuruecknehmenServer` → `freigabenZumZuruecknehmen()`. Prüfung: `scripts/test-zuruecknehmen.mjs`, `test-zyklus-zuruecknehmen-vorher.mjs`, Schleife in `test-zugang-gesperrt.mjs`.“ Der Satz in Zeile 25 („ein gesperrtes oder abgelaufenes Konto kann … nicht widerrufen (ath-e3y)“) wird damit hinfällig.
+
+Blockers: none
+
+Blocked tool calls: none
+
+Leftovers: Ich habe keine Datei im Worktree angelegt außer den genannten Quell- und Testdateien. Die Gegenproben schreiben nur in temporäre Speicherstände (test-zuruecknehmen) oder in den Scratch (`backend/gegenproben-vorher/`). Im Scratch liegen `gegenproben-vorher.mjs`, `gegenproben-vorher/` (verdorbene Kopien von `actions.ts` aus Demo-Code, keine Daten) und `zaehle-expired.mjs`.
+
