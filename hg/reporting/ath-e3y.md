@@ -20,6 +20,7 @@ Plan: ../athlenergy-records/hg/implementation_plan/ath-e3y.md — gesperrte Kont
 - Frontend: critical 3, Befunde 1 bis 4 · dispatch ctx_bc9515d768bb → fertig, Commit 249495b
 - Storage: Probe an die Kontoprüfung anpassen · dispatch ctx_abee9e065dfd → fertig, 226 Prüfungen grün
 - Critical: Behebungen 835047a...249495b · dispatch ctx_096e3d8041a5 → pass, keine Befunde
+- Device: Spur web, neun Schritte, Stand 3b3aa2c · dispatch ctx_3599f459f7e4 → läuft
 
 ### Cross-agent adjustments
 - HG 29.12.2026, Befehl `/team:run-task`: erst bauen, wenn der geprüfte Plan steht; kein Push; CI durch lokale Prüfungen ersetzen.
@@ -62,6 +63,11 @@ Kein GitHub-Lauf: kein Push auf HGs Anweisung, GitHub-Läufe gesperrt (ath-ruq).
 - `scripts/sicherheit/zuruecknehmen.mjs`: 197 Prüfungen grün, gefahren auf dem Stand vor der Oberfläche (dcd142f). Kern, Lader und Aktionen sind seither unverändert.
 - `angriffe.mjs` (1185) und `datenschutz/pruefe.mjs`: grün, storage 1, keine Datenbankänderung in dieser Aufgabe.
 - Nicht gelaufen: `next lint` (keine ESLint-Einrichtung im Projekt, ath-0fy), echtes iPhone, Safari, Bildschirmleser.
+
+Nach den Änderungen vom 29.12. (Stand 249495b, danach nur noch die Probe geändert, 3b3aa2c):
+- tsc und alle 145 Testskripte: GRÜN, 612,8 s. Gefahren mit einem Skript des Leads, drei Skripte nebeneinander, gleiche Regel für rot wie `check.mjs`.
+- `npx next build`: Exit 0.
+- `scripts/sicherheit/zuruecknehmen.mjs`: 226 Prüfungen grün (storage 2).
 
 ### Documentation
 
