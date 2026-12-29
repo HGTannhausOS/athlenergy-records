@@ -12,18 +12,21 @@ Plan: ../athlenergy-records/hg/implementation_plan/ath-e3y.md — gesperrte Kont
 - Critical: Diffprüfung, Runde 1, 4875223...5e62b4d · dispatch ctx_806f940dff5a → concerns, 1 a (plausibel), 4 h
 - Frontend: Befunde 1 bis 3 aus critical diff 1 · dispatch ctx_49cd8aa4150e → f6b43f7, Fehler an der echten Seite nachgestellt und behoben
 - Backend: Befund 4, Test für den Freigabe-Zweig · dispatch ctx_5a3a1130d2d4 → dbc051c
-- Critical: Diffprüfung, Runde 2, 5e62b4d...dbc051c · dispatch ctx_1a1bdfad4d06 → läuft
+- Critical: Diffprüfung, Runde 2, 5e62b4d...dbc051c · dispatch ctx_1a1bdfad4d06 → pass, keine Befunde
+- Device: Spur web, Port 3111, acht Schritte, Stand dbc051c · dispatch ctx_e63e343772bb → läuft
 
 ### Cross-agent adjustments
 - HG 29.12.2026, Befehl `/team:run-task`: erst bauen, wenn der geprüfte Plan steht; kein Push; CI durch lokale Prüfungen ersetzen.
 
 ### Blocked tool calls
-critical 1: none · backend 1: none (Audit-Protokoll: zwei Sperren der Rolle backend, beide vom 27.12.2026 aus einer anderen Aufgabe) · storage 1: none · frontend 1: none · critical diff 1: none · frontend 2: none · backend 2: none
+critical 1: none · backend 1: none (Audit-Protokoll: zwei Sperren der Rolle backend, beide vom 27.12.2026 aus einer anderen Aufgabe) · storage 1: none · frontend 1: none · critical diff 1: none · frontend 2: none · backend 2: none · critical diff 2: ein `sed` auf die eigene Kopie im Scratch, von critical_readonly abgelehnt; die Meldung nennt den Weg (in die Kopie wechseln), so gemacht, Worktree unverändert
 
 ### Review
 Planprüfung critical 1 bei 4875223: concerns, 11 Befunde; keine Migration nötig. Neun im Plan (c1-n), zwei als Befund-Beads. Voller Text unter Specialist reports.
 
 Diffprüfung critical 1 bei 5e62b4d: concerns. Klasse a: leere Antwort gilt als Bestätigung, Eintrag verschwindet ohne Löschung. Befunde 1 bis 3 → frontend 2, Befund 4 (kein Test für den Freigabe-Zweig) → backend 2. Befund 5 (gesperrter Betreuer sieht bei einem Lesefehler den Satz zu Freigaben) vom Lead angenommen: Im Fehlerfall ist die Rolle nicht sicher bekannt, eine zusätzliche Abfrage lohnt nicht. Voller Text unter Specialist reports.
+
+Diffprüfung critical 2 bei dbc051c: pass, keine Befunde. Nach „Ergebnis unbekannt“ steht die Anmeldeseite unter der Adresse /expired: vom Lead so gelassen, ein Neuladen berichtigt es.
 
 ### Findings routed
 Alle zurückgestellt, warten auf HG: ath-yrj (a, deaktiviert ohne Sitzung) · ath-l31 (a, Freundschaft beenden) · ath-94j (h, Protokollfehler und zweite Abfrage) · ath-2yk (h, Ladezeit-Zähler übersieht den Anmeldedienst)
@@ -532,3 +535,56 @@ Questions raised: keine. Nur ein Hinweis, kein Defekt nach Auftrag: Bei einer sc
 Blockers: keine
 Blocked tool calls: keine. Ein eigener Fehlgriff, nichts wurde verweigert: `git show <rev>:<datei> --output=<kopie>` hat die Kopie der Zyklus-Aktionen leer geschrieben. Danach habe ich sie mit `git show … > <kopie>` neu geschrieben und per `git diff --no-index --stat` geprüft (31+/51−, nur diese Datei). Betroffen war nur die Kopie im Scratch.
 Übrig: `<scratch>/backend/kopie-2/` (Kopie von `src` und zwei Testskripten, `node_modules` als Link; `zyklus/actions.ts` dort ist der Stand aus 45e2cb4). Sie bleibt nach Rolle liegen, der Lead räumt auf.
+
+#### critical 2 (Diff)
+## Critical review — ath-e3y
+Reviewing: diff `5e62b4d...HEAD` (HEAD dbc051c8afb499153928d79b780f3b96a0c13acd), depth deep, round 2 (nur die Korrekturen aus Runde 1)
+Verdict: pass
+
+Kurz: Befund 1 (a) ist auf allen Wegen geschlossen, und kein Erfolg wird jetzt als „unbekannt“ gelesen. Die neue Sperre läuft nicht in eine Schleife und gibt nicht zu früh frei, solange eine Aktion läuft. Ein nachgerückter Eintrag wird erfasst. Hängen bleiben kann sie nur unter einer Bedingung, die auf `/expired` nicht eintritt. `CycleAccessManager` verhält sich wie vorher. Teil H wird unter M-C genau an den zwei `grant`-Prüfungen rot, sonst an keiner. Der Charakterisierungstest ist seit 45e2cb4 unverändert.
+
+Findings: none
+
+Class closed: yes. Befund 4: Der Freigabe-Zweig ist jetzt gegen M-C, gegen ein falsches `onConflict` und gegen eine verschluckte Upsert-Meldung festgehalten, je durch eine eigene Mutation von mir. Befund 2: Die Sperre der Komponente belegt frontends Gegenprobe im Browser. Ich kann sie nicht nachfahren (kein Stack, kein Browser). Offen ist keine Achse mit Verhaltensfolge (zu `ignoreDuplicates` siehe Evidence, Punkt 4).
+
+Evidence:
+- **Punkt 1, `FreigabenZuruecknehmen.tsx:110-140`** (ganz gelesen, dazu `useActionResult.ts`, `expired/actions.ts`, `actionGuard.ts:343-403`):
+  - Beide Knöpfe gehen durch dieselbe `zuruecknehmen()`. Freigabe: Z. 205, VBG: Z. 224. Eine leere Antwort wird zu `{ok:true, message:""}` (`useActionResult.ts:122`). Daraufhin setzt Z. 122-127 `unbekannt`, ruft `router.refresh()` und kehrt zurück, **bevor** `setWeg` läuft. Der Eintrag bleibt, und das gilt auch für den letzten: `sichtbar` ist nicht leer, also bleibt der Abschnitt offen. `meldung` = Hook-Meldung, sonst `ERGEBNIS_UNBEKANNT` (Z. 85). Ein Schließen setzt beide zurück (Z. 244-247). Ein neues Tippen setzt `unbekannt` vorher auf false (Z. 118). `run` ruft bei einer leeren Antwort selbst kein Neuladen, es läuft also genau eines.
+  - Kein Erfolg wird zu „unbekannt“: Jeder Erfolgsweg beider Aktionen gibt einen Satz zurück, nie einen leeren (`expired/actions.ts:94, 95, 97` mit Zusatz, `115, 116`). `guard` reicht das Ergebnis unverändert durch (Z. 385-386), `onError` gibt nur `ok:false` zurück. `STILL` (`{ok:true, message:""}`, `actionGuard.ts:119`) importiert keine der beiden Aktionen. Ein Wurf aus `run` endet als `{ok:false, message:""}` und damit im Zweig `!res.ok`, nicht in „unbekannt“.
+  - Den Fall „Antwort ohne Inhalt“ hat frontend 2 an der echten Seite vorher und nachher gefahren (307 → `/login`, Datenbank 7/1 unverändert). Den VBG-Knopf haben sie nicht gefahren. Er geht durch denselben Code, das habe ich gelesen.
+- **Punkt 2, Sperre (Z. 87-102, 147-158)**:
+  - **Schleife:** Nein. `setGesehen(schluessel)` im Zeichnen führt zu genau einem erneuten Zeichnen. Danach ist der Vergleich gleich (Länge und Elemente), und es wird nichts mehr gesetzt. Alle drei Updates im Zeichnen betreffen eigenen Zustand, das ist erlaubt.
+  - **Doppeltes Sperren** nach eigener Bestätigung (`sperren()` in Z. 139 und noch einmal beim Zeichnen): Beides landet in einem Commit, `sperrNr` steigt um 2, und der Effekt startet **einen** Zeitgeber. Ein späteres Sperren löscht ihn und startet ihn neu (Z. 97), verlängert die Frist also nur.
+  - **Zu frühes Freigeben, während eine Aktion läuft:** Möglich ist nur, dass die Referenz zurückgesetzt wird. Ablauf: A scheitert, das Neuladen läuft, B wird angetippt, das Neuladen nimmt A heraus, die Sperre greift, und der Zeitgeber setzt `gesperrt.current = false`, während B noch läuft. Der Knopf bleibt trotzdem `disabled`, weil `laeuft !== null` (Z. 160), und das ist längst im DOM. Ein deaktivierter Knopf löst keinen Klick aus. Die Referenz braucht es nur für zwei Tippen im selben Takt, bevor `laeuft` gezeichnet ist, und dort steht sie. Dasselbe gilt für `gesperrt.current = false` in Z. 125/131, während `nachlauf` noch wahr ist: Dann hält das `disabled` aus `nachlauf`.
+  - **Nachrücken erfasst:** Jeder Wegfall eines vorher sichtbaren Schlüssels sperrt, egal an welcher Stelle und aus welchem Grund. Das schließt den Wegfall des Personenkopfs mit ein: Der Schlüssel der letzten Kategorie fällt weg. `nachlauf` kommt im **selben** Commit ins DOM wie der nachgerückte Eintrag, es gibt also kein Fenster für ein Tippen. Nicht erfasst sind ein Umsortieren und ein Einfügen ohne Wegfall. Auf `/expired` gibt niemand frei, und eine Umsortierung bräuchte die Umbenennung einer Betreuungsperson in derselben Sekunde. Darum ist das kein Befund.
+  - **Für immer gesperrt:** `gesperrt.current = true` wird beim Zeichnen geschrieben. Verwirft React dieses Zeichnen (eine unterbrochene Transition, z. B. aus `router.refresh()`), verfallen die Zustands-Updates, die Referenz aber bleibt. Beim Wiederholen mit denselben Props fehlt derselbe Schlüssel gegenüber `gesehen` wieder. Dann wird erneut gesperrt, der Commit folgt, und der Zeitgeber gibt wieder frei. Hängen bliebe die Referenz nur, wenn die verworfene Transition durch Daten ersetzt würde, in denen der Schlüssel **wieder** steht. Das kann auf `/expired` nicht passieren: Niemand gibt frei, und `weg` blendet aus. Folge wäre ohnehin nur die sichere Richtung (Tippen wirkt nicht, bis neu geladen wird). Darum ist das kein Befund. Wer es sauberer will: das Erkennen in einen `useLayoutEffect` legen. Der läuft nach dem Commit und vor jedem Ereignis, ohne dass beim Zeichnen etwas geschrieben wird.
+  - Die Gegenprobe von frontend 2 an der echten Komponente: Ohne den Aufruf `sperren()` beim Nachrücken gingen 2 Aktions-Anfragen durch, mit ihm 1. Das ist eine Gegenprobe mit kaputter und heiler Fassung. Ich habe sie gelesen, nicht nachgefahren.
+- **Punkt 3, `CycleAccessManager.tsx`**:
+  - `FREIGABE_KATEGORIEN` = `["detail","contraceptive","insights"]` (`lib/cycle/freigabe.ts:34-38`), dieselbe Reihenfolge wie die drei festen Toggles vorher.
+  - `KATEGORIE_LABEL` = „Detaildaten“, „Kontrazeptiva“, „Insights“ (`freigabeTexte.ts:20-24`), Wortlaut gleich.
+  - `key={c}` ist neu und nötig (Liste), es ändert nichts am Verhalten. `Toggle` war schon vorher eine Komponente innerhalb der Renderfunktion, daran hat sich nichts geändert.
+  - `FreigabeKategorie` ist genau der Typ, den `Category` kopiert hatte.
+  - `lib/cycle/freigabe.ts` hat keinen Import, also kommt nichts Serverseitiges ins Client-Bündel.
+  - Das Markup hat frontend 2 mit `cmp` belegt (20 278 Zeichen gleich, Gegenprobe „InsightsX“ verschieden).
+- **Punkt 4, `scripts/test-zuruecknehmen.mjs`**:
+  - Heil: `ZEIGE=1 node scripts/test-zuruecknehmen.mjs` im Worktree → `OK – 205 Pruefungen gruen`. Die eingebaute G14 (= M-C) wird rot **nur** an „Zyklus Freigabe neu: genau ein Protokolleintrag grant“ und „Zyklus Freigabe schon da: trotzdem genau ein Protokolleintrag grant“. G15 und G16 werden nur an Prüfungen aus Teil H rot. Keine G1-G13 verändert ihre rote Menge durch Teil H.
+  - Eigene Mutationen auf einer Kopie (`<scratch>/critical/kopie-r2/`: rsync ohne `node_modules`, `.git`, `.next`, `.lokal`; `node_modules` zurückverlinkt; je eine Fassung, nacheinander, jede mit `git diff --no-index` gegen `src` des Worktrees belegt und danach zurückgesetzt):
+    - Kopie heil → `OK – 205`.
+    - **M-C** `action: "grant"` → `"revoke"` → Exit 1, `4 von 201`. Rot sind die zwei `grant`-Prüfungen (erwartet `grant`, erhalten `revoke`), außerdem „Stelle genau einmal im Text“ von G14 und G15, weil ihr Anker mutiert ist; das ist erwartet. Sonst ist nichts rot. Derselbe Stand gegen `test-zyklus-zuruecknehmen-vorher.mjs` → `OK – 50`. Die Lücke aus Runde 1 hält jetzt also nur der neue Teil H.
+    - **M-D** `onConflict: "player_id"` → Exit 1, `3 von 205`: „Freigabe neu: genau diese Zeile dazu“, „Protokoll scheitert (Fehler/Wurf): Freigabe steht trotzdem“. Die Attrappe beachtet `onConflict` also wirklich.
+    - **M-E** `ignoreDuplicates: true` entfernt → `OK – 205`, grün. Die Attrappe kann „nichts tun“ und „mit gleichen Werten überschreiben“ nicht unterscheiden. Am Verhalten ändert das nichts: Die Spielerin hat `for all` auf `cycle_access_grants` (`0086_cycle_access.sql:27-28`), auf den Freigaben liegt kein Trigger (`0133` hängt an `profiles`/`staff_teams`), und die Nutzdaten enthalten nur die drei Schlüsselspalten. Darum ist das kein Befund. In der engsten wahren Form hält der Fall „schon da“ fest, dass keine zweite Zeile entsteht und trotzdem ein `grant` geschrieben wird, nicht die Option selbst.
+    - **M-F** `if (error) return …` nach dem Upsert (Z. 70) → `void error;` → Exit 1, `2 von 205`: „Zyklus Freigabe scheitert: rohe Meldung“, „… keine Zeile, kein Protokoll“.
+  - 205 = 178 + 18 + 9 und 201 = 205 − 2 × 2 (G14 und G15 übersprungen) habe ich nachgerechnet, beides stimmt mit backend 2 überein.
+  - Ersatz nur für die Zyklus-Datei: `Module._load` vergleicht `parent.filename === ZYKLUS`. Unter G14-G16 lädt `FASSUNG` dieselbe Datei unter demselben Pfad, der Ersatz greift also auch für die verdorbene Fassung. Kern, Lader und die `/expired`-Aktionen sehen weiter die echten Module, und Teil F prüft den Syntaxbaum, nicht die Laufzeit.
+  - Charakterisierungstest: `git diff --stat 45e2cb4 HEAD -- scripts/test-zyklus-zuruecknehmen-vorher.mjs` → leer. Der Worktree ist sauber, die Datei ist also auch dort unverändert.
+- **Repo unberührt**: `git -C <worktree> diff --exit-code` → keine Ausgabe, Exit 0. `git -C <worktree> status --untracked-files=all --short` → keine Ausgabe.
+
+Not checked:
+- Nichts gegen den Stack und kein Browser (Auftrag, Rolle). Die Aussagen zur Sperre im Browser (Gegenprobe Nachrücken, Doppeltippen) und zur Leerantwort stammen aus frontend 2, gelesen, nicht nachgefahren. Safari/iPhone und Bildschirmleser fehlen auch dort. Der device-Schritt zu c1-4 muss die Sitzung **ohne** den Abmelde-Knopf beenden (anderes Gerät, abgelaufenes Token), wie frontend 2 schreibt. Sonst lädt der Wächter Tab 1 neu, und der Fall tritt nie ein.
+- `useActionResult` und seine anderen Aufrufer (Auftrag; eigener Befund ath-qlq).
+- `check.mjs` voll, `tsc`, `next build` und `next lint` nicht neu gelaufen (frontend 2: tsc leer, Build grün). Gelaufen sind nur `test-zuruecknehmen.mjs` (Worktree und Kopie) und `test-zyklus-zuruecknehmen-vorher.mjs` (Kopie).
+- Die Frage von frontend 2, ob nach „Ergebnis unbekannt“ hart auf `/login` gewechselt werden soll (Anmeldeseite unter der URL `/expired`): Entscheidung des Leads, nicht bewertet.
+
+Blocked tool calls: `sed -i '' 's/…"grant"…/…"revoke"…/' <absoluter Pfad der Kopie>/src/app/training/zyklus/actions.ts` vom Worktree aus → refused by hook `critical_readonly.py` („file-writing command on a project path“). Er hat den Ausdruck als Projektpfad gelesen, obwohl das Ziel die Kopie im Scratch war. Ich bin, wie die Meldung verlangt, mit `cd` in die Kopie gewechselt und habe dort mit relativem Pfad mutiert. Den Worktree hat der verweigerte Aufruf nicht verändert (Belege oben).
+
+Leftovers: `<scratch>/critical/kopie-r2/` (Kopie des Worktrees, `node_modules` als Link, `src` gleich dem Worktree). Bleibt nach Rolle liegen.
