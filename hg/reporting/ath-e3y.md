@@ -13,13 +13,13 @@ Plan: ../athlenergy-records/hg/implementation_plan/ath-e3y.md — gesperrte Kont
 - Frontend: Befunde 1 bis 3 aus critical diff 1 · dispatch ctx_49cd8aa4150e → f6b43f7, Fehler an der echten Seite nachgestellt und behoben
 - Backend: Befund 4, Test für den Freigabe-Zweig · dispatch ctx_5a3a1130d2d4 → dbc051c
 - Critical: Diffprüfung, Runde 2, 5e62b4d...dbc051c · dispatch ctx_1a1bdfad4d06 → pass, keine Befunde
-- Device: Spur web, Port 3111, acht Schritte, Stand dbc051c · dispatch ctx_e63e343772bb → läuft
+- Device: Spur web, Port 3111, acht Schritte, Stand dbc051c · dispatch ctx_e63e343772bb → match, Schritte 1 bis 8b
 
 ### Cross-agent adjustments
 - HG 29.12.2026, Befehl `/team:run-task`: erst bauen, wenn der geprüfte Plan steht; kein Push; CI durch lokale Prüfungen ersetzen.
 
 ### Blocked tool calls
-critical 1: none · backend 1: none (Audit-Protokoll: zwei Sperren der Rolle backend, beide vom 27.12.2026 aus einer anderen Aufgabe) · storage 1: none · frontend 1: none · critical diff 1: none · frontend 2: none · backend 2: none · critical diff 2: ein `sed` auf die eigene Kopie im Scratch, von critical_readonly abgelehnt; die Meldung nennt den Weg (in die Kopie wechseln), so gemacht, Worktree unverändert
+critical 1: none · backend 1: none (Audit-Protokoll: zwei Sperren der Rolle backend, beide vom 27.12.2026 aus einer anderen Aufgabe) · storage 1: none · frontend 1: none · critical diff 1: none · frontend 2: none · backend 2: none · critical diff 2: ein `sed` auf die eigene Kopie im Scratch, von critical_readonly abgelehnt; die Meldung nennt den Weg (in die Kopie wechseln), so gemacht, Worktree unverändert · device 1: none
 
 ### Review
 Planprüfung critical 1 bei 4875223: concerns, 11 Befunde; keine Migration nötig. Neun im Plan (c1-n), zwei als Befund-Beads. Voller Text unter Specialist reports.
@@ -27,6 +27,9 @@ Planprüfung critical 1 bei 4875223: concerns, 11 Befunde; keine Migration nöti
 Diffprüfung critical 1 bei 5e62b4d: concerns. Klasse a: leere Antwort gilt als Bestätigung, Eintrag verschwindet ohne Löschung. Befunde 1 bis 3 → frontend 2, Befund 4 (kein Test für den Freigabe-Zweig) → backend 2. Befund 5 (gesperrter Betreuer sieht bei einem Lesefehler den Satz zu Freigaben) vom Lead angenommen: Im Fehlerfall ist die Rolle nicht sicher bekannt, eine zusätzliche Abfrage lohnt nicht. Voller Text unter Specialist reports.
 
 Diffprüfung critical 2 bei dbc051c: pass, keine Befunde. Nach „Ergebnis unbekannt“ steht die Anmeldeseite unter der Adresse /expired: vom Lead so gelassen, ein Neuladen berichtigt es.
+
+### Device check
+Match, Schritte 1 bis 8b, Spur web, iPhone-15-Ansicht, Stand dbc051c. Der Lead hat nach den Schritten 5 und 8 in der lokalen Datenbank nachgesehen: Freigaben 0, VBG aus. Zu den Schritten 3, 4, 6 und 7 gibt es keinen gespeicherten Baum, nur die Beobachtung im Bericht.
 
 ### Findings routed
 Alle zurückgestellt, warten auf HG: ath-yrj (a, deaktiviert ohne Sitzung) · ath-l31 (a, Freundschaft beenden) · ath-94j (h, Protokollfehler und zweite Abfrage) · ath-2yk (h, Ladezeit-Zähler übersieht den Anmeldedienst)
@@ -38,7 +41,12 @@ Alle zurückgestellt, warten auf HG: ath-yrj (a, deaktiviert ohne Sitzung) · at
 not under autopilot
 
 ### CI
-Kein Lauf: kein Push auf HGs Anweisung, GitHub-Läufe gesperrt (ath-ruq). Lokale Prüfungen stehen hier, sobald sie gelaufen sind.
+Kein GitHub-Lauf: kein Push auf HGs Anweisung, GitHub-Läufe gesperrt (ath-ruq). Ersatz: lokale Prüfungen auf dbc051c, alle vom Lead gefahren, wo nicht anders genannt.
+- `node scripts/check.mjs -q`: GRÜN, tsc und 145 Testskripte (305,8 s)
+- `npx next build`: Exit 0. Eine Warnung aus `@supabase/supabase-js` in der Middleware (Edge Runtime); Dateien außerhalb des Diffs.
+- `scripts/sicherheit/zuruecknehmen.mjs`: 197 Prüfungen grün, gefahren auf dem Stand vor der Oberfläche (dcd142f). Kern, Lader und Aktionen sind seither unverändert.
+- `angriffe.mjs` (1185) und `datenschutz/pruefe.mjs`: grün, storage 1, keine Datenbankänderung in dieser Aufgabe.
+- Nicht gelaufen: `next lint` (keine ESLint-Einrichtung im Projekt, ath-0fy), echtes iPhone, Safari, Bildschirmleser.
 
 ### Documentation
 
@@ -588,3 +596,22 @@ Not checked:
 Blocked tool calls: `sed -i '' 's/…"grant"…/…"revoke"…/' <absoluter Pfad der Kopie>/src/app/training/zyklus/actions.ts` vom Worktree aus → refused by hook `critical_readonly.py` („file-writing command on a project path“). Er hat den Ausdruck als Projektpfad gelesen, obwohl das Ziel die Kopie im Scratch war. Ich bin, wie die Meldung verlangt, mit `cd` in die Kopie gewechselt und habe dort mit relativem Pfad mutiert. Den Worktree hat der verweigerte Aufruf nicht verändert (Belege oben).
 
 Leftovers: `<scratch>/critical/kopie-r2/` (Kopie des Worktrees, `node_modules` als Link, `src` gleich dem Worktree). Bleibt nach Rolle liegen.
+
+#### device 1
+## Device check — ath-e3y
+Checking: Commit dbc051c (HEAD des Worktrees bei Start), Runde 1, Lane web (localhost:3111, headless, iPhone 15 393x852) auf this-machine
+Verdict: match (Schritte 1 bis 8b)
+Steps:
+  - web 1. Als athletin anmelden → „Kein Zugang“, „Deine Freigaben“ mit zwei Personen und VBG-Eintrag, „Abmelden“ → erwartet wie beschrieben · sah „Kein Zugang“, Bereich „Deine Freigaben“ mit Lokal Athletiktrainer (Detaildaten, Kontrazeptiva zurücknehmen) und Lokal Physio (Insights zurücknehmen), VBG-Eintrag „Zurücknehmen“, „Abmelden“ · match · device-web-1.ax.txt (screenshot device-web-1.png, scratch only)
+  - web 1a. Messung `node scripts/ui/pruefe.mjs --basis http://localhost:3111 --rolle athletin --seite /expired` → iphone-15: ueberlauf 0, ausserhalb 0, abgeschnitten 0, ueberlappung 0, tippflaeche 1, kleinschrift 0, axe 1, js-fehler 0; iphone-se und pixel: tippflaeche 1 (axe nicht gemessen). Bekannt vor dem Pass: Abmelden 42 px hoch, axe meta-viewport. · match mit Bekanntem · Bericht .lokal/ui/bericht.json
+  - web 2. Detaildaten zurücknehmen (Person 1) → nur dieser Eintrag verschwindet · sah Detaildaten weg, Status „Freigabe zurückgenommen.“, Kontrazeptiva, Insights und VBG blieben · match · device-web-2.ax.txt (screenshot device-web-2.png, scratch only)
+  - web 3. Seite neu laden → derselbe Stand wie nach Schritt 2 · sah Kontrazeptiva, Insights, VBG; Detaildaten fehlt · match · kein Screenshot und keine Baum-Datei in scratch; gesehen im Lauf (Revision 16 nach Schritt 2 und 3), Inhalt wie oben
+  - web 4. VBG zurücknehmen → Eintrag verschwindet, zwei übrige bleiben · sah VBG weg, Status „Freigabe für den VBG-Export zurückgenommen.“, Kontrazeptiva und Insights blieben · match · kein Screenshot und keine Baum-Datei in scratch; gesehen im Lauf (Revision 13)
+  - web 5. Rest zurücknehmen → „Deine Freigaben“ weg, nur Text und „Abmelden“ · sah Text, Status „Freigabe zurückgenommen.“ (nach dem letzten Klick sichtbar), „Abmelden“; kein Bereich „Deine Freigaben“ · match mit Anmerkung: der Status-Text steht zusätzlich da, im Schritt nicht genannt · device-web-5.ax.txt (screenshot device-web-5.png, scratch only)
+  - web 6. Als athlet (abgelaufen, ohne Freigaben) anmelden → „Kein Zugang“, Text, „Abmelden“, keine „Deine Freigaben“ · sah genau das · match · kein Screenshot und keine Baum-Datei in scratch; gesehen im Lauf (Revision 24)
+  - web 7. /training/zyklus aufrufen → „Kein Zugang“ · die Adresse wurde auf /expired umgeleitet, „Kein Zugang“ mit „Abmelden“ · match · kein Screenshot und keine Baum-Datei in scratch; gesehen im Lauf
+  - web 8. Als athlet abmelden → /login (ok). Als athletin anmelden (aktiv nach Antwort des Leads) → /training · match
+  - web 8a. /training/zyklus als athletin (aktiv) → Zyklus-Seite mit Freigaben-Bereich (Lokal Athletiktrainer, Lokal Physio, je Detaildaten/Kontrazeptiva/Insights als Schaltflächen), VBG-Bereich „nicht freigegeben“ · match als Seite, nicht gegen einen festen Schritttext geprüft · device-web-8a.png (scratch only), device-web-8a.ax.txt. Nicht geklärt: welcher Freigabe-Zustand die Schaltflächen zeigt; ich habe nichts geändert.
+  - web 8b. Nach Deaktivierung durch den Lead (Antwort msg_a9ca95672fb1; die Frage an den Lead blieb zuerst ohne Antwort) neu laden → „Kein Zugang“ mit „Deine Freigaben“ und einem Eintrag „Detaildaten zurücknehmen“ · sah genau das · match · device-web-8b.ax.txt (kein Screenshot). Eintrag getippt → Eintrag verschwindet, Status „Freigabe zurückgenommen.“, „Abmelden“ bleibt · match
+Pending lanes: none (Schritte 1 bis 8b gelaufen). Android, iOS: none (nicht in diesem Pass).
+Blocked tool calls: none. Ein zweiter Startversuch des Dev-Servers auf 3111 scheiterte mit EADDRINUSE (eigener Fehler, kein Befehl blockiert). Der Dev-Server wurde zweimal gestartet und gestoppt; kein Prozess läuft mehr.
