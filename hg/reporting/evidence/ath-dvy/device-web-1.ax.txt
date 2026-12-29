@@ -1,0 +1,10 @@
+Stand: http://localhost:3116/training/zyklus, iPhone 15 (393 x 852), angemeldet als demo_alina.krause81 (athletin)
+Beschriftung (Absatz, vollstaendig, DOM-Text): "Ø Wellness je Zyklusphase gegen dein Zyklusmittel. Skala 1 (bester Zustand) – 7 (belastet); rot = in dieser Phase überdurchschnittlich belastet, grün = besser. Gesamt = Mittel der vier Werte."
+Tabelle (Spalten PHASE, GESAMT, SCHLAF, MÜDIGKEIT, MUSKELKATER, STRESS):
+- Frühe Follikelphasen n=18: 2.6 | 2.7 | 2.7 | 2.6 | 2.6
+- Späte Follikelphasen n=29: 2.5 | 2.5 | 2.6 | 2.5 | 2.4
+- Frühe Lutealphasen n=17: 4.1 | 4.2 | 4.3 | 4.2 | 3.9
+- Mittlere/späte Lutealphasen n=18: 4.2 | 4.1 | 4.4 | 4.3 | 4.1
+- Ø ZYKLUS: 3.2 | 3.2 | 3.3 | 3.2 | 3.1
+Farben (Screenshot, nur Lesen): Gesamt Früh Follikel grün, Spät Follikel grün, Früh Lutteal rot, Mittel/spät Lutteal rot, Ø neutral. Schlaf 2.7/2.5 grün, 4.2/4.1 rot. Müdigkeit 2.7/2.6 grün, 4.3/4.4 rot. Muskelkater 2.6/2.5 grün, 4.2/4.3 rot. Stress 2.6 neutral, 2.4 grün, 3.9/4.1 rot.
+Tabelle: scrollt seitwaerts (scrollWidth 506, clientWidth 327); Stress-Spalte liegt ausserhalb der Karte, bis seitwaerts gescrollt wird.

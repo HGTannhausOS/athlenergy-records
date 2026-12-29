@@ -312,3 +312,6 @@ Questions raised:
 - Keine Widersprüche zu Architektur- oder Entscheidungsdokumenten gefunden. Kein Dokument mit Statusspalte angefasst.
 
 Blocked tool calls: none
+
+### Gate B
+- HG 29.12.2026, Dialog: iPad quer „Mit ath-9t7 mitprüfen (Recommended)“; Gate B „Freigeben (Recommended)“. Merge nach `entwicklung`: 041ed89.
