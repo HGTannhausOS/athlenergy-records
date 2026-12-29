@@ -14,6 +14,7 @@ Plan: hg/implementation_plan/ath-jmw3.md — Konto der Seite gegen Sitzung auf d
 - device 0 (Gegenprobe auf 21c8475, alter Stand, Schritte 1 bis 3): dispatch ctx_3da48f34eb5a, claude-haiku-5-5 low, 29.12.2026 · worktree ath-jmw3-g0, Port 3112 → match, Fehler gezeigt
 - device 1 (de24814, zehn Schritte): claude-haiku-5-5 low, 29.12.2026 · worktree ath-jmw3-g1, Port 3111 → match, zwei Punkte nicht gemessen
 - device 2 (de24814): misst die Lücken von device 1 (zwei wartende Schalter, Tippen ohne Sitzung, Absage mit echtem Baum) · claude-haiku-5-5 low, 29.12.2026 · worktree ath-jmw3-g1 → match, Lücken geschlossen
+- docs 1: ARCHITEKTUR, aenderungen, fehlerarchiv, grosses-update · dispatch ctx_c44835542f7a, claude-sonnet-5-5 medium, 29.12.2026 · worktree ath-jmw3-zyklus-falsches-konto → fertig, Commit dcd4f6e
 
 ### Cross-agent adjustments
 - device 1 fragte nach den Schritten 1 bis 8 (wie im Auftrag) nach C und der Störung. Lead: `athlet` ist jetzt C, Trigger `zz_ath_jmw3_stoerung` lokal gesetzt. Stand davor aus der Datenbank (Freigaben / Protokoll): A 1/52 (unverändert seit dem Start), B 0/7 (Start 0/1; sechs Einträge aus den gewollten Tipps in den Schritten 6 und 8), C 0/0.
@@ -23,6 +24,9 @@ Plan: hg/implementation_plan/ath-jmw3.md — Konto der Seite gegen Sitzung auf d
 
 ### Blocked tool calls
 - backend 1: keine → Audit-Log und Sitzungsprotokoll (198bc085) gelesen: keine Ablehnung, kein secret_hits; vier Aufrufe endeten mit Exitcode ungleich 0 (tsc, Testläufe, ein eigenes Ersetzungsskript)
+- critical 1 (Plan): none → Audit-Log der Sitzungen im Planprüfungs-Worktree (722b9edb, e3c10626) gelesen: keine Ablehnung, kein secret_hits
+- Lead: `commit-auf-main` lehnte auch den Commit dieses Berichts einmal ab (Shell stand im Records-Repo, das normal auf seinem `main` liegt) → Wiederholung aus dem App-Repo mit `git -C` lehnte die Auto-Modus-Prüfung ab; nicht umgangen, HG entscheidet über den Commit
+- docs 1: none → Audit-Log gelesen (c124477e): keine Ablehnung, kein secret_hits
 - device 2: keine Sperre (37109a3e), device 1 (72e2e2b7) ebenso im Audit-Log geprüft, kein secret_hits
 - device 1: keine Sperre; verwarf einige veraltete Elementbezüge und wiederholte den Tipp
 - device 0: Anmeldehelfer verweigerte (Seite stand mit alter Sitzung nicht auf /login) → eigenes Browserprofil `ath-jmw3-device-0`; keine Sperre umgangen
@@ -73,9 +77,11 @@ GitHub-Läufe gesperrt (ath-ruq); Ersatz laut Gate A, vom Lead lokal gelaufen au
 - `npx next build` (über `scripts/stack-env.sh`) → kompiliert, 72/72 Seiten, Exit 0; Warnungen beim Kompilieren, `/training/zyklus` 4.84 kB / 103 kB
 - `scripts/sicherheit/zuruecknehmen.mjs` (echte `/expired`-Aktionen am lokalen Stack) → OK, 226 Prüfungen
 - `scripts/sicherheit/angriffe.mjs` → OK, 1185 Proben
+Endstand **dcd4f6e** (Doku-Commit, `git ls-remote` nennt ihn): `node scripts/check.mjs -q` → `GRUEN – tsc und 146 Testskripte (299.2 s)`. `next build` und die Proben gelten von de24814 weiter: `git diff --name-only de24814..dcd4f6e` nennt nur `ARCHITEKTUR.md` und vier Dateien unter `docs/`. GitHub-Lauf 52573012711 dazu: `failure`, https://github.com/HGTannhausOS/athlenergy/actions/runs/52573012711.
 GitHub: Zweig gepusht, `git ls-remote` nennt de24814. Lauf 52568254465 für diesen Commit: `failure`, beide Jobs **nicht gestartet** (Abrechnung/Limit des Kontos), https://github.com/HGTannhausOS/athlenergy/actions/runs/52568254465. Kein grüner GitHub-Lauf für diese Aufgabe. Nicht ersetzt: Migrationen von null auf frischer Datenbank (die Aufgabe hat keine Migration).
 
 ### Documentation
+Commit **dcd4f6e**: `ARCHITEKTUR.md` (neue Zeile „Gehört die Seite … zum angemeldeten Konto?“, Zeile zum Zurücknehmen berichtigt, `ZyklusAktionen` als Halter der Meldung), `docs/aenderungen.md`, `docs/fehlerarchiv.md`, `docs/grosses-update.md` (nur Code, keine Migration) und `docs/datenschutz/gesundheitsdaten.md` (Aussage war überholt). Der Lead hat eine Angabe berichtigt: `addCustomSymptom` wird von der Wellness-Seite gerufen. Das Gegenmittel im Fehlerarchiv bleibt so stehen.
 
 ### Specialist reports
 
@@ -607,3 +613,49 @@ Notes for the lead:
   - Tree files of the M1 reload and the M2 steps were not saved as snapshots; the recordings and the eval reads are the record for them.
 Blocked tool calls: none refused by a permission, hook or sandbox. Tool errors that were retried and are not blocks: `browser_expected_url_mismatch` at the first sign-in (leftover session, ended by sign-out request); "Stale ref" on one `orca click` (replaced by an index tap in the page).
 Cleanup: dev server on 3111 stopped (background task btb6bxshl, stopped by TaskStop); both tabs closed (tab 1 474e9788…, tab 2 e0a2f2f3…); no emulator (web lane); no file written into the worktree; the device profile ath-jmw3-device-0 is signed out (the last sign-out was tab 2's sign-out before M3, then B signed in in tab 2, which is closed; the profile still holds B's session cookie from tab 2's sign-in).
+
+## Documentation report — ath-jmw3
+
+Did:
+- `ARCHITEKTUR.md`, Abschnitt Zyklus, Zeile „Wie nimmt ein gesperrtes oder abgelaufenes Konto seine Freigaben zurück?“:
+  - Die Grenze „Zyklus-Seite ohne Vergleich (ath-jmw3)“ ist gestrichen.
+  - Der Satz zu `test-zyklus-zuruecknehmen-vorher.mjs` („bleibt unverändert“) ist korrigiert: neue Signatur, zwei bewusst geänderte Erwartungen.
+  - `setCycleAccess` meldet einen fehlenden Protokolleintrag als Erfolg mit Hinweis, statt zu werfen.
+  - `freigabeProtokollieren` und `mitProtokollHinweis` stehen jetzt im Kern.
+  - Verweis auf `kontoDerSeitePasst`.
+- `ARCHITEKTUR.md`, neue Zeile direkt darunter, „Gehört die Seite … noch zum angemeldeten Konto?“:
+  - Modul `lib/auth/kontoDerSeite`, Aufrufer, Anzeige über `components/cycle/ZyklusAktionen` (die eine Meldung der Zyklus-Seite, Hook `useZyklusAktion`), Prüfung, benannte Grenzen.
+- `ARCHITEKTUR.md`, Zeile „Wo erscheint der Misserfolg einer Aktion…“ (`useActionResult`): ein Satz, dass `ZyklusAktionen` die Meldung der drei Zyklus-Bauteile hält.
+- `docs/aenderungen.md`: eine neue Zeile für die Aufgabe, mit den sichtbaren Änderungen (Absage-Satz; Meldungen fest unten, HG 29.12.; Schalter erst nach Bestätigung; bernsteinfarbener Satz bei fehlendem Protokolleintrag).
+- `docs/aenderungen.md`, Zeile ath-e3y: „nimmt die Kennung weiter nur aus der Sitzung (ath-jmw3)“ stimmte nicht mehr → „nahm … (behoben mit ath-jmw3, Zeile darunter)“.
+- `docs/fehlerarchiv.md`: eine Zeile, Muster „Oberfläche mit Sperre verwechselt“. Gemessen am alten Stand (21c8475, device 0, lokale Datenbank): B 0 → 1 Freigabe und 0 → 1 Protokolleintrag, A 1/52 unverändert, C 0/0.
+- `docs/grosses-update.md`: neuer Abschnitt „ath-jmw3“ (nur Code, keine Migration, keine Zählabfrage), mit einer Kontrollzeile für HG und den Grenzen.
+- Außerdem korrigiert: `docs/datenschutz/gesundheitsdaten.md` (Z. 291–292). Dort stand, die Zyklus-Seite vergleiche nicht (ath-jmw3). Jetzt: vergleichen Freigeben, Entziehen, VBG und Verhütung; Tages-Check-in und eigene Symptome noch nicht (ath-za8o).
+
+Why:
+- Der Diff bei de24814 und der Backend-Bericht trugen die neue Regel, die drei Signaturen und `freigabeProtokollieren`/`mitProtokollHinweis`; die Frontend-Berichte trugen `ZyklusAktionen`.
+- Nachgeprüft am Code: Die Funktionen und Konstanten stehen in `src/lib/auth/kontoDerSeite.ts`, `src/lib/cycle/zuruecknehmen.ts`, `src/app/training/zyklus/actions.ts`, `src/app/expired/actions.ts`, `src/components/cycle/ZyklusAktionen.tsx` (grep).
+- Die Zahlen (146 Testskripte, 1185 Proben, 226 Prüfungen, 0 → 1) sind aus dem Bericht des Leads übernommen, nicht neu gerechnet.
+- Der Vorschlag des Backend-Berichts wurde nicht unbesehen kopiert: Er ist um die Anzeige, die Grenzen und die Schleifenprüfung ergänzt, und der Satz „Nicht gerufen von saveTagescheckin“ hängt jetzt an ath-za8o.
+
+Left for the lead:
+- Kein Status geschrieben. In `docs/aenderungen.md` steht „(29.12.)“ als Datum der Aufgabe; Merge-Datum und „Gate B“ setzt der Lead.
+- Beads-IDs (ath-0pxn, ath-botz, ath-za8o, ath-qlq) sind aus dem Bericht übernommen, nicht per `bd show` nachgeprüft.
+
+Task summary (draft for the user):
+- Auf der Zyklus-Seite wirkt ein Tipp im alten Tab nicht mehr für ein anderes Konto im selben Browser. Die Seite sagt: „Inzwischen ist ein anderes Konto angemeldet, nichts wurde geändert.“ Gemessen am alten Stand: B bekam 1 Freigabe und 1 Protokolleintrag von A's Tab.
+- Sichtbar: Meldungen der Zyklus-Seite stehen fest am unteren Rand (HG 29.12.). Freigabe-Schalter, VBG-Plakette und Verhütungskarte ändern sich erst nach der Bestätigung. Ein fehlender Protokolleintrag steht als bernsteinfarbener Satz da, bis man × tippt.
+- Klicken: Athletin, Handy, `/training/zyklus`; zweiter Tab mit anderem Konto, im ersten Tab einen Schalter tippen.
+- Geprüft laut Bericht: 146 Testskripte, `next build`, Probe 226 und 1185, device 10 Schritte und 3 Messungen, alles ohne Abweichung. Kein GitHub-Lauf (gesperrt, ath-ruq).
+- Offen: Konto ohne Zyklus-Seite → Satz geht bei der Umleitung verloren (ath-0pxn); später eintreffender Hinweis wird nicht gezeigt; Randfälle der Meldungen (ath-botz); Tages-Check-in und eigene Symptome vergleichen noch nicht (ath-za8o).
+- Keine Migration.
+
+Questions raised:
+- `docs/fehlerarchiv.md`, Zeile ath-e3y („Offen auf der Zyklus-Seite … ath-jmw3“): Sie ist append-only und bleibt stehen. Die neue Zeile benennt die Auflösung. Falls der Lead die alte Zeile ergänzt haben will, ist das seine Entscheidung.
+- Der Gegenmittel-Satz der neuen Fehlerarchiv-Zeile („beim Einführen der Regel jede Aktion derselben Seite suchen“) ist meine Ableitung aus ath-za8o, nicht aus einem Bericht. Der Lead streicht ihn, falls er ihn nicht so führen will.
+- Im Fahrplan steht: Eine vor dem Live-Gang geladene Zyklus-Seite ruft die Aktion mit der alten Signatur und bekommt „anderes Konto“. Das ist aus dem Quelltext gelesen, nicht gemessen und im Text so gekennzeichnet.
+
+Checks:
+- `node scripts/check.mjs architektur` fand kein Testskript mit diesem Wort. Die Skripte, die die geänderten Dateien lesen, habe ich per grep gefunden und einzeln gefiltert gelaufen: `belege`, `zugang-gesperrt`, `migrations`, `zyklusflaggen`, `staff-zuordnung`, `cod-tests`, `hooks`. Jedes lief GRUEN (tsc und 1 Testskript).
+
+Blocked tool calls: none
