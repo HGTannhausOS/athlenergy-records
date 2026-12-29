@@ -10,13 +10,14 @@ Plan: ../athlenergy-records/hg/implementation_plan/ath-e3y.md — gesperrte Kont
 - Storage: Probe gegen den lokalen Stack · dispatch ctx_5a5b6d7365ef → dcd142f, vom Lead nachgefahren
 - Frontend: Abschnitt „Deine Freigaben“ auf /expired, drei Anordnungen · dispatch ctx_7c795c6c32fe → 5e62b4d
 - Critical: Diffprüfung, Runde 1, 4875223...5e62b4d · dispatch ctx_806f940dff5a → concerns, 1 a (plausibel), 4 h
-- Frontend: Befunde 1 bis 3 aus critical diff 1 · dispatch ctx_49cd8aa4150e → läuft
+- Frontend: Befunde 1 bis 3 aus critical diff 1 · dispatch ctx_49cd8aa4150e → f6b43f7, Fehler an der echten Seite nachgestellt und behoben
+- Backend: Befund 4, Test für den Freigabe-Zweig · dispatch ctx_5a3a1130d2d4 → läuft
 
 ### Cross-agent adjustments
 - HG 29.12.2026, Befehl `/team:run-task`: erst bauen, wenn der geprüfte Plan steht; kein Push; CI durch lokale Prüfungen ersetzen.
 
 ### Blocked tool calls
-critical 1: none · backend 1: none (Audit-Protokoll: zwei Sperren der Rolle backend, beide vom 27.12.2026 aus einer anderen Aufgabe) · storage 1: none · frontend 1: none · critical diff 1: none
+critical 1: none · backend 1: none (Audit-Protokoll: zwei Sperren der Rolle backend, beide vom 27.12.2026 aus einer anderen Aufgabe) · storage 1: none · frontend 1: none · critical diff 1: none · frontend 2: none
 
 ### Review
 Planprüfung critical 1 bei 4875223: concerns, 11 Befunde; keine Migration nötig. Neun im Plan (c1-n), zwei als Befund-Beads. Voller Text unter Specialist reports.
@@ -27,6 +28,7 @@ Diffprüfung critical 1 bei 5e62b4d: concerns. Klasse a: leere Antwort gilt als 
 Alle zurückgestellt, warten auf HG: ath-yrj (a, deaktiviert ohne Sitzung) · ath-l31 (a, Freundschaft beenden) · ath-94j (h, Protokollfehler und zweite Abfrage) · ath-2yk (h, Ladezeit-Zähler übersieht den Anmeldedienst)
 - storage 1 → ath-2et (h, bestand schon, ergänzt): die beiden HTTP-Proben laufen nicht in der CI; ath-3pl war doppelt und ist geschlossen
 - frontend 1 → ath-7n9 (h): Abmelden 42 px, hover am Handy. Kein `loading.tsx` für /expired: Entscheidung des Leads, nicht nachgezogen (die Seite wartet auf Anmeldedienst und eine Runde; eine zweite Fassung der Karte wäre mehr Pflege als Nutzen).
+- frontend 2, Folgerung des Leads → ath-qlq (a): Dieselbe leere Antwort sieht in rund 30 weiteren Dateien wie ein Erfolg aus (`useActionResult`). Nur hier behoben, der Hook ist nicht Teil dieser Aufgabe.
 
 ### Autopilot decisions
 not under autopilot
@@ -455,3 +457,45 @@ Not checked:
 - Statistik: nicht betroffen. `docs/befunde.md` nicht nach Zeilen zu diesen Dateien durchsucht.
 
 Blocked tool calls: none
+
+#### frontend 2
+## Frontend report — ath-e3y (Durchgang 2)
+
+Did:
+- **Befund 1 (a), leere Antwort** — `src/components/cycle/FreigabenZuruecknehmen.tsx`: Bestätigt ist nur `res.ok` mit Text. Bei `res.ok && res.message === ""` bleibt der Eintrag stehen, die Meldung „Ergebnis unbekannt. Bitte prüfen.“ (`ERGEBNIS_UNBEKANNT` aus dem Hook, kein zweiter Wortlaut) erscheint, die Komponente ruft `router.refresh()`. Eigener Zustand `unbekannt`, weil der Hook diesen Fall nicht meldet; `meldung` ist Hook-Meldung oder diese. Der Hook ist unverändert.
+- **Befund 2 (h), Sperre bei Nachrücken durch Neuladen** — Die Sperre hängt jetzt am Nachrücken statt an der eigenen Antwort: Fällt ein vorher sichtbarer Eintrag aus der Anzeige (Bestätigung, Neuladen nach „Ergebnis unbekannt“, neue Daten), sperrt `sperren()` `NACHLAUF_MS` (700) lang. Erkannt **beim Zeichnen** (Zustand `gesehen`), nicht im Effekt: Ein Effekt liefe erst nach dem Zeichnen, ein Tippen dazwischen träfe schon den nachgerückten Eintrag. Die Frist startet ein Effekt auf `sperrNr` und verlängert sich bei jedem neuen Sperren. Der Pfad der eigenen Bestätigung ruft dasselbe `sperren()`.
+- **Befund 3 (h)** — `src/components/cycle/CycleAccessManager.tsx`: Die Toggles laufen über `FREIGABE_KATEGORIEN` und lesen `KATEGORIE_LABEL[c]` (`freigabeTexte.ts`); `type Category` ist weg, überall `FreigabeKategorie`. Die Reihenfolge ist dieselbe wie vorher (detail, contraceptive, insights).
+- Nicht angefasst: Befund 4 (backend), Befund 5 (angenommen). Nichts committet.
+
+Why:
+- 1: Ein Eintrag verschwindet nie ohne Bestätigung; nach einer Antwort ohne Text weiß niemand, ob gelöscht wurde. Beide Aktionen antworten bei Erfolg immer mit einem Satz (`src/app/expired/actions.ts`), eine leere Antwort ist darum nie ein Erfolg.
+- 2: Bei „Ergebnis unbekannt“ hat die Löschung vielleicht geklappt; rückt dann der nächste Eintrag nach, träfe ein bewusstes zweites Tippen ihn.
+- 3: Satz 1 (zweite Antwort auf dieselbe Frage).
+
+Evidence:
+- **Befund 1 vorher, echte Seite** (`repro-leer.mjs`, Konto `athletin`, iPhone SE, Touch, ein Browserkontext, Tab 1 `/expired`, Tab 2 beendet die Sitzung, Tab 1 tippt „Detaildaten zurücknehmen“):
+  - Über den Knopf „Abmelden“ in Tab 2 reproduziert es **nicht**: Der Wächter (`Waechter.tsx`, `storage`-Ereignis) lädt Tab 1 sofort neu, Tab 1 steht auf `/login`, kein Eintrag mehr da. Das ist der gemeldete Weg im Wortsinn, und er ist durch den Wächter geschützt.
+  - Es reproduziert, wenn die Sitzung **ohne** den Merker endet (anderes Gerät, abgelaufenes Token, Konto deaktiviert; im Skript `fetch("/auth/signout")` aus Tab 2, dieselbe Route wie der Knopf, Cookies danach 0). Ergebnis: Knöpfe 4 → 3, **keine Meldung** (`role=alert` leer), URL bleibt `/expired`, Konsole ohne Fehler. Netz: POST `/expired` mit `Next-Action` → **307**, dann POST `/login` → 200 `text/html`. Die Datenbank (Dienstzugang, nur Zählung) **unverändert**: 7 Freigaben, 1 VBG vorher und nachher. Der Befund stimmt also, Next löst die Aktion mit `undefined` auf. Bild: `leer-vorher.png`.
+- **Befund 1 nachher**, derselbe Lauf, alle 40 ms beobachtet: 42 ms 4 Knöpfe; 83 ms 4 Knöpfe und „Ergebnis unbekannt. Bitte prüfen.“; 168 ms Anmeldeseite (das Neuladen folgt der Weiterleitung, der Inhalt ist `/login`). Datenbank wieder 7 / 1, also nichts gelöscht, nichts als bestätigt gezeigt. Beobachtung am Rand: Nach dem Neuladen steht die Anmeldeseite unter der **URL `/expired`** (Next folgt der Weiterleitung beim `router.refresh()` ohne die Adresse zu ändern); ein hartes Neuladen ginge auf `/login`. Ich habe es so gelassen (nicht beauftragt, Hook nicht anfassen).
+- **Befund 2 an der echten Komponente** (`sperre.mjs nachrueck`): Die Aktions-Anfrage wird im Browser abgebrochen (Antwort verloren), die Zeile „Detaildaten“ vorher per Dienstzugang gelöscht (so, wie die Aktion es täte), dann Tippen → „Ergebnis unbekannt“ → Neuladen → „Kontrazeptiva“ rückt an dieselbe Stelle → sofort (nächster Frame nach dem Verschwinden) ein Tippen dorthin.
+  - Mit Sperre: Knopf an der Stelle `disabled: true`, **1** Aktions-Anfrage.
+  - **Gegenprobe** (Aufruf `sperren()` beim Nachrücken auskommentiert): `disabled: false`, **2** Aktions-Anfragen, das zweite Tippen kam durch. Danach zurückgesetzt (`git diff` zeigt den Aufruf wieder).
+- **Gegenprobe aus Durchgang 1, Sperre 0** (`sperre.mjs doppel`, echte Rücknahmen, 2. Tippen nach 60 ms, 3. 16 ms nach dem Verschwinden): `NACHLAUF_MS = 0` → Eintrag weg nach 134 ms, danach nur noch „Insights“ und VBG: **zwei** Einträge zurückgenommen. `NACHLAUF_MS = 700` (Endstand) → weg nach 135 ms, übrig „Kontrazeptiva“, „Insights“, VBG: **einer**. Wieder auf 700 gesetzt.
+- **Befund 3**: `render-zyklus.cjs`, fünf Eingaben, Markup vor (HEAD) und nach der Änderung: `cmp` gleich, 20 278 Zeichen. **Gegenprobe**: Beschriftung „Insights“ → „InsightsX“ in `freigabeTexte.ts` → `cmp` verschieden (Zeichen 1125, jetzt 20 302 Zeichen); danach zurückgesetzt (`git diff --stat` zeigt `freigabeTexte.ts` nicht). Grenze wie in Durchgang 1: Markup der Komponente, nicht die Seite im Browser.
+- **Stand des Stacks wiederhergestellt**: Die Skripte tragen gelöschte Zeilen mit denselben Werten (id, created_at) wieder ein. Endstand per `stand.mjs`/Skriptausgabe: `athletin` 3 Freigaben (2 + 1 an die zwei Personen) und VBG 1; 7 Zeilen insgesamt wie am Anfang. Die Abmeldung per `fetch` hat die Sitzungen von `athletin` serverseitig beendet; die Skripte melden neu an.
+- `npx tsc --noEmit` → ohne Ausgabe. `node scripts/check.mjs zugang` → GRUEN, 5 Testskripte (darunter die Schleifenprüfung, die die Komponente erfasst). `… design` → GRUEN, 2. `… zuruecknehmen` → GRUEN, 2 (darunter `test-zyklus-zuruecknehmen-vorher.mjs`, das `CycleAccessManager` nennt). `npx next build` (Dev-Server vorher gestoppt) → grün; `/expired` 1,94 kB, First Load JS 93,6 kB (Durchgang 1: 1,72 kB / 93,4 kB; +0,22 kB), `/training/zyklus` 3,89 kB / 102 kB. Das volle `check.mjs` läuft der Lead.
+- Nicht gefahren: der Leerantwort-Fall auf dem VBG-Knopf (gleicher Codepfad `zuruecknehmen()`), Safari/iPhone, Screenreader.
+
+Questions raised:
+- Soll das Neuladen nach „Ergebnis unbekannt“ hart auf `/login` gehen (`window.location`), damit die Adresse stimmt? Heute zeigt `router.refresh()` die Anmeldeseite unter `/expired`. Vorschlag: nein, solange nichts stört; sonst h-Befund, Größe S, `Files: src/components/cycle/FreigabenZuruecknehmen.tsx`.
+- Beobachtung zur Planlage (c1-4): Der Weg „Abmelden in einem zweiten Tab“ ist durch den Wächter gedeckt; der Device-Schritt dazu muss die Sitzung anders beenden (abgelaufenes Token, anderes Gerät), sonst sieht er den Fehler nie.
+- Datenschutz: Die Skripte lasen nur Zählungen und Kürzel (8 Zeichen) von Kennungen aus der lokalen Demo-Datenbank, kein Gesundheitswert, kein Name; kein Passwort ausgegeben, keine `.env` geöffnet.
+
+Blockers: none
+
+Blocked tool calls: none
+
+Leftovers:
+- Im Worktree geändert: `src/components/cycle/FreigabenZuruecknehmen.tsx`, `src/components/cycle/CycleAccessManager.tsx`. Nichts committet.
+- Von mir erzeugt, ignoriert von git: `.next` (Dev und Build). Dev-Server gestoppt, Port 3111 frei, nichts läuft.
+- Scratch (`…/frontend/`): `repro-leer.mjs`, `sperre.mjs`, `stand.mjs`, `leer-nachher.png`, `sperre-nachrueck-mit-sperre.png`, `sperre-nachrueck-gegenprobe.png`, `sperre-doppel-nachlauf-0.png`, `sperre-doppel-nachlauf-700.png`, `zyklus-vorher-r2.html`, `zyklus-nachher-r2.html`, `zyklus-gegenprobe-r2.html`. `leer-vorher.png`.
