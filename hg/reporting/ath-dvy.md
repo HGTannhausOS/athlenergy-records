@@ -38,6 +38,10 @@ Plan r1: concerns, 5 h, eingearbeitet (Bericht unten).
 not under autopilot
 
 ### CI
+GitHub startet keine Läufe (ath-ruq). Lokaler Ersatz auf 4021a28, Kopf des Zweigs, 29.12.2026:
+- `node scripts/check.mjs` (Europe/Berlin): GRÜN, tsc und 147 Testskripte (832,6 s, vier Worker nebenher).
+- `npx next build` mit Platzhalter-Schlüsseln: Exit 0. Warnung zu `process.version` aus `@supabase/supabase-js` in der Edge-Laufzeit, nicht aus diesem Diff.
+- Der erste volle Lauf war rot, nur `tsc` (Dateien unter `.next/types` nicht gefunden): Der Lead hatte den Build in derselben Kopie gleichzeitig laufen lassen. Einzeln und im zweiten vollen Lauf grün.
 
 ### Documentation
 Commit 4021a28; der Lead hat das Diff gelesen.
