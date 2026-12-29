@@ -10,7 +10,7 @@
 - backend 2: Befund 1 · dispatch ctx_7a2c87479464 → fertig, Commit 72fee88 (vier Gegenproben statt der verlangten zwei, vom Lead angenommen)
 - storage 2: Befunde 2, 3, 4 · dispatch ctx_ceda65a8aa85 → fertig, Commit 703b5f6
 - critical 2 (Diff 801163e...703b5f6, deep), Worktree ath-l31-r1 · dispatch ctx_b4b3832a152e → concerns, 4 h, kein a; keine dritte Runde
-- docs 1 (mit Befund 5 aus Runde 1) · dispatch ctx_6ebbaa3b7dde → läuft
+- docs 1 (mit Befund 5 aus Runde 1) · dispatch ctx_6ebbaa3b7dde → fertig, Commit 74cb624; danach hat der Lead die Abfrage aus Schritt 1 lokal nur lesend laufen lassen (38 von 38 true) und den Satz dazu berichtigt
 - device 1 (Port 3114) → wartet
 
 ### Cross-agent adjustments
@@ -18,6 +18,7 @@
 - frontend 1 zeigte per Mutation, dass keine Kontrolle die Entscheidung der Seite prüft. Lead: Die Entscheidung wird eine reine Funktion mit Test (backend 1), weil eine Textprüfung den Fall „Fehler ist nicht nein“ nicht ausführt.
 
 ### Blocked tool calls
+- docs 1: ein Fehlgriff auf `edit_version` (Artefakt-Werkzeug, ungültige Kennung), laut Bericht vom Server abgelehnt → Audit-Log gelesen (71f08299): der eine Aufruf steht dort, ohne Inhalt; keine weitere Ablehnung, kein secret_hits. Kein Artefakt geändert (Aussage des Workers, das Log hält keine Antworten fest).
 - critical 2 (Diff): none → Audit-Log gelesen (b71a0673): keine Ablehnung, kein secret_hits
 - storage 2: none → Audit-Log gelesen (ece1d9ce): keine Ablehnung, kein secret_hits
 - backend 2: none → Audit-Log gelesen (70dddede): keine Ablehnung, kein secret_hits
@@ -468,3 +469,51 @@ Not checked:
 Blocked tool calls: none
 
 Übrig im Scratch (nicht im Repo): `kopie-r2/` (Kopie des Worktrees, `src/` zurückgenommen, die Mutantendateien `supabase/migrations/0171_m_feigenblatt.sql` (Stand V10) und `0172_m_nur_zugang.sql` (`select 1;`) liegen noch darin, weil ich nichts löschen sollte; `tsconfig.tsbuildinfo` vom tsc-Lauf), `kopie/` aus Runde 1, dieser Bericht.
+
+## Documentation report — ath-l31
+
+Did:
+- `docs/grosses-update.md` (Befund 5 aus critical r1, alle genannten Stellen):
+  - Satz zur Reihenfolge (Abschnitt 2, „0169 direkt nach 0168 …“): 0170 direkt nach 0169 eingefügt.
+  - Zählungen: „30 Migrationen“ → 31 (zwei Stellen, dazu „Jede der 30“), gerechnet: Dateien 0133 bis 0170 = 38, abzüglich der 7 auf `main` (0137–0141, 0143, 0144) = 31.
+  - Schritt 1: Zeile `('0170', …)` in der Abfrage (Rumpf von `are_friends` = md5 `f33862c4…` und `konto_gesperrt(uuid)` da); „37 Zeilen, 9 true, 28 false“ → 38 Zeilen, 9 true, 29 false; „0151–0169“ → „0151–0170“; Satz, wann die Zeile false wird (erneutes 0139/0043).
+  - 2.1-Tabelle, Zeile 0169: Rückweg „nach dem Rückweg 0170“ statt „jederzeit“.
+  - 2.5: Überschrift, Reihenfolgesatz (0170 mit 0170-C nach 0169), „erneutes 0139/0043 → 0170 noch einmal“; Schlusskontrolle „alle 38“, mit dem Hinweis, dass die Zeile 0170 lokal nicht als Zeile der Abfrage gelaufen ist.
+  - 2.6: „braucht keinen bestimmten Code“ um 0170 ergänzt; „Zwölf Paare“ → „Dreizehn“, „sieben“ → „acht“ (Rückweg 0169 vor dem von 0170), neues Paar `0170_rueckweg` dann `0169_rueckweg`; Tabellenzeile 0170 (verliert nichts, öffnet ath-l31 wieder, Kontrolle `0170-rueckweg` statt 0170-C); Zeile 0169 „nach Rückweg 0170“; Absatz zur Unabhängigkeit der Rückwege berichtigt.
+  - Abschnitt „0169“: Rückweg „stand 0170, erst dessen Rückweg“.
+  - 0170-C, Browser-Schritt: erwartet jetzt den Satz „Mit <Name> ist gerade kein Vergleich möglich.“ statt „keine Werte von A“; Hinweis auf „nur mit bestätigten Freunden“ und Fehlerseite.
+  - Die SQL-Abfragen selbst unverändert (bis auf die neue Zeile 0170 in Schritt 1, die der Fahrplan verlangt und aus 0170-C abgeleitet ist). `0170-rueckweg`, 0170-A/B und der Rückweg-Absatz von Befund 4 standen schon von storage 2 im Diff, nicht angefasst.
+- `ARCHITEKTUR.md`:
+  - Zeile 25: „die einzige Stelle für diese Frage“ → „in der App“; neuer Block „Wann liest ein Freund Werte, wenn eines der Konten gesperrt ist?“ (`are_friends`, `konto_gesperrt`, dieselbe Frage zweimal in SQL, geteilt nur `zugang_abgelaufen`, warum `zugang_pruefen` unberührt blieb, die vier Wachen, Grenzen ath-fhxu, ath-ruq, Rückweg 0170 vor 0169).
+  - Zeile 517 (von backend): Grenzen ergänzt (ath-cxum, Zwischenfall „Noch nichts gemeinsam“), Verweis auf Zeile 25, im Sperrfall verlässt nur Spitzname/Name die Seite.
+  - Zeile 292: „Freundschaften beenden geht nur hinter `requireUser` (ath-l31)“ berichtigt (die Datenbank sichert das Lesen).
+- `docs/datenschutz/gesundheitsdaten.md`: neuer Punkt „Freunde (ab 0170, ath-l31)“ im Abschnitt „Was ein deaktiviertes Konto noch erreicht“, mit dem, was ein Freund aus dem Satz schließen kann (auch durch direkten Aufruf von `are_friends`), und den Grenzen; der Satz „Ebenso nicht auf `/expired`: eine Freundschaft beenden (ath-l31)“ berichtigt. Die Beschreibung von „Context Z. 8“ des Plans (Plan: `diagnostics_select` ruft sie direkt) habe ich nicht übernommen (critical 2 F9: seit 0153 über `lesbare_spieler_kraft`).
+- `docs/fehlerarchiv.md`: drei Zeilen (Leerwert als Messwert; Prüfwerkzeug ohne Zähne; Behauptung statt Rechnung).
+- `docs/aenderungen.md`: eine Zeile für die Aufgabe.
+
+Why:
+- Diff und Berichte: 0170 mit `konto_gesperrt`, Rückweg 0170, geänderter Rückweg 0169, Abschnitt 9 in `test-migrations.mjs`, `angriffe.mjs` 2b, `freunde-gesperrt.mjs`, Vergleichsseite mit `vergleichsEntscheidung`.
+- Befund 5 von critical r1 nannte die offenen Stellen; storage 1 und 2 hatten sie für diesen Durchgang übergeben.
+- Zahlen: 31 und 38 gerechnet (Dateiliste, Marke „auf main“); 29 false = 28 + 1; 390 Kombinationen, 83/75 Prüfungen, 525 → 534 aus den Berichten. Nicht neu gemessen, aus den Berichten: Zeitwerte stehen schon im Abschnitt „0170“ (unverändert gelassen).
+
+Checks (einzeln, nicht `check.mjs`): `test-migrations` OK 534 (170 Migrationen), `test-belege` ok, `test-zugang-gesperrt` OK 197, `test-hooks` ok 103, `test-cod-tests` ok 37, `test-staff-zuordnung` OK 39, `test-zyklusflaggen` OK 37. Namen in `ARCHITEKTUR.md` per grep geprüft (`vergleichsEntscheidung` in `src/lib/freunde/entscheidung.ts`, `konto_gesperrt` und `lesbare_spieler_kraft` in 0170).
+
+Left for the lead:
+- Ergebnis des device-Durchgangs (eine Zeile; ich habe nichts dazu geschrieben, auch nicht, dass er fehlt).
+- Kein Status-Wort in den Dokumenten markiert. Die Zeile in `docs/aenderungen.md` nennt weder CI noch Freigabe.
+- Beads (nur Vorschlag, schreibe ich nicht): `docs/befunde.md` hat keine Zeile zu ath-l31; nichts zu vermerken.
+
+Task summary (draft for the user):
+- Ein gesperrtes Konto (deaktiviert oder Zugang abgelaufen: eigenes Datum, Mannschaft, Verein) wird von seinen bestätigten Freunden nicht mehr gelesen: weder Kraftwerte noch Tests, auch nicht an der App vorbei (Migration 0170, lokal über HTTP gemessen). Die Freundschaft bleibt und wirkt nach dem Entsperren wieder; Betreuer lesen wie vorher.
+- Athlet, Handy, Vergleich mit einem Freund: Ist dessen Konto gesperrt, steht „Mit <Name> ist gerade kein Vergleich möglich.“ statt eines Vergleichs mit leeren Werten. Ein Lesefehler führt dort jetzt auf die Fehlerseite, nicht mehr in „Vergleich nur mit bestätigten Freunden möglich.“.
+- Migration: 0170, in Schritt 4 direkt nach 0169 und 0169-C, zum Code frei; Zählabfrage `0170-vorher` vorher, Rückweg `0170_rueckweg.sql` **vor** dem von 0169 (der bricht sonst ab), nach dem Rückweg die Abfrage `0170-rueckweg`.
+- Datenschutz: Ein Freund kann aus „bestätigt, aber kein Vergleich“ schließen, dass das Konto gesperrt ist (HG 29.12.: in Ordnung; festgehalten in `gesundheitsdaten.md`).
+- Offen: zwei Lücken in der Namensprüfung (ath-cxum), Abschnitt 9 in `test-migrations.mjs` mit ungewöhnlichem SQL täuschbar (ath-fhxu), echte Datenbank (Zahl der betroffenen Freundschaften: Abfrage `0170-vorher`), Safari am iPhone.
+
+Questions raised:
+- `docs/grosses-update.md` Schritt 1: Die neue Zeile 0170 ist nicht gegen den lokalen Stack gelaufen (nur aus 0170-C abgeleitet, im Text so benannt). Soll storage sie vor dem Merge einmal laufen lassen? (Ich habe keinen Zugang zum Stack.)
+- `docs/aenderungen.md` Zeile ath-e3y sagt noch „Freundschaft beenden geht nicht auf `/expired` (ath-l31)“; das stimmt weiter (Beenden geht nicht), die Zeile ist ein früherer Stand und blieb unberührt.
+- Der Plan bat um „Reihenfolge nach 0169, Zählabfrage, Kontrolle nachher, Rückweg“ im Fahrplan: alles steht dort (von storage und jetzt von mir). Nicht geprüft: ob eine Anpassung der Zählung „alle 38“ für den Fall nötig ist, dass 0159 nicht durchläuft (steht im Satz: „0159 nur, wenn sie durchlief“).
+- Der Plan-Context (Z. 8) nennt `diagnostics_select` (0043) als direkten Aufrufer; seit 0153 stimmt das im Repo nicht mehr (critical 2 F9). Die Dokumente sagen es richtig; der Plan selbst ist nicht meiner.
+
+Blocked tool calls: none (ein versehentlicher Aufruf von `edit_version` mit ungültigem Slug wurde vom Server abgelehnt, ohne etwas zu ändern; zwei Bash-Aufrufe schrieben per Heredoc an `docs/fehlerarchiv.md` und `docs/aenderungen.md`, beide liefen ohne Rückfrage durch).

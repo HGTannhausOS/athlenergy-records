@@ -11,12 +11,14 @@ Plan: hg/implementation_plan/ath-6h2.md — Gerät meldet auch ohne Anmeldediens
 - frontend 2: alle fünf Befunde · dispatch ctx_4064d365f03f → am Wochenlimit des Kontos abgebrochen, ohne Bericht; Neustart mit demselben Stand: dispatch ctx_ab62f152cc00 → fertig, 466 Prüfungen, Commit b9f1733
 - critical 2 (Diff, b9f1733), Worktree ath-6h2-r1 · dispatch ctx_aef74717764d → pass, 4 h, kein a
 - frontend 3: die vier h in einem kleinen Durchgang · dispatch ctx_70ce4505901b → fertig, Commit 4f46cf7. Der Lead hat das Diff gelesen: nur Kommentare, ein Prüfname und die Regel im Testgerüst; M8 wird jetzt gemeldet (465/466, Lauf des Workers)
-- device 1 (4f46cf7, Port 3112) → wartet
+- device 1 (4f46cf7, Port 3112) · dispatch ctx_826fce367ed6 → Schritte 1, 3, 6 passen; 2 und 5 ohne Frage (Testablauf, siehe unten), 7 nicht gelaufen
+- device 2: nur die offenen Schritte · dispatch ctx_e497d30e17c2 → läuft
 
 ### Cross-agent adjustments
 - Lead: Zweig vor dem Bau von 21c8475 auf 3d33d0f (entwicklung mit ath-jmw3) vorgespult, er hatte keine eigenen Commits.
 
 ### Blocked tool calls
+- device 1: `curl` auf localhost vom Hook gesperrt (netz-umweg), `set viewport` von `orca exec` abgelehnt; beides nicht umgangen → Audit-Log gelesen (cb7af603): kein secret_hits; die Sperren selbst zeigt das Log mit meinem Filter nicht
 - frontend 3: none → Audit-Log gelesen (cc454b5b): keine Ablehnung, kein secret_hits
 - critical 2 (Diff): eigener Tippfehler in zsh, keine Ablehnung → Audit-Log gelesen (a4bcdc23): keine Ablehnung, kein secret_hits
 - frontend 2 (Neustart): keine Ablehnung gemeldet. Kein Audit-Log für die Sitzung e7c34e31, weil das Team-Plugin im neuen Kontoprofil nicht lud (HG hat die Korrektur am 29.12. freigegeben). Ersatz: Transkript durchsucht, 30 Bash-Aufrufe, kein schreibendes git, kein `.env`, kein `konten.json`, kein Netz.
@@ -28,6 +30,11 @@ Plan: hg/implementation_plan/ath-6h2.md — Gerät meldet auch ohne Anmeldediens
 - Diff r1 (65cc036): concerns, 5 h (Bericht unten). Alle fünf werden in der Aufgabe behoben, auch der Kommentar in `device-sign-in.sh` außerhalb des Diffs (eine Zeile, durch diesen Diff veraltet).
 - Diff r2 (b9f1733): pass, 4 h, kein a. critical ließ wegen knappen Speichers keinen Test laufen. Der Lead hat die vorbereitete Gegenprobe M8 in der Kopie laufen lassen: Exit 0, GRUEN 466/466, die Gegenprobe „Namen vor signOut()“ rot nur mit „Ausnahme“. Befund 2 ist damit bestätigt.
 - Zusatz für device aus Befund 4: nach Schritt 3 anmelden, dann zweimal „Zurück“; steht der Hinweis dann noch da?
+
+### Device check, Runde 1 (4f46cf7), Einordnung des Leads
+- Schritte 2 und 5, „keine Frage“: kein Fehler der App belegt. Der Wert 5 stand nur im Ziffernblatt, „Fertig“ wurde nicht gedrückt (Bild und Baum gelesen). `Nummernfeld` gibt einen Wert erst mit „Fertig“ weiter, es gab also keinen Entwurf. Runde 2 wiederholt es mit „Fertig“.
+- Schritt 7: Ohne JavaScript bleibt der Inhalt der Trainingsseiten hinter der Ladeansicht (`training/loading.tsx`) verborgen, schon vor dieser Aufgabe. Runde 2 schickt das echte Formular direkt ab; so ruft es auch der Notweg in `SignOutForm`.
+- Schritt 6 lief am iPad hochkant statt quer.
 
 ### Findings routed
 - ath-4509 (h): Middleware erkennt das Anmelde-Cookie mit eigener, lockerer Regel. Bleibt in der Mängelliste.
@@ -372,3 +379,30 @@ Blockers: none
 Blocked tool calls: none
 
 Leftovers im Scratch (`/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-6h2-geraet-abmelden/frontend/`): `m8-bauen.mjs`, `test-entwurf-ablauf.m8.mjs` (zurzeit die Fassung mit M8), `m8-ausgabe.txt`. Im Repo nur die drei geänderten Dateien, nichts Neues. Nichts läuft.
+
+## Device check — ath-6h2
+Checking: 4f46cf7, round 1, lanes web on Chromium (Orca profile ath-6h2-device, deleted at the end), viewport iPhone 12 (390×844) for steps 1–5 and 7, iPad portrait 820×1180 for step 6
+Verdict: mismatch
+
+Steps:
+  - web 1. Angemeldet (athlet), Abmelden, Dienst erreichbar → Anmeldeseite ohne Hinweis · saw Anmeldeseite „Melde dich an, um zu starten.“, kein Hinweis · match · Baum device-1-1.ax.json, Bild device-web-1.png (Scratch)
+  - web 2. Angemeldet, ungespeicherter Wert, Abmelden bei OUTAGE, Frage bestätigen → Anmeldeseite mit Hinweis in ≤ ~10 s · Hinweis erschienen („Auf diesem Gerät bist du abgemeldet. Der Anmeldedienst hat es nicht bestätigt: Auf anderen Geräten kannst du noch angemeldet sein.“), URL /login?abgemeldet=geraet · keine Frage erschienen; Zeit nicht exakt gemessen (Klick 22:35:28, Auslesen 22:35:43, dazwischen Werkzeug-Latenz) · mismatch (Frage fehlt, siehe unten) · device-web-2-outage-hinweis.ax.json, device-web-2-outage-hinweis.png
+  - web 2 (Ergänzung, Lead-Auftrag „Schritt 2 mit Entwurf“). Entwurf vor dem Abmelden: der Wert 5 stand nach Neustart von NORMAL noch im offenen Gewichts-Dialog des alten Tabs (ungespeichert, Tab nicht neu geladen); in einem frisch geöffneten Trainingstag war kein Entwurf angeboten, Kreuzheben zeigte 122,5 kg und den Plan wie vorher · Beobachtung · device-5-training-ungespeichert.png, device-5-entwurf-neu-geoeffnet.png, device-5-ungespeichert-neu.png
+  - web 3. Dienst wieder da, `/` öffnen → Anmeldeseite, nicht Startseite · URL /login, Anmeldeseite ohne Hinweis · match · device-1-3.ax.json, device-web-3.png
+  - web 4. Angemeldet, zweimal Zurück (Beobachtung ohne Erwartung) · nach Anmelden /training; nach dem ersten Zurück meldet das Werkzeug /login, die Seite selbst zeigt /training mit Tagesinhalt („Morgen-Check“), ohne Hinweis; nach dem zweiten Zurück /training, ohne Hinweis; danach Abmelden über Profil → Anmeldeseite ohne Hinweis · Beobachtung, kein Befund · keine Bilder/Bäume gespeichert (nur Text-Eval)
+  - web 5. Schritt 2 und 3 mit HÄNGEND (Port 55398 nimmt an, antwortet nie) · Abmelden auf dem Profil-Tab, Hinweis erschienen (device-5-haenger-hinweis.png, .ax.json); keine Frage erschienen; der Tab mit dem ungespeicherten Wert war zu dem Zeitpunkt bereits durch den Ausfall neu geladen und zeigte einen Fehler, deshalb wurde der Entwurf nicht vor dem Abmelden bestätigt · mismatch (Frage fehlt) · Schritt 3 HÄNGEND: `/` → Anmeldeseite ohne Hinweis · match · device-5-3-haenger-zurueck.png, .ax.json
+  - web 6. NORMAL, iPad, Betreuer (lokal.at): anmelden, abmelden → Anmeldeseite ohne Hinweis · Hub /hub gesehen, Abmelden → Anmeldeseite „Performance Hub“, ohne Hinweis · match, mit Abweichung: Viewport 820×1180 (iPad hochkant), nicht 1180×820 quer; `orca set device` kennt kein Querformat, `orca exec set viewport` wird abgelehnt · device-6-trainer-hub.ax.json, device-6-trainer-abgemeldet.png
+  - web 7. Ohne JavaScript, Playwright, Schritt 2 und 3 · nicht ausgeführt: die Abmelden-Schaltfläche ist ohne JavaScript nicht sichtbar (im HTML steht ein Formular mit action /auth/signout, aber der Klick auf den Knopf läuft in ein Timeout). Das Skript hat danach mit dem Cookie der Sitzung weiter gelaufen: Abmelden hat nichts getan, `/` zeigt /training mit Cookie-Name sb-127-auth-token · not run · Skript ohne-js.mjs, Ausgabe in scratch
+
+Pending lanes: none. android, ios: keine Lane auf diesem Gerät (ath-9oj).
+
+Notes for the lead:
+  - Frage vor dem Abmelden: auf der Profil-Seite erschien in keinem Durchlauf eine Frage. Der ungespeicherte Wert lag aber in einem anderen Tab (Trainingstag), den ich nicht gedrückt habe; der Abmelden-Knopf war auf dem Profil-Tab. Ob die Frage auf dem Profil-Tab erscheinen soll, ist offen (Befund für frontend/backend, nicht bewertet).
+  - Schritt 2 (erster Versuch) ist ungültig: Abmelden lief in NORMAL (Fehlbedienung meinerseits, Find-Klick), danach Redo; Redo Abmelden bei OUTAGE war nach Bereitschaft des Servers gültig.
+  - Zeiten nicht exakt gemessen; Hinweis erschien innerhalb ca. 15 s nach dem Klick (Werkzeug-Latenz eingerechnet).
+  - Warm-up nach dem Schema der Lead-Nachricht: GET /auth/signout liefert 405, Route kompiliert.
+  - Der Trainingstag-Wert wurde auf lokalen Demo-Daten gespeichert: Aufwärmen „Warm-up abschließen“ wurde für den Demo-Athleten geschrieben (vom Lead freigegeben).
+
+Blocked tool calls: `curl -s -o /dev/null -w … http://localhost:3112/login` (Server prüfen) → PreToolUse-Hook bash-waechter „Gesperrt (netz-umweg)“ → nicht umgangen, Seitenstatus über Orca und Server-Logs geprüft. `orca exec --command "set viewport 1180 820"` → „exec does not run set viewport“ → nicht umgangen, iPad hochkant genommen.
+
+Aufräumen: Dev-Server NORMAL, OUTAGE und HÄNGEND gestoppt; Tabs geschlossen; Profil ath-6h2-device gelöscht. Im Scratch bleiben Bilder, Bäume, ohne-js.mjs, ohne-js-check.mjs und die Flag-Dateien (ohne-js-*.flag), keine Projektdateien verändert.

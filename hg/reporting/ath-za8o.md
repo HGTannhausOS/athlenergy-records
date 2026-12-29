@@ -44,6 +44,7 @@ Runde 1 auf 2f191a3 (iPhone-Ansicht 393 px): match, Schritte 1 bis 5 und 9. Gege
 not under autopilot
 
 ### CI
+GitHub startet keine Läufe (ath-ruq). Ersatz lokal auf 930e20b, 29.12.2026: `check.mjs` GRÜN, tsc und 146 Testskripte (736,0 s); danach `next build` Ausgang 0, Platzhalter-Schlüssel, Europe/Berlin. Nicht gelaufen: der Job `datenbank` (keine Migration in der Aufgabe).
 
 ### Documentation
 Commit 930e20b; der Lead hat das Diff gelesen. Die Grenze „Blatt erst nach dem Wechsel geöffnet“ steht dort noch nicht, sie kommt mit ath-0ntu.
