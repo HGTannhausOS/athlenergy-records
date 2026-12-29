@@ -21,6 +21,7 @@ Plan: ../athlenergy-records/hg/implementation_plan/ath-e3y.md — gesperrte Kont
 - Storage: Probe an die Kontoprüfung anpassen · dispatch ctx_abee9e065dfd → fertig, 226 Prüfungen grün
 - Critical: Behebungen 835047a...249495b · dispatch ctx_096e3d8041a5 → pass, keine Befunde
 - Device: Spur web, neun Schritte, Stand 3b3aa2c · dispatch ctx_3599f459f7e4 → match, Schritte 1 bis 9b
+- Docs: Abschluss, Stand 3b3aa2c · dispatch ctx_fb114efe3cde → fertig, Commit d790249
 
 ### Cross-agent adjustments
 - HG 29.12.2026, Befehl `/team:run-task`: erst bauen, wenn der geprüfte Plan steht; kein Push; CI durch lokale Prüfungen ersetzen.
@@ -70,8 +71,10 @@ Nach den Änderungen vom 29.12. (Stand 249495b, danach nur noch die Probe geänd
 - tsc und alle 145 Testskripte: GRÜN, 612,8 s. Gefahren mit einem Skript des Leads, drei Skripte nebeneinander, gleiche Regel für rot wie `check.mjs`.
 - `npx next build`: Exit 0.
 - `scripts/sicherheit/zuruecknehmen.mjs`: 226 Prüfungen grün (storage 2).
+- Doku-Commit d790249, nur Dateien unter `docs/` und `ARCHITEKTUR.md`: `check.mjs` migrations, belege, zugang grün (Lead), dazu design, zyklusflaggen, staff-zuordnung, cod-tests, hooks (docs 1).
 
 ### Documentation
+docs 1: `ARCHITEKTUR.md`, `docs/grosses-update.md` (Abschnitt ath-e3y mit Abfrage ath-e3y-a), `docs/fehlerarchiv.md` (zwei Zeilen), `docs/aenderungen.md`, `docs/datenschutz/gesundheitsdaten.md`. Lead: im Fahrplan „drei Tabellen“ auf vier berichtigt, eine Planungsnotiz gestrichen; Abfrage lokal gelaufen, siebenmal t. Musternamen der zweiten Fehlerzeile so belassen.
 
 ### Specialist reports
 
@@ -978,3 +981,39 @@ Steps:
 Pending lanes: none. Android, iOS: none (nicht in diesem Pass). Die Frage „ready for step 9b“ (msg_92a95f01505d) blieb zuerst ohne Antwort, der Lead beantwortete sie danach mit „deactivated“ (msg_9ba2c8551417); Ablauf wie in der Brief-Anweisung.
 Blocked tool calls: none. Der Dev-Server (3111) wurde dreimal gestartet und gestoppt; alle Headless-Tabs geschlossen; kein Prozess läuft mehr. Kein Emulator im Lauf.
 Hinweis Scratch: d2-1.png bis d2-9b.png und Baum-Dateien liegen nur in scratch; Schritt 4 und 7 ohne Baum-Datei nachträglich nicht geschrieben (Baum steht im Report).
+
+#### docs 1
+## Documentation report — ath-e3y
+
+Did:
+- `ARCHITEKTUR.md`: neue Zeile in § Zyklus „Wie nimmt ein gesperrtes oder abgelaufenes Konto seine Freigaben zurück?“ (Kern `lib/cycle/zuruecknehmen`, Lader `zuruecknehmenServer`, Aktionen `app/expired/actions`, Komponente, Tests, Probe `scripts/sicherheit/zuruecknehmen.mjs`, `kontoId` nur verglichen, nie Quelle, Grenzen ath-yrj/ath-jmw3/ath-l31). Der Satz „Nicht erfasst … (ath-e3y)“ in Zeile 25 ersetzt durch einen Verweis auf die neue Zeile.
+- `docs/grosses-update.md`: neuer Abschnitt „ath-e3y“ vor „3. Nach dem Update“, keine Migration; Abfrage `ath-e3y-a` (read-only, ohne Platzhalter, 7 Spalten, erwartet siebenmal `t`) als Vermutung für die echte Datenbank formuliert; Schritt B: Probe neben `zugang.mjs`, erwartet 226 Prüfungen (lokal). Der Satz bei 0169, ath-e3y sei „eigene Aufgabe“, berichtigt.
+- `docs/fehlerarchiv.md`: zwei Zeilen. (1) leere Antwort als Bestätigung → „Leerwert als Messwert“, offen app-weit ath-qlq. (2) Aktion für das Konto der Sitzung, Seite zeigt anderes Konto → „Oberfläche mit Sperre verwechselt“ (nächstliegender Name, passt nur ungefähr), offen auf der Zyklus-Seite ath-jmw3.
+- `docs/aenderungen.md`: eine Zeile für die Aufgabe; die beiden älteren Zeilen (ath-wam, ath-7xd) sagten „kann nicht zurücknehmen (ath-e3y)“ und verweisen jetzt auf die neue Zeile.
+- `docs/datenschutz/gesundheitsdaten.md`: Absatz „Widerruf“ neu gefasst (was geht, was nicht, Weg über den Dienstzugang, Fenster für Deaktivierte, Vermutung zu Art. 7 Abs. 3, echte Datenbank ungeprüft). Der Plan nannte `docs/gesundheitsdaten.md`; die Datei liegt unter `docs/datenschutz/`.
+
+Why:
+- Der Diff (`4875223...3b3aa2c`) bringt Kern, Lader, Aktionen, Komponente, drei Testskripte und die Probe, keine Datei unter `supabase/`. Endstand nach den Berichten backend 3, frontend 4, storage 2, critical 4, device 2: Eintrag bleibt als stille Zeile stehen, `kontoId` wird verglichen, 226 Prüfungen der Probe. Funktionsnamen gegen `src` mit `grep "^export"` geprüft, alle vorhanden.
+- Die Abfrage ist gegenüber dem Plan („viermal t“) um drei Lesespalten erweitert, weil der Lader `cycle_access_grants`, `profiles` (Name, Rolle) und `cycle_settings` mit dem Dienstzugang liest; im Fahrplan steht der Grund.
+- Zahlen stammen aus dem Bericht (226, 145 Testskripte, 3600 s); „rund 30 Dateien“ (ath-qlq) ist die Angabe des Leads und im Fehlerarchiv so gekennzeichnet, nicht nachgezählt.
+
+Geprüft: `node scripts/check.mjs belege`, `design`, `migrations`, `zugang-gesperrt`, `zyklusflaggen`, `staff-zuordnung`, `cod-tests`, `hooks` je GRÜN (die Skripte, die `ARCHITEKTUR.md`, Fahrplan, Fehlerarchiv, Änderungen oder Gesundheitsdaten lesen). Kein Code, keine Git-Schreibzugriffe.
+
+Left for the lead:
+- Kein Statuswort markiert. Die Zeile in `aenderungen.md` sagt „Gemessen lokal“ und nennt keinen CI-Lauf, kein „approved“. Die Zahl „145 Testskripte grün“ gilt für Stand 249495b (Bericht, CI-Abschnitt); nach 3b3aa2c nur die Probe geändert.
+- Tasklist: Die Beads ath-qlq, ath-jmw3, ath-yrj, ath-l31 sind im Text genannt, nicht von mir angelegt.
+- `docs/befunde.md`: keine Zeile zu dieser Aufgabe gefunden (B-02 ist ein älterer, erledigter Fall). Nichts nachgetragen.
+
+Task summary (draft for the user):
+- Eine abgelaufene oder deaktivierte Athletin (Sitzung läuft noch) sieht auf „Kein Zugang“ jetzt „Deine Freigaben“: je Person Name und Rolle, je Kategorie ein Knopf „… zurücknehmen“, dazu „Ampelstatus für den VBG-Export“.
+- Nach der Rücknahme bleibt die Zeile still als „… zurückgenommen“ stehen; nichts rückt nach. Ohne Freigaben sieht die Seite aus wie heute; ein Lesefehler wird genannt.
+- Zum Durchklicken: iPhone-Ansicht, Demo-Athletin mit Freigaben, `access_until` auf gestern, anmelden, zurücknehmen, neu laden. Betreuer liest danach nichts mehr (lokal gemessen).
+- Keine Migration. Vor dem großen Update: Abfrage `ath-e3y-a` (Rechte von `service_role`, Vermutung bis du sie gelaufen bist) und die Probe `zuruecknehmen.mjs`.
+- Offen, wartet auf dich: deaktiviert ohne Sitzung kann nicht zurücknehmen (ath-yrj), Zyklus-Seite wirkt nach Kontowechsel für das falsche Konto (ath-jmw3), Freundschaft beenden (ath-l31), leere Antwort app-weit (ath-qlq).
+- Nicht gemessen: echtes iPhone mit Safari, Bildschirmleser, echte Datenbank, GitHub-Lauf. Ob Art. 7 Abs. 3 DSGVO genau dies verlangt, ist Vermutung.
+
+Questions raised:
+- Fehlerarchiv, Zeile 2: Passt „Oberfläche mit Sperre verwechselt“ oder soll ein neuer Musternamen (etwa „Seite und Sitzung gehen auseinander“) her? Ich habe den vorhandenen genommen.
+- Plan nannte `docs/gesundheitsdaten.md`, vorhanden ist `docs/datenschutz/gesundheitsdaten.md`; dort geändert.
+
+Blocked tool calls: none
