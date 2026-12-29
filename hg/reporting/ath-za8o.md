@@ -9,12 +9,13 @@ Plan: hg/implementation_plan/ath-za8o.md — Morgen-Check lehnt bei fremdem Kont
 - backend 1: Abschnitt „Backend“ · dispatch ctx_fdb987040374 · worktree ath-za8o-morgen-check-konto → fertig, 622 Prüfungen, Commit 97f77a1
 - frontend 1: Abschnitt „Frontend“ · dispatch ctx_09ddc8ba3e82 · dieselbe Worktree → fertig, Commit d7cad0d
 - critical 1 (Diff, d7cad0d): dispatch ctx_509b589ed171 · worktree ath-za8o-r1 → pass, 2 h
-- backend 2: zwei Prüfungen im Testskript → wartet auf einen freien Platz
+- backend 2: zwei Prüfungen im Testskript · dispatch ctx_f6b9dd1a60c0 → fertig, 676 Prüfungen, Commit 2f191a3; auch Zustand, Memo und Callback bleiben geprüft (Lead)
 - device 1 (d7cad0d, Port 3115, Worktree ath-za8o-r1) → wartet; Konten: A demo_charlotte.frei69, B demo_katharina.gruber71, Gegenprobe auf 3d33d0f mit demo_sophie.ziegler72 und demo_lina.vogt70
 
 ### Cross-agent adjustments
 
 ### Blocked tool calls
+- backend 2: none → Audit-Log gelesen (4d544cf3): keine Ablehnung, kein secret_hits
 - critical 1 (Diff): none → Audit-Log gelesen (8991ad4f): keine Ablehnung, kein secret_hits. Eine Erlaubnisfrage in seinem Terminal hat HG beantwortet.
 - frontend 1: none; `next lint` hat im Repo keine Konfiguration → Audit-Log gelesen (9cf5949f): keine Ablehnung, kein secret_hits
 - critical 1 (Plan): none → Audit-Log gelesen (a4574345): keine Ablehnung, kein secret_hits
@@ -187,3 +188,75 @@ Evidence:
   - **Repo unberührt**: `git -C <worktree> diff --exit-code` → keine Ausgabe, Exitcode 0. `git -C <worktree> status --untracked-files=all` → `On branch review/ath-za8o-r1` / `nothing to commit, working tree clean`.
 Not checked: `next build` und das ganze `check.mjs` (Brief; frontend hat `next build` gemeldet). Das Aussehen der Absage auf Seite und Blatt, ob Next nach einem Kontowechsel `router.refresh` wirklich mit neuem `key` neu einhängt (zur Laufzeit, nur gelesen), Safari/bfcache (device). Die echte Datenbank und die Abfrage auf falsch abgelegte Symptome (HG). Die Doku-Zeilen (`ARCHITEKTUR.md` u. a.) gehören zum Doku-Durchgang. `docs/fehlerarchiv.md` nicht Zeile für Zeile, nur die Familien oben.
 Blocked tool calls: none. (`git show … --output=<datei>` hat eine leere Datei geschrieben und den Text auf stdout ausgegeben. Das war keine Ablehnung; danach habe ich mit `>` in dieselbe Scratch-Datei umgeleitet.) Liegen geblieben im Scratch, nicht gelöscht: `/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-za8o-r1/critical/kopie/` (Kopie samt Symlink `node_modules` und `scripts/test-konto-alt.mjs`).
+
+## Backend report — ath-za8o (Pass 2)
+Did:
+- Nur `scripts/test-konto-der-seite.mjs` (+193/−9 laut `git diff --stat`). Kein Produktcode.
+- **Befund 1, Teil D2** (neu, nach dem bisherigen Teil D): Textprüfung am Quelltext ohne Kommentare.
+  - (a) `MorgenCheck.tsx` hat genau ein `export default`. Dessen Körper (bis zur `}` am Zeilenanfang, Leerraum zusammengezogen) ist genau `return <MorgenCheckInhalt key={p.kontoId} {...p} />;`.
+  - (b) `MorgenCheckInhalt` wird nicht exportiert (`export … MorgenCheckInhalt`, `export { … }`). Über alle `.ts`/`.tsx` unter `src` (rekursiv) steht es genau einmal als JSX, nämlich `MorgenCheck.tsx: <MorgenCheckInhalt key={p.kontoId} {...p} />`. Der Name kommt dort genau zweimal vor (Definition und dieser Einbau), damit auch `createElement(MorgenCheckInhalt…)` oder eine Weitergabe als Wert auffällt.
+  - (c) In `MorgenCheck.tsx` und `CycleFields.tsx` steht `kontoId` in keinem Aufruf von `useRef`, `useState`, `useReducer`, `useMemo`, `useCallback`, `useEffect`, `useLayoutEffect`, `useInsertionEffect`, `useContext` oder `createContext`. Geprüft wird jeweils von der Zeile des Aufrufs bis zu seiner schließenden Klammer, Typargumente werden übersprungen; `const kontoId = useContext(…)` fällt so auch auf. Dazu in keinem `.current = …` und in keinem `.Provider`. Den Brief („Ref, Kontext, Effekt“) habe ich um Zustand, Memo und Callback erweitert, weil diese die Kennung genauso einfrieren. Begründung unter Why.
+  - Ein Kommentar über D2 sagt, dass das eine Textprüfung ist, und zählt auf, was sie nicht sieht. Ob React zur Laufzeit neu einhängt und Next die neuen Props liefert: das sieht nur device. Ebenso wenig eine Kennung unter anderem Namen (`const id = p.kontoId; useRef(id)`, beim Entpacken umbenannt, `profile.id` über eine andere Prop), einen Mantel außerhalb, Zustand in anderen Kindern oder im Browser-Speicher. Klammern in Zeichenketten zählt sie nur grob.
+  - 12 Gegenproben D2, jede muss **genau** an ihren Prüfungen rot werden (Vergleich der ganzen Rot-Liste, nicht nur „enthält“). Gegenproben auf `MorgenCheck.tsx`:
+    - key entfernt → (a), (b JSX)
+    - key aus anderer Prop → (a), (b JSX)
+    - Mantel aufgelöst, der Körper ist wieder der Standardexport → (a), (b JSX), (b Name)
+    - zweiter Einbau ohne key in derselben Datei → (b JSX), (b Name)
+    - zweiter Einbau ohne key in einer anderen Datei unter `src` (nur als Ersatztext, nichts angelegt) → (b JSX), (b Name)
+    - `MorgenCheckInhalt` exportiert → (b Export)
+    - `useRef<string>(p.kontoId)` → (c Hook)
+    - `useRef("")` + `.current = p.kontoId` → (c current)
+    - `useState(p.kontoId)` → (c Hook)
+    - Zurücksetzen per `useEffect(…, [p.kontoId])` → (c Hook)
+    - `<KontoKontext.Provider value={p.kontoId}>` um den Einbau → (a), (c Provider)
+
+    Die zwölfte auf `CycleFields.tsx`: `kontoId` aus `useContext` statt aus den Props → CycleFields (c Hook).
+- **Befund 2, Teil B2** (neu, in `alles()`, also auch in jedem Lauf der G-Gegenproben): je ein Fall für `saveTagescheckin mit Zyklus` und `saveHrv`. Richtige Kennung (SIE). In `monitoring_config` ist nur die Spalte der Aktion aus (`wellness_enabled: false` bzw. `hrv_enabled: false`), die andere bleibt an. Vier Prüfungen je Fall:
+  - Absage mit dem Satz, wörtlich aus `schalter.ts` übernommen („Der Wellness-Check ist für deine Mannschaft nicht aktiviert.“ / „Die HRV-Erfassung ist für deine Mannschaft nicht aktiviert.“);
+  - das Protokoll der Attrappe ist genau `[{ dienst, monitoring_config, select }]`, also nur der Schalter gelesen und nichts geschrieben;
+  - „beide Konten unverändert“: `anteil(SIE)`, `anteil(ANDERE)` und die ganze Welt gleich der Ausgangswelt;
+  - nicht neu geladen.
+
+  Dazu `lauf(f, k, ich, welt = WELT)`: die Welt ist wählbar, der Standard bleibt unverändert.
+- **Gegenprobe M2** (in G): je Aktion `if (sperre)` → `if (sperre && false)` innerhalb der Funktion. Pflicht: rot an den vier Prüfungen „Schalter aus“ dieser Aktion. Neu ist die Prüfung „rot an nichts sonst“ (Feld `genau` an GEGENPROBEN; die alten Gegenproben bleiben bei „enthält“).
+- Kopfkommentar: B2, D2 und die M2-Gegenprobe ergänzt. Der Satz zu dem, was der Test nicht sieht, nennt jetzt D2 statt „nur critical“.
+
+Why:
+- Befund 1: Das `key` war nur durch Lesen belegt (Konventionen D: „A control that holds only because a reviewer reconstructed it is not a control“). Ein Test, der JSX rendert, geht in den Skripten nicht (kein JSX-Compiler). Also bleibt nur der Text. Er wird bei den zwei Auslösern aus dem Review rot (Mantel vereinfacht, zweiter Einbau ohne key), und heute wurde gar nichts rot.
+- Rot-Liste **genau** statt „enthält“: So zeigt jede Gegenprobe, welche Prüfung sie fängt, und keine Prüfung schlägt nebenbei an (Konventionen C: „A red result does not certify which assertion caught it“).
+- (c) um `useState`/`useMemo`/`useCallback` erweitert: Ziel des Plans ist „`kontoId` nur aus den Props desselben Zeichnens“, und `useState(p.kontoId)` verletzt das genau wie eine Ref. Heute kommt keiner dieser Aufrufe mit `kontoId` vor. Ein künftiger, berechtigter `useCallback` mit `p.kontoId` würde rot, und dann muss jemand entscheiden. Wenn der Lead nur den Umfang aus dem Brief will, reicht es, `State|Reducer|Memo|Callback` aus `HOOK` zu streichen; die Gegenprobe „Zustand eingefroren“ fällt dann mit weg.
+- Befund 2: Nur die Spalte der Aktion auszuschalten fängt auch eine Aktion, die die falsche Spalte liest. Den Satz habe ich wörtlich übernommen und nicht über `verfahrenSperre(null, …)` erzeugt: Die Erwartung soll nicht vom Prüfling kommen. Ändert jemand den Text in `schalter.ts`, wird der Test rot, und das soll so sein (sichtbarer Text).
+- `saveTagescheckin` mit Zyklus statt ohne, weil der Fall in sechs Tabellen schreiben würde. Der Fall ohne Zyklus durchläuft denselben Schalter-Zweig vor jeder Verzweigung nach `zyklus` (`tages-actions.ts:98-101`).
+
+Evidence:
+- `ZEIGE=1 node scripts/test-konto-der-seite.mjs` (Worktree) → `OK – 676 Pruefungen gruen` (vorher 622 laut critical). Differenz 54, nachgerechnet:
+  - D2: 1 (a) + 1 (b Export) + 2 (b JSX, b Name) + 2 Dateien × 3 (c) = 10;
+  - B2: 2 × 4 = 8;
+  - M2: 2 × (Anker + 4 + „nichts sonst“) = 12;
+  - D2-Gegenproben: 12 × (Anker + genau) = 24.
+
+  Die `ZEIGE`-Zeilen der neuen Gegenproben im Wortlaut:
+  - M2 saveTagescheckin rot (4): die vier „saveTagescheckin mit Zyklus Schalter aus: …“;
+  - M2 saveHrv rot (4): die vier „saveHrv Schalter aus: …“;
+  - D2 wie unter Did aufgelistet (z. B. „key entfernt“ rot (2): (a) | (b) genau einmal als JSX, mit key).
+- Mutanten am **echten Text** in einer Kopie (`/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-za8o-morgen-check-konto/backend/kopie`: `src` und `scripts` kopiert, `node_modules` als Symlink), je eine Mutante pro Lauf, nacheinander:
+  - M2 in `hrv/actions.ts` (`if (sperre && false)`) → `7 von 670 Pruefungen fehlgeschlagen`. Rot an den vier Verhaltensprüfungen:
+    - „saveHrv Schalter aus: Absage …“ (erhalten `{"ok":true,"message":"HRV gespeichert. Danke!"}`);
+    - „… nur der Schalter gelesen, nichts geschrieben“ (erhalten zusätzlich `{nutzer, hrv_entries, upsert}`);
+    - „… beide Konten unverändert“ (neue Zeile `neu-1` für SIE, `entry_date 2026-12-29`);
+    - „… nicht neu geladen“ (erhalten `["/training","/training/hrv"]`).
+
+    Dazu die zwei Textanker der Gegenproben „S saveHrv“ und „M2 saveHrv“ (Stelle nicht mehr im Text, erwartbar) und „M2 saveTagescheckin: rot an nichts sonst“, weil in diesem Lauf die Basisdatei selbst verdorben ist. Die Mutante wird also an den Verhaltensprüfungen rot, nicht nur am Anker (Befund 2 erledigt).
+  - `key` entfernt in `MorgenCheck.tsx` → `14 von 672 Pruefungen fehlgeschlagen`. Im Hauptlauf rot an (a) (erhalten `return <MorgenCheckInhalt {...p} />;`) und an (b) „genau einmal als JSX, mit key“. Die übrigen 12 Treffer sind D2-Gegenproben, deren Basis in diesem Lauf verdorben ist: 4 Textanker nicht gefunden, 8 mit zusätzlichem Rot an (a) und (b JSX).
+  - Kopie danach zurückgesetzt (mit Edit); `diff -r -q src <kopie>/src` → keine Ausgabe.
+- `node scripts/check.mjs konto-der-seite` → `GRUEN – tsc und 1 Testskripte (4.8 s)`.
+- `git status --short` → nur ` M scripts/test-konto-der-seite.mjs`.
+- Nicht gelaufen (Brief): das ganze `check.mjs`, `next build`, Datenbank, Stack, App.
+
+Questions raised:
+- Keine an den Lead. Zur Entscheidung des Leads: Soll (c) beim Umfang aus dem Brief bleiben (Ref, Kontext, Effekt)? Ich habe zusätzlich Zustand, Memo und Callback geprüft (Why).
+- Beobachtung ohne Befund: Die Meldung „beide Konten unverändert“ druckt bei Rot die ganze Welt, mehrere KB. Das ist dieselbe Form wie bei den vorhandenen Prüfungen, also nicht geändert.
+
+Blockers: none
+
+Blocked tool calls: none. Liegen geblieben im Scratch, nicht gelöscht: `/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-za8o-morgen-check-konto/backend/kopie/` (Kopie von `src` und `scripts` samt Symlink `node_modules`, zurückgesetzt).
