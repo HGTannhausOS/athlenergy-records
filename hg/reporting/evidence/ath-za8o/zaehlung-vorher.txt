@@ -1,0 +1,4 @@
+demo_charlotte.frei69    {"wellness_entries":92,"hrv_entries":25,"cycle_checkins":19,"cycle_custom_symptoms":0,"cycle_checkin_symptoms":15,"cycle_bleeding_items":0}
+demo_katharina.gruber71  {"wellness_entries":91,"hrv_entries":24,"cycle_checkins":19,"cycle_custom_symptoms":0,"cycle_checkin_symptoms":16,"cycle_bleeding_items":0}
+demo_sophie.ziegler72    {"wellness_entries":91,"hrv_entries":24,"cycle_checkins":20,"cycle_custom_symptoms":0,"cycle_checkin_symptoms":18,"cycle_bleeding_items":0}
+demo_lina.vogt70         {"wellness_entries":91,"hrv_entries":28,"cycle_checkins":20,"cycle_custom_symptoms":0,"cycle_checkin_symptoms":17,"cycle_bleeding_items":0}

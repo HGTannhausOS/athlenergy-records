@@ -1,0 +1,154 @@
+url: http://localhost:3115/training/wellness (sheet over /training, tab 1, opened as A; tab 2 signed in as B)
+step: 5, Tageswerte in the sheet (Schlafqualität changed to 3), Speichern, weiter zu HRV → refusal in the sheet
+- dialog "Morgen-Check"
+  - button "Schließen" [ref=e388]
+  - generic
+    - button "Schließen" [ref=e389]
+    - heading "Morgen-Check" [level=1, ref=e390]
+    - generic "4 von 4 beantwortet"
+      - StaticText "4"
+      - StaticText "von 4"
+    - paragraph
+      - StaticText "Schritt 1 von 2 · danach HRV"
+    - paragraph
+      - StaticText "Heute schon erfasst – du kannst ändern."
+    - generic
+      - group "Schlafqualität"
+        - Legend
+          - StaticText "Schlafqualität"
+        - radiogroup "Schlafqualität, 1 sehr gut bis 7 sehr schlecht"
+          - radio "1, sehr gut" [checked=false, ref=e418]
+            - StaticText "1"
+          - radio "2" [checked=false, ref=e419]
+          - radio "3" [checked=true, ref=e420]
+          - radio "4" [checked=false, ref=e421]
+          - radio "5" [checked=false, ref=e422]
+          - radio "6" [checked=false, ref=e423]
+          - radio "7, sehr schlecht" [checked=false, ref=e424]
+            - StaticText "7"
+        - StaticText "1 · "
+        - StaticText "sehr gut"
+        - StaticText "7 · "
+        - StaticText "sehr schlecht"
+      - group "Ermüdung"
+        - Legend
+          - StaticText "Ermüdung"
+        - radiogroup "Ermüdung, 1 topfit bis 7 sehr erschöpft"
+          - radio "1, topfit" [checked=false, ref=e425]
+            - StaticText "1"
+          - radio "2" [checked=true, ref=e426]
+          - radio "3" [checked=false, ref=e427]
+          - radio "4" [checked=false, ref=e428]
+          - radio "5" [checked=false, ref=e429]
+          - radio "6" [checked=false, ref=e430]
+          - radio "7, sehr erschöpft" [checked=false, ref=e431]
+            - StaticText "7"
+        - StaticText "1 · "
+        - StaticText "topfit"
+        - StaticText "7 · "
+        - StaticText "sehr erschöpft"
+      - group "Muskelkater"
+        - Legend
+          - StaticText "Muskelkater"
+        - radiogroup "Muskelkater, 1 keiner bis 7 sehr stark"
+          - radio "1, keiner" [checked=false, ref=e432]
+            - StaticText "1"
+          - radio "2" [checked=true, ref=e433]
+          - radio "3" [checked=false, ref=e434]
+          - radio "4" [checked=false, ref=e435]
+          - radio "5" [checked=false, ref=e436]
+          - radio "6" [checked=false, ref=e437]
+          - radio "7, sehr stark" [checked=false, ref=e438]
+            - StaticText "7"
+        - StaticText "1 · "
+        - StaticText "keiner"
+        - StaticText "7 · "
+        - StaticText "sehr stark"
+      - group "Stress"
+        - Legend
+          - StaticText "Stress"
+        - radiogroup "Stress, 1 sehr entspannt bis 7 sehr gestresst"
+          - radio "1, sehr entspannt" [checked=false, ref=e439]
+            - StaticText "1"
+          - radio "2" [checked=true, ref=e440]
+          - radio "3" [checked=false, ref=e441]
+          - radio "4" [checked=false, ref=e442]
+          - radio "5" [checked=false, ref=e443]
+          - radio "6" [checked=false, ref=e444]
+          - radio "7, sehr gestresst" [checked=false, ref=e445]
+            - StaticText "7"
+        - StaticText "1 · "
+        - StaticText "sehr entspannt"
+        - StaticText "7 · "
+        - StaticText "sehr gestresst"
+      - generic
+        - paragraph
+          - StaticText "Menstruation heute?"
+        - button "Ja" [ref=e398]
+        - button "Nein" [ref=e399]
+        - combobox "Produkt" [expanded=false, ref=e400]: Binde
+          - MenuListPopup
+            - option "Binde" [selected, ref=e449]
+            - option "Tampon" [ref=e450]
+            - option "Menstruationstasse" [ref=e451]
+        - combobox "Größe" [expanded=false, ref=e401]: Regular
+          - MenuListPopup
+            - option "Light" [ref=e452]
+            - option "Regular" [selected, ref=e453]
+            - option "Ultra" [ref=e454]
+        - StaticText "Tagesmenge:"
+        - StaticText "6 ml"
+        - button "wenig" [ref=e446]
+          - StaticText "wenig"
+        - button "mittel 1" [ref=e402]
+          - StaticText "mittel"
+          - StaticText "1"
+        - button "mittel verringern" [ref=e403]
+          - StaticText "−"
+        - button "voll" [ref=e447]
+          - StaticText "voll"
+        - button "andere Größe am selben Tag" [ref=e404]
+        - StaticText "1"
+        - StaticText " Stück heute"
+        - button "▸ ohne Piktogramm: Stärke 1–4" [ref=e448]
+          - StaticText "▸ ohne Piktogramm: Stärke 1–4"
+      - generic
+        - paragraph
+          - StaticText "Symptome"
+        - paragraph
+          - StaticText "Wähle Zutreffendes und gib an, wie sehr es die Leistung beeinflusst – nicht, wie unangenehm es war."
+        - button "Unterleibskrämpfe" [ref=e475]
+          - StaticText "Unterleibskrämpfe"
+        - button "Kopfschmerzen" [ref=e476]
+          - StaticText "Kopfschmerzen"
+        - button "Rückenschmerzen" [ref=e477]
+          - StaticText "Rückenschmerzen"
+        - button "Brustspannen" [ref=e478]
+          - StaticText "Brustspannen"
+        - button "Blähungen" [ref=e479]
+          - StaticText "Blähungen"
+        - button "Stimmungsschwankungen" [ref=e480]
+          - StaticText "Stimmungsschwankungen"
+        - button "Müdigkeit/Energielosigkeit" [ref=e481]
+          - StaticText "Müdigkeit/Energielosigkeit"
+        - button "Schlafstörungen" [ref=e482]
+          - StaticText "Schlafstörungen"
+        - button "Konzentrationsprobleme" [ref=e483]
+          - StaticText "Konzentrationsprobleme"
+        - button "Wassereinlagerungen" [ref=e484]
+          - StaticText "Wassereinlagerungen"
+        - textbox "Eigenes Symptom hinzufügen …" [ref=e415]
+        - button "+" [disabled, ref=e416]
+        - group
+          - DisclosureTriangle "Was die vier Stufen bedeuten" [expanded=false]
+            - StaticText "Was die vier Stufen bedeuten"
+      - generic
+        - LabelText
+          - StaticText "Notiz zum Zyklus (optional)"
+        - textbox "z. B. besonders starke Krämpfe morgens …" [ref=e417]
+      - button "Stimmung, Notiz optional ＋" [expanded=false, ref=e397]
+        - StaticText "Stimmung, Notiz"
+        - StaticText "optional ＋"
+    - alert
+      - StaticText "Inzwischen ist ein anderes Konto angemeldet, nichts wurde geändert."
+    - button "Speichern, weiter zu HRV" [ref=e392]

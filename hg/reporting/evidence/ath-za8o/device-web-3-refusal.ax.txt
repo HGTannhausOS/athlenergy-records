@@ -1,0 +1,33 @@
+url: http://localhost:3115/training/wellness (tab 1, A's HRV step, not reloaded; tab 2 signed in as B)
+step: 3, RMSSD 45 entered in tab 1 → Speichern → refusal
+- main
+  - heading "HRV" [level=1, ref=e183]
+  - paragraph
+    - StaticText "Schritt 2 von 2"
+  - LabelText
+    - textbox "RMSSD in Millisekunden" [ref=e321]: 45
+      - StaticText "45"
+    - StaticText "ms"
+  - LabelText
+    - textbox "Ruhepuls" [ref=e322]
+    - StaticText "Puls"
+  - textbox "App oder Gerät" [ref=e318]
+  - StaticText "RMSSD aus deiner Mess-App, morgens nach dem Aufwachen. Puls und Gerät sind freiwillig."
+  - alert
+    - StaticText "Inzwischen ist ein anderes Konto angemeldet, nichts wurde geändert."
+  - button "Speichern" [ref=e185]
+  - button "← Tageswerte" [ref=e319]
+  - button "Heute nicht gemessen" [ref=e320]
+- navigation "Bereiche" [ref=e182]
+  - list
+    - listitem [level=1]
+      - link "Start" [ref=e229]
+    - listitem [level=1]
+      - link "Leistung" [ref=e230]
+    - listitem [level=1]
+      - link "Zyklus" [ref=e231]
+    - listitem [level=1]
+      - link "Freunde" [ref=e232]
+    - listitem [level=1]
+      - link "Profil" [ref=e233]
+- alert

@@ -11,7 +11,9 @@ Plan: hg/implementation_plan/ath-9t7.md — Akte sagt „nicht freigegeben“ st
 - backend 2: Befunde 1, 2, 4, 5 · dispatch ctx_799f8cf75cd3 → fertig, 56 Prüfungen, Commit a67474b
 - frontend 2: Befunde 2 und 3 in der Karte · dispatch ctx_0e25e2e7c11b → fertig, Commit 5d346a3, test-design rot (492 statt 491)
 - frontend 3: Plakette „freigegeben“ nur einmal im Code · dispatch ctx_4a293903a7e9 → fertig, Commit 61188c5, design wieder grün
-- critical 2 (Diff, 61188c5), Worktree ath-9t7-r1 · dispatch ctx_1912d4b59090 → läuft, wartet seit dem Neustart auf eine Erlaubnis von HG
+- critical 2 (Diff, 61188c5), Worktree ath-9t7-r1 · dispatch ctx_1912d4b59090 → approve, 3 h, kein a
+- backend 3: Befunde 1 und 2 (nur Testskript) → wartet; Prüfung danach durch den Lead (Rundengrenze)
+- device 1 (Port 3113) → wartet, mit einem Zusatzschritt für Befund 3: Athletin mit Zeile in den Zyklus-Einstellungen ohne Verhütungsangabe → „Kontrazeptiva: keine Angabe“
 
 ### Cross-agent adjustments
 - Lead: Zweig vor dem Bau von 21c8475 auf 3d33d0f (entwicklung mit ath-jmw3) vorgespult, er hatte keine eigenen Commits.
@@ -19,6 +21,7 @@ Plan: hg/implementation_plan/ath-9t7.md — Akte sagt „nicht freigegeben“ st
 - Lead zu Befund 2: `contraceptive_use = null` heißt in der Karte „keine Angabe“ statt „Nein“ (sichtbare Änderung, HG am 29.12. angesagt). Zu Befund 3: Ist die Verhütung nicht lesbar und sind die Tage nicht freigegeben, steht nur der neutrale Satz.
 
 ### Blocked tool calls
+- critical 2 (Diff): none. Kein Audit-Log für die Sitzung 95bf250a, weil sie ohne Team-Plugin lief. Ersatz: Transkript durchsucht, 39 Aufrufe, geschrieben nur der Bericht, kein schreibendes git, kein `.env`, kein Netz. Das Skill `team:critical` war nicht geladen, der Bericht folgt der Form aus Runde 1.
 - frontend 3: none → Audit-Log gelesen (5a2a8c9c): keine Ablehnung, kein secret_hits
 - frontend 2: none → Audit-Log gelesen (4e5882d8): keine Ablehnung, kein secret_hits. Seine Aussage, das rote test-design habe nichts mit der Aufgabe zu tun, stimmt nicht: entwicklung ist grün mit 491, der Zweig hat eine Stelle entfernt und zwei hinzugefügt (vom Lead nachgemessen).
 - backend 2: none → Audit-Log gelesen (f3de8611): keine Ablehnung, kein secret_hits
@@ -29,6 +32,7 @@ Plan: hg/implementation_plan/ath-9t7.md — Akte sagt „nicht freigegeben“ st
 ### Review
 - Diff r1 (0b2eaa0): concerns, 5 h (Bericht unten). Alle werden in der Aufgabe behoben (backend 2, frontend 2).
 - Zählabfrage zu Befund 2 (`null_mit_freigabe`), von HG am 29.12.2026 an der echten Datenbank ausgeführt: 0. Der Befund bleibt Klasse h.
+- Diff r2 (61188c5): approve, 3 h. Befunde 1 und 2 behebt backend 3; Befund 3 deckt ein Schritt im Gerätetest.
 
 ### Findings routed
 
@@ -404,3 +408,84 @@ Blockers: none
 Blocked tool calls: none
 
 Leftovers: neu im Scratch `karte-markup.cjs`, `markup-vorher.txt`, `markup-nachher.txt`. Im Worktree nur `M src/components/cycle/CycleDetailCard.tsx`, ungestaged, nicht committet (Commit ist Sache des Leads).
+
+## Critical review — ath-9t7 (Runde 2)
+Reviewing: Diff Runde 2 `git diff 0b2eaa0..task/ath-9t7-akte-nicht-freigegeben` (Commits a67474b, 5d346a3, 61188c5), HEAD = 61188c5a7c5657e91a255af55d435c8ac7ecb7a8 (= `task/ath-9t7-akte-nicht-freigegeben`), Tiefe standard, Runde 2. Die ganze Aufgabe ist `entwicklung...` mit Merge-Basis 3d33d0f.
+Verdict: approve
+
+Kurz: Alle fünf Befunde aus Runde 1 sind geschlossen, und kein Fix hat einen Befund der Klasse a geöffnet. Bei Betreuern wird ein leeres `contraceptive_use` nirgends mehr zu „Nein“, weder im Lader noch in der Karte. Die Karte zeigt bei Verhütung „nicht lesbar“ und Tagen „nicht freigegeben“ nur noch den neutralen Satz. Die anderen 19 Zustände geben dasselbe Markup aus wie in Runde 1, Zeichen für Zeichen. Offen bleiben drei Befunde der Klasse h, alle zur Robustheit der Prüfungen; sie blockieren nach der Regel für Runde 2 nicht.
+
+### Befunde aus Runde 1
+
+1. **Reihenfolge „Regel nein“ vor „Tage nicht lesbar“: geschlossen, die Klasse auch.** Zwei neue B-Fälle und eine Gegenprobe (M5 wörtlich) halten sie fest. Ob das nur die eine Schreibweise abdeckt, habe ich mit zwei eigenen Formen derselben Vertauschung geprüft: N1 (`if (!darf && !checkins.error)`) und N2 (Tage-Fehler vor Regel-null und Regel-nein). Beide machen genau die zwei neuen B-Fälle rot (Exit 1).
+2. **`contraceptive_use = null` als „Nein“: geschlossen, im Lader und in der Karte.** Der Lader liefert `typeof … === "boolean" ? … : null` (cycleFlagsServer.ts:262–263), und der Typ ist `use: boolean | null` (:150). Gelesen wird `contraceptive.use` nur in `CycleDetailCard.tsx:58` über `kontrazeptivaText`, das per grep über `src` gesucht ist. Dort heißt `null` „keine Angabe“, `false` „Nein“ und `true` „Ja“. Die Klasse habe ich mit eigenen Mutanten geprüft: N3 (`?? false`) macht A13 rot, N4 (`|| null`, also Nein → leer) macht A12 rot, N5 (Art verloren) macht A10 und A11 rot. Für die Karte gibt es keinen Test, dazu Befund 3 unten. HGs Zählabfrage an der echten Datenbank ergab 0, der Befund bleibt also h.
+3. **Wortlaut bei Verhütung nicht lesbar und Tagen nicht freigegeben: geschlossen.** Das zeigt der Render-Vergleich unten. Bei `not_granted × unreadable` steht jetzt nur „Zyklusdaten konnten gerade nicht geladen werden.“, ohne Plakette und ohne „nicht freigegeben“. Der Satz sagt nichts über eine Freigabe oder über Einträge.
+4. **Protokoll „Wurf“ und Regelfehler: geschlossen wie beauftragt.** `oderNull` schreibt jetzt „Fehler“ (:195). E4 hält fest, dass ein Regelfehler protokolliert wird, und die Gegenprobe M10 steht im Test. Die Begründung, warum kein Code durchgeht, stimmt mit `selectIn` überein (wirft `Error("<tabelle>: <meldung>")`). Die Klasse ist nur teilweise geschlossen, siehe Befund 1 unten.
+5. **`budget.json` `summe`: geschlossen.** Die neue Zahl stimmt, siehe Evidence. Was dazu bleibt: `test-ladezeit.mjs` prüft `summe` weiter nicht. backend hat das als Kandidaten für das Ledger genannt, ich führe es nicht erneut als Befund.
+
+Findings:
+  - scripts/test-zyklus-akte.mjs:334–356 (Abschnitt E) — Problem: Die Klasse von M10 ist nur an den drei Aufrufstellen geschlossen, die jetzt einen E-Fall haben: Tage (E1), `selectIn` (E2) und Regel (E4). Drei weitere `zyklusFehler`-Aufrufe kann man streichen, ohne dass etwas rot wird: N6 `cycle_settings` (:252), N7 Regel „ohne Wert“ (:277) und N8 `cycle_custom_symptoms` (:359), jeweils Exit 0 mit `OK – 56 Pruefungen gruen`. Dasselbe gilt für N11: Ein Wurf in `antwort` wird statt „Wurf“ als „ohne Code“ protokolliert, auch das bleibt grün. · Trigger: Jemand streicht beim Umbau eine dieser Zeilen. Dann fehlt bei einem Verhütungsfehler oder einer Regel ohne Wert die Protokollzeile. Die Karte zeigt weiter richtig „nicht lesbar“, es fehlt nur die Spur zur Diagnose. · Fix: Den E-Fall über alle Quellen ziehen, wie Abschnitt B es schon tut: je Tabelle und Regel „fehler“ → `… <teil> XX000`, Regel ohne Wert → `… cycle_can_see ohne Wert`, Wurf in `antwort` → `… <teil> Wurf`. · Owner: backend · Class: h — es geht nur darum, wie gut sich ein Fehler diagnostizieren lässt; was der Betreuer sieht, bleibt richtig · In diff: yes
+  - scripts/test-zyklus-akte.mjs:509–510 — Problem: Die Listenform von `rot` hat Zähne für eine Prüfung, die grün bleibt (L1, Exit 1), und für einen vertippten Namen (L2, Exit 1). Eine **leere** Liste `rot: []` besteht aber immer: `[[]].flat()` ist `[]`, also ist `gruen` leer. L3 lief mit Exit 0 und `OK – 56`. Heute hat keine Gegenprobe eine leere Liste. · Trigger: Eine künftige Gegenprobe mit `rot: []` oder mit einer Liste, die ein Filter leer macht, ist eine Gegenprobe, die nicht scheitern kann (Satz 4). · Fix: `const namen = [g.rot].flat(); if (namen.length === 0) { fail++; … "keine Prüfung genannt" }`. · Owner: backend · Class: h — kein heutiger Fall, eine Lücke im Werkzeug · In diff: yes
+  - src/components/cycle/CycleDetailCard.tsx:12–21, 42–43 — Problem: Die zwei Regeln der Karte aus Runde 2 hält kein Test fest: `null` → „keine Angabe“ und die Wahl des neutralen Satzes (`nurNeutralerSatz`). Die Testskripte kompilieren kein JSX. Der `never`-Wächter fängt nur einen vierten Zustand im Typ. Wird `kontrazeptivaText` wieder zu `use ? … : "Nein"`, bleiben `tsc` und `check.mjs` grün. Device sieht „keine Angabe“ auch nicht, denn keine Athletin in den Schritten 1–5 des Plans hat `contraceptive_use = null`. Der Plan verlässt sich für „nicht lesbar“ ausdrücklich aufs Lesen (Zeile 63). Für „keine Angabe“ gilt das jetzt auch, nur steht es nirgends. · Trigger: Ein späterer Umbau der Karte führt das „Nein“ für eine Athletin mit offener Einrichtung zurück, und keine Prüfung schlägt an. · Fix: Eins von beidem, der Lead entscheidet. (a) Die Zuordnung „Zustand → Sätze“ aus der Komponente in eine `.ts`-Datei ziehen, etwa `cycleDetailSaetze(detail)`, und die 24 Kombinationen in `test-zyklus-akte.mjs` prüfen (Skill `neue-regel`). (b) Device bekommt einen Schritt mit einer Demo-Athletin mit offener Einrichtung, Verhütungs-Freigabe und Zeile in `cycle_settings` → „Kontrazeptiva: keine Angabe“. · Owner: frontend (a) bzw. Lead/device (b) · Class: h — heute ist die Karte richtig (Render-Vergleich unten), es fehlt eine Prüfung, die eine Rückkehr des Fehlers fängt · In diff: yes
+
+Class closed: Die Klassen von M5 (Reihenfolge der Entscheidungen) und M12 (leere Verhütungsangabe im Lader, alle drei Werte) sind geschlossen: Andere Formen derselben Mutation werden rot (N1–N5). Die Klasse von M10 (jede Fehlerquelle protokolliert) ist nur an 3 von 6 Aufrufstellen geschlossen (Befund 1).
+
+Evidence:
+- **Karte, alter gegen neuer Stand, alle 24 Zustände.** `karte/render.cjs` (Scratch) übersetzt `CycleDetailCard.tsx` aus 0b2eaa0 (`karte/alt.tsx`) und aus HEAD (`karte/neu.tsx`) mit dem TypeScript des Worktrees. Es rendert beide mit `react-dom/server` für 4 Tage-Zustände × 6 Verhütungs-Zustände und vergleicht das volle Markup. Die Werte sind erfunden, es gibt keine Datenbank und keine Seite. Ergebnis (Exit 0): `gleich 19, anders 5, zusammen 24`. Die fünf Abweichungen sind genau die angesagten:
+  - 4 × Verhütung `use: null` (Tage nicht freigegeben, leer, mit Einträgen, nicht lesbar): `Kontrazeptiva: Nein` → `Kontrazeptiva: keine Angabe`, sonst gleich.
+  - `nicht × fehler`: alt `Die Verhütungsangabe konnte gerade nicht geladen werden.|Zyklustage sind für dich nicht freigegeben.` → neu nur `Zyklusdaten konnten gerade nicht geladen werden.`, ohne Plakette.
+  - Unverändert ist unter anderem `fehler × fehler` (nur der neutrale Satz, wie in Runde 1) und `leer/mit × fehler` (Plakette im Kopf, Verhütungssatz, Tage). Das stimmt mit der Tabelle von frontend 2 überein.
+  - Der Vergleich kann scheitern, denn er hat die fünf Abweichungen gefunden.
+- **Der Weg von `use` vom Lader zur Karte:** `CycleDetailContraceptive.visible.use: boolean | null` (:150) → Lader :262–263 → einziger Leser `CycleDetailCard.tsx:58` → `kontrazeptivaText` (`null` → „keine Angabe“). Andere Leser von `contraceptive_use` in `src` (grep) sind Seiten der Athletin, der VBG-Export (`?? null`) und die Ampel-Rechnungen über `isHormonalContraception`. Keiner davon schreibt „Nein“ für Betreuer (siehe Not checked zur Ampel).
+- **Mutanten auf einer Kopie**, einzeln nacheinander. Runner: `mutanten-r2.mjs` (Scratch). Vorher habe ich `kopie/src` und `kopie/scripts` mit `rsync --delete` auf den Worktree gezogen und mit `diff -rq` geprüft, dass sie gleich sind. Gelesen habe ich die roten Prüfungen in A bis E, nicht nur den Exitcode:
+  - N0 Kontrolle → Exit 0, `OK – 56 Pruefungen gruen (davon 16 Gegenproben)`
+  - N1 `if (!darf && !checkins.error)` → Exit 1, rot: beide „B Regel nein, tage fehler …“
+  - N2 Tage-Fehler vor Regel-null → Exit 1, rot: beide „B Regel nein, tage fehler …“
+  - N3 `c.contraceptive_use ?? false` → Exit 1, rot: A13
+  - N4 `c.contraceptive_use || null` → Exit 1, rot: A12
+  - N5 `type: null` → Exit 1, rot: A10, A11
+  - **N6 Log `cycle_settings` gestrichen → Exit 0, nichts rot**
+  - **N7 Log „ohne Wert“ gestrichen → Exit 0, nichts rot**
+  - **N8 Log `cycle_custom_symptoms` gestrichen → Exit 0, nichts rot**
+  - N9 Log in `oderNull` gestrichen → Exit 1, rot: beide E2
+  - N10 Log `cycle_checkins` gestrichen → Exit 1, rot: E1
+  - **N11 Wurf in `antwort` ohne Code → Exit 0, nichts rot**
+  - Die F-Zeilen unter N1–N4 sind Gegenproben, deren Ersetzungstext in der Mutante nicht mehr vorkommt. Sie zählen nicht als Beleg.
+  - Nach dem Lauf ist die Quelle der Kopie wieder gleich dem Worktree (`diff -q`).
+- **Listenform der Gegenproben:** `liste-zaehne.mjs` (Scratch) ändert nur die M5-Gegenprobe in der Kopie des Tests:
+  - L1, A1 zusätzlich verlangt (bleibt unter M5 grün) → Exit 1, `FAIL F. … „A1 …“ bleibt grün`
+  - L2, Name vertippt → Exit 1
+  - **L3, `rot: []` → Exit 0, `OK – 56`** (Befund 2)
+  - Der Test der Kopie ist danach wieder gleich dem Worktree (`diff -q`).
+  - Daraus folgt auch: Alle 16 genannten Namen existieren in `PRUEFUNGEN`, sonst wäre der echte Lauf rot.
+- **Zählung im Test:** 40 Prüfungen und 16 Gegenproben = 56. Runde 1 hatte 33 Prüfungen; dazu kommen A11–A13 (3), zwei B-Fälle, das zweite E2 und E4 (1 + 1): 33 + 3 + 2 + 2 = 40. Gegenproben 12 + 4 = 16.
+- **`budget.json`**, mit Node aus `git show <ref>:scripts/ladezeit/budget.json` gerechnet (88 Seiten, Summe der Seitenzeilen):
+
+  | Stand | gerechnet | gespeichert |
+  |---|---|---|
+  | `entwicklung` (3d33d0f) | 275/743/336 | 274/741/336 |
+  | 0b2eaa0 | 275/745/332 | 274/741/336 |
+  | HEAD | 275/745/332 | **275/745/332** |
+
+  Die neue `summe` stimmt. Sie war auf `entwicklung` schon um +1 Runde und +2 Abfragen veraltet, wie backend 2 sagt. Die Seitenzeilen der Akten habe ich mit `analysiereSeite` aus `scripts/ladezeit/zaehle.mjs` gegen den Quelltext neu gezählt: `/admin/akte/[playerId]` und `/physio/akte/[playerId]` je `{"runden":3,"abfragen":37,"ohneRiegel":25}`, gleich wie im Budget. Gegenüber `entwicklung` sind das je +1 Abfrage und −2 ohne Riegel, in der Summe +2 und −4. `zaehle.mjs` hat keine eigene Ausgabe (Bibliothek, Exit 0 ohne Text), deshalb habe ich die Funktion direkt gerufen.
+- `npx tsc --noEmit` → keine Ausgabe, Exit 0.
+- `node scripts/check.mjs zyklus` → `GRUEN – tsc und 4 Testskripte (24.2 s)`, Exit 0 (in einem zweiten Lauf ohne Pipe gelesen).
+- `node scripts/check.mjs design` → `GRUEN – tsc und 2 Testskripte (23.3 s)`, Exit 0. Die Ratsche ist damit nach frontend 3 wieder auf der Basis.
+- `node scripts/test-zyklus-akte.mjs` in der Kopie (= HEAD) → `OK – 56 Pruefungen gruen (davon 16 Gegenproben)`, Exit 0.
+- Gesundheitsdaten: Durch Runde 2 kommt nichts Neues heraus. „keine Angabe“ behauptet weniger als „Nein“. Der neutrale Satz verrät weder Freigabe noch Einträge noch, ob die Athletin den Zyklus nutzt. Ins Protokoll kommen weiter nur Teil und Code bzw. „Fehler“, „Wurf“ oder „ohne Code“, nie eine Meldung, Kennung oder ein Wert (`zyklusFehler`, :160–163, unverändert; E1 und die Gegenprobe „Kennung ins Protokoll“ sind grün).
+- ASCII-Anführung in deutschem Text: Die hinzugefügten Zeilen habe ich per grep nach `„…"` durchsucht. Es gab 1 Treffer, `scripts/test-zyklus-akte.mjs:513`, und der ist JS-Code (`„${gruen.join("“, „")}“`); die deutsche Anführung schließt richtig mit „““. Kein Befund.
+- Repo unberührt: `git diff --exit-code` → Exit 0. `git status --short --untracked-files=all` → leer. HEAD = 61188c5a7c5657e91a255af55d435c8ac7ecb7a8.
+
+Not checked:
+- App, Datenbank, Stack (laut Auftrag). Aussehen der Karte (device); ich habe nur Text und Markup gerendert.
+- Der volle `check.mjs` und `next build` (laut Auftrag; frontend 3 meldet den Build grün).
+- Die Ampel (`getStaffCycleFlag`, `lib/cycle/freigabeServer.ts`) behandelt `contraceptive_use = null` über `isHormonalContraception(null, …) = false` als „nicht hormonell“ und zeigt dann eine Ampel. Das ist kein „Nein“ als Text und liegt außerhalb des Diffs. Dieselbe Behandlung gilt, wenn es gar keine Zeile gibt, also ist es eine Regel und kein Ersatzwert in einer Anzeige. Nicht weiter geprüft und nicht als Befund geführt; falls der Lead es aufnehmen will, wäre es eine Frage an HG zur Domänenregel.
+- `getStaffCycleFlag`, `getEligibleCycleStaff` und die Auswertungen (unverändert, eigener Befund laut Plan).
+- Statistik: keine Kennzahl im Diff.
+- Das Skill `team:critical` ließ sich in dieser Sitzung nicht laden: Das Plugin `team` ist hier nicht geladen (Marketplace nicht verfügbar). Geladen sind `athlenergy-critical` und `datenschutz`. Die Form des Berichts folgt Runde 1.
+
+Blocked tool calls: none
+
+Zurückgelassen (Scratch, nicht im Repo): `kopie/` (`src` und `scripts` jetzt auf Stand 61188c5, node_modules als Link), `mutanten-r2.mjs`, `liste-zaehne.mjs`, `karte/` (`alt.tsx`, `neu.tsx`, `render.cjs`), dieser Bericht. Aus Runde 1 unverändert `critical-1.md` und `mutanten.mjs`. Im System-Temp-Ordner die Gegenproben-Dateien, die `test-zyklus-akte.mjs` bei jedem Lauf schreibt (`zyklus-akte-*`): 1 Lauf direkt, 15 aus dem Mutanten-Runner (N0–N11, Ersetzung griff überall), 3 aus `liste-zaehne.mjs`, dazu die Läufe in `check.mjs zyklus`. Im Session-Scratchpad die leere `zaehle.txt`.
+
+Vorschlag für den Tracker (der Lead schreibt): ein Befund-Bead `class:h` für Befund 1 und 2 zusammen (`Files: scripts/test-zyklus-akte.mjs`, Owner backend, S) und einer für Befund 3 (`Files: src/components/cycle/CycleDetailCard.tsx`, Lösung a oder b nach Wahl des Leads). Keiner blockiert Gate B.

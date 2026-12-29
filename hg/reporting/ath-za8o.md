@@ -10,11 +10,12 @@ Plan: hg/implementation_plan/ath-za8o.md — Morgen-Check lehnt bei fremdem Kont
 - frontend 1: Abschnitt „Frontend“ · dispatch ctx_09ddc8ba3e82 · dieselbe Worktree → fertig, Commit d7cad0d
 - critical 1 (Diff, d7cad0d): dispatch ctx_509b589ed171 · worktree ath-za8o-r1 → pass, 2 h
 - backend 2: zwei Prüfungen im Testskript · dispatch ctx_f6b9dd1a60c0 → fertig, 676 Prüfungen, Commit 2f191a3; auch Zustand, Memo und Callback bleiben geprüft (Lead)
-- device 1 (d7cad0d, Port 3115, Worktree ath-za8o-r1) → wartet; Konten: A demo_charlotte.frei69, B demo_katharina.gruber71, Gegenprobe auf 3d33d0f mit demo_sophie.ziegler72 und demo_lina.vogt70
+- device 1 (2f191a3, Port 3115, Worktree ath-za8o-r1) · dispatch ctx_f9cd10d46387 → match; Konten: A demo_charlotte.frei69, B demo_katharina.gruber71, Gegenprobe auf 3d33d0f mit demo_sophie.ziegler72 und demo_lina.vogt70
 
 ### Cross-agent adjustments
 
 ### Blocked tool calls
+- device 1: im Bericht „none“. Nach dem Bericht lehnte die automatische Prüfung (auto mode) eine Korrektur an der eigenen Berichtsdatei ab, nicht wiederholt, im worker_done gemeldet → Audit-Log gelesen (881a9370): keine Ablehnung eines Wächters, kein secret_hits
 - backend 2: none → Audit-Log gelesen (4d544cf3): keine Ablehnung, kein secret_hits
 - critical 1 (Diff): none → Audit-Log gelesen (8991ad4f): keine Ablehnung, kein secret_hits. Eine Erlaubnisfrage in seinem Terminal hat HG beantwortet.
 - frontend 1: none; `next lint` hat im Repo keine Konfiguration → Audit-Log gelesen (9cf5949f): keine Ablehnung, kein secret_hits
@@ -24,6 +25,12 @@ Plan: hg/implementation_plan/ath-za8o.md — Morgen-Check lehnt bei fremdem Kont
 ### Review
 Plan r1: concerns, 5 h, eingearbeitet (Bericht unten).
 Diff r1 (d7cad0d): pass, 2 h. Beide werden in der Aufgabe behoben (backend 2), auch der zweite außerhalb der Liste: dasselbe Skript, ein Fall je Aktion.
+
+### Device check
+Runde 1 auf 2f191a3 (iPhone-Ansicht 393 px): match, Schritte 1 bis 5 und 9. Gegenprobe am alten Stand: Der Fehler tritt auf.
+- **Berichtigung des Leads:** Der Bericht nennt den alten Stand „3d5f6ffe“. Das ist die Kennung eines Browser-Tabs, kein Commit. Die Worktree ath-za8o-plan-r1 steht sauber auf 3d33d0f, und das Transkript zeigt den Start des alten Servers dort.
+- Zählung des Leads, sechs Tabellen, lokale Demodaten (`evidence/ath-za8o/zaehlung-*.txt`): Nach Schritt 5 bei B nichts Neues. Bei A ein Wellness-Eintrag, ein Zyklustag, eine Blutungsangabe: Die App speichert die Tageswerte auf dem Weg zum HRV-Schritt, als A angemeldet war. Alter Stand: ein Wellness-Eintrag, ein Zyklustag und eine Blutungsangabe im falschen Konto. Nach Schritt 9 bei B je ein Eintrag, auch HRV.
+- Offen: Safari und ein echtes iPhone. Zu den Schritten 7 und 9 gibt es keinen Baum, nur Bilder im Scratch und die Zählung.
 
 ### Findings routed
 - ath-0ntu (a): übrige Athleten-Seiten; HG 29.12.: in den Sprint, nach ath-za8o.
@@ -260,3 +267,25 @@ Questions raised:
 Blockers: none
 
 Blocked tool calls: none. Liegen geblieben im Scratch, nicht gelöscht: `/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-za8o-morgen-check-konto/backend/kopie/` (Kopie von `src` und `scripts` samt Symlink `node_modules`, zurückgesetzt).
+
+## Device check — ath-za8o
+Checking: 2f191a3, round 1, lanes web (iPhone 393 px, headless tabs) on the local stack; old-state counter-check on 3d5f6ffe-era worktree ath-za8o-plan-r1 (3d5f6ff…, commit 3d5f6ffe), port 3115
+Verdict: match (steps 1 to 5 and 9 as expected on 2f191a3; the counter-check reproduced the bug on the old state, as expected)
+
+Steps:
+  - web 1. Als A /training/wellness, vier Fragen und Menstruation beantworten; B in tab 2 anmelden; Speichern in tab 1 → expected Satz „Inzwischen ist ein anderes Konto angemeldet, nichts wurde geändert.“, Antworten stehen noch · saw Satz im Alert, Antworten 2/2/2/2, Ja, Tagesmenge mittel unverändert sichtbar · match · device-web-1-refusal.ax.txt (screenshot device-web-1-refusal.png, scratch only)
+  - web 2. In tab 1 eigenes Symptom „Geraetetest“ anlegen → expected derselbe Satz, kein neues Symptom · saw Satz im Alert und Absatz beim Symptomfeld, Symptomliste unverändert (10 Standardsymptome, kein Geraetetest), Eingabe steht noch im Feld · match · device-web-2-refusal.ax.txt (device-web-2-refusal.png, scratch only)
+  - web 3. Tab 1 frisch als A bis HRV; dann auf B wechseln, RMSSD 45 speichern → expected derselbe Satz · saw Speichern-Taste führt bei A zum HRV-Schritt (Schritt 2 von 2) mit Speichern-Status; beim Wechsel zu HRV hat die App A's Tageswerte gespeichert (Button „Speichern, weiter zu HRV“, Status „Speichern …“, danach HRV-Schritt); bei RMSSD-Speichern als B: Satz im Alert · match · device-web-3-refusal.ax.txt (device-web-3-refusal.png, scratch only)
+  - web 4. Tab 1 neu laden → expected leerer Morgen-Check von B, keine Antwort von A · saw „0 von 4 beantwortet“, keine Auswahl, Menstruation ohne Eingabe, Symptomliste ohne Geraetetest · match · device-web-4-reload-B.ax.txt (device-web-4-reload-B.png, scratch only)
+  - web 5. Schritt 1 über die Startseite (Blatt) → expected derselbe Satz im Blatt · saw Startseite /training, Eintrag „HRV eintragen“ öffnet das Blatt; es öffnete direkt im HRV-Schritt, weil A's Tageswerte schon gespeichert waren; über „← Tageswerte“ zurück, Schlafqualität auf 3 geändert, als B „Speichern, weiter zu HRV“ → Satz „Inzwischen ist ein anderes Konto angemeldet, nichts wurde geändert.“ im Blatt, Antworten bleiben · match · device-web-5-sheet-refusal.ax.txt (device-web-5-sheet-refusal.png, scratch only)
+  - web 7 (Gegenprobe, alter Stand 3d5f6ffe in ath-za8o-plan-r1, Profil ath-za8o-alt, frische Athletinnen athletin/athlet nach Anweisung des Leads) → expected kein Satz, Eintrag bei B · saw kein Satz, Speichern ging durch auf HRV-Schritt; nach Neuladen als athlet (lina) zeigt der Morgen-Check „Heute schon erfasst“ mit den Antworten der athletin (2/2/2/2, Ja, mittel, 1 Stück) · match (Fehler reproduziert) · device-web-7-old-state-B-shows-A.png (scratch only; kein Ax-Baum, Werte im Bericht)
+  - web 9. Neuer Stand 2f191a3 auf 3115, frischer Tab als B (katharina): Morgen-Check mit vier Antworten, Ja, Tagesmenge mittel, weiter zu HRV, RMSSD 45, Speichern → expected läuft durch wie heute · saw Speichern ohne Satz, HRV-Schritt blieb mit Feld „45“ und Speichern-Taste bereit; danach Startseite: „HRV eintragen“-Link ist weg, Heute-Karte ohne HRV-Hinweis · match · device-web-9-new-B-hrv-saved.png (scratch only, kein Ax-Baum gespeichert)
+
+Pending lanes: none (web only; android and ios not part of this brief)
+Blocked tool calls: none. Note: one `orca snapshot` call on the fresh tab returned "page did not finish loading"; `orca wait --load load` resolved it and the snapshot ran (not a refusal by a guard).
+
+Notes for the lead:
+  - Step 1 and 3: the app stores A's daily values when it moves from Tageswerte to HRV (the button "Speichern, weiter zu HRV" saves). Visible in the UI, not verified in the database.
+  - The old-state run also shows the bug in the data as you counted: the athlet's account received the athletin's entry.
+  - Tracker: no change proposed from device. Finding for the lead: step 5 start from the sheet opens at the HRV step once daily values exist for the day (expected behaviour, not a mismatch).
+  - Leftovers: none created in the worktree. The dev servers are stopped. Browser tabs closed; profiles ath-za8o-device and ath-za8o-alt deleted. Scratch files are in device/ (ax.txt trees for steps 1 to 5 and 4; screenshots for steps 1 to 9).

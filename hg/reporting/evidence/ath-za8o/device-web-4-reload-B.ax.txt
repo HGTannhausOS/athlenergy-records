@@ -1,0 +1,133 @@
+url: http://localhost:3115/training/wellness (tab 1 reloaded, now as B)
+step: 4, reload tab 1 → empty Morgen-Check of B, no answer of A
+- main
+  - heading "Morgen-Check" [level=1, ref=e324]
+  - generic "0 von 4 beantwortet"
+    - StaticText "0"
+    - StaticText "von 4"
+  - paragraph
+    - StaticText "Schritt 1 von 2 · danach HRV"
+  - group "Schlafqualität"
+    - Legend
+      - StaticText "Schlafqualität"
+    - radiogroup "Schlafqualität, 1 sehr gut bis 7 sehr schlecht"
+      - radio "1, sehr gut" [checked=false, ref=e342]
+        - StaticText "1"
+      - radio "2" [checked=false, ref=e343]
+      - radio "3" [checked=false, ref=e344]
+      - radio "4" [checked=false, ref=e345]
+      - radio "5" [checked=false, ref=e346]
+      - radio "6" [checked=false, ref=e347]
+      - radio "7, sehr schlecht" [checked=false, ref=e348]
+        - StaticText "7"
+    - StaticText "1 · "
+    - StaticText "sehr gut"
+    - StaticText "7 · "
+    - StaticText "sehr schlecht"
+  - group "Ermüdung"
+    - Legend
+      - StaticText "Ermüdung"
+    - radiogroup "Ermüdung, 1 topfit bis 7 sehr erschöpft"
+      - radio "1, topfit" [checked=false, ref=e349]
+        - StaticText "1"
+      - radio "2" [checked=false, ref=e350]
+      - radio "3" [checked=false, ref=e351]
+      - radio "4" [checked=false, ref=e352]
+      - radio "5" [checked=false, ref=e353]
+      - radio "6" [checked=false, ref=e354]
+      - radio "7, sehr erschöpft" [checked=false, ref=e355]
+        - StaticText "7"
+    - StaticText "1 · "
+    - StaticText "topfit"
+    - StaticText "7 · "
+    - StaticText "sehr erschöpft"
+  - group "Muskelkater"
+    - Legend
+      - StaticText "Muskelkater"
+    - radiogroup "Muskelkater, 1 keiner bis 7 sehr stark"
+      - radio "1, keiner" [checked=false, ref=e356]
+        - StaticText "1"
+      - radio "2" [checked=false, ref=e357]
+      - radio "3" [checked=false, ref=e358]
+      - radio "4" [checked=false, ref=e359]
+      - radio "5" [checked=false, ref=e360]
+      - radio "6" [checked=false, ref=e361]
+      - radio "7, sehr stark" [checked=false, ref=e362]
+        - StaticText "7"
+    - StaticText "1 · "
+    - StaticText "keiner"
+    - StaticText "7 · "
+    - StaticText "sehr stark"
+  - group "Stress"
+    - Legend
+      - StaticText "Stress"
+    - radiogroup "Stress, 1 sehr entspannt bis 7 sehr gestresst"
+      - radio "1, sehr entspannt" [checked=false, ref=e363]
+        - StaticText "1"
+      - radio "2" [checked=false, ref=e364]
+      - radio "3" [checked=false, ref=e365]
+      - radio "4" [checked=false, ref=e366]
+      - radio "5" [checked=false, ref=e367]
+      - radio "6" [checked=false, ref=e368]
+      - radio "7, sehr gestresst" [checked=false, ref=e369]
+        - StaticText "7"
+    - StaticText "1 · "
+    - StaticText "sehr entspannt"
+    - StaticText "7 · "
+    - StaticText "sehr gestresst"
+  - generic
+    - paragraph
+      - StaticText "Menstruation heute?"
+    - button "Ja" [ref=e327]
+    - button "Nein" [ref=e328]
+  - generic
+    - paragraph
+      - StaticText "Symptome"
+    - paragraph
+      - StaticText "Wähle Zutreffendes und gib an, wie sehr es dieLeistung beeinflusst – nicht, wie unangenehm es war."
+    - button "Unterleibskrämpfe" [ref=e329]
+      - StaticText "Unterleibskrämpfe"
+    - button "Kopfschmerzen" [ref=e330]
+      - StaticText "Kopfschmerzen"
+    - button "Rückenschmerzen" [ref=e331]
+      - StaticText "Rückenschmerzen"
+    - button "Brustspannen" [ref=e332]
+      - StaticText "Brustspannen"
+    - button "Blähungen" [ref=e333]
+      - StaticText "Blähungen"
+    - button "Stimmungsschwankungen" [ref=e334]
+      - StaticText "Stimmungsschwankungen"
+    - button "Müdigkeit/Energielosigkeit" [ref=e335]
+      - StaticText "Müdigkeit/Energielosigkeit"
+    - button "Schlafstörungen" [ref=e336]
+      - StaticText "Schlafstörungen"
+    - button "Konzentrationsprobleme" [ref=e337]
+      - StaticText "Konzentrationsprobleme"
+    - button "Wassereinlagerungen" [ref=e338]
+      - StaticText "Wassereinlagerungen"
+    - textbox "Eigenes Symptom hinzufügen …" [ref=e339]
+    - button "+" [disabled, ref=e340]
+    - group
+      - DisclosureTriangle "Was die vier Stufen bedeuten" [expanded=false]
+        - StaticText "Was die vier Stufen bedeuten"
+  - generic
+    - LabelText
+      - StaticText "Notiz zum Zyklus (optional)"
+    - textbox "z. B. besonders starke Krämpfe morgens …" [ref=e341]
+  - button "Stimmung, Notiz optional ＋" [expanded=false, ref=e325]
+    - StaticText "Stimmung, Notiz"
+    - StaticText "optional ＋"
+  - button "Es fehlt: 4 von 4 Fragen, Menstruation" [disabled, ref=e326]
+- navigation "Bereiche" [ref=e323]
+  - list
+    - listitem [level=1]
+      - link "Start" [ref=e370]
+    - listitem [level=1]
+      - link "Leistung" [ref=e371]
+    - listitem [level=1]
+      - link "Zyklus" [ref=e372]
+    - listitem [level=1]
+      - link "Freunde" [ref=e373]
+    - listitem [level=1]
+      - link "Profil" [ref=e374]
+- alert

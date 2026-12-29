@@ -10,12 +10,14 @@ Plan: hg/implementation_plan/ath-6h2.md — Gerät meldet auch ohne Anmeldediens
 - critical 1 (Diff, 65cc036): dispatch ctx_6e74df606a52 · worktree ath-6h2-r1 → concerns, 5 h, kein a
 - frontend 2: alle fünf Befunde · dispatch ctx_4064d365f03f → am Wochenlimit des Kontos abgebrochen, ohne Bericht; Neustart mit demselben Stand: dispatch ctx_ab62f152cc00 → fertig, 466 Prüfungen, Commit b9f1733
 - critical 2 (Diff, b9f1733), Worktree ath-6h2-r1 · dispatch ctx_aef74717764d → pass, 4 h, kein a
-- frontend 3: die vier h in einem kleinen Durchgang → wartet auf einen freien Platz; Prüfung danach durch den Lead (Rundengrenze)
+- frontend 3: die vier h in einem kleinen Durchgang · dispatch ctx_70ce4505901b → fertig, Commit 4f46cf7. Der Lead hat das Diff gelesen: nur Kommentare, ein Prüfname und die Regel im Testgerüst; M8 wird jetzt gemeldet (465/466, Lauf des Workers)
+- device 1 (4f46cf7, Port 3112) → wartet
 
 ### Cross-agent adjustments
 - Lead: Zweig vor dem Bau von 21c8475 auf 3d33d0f (entwicklung mit ath-jmw3) vorgespult, er hatte keine eigenen Commits.
 
 ### Blocked tool calls
+- frontend 3: none → Audit-Log gelesen (cc454b5b): keine Ablehnung, kein secret_hits
 - critical 2 (Diff): eigener Tippfehler in zsh, keine Ablehnung → Audit-Log gelesen (a4bcdc23): keine Ablehnung, kein secret_hits
 - frontend 2 (Neustart): keine Ablehnung gemeldet. Kein Audit-Log für die Sitzung e7c34e31, weil das Team-Plugin im neuen Kontoprofil nicht lud (HG hat die Korrektur am 29.12. freigegeben). Ersatz: Transkript durchsucht, 30 Bash-Aufrufe, kein schreibendes git, kein `.env`, kein `konten.json`, kein Netz.
 - critical 1 (Diff): `git archive` in eine Datei im Scratch vom Wächter `critical-readonly` abgelehnt, nicht wiederholt → Audit-Log gelesen (ff48a71f): genau diese eine Ablehnung, kein secret_hits. Folge: Wie der alte Test auf M1 reagiert hätte, ist nicht gemessen.
@@ -340,3 +342,33 @@ Blocked tool calls:
 - Sonst keine Ablehnung. Die Testläufe habe ich nicht verweigert bekommen, sondern wegen der Speicherregel selbst ausgelassen (siehe Not checked).
 
 Leftovers (Scratch, vom Lead zu übernehmen oder zu verwerfen): `/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-6h2-r1/critical/kopie2/` ist eine Kopie von b9f1733 ohne `.git`, `.next` und `node_modules`, mit `node_modules` als Symlink auf den Hauptcheckout. **Gegenprobe M8 ist dort in `src/app/auth/signout/route.ts` angewendet** (Zeile 2 `cookies as keks`, `const speicher = keks();`). Nichts läuft.
+
+## Frontend report — ath-6h2 (Pass 3)
+
+Did:
+- Befund 2 (`scripts/test-entwurf-ablauf.mjs`, `wertGegenprobe`): Eine Gegenprobe ohne `erwartet`, deren rote Meldungen alle mit „Ausnahme: “ beginnen, zählt jetzt als FAIL („wurde nur durch eine Ausnahme rot, keine Erwartung benannt“). `wertGegenprobe` ist die einzige Stelle, durch die alle Hüllen laufen (`gegenprobe`, `gegenprobeAsync`, damit `rt`, `ls`, `ab`, `sp`, `sc`, `gp` und die direkten Aufrufe). Mit `erwartet` gilt wie bisher: Die rote Prüfung muss diesen Text tragen. Die bestehenden Fälle mit benannter Ausnahme („Ausnahme: ist Wurf“ bei `rt`, die Cookie-Wert-Probe bei `ls`) laufen unverändert durch.
+- Befund 1 (`src/app/auth/signout/route.ts`, Kommentar „ABHAENGIGKEIT VON DER MIDDLEWARE“): nennt jetzt Zeilen 47-50, `request.cookies.set` und danach `NextResponse.next({ request })`, und dass erst dieser Aufruf die Kopfzeilen `x-middleware-request-*` als Momentaufnahme baut.
+- Befund 3 (`scripts/test-entwurf-ablauf.mjs`, Zeile ~1170): Name der Prüfung ist jetzt „ohne `abgemeldet`, mit Anmelde-Cookie: kein Hinweis“, ohne den Klammerzusatz.
+- Befund 4 (`src/app/login/page.tsx`, Kommentar): „mit ‚Zurück‘“ aus der Aufzählung entfernt. Neu steht dort: Die Sperre wirkt nur, soweit der Server die Seite neu fragt; bei „Zurück“ können Next-Router oder Safari-bfcache die alte Seite ohne Anfrage zeigen; ob und wann, misst der Device-Check.
+- Nur Kommentare und die Test-Hülle/-Namen. Kein Verhalten geändert (`git diff --stat`: 3 Dateien, 18 Einfügungen, 4 Löschungen).
+
+Why:
+- Befund 2 aus der Review Runde 2: Eine Gegenprobe, deren Textstelle noch passt, deren Abweichung aber einen ReferenceError/TypeError wirft, galt als „rot wie gewollt“, ohne je geprüft zu haben, was sie beweisen soll. Die Regel steht an der einen gemeinsamen Stelle, damit keine Hülle sie vergisst. Die Regel ist nicht aufgeweicht: Wo eine Ausnahme gewollt ist, wird sie benannt.
+- Befunde 1, 3, 4: Kommentar und Prüfname dürfen nicht mehr behaupten, als belegt ist.
+
+Evidence:
+- `node scripts/check.mjs entwurf` → `Typen … ok`, `GRUEN – tsc und 2 Testskripte (79.2 s)`. Direkt `node scripts/test-entwurf-ablauf.mjs` → `GRUEN test-entwurf-ablauf: 466/466`. Kein einziger Fall wurde mit der neuen Regel rot: Von den Gegenproben ohne `erwartet` wirft heute keine eine Ausnahme, also war nichts zu benennen und nichts aufzuweichen. (Die zwei Gegenproben, die „Ausnahme“ melden, haben `erwartet`.)
+- Gegenprobe M8 der Review, im Speicher, ohne die Dateien im Repo anzufassen: `scratch/frontend/m8-bauen.mjs` schreibt eine Kopie des Testskripts (`test-entwurf-ablauf.m8.mjs`), deren `readFileSync` die Route beim Lesen umbaut: `import { cookies as keks } …`, `const speicher = keks();`. Die Route verhält sich gleich.
+  - Kontrolle ohne M8 (gleiche Kopie, Umbau aus): `GRUEN test-entwurf-ablauf: 466/466`. Die Kopie ist also als Prüfrahmen gesund.
+  - Mit M8: Exit 1, `ROT test-entwurf-ablauf: 465/466`, genau eine Meldung: `FAIL Gegenprobe „route: die Namen werden vor signOut() gelesen (Middleware ja, signOut() nicht)“ wurde nur durch eine Ausnahme rot, keine Erwartung benannt: Ausnahme: ist cookies is not defined`. Es ist die Gegenprobe, die die Review vorhergesagt hat, und die Ausgabe liegt in `scratch/frontend/m8-ausgabe.txt`.
+- Der M8-Befund ist damit auch das, was die Regel beabsichtigt: Wer die Route gleichwertig umbaut, sieht diese Gegenprobe rot und muss ihre Textstelle nachziehen.
+- Offen gelassen (genannt, nicht gebaut): Eine Gegenprobe ohne `erwartet`, die eine Ausnahme UND daneben eine gewöhnlich rote Prüfung hat, zählt weiter als rot (die Regel fängt nur „ausschließlich Ausnahme“). Dazu käme nur `erwartet` für alle 89 Gegenproben, ein größerer Umbau.
+- Nicht gelaufen: volles `node scripts/check.mjs` (laut Brief), Datenbank, App, Gerät.
+
+Questions raised: none
+
+Blockers: none
+
+Blocked tool calls: none
+
+Leftovers im Scratch (`/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-6h2-geraet-abmelden/frontend/`): `m8-bauen.mjs`, `test-entwurf-ablauf.m8.mjs` (zurzeit die Fassung mit M8), `m8-ausgabe.txt`. Im Repo nur die drei geänderten Dateien, nichts Neues. Nichts läuft.
