@@ -18,7 +18,7 @@ Plan: ../athlenergy-records/hg/implementation_plan/ath-e3y.md — gesperrte Kont
 - Critical: Diff dbc051c...835047a · dispatch ctx_f1721fa400c5 → concerns, 2 a, 2 h
 - Backend: Kontowechsel im selben Browser (critical 3, Befund 2) · dispatch ctx_4350ce4463ce → fertig, 282 Prüfungen grün, Commit fda487e
 - Frontend: critical 3, Befunde 1 bis 4 · dispatch ctx_bc9515d768bb → fertig, Commit 249495b
-- Storage: Probe an die Kontoprüfung anpassen · dispatch ctx_abee9e065dfd → läuft
+- Storage: Probe an die Kontoprüfung anpassen · dispatch ctx_abee9e065dfd → fertig, 226 Prüfungen grün
 - Critical: Behebungen 835047a...249495b · dispatch ctx_096e3d8041a5 → pass, keine Befunde
 
 ### Cross-agent adjustments
@@ -29,6 +29,8 @@ Plan: ../athlenergy-records/hg/implementation_plan/ath-e3y.md — gesperrte Kont
 critical 1: none · backend 1: none (Audit-Protokoll: zwei Sperren der Rolle backend, beide vom 27.12.2026 aus einer anderen Aufgabe) · storage 1: none · frontend 1: none · critical diff 1: none · frontend 2: none · backend 2: none · critical diff 2: ein `sed` auf die eigene Kopie im Scratch, von critical_readonly abgelehnt; die Meldung nennt den Weg (in die Kopie wechseln), so gemacht, Worktree unverändert · device 1: none
 
 Nachtrag frontend 3: ein `sed -i` auf ein eigenes Skript im Scratch vom worker_guard abgelehnt, danach mit dem Edit-Werkzeug geändert; Worktree unberührt.
+
+Nachtrag storage 2: Read auf `scripts/lokal-aufsetzen.mjs`, die Ausgabe enthielt eine Zugangsangabe (Muster 9, Demo-Passwort der lokalen Testdaten), nicht wiederholt.
 
 ### Review
 Planprüfung critical 1 bei 4875223: concerns, 11 Befunde; keine Migration nötig. Neun im Plan (c1-n), zwei als Befund-Beads. Voller Text unter Specialist reports.
@@ -883,3 +885,68 @@ Not checked:
   - Verworfene Übergangs-Renderings, bei denen `sperren()` die Ref beim Zeichnen setzt: Das Muster gab es schon vor dem Diff, nicht erzwungen.
   - Die Probe `scripts/sicherheit/zuruecknehmen.mjs` (paralleler storage-Durchgang). Die Zyklus-Seite (ath-jmw3).
 Blocked tool calls: none
+
+#### storage 2
+## Storage report — ath-e3y (storage 2: Probe an `kontoId` angepasst)
+Did:
+- **Keine Migration, kein Schema, kein Recht.** Geändert ist nur `scripts/sicherheit/zuruecknehmen.mjs` (71 Zeilen dazu, 10 weg; shasum `63764f2f…`, uncommitted auf 249495b).
+- **Aufrufe umgestellt:** Alle sechs Aufrufe der Aktionen geben `K.A.id` als erstes Argument mit, also `freigabeZuruecknehmen(K.A.id, { … })` und `vbgFreigabeZuruecknehmen(K.A.id)`. Das gilt auch für die beiden Aufrufe ohne Sitzung (der Form halber).
+- **Lader:** neue Prüfung „Lader als A vorher: kontoId ist A“. Die Prüfung nachher prüft zusätzlich `kontoId === A`.
+- **Neuer Live-Fall „Seite A, Sitzung B“** je Sperrart, vor dem Zurücknehmen durch A:
+  - B bekommt eigene Sitzungs-Cookies. Gegenprobe im Aufbau: `eigeneSitzung()` aus B's Cookies → B.
+  - Gegenprobe: B hat S1/detail und VBG an. Genau das ginge ohne den Vergleich verloren.
+  - Je Aktion als B mit `kontoId` = A geprüft:
+    - die Absage „Inzwischen ist ein anderes Konto angemeldet …“ ohne `hinweis`;
+    - A und B in allen sieben Tabellen Feld für Feld gleich;
+    - Protokollzahl von A und B gleich;
+    - kein `console.error` während des Aufrufs (also nichts im Server-Protokoll).
+- **Neuladen ehrlich gezählt:** Jede Antwort lädt neu, auch eine Absage (`danach` in `guard`, `actionGuard.ts:382`/`:385`). Die Zählung ist je Abschnitt zurückgesetzt und genau:
+  - ohne Sitzung: 2;
+  - Seite A/Sitzung B: 2;
+  - Zurücknehmen durch A: `GRANTS.A.length + 3` = 7, wie bisher.
+- **Neue Option `--aktionen <datei>`:** Sie lädt statt `src/app/expired/actions.ts` eine andere Fassung. Grund: Der Vergleich steht in der Aktion, nicht im Kern, und `--kern` erreicht ihn nicht. Die Probe gibt die geladene Datei in der zweiten Zeile aus.
+- Kopfkommentar entsprechend ergänzt.
+
+Why: Die Absage beweist nur etwas, wenn wirklich B's Sitzung gelesen wird und wenn B genau das besitzt, was eine Aktion ohne Vergleich treffen würde. Beides ist als Gegenprobe vorgeschaltet. Der Vergleich über alle sieben Tabellen fängt auch die VBG-Freigabe. Die sieht kein Betreuer über die Schnittstelle.
+
+Interface:
+- Nichts an Tabellen, Spalten oder Funktionen.
+- Die Probe hängt jetzt zusätzlich an `FreigabenStand.kontoId` und am genauen Text der Absage. Aufruf: `scripts/stack-env.sh node scripts/sicherheit/zuruecknehmen.mjs [--kern <datei>] [--aktionen <datei>] [-q]`.
+
+Evidence (lokaler Stack, API-Port 55321):
+- `scripts/stack-env.sh node scripts/sicherheit/zuruecknehmen.mjs` → `OK – 226 Pruefungen`, Exit 0. Vorher waren es 197; dazu kommen 1 Aufbau und 14 je Sperrart. Auszug je Sperrart:
+  - `Seite A, Sitzung B, freigabeZuruecknehmen: Absage „anderes Konto“ – {"ok":false,"message":"Inzwischen ist ein anderes Konto angemeldet, nichts wurde zurückgenommen."}`
+  - `… A unveraendert (sieben Tabellen)` · `… B unveraendert (sieben Tabellen)` · `… kein neuer Protokolleintrag – A 4 → 4, B 0 → 0` · `… nichts im Server-Protokoll – 0 Zeilen`
+  - dasselbe für `vbgFreigabeZuruecknehmen`
+  - `Seite A, Sitzung B: beide Absagen laden /expired neu – ["/expired","/expired"]`
+  - `Lader als A nachher: … kontoId A`
+  - Danach mit `-q` am Endstand der Datei noch einmal: `OK – 226 Pruefungen`.
+- **Gegenproben**, nur an Kopien der Aktionen im Scratch. `<scratch>/gegenproben-2.mjs` verdirbt die Kopie an je einer Stelle (jede Ersetzung trifft genau einmal) und lädt sie mit `--aktionen`. Am Ende prüft es, dass die echte Datei unverändert ist. Ergebnis: `ALLE 2 Gegenproben rot wie vorhergesagt, heile Kopie gruen`.
+  - heil (Kopie über denselben Weg): Exit 0, 0 rot.
+  - **M7, Vergleich fehlt in `freigabeZuruecknehmen`:** Exit 1, 20 rot. Darunter:
+    - `Absage „anderes Konto“ – {"ok":true,"message":"Freigabe zurückgenommen."}`;
+    - `B unveraendert … geaendert: cycle_access_grants, cycle_access_log`;
+    - `kein neuer Protokolleintrag – B 0 → 1`;
+    - danach `S1 liest von B checkins wie vorher – 2 → 0` usw.
+
+    Grün geblieben, wie verlangt: die VBG-Absage, beide „A unveraendert“, das Neuladen, die Sitzung von B.
+  - **M8, Vergleich fehlt in `vbgFreigabeZuruecknehmen`:** Exit 1, 6 rot. Rot sind:
+    - `Absage „anderes Konto“ – {"ok":true,"message":"Freigabe für den VBG-Export zurückgenommen."}`;
+    - `B unveraendert … geaendert: cycle_settings`;
+    - `B cycle_settings unveraendert`, je Sperrart.
+
+    Alle Prüfungen des Freigabe-Falls blieben grün.
+  - Ausgaben und verdorbene Fassungen: `<scratch>/gegenproben-2/`.
+- `node scripts/check.mjs zuruecknehmen` → `GRUEN – tsc und 2 Testskripte (35.1 s)`.
+- **Demo-Konto `athletin` unverändert.** `<scratch>/athletin-stand.mjs` liest aus `.lokal/konten.json` nur den Benutzernamen und gibt nur Zahlen und Prüfsummen aus. Erfasst sind `profiles`, `cycle_access_grants`, `cycle_settings`, `cycle_access_log` und beim Anmeldedienst `banned_until`, `updated_at`, `last_sign_in_at`.
+  - Vor dem ersten und nach dem letzten Lauf jeweils: `abgelaufen: true, aktiv: true`, `Freigaben: 3, VBG an: true, Protokollzeilen: 48`, `gesamt sha256 ad0ed84b84052978`.
+  - Die Prüfsummen der einzelnen Teile sind ebenfalls gleich.
+  - Die Probe fasst nur Konten mit dem Präfix `zuruecknehmen-probe-` an. Ihre Schlussprüfung meldet keine Reste.
+- Stack nach allen Läufen (`<scratch>/auto-revoke.mjs`): `grant 0`, `revoke 48`, `auto_revoke 0`, `cycle_access_grants 7`.
+  - Die 48 `revoke` sind die 48 Protokollzeilen der `athletin`, laut Fingerabdruck vor und nach meinen Läufen gleich. In storage 1 waren es 0. Sie stammen also aus der Vorbereitung nach storage 1 (Vermutung zur Herkunft, nicht geprüft), nicht aus dieser Probe.
+- Nicht gelaufen: `angriffe.mjs`, weil kein Recht geändert ist; der volle `check.mjs`; `next build`.
+
+Questions raised: none.
+Blockers: none.
+Blocked tool calls:
+- Read `scripts/lokal-aufsetzen.mjs` (Zeilen 140–193, um den Weg zum Konto `athletin` zu finden) → die Ausgabe enthielt eine Zugangsangabe (Muster #9 der Projekt-Richtlinie, Demo-Passwort) → nicht wiederholt. Danach habe ich die Kontendatei nur noch über das Skript gelesen, und es nimmt nur den Benutzernamen.
