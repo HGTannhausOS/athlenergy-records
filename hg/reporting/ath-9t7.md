@@ -15,7 +15,7 @@ Plan: hg/implementation_plan/ath-9t7.md — Akte sagt „nicht freigegeben“ st
 - backend 3: Befunde 1 und 2 (nur Testskript) · dispatch ctx_1af101bd3177 → fertig, 71 Prüfungen, Commit 9fbb14e; Bericht vom Lead gelesen
 - docs 1 · dispatch ctx_05445b5ff07d → fertig; fand `test-migrations` rot (Ausführrecht für `cycle_can_see`)
 - storage 1 (nicht im Plan, HG 29.12.): Migration 0171 · dispatch ctx_36022ede78f0 → fertig, lokal geprobt, Commit d3b0d9e
-- critical 3 (nur Migration 0171 und Fahrplan, bbf64c2...d3b0d9e; neuer Teil, noch nie geprüft) · Worktree ath-9t7-r1 · dispatch ctx_f2910a68e2c1 → läuft
+- critical 3 (nur Migration 0171 und Fahrplan, bbf64c2...d3b0d9e; neuer Teil, noch nie geprüft) · Worktree ath-9t7-r1 · dispatch ctx_f2910a68e2c1 → pass, fünf h-Befunde
 - device 1 (Port 3113) → wartet, prüft auch die Tabelle „Zyklus × Wellness“ am iPad quer (ath-dvy, HG 29.12.), mit einem Zusatzschritt für Befund 3: Athletin mit Zeile in den Zyklus-Einstellungen ohne Verhütungsangabe → „Kontrazeptiva: keine Angabe“
 
 ### Cross-agent adjustments
@@ -728,3 +728,70 @@ Blocked tool calls:
 - dieser Bericht.
 
 Ausgaben der Proben a1–a5 und m1–m3 stehen nur in der Sitzung, nicht in einer Datei. Die wörtlichen Fehlerzeilen stehen oben.
+
+## Critical review — ath-9t7
+Reviewing: diff at d3b0d9e (`git diff bbf64c2...d3b0d9e`: `supabase/migrations/0171_zyklusregel_ausfuehrrecht.sql`, `docs/grosses-update.md`, `docs/aenderungen.md`), depth standard, Durchgang 3 (neue Migration nach den Runden 1 und 2, als erste Prüfung dieser Datei)
+Verdict: pass. Kein Befund der Klasse a, b oder c. Fünf h-Befunde, alle ohne Wirkung auf Daten oder Rechte.
+
+Findings:
+  - `../athlenergy-records/hg/implementation_plan/ath-9t7.md:83` — Problem: Der Plan sagt „Einzuspielen vor dem Code, nach 0170“. Das geht nicht: 0170 (ath-l31) hängt an 0169 und steht im Fahrplan von ath-l31 in Schritt 4, also nach dem Code. Storage hat 0171 richtig in Schritt 2 gesetzt (siehe Evidence, Reihenfolge). Plan und Fahrplan widersprechen sich also. · Trigger: Wer den Plan liest, statt den Fahrplan, zieht 0171 hinter den Code oder 0170 vor den Code. · Fix: Im Plan „nach 0170“ streichen und das Streichen vermerken (conventions A: eine Vorgabe, die das Richtige verbietet, wird gestrichen, nicht erfüllt). Neuer Text: „Schritt 2 nach 0167, vor 0162; zu 0170 unabhängig“. · Owner: lead · Class: h — Der Fahrplan, nach dem HG arbeitet, stimmt schon; falsch ist nur der Satz im Plan. · In diff: no
+  - `docs/grosses-update.md:1615`, `:1719–1720`, `:1774` und `supabase/rueckweg/0155_rueckweg.sql:30–31` — Problem: Der Abschnitt 0155 nennt Zahlen vom lokalen Stand ohne 0171: anon führt 38 Funktionen aus, PUBLIC 33, in den Meldungen „N = 33“; im Kopf des Rückwegs steht „anon 38, PUBLIC 33“. In der geplanten Reihenfolge läuft 0171 in Schritt 2 vor 0155 (Schritt 4). Vor 0155 hatte `cycle_can_see` beide Einträge (Rechteliste aus Probe h2: `=X/postgres` und `anon=X/postgres`). Lokal wären es nach 0171 also 37, 32 und N = 32 (38 − 1, 33 − 1). · Trigger: HG vergleicht die Meldung von 0155 mit „N = 33“ und sieht 32. · Fix: Einen Halbsatz bei jeder dieser Zahlen: „ohne 0171; nach 0171 eins weniger (37/32, N = 32)“. · Owner: docs (Fahrplan), storage (Kopf des Rückwegs) · Class: h — An keiner dieser Zahlen hängt eine Haltebedingung. Der Fahrplan sagt selbst, dass die echte Datenbank andere Zahlen haben kann, und bei N steht „nicht melden“. Halb umgestellt, aber ohne Folge. · In diff: no (diese Zeilen hat der Diff nicht angefasst)
+  - `docs/grosses-update.md:4721` (Schritt ath-9t7-A) — Problem: Die Abfrage lief bisher „vor dem großen Update“, jetzt läuft sie „direkt vor 0171“. 0171 bricht mit Namen ab, wenn eine Rolle das Recht verliert, die weder mit `pg_` beginnt noch auf der Liste der zehn Systemrollen steht. Mit 0155 ist das genauso, nur steht dort der Halt erst in Schritt 4. 0171 steht in Schritt 2 vor dem Code, so ein Halt hält also Schritt 3 auf, das ganze Update. Ob es auf der echten Datenbank so eine Rolle gibt, ist eine Vermutung, ich kann sie nicht prüfen. Gehostete Supabase-Projekte können Rollen haben, die lokal fehlen, etwa `supabase_realtime_admin` oder `pgsodium_*` (ungeprüft). Die vorhandene Abfrage `0155-rollen` bestätigt oder widerlegt das unverändert. · Trigger: Auf der echten Datenbank gibt es eine solche Rolle, und sie hat das Recht nur über PUBLIC. · Fix: Bei Schritt ath-9t7-A ergänzen: „Diese Abfrage und `0155-rollen` schon vor dem Update-Tag laufen lassen, Ausgabe an mich; am Tag selbst noch einmal direkt vor 0171.“ · Owner: docs (Fahrplan) · Class: h — Bricht 0171 ab, ändert sie nichts, und der Fahrplan regelt den Fall „Code geht nicht live“ schon. Es geht nur darum, wann HG davon erfährt. · In diff: yes
+  - `docs/grosses-update.md:4723–4760` (Abfrage `0171-vorher` und Kopf von 0171) — Problem: `ohne_eigenen_eintrag` zeigt jede Rolle, die EXECUTE ohne eigenen Eintrag hat. Dazu gehören auch Rollen, die das Recht über eine vererbende Mitgliedschaft in `authenticated`, `service_role` oder im Eigentümer haben. Diese Rollen verlieren durch 0171 nichts, und Selbstprüfung c bricht für sie nicht ab. Die Haltebedingung („nennt eine Rolle, die weder mit pg_ beginnt noch in dieser Liste steht“) hält trotzdem an. Auch die NACHHER-Erwartung „leer“ (Schritt ath-9t7-B) wäre dann nicht erfüllt, obwohl alles stimmt. · Trigger: Auf der echten Datenbank ist eine Rolle Mitglied von `authenticated` oder `postgres` mit INHERIT (Vermutung, lokal keine: nach 0155 ist die Spalte leer). · Fix: In der Abfrage nur Rollen zählen, die das Recht über PUBLIC oder anon haben, etwa mit `and not exists (select 1 from pg_roles k where k.rolname in ('authenticated', 'service_role') and pg_has_role(r.oid, k.oid, 'USAGE')) and not pg_has_role(r.oid, p.proowner, 'USAGE')`. Oder im Fahrplan einen Satz ergänzen, dass so eine Rolle kein Halt ist. · Owner: storage (Kopf), docs (Fahrplan) · Class: h — Sie hält zu oft an, nie zu selten. Die Folge ist nur eine Rückfrage an Claude. · In diff: yes
+  - `docs/grosses-update.md:40`, `:54`, `:161` (outside the list: Zusammenführen mit ath-l31) — Problem: Dieser Branch ändert „30“ an drei Stellen in „31“, wegen 0171. Der Branch ath-l31 macht an seinem Kopf `dec06ec` dieselbe Änderung „30“ → „31“, wegen 0170 (dort 31 Zeilen in der Übersicht, mit Node gezählt). Das Fehlerbild steht unter Trigger. Storages Frage 2 („703b5f6 hat 30 nicht erhöht“) ist damit überholt. Die Gefahr bleibt, nur still. · Trigger: Beide Branches kommen nach `entwicklung`. Weil die Zeilen auf beiden Seiten gleich geändert sind, setzt git sie wohl ohne Konflikt zusammen (abgeleitet, nicht ausprobiert, keine Merge-Probe). Ergebnis: Die Übersicht hat 32 Zeilen, der Text sagt 31. Kein Test zählt das nach (`scripts/test-migrations.mjs` prüft nur, ob jede Migration in Marke oder Übersicht vorkommt). · Fix: Wer als Zweiter gemergt wird, setzt die drei Stellen auf 32 und zählt die Übersicht nach. Gibt 0170 eine Zeile in `schritt-2-struktur` dazu, zählt er auch die Zeilen dort nach. · Owner: lead (beim Merge), docs · Class: h — Eine falsche Zahl im Fließtext. Keine Haltebedingung hängt daran. · In diff: yes (Zeilen), die Ursache liegt im Zusammenspiel zweier Branches
+
+Class closed: n/a (Durchgang 3 über eine neue Datei, keine Runde-2-Kontrolle)
+
+Evidence:
+- **Aufrufer von `cycle_can_see`**, selbst gesucht mit `grep -rn cycle_can_see supabase/ src/ scripts/`:
+  - Angelegt in 0086:52 und 0141:51 (`create or replace`, die Rechteliste bleibt).
+  - Leseregeln: 0086:69 `cycle_checkins_staff_read`, :73 `cycle_checkin_symptoms_staff_read`, :83 `cycle_custom_symptoms_staff_read`, :87 `cycle_settings_staff_read` ('contraceptive'), 0130:61 `cycle_bleeding_items_staff_read`. Das sind fünf, alle `for select` ohne `to`, also für die Rolle {public}. Keine spätere Migration legt sie neu an (`grep "staff_read on public.cycle"`).
+  - Funktionen und Sichten, die Zyklustabellen lesen: keine (`grep -E "(from|join) +(public\.)?cycle_…"` trifft nur Regeln in 0085, 0086, 0129 und 0130; es gibt keine `create view`).
+  - App: ein Aufruf, `src/lib/cycleFlagsServer.ts:230` `supabase.rpc("cycle_can_see", …)`, mit dem Sitzungs-Client, der als Argument kommt.
+  - Skripte: nur `test-migrations.mjs:181` (EXEMPT) und `test-zyklus-akte.mjs`.
+  - Ergebnis: `authenticated` führt die Funktion aus, ausdrücklich und von der Selbstprüfung b als wirksam geprüft. `service_role` und der Eigentümer umgehen RLS. Die einzige Änderung trifft `anon`. In der echten Datenbank vor 0155 hat `anon` noch SELECT auf den Zyklustabellen, das ist Supabases Standard, kein `revoke` in 0085, 0086, 0129 oder 0139 (gegrept). Zwischen Schritt 2 und 0155/0168 bekommt ein Aufruf ohne Anmeldung auf diese Tabellen deshalb `42501 permission denied for function cycle_can_see` statt einer leeren Menge. Das ist strenger, kein Leck. Die App kommt nicht in diese Lage: `src/lib/supabase/middleware.ts:107–111` leitet ohne Anmeldung um, nur `/einwilligung/`, `/widerruf/` und `/auth/signout` sind ausgenommen, und keine dieser Seiten liest Zyklustabellen (nach der grep-Liste der Leser in `src/`). Storages Probe h2 hat diesen Zustand nicht abgedeckt, weil der lokale Stack keine Tabellenrechte für anon mehr hat. Ich habe ihn aus dem Quelltext abgeleitet, nicht gemessen.
+- **Vorprüfung** (Migration, Block `$pruef$`), gelesen:
+  - Die Funktion fehlt, es gibt eine zweite Signatur, die Rückgabe ist nicht boolean oder sie ist nicht security definer, wer einspielt ist weder Eigentümer noch Superuser: Jeder dieser Fälle bricht vor dem revoke ab.
+  - Storages Abbruchproben a1–a5 haben jeden Fall einmal rot gemacht, jeweils mit der gemeinten Meldung (Bericht storage-1, wörtliche Zeilen). Rückgabe und security definer teilen sich ein `if`; a5 hat den Zweig für security definer getroffen.
+  - Auf dem wahrscheinlichen Stand der echten Datenbank (0155 fehlt, 0141 ist da, Eigentümer `postgres`, kein Superuser) greift `pg_has_role(current_user, proowner, 'USAGE')`. In dieser Lage bricht keine Bedingung ohne Not ab. Der Rumpf-md5 ist nur eine Meldung, keine Sperre (lokal „Rumpf wie 0141“, `aus-h1-jetzt.txt`, `aus-h2-vor0155.txt`).
+- **Selbstprüfung** (Block `$selbst$`), gelesen:
+  - a vergleicht Mengen der Form „Empfänger:Recht“ und lässt den Vergeber aus. Das Muster `anon:%` trifft nur anon, keine Rolle namens `anon_x`.
+  - b prüft das wirksame Recht von anon, auch über eine Mitgliedschaft, und einen PUBLIC-Eintrag von jedem Vergeber. Ein Eintrag eines fremden Vergebers führt also zum Abbruch, und das ist der richtige Grund.
+  - c vergleicht je Rolle außer anon vorher gegen nachher und lässt dieselben Rollen als Ausnahme durch wie 0155 Abschnitt 5a (Liste wörtlich verglichen mit `0155_anon_ohne_rechte.sql:475–476`).
+  - Storages verstümmelte Fassungen m1–m3 machen a und b an der gemeinten Stelle rot. Probe a4 macht c für eine fremde Rolle rot.
+  - Nicht geprobt ist der Zweig „fuehrt cycle_can_see neu aus“ (eine Rolle gewinnt über `authenticated` oder `service_role`). Er ist nur erreichbar, wenn `authenticated` das Recht vorher nicht hatte. Das halte ich für unrealistisch, deshalb kein Befund.
+- **Zweimal laufen**: Beim zweiten Lauf ändern revoke und grant nichts. Die Soll-Menge in a ist gleich der Ist-Menge, und c hat keine Zeile. Die Temp-Tabellen tragen `drop if exists` und `on commit drop`. Das passt zu Storages Proben h1 und h2, Lauf 2.
+- **Zusammenspiel mit 0155** (Rückweg-Datei gelesen, Zeilen 1–31 und 60–64):
+  - 0155 zuerst, dann 0171: entspricht h1.
+  - 0171 zuerst, dann 0155: 0155 findet nichts zu tun. Gleich bleiben auch der Abschnitt 5a und die Sicherung, die dann für `cycle_can_see` keinen Eintrag von anon oder PUBLIC hat. Ein Rückweg 0155 gibt dann nichts zurück, weil er je Objekt nur den Unterschied zur Sicherung herstellt. Das ist die geplante Reihenfolge, Probe h3.
+  - 0155, dann 0171, dann der Rückweg 0155: anon und PUBLIC haben das Recht wieder, danach muss 0171 noch einmal laufen (h4). Genau so steht es in Abschnitt 2.1 und im Kopf.
+  - Ein erneutes 0086 oder 0141 behält die Rechteliste (`create or replace`).
+- **Reihenfolge**:
+  - Den Inhalt von 0170 habe ich in `git show fca63c2:supabase/migrations/0170_freunde_sehen_gesperrte_nicht.sql` gelesen. Sie betrifft `are_friends` und `konto_gesperrt`, nicht `cycle_can_see`, und hängt an 0169 (Fahrplan ath-l31, Zeile 0170: „direkt nach 0169“, Schritt 4). „Nach 0170“ und „vor dem Code“ zugleich geht also nicht. Schritt 2 ist richtig, siehe Befund 1.
+  - Gegen 0167 und 0162 gibt es keine Abhängigkeit.
+  - Bleibt der alte Code nach Schritt 2 stehen („Code geht nicht live“, Fahrplan :748), merkt er nichts, weil er als authenticated liest.
+- **Abfragen für HG**:
+  - `0171-vorher` (:4723–4736) und `ath-9t7-a` laufen ohne Änderung und ohne Platzhalter.
+  - Die erwarteten Werte stimmen für beide Stände von 0155. Mit 0155: `{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}` | f | t | t | leer. Ohne 0155: anon t, in der Spalte die Systemrollen und die `pg_`-Rollen. Das habe ich gegen die Proben h1 und h2 aus storage-1 gelesen, nicht selbst gemessen.
+  - Haltebedingungen wie im Kopf der Migration. Abweichungen stehen in den Befunden 3 und 4.
+  - `authenticated_darf = f` vorher ist kein Halt, und das ist richtig: 0171 behebt genau diesen Fall.
+- **Zahlen im Fahrplan**, mit Node aus der Datei auf diesem Branch gezählt:
+  - Übersicht 2.1: 31 Zeilen, das passt zu „31 Migrationen“, „Die 31“ und „Jede der 31“.
+  - Haken in Schritt 2: 16, das passt zu „sechzehn“. Reihenfolge …, 0152, 0167, 0171, 0162.
+  - `schritt-2-struktur`: 20 Zeilen (0134 ×1, 0135 ×4, 0136, 0142, 0145–0151, 0147, 0148, 0149, 0150, 0151, 0152 ×3, 0156, 0167, 0171, 0162), das passt zu „20“ an beiden Stellen (:701, :754).
+  - Zeile 0171: Fehlt 0171 ohne 0155, ergibt sie `true/true/true/true`, das ist ok = false, also Halt. Fehlt die Funktion, ergibt sie NULL, auch das ist false. Laut Storages Gegenprobe wird die Zeile rot.
+  - 38 Dateien von 0133 bis 0171 (0170 fehlt hier) minus 7, die schon da sind (0137–0141, 0143, 0144), ergeben 31.
+- **`docs/aenderungen.md`**: Nur die Spalte Migration ist geändert. Der Text passt zu Migration und Fahrplan.
+- **Checks**: `node scripts/check.mjs migrations` → `GRUEN – tsc und 1 Testskripte (5.3 s)`.
+- **Repo unberührt** (keine Mutation): `git status --untracked-files=all --short` → leer.
+
+Not checked:
+- Keine Datenbank, keine App, keine Mutation (der Brief erlaubt nur check.mjs migrations und read-only git). Die Proben a1–a5, m1–m3 und h1–h4 kenne ich nur aus Storages Bericht und den Dateien `aus-h*.txt`, nicht aus einem eigenen Lauf.
+- Ob der lokale Stack beim Einspielen 0170 hatte („lokal auf dem Stand nach 0170 eingespielt“, Fahrplan :160): nicht prüfbar ohne Datenbank.
+- Welche Rollen die echte Datenbank hat und ob die Funktion dort `postgres` gehört: Vermutung. `0171-vorher` und `0155-rollen` bestätigen oder widerlegen es.
+- Ob git die beiden Fahrpläne (ath-9t7 und ath-l31) ohne Konflikt zusammenführt: abgeleitet, nicht ausprobiert, denn ein Merge ist Sache des Leads.
+- Der Rest des Branches (Runde 2 bestanden, laut Brief).
+
+Blocked tool calls:
+- `git branch -a --contains fca63c2` → vom Hook `git_lead_only` abgewiesen („git is reserved for the team lead“, `branch` gilt dem Namen nach als Schreibbefehl) → nicht wiederholt. Stattdessen `git merge-base --is-ancestor fca63c2 entwicklung` (Exit 1: 0170 ist noch nicht auf `entwicklung`) und `git log --all --grep=ath-l31`.
+- Übrig gebliebene Datei außerhalb des Projekts: `git show dec06ec:docs/grosses-update.md --output=…/scratchpad/l31-fahrplan.md` hat eine leere Datei im Sitzungs-Scratchpad angelegt (`/private/tmp/claude-501/s/951020762750/scratchpad/l31-fahrplan.md`). Der Inhalt kam auf stdout. Die Datei liegt nicht im Projekt und nicht im Scratch des Teams. Ich lösche sie nicht.

@@ -1,0 +1,37 @@
+{
+  "origin": "http://localhost:3118/hub/mannschaft/d8a5d185-bfa6-4a6e-a5f6-d1b084df8f4c",
+  "snapshot": {
+    "kind": "full",
+    "revision": 9,
+    "tree": "- alert\n- button \"EN\" [expanded=false, ref=e11]\n- navigation [ref=e6] clickable [onclick]\n  - link \"Testverein\" [ref=e7]\n    - StaticText \"Testverein\"\n  - generic\n    - link \"Heute\" [ref=e25]\n      - StaticText \"Heute\"\n    - link \"Erfassen\" [ref=e26]\n      - StaticText \"Erfassen\"\n    - link \"Planung\" [ref=e27]\n      - StaticText \"Planung\"\n    - link \"Übungen\" [ref=e28]\n      - StaticText \"Übungen\"\n    - link \"Monitoring\" [ref=e29]\n      - StaticText \"Monitoring\"\n    - link \"Analyse\" [ref=e30]\n      - StaticText \"Analyse\"\n    - link \"Spieltag\" [ref=e31]\n      - StaticText \"Spieltag\"\n  - button \"Suche ⌘K\" [ref=e8]\n    - StaticText \"Suche\"\n    - StaticText \"⌘K\"\n  - link \"Passwort\" [ref=e9]\n    - StaticText \"Passwort\"\n  - form [ref=e10] clickable [onclick]\n    - button \"Abmelden\" [ref=e12]\n      - StaticText \"Abmelden\"\n  - generic\n    - StaticText \"Lokal Athletiktrainer\"\n- main\n  - heading \"Zyklus-Test\" [level=1, ref=e23]\n  - paragraph\n    - StaticText \"Di 29.12. · MD+4\"\n  - link \"Kader verwalten ›\" [ref=e24]\n  - generic\n    - heading \"Offen Erfassen ›\" [level=2, ref=e32]\n      - StaticText \"Offen\"\n      - link \"Erfassen ›\" [ref=e36]\n        - StaticText \"Erfassen ›\"\n    - list\n      - listitem [level=1]\n        - StaticText \"Tageswerte\"\n        - StaticText \"heute noch nichts eingetragen\"\n        - StaticText \"0/2\"\n        - link \"Eintragen\" [ref=e37]\n  - generic\n    - heading \"Übergaben vom Physio\" [level=2, ref=e33]\n      - StaticText \"Übergaben vom Physio\"\n    - paragraph\n      - StaticText \"Keine ungelesenen Übergaben.\"\n  - generic\n    - heading \"Braucht Aufmerksamkeit 0 von 2\" [level=2, ref=e34]\n      - StaticText \"Braucht Aufmerksamkeit\"\n      - StaticText \"0\"\n      - StaticText \" von \"\n      - StaticText \"2\"\n    - paragraph\n      - StaticText \"Heute niemand.\"\n    - heading \"Alle 2\" [level=2, ref=e35]\n      - StaticText \"Alle\"\n      - StaticText \"2\"\n    - list\n      - listitem [level=1]\n        - button \"Katharina Gruber Innenverteidiger ACWR: unauffällig (0,87)\" [ref=e38]\n          - StaticText \"Katharina Gruber\"\n          - StaticText \"Innenverteidiger\"\n          - StaticText \"ACWR: unauffällig (0,87)\"\n      - listitem [level=1]\n        - button \"Nele Hartmann Außenverteidiger ACWR: beobachten (0,78)\" [ref=e39]\n          - StaticText \"Nele Hartmann\"\n          - StaticText \"Außenverteidiger\"\n          - StaticText \"ACWR: beobachten (0,78)\"\n    - paragraph\n      - StaticText \"Einheiten heute: ja · Ø ACWR 0,83 (2 von 2)\"\n    - StaticText \"A ACWR\"\n    - StaticText \"Zeichen: gefüllt auffällig, Ring beobachten, ruhig unauffällig, gestrichelt kein Wert.\"",
+    "refs": {
+      "e6": {"name": "", "role": "navigation"},
+      "e7": {"name": "Testverein", "role": "link"},
+      "e8": {"name": "Suche ⌘K", "role": "button"},
+      "e9": {"name": "Passwort", "role": "link"},
+      "e10": {"name": "", "role": "form"},
+      "e11": {"name": "EN", "role": "button"},
+      "e12": {"name": "Abmelden", "role": "button"},
+      "e23": {"name": "Zyklus-Test", "role": "heading"},
+      "e24": {"name": "Kader verwalten ›", "role": "link"},
+      "e25": {"name": "Heute", "role": "link"},
+      "e26": {"name": "Erfassen", "role": "link"},
+      "e27": {"name": "Planung", "role": "link"},
+      "e28": {"name": "Übungen", "role": "link"},
+      "e29": {"name": "Monitoring", "role": "link"},
+      "e30": {"name": "Analyse", "role": "link"},
+      "e31": {"name": "Spieltag", "role": "link"},
+      "e32": {"name": "Offen Erfassen ›", "role": "heading"},
+      "e33": {"name": "Übergaben vom Physio", "role": "heading"},
+      "e34": {"name": "Braucht Aufmerksamkeit 0 von 2", "role": "heading"},
+      "e35": {"name": "Alle 2", "role": "heading"},
+      "e36": {"name": "Erfassen ›", "role": "link"},
+      "e37": {"name": "Eintragen", "role": "link"},
+      "e38": {"name": "Katharina Gruber Innenverteidiger ACWR: unauffällig (0,87)", "role": "button"},
+      "e39": {"name": "Nele Hartmann Außenverteidiger ACWR: beobachten (0,78)", "role": "button"}
+    }
+  },
+  "browserPageId": "dafce6e1-e63e-4fec-9e70-318f2ed5c13c",
+  "url": "http://localhost:3118/hub/mannschaft/d8a5d185-bfa6-4a6e-a5f6-d1b084df8f4c",
+  "title": "Athlenergy Performance Hub"
+}

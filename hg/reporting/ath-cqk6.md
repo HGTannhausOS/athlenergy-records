@@ -46,6 +46,10 @@ GitHub-Läufe gesperrt (ath-ruq), lokaler Ersatz an 0286bcd, 29.12.2026: `node s
 ### Gate B
 - HG 29.12.2026, Dialog „Gate B für ath-cqk6 freigeben“ (e640656): „Freigeben (Recommended)“ statt „Noch nicht“. ath-9i8e bleibt zurückgestellt (im Text genannt, nicht einzeln gefragt).
 
+### Merge
+- `e71a787` auf `entwicklung`, gepusht, mit `git ls-remote` geprüft. Konflikte nur in `docs/aenderungen.md` und `docs/fehlerarchiv.md`; gegen `entwicklung` je eine Zeile mehr, keine weniger.
+- Gemergter Stand vor dem Commit: tsc und 148 von 148 Testskripten grün (vier nebeneinander, 176,3 s). `next build` lief am Branch (0286bcd), nicht am gemergten Stand.
+
 ### Documentation
 Commit 0286bcd; der Lead hat das Diff gelesen. Die zwei Sätze zum Gerätetest hat der Lead danach nachgetragen (`aenderungen.md`, `grosses-update.md`).
 

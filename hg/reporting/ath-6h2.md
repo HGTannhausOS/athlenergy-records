@@ -14,7 +14,8 @@ Plan: hg/implementation_plan/ath-6h2.md — Gerät meldet auch ohne Anmeldediens
 - device 1 (4f46cf7, Port 3112) · dispatch ctx_826fce367ed6 → Schritte 1, 3, 6 passen; 2 und 5 ohne Frage (Testablauf, siehe unten), 7 nicht gelaufen
 - device 2: nur die offenen Schritte · dispatch ctx_e497d30e17c2 → mismatch: Hinweis, Rückkehr und Weg ohne JavaScript passen; die Frage kam nicht (Testablauf, Einordnung unten), Zeit im Hänger nicht genau gemessen
 
-- device 3 (4f46cf7, Port 3112): nur die Frage und die Zeit im Hänger → läuft
+- device 3 (4f46cf7, Port 3112): nur die Frage und die Zeit im Hänger · ctx_3d6ac3a2a5e6 → A und C match, B im zweiten Anlauf match (Einordnung unten)
+- docs 1 · ctx_74d448f8911a → gestartet
 
 ### Cross-agent adjustments
 - Lead: Zweig vor dem Bau von 21c8475 auf 3d33d0f (entwicklung mit ath-jmw3) vorgespult, er hatte keine eigenen Commits.
@@ -45,6 +46,11 @@ Plan: hg/implementation_plan/ath-6h2.md — Gerät meldet auch ohne Anmeldediens
 - Nicht gezeigt ist damit weiter: die Frage mit einem echten Entwurf auf diesem Stand. `ablauf.ts` ist im Diff geändert; dass die Frage gleich bleibt, belegt bisher nur der Test.
 - Zeit im Hänger: 16 s zwischen zwei Werkzeugaufrufen, darin Wartezeit des Werkzeugs. Erwartet sind rund 8 s (5 s Route, bis 3 s Middleware, gerechnet). Weder bestätigt noch widerlegt.
 - HG 29.12.2026, Dialog: „Ja, kurzer Test mit RIR (Recommended)“ statt „Nein, so genügt es“ → device 3.
+
+### Device check, Runde 3 (4f46cf7), Einordnung des Leads
+- Die Frage erscheint, „Abbrechen“ behält den Satz, Bestätigen löscht den Entwurf.
+- Erster Anlauf im Hänger: „Nicht abgemeldet … neu laden“, nichts gelöscht. Abgeleitet, nicht bewiesen: Der Teil mit der Frage wird erst beim Tippen geladen, und der Dev-Server war gerade ausgetauscht. Zweiter Anlauf mit vorher geladenem Teil: Frage und Hinweis wie erwartet.
+- Zeit: 5543 ms für POST /auth/signout im Serverlog. Die Zeit im Browser ist nicht gemessen; die Erwartung „etwa 8 s“ ist damit weder bestätigt noch widerlegt, die Obergrenze 10 s gilt nur für die Route.
 
 ### Findings routed
 - ath-hskc (a): Im Trainingsmodus gehen getippte Werte ohne RIR beim Verlassen still verloren. Außerhalb des Diffs.
@@ -443,3 +449,22 @@ Notes for the lead:
 
 Blocked tool calls: none
 Aufräumen: NORMAL-, OUTAGE- und HANGING-Server gestoppt (Hintergrundprozesse dev-Server, dev-ausfall.cjs, haenger.cjs); alle Tabs geschlossen; Profil ath-6h2-device-2 gelöscht. Im Scratch bleiben: Bilder und Bäume device-2-*, device-2-ohne-js.mjs, device-2-ohne-js-bereit.flag, device-2-ohne-js-outage.flag, device-2-ohne-js-normal.flag, device-2-ohne-js-ausgefuehrt.flag (Flag-Dateien dieses Passes, nicht entfernt). Im Worktree nichts verändert.
+
+## Device check — ath-6h2
+Checking: 4f46cf7, round 3 (Nachlauf: Frage vor dem Abmelden, Zeit im Hängezustand), lanes web on Chromium (Orca-Profil ath-6h2-device-3, gelöscht), viewport iPhone (Orca-Browser, Breite nicht gesetzt)
+Verdict: mismatch
+
+Steps:
+  - web A. NORMAL: angemeldet (demo_aaron.mayer48), Trainingstag „Mittwoch“ (Di, 29.12.26) geöffnet, „Los geht’s“, Gewicht Kreuzheben 5 kg eingegeben, „Fertig“, RIR 2 getippt → Fortschritt 1 („Sätze erledigt“: 1, „Satz 2 von 4, 1 erledigt“), 3 s gewartet, nicht gespeichert; „Training verlassen“, Profil, „Abmelden“ → Frage „Nicht gespeicherte Eingaben“ / „Auf diesem Gerät ist 1 Training nicht gespeichert. Beim Abmelden wird es gelöscht.“ (Buttons „Abmelden und löschen“, „Abbrechen“); „Abbrechen“ → noch angemeldet, Trainingstag erneut geöffnet mit Satz 1 erledigt und 5 kg · match · device-3-A-satz-erledigt.ax.txt / .png, device-3-A-frage-abmelden.ax.txt / .png, device-3-A-training-nach-abbrechen.ax.txt / .png (Scratch)
+  - web B. HANGING (Profilseite vor dem Wechsel offen, nicht neu geladen beim Wechsel). Erster Versuch: „Abmelden“ → statt der Frage Dialog „Nicht abgemeldet“: „Ein Teil der Seite ließ sich nicht laden: Bitte die Seite neu laden und noch einmal abmelden, es wurde nichts gelöscht.“ (Buttons „Seite neu laden“, „Schließen“); im Dev-Log kein POST /auth/signout · mismatch · device-3-B-haenger-nicht-abgemeldet.ax.txt / .png (Scratch). Nach Auftrag der Leitung: „Schließen“, Wechsel auf NORMAL, Profilseite im selben Tab neu geladen, „Abmelden“ → Frage erschien, „Abbrechen“ (noch angemeldet). Wechsel auf HANGING ohne Neuladen, „Abmelden“ → Frage „Nicht gespeicherte Eingaben“ (wortgleich), „Abmelden und löschen“ → Anmeldeseite /login?abgemeldet=geraet mit Hinweis „Auf diesem Gerät bist du abgemeldet. Der Anmeldedienst hat es nicht bestätigt: Auf anderen Geräten kannst du noch angemeldet sein.“ · match (nach dem Neuladen-Schritt) · Zeit: Serverlog „POST /auth/signout 200 in 5543ms“ (Dauer der Anfrage im Dev-Server, ohne Zeitstempel im Log); Klickzeit 23:17:04 (Uhr der Shell vor dem Bestätigen), Ende nicht auf die Sekunde messbar, weil die Werkzeug-Latenz zwischen den Aufrufen die Zeit überdeckt. Die Erwartung „etwa 8 s, höchstens etwa 10 s“ ist durch die Serverdauer 5,5 s gedeckt, nicht als Wert im Browser gemessen · device-3-B-haenger-hinweis.ax.txt / .png (Scratch)
+  - web C. NORMAL, „/“ öffnen → Anmeldeseite /login ohne Hinweis · match · Anmelden als dieselbe Athletin (demo_aaron.mayer48), Trainingstag öffnen → „Los geht’s“, Fortschritt 0, kein 5 kg-Wert, Entwurf weg · match · device-3-C-training-weg.ax.txt / .png (Scratch)
+
+Pending lanes: none. android, ios: keine Lane auf diesem Gerät (ath-9oj).
+
+Notes for the lead:
+  - Der Fragetext erscheint in HANGING nur, wenn der Teil mit der Frage vorher in NORMAL geladen wurde (Antwort der Leitung: nach dem Serverwechsel fehlt der nachzuladende Teil im Dev-Server). Ohne diesen Vorlauf zeigt Abmelden „Nicht abgemeldet“ und meldet nicht ab. Das ist ein Befund für frontend/backend, nicht bewertet.
+  - Die 8–10 s sind nicht im Browser gemessen; die 5543 ms stammen aus dem Serverlog.
+  - Zu Pass 2 (ohne Vorlauf): dort fehlte die Frage in allen Läufen; hier erschien sie nach dem Vorlauf zuverlässig.
+
+Blocked tool calls: none
+Aufräumen: NORMAL-, OUTAGE- und HANGING-Server gestoppt (Hintergrundprozesse next dev, dev-ausfall.cjs, haenger.cjs); Tabs geschlossen (Pass-Tab und Aufwärm-Tab); Profil ath-6h2-device-3 gelöscht. Im Scratch bleiben alle device-3-*-Dateien und nichts wurde gelöscht. Im Worktree nichts verändert. Der Dev-Server lief bei Schritt C erneut (Start und Stopp durch mich).

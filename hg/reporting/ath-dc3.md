@@ -8,7 +8,9 @@ Plan: hg/implementation_plan/ath-dc3.md — vergessene Zyklustage nachtragen. Re
 - critical 1 (Plan): ctx_26010e8de878, claude-opus-5-5 high, 29.12.2026, worktree ath-za8o-plan-r1 → concerns, 13 Befunde, eingearbeitet
 - backend 1: nur der Festhalte-Test · dispatch ctx_b67e6ed55a54 → fertig, 298 Prüfungen, 23 Gegenproben; eigener Commit 57ebc8a vor dem Umbau
 - backend 2: Umbau, neue Aktion, Lücken-Regel, Lader · dispatch ctx_16c508fdc7ca → fertig, 185 neue Prüfungen, Commit cfde97d; Festhalte-Test unverändert
-- frontend 1: Abschnitt „Deine Einträge“, Hinweis, Morgen-Check · dispatch ctx_9c15b0e0a211 → läuft
+- frontend 1: Abschnitt „Deine Einträge“, Hinweis, Morgen-Check · dispatch ctx_9c15b0e0a211 → fertig, Commit f3a90c6
+- backend 3: Lesefehler sperrt nur den Zyklusteil · ctx_b2fa0bba36e5 → fertig, noch nicht committet (tsc bis frontend 2 absichtlich rot)
+- frontend 2: Satz am Zyklusteil, Liste offen bei älterem vergessenem Tag · ctx_2969d1e75c97 → gestartet
 
 ### Cross-agent adjustments
 - 29.12.2026, backend 2 (ctx_16c508fdc7ca) fragt: private Kopie `zyklusFreigeschaltet` in `src/app/training/zyklus/actions.ts` durch den Import aus `@/lib/cycle` ersetzen? Lead: ja. Plan c1-6 verlangt eine Fassung, gleiche Regel, Datei gehört zu backend, kein anderer laufender Branch ändert sie. Sonst nichts in der Datei; `zyklus/page.tsx` bleibt für frontend.
@@ -285,3 +287,142 @@ Tracker (Vorschlag, der Lead entscheidet):
 - Keine neuen Befunde der Klassen a, b oder c.
 
 Leftovers: Im Worktree sind die Dateien oben geändert bzw. neu (ungetrackt `scripts/test-zyklus-nachtrag.mjs`, `src/lib/cycle/nachtrag.ts`, `src/lib/cycle/nachtragServer.ts`, `src/lib/cycle/tag.ts`); sonst ist nichts gelaufen und nichts übrig. Im Scratch-Ordner bleiben `gegenproben-2.mjs`, `gegenproben-2-ergebnis.txt` und `fassungen-2/` für den Lead.
+
+## Frontend report — ath-dc3 (Durchgang 1)
+
+Did:
+- **Neu `src/components/cycle/DeineEintraege.tsx`** (Client-Komponente, schlichte Liste aus vorhandenen Bauteilen: `card`, `Feedback`, `CycleFields`, `btn-primary`/`btn-secondary`):
+  - Überschrift „Deine Einträge“, darunter die Hinweise (amber, `Feedback type="hinweis"`), dann die Tage neueste zuerst, je Tag „Blutung“, „keine Blutung“ oder „kein Eintrag“.
+  - Zuerst 14 Tage, darunter „Ältere Tage anzeigen (107)“. Die 107 sind die Länge der Liste (121) minus 14, aus dem Browser gelesen.
+  - „Heute“ ist ein Link zum Morgen-Check (`/training/wellness`), kein Formular.
+  - Tippen auf einen anderen Tag klappt darunter `CycleFields` mit dem gespeicherten Stand auf. Es ist immer nur ein Tag offen. `TagFormular` hat `key={kontoId-datum}`, also eine neue Instanz je Konto und Tag.
+  - Speichern: `saveZyklusTag(konto, datum, zyklusAusFormular(werte))` über `useZyklusAktion` aus `ZyklusAktionen`, also dieselbe Meldungsleiste am unteren Rand wie bei den anderen Bauteilen der Seite. Das Formular schließt nur bei `bestaetigt`. Bei einer Absage bleiben die Angaben stehen. Bei Erfolg steht der Satz der Aktion („Eintrag für 27.12. gespeichert.“) grün über der Liste.
+  - **Speichern bleibt gesperrt, bis die Blutungsfrage beantwortet ist** (Entscheidung Lead). Neben dem Knopf steht, was fehlt: „Es fehlt: Menstruation“ oder „Es fehlt: Tagesmenge“, mit derselben Prüfung wie im Morgen-Check (`blutungAngabeFehlt`). Danach heißt der Knopf „Eintrag für TT.MM. speichern“.
+- **`src/components/training/CycleFields.tsx`**: neue optionale Eigenschaft `frage`, Vorgabe „Menstruation heute?“. Beim Nachtragen steht dort „Menstruation am 24.12.?“. Der Morgen-Check ist unverändert.
+- **`src/app/training/zyklus/page.tsx`**:
+  - `zyklusFreigeschaltet(profile)` und `istEingerichtet(s)` statt der eigenen Bedingungen. Die Rollenprüfung davor (Umleitung auf `/admin/monitoring`) bleibt, ihr Ziel ist ein anderes.
+  - `ladeZyklusTage` steht im vorhandenen `Promise.all`, nur wenn die Spielerin eingerichtet ist. Die eigene Abfrage `mens` ist gestrichen.
+  - Ampel (`computeCycleStatus`), Liste (`nachtragListe`) und Hinweis (`vergesseneTage` → `vergesseneTageSatz`) rechnen aus derselben Antwort.
+  - Bei einem Lesefehler steht nur ein Satz („Dein Zyklus und deine Einträge konnten nicht geladen werden. Es wurde nichts verändert. Bitte lade die Seite neu.“). Es gibt dann keine Ampel, keine Liste, keinen Hinweis. Der Fehlertext geht mit `console.error` ins Serverprotokoll, ohne Werte (Tabellenname und Meldung des Servers).
+- **`src/components/training/check/MorgenCheck.tsx`**: die Umrechnung im JSX ist durch `p.zyklus ? zyklusAusFormular(zyklus) : null` ersetzt. Sonst nichts geändert, auch kein Zweig für den Lesefehler. Dort bleibt es beim `ladefehler` des Backends, wie vom Lead entschieden.
+- **`scripts/ladezeit/budget.json`**, nur die Zeilen von `/training/zyklus`: Runden 6 → 5, Abfragen 17 → 21, ohne Riegel 12 → 11. Begründung: die Abfrage `mens` fällt weg (−1 Runde, −1 Abfrage, −1 ohne Riegel); der Lader bringt 5 Abfragen (2× `selectAll`, 1× `.from` mit `limit`, 2× `selectIn`) und 0 ohne Riegel, innerhalb des vorhandenen `Promise.all`. Gerechnet: 17 − 1 + 5 = 21.
+
+Why:
+- Plan „Frontend“: schlichte Liste, Hinweis über der Liste, ein Formular je Tag, ein Satz bei Lesefehler. Die Seite bekommt mit ath-pz7.35 ein neues Design. Darum keine eigene Gestaltung, kein Varianten-Durchgang (HG hat die schlichte Liste bei Gate A freigegeben).
+- Der Hinweis steht nur, wenn der Lader ohne Fehler geantwortet hat. Eine Ampel aus einer halben Menge sähe aus wie ein Ergebnis (Satz 2).
+
+Evidence:
+- `npx tsc --noEmit`: Ausgang 0, keine Meldung.
+- `node scripts/check.mjs zyklus`: `GRUEN – tsc und 5 Testskripte`.
+- `node scripts/check.mjs ladezeit`: erst ROT, mit genau diesen zwei Zeilen: `/training/zyklus: runden 5, Budget 6 – besser` und `ohneRiegel 11, Budget 12 – besser`. Nach `node scripts/test-ladezeit.mjs --budget` und Zurücksetzen der fremden Zeilen (siehe unten) `GRUEN – tsc und 1 Testskripte`.
+- `npx next build`: Ausgang 0, kein Typfehler, `/training/zyklus` 5.14 kB / **First Load JS 108 kB**. Den Wert vor der Änderung habe ich nicht gemessen (kein Vorher-Bau), also keine Vorher/Nachher-Zahl dafür.
+- `npx next lint`: **nicht gelaufen.** Das Projekt hat keine ESLint-Konfiguration. Der Befehl fragt interaktiv „How would you like to configure ESLint?“, ich habe ihn abgebrochen. Er hat nichts angelegt (`git status`: nur meine vier Änderungen und die neue Datei). Der Build meldet „Skipping linting“.
+- Meine eigene Ansicht (Dev-Server auf 3117, eigenes Browserprofil, iPhone-12-Ansicht, Konto `athletin` über `scripts/device-sign-in.sh`):
+  - Die Seite lädt, die Ampel zeigt wie zuvor „Unauffällig“, 28 Tage Letzte Länge. Ob sie auf den Tag genau wie vor der Änderung rechnet, habe ich nicht gegen den alten Stand gelegt. Die Menge der Blutungstage ist dieselbe Abfrage-Art, aber ich habe sie nicht verglichen.
+  - Die Liste zeigt 14 Tage, „Ältere Tage anzeigen (107)“, Heute mit Link „Morgen-Check“.
+  - Do 24.12. (Blutung) öffnet mit Ja gesetzt und dem gespeicherten Stand. Die Frage heißt „Menstruation am 24.12.?“.
+  - Mo 28.12. (kein Eintrag) öffnet mit „Es fehlt: Menstruation“, der Knopf ist gesperrt. Nach „Ja“ steht dort „Es fehlt: Tagesmenge“.
+  - Neubeginn je Tag: Mo 28.12. mit „Ja“ angetippt, dann So 27.12. geöffnet → leeres Formular, „Es fehlt: Menstruation“. Kein Wert des vorigen Tages.
+  - Speichern: So 27.12. mit „Nein“ gespeichert → Zeile zeigt „keine Blutung“, grüne Zeile „Eintrag für 27.12. gespeichert.“, Formular zu.
+- **Nicht gesehen:**
+  - Den Hinweis „Hast du am … geblutet?“. Die Start-Daten für einen vergessenen Tag gibt es nicht, und ich darf keine Einträge löschen. Die Demo-Athletin hat an Fr 18.12. „kein Eintrag“, aber am Tag davor und danach „keine Blutung“. Das ist richtig kein Hinweis (die Regel nennt solche Tage nicht).
+  - Den Lesefehlersatz (kein Weg, den Lader lokal zu zerbrechen, ohne die Datenbank anzufassen).
+  - iPad, Desktop, Android, Hell-Ansicht, Bernsteinfarbe des Hinweises im Bild.
+  - Den Morgen-Check im Browser. Seine Änderung ist die eine Zeile `zyklusAusFormular`; das Verhalten bewacht `test-zyklus-morgencheck-vorher` (in `check.mjs zyklus` grün).
+- Mechanische Suche nach Lesern (Familie „halb umgestellt“):
+  - `contraceptive_use != null` kommt in `src/` nur noch in `lib/cycle.ts` vor (`istEingerichtet` und ein Kommentar des Backends).
+  - `gender === "female"` / `!== "female"` bleibt in `training/layout.tsx:30` (Reiter nur nach Geschlecht), `cycleFlagsServer.ts:79`, `freigabeServer.ts:93`, `export-actions.ts:302,560`: andere Frage, wie vom Backend schon festgestellt, nicht geändert.
+  - Die Umrechnung `menstruation: zyklus.menstruation === true` aus dem Morgen-Check steht nirgends mehr (nur noch in `lib/cycle/tag.ts`).
+  - `CycleFields` rufen nur `MorgenCheck.tsx` und `DeineEintraege.tsx`. Die neue Eigenschaft `frage` hat eine Vorgabe, der Morgen-Check merkt nichts.
+  - Die gestrichene Abfrage `mens`: Keine andere Stelle der Seite las sie.
+- Vom Lauf in die Datenbank (siehe auch „geschrieben“ unten): ein Eintrag.
+
+Geschrieben in die lokale Datenbank, über die App, nur das Konto `demo_alina.krause81` (Rolle athletin):
+- `cycle_checkins`: ein Eintrag für **27.12.2026, „keine Blutung“** (Menstruation nein, keine Menge, keine Symptome, keine Notiz). Vorher war dieser Tag „kein Eintrag“. Das ändert Ampel und Hinweis dieser Athletin nicht; der Lead sollte es wissen, wenn er sie für den Device-Durchgang zurücksetzt.
+- Sonst nichts. Do 24.12. habe ich nur geöffnet und mit „Abbrechen“ geschlossen (das Formular war nie gespeichert).
+
+Questions raised:
+- Zur Ladezeit: Der Lauf von `node scripts/test-ladezeit.mjs --budget` hat auch die Zeilen **dreier fremder Seiten** geändert, die ich nicht angefasst habe: `/admin/live/[dayId]` Abfragen 22 → 24, `/nickname` 2 → 3, `/training/[dayId]` 17 → 18, dazu die Summen (Abfragen 741 → 751). Runden und ohne Riegel dieser Seiten sind gleich geblieben, darum wird `check.mjs ladezeit` nicht rot. Das liegt an Code, den ich nicht geändert habe (vermutlich schon vor meinem Durchgang auf dem Zweig). Ich habe diese Zeilen auf den alten Stand zurückgesetzt, damit nur `/training/zyklus` in meinem Diff steht. Eine Frage an den Lead: Wer zieht die drei Seiten und die Summen nach? Vorschlag: der Lead einmal am Ende mit `--budget`, und der Grund steht in der Antwort.
+- Das gemeinsame Zeichnen: `CycleFields` merkt sich seine eigenen Symptome (`customs`) nur beim Aufklappen. Legt die Athletin in einem nachgetragenen Tag ein eigenes Symptom an und öffnet danach einen anderen Tag, steht es dort erst nach dem Neuladen der Seite. Das Symptom selbst ist gespeichert (`addCustomSymptom`). Für den MVP so gelassen; wenn es stört, eine Zeile im Lader der Seite (`router.refresh()` nach dem Anlegen), nicht mein Pfad.
+- Gedacht, aber nicht gebaut (Umfang): Ein Knopf am Hinweis, der den ersten genannten Tag aufklappt. Liegt der Tag weiter als 14 Tage zurück, muss die Athletin heute zuerst „Ältere Tage anzeigen“ tippen. Der Hinweis nennt das Datum, die Liste ist nach Datum sortiert. Als Befund h oder zu ath-pz7.35.
+- Art. 9 / Datenschutz: Die Komponente bekommt die Einträge der letzten 120 Tage samt Symptomen und Mengen (nur der eigenen Athletin, schon im Backend-Bericht benannt). Im Protokoll steht nur der Fehlertext des Laders (Tabellenname, Meldung), keine Werte. Kein neues Anliegen.
+
+Blockers: none
+
+Blocked tool calls:
+- `npx next lint` → keine Hinweis-Sperre, sondern eine interaktive Rückfrage (ESLint nicht eingerichtet); ich habe ihn dort abgebrochen und nichts angelegt. Nicht umgangen, nicht ersetzt.
+- Sonst none. Mein Aufruf `python3 - <<'EOF' … EOF` für zwei Textersetzungen in `zyklus/page.tsx` wurde nicht blockiert, ich hätte aber `Edit` nehmen sollen; die Änderung steht im Diff und ist geprüft (`tsc` grün).
+
+Tracker (Vorschlag, der Lead entscheidet):
+- Befund h, `Files: scripts/ladezeit/budget.json` — Abfragen von `/admin/live/[dayId]`, `/nickname`, `/training/[dayId]` und die Summen stehen nicht mehr richtig im Budget; `test-ladezeit` prüft nur Runden und ohne Riegel.
+- Befund h, `Files: package.json, .eslintrc*` — `next lint` ist nicht eingerichtet, `next build` überspringt Linting.
+- Befund h, `Files: src/components/training/CycleFields.tsx` — eigene Symptome eines Tages erscheinen in einem anderen Tag erst nach dem Neuladen (siehe oben).
+- Keine Klasse a, b oder c.
+
+Leftovers:
+- Geändert: `scripts/ladezeit/budget.json` (nur `/training/zyklus`), `src/app/training/zyklus/page.tsx`, `src/components/training/CycleFields.tsx`, `src/components/training/check/MorgenCheck.tsx`. Neu, ungetrackt: `src/components/cycle/DeineEintraege.tsx`.
+- Server auf Port 3117 gestoppt (Port frei, mit `lsof` geprüft), Tab geschlossen, mein Browserprofil gelöscht. In der lokalen Datenbank bleibt der Eintrag vom 27.12. (siehe oben). Im Scratch-Ordner liegt nur dieser Bericht.
+
+## Backend report — ath-dc3 (Durchgang 3: Lesefehler sperrt nur den Zyklusteil)
+
+Did:
+- `src/app/training/wellness/daten.ts`:
+  - `MorgenCheckDaten` hat das neue Feld `zyklusLadefehler: string | null`. Es steht neben `ladefehler` und neben `zyklus`. `zyklus: null` heißt weiter „nicht freigeschaltet oder nicht eingerichtet“. Bei einem Lesefehler ist `zyklus` ebenfalls null, und `zyklusLadefehler` sagt dann den Grund (Text `"Zyklus: <Meldung des Servers>"`).
+  - `ladeMorgenCheck`: `ladefehler` = Fehler von Schalter (`monitoring_config`), Tageswerten (`wellness_entries`) oder HRV von heute. Wie vorher sperrt er das ganze Formular. `zyklus.fehler` geht nicht mehr in `ladefehler`, sondern in `zyklusLadefehler`, mit `zyklus: null`.
+  - `morgenCheckProps` hat jetzt den Rückgabetyp `Omit<MorgenCheckProps, "imBlatt">` (Typ-Import aus `MorgenCheck.tsx`) und gibt `zyklusLadefehler` mit. **Deshalb ist `tsc` bis zum Frontend-Durchgang rot, an genau einer Stelle, und das ist gewollt** (siehe Evidence). Ohne die Typangabe fiele das neue Feld im Spread `{...morgenCheckProps(d)}` still weg, denn TypeScript prüft überzählige Felder in einem JSX-Spread nicht.
+  - Kommentare an `MorgenCheckDaten`, `ladeMorgenCheck` und `ladeZyklusCheckin` sind nachgezogen. `ladeZyklusCheckin` selbst ist unverändert.
+- `src/app/training/wellness/tages-actions.ts`: **nicht geändert.** Es war nicht nötig: `checkinSchreiben` schreibt den Zyklusteil nur bei `if (z)`. Mit `zyklus: null` fasst `saveTagescheckin` keine Zyklustabelle an.
+- `scripts/test-zyklus-nachtrag.mjs`, Teil D: Der alte Fall „Lesefehler wird zum Ladefehler der Seite“ ist ersetzt. Die neuen Fälle:
+  - Ohne Fehler: kein `ladefehler`, kein `zyklusLadefehler`, Zyklusteil da. Die Props haben einen Zyklusteil und `zyklusLadefehler: null`.
+  - Spieler und „nicht eingerichtet“: `{ ladefehler: null, zyklus: null, zyklusLadefehler: null }`. So bleibt „nicht eingerichtet“ vom Lesefehler unterscheidbar.
+  - Je ein Lesefehler in den fünf Zyklus-Abfragen (Einrichtung, Check-in, eigene Symptome, Symptome, Mengenposten) ergibt `{ ladefehler: null, zyklus: null, zyklusLadefehler: "Zyklus: kaputt" }`. Die Props bekommen `zyklus: null` und `zyklusLadefehler: "Zyklus: kaputt"`.
+  - Je ein Lesefehler in Schalter, Tageswerten und HRV von heute ergibt `ladefehler: "kaputt"` und `zyklusLadefehler: null`.
+  - **Speichern nach einem Zyklus-Lesefehler**, gegen dieselbe Welt. Der Zyklustag von heute ist dort Blutung mit Stärke 2, Notiz, einem Symptom und einem Mengenposten. Erst lädt `ladeMorgenCheck` (das Lesen der Symptome scheitert), dann wird `morgenCheckProps` gebildet. Dann ruft der Test `saveTagescheckin` mit dem Zyklusteil auf, so wie `MorgenCheck.tsx` ihn bildet (`p.zyklus ? zyklusAusFormular(...) : null`). Das ist nachgestellt, das Bauteil selbst läuft nicht (JSX). Geprüft: Die Antwort ist „Check-in gespeichert. Danke!“, die Wellness ist gespeichert (Summe 14 = 4+5+3+2, mit Node gerechnet). Der Zyklustag samt Symptom und Posten ist unverändert. Seit dem Speichern gibt es im Log keinen einzigen Zugriff auf eine `cycle_*`-Tabelle, und alle drei Zyklustabellen sind gleich wie vorher.
+  - Fünf neue Gegenproben, eine alte („Fehler nicht an die Seite weitergegeben“) ist entfernt, weil sie das alte Verhalten verlangte. Der Kopf der Datei ist nachgezogen.
+- `ARCHITEKTUR.md`, Zeile „Welche früheren Zyklustage …“: Der Satz „`ladeMorgenCheck` macht ihn zum `ladefehler`“ war falsch geworden. Jetzt steht dort das neue Verhalten, die Typbindung von `morgenCheckProps` und „29 Gegenproben“ statt 25 (gezählt mit Node aus dem Array `GEGENPROBEN`).
+
+Why:
+- HG 29.12.2026: Nur der Zyklusteil wird gesperrt. Die Sicherheit entsteht durch die Bauweise, nicht durch das Frontend: Bei einem Lesefehler ist `zyklus` null, und `MorgenCheck.tsx` schickt schon heute `zyklus: null`, wenn `p.zyklus` null ist. Auch ein Frontend, das das neue Feld übersieht, kann also nichts löschen. Es zeigt dann nur den Satz nicht.
+- Ein eigenes Feld statt nur `zyklus: null`: Sonst sähe ein Lesefehler aus wie „nicht eingerichtet“ (Satz 2).
+- Ein Feld statt eines Zweigs in der Vereinigung `zyklus` (etwa `{ ladefehler }`): Ein wahres Fehlerobjekt in `p.zyklus` ließe `p.zyklus ? zyklusAusFormular(zyklus) : null` einen Zyklusteil aus den leeren Werten bilden, also „keine Blutung“, und das würde Symptome und Posten löschen. `tsc` hätte nur die Lesestellen (`.initial`, `.customSymptoms`) gemeldet, nicht diese Zeile. Die gewählte Form ist sicher, auch wenn das Frontend unvollständig umstellt.
+- `tsc` zwingt das Frontend über `morgenCheckProps`. Mehr geht ohne größeren Umbau nicht: Die Testskripte kompilieren kein JSX.
+
+Evidence:
+- `npx tsc --noEmit` → Ausgang 2, genau eine Meldung: `src/app/training/wellness/daten.ts(154,5): error TS2353: Object literal may only specify known properties, and 'zyklusLadefehler' does not exist in type 'Omit<MorgenCheckProps, "imBlatt">'.` Gegenprobe dazu: Ohne die Zeile `zyklusLadefehler: d.zyklusLadefehler,` läuft `tsc` mit Ausgang 0 und ohne Meldung. Die Typangabe selbst passt also zu allen übrigen Feldern. Danach habe ich die Zeile mit Edit wiederhergestellt, und `tsc` zeigt wieder dieselbe eine Meldung. **Grün wird es, sobald `MorgenCheckProps` das Feld `zyklusLadefehler: string | null` hat** (frontend).
+- `node scripts/check.mjs zyklus` → `Typen … ROT`, `Tests (5) … ·····`, `ROT – 1 von 6 Pruefungen fehlgeschlagen`. Rot ist nur `tsc`, mit der Meldung oben. Alle fünf Testskripte sind grün: zyklus-freigabe, zyklus-morgencheck-vorher, zyklus-nachtrag, zyklus-zuruecknehmen-vorher, zyklusflaggen. Zweimal gelaufen, einmal vor und einmal nach der Änderung an ARCHITEKTUR.md.
+- `node scripts/check.mjs konto-der-seite` → `Typen … ROT`, `Tests (1) … ·`, `ROT – 1 von 2`. Rot ist nur `tsc` mit derselben Meldung, das Testskript ist grün.
+- `node scripts/test-zyklus-nachtrag.mjs` → `OK – 213 Pruefungen gruen`, Ausgang 0. Dasselbe mit `TZ=Pacific/Kiritimati`. Laut Bericht zu Durchgang 2 waren es vorher 185; die Zahl ist aus dem Bericht übernommen, nicht neu gezählt.
+- `scripts/test-zyklus-morgencheck-vorher.mjs` ist unverändert: `git status --short` zeigt nur `ARCHITEKTUR.md`, `scripts/test-zyklus-nachtrag.mjs` und `src/app/training/wellness/daten.ts`. Grün lief es in `check.mjs zyklus`.
+- `node scripts/test-belege.mjs` (liest ARCHITEKTUR.md) → `ok – Belege-Ratsche haelt (unbelegt 0 von 61 …)`.
+- Gegenproben (Satz 4). Die Namen sind mit `ZEIGE=1` gelesen, nicht nur gezählt:
+  - „Zyklus-Lesefehler wird zu `zyklus: null` ohne Fehlerfeld“ (`zyklusLadefehler: null`) → 10 rot: je Zyklus-Abfrage „… nur der Zyklusteil gesperrt, kein Ladefehler der Seite“ und „… Props ohne Zyklusteil, mit Zyklus-Ladefehler“.
+  - „Zyklus-Lesefehler wird wieder zum Ladefehler der Seite“ (`?? zyklus.fehler` zurück in `ladefehler`) → 5 rot: je Zyklus-Abfrage „… nur der Zyklusteil gesperrt, kein Ladefehler der Seite“.
+  - „Wellness-Lesefehler verschluckt“ (`fehlerVon(wellRes)` entfernt) → genau 1 rot: `D Morgen-Check, Lesefehler Wellness (Tageswerte): Ladefehler der Seite, nicht des Zyklus`.
+  - „Props ohne Zyklus-Ladefehler“ (Zeile in `morgenCheckProps` entfernt) → 5 rot: je Zyklus-Abfrage „… Props ohne Zyklusteil, mit Zyklus-Ladefehler“.
+  - „saveTagescheckin: ohne Zyklusteil ‚keine Blutung‘ geschrieben“ (`if (z)` entfernt, null wird zu „keine Blutung“) → genau 2 rot: `D Speichern nach Lesefehler Zyklus: Zyklustag von heute samt Symptom und Posten unverändert` und `… keine Zyklustabelle angefasst, alle Zyklusdaten wie vorher`.
+  - Nebenbefund, ohne Zutun: Die alte Gegenprobe „Fehler der Symptome verschluckt“ (der ursprüngliche Fehler c1-3) macht jetzt auch die beiden Speicher-Prüfungen rot. Der Test sieht das Löschen also von Anfang bis Ende: Lesefehler verschluckt, leeres Formular, Speichern löscht Symptom und Posten.
+  - Alle 24 übrigen Gegenproben werden weiter an ihren genannten Prüfungen rot (Ausgabe gelesen).
+- Leser und Aufrufer, mechanisch gesucht (`grep ladefehler|ladeMorgenCheck|morgenCheckProps|ladeZyklusCheckin` in `src`):
+  - `ladeMorgenCheck` und `morgenCheckProps` rufen nur `training/wellness/page.tsx` und `training/@blatt/(.)wellness/page.tsx`. Beide lesen `d.ladefehler` und brauchen keine Änderung: Er heißt jetzt nur noch „Wellness-Teil gescheitert“.
+  - `ladeZyklusCheckin` ruft nur `daten.ts`.
+  - `MorgenCheckProps` ist nur in `MorgenCheck.tsx` definiert, jetzt auch als Typ in `daten.ts` importiert.
+- Nicht gelaufen: `next build`, der volle `check.mjs` (laut Auftrag), App, device, Datenbank.
+
+Schnittstelle für frontend (`src/components/training/check/MorgenCheck.tsx`):
+- **Lesen:** In `MorgenCheckProps` ein neues Pflichtfeld `zyklusLadefehler: string | null`. Danach ist `tsc` wieder grün. Seite und Blatt geben es über `{...morgenCheckProps(d)}` schon mit, dort ist nichts zu tun.
+- **Zeigen:** Ist `p.zyklusLadefehler` gesetzt, dann ist `p.zyklus` immer null. Im Schritt „tageswerte“ steht dann an der Stelle der Zyklusfelder der Satz „Zyklus konnte nicht geladen werden. Der Rest lässt sich speichern, am Zyklus ändert sich nichts.“ Den Text des Feldes (`"Zyklus: <Meldung>"`) nicht zeigen. Er ist technisch, und der Satz sagt, was zählt. Ob er doch in Klammern dazukommt wie beim `ladefehler` der Seite, entscheidet frontend oder Lead.
+- **Senden:** nichts ändern. `zyklus: p.zyklus ? zyklusAusFormular(zyklus) : null` schickt bei einem Lesefehler schon `null`. **Nicht** aus `LEERE_ZYKLUSWERTE` einen Zyklusteil bilden, sonst wird „keine Blutung“ geschrieben, und Symptome und Posten wären weg. „Menstruation“ und „Tagesmenge“ kommen bei einem Lesefehler nicht in `fehlt`, das gilt schon jetzt durch `if (p.zyklus)`.
+- **Was tsc nicht erzwingt:** dass der Satz wirklich erscheint. Ein ungenutztes Prop meldet niemand. Das sieht nur device. Den Fehler lokal zu erzeugen ginge nur über die Datenbank. Das ist gemessen nicht möglich, ohne sie anzufassen; so hat es auch frontend 1 berichtet.
+- **Kleine Folge, benannt:** „Heute schon erfasst – du kannst ändern.“ (`schonHeute`) fehlt, wenn heute nur ein Zyklus-Eintrag besteht, keine Wellness, und der Zyklusteil nicht lesbar war, denn `alreadyToday` ist unbekannt. Es geht nur um einen Hinweissatz, keine Daten sind betroffen.
+
+Questions raised:
+- An den Lead: Bis der Frontend-Durchgang `MorgenCheckProps` ergänzt, sind `tsc` und damit `check.mjs` auf dem Zweig rot, und zwar mit Absicht (Auftrag: „tsc oder der Test zwingt das Frontend“). Wird dieser Durchgang einzeln committet, liegt ein roter Stand in der Geschichte. Vorschlag: zusammen mit dem Frontend-Durchgang committen oder ihn direkt danach. Die Alternative wäre die Typangabe ohne das Feld. Dann wäre `tsc` grün, aber es gäbe keinen Zwang mehr; das empfehle ich nicht.
+- Art. 9: kein neues Anliegen. Die Gesundheitsdaten im Test sind erfunden.
+
+Blockers: none
+
+Blocked tool calls: none. Zwei Shell-Fehler ohne Sperre: Ein `grep` mit unpassendem Anführungszeichen scheiterte an zsh („unmatched \"“), und `grep -ln` auf einen Ordner ohne `-r` meldete „scripts is a directory“. Beide habe ich korrigiert wiederholt.
+
+Tracker (Vorschlag, der Lead entscheidet): keine neuen Befunde. Die `schonHeute`-Folge oben halte ich für zu klein für einen Befund; sie steht hier benannt.
+
+Leftovers: Geändert sind `src/app/training/wellness/daten.ts`, `scripts/test-zyklus-nachtrag.mjs` und `ARCHITEKTUR.md`, nichts ist committet. Nichts gestartet, nichts läuft. Im Scratch-Ordner liegt nur dieser Bericht neu.
