@@ -78,3 +78,6 @@ backend → frontend → critical (Diff) → device → docs bei `/team:close-ta
 - HG 29.12.2026, Dialog Befunde: „Alles so übernehmen (Recommended)“. Die Auswertungen ohne Prüfung der Zuständigkeit sind ein eigener Befund.
 - CI: GitHub-Läufe gesperrt (ath-ruq); stattdessen lokal `check.mjs` und `next build`, dazu die Prüfungen im Plan.
 
+## Änderung nach Gate A: Migration 0171
+- Der Plan sagte „Datenbank: unverändert“ und „0155 gibt das Recht ausdrücklich zurück“. Das stimmt so nicht: Keine Migration nennt `cycle_can_see` in einem `grant`; `test-migrations.mjs` ist darum rot (gefunden vom docs-Durchgang, vom Lead nachgestellt; `entwicklung` ist grün).
+- HG 29.12.2026, Dialog: „Kleine Migration 0171 (Recommended)“. Ein ausdrückliches Ausführrecht für `authenticated` und `service_role`, keins für `public` und `anon`. Keine Daten, keine Regel. Einzuspielen vor dem Code, nach 0170.

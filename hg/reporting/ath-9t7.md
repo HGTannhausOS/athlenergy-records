@@ -13,7 +13,8 @@ Plan: hg/implementation_plan/ath-9t7.md — Akte sagt „nicht freigegeben“ st
 - frontend 3: Plakette „freigegeben“ nur einmal im Code · dispatch ctx_4a293903a7e9 → fertig, Commit 61188c5, design wieder grün
 - critical 2 (Diff, 61188c5), Worktree ath-9t7-r1 · dispatch ctx_1912d4b59090 → approve, 3 h, kein a
 - backend 3: Befunde 1 und 2 (nur Testskript) · dispatch ctx_1af101bd3177 → fertig, 71 Prüfungen, Commit 9fbb14e; Bericht vom Lead gelesen
-- docs 1 · dispatch ctx_05445b5ff07d → läuft
+- docs 1 · dispatch ctx_05445b5ff07d → fertig; fand `test-migrations` rot (Ausführrecht für `cycle_can_see`)
+- storage 1 (nicht im Plan, HG 29.12.): Migration 0171 → läuft
 - device 1 (Port 3113) → wartet, prüft auch die Tabelle „Zyklus × Wellness“ am iPad quer (ath-dvy, HG 29.12.), mit einem Zusatzschritt für Befund 3: Athletin mit Zeile in den Zyklus-Einstellungen ohne Verhütungsangabe → „Kontrazeptiva: keine Angabe“
 
 ### Cross-agent adjustments
@@ -22,6 +23,7 @@ Plan: hg/implementation_plan/ath-9t7.md — Akte sagt „nicht freigegeben“ st
 - Lead zu Befund 2: `contraceptive_use = null` heißt in der Karte „keine Angabe“ statt „Nein“ (sichtbare Änderung, HG am 29.12. angesagt). Zu Befund 3: Ist die Verhütung nicht lesbar und sind die Tage nicht freigegeben, steht nur der neutrale Satz.
 
 ### Blocked tool calls
+- docs 1: none → Audit-Log gelesen (f0cc3ae0): keine Ablehnung, kein secret_hits
 - backend 3: none → Audit-Log gelesen (2f3df19d): keine Ablehnung, kein secret_hits
 - critical 2 (Diff): none. Kein Audit-Log für die Sitzung 95bf250a, weil sie ohne Team-Plugin lief. Ersatz: Transkript durchsucht, 39 Aufrufe, geschrieben nur der Bericht, kein schreibendes git, kein `.env`, kein Netz. Das Skill `team:critical` war nicht geladen, der Bericht folgt der Form aus Runde 1.
 - frontend 3: none → Audit-Log gelesen (5a2a8c9c): keine Ablehnung, kein secret_hits
@@ -554,3 +556,47 @@ Zurückgelassen:
 - Worktree: `M scripts/test-zyklus-akte.mjs`, nicht committet (Lead).
 - Scratch: neu `mutanten-3.mjs` und dieser Bericht. Die Dateien aus den Durchgängen 1 und 2 sind unverändert.
 - System-Temp-Ordner: `zyklus-akte-b3-*` (Kopien aus `mutanten-3.mjs`) und `zyklus-akte-*`. Diese Gegenproben-Dateien schreibt der Test bei jedem Lauf, auch in `check.mjs zyklus`.
+
+## Documentation report — ath-9t7
+
+Did:
+- `ARCHITEKTUR.md`, § Zyklus: neue Zeile „Was sagt die Akte zu den Zyklusangaben einer Athletin, wenn der Betreuer sie nicht sehen darf oder sie nicht geladen wurden?“ → `lib/cycleFlagsServer.getStaffCycleDetail`, Zustände, Reihenfolge, Protokoll, `CycleDetailCard`, Prüfung `scripts/test-zyklus-akte.mjs`, Grenzen (ath-jlga, ath-u2xr).
+- `docs/aenderungen.md`: eine Zeile am Ende (beide sichtbaren Änderungen genannt, Budget 36 → 37 Abfragen, Test, HGs Abfrage vom 29.12.2026, offene Punkte).
+- `docs/fehlerarchiv.md`: zwei Zeilen ath-9t7 (Muster „Leerwert als Messwert“; „Prüfwerkzeug ohne Zähne“).
+- `docs/grosses-update.md`: neuer Abschnitt „ath-9t7 – … (keine Migration)“ nach „ath-jmw3“, mit der Abfrage `ath-9t7-a` (`has_function_privilege('authenticated', 'public.cycle_can_see(uuid, text)', 'EXECUTE')`, erwartet einmal `t`), Folge bei `f`, Klick-Schritt nach dem Live-Gang, Grenzen.
+- Keine andere Datei unter `docs/**` sagt etwas, das diese Aufgabe falsch macht (grep nach `getStaffCycleDetail`, `CycleDetailCard`, „Keine Einträge in den letzten“, `cycleFlagsServer`: nur `docs/fehlerarchiv.md` v1.99.1, ein historischer Eintrag).
+
+Why:
+- Diff `3d33d0f...9fbb14e` (4 Dateien: `cycleFlagsServer.ts`, `CycleDetailCard.tsx`, `test-zyklus-akte.mjs`, `budget.json`) und die Berichte aller Durchgänge; der Plan nennt unter „### Documentation“ genau diese vier Dateien.
+- Zahlen: 71 Prüfungen = 50 Fälle + 1 Vollständigkeitsprüfung + 20 Gegenproben (mit Node nachgerechnet, 50 + 1 + 20 = 71; Testlauf aus dem Bericht von backend 3); 17 × 61 = 1 037, 16 × 61 = 976 (Node); Abfragen 36 → 37, ohne Riegel 27 → 25, Runden 3 → 3 aus backend 1 und der Neuzählung von critical (nicht von mir neu gezählt).
+- HGs Ergebnis `null_mit_freigabe` = 0 (29.12.2026) steht als Angabe von HG in `aenderungen.md` und `fehlerarchiv.md`, mehr nicht.
+- Kein Wort zum Gerätetest, weder Ergebnis noch Fehlen. Der Klick-Schritt im Fahrplan ist eine Aufgabe für HG nach dem Live-Gang, kein Ergebnis.
+
+Checks:
+- `node scripts/test-belege.mjs` → ok (0 von 61 unbelegt).
+- `node scripts/test-zugang-gesperrt.mjs` → OK, 197 Prüfungen (liest `docs/grosses-update.md`).
+- `node scripts/check.mjs migrations` → **ROT**, 1 von 509 Prüfungen (`test-migrations.mjs`): „Funktionen: Rechteprüfung, search_path und Ausführrecht — `cycle_can_see(uuid, text)`: die App ruft sie, aber authenticated hat kein Ausführrecht – kein grant execute … to authenticated nach „0086_cycle_access.sql: neu angelegt““. Die Ursache ist nicht meine Änderung an Markdown: Der Diff ruft die Funktion neu per `supabase.rpc("cycle_can_see", …)` (`cycleFlagsServer.ts:230`). Die Prüfung hat zwei Treffer in `supabase/migrations` für die Anlage (0086, 0141), kein `grant execute`. Nicht geprüft, ob `entwicklung` ohne den Diff grün ist (nur aus dem Diff gelesen). Gehört storage/lead; ich habe nichts angefasst. Die Zeile im Fahrplan sagt deshalb, dass es keine Migration mit ausdrücklichem `grant execute` gibt, und nennt die Abfrage; der Plan hatte „0155 gibt das Recht ausdrücklich zurück“ behauptet, das steht in den Migrationsdateien nicht (git grep), ich habe es nicht übernommen.
+- Genannte Namen mit `git grep` gefunden: `getStaffCycleDetail` (`cycleFlagsServer.ts:219`), `CycleDetailCard`, Protokollsatz „Zyklus-Akte nicht lesbar:“, „keine Angabe“, „Zyklustage sind für dich nicht freigegeben.“; `selectIn` ist in `src/lib/supabase/selectIn.ts` (aus dem Bericht).
+- Nicht gelaufen: voller `check.mjs`, `next build` (Lead).
+
+Left for the lead:
+- Die Zeile in `docs/aenderungen.md` nennt keinen Gerätebefund; ein Satz dazu nach dem device-Durchgang.
+- Der Branch steht nicht als „fertig/gemergt“ irgendwo; der Fahrplan-Abschnitt sagt nichts über Status.
+- Die Abfrage `ath-9t7-a` ist die Abfrage aus dem Plan, wörtlich; vor dem großen Update läuft sie bei HG.
+
+Task summary (draft for the user):
+- Die Akte (Physio unter `/physio/akte`, Athletiktrainer und Admin unter `/admin/akte`, iPad quer) schreibt nicht mehr „Keine Einträge in den letzten 60 Tagen“, wenn eine Athletin nur die Verhütungsangabe freigegeben hat: Dort steht „Zyklustage sind für dich nicht freigegeben.“; die Plakette „freigegeben“ steht nur noch, wo die Freigabe gilt.
+- „Keine Einträge“ steht nur, wenn die Tage freigegeben sind und nichts eingetragen ist; dann erscheint die Karte jetzt auch ohne Verhütungs-Freigabe. Ohne jede Freigabe fehlt sie weiter.
+- Ein Lesefehler wird genannt („Zyklusdaten konnten gerade nicht geladen werden.“).
+- Ist die Verhütungsangabe leer (Einrichtung offen), steht „Kontrazeptiva: keine Angabe“ statt „Nein“. HGs Abfrage vom 29.12.2026 ergab 0 Zeilen mit leerer Angabe und Freigabe (Angabe von HG).
+- Der Lader fragt die Regel `cycle_can_see` der Datenbank; Symptome und Mengen werden über `selectIn` gelesen. Neuer Test `test-zyklus-akte.mjs` (71 Prüfungen). Ladezeit-Budget der beiden Akten: 37 statt 36 Abfragen.
+- Keine Migration. Vor dem großen Update läuft die Abfrage `ath-9t7-a` (erwartet einmal `t`).
+- Offen: Ampel bei unlesbaren Einstellungen (ath-jlga), Auswertungen ohne Zuständigkeit (ath-u2xr), Verhütung „nicht freigegeben“ und „nichts gespeichert“ nicht trennbar, Karte ohne Komponententest.
+
+Questions raised:
+- **`test-migrations.mjs` ist rot** (siehe Checks): `cycle_can_see` hat kein ausdrückliches `grant execute … to authenticated`, die App ruft sie jetzt direkt. Entweder storage ergänzt die Migration/den Eintrag (HG-Entscheidung, weil es die echte Datenbank betrifft), oder der Lader fragt anders. Der Plan („Storage: not needed“) ging davon aus, dass das Recht schon besteht; die Datei stützt das nicht.
+- Der Plan nannte „0155 gibt das Recht ausdrücklich zurück“; in `supabase/migrations` steht kein `cycle_can_see` neben 0155 (nur 0086, 0130, 0133, 0141). Ob 0155 es generisch vergibt, habe ich nicht geprüft.
+- `docs/befunde.md`, `docs/ideen.md`: nicht angefasst (kein B-Eintrag dieser Aufgabe gelesen).
+- Keine Status- oder Ledger-Zeilen geschrieben.
+
+Blocked tool calls: none
