@@ -15,7 +15,7 @@ Plan: hg/implementation_plan/ath-6h2.md — Gerät meldet auch ohne Anmeldediens
 - device 2: nur die offenen Schritte · dispatch ctx_e497d30e17c2 → mismatch: Hinweis, Rückkehr und Weg ohne JavaScript passen; die Frage kam nicht (Testablauf, Einordnung unten), Zeit im Hänger nicht genau gemessen
 
 - device 3 (4f46cf7, Port 3112): nur die Frage und die Zeit im Hänger · ctx_3d6ac3a2a5e6 → A und C match, B im zweiten Anlauf match (Einordnung unten)
-- docs 1 · ctx_74d448f8911a → gestartet
+- docs 1 · ctx_74d448f8911a → fertig, Commit 6237c2a
 
 ### Cross-agent adjustments
 - Lead: Zweig vor dem Bau von 21c8475 auf 3d33d0f (entwicklung mit ath-jmw3) vorgespult, er hatte keine eigenen Commits.
@@ -60,6 +60,7 @@ Plan: hg/implementation_plan/ath-6h2.md — Gerät meldet auch ohne Anmeldediens
 not under autopilot
 
 ### CI
+- Ersatz lokal an 6237c2a: 147 von 147 Testskripten grün (drei nebeneinander, 333,5 s), `next build` exit 0. `tsc` war zuerst rot (TS6053, `.next/types` fehlte), weil der Lead Build und tsc gleichzeitig laufen ließ; allein wiederholt: exit 0.
 
 ### Documentation
 
@@ -468,3 +469,46 @@ Notes for the lead:
 
 Blocked tool calls: none
 Aufräumen: NORMAL-, OUTAGE- und HANGING-Server gestoppt (Hintergrundprozesse next dev, dev-ausfall.cjs, haenger.cjs); Tabs geschlossen (Pass-Tab und Aufwärm-Tab); Profil ath-6h2-device-3 gelöscht. Im Scratch bleiben alle device-3-*-Dateien und nichts wurde gelöscht. Im Worktree nichts verändert. Der Dev-Server lief bei Schritt C erneut (Start und Stopp durch mich).
+
+## Documentation report — ath-6h2
+
+Did:
+- `ARCHITEKTUR.md`:
+  - Neue Zeile am Ende der Tabelle „Wer ist das, und was darf er?“: `lib/auth/geraetAbmelden` (`anmeldeSchluessel`, `zuLoeschendeCookies`, `LOESCH_ANGABEN`), Aufrufer, Test, benannte Grenzen. Sie folgt dem Vorschlag des Backends und nennt die zweite, lockere Antwort `hasSessionCookie` in der Middleware (ath-4509).
+  - Zeile 83 (Abmelden, ath-a13) an Ort und Stelle erweitert:
+    - die drei Ausgänge der Route (`signOut()` ohne Fehler, Fehler/Wurf/Frist mit `SIGNOUT_FRIST_MS` 5 s → Gerät löschen, Schlüssel unbekannt → 502),
+    - `nurGeraet` in `abmeldeAntwort`/`ANMELDUNG_NUR_GERAET`,
+    - die Anmeldeseite als Server-Seite mit `LoginForm.tsx` und den Bedingungen des Hinweises,
+    - die rund 8 s der Route gegenüber den 30 s der Seite,
+    - die Tests (`test-geraet-abmelden.mjs`, FAIL für veraltete Gegenproben),
+    - die neuen benannten Grenzen.
+- `docs/aenderungen.md`: eine Zeile am Ende (was sich für HG ändert, was gemessen ist, was offen bleibt, sichtbar ja, keine Migration).
+- `docs/grosses-update.md`: neuer Abschnitt „ath-6h2“ vor „3. Nach dem Update“, nur Code. Er enthält zwei Kästchen (Abmelden nach dem Live-Gang, Reihenfolge der `Set-Cookie` auf Vercel als ungeprüft) und die Grenzen.
+- `docs/fehlerarchiv.md`: eine Zeile am Ende, Muster „Prüfwerkzeug ohne Zähne“ (veraltete Gegenproben zählten als „rot wie gewollt“; M1 `GRUEN 441/441` → `ROT 458/466`; 89 von 98 Gegenproben ohne `erwartet`; M8 `ROT 465/466`; offene Restlücke benannt).
+- Geprüft: `node scripts/check.mjs migrations`, `belege`, `zugang` (5 Skripte): alle GRUEN. Alle genannten Namen mit `git grep` gefunden: `geraetAbmelden` (drei Exporte), `abmeldeAntwort`, `ANMELDUNG_NUR_GERAET`, `HINWEIS_NUR_GERAET`, `SIGNOUT_FRIST_MS`, `LoginForm.tsx`. `hasSessionCookie` ist eine lokale Konstante, so steht sie jetzt auch da.
+
+Why:
+- Plan „### Documentation“ (ARCHITEKTUR Zeile 83, aenderungen, grosses-update nur Code); der Diff (`3d33d0f...HEAD`) bestimmt den Wortlaut: Route, `ablauf.ts`, `texte.ts`, `login/page.tsx`, `LoginForm.tsx`, neues Modul.
+- Zahlen stammen aus dem Bericht (466/466, 91 Prüfungen, 441, 458, 465, 98, 89, 5543 ms). Nicht neu gerechnet; sie stehen mit dem Bericht als Quelle, die 8 s sind dort als gerechnet (3 s + 5 s) gekennzeichnet.
+- Device-Nachweis in der engsten Form: normales Abmelden ohne Hinweis; bei unerreichbarem und hängendem Dienst Gerät abgemeldet, Hinweis, `/` führt auf die Anmeldeseite; nativ ohne JavaScript; Frage, „Abbrechen“ und Löschen (Pass 3); 5543 ms im Log des Dev-Servers. Nicht geprüft und so genannt: Safari am echten iPhone, Vercel, Reihenfolge der Kopfzeilen bei erneuertem Cookie, Zeit im Browser.
+- Die Beobachtung „Zurück“ (Schritt 4, Runde 1: kein Hinweis) steht in `aenderungen.md` mit „Safari nicht gemessen“; in `ARCHITEKTUR.md` steht dieselbe Grenze vorsichtiger.
+
+Left for the lead:
+- Statuswörter nicht gesetzt. Die Zeile in `aenderungen.md` sagt nicht „gemergt“ oder „CI grün“ (CI gesperrt, ath-ruq, steht dort).
+- Nach dem Merge das Datum „29.12.“ in der Zeile von `aenderungen.md` gegen das Merge-Datum prüfen (ich habe das Datum des Tages gesetzt).
+
+Task summary (draft for the user):
+- Abmelden meldet das Gerät jetzt auch ab, wenn der Anmeldedienst nicht antwortet oder hängt (Frist 5 s). Alle Anmelde-Cookies des Geräts werden gelöscht, auch die Teile großer Sitzungen, nie fremde.
+- Die Anmeldeseite sagt dann: „Auf diesem Gerät bist du abgemeldet. Der Anmeldedienst hat es nicht bestätigt: Auf anderen Geräten kannst du noch angemeldet sein.“ Der Satz steht nur bei diesem Fall und nur ohne Anmelde-Cookie, auch ohne JavaScript.
+- Normales Abmelden, die Frage zu ungespeicherten Trainings und das Löschen der Entwürfe bleiben gleich. Zum Klicken: Athlet am iPhone, Profil, „Abmelden“ (ohne Hinweis).
+- Gemessen: Tests grün (466/466 und 91 Prüfungen), `next build`; Browser lokal, iPhone-Ansicht: Ausfall und Hängen, ohne JavaScript, Frage mit „Abbrechen“ und Löschen. Route im Hänger nach 5543 ms (Dev-Server-Log).
+- Offen: Die Sitzung auf dem Server bleibt bestehen. Safari am iPhone, Vercel und die Reihenfolge der `Set-Cookie`-Kopfzeilen sind nicht geprüft. Kein GitHub-Lauf (ath-ruq).
+- Außerhalb des Diffs: ath-hskc (getippte Werte ohne RIR gehen beim Verlassen verloren), ath-4509 (Middleware erkennt das Cookie lockerer).
+
+Questions raised:
+- Rückfrage zur Datei `docs/befunde.md`: nicht angefasst; ob ein altes `B-…` durch diese Aufgabe erledigt ist, ging aus Plan und Bericht nicht hervor.
+- Vorschlag fürs Tracking, nicht von mir geschrieben: Die Befunde aus der Einordnung stehen schon in Beads (ath-hskc, ath-4509). Der Vermerk an ath-4509 zur Abhängigkeit der Route von `setAll` der Middleware (Zeilen 47-50, auch `NextResponse.next({ request })`) steht laut Critical 2 noch beim Lead.
+- Der Plan nennt „Zeile 83“; ich habe sie erweitert, obwohl andere Zweige dort ebenfalls Zeilen anfügen können. Beim Merge von `entwicklung` ist ein Konflikt in dieser einen Zeile möglich.
+- Keine Widersprüche zu Architektur- oder Entscheidungsdokumenten. Keine Datenschutzdatei geändert: Die Route und die Seite sehen nur Cookie-Namen und die Adresse des Dienstes, nie Werte; ein Satz in `docs/datenschutz/**` wurde dadurch nicht falsch (nicht gesucht, nur aus dem Bericht geschlossen).
+
+Blocked tool calls: none

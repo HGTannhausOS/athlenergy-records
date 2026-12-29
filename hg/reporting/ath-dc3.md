@@ -10,7 +10,8 @@ Plan: hg/implementation_plan/ath-dc3.md — vergessene Zyklustage nachtragen. Re
 - backend 2: Umbau, neue Aktion, Lücken-Regel, Lader · dispatch ctx_16c508fdc7ca → fertig, 185 neue Prüfungen, Commit cfde97d; Festhalte-Test unverändert
 - frontend 1: Abschnitt „Deine Einträge“, Hinweis, Morgen-Check · dispatch ctx_9c15b0e0a211 → fertig, Commit f3a90c6
 - backend 3: Lesefehler sperrt nur den Zyklusteil · ctx_b2fa0bba36e5 → fertig, noch nicht committet (tsc bis frontend 2 absichtlich rot)
-- frontend 2: Satz am Zyklusteil, Liste offen bei älterem vergessenem Tag · ctx_2969d1e75c97 → gestartet
+- frontend 2: Satz am Zyklusteil, Liste offen bei älterem vergessenem Tag · ctx_2969d1e75c97 → fertig, Commit 65b2201 (mit backend 3). Änderte `page.tsx` ohne Antwort des Leads, die zu spät kam; nachträglich angenommen
+- critical 1 (Diff 930e20b...65b2201, standard) · Worktree ath-dc3-r1 · ctx_8d19a6aefa73 → gestartet
 
 ### Cross-agent adjustments
 - 29.12.2026, backend 2 (ctx_16c508fdc7ca) fragt: private Kopie `zyklusFreigeschaltet` in `src/app/training/zyklus/actions.ts` durch den Import aus `@/lib/cycle` ersetzen? Lead: ja. Plan c1-6 verlangt eine Fassung, gleiche Regel, Datei gehört zu backend, kein anderer laufender Branch ändert sie. Sonst nichts in der Datei; `zyklus/page.tsx` bleibt für frontend.
@@ -426,3 +427,47 @@ Blocked tool calls: none. Zwei Shell-Fehler ohne Sperre: Ein `grep` mit unpassen
 Tracker (Vorschlag, der Lead entscheidet): keine neuen Befunde. Die `schonHeute`-Folge oben halte ich für zu klein für einen Befund; sie steht hier benannt.
 
 Leftovers: Geändert sind `src/app/training/wellness/daten.ts`, `scripts/test-zyklus-nachtrag.mjs` und `ARCHITEKTUR.md`, nichts ist committet. Nichts gestartet, nichts läuft. Im Scratch-Ordner liegt nur dieser Bericht neu.
+
+## Frontend report — ath-dc3 (Durchgang 2: Lesefehler sperrt nur den Zyklusteil)
+
+Did:
+- `src/components/training/check/MorgenCheck.tsx`:
+  - `MorgenCheckProps` hat das Pflichtfeld `zyklusLadefehler: string | null` (mit Kommentar: bei gesetztem Feld ist `zyklus` immer null; nie einen Zyklusteil aus leeren Werten bilden).
+  - Ist es gesetzt, steht an der Stelle der Zyklusfelder (Schritt „tageswerte“, nach den vier Pflichtfragen) ein `Feedback type="hinweis"` (das vorhandene Hinweis-Bauteil, bernstein) in einem `<div role="status">`, damit ein Screenreader es ansagt. Text genau: „Zyklus konnte nicht geladen werden. Der Rest lässt sich speichern, am Zyklus ändert sich nichts.“ Der technische Text aus dem Feld („Zyklus: …“) wird nicht gezeigt.
+  - Senden unverändert: `zyklus: p.zyklus ? zyklusAusFormular(zyklus) : null`. `fehlt` (Knopftext) fragt „Menstruation“ und „Tagesmenge“ weiter nur bei `p.zyklus`, bei einem Lesefehler also nicht.
+  - Neuer Import `Feedback`.
+- `src/components/cycle/DeineEintraege.tsx`: neues Pflicht-Prop `hinweisTage: string[]` (Datum, `YYYY-MM-DD`). `alle` startet mit `true`, wenn einer dieser Tage in `tage.slice(ZUERST)` liegt, sonst `false` wie bisher. Sonst nichts geändert.
+- **`src/app/training/zyklus/page.tsx` (nicht in den Pfaden dieses Durchgangs, siehe Questions raised):** `vergesseneTage(...)` wird einmal in `vergessene` gerechnet; `hinweise` = `vergessene.map(vergesseneTageSatz)` wie vorher, neu `hinweisTage = vergessene.flatMap((v) => v.tage)` und `hinweisTage={hinweisTage}` an `DeineEintraege`. Vier Zeilen, keine neue Regel (die Tage kommen aus derselben Funktion wie der Satz).
+
+Why:
+- Punkt 1: HG 29.12.2026, nur der Zyklusteil ist gesperrt. Der Satz steht an der Stelle der Felder, damit klar ist, was fehlt; der Rest bleibt bedienbar. Dass nichts gelöscht werden kann, hängt nicht an dieser Anzeige, sondern an `zyklus: null` im Senden (Backend 3).
+- Punkt 2: Die Komponente bekam vom Hinweis nur fertige Sätze. Ob ein genannter Tag jenseits der ersten 14 liegt, hätte sie nur durch Parsen des Satzes (kurzes Datum ohne Jahr) entscheiden können: eine Regel in einer Komponente, die still bricht, wenn der Satz umformuliert wird. Darum die Tage als Daten durchreichen.
+
+Evidence:
+- `npx tsc --noEmit`: Ausgang 0, keine Meldung (vorher, mit Backends Absicht, genau eine Meldung in `daten.ts`; sie ist mit dem Feld weg).
+- `node scripts/check.mjs zyklus`: `GRUEN – tsc und 5 Testskripte (7.7 s)`.
+- `node scripts/check.mjs design`: `GRUEN – tsc und 2 Testskripte (5.3 s)`.
+- `npx next build`: Ausgang 0, „Compiled successfully“, 72 Seiten. `/training/zyklus` 5.17 kB / First Load JS 108 kB (Durchgang 1: 5.14 kB / 108 kB). `/training/wellness` 179 B / 98.3 kB; vorher nicht gemessen, also kein Vorher.
+- `next lint`: nicht gelaufen (nicht eingerichtet, laut Auftrag übersprungen).
+- Meine eigene Ansicht (Dev-Server auf 3117, eigenes Browserprofil, iPhone-12-Ansicht 390×844, Konto `demo_alina.krause81` über `scripts/device-sign-in.sh … --rolle athletin`). Beide Fälle nur über eine **vorübergehende** Änderung in meinen Bauteilen erzeugt, nicht über die Datenbank:
+  - Morgen-Check: in `MorgenCheck` die Zeile `p = { ...p, zyklus: null, zyklusLadefehler: "Zyklus: TEMP" }`. Ergebnis: Unter „Stress“ steht der bernsteinfarbene Kasten mit dem Satz (Höhe 83 px, Breite voll). Im Baum ein `status` mit dem Satz. Keine Zyklusfelder, kein „TEMP“ sichtbar (der technische Text erscheint nicht). Knopf: „Es fehlt: 4 von 4 Fragen“, also ohne „Menstruation“. Nichts gespeichert.
+  - Deine Einträge: in `DeineEintraege` die Zeile `hinweisTage = [tage[20].datum]; hinweise = ["TEMP Hast du am 10.12. geblutet?"]`. Ergebnis: Die Liste hat 121 Zeilen, es gibt keinen Knopf „Ältere Tage anzeigen“ (per `eval` gelesen: `{"li":121,"aeltere":false}`), der Tag 10.12. steht in der Liste. Ohne die Änderung zeigt dieselbe Seite 14 Tage und den Knopf (Durchgang 1, „Ältere Tage anzeigen (107)“); das habe ich in diesem Durchgang nicht noch einmal gelesen.
+  - Dateien im Scratch: `frontend-2-morgencheck-zyklus-ladefehler.png` und `…-baum.txt`; `frontend-2-zyklus-eintraege-hinweis-oben.png`, `frontend-2-zyklus-eintraege-genannter-tag.png` und `frontend-2-zyklus-eintraege-baum.txt`. Das „TEMP“ steht auf den Bildern der Einträge im Hinweis; das ist der erzwungene Satz, nicht der echte.
+  - **Zurückgenommen** mit Edit, danach `grep -rn TEMP` über die drei Dateien: kein Treffer; `git diff -- src/components src/app/training/zyklus` zeigt nur die oben beschriebenen Änderungen, nichts von den beiden Zeilen.
+- Nicht gesehen: der echte Hinweis „Hast du am … geblutet?“ mit einem Tag jenseits der 14 (die Demo-Daten haben ihn nicht, und ich lösche keine Einträge); der Fall „Tag innerhalb der ersten 14“ (dort bleibt `alle` false, Logik zwei Zeilen, im Browser nicht gesehen); der Morgen-Check mit echtem Lesefehler; iPad, Desktop, Android, Hell-Ansicht; der Wortlaut auf kleinem Handy (SE, 375×667).
+
+Questions raised:
+- An den Lead (Orca `ask`, msg_657b76c5ab48): Darf ich für Punkt 2 `page.tsx` anfassen? Die Antwort kam nicht (der Lead hatte gestoppt, die Nachricht sagte: selbst entscheiden). **Ich habe es getan**: Laut Team-Map gehört `src/app/**` ohnehin frontend, nur die Pfade dieses Durchgangs nannten es nicht. Die Änderung ist klein und steht oben; wenn der Lead sie nicht will, ist sie getrennt zurückzunehmen (dann fehlt Punkt 2 oder er braucht eine andere Zuführung der Tage).
+- `schonHeute`-Folge aus Backend 3 (der Satz „Heute schon erfasst“ fehlt, wenn nur ein Zyklus-Eintrag besteht und der Zyklus nicht lesbar war): nicht angefasst, steht dort schon benannt.
+- Art. 9 / Datenschutz: kein neues Anliegen. Es werden keine Werte geloggt; die Tage in `hinweisTage` sind Daten der eigenen Athletin, die schon in `tage` an dieselbe Komponente gehen.
+
+Blockers: none
+
+Blocked tool calls: none. `orca tab profile create --name …` scheiterte an einem falschen Schalter (`--label` ist richtig), ohne Sperre; ich habe es korrigiert wiederholt. Die Antwort des Leads auf meine Frage blieb aus (siehe oben).
+
+Tracker (Vorschlag, der Lead entscheidet): keine neuen Befunde. Die Befunde aus Durchgang 1 gelten unverändert.
+
+Leftovers:
+- Geändert (nicht committet): `src/components/training/check/MorgenCheck.tsx`, `src/components/cycle/DeineEintraege.tsx`, `src/app/training/zyklus/page.tsx`; dazu die Änderungen des Backends in `ARCHITEKTUR.md`, `scripts/test-zyklus-nachtrag.mjs`, `src/app/training/wellness/daten.ts` (unberührt).
+- Dev-Server auf 3117 gestoppt (`lsof` zeigt keinen Listener), Tab geschlossen, mein Browserprofil gelöscht. In die lokale Datenbank habe ich in diesem Durchgang nichts geschrieben (der Eintrag vom 27.12. stammt aus Durchgang 1). Im Scratch-Ordner liegen nur dieser Bericht, die zwei Bäume und drei Bilder neu.
+- `next build` hat `.next` neu erzeugt (ignoriert von git).
