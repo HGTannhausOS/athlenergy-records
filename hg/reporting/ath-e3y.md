@@ -14,7 +14,8 @@ Plan: ../athlenergy-records/hg/implementation_plan/ath-e3y.md — gesperrte Kont
 - Backend: Befund 4, Test für den Freigabe-Zweig · dispatch ctx_5a3a1130d2d4 → dbc051c
 - Critical: Diffprüfung, Runde 2, 5e62b4d...dbc051c · dispatch ctx_1a1bdfad4d06 → pass, keine Befunde
 - Device: Spur web, Port 3111, acht Schritte, Stand dbc051c · dispatch ctx_e63e343772bb → match, Schritte 1 bis 8b
-- Frontend: zurückgenommener Eintrag bleibt markiert stehen (Entscheidung HG) · dispatch ctx_5354289b5eef → läuft
+- Frontend: zurückgenommener Eintrag bleibt markiert stehen (Entscheidung HG) · dispatch ctx_5354289b5eef → fertig, Commit 835047a
+- Critical: Diff dbc051c...835047a · dispatch ctx_f1721fa400c5 → läuft
 
 ### Cross-agent adjustments
 - HG 29.12.2026, Befehl `/team:run-task`: erst bauen, wenn der geprüfte Plan steht; kein Push; CI durch lokale Prüfungen ersetzen.
@@ -22,6 +23,8 @@ Plan: ../athlenergy-records/hg/implementation_plan/ath-e3y.md — gesperrte Kont
 
 ### Blocked tool calls
 critical 1: none · backend 1: none (Audit-Protokoll: zwei Sperren der Rolle backend, beide vom 27.12.2026 aus einer anderen Aufgabe) · storage 1: none · frontend 1: none · critical diff 1: none · frontend 2: none · backend 2: none · critical diff 2: ein `sed` auf die eigene Kopie im Scratch, von critical_readonly abgelehnt; die Meldung nennt den Weg (in die Kopie wechseln), so gemacht, Worktree unverändert · device 1: none
+
+Nachtrag frontend 3: ein `sed -i` auf ein eigenes Skript im Scratch vom worker_guard abgelehnt, danach mit dem Edit-Werkzeug geändert; Worktree unberührt.
 
 ### Review
 Planprüfung critical 1 bei 4875223: concerns, 11 Befunde; keine Migration nötig. Neun im Plan (c1-n), zwei als Befund-Beads. Voller Text unter Specialist reports.
@@ -617,3 +620,53 @@ Steps:
   - web 8b. Nach Deaktivierung durch den Lead (Antwort msg_a9ca95672fb1; die Frage an den Lead blieb zuerst ohne Antwort) neu laden → „Kein Zugang“ mit „Deine Freigaben“ und einem Eintrag „Detaildaten zurücknehmen“ · sah genau das · match · device-web-8b.ax.txt (kein Screenshot). Eintrag getippt → Eintrag verschwindet, Status „Freigabe zurückgenommen.“, „Abmelden“ bleibt · match
 Pending lanes: none (Schritte 1 bis 8b gelaufen). Android, iOS: none (nicht in diesem Pass).
 Blocked tool calls: none. Ein zweiter Startversuch des Dev-Servers auf 3111 scheiterte mit EADDRINUSE (eigener Fehler, kein Befehl blockiert). Der Dev-Server wurde zweimal gestartet und gestoppt; kein Prozess läuft mehr.
+
+#### frontend 3
+## Frontend report — ath-e3y (Durchgang 3)
+
+Did:
+- `src/components/cycle/FreigabenZuruecknehmen.tsx`: Arrangement A bleibt. Eine bestätigte Rücknahme macht aus dem Knopf an derselben Stelle eine stille, nicht antippbare Zeile „<Kategorie> zurückgenommen“ (VBG: „Zurückgenommen“). Gleiche Höhe (52 px) und Breite (309 px), gleiche Rundung, Rand durchsichtig, `text-gray-400`, kein Durchstreichen, kein Zusatztext. Sie bleibt, bis die Seite neu geöffnet wird, auch wenn die Antwort der Aktion (`revalidatePath`) schon neue Daten ohne den Eintrag bringt.
+  - Wie: `angezeigt` hält die Zeilen; neue Props werden beim Zeichnen mit `zusammenfuehren` verschmolzen. Die Daten gelten, nur zurückgenommene Zeilen und die laufende (`laeuft`) bleiben an ihrem alten Platz (Personen nach `staffId` wie im Lader, Kategorien in der Reihenfolge von `FREIGABE_KATEGORIEN`). Eine unbestätigte Zeile, die der Server nicht mehr liefert, fällt weg.
+  - Unverändert gilt: markiert wird nur nach einer Antwort mit Text; eine leere Antwort ist „Ergebnis unbekannt“, der Knopf bleibt antippbar; „Protokolleintrag fehlt“ erscheint weiter als Hinweis (die Zeile wird dann auch still); ein Tippen trifft nie einen anderen Eintrag.
+- **Sperre, was noch gebraucht wird und was weg ist.**
+  - Bleibt: das Nachrücken ohne eigene Bestätigung. Nach „Ergebnis unbekannt“ liest die Seite neu; hat die Löschung doch geklappt, ist der Knopf weg und der nächste steht an seiner Stelle. Dann sperrt jedes Verschwinden einer unbestätigten Zeile 700 ms (`gesehen`/`sperren`/`NACHLAUF_MS`). Dazu `laeuft` und `gesperrt` (Knöpfe gesperrt, solange eine Rücknahme läuft; zwei Tippen im selben Takt).
+  - Weg: `sperren()` nach der eigenen Bestätigung. Es rückt nach ihr nichts mehr nach, ein zweites Tippen trifft die stille Zeile.
+  - Weg (tot): die frühere Rückkehr-Zweig „Überschrift fokussieren“ (`titel`, `tabIndex` an `h2`), der Zweig „nichts mehr übrig, nur Satz für Bildschirmleser“ (nach einer Rücknahme bleibt immer eine stille Zeile), der Zustand `weg`.
+- **Bildschirmleser, Fokus.** Nach der Bestätigung geht der Fokus auf die stille Zeile selbst (`tabIndex={-1}`, liest „Detaildaten zurückgenommen, <Name>“ vor, der Name als `sr-only`); die Live-Region `role="status"` sagt zusätzlich den Satz der Aktion an („bestand schon nicht mehr“ sagt mehr als die Zeile). Auch nach Misserfolg und „unbekannt“ kehrt der Fokus auf die Zeile zurück (ein gesperrter Knopf verlöre ihn sonst).
+- **`src/app/expired/page.tsx`**: `py-8` am `<main>` steht jetzt immer, nicht nur bei Freigaben in den Daten. Grund (gefunden, nicht beauftragt, zum Ziel nötig): Nach der letzten Rücknahme liefert der Server keine Freigaben mehr, `py-8` fiel weg, und die ganze Karte sprang um 32 px nach oben, obwohl die stillen Zeilen noch stehen. Gemessen: erster Lauf, „nach allen“, Zeile 1 bei y 301 statt 333.
+
+Why:
+- Entscheidung HG 29.12.2026: Ein zurückgenommener Eintrag bleibt markiert stehen. Damit rückt nach eigener Antwort nichts nach, und die Sperre dafür ist überflüssig; für „Neuladen nach unbekanntem Ergebnis“ ist sie weiter nötig (Befund 2 aus critical Runde 1).
+- Die Seite ohne Freigaben sieht aus wie heute: `py-8` ändert dort nichts (siehe Evidence), die Karte bleibt in der Mitte. Das Markup ist dort nicht mehr byte-gleich (eine Klasse mehr); das war mein Maßstab in Durchgang 1, das Aussehen ist der Maßstab der Entscheidung.
+
+Evidence (echte Seite, Konto `athletin`, iPhone SE 375 × 667, Touch, `scripts/ui/sitzung.mjs`; Skript `ablauf3.mjs` im Scratch; keine Passwörter ausgegeben, Zählung und Kürzel):
+- **Vorher** (Bild `f3-ablauf-endstand-1-vorher.png`): vier Knöpfe, y 333 / 393 / 534 / 655, je 52 × 309.
+- **Nach einer Rücknahme** (1,5 s später, nach `revalidatePath`; `…-2-nach-einer.png`): Zeile 1 „Detaildaten zurückgenommen“ (`p`), y 333 → 333, h 52 → 52, w 309 → 309, x 33 → 33; alle anderen Zeilen unverschoben. Datenbank 3 → 2 Freigaben, VBG 1: der Server liefert den Eintrag also nicht mehr, die Zeile bleibt. Fokus auf der stillen Zeile, Live-Region „Freigabe zurückgenommen.“. 1 Aktions-Anfrage. Zweimal auf die stille Zeile getippt: 0 neue Anfragen, nichts verändert.
+- **Doppeltippen** (Kontrazeptiva: Tippen bei 0 und 60 ms, ein drittes 16 ms nach dem Stillwerden; `…-3-doppeltippen.png`): zwei stille Zeilen, Insights und VBG weiter Knöpfe, Anfragen insgesamt 2 (Detaildaten, Kontrazeptiva), Datenbank 1 Freigabe.
+- **Nach allen** (`…-4-nach-allen.png`): vier stille Zeilen an den vier alten Plätzen (y 333 / 393 / 534 / 655), „Deine Freigaben“ steht noch, Datenbank 0 / 0, 4 Anfragen, Fokus auf der letzten stillen Zeile, Konsole leer.
+- **Nach Neuladen** (`…-5-neu-geladen.png`): kein Abschnitt; `<main>` gleich dem Stand „wie heute“ aus Durchgang 1 bis auf `py-8`.
+- **Seite ohne Freigaben wie heute** (`leer-gleich.mjs`, Konto `athlet`, mit und ohne `py-8` per Skript): Lage und Größe von `<main>` und Karte bei 375 × 667, iPhone 15 (393 × 852) und quer 667 × 375 jeweils GLEICH, Dokumenthöhe gleich.
+- **Leere Antwort** (`ablauf3.mjs leer`, Sitzung in Tab 2 per `fetch("/auth/signout")` beendet, Tab 1 tippt): nach 86 ms alle Knöpfe gesperrt „Nehme zurück…“, nach 170 ms wieder vier Knöpfe antippbar plus „Ergebnis unbekannt. Bitte prüfen.“, nach 293 ms Anmeldeseite (Neuladen). Keine stille Zeile. Datenbank unverändert 3 / 1. (Das Neuladen zeigt die Anmeldeseite unter der Adresse `/expired`, wie in Durchgang 2 gemeldet.)
+- **Gegenproben** (je eine Fassung verdorben, gefahren, zurückgesetzt; `git diff --stat` am Ende nur die zwei Dateien):
+  - `zusammenfuehren` behält nichts (`() => false`): rot. Nach einer Rücknahme verschwindet die Zeile, die anderen rücken 60 px hoch, ein Tippen an dieselbe Stelle löst eine zweite Aktion aus (Anfragen 1), der Fokus fällt auf `body`.
+  - Fokus nach Bestätigung entfernt: rot, Fokus auf `body` (nach einer und nach allen).
+  - Sperre beim Verschwinden einer unbestätigten Zeile entfernt, `sperre.mjs nachrueck` (Antwort verloren, Zeile schon gelöscht, Neuladen, sofort Tippen an die Stelle): heil 1 Anfrage, Knopf an der Stelle `disabled: true`; ohne Sperre 2 Anfragen, `disabled: false`. Rot.
+  - `|| k === laeuft` aus dem Zusammenführen entfernt: **grün**, das Ergebnis ändert sich nicht. Die Daten der Aktion treffen in dieser Messung nie vor ihrer Antwort ein; ich konnte die Reihenfolge nicht erzwingen. Die Klausel bleibt als Absicherung für den Fall, dass Next sie je vertauscht (ohne sie fiele die Zeile dann weg und die Nachrück-Sperre griffe), aber **kein Test kann sie rot machen**.
+- `npx tsc --noEmit` → ohne Ausgabe. `node scripts/check.mjs zugang` → GRUEN, 5 Testskripte. `… design` → GRUEN, 2. `… zuruecknehmen` → GRUEN, 2. `npx next build` (Dev-Server vorher gestoppt, Port 3111 frei) → grün; `/expired` 2,38 kB, First Load JS 94 kB (Durchgang 2: 1,94 kB / 93,6 kB, +0,44 kB). Das volle `check.mjs` fährt der Lead.
+- Nicht gefahren: der Fall „Protokolleintrag fehlt“ an der echten Seite (der Pfad ist unverändert: Hook zeigt den Hinweis, die Komponente markiert die Zeile; nur gelesen, nicht erzwungen); der VBG-Knopf mit leerer Antwort (gleicher Codepfad `zuruecknehmen()`); Bildschirmleser, Safari, echtes iPhone. Ob Fokus-Vorlesen und Live-Region zusammen doppelt klingen, kann ich ohne Bildschirmleser nicht sagen.
+
+Questions raised:
+- `py-8` an `<main>` jetzt immer: ändert das Markup der Seite ohne Freigaben um eine Klasse, nicht das Aussehen (gemessen). Falls der Lead byte-gleiches Markup will, ginge nur eine Variante, die die Klasse nach den Daten setzt, und die sprang wieder. Ich habe die Variante gewählt, die nicht springt.
+- `zusammenfuehren` ist eine kleine reine Regel in der Komponente (Zusammenführen neuer Daten mit zurückgenommenen Zeilen). Die Testskripte kompilieren kein JSX; nach `neue-regel` gehörte sie in `lib/` mit Test (backend). Ich habe sie nicht verschoben (Umfang, kein Auftrag); die Gegenproben an der echten Seite halten sie fest. Vorschlag: h-Befund, Größe S, `Files: src/components/cycle/FreigabenZuruecknehmen.tsx, src/lib/cycle/zuruecknehmen.ts`.
+- Datenschutz, zur Kenntnis: Skripte lasen nur Zählungen und 8-stellige Kürzel aus der lokalen Demo-Datenbank, kein Gesundheitswert, kein Passwort, keine `.env`.
+- Vorgeschlagen für Beads (Schreiben ist Sache des Leads): die Zeile oben (h). Und: `ZEILE_STILL` wiederholt die Form von `btn` (`rounded-xl`, Höhe 52 px) von Hand; ändert sich `btn`, rutscht die stille Zeile ab (h, S).
+
+Blockers: none
+
+Blocked tool calls: Ein `sed -i ''` auf meine eigene Datei im Scratch (`ablauf3.mjs`, Debugausgabe einfügen) wurde vom Wächter `worker_guard.py` abgelehnt („file-writing command on an unresolvable path“). Ich habe die Datei danach mit dem Edit-Werkzeug geändert; die Worktree-Dateien blieben unberührt.
+
+Leftovers:
+- Im Worktree geändert: `src/components/cycle/FreigabenZuruecknehmen.tsx`, `src/app/expired/page.tsx`. Nichts committet. `git status --short` zeigt genau diese zwei.
+- Von mir erzeugt, ignoriert von git: `.next` (Dev und Build). Dev-Server gestoppt (Task `bc6f13xlz`), Port 3111 frei, nichts läuft.
+- Stack-Stand: `athletin` wieder wie zu Beginn (3 Freigaben, VBG an); jedes Skript stellt die gelöschten Zeilen mit denselben `id`/`created_at` und den VBG-Feldern wieder her. Letzte Zählung: 3 / 1.
+- Scratch (`…/frontend/`): `ablauf3.mjs`, `leer-gleich.mjs`, Bilder `f3-ablauf-endstand-1…5-*.png`, `f3-ablauf-gegenprobe-*`, `f3-leer-leer-*`, `f3-ablauf-nach-*` (frühere Läufe, `…-nach-4-nach-allen.png` zeigt den 32-px-Sprung vor der `py-8`-Korrektur); `sperre.mjs` aus Durchgang 2 wiederverwendet.
