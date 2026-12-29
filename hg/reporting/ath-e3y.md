@@ -16,6 +16,8 @@ Plan: ../athlenergy-records/hg/implementation_plan/ath-e3y.md — gesperrte Kont
 - Device: Spur web, Port 3111, acht Schritte, Stand dbc051c · dispatch ctx_e63e343772bb → match, Schritte 1 bis 8b
 - Frontend: zurückgenommener Eintrag bleibt markiert stehen (Entscheidung HG) · dispatch ctx_5354289b5eef → fertig, Commit 835047a
 - Critical: Diff dbc051c...835047a · dispatch ctx_f1721fa400c5 → concerns, 2 a, 2 h
+- Backend: Kontowechsel im selben Browser (critical 3, Befund 2) · dispatch ctx_4350ce4463ce → fertig, 282 Prüfungen grün, Commit fda487e
+- Frontend: critical 3, Befunde 1 bis 4 · dispatch ctx_bc9515d768bb → läuft
 
 ### Cross-agent adjustments
 - HG 29.12.2026, Befehl `/team:run-task`: erst bauen, wenn der geprüfte Plan steht; kein Push; CI durch lokale Prüfungen ersetzen.
@@ -39,7 +41,7 @@ Diffprüfung critical 3 bei 835047a (nur die Änderung „bleibt markiert stehen
 Match, Schritte 1 bis 8b, Spur web, iPhone-15-Ansicht, Stand dbc051c. Der Lead hat nach den Schritten 5 und 8 in der lokalen Datenbank nachgesehen: Freigaben 0, VBG aus. Zu den Schritten 3, 4, 6 und 7 gibt es keinen gespeicherten Baum, nur die Beobachtung im Bericht.
 
 ### Findings routed
-Alle zurückgestellt, warten auf HG: ath-yrj (a, deaktiviert ohne Sitzung) · ath-l31 (a, Freundschaft beenden) · ath-94j (h, Protokollfehler und zweite Abfrage) · ath-2yk (h, Ladezeit-Zähler übersieht den Anmeldedienst)
+Alle zurückgestellt, warten auf HG: ath-jmw3 (a, Zyklus-Seite wirkt nach Kontowechsel für das falsche Konto, backend 3) · ath-yrj (a, deaktiviert ohne Sitzung) · ath-l31 (a, Freundschaft beenden) · ath-94j (h, Protokollfehler und zweite Abfrage) · ath-2yk (h, Ladezeit-Zähler übersieht den Anmeldedienst)
 - storage 1 → ath-2et (h, bestand schon, ergänzt): die beiden HTTP-Proben laufen nicht in der CI; ath-3pl war doppelt und ist geschlossen
 - frontend 1 → ath-7n9 (h): Abmelden 42 px, hover am Handy. Kein `loading.tsx` für /expired: Entscheidung des Leads, nicht nachgezogen (die Seite wartet auf Anmeldedienst und eine Runde; eine zweite Fassung der Karte wäre mehr Pflege als Nutzen).
 - frontend 2, Folgerung des Leads → ath-qlq (a): Dieselbe leere Antwort sieht in rund 30 weiteren Dateien wie ein Erfolg aus (`useActionResult`). Nur hier behoben, der Hook ist nicht Teil dieser Aufgabe.
@@ -691,4 +693,82 @@ Evidence:
   - Punkt 5 (`page.tsx`): Einzige Änderung ist `py-8` immer, `freigaben` entfernt (kein weiterer Leser). Ohne Freigaben (alle Rollen, keine Sitzung) zeichnet das Bauteil `null`, der Unterschied ist nur die Klasse. Sichtbar wird er erst, wenn die Karte höher ist als der Bildschirm minus 64 px. Gemessen hat frontend 375×667, 393×852, 667×375: gleich. Niedrigere Bildschirme sind nicht gemessen (etwa Handy quer mit Browserleisten). Dort gäbe es höchstens 32 px Luft oben, harmlos. Kein Befund. `test-entwurf-verdrahtung.mjs:462` prüft nur `<SignOutForm buttonClassName`, bleibt unberührt.
   - Nichts gegen den Stack gefahren, kein `check.mjs`, keine Mutation (Projektskill: critical ändert keine Dateien; die Gegenproben des Bauteils hat frontend an der echten Seite gefahren, Bericht frontend-3). Repo unberührt: `git status --short --untracked-files=all` → leer, HEAD 835047ac150a8fbabb0243647d8406a571c27c7a.
 Not checked: Bildschirmleser, Safari, echtes iPhone (device). Ob Next die Daten von `revalidatePath` je vor der Antwort der Aktion anwendet: nicht erzwungen. `check.mjs`, `tsc` und `next build` an 835047a fährt der Lead. Bekannt und nicht wieder gemeldet: Zusammenführen in der Komponente statt `src/lib`, `ZEILE_STILL` als Abschrift der Knopfform.
+Blocked tool calls: none
+
+#### backend 3
+## Backend report — ath-e3y (backend 3: critical diff 3, Befund 2)
+
+Did:
+- `src/app/expired/actions.ts`: Beide Aktionen bekommen als **erstes, Pflicht-Argument** `kontoId: string`, die Kennung, für die die Seite gelesen hat.
+  - `freigabeZuruecknehmen(kontoId: string, eingabe: { staffId, category })`
+  - `vbgFreigabeZuruecknehmen(kontoId: string)`
+  - Reihenfolge in der Aktion: Eingabe prüfen (nur Zyklus-Freigabe), Sitzung prüfen (`kennungAusSitzung`, unverändert), dann `kontoId !== playerId` → `{ ok: false, message: "Inzwischen ist ein anderes Konto angemeldet, nichts wurde zurückgenommen." }`. Erst danach entsteht der Dienstzugang. Bei Abweichung wird nichts gelesen, gelöscht oder protokolliert, auch nichts ins Server-Protokoll geschrieben. Ohne Sitzung bleibt es „Nicht angemeldet.“, mit kaputter Sitzung „Nicht gelöscht/gespeichert. Deine Anmeldung …“, wie bisher.
+  - `kontoId` ist nur Vergleichswert. Wessen Zeilen getroffen werden, kommt weiter allein aus der Sitzung. Fehlt der Wert, ist er kein String, leer oder anders geschrieben (strikter Vergleich), gilt das als Abweichung.
+  - Kopfkommentar um den Grund ergänzt (critical ath-e3y, Diff-Prüfung 3, Befund 2).
+- `src/lib/cycle/zuruecknehmen.ts`: `FreigabenStand` bekommt im Zweig `stand: "gelesen"` das Feld **`kontoId: string`**. Die beiden anderen Zweige bleiben ohne.
+- `src/lib/cycle/zuruecknehmenServer.ts`: `freigabenLesen` setzt `kontoId: playerId`. Das ist die Kennung, für die gelesen wurde; über `freigabenZumZuruecknehmen` ist es immer die der Sitzung. Eine Zeile.
+- `scripts/test-zuruecknehmen.mjs`:
+  - Alle bisherigen Aufrufe auf die neue Form umgestellt (`[SIE, EIN]`, `[SIE]`).
+  - Der alte Fall „vbg Aktion: Argument mit fremder Kennung wird nicht gelesen“ ist durch den neuen Teil E2 ersetzt.
+  - Neuer Teil **E2** für beide Aktionen:
+    - gleiches Konto → zurückgenommen;
+    - je einmal anderes Konto, Wert fehlt, `null`, leer, mit Leerzeichen und kein String → genau die Absage, kein Dienstzugang, kein Schreiben, beide Spielerinnen unverändert, kein Protokoll, nichts im Server-Protokoll. Beide haben S1/detail und VBG an, also genau der Fall, in dem ohne Vergleich die Freigabe der anderen gelöscht würde;
+    - ohne Sitzung mit fremdem Wert → „Nicht angemeldet“;
+    - die alte Aufrufform (ein Argument) löscht nichts.
+  - Lader: `kontoId` in den beiden exakten Erwartungen, dazu ein eigener Fall (`freigabenLesen(…, ANDERE)` → `kontoId === ANDERE`).
+  - Gegenproben **G17–G24**:
+    - Vergleich fehlt, je Aktion;
+    - fehlender Wert gilt als passend (`!= null &&`), je Aktion;
+    - Vergleich verkehrt, je Aktion;
+    - Kennung aus dem Vergleichswert statt aus der Sitzung;
+    - Lader meldet eine andere Kennung.
+  - G5 an den neuen Text angepasst: die Vergleichszeile steht jetzt in Such- und Ersatztext, sonst ist die Stelle nicht mehr eindeutig. Was G5 prüft, bleibt gleich.
+
+Übergabe an frontend (Feld und Argumentreihenfolge):
+- Seite: `stand.kontoId` (nur bei `stand.stand === "gelesen"`) an das Bauteil geben, etwa `kontoId={stand.kontoId}`.
+- Bauteil: `freigabeZuruecknehmen(kontoId, { staffId: p.staffId, category: c })` und `vbgFreigabeZuruecknehmen(kontoId)`.
+- Die Absage hat `ok: false` und kein `hinweis`. Die Zeile darf also nicht als zurückgenommen markiert werden.
+- `revalidatePath("/expired")` läuft auch nach der Absage (`danach` in `guard`, `actionGuard.ts:382-385`). Das Neuladen bringt danach die Freigaben des **neu** angemeldeten Kontos mit einem anderen `kontoId`. Vorschlag: das Bauteil mit `key={stand.kontoId}` einbinden, damit `zurueck`, `angezeigt` und die Sperren beim Kontowechsel neu beginnen. Sonst können Markierungen des ersten Kontos auf gleiche Schlüssel (`staffId:category`) des zweiten fallen. Das ist frontends Entscheidung, nicht gebaut.
+- `npx tsc --noEmit` ist rot an genau zwei Stellen, beide frontend:
+  - `src/components/cycle/FreigabenZuruecknehmen.tsx(272,63)`: TS2554, Expected 2 arguments, but got 1
+  - `src/components/cycle/FreigabenZuruecknehmen.tsx(298,61)`: TS2554, Expected 1 arguments, but got 0
+  - `src/app/expired/page.tsx` ist heute **nicht** rot: Sie reicht das neue Feld nur noch nicht weiter. Rot wird sie erst, wenn das Bauteil die Pflicht-Eigenschaft bekommt.
+
+Übergabe an storage (`scripts/sicherheit/zuruecknehmen.mjs`, ruft die geänderten Aktionen):
+- `:506`, `:510`, `:516` und `:518` rufen ohne `kontoId`. Mit Sitzung antworten sie jetzt mit der Absage, und die Probe wird rot. Ändern auf `AKTIONEN.freigabeZuruecknehmen(K.A.id, { … })` und `AKTIONEN.vbgFreigabeZuruecknehmen(K.A.id)`.
+- `:497` und `:498` (ohne Sitzung) bleiben grün, weil die Sitzung vor dem Vergleich geprüft wird. Der Form halber sollten sie trotzdem `K.A.id` mitgeben.
+- Vorschlag für einen Live-Fall: Seite für A, Sitzung B. Also `als(K.B, () => AKTIONEN.freigabeZuruecknehmen(K.A.id, …))`, falls B Sitzungs-Cookies bekommt, sonst `als(K.A, …(K.B.id, …))`. Erwartet: die Absage, A und B unverändert, kein neuer Protokolleintrag. Dazu an `:489` `l.kontoId === K.A.id` prüfen.
+- Die Zählung `revalidiert.length === GRANTS.A.length + 3` (`:521`) ändert sich, wenn der neue Fall in diesem Abschnitt steht, weil `danach` auch nach der Absage neu lädt.
+
+Befund (nicht geändert, Zyklus-Seite außerhalb des Auftrags): `src/app/training/zyklus/actions.ts` hat **dieselbe Form**, und zwar in beide Richtungen.
+- `setCycleAccess` und `setVbgExportConsent` nehmen die Kennung aus `requireUser()` der aktuellen Sitzung. Die Seite zeigt den Stand des Kontos beim Laden.
+- Meldet sich im selben Browser eine andere Spielerin an (geteiltes Gerät, alter Tab offen), gibt es drei Fälle:
+  - „entziehen“ löscht deren Freigabe mit gleicher Person und Kategorie, oder es antwortet `ok: true` „Keine Freigabe vorhanden.“;
+  - **„freigeben“ (`on: true`) legt eine Freigabe im Namen der anderen Spielerin an**, wenn die Person für deren Mannschaft zuständig ist;
+  - der VBG-Schalter erteilt oder widerruft deren Einwilligung.
+- Das Anlegen ist eine Art.-9-Einwilligung im Namen der falschen Person und damit schwerer als Befund 2 auf `/expired`.
+- Gebremst wird es nur durch `requireFemalePlayer` (beide Konten müssen Spielerinnen sein) und bei der Freigabe durch die Zuständigkeitsprüfung.
+- Vorschlag: Klasse a. Begründung: erreichbar ohne Codeänderung auf einem geteilten Gerät, gleicher enger Weg wie Befund 2; HG kann auf h stufen. Als Finding-Bead mit `Files: src/app/training/zyklus/actions.ts, src/app/training/zyklus/** (Bauteil, das die Aktionen ruft)`, Größe M (geschätzt, ungeprüft). Gleiche Abhilfe: Kennung der Seite mitgeben, vergleichen.
+
+Why: Der Fehler sitzt zwischen „für wen gelesen wurde“ und „für wen geschrieben wird“. Nur die Aktion sieht beides, also vergleicht sie dort. Den Wert aus der Seite als Quelle zu nehmen, wäre die gefährliche Richtung: Der Dienstzugang geht an jeder Zeilenregel vorbei. Deshalb nur Vergleich, und G23 hält diese Richtung fest. Das Feld steht im Stand des Laders, damit die Seite keine zweite Sitzungsprüfung braucht (eine Frage, eine Antwort).
+
+Evidence:
+- `node scripts/check.mjs zuruecknehmen` → `Typen … ROT`, `Tests (2) … ··` (beide grün), tsc nur die zwei Bauteil-Stellen oben. `ROT – 1 von 3 Pruefungen fehlgeschlagen`.
+- `node scripts/check.mjs zugang` → `Tests (5) … ·····` (alle grün), tsc dieselben zwei Stellen. `ROT – 1 von 6 Pruefungen fehlgeschlagen`.
+- `ZEIGE=1 node scripts/test-zuruecknehmen.mjs` → `OK – 282 Pruefungen gruen`. Jede Gegenprobe wird an den genannten Prüfungen rot, unter anderem:
+  - G17 und G18: „… anderes Konto: Absage“, „… anderes Konto: beide Konten unverändert, kein Protokoll“, „… Wert fehlt: Absage“;
+  - G19 und G20: „… Wert fehlt: Absage“ und „… Wert null: kein Dienstzugang, kein Schreiben“; „anderes Konto“ bleibt dort grün, wie erwartet;
+  - G21 und G22: „… gleiches Konto: zurückgenommen“;
+  - G23: „freigabeZuruecknehmen anderes Konto: Absage“ und „… beide Konten unverändert“;
+  - G24: „Lader: kontoId ist die Kennung, für die gelesen wurde“.
+- `git diff --exit-code --stat 45e2cb4 -- scripts/test-zyklus-zuruecknehmen-vorher.mjs` → leer, Exit 0: Die Charakterisierung ist unverändert.
+- Geänderte Dateien (`git diff --stat`): `scripts/test-zuruecknehmen.mjs`, `src/app/expired/actions.ts`, `src/lib/cycle/zuruecknehmen.ts`, `src/lib/cycle/zuruecknehmenServer.ts`.
+- Aufrufer per grep gesucht:
+  - Aktionen: nur `FreigabenZuruecknehmen.tsx:272`, `:298` und `scripts/sicherheit/zuruecknehmen.mjs` (siehe oben);
+  - `FreigabenStand` bzw. `freigabenLesen`: nur Lader, Seite (indirekt) und Test.
+- Nicht gelaufen: der volle `check.mjs` (Lead), `next build`, nichts gegen den Stack.
+- `ARCHITEKTUR.md` hat keine Zeile zu `lib/cycle/zuruecknehmen` bzw. `/expired`-Aktionen (grep leer). Falls der docs-Durchgang sie anlegt, gehört `kontoId` als Vergleichswert hinein.
+
+Questions raised: none. Datenschutz-Anliegen: der Befund oben zur Zyklus-Seite (Einwilligung im Namen einer anderen Spielerin auf geteiltem Gerät), an critical weiterzugeben.
+Blockers: none
 Blocked tool calls: none
