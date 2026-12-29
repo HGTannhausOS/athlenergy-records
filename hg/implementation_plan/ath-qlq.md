@@ -75,3 +75,8 @@ Nach dem Merge von ath-6h2. storage → backend → frontend → critical (Diff)
 - [ ] Einwilligung und Widerruf ohne Anmeldung gehen wie vorher.
 - [ ] Mit gültiger Sitzung ist alles wie vorher.
 - [ ] `check.mjs`, `tsc`, `next build` grün.
+
+## Gate A decisions
+- HG 29.12.2026, Dialog: Satz „Mit Bitte zu prüfen (Recommended)“: „Deine Sitzung war beendet. Seitdem wurde nichts gespeichert. Prüfe bitte deinen letzten Eintrag.“
+- HG 29.12.2026, Dialog „Gate A für ath-qlq freigeben?“: „Freigeben (Recommended)“, samt der genannten Folge für ungespeicherten Text und der Prüfung auf Vercel durch HG nach dem großen Update.
+- CI: GitHub-Läufe gesperrt (ath-ruq); stattdessen lokal `check.mjs` und `next build`, dazu die Prüfungen im Plan.
