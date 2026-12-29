@@ -1,0 +1,8 @@
+Step 4c: Reset to A (tab 1 reloaded fresh as A), Switch to B (tab 2 as B), tab 1: "Ändern" on Kontrazeptiva card, answer "Ja", method "Kombinierte Pille", "Speichern".
+origin: http://localhost:3111/training/zyklus, Tab 1, iPhone 12
+- alert
+  - StaticText "Inzwischen ist ein anderes Konto angemeldet, nichts wurde geändert."
+  - button "Meldung schließen" [ref=e275] "×"
+- Kontrazeptiva card after the save attempt: paragraph "Kontrazeptiva", paragraph "Nein" (unchanged, not "Ja")
+"Gespeichert" in page text: false
+(Page body abridged as in device-web-1.ax.txt. Before the attempt the question form showed buttons Ja, Nein, Speichern, Abbrechen. Whether the form was still open after the attempt is not recorded in this file; the screenshot device-web-4c.png shows the page state.)

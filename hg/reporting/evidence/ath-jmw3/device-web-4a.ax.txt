@@ -1,0 +1,8 @@
+Step 4a: Reset to A (tab 2 signed in as A, tab 1 reloaded fresh), Switch to B (tab 2 signed in as B), tab 1 tap on A's ON permission (Athletiktrainer Detaildaten, ref e93).
+origin: http://localhost:3111/training/zyklus, Tab 1, iPhone 12
+switch states after tap (aria-pressed): Athletiktrainer Detaildaten=false, Kontrazeptiva=false, Insights=false; Physio all false
+"Gespeichert" in page text: false
+- alert
+  - StaticText "Inzwischen ist ein anderes Konto angemeldet, nichts wurde geändert."
+  - button "Meldung schließen" [ref=e148] "×"
+- (Page body abridged in this file: the Freigaben block and the VBG card as in device-web-1.ax.txt; the full snapshot text is the tool output of this step.)

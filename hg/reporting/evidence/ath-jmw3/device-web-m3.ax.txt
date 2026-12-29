@@ -1,0 +1,138 @@
+page: 474e9788-ee5d-4a7e-b9e0-fa12d5fb6b9d
+Athlenergy Performance Hub — http://localhost:3111/training/zyklus
+- main
+  - heading "Zyklus" [level=1, ref=e206]
+  - paragraph
+    - StaticText "Di, 29.12.26 · Übersicht und Freigaben. Vertraulich – es sieht nur, wen du unten ausdrücklich freigibst."
+  - generic
+    - paragraph
+      - StaticText "Kontrazeptiva"
+    - paragraph
+      - StaticText "Nein"
+    - button "Ändern" [ref=e207]
+  - generic
+    - paragraph
+      - StaticText "Dein tägliches Check-in steht jetzt direkt unter dem Wellness-Check."
+    - link "Zum Check-in" [ref=e208]
+  - generic
+    - paragraph
+      - StaticText "Dein Zyklus"
+    - StaticText "Unauffällig"
+    - StaticText "10"
+    - StaticText "ZYKLUSTAG"
+    - StaticText "28"
+    - StaticText "LETZTE LÄNGE"
+    - StaticText "28"
+    - generic
+      - StaticText "Ø (3)"
+    - paragraph
+      - StaticText "Regel 1 (Länge):Unauffällig· Normbereich 21–35 Tage"
+    - paragraph
+      - StaticText "Regel 2 (Variabilität):im individuellen Rahmen"
+    - paragraph
+      - StaticText "Hinweis: Steuerungsgröße, kein medizinischer Befund. Bei anhaltenden Auffälligkeiten ärztlichen Rat einholen."
+  - generic
+    - heading "Zyklus-Insights" [level=2, ref=e209]
+    - paragraph
+      - StaticText "Wiederkehrende Muster über die letzten ~3 Monate, je Zyklusphase gegen deinen eigenen Durchschnitt. Hinweise zur Einordnung – keine medizinische Bewertung."
+    - list
+      - listitem [level=1]
+        - StaticText "„Kopfschmerzen\" tritt gehäuft in der Mittlere/späte Lutealphase auf (16 von 16 Einträgen, in 3 Zyklen)."
+      - listitem [level=1]
+        - StaticText "„Wassereinlagerungen\" tritt gehäuft in der Mittlere/späte Lutealphase auf (15 von 15 Einträgen, in 3 Zyklen)."
+      - listitem [level=1]
+        - StaticText "Wellness ist in der Mittlere/späte Lutealphase tendenziell belasteter als im Zyklusmittel."
+  - generic
+    - heading "Zyklus × Wellness" [level=2, ref=e210]
+    - paragraph
+      - StaticText "Ø Wellness je Zyklusphase gegen dein Zyklusmittel. Skala 1 (bester Zustand) – 7 (belastet); rot = in dieser Phase überdurchschnittlich belastet, grün = besser."
+    - table
+      - rowgroup
+        - row
+          - columnheader "PHASE" [ref=e254]
+          - columnheader "GESAMT" [ref=e255]
+          - columnheader "SCHLAF" [ref=e256]
+          - columnheader "MÜDIGKEIT" [ref=e257]
+          - columnheader "MUSKELKATER" [ref=e258]
+          - columnheader "STRESS" [ref=e259]
+      - row
+        - cell "Frühe Follikelphasen=18" [ref=e224]
+          - StaticText "Frühe Follikelphasen=18"
+        - cell "10.3" [ref=e225]
+        - cell "2.4" [ref=e226]
+        - cell "2.9" [ref=e227]
+        - cell "2.6" [ref=e228]
+        - cell "2.5" [ref=e229]
+      - row
+        - cell "Späte Follikelphasen=25" [ref=e230]
+          - StaticText "Späte Follikelphasen=25"
+        - cell "10.4" [ref=e231]
+        - cell "2.6" [ref=e232]
+        - cell "2.6" [ref=e233]
+        - cell "2.7" [ref=e234]
+        - cell "2.5" [ref=e235]
+      - row
+        - cell "Frühe Lutealphasen=17" [ref=e236]
+          - StaticText "Frühe Lutealphasen=17"
+        - cell "16.7" [ref=e237]
+        - cell "4.2" [ref=e238]
+        - cell "4.2" [ref=e239]
+        - cell "4.3" [ref=e240]
+        - cell "4.0" [ref=e241]
+      - row
+        - cell "Mittlere/späte Lutealphasen=16" [ref=e242]
+          - StaticText "Mittlere/späte Lutealphasen=16"
+        - cell "16.8" [ref=e243]
+        - cell "4.3" [ref=e244]
+        - cell "4.3" [ref=e245]
+        - cell "4.3" [ref=e246]
+        - cell "4.0" [ref=e247]
+      - row
+        - cell "Ø ZYKLUS" [ref=e248]
+        - cell "13.0" [ref=e249]
+        - cell "3.2" [ref=e250]
+        - cell "3.3" [ref=e251]
+        - cell "3.3" [ref=e252]
+        - cell "3.1" [ref=e253]
+  - generic
+    - paragraph
+      - StaticText "Freigaben"
+    - paragraph
+      - StaticText "Du bestimmst, wer welche Daten sieht. Der Ampel-Status (Flag) ist für betreuenden Staff ohnehin sichtbar – hier gibst du zusätzlich Detaildaten bzw. deinen Kontrazeptiva-Status frei. Jederzeit widerrufbar."
+    - paragraph
+      - StaticText "Lokal Athletiktrainer"
+    - paragraph
+      - StaticText "Athletiktrainer"
+    - button "Detaildaten" [ref=e260]
+    - button "Kontrazeptiva" [ref=e261]
+    - button "Insights" [ref=e262]
+    - paragraph
+      - StaticText "Lokal Physio"
+    - paragraph
+      - StaticText "Physio"
+    - button "Detaildaten" [ref=e263]
+    - button "Kontrazeptiva" [ref=e264]
+    - button "Insights" [ref=e265]
+  - generic
+    - heading "VBG-Prämienverfahren" [level=2, ref=e217]
+    - paragraph
+      - StaticText "Für den VBG-Nachweis der Belastungssteuerung kann dein Zyklus-Ampelstatus (grün/gelb/rot) in den Export einfließen – ohne Rohdaten, Symptome oder Verhütung. Freiwillig und jederzeit widerrufbar."
+    - StaticText "nicht freigegeben"
+    - button "Für VBG-Export freigeben" [ref=e218]
+  - alert
+    - StaticText "Inzwischen ist ein anderes Konto angemeldet, nichts wurde geändert."
+    - button "Meldung schließen" [ref=e266]
+      - StaticText "×"
+- navigation "Bereiche" [ref=e205]
+  - list
+    - listitem [level=1]
+      - link "Start" [ref=e219]
+    - listitem [level=1]
+      - link "Leistung" [ref=e220]
+    - listitem [level=1]
+      - link "Zyklus" [ref=e221]
+    - listitem [level=1]
+      - link "Freunde" [ref=e222]
+    - listitem [level=1]
+      - link "Profil" [ref=e223]
+- alert

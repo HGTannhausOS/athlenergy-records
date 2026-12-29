@@ -1,0 +1,20 @@
+Step 10 (konto C signed in via tab 2; tab 1 still on the cycle page of A, A's amber sentence standing before the tap, then Physio Insights tapped in tab 1).
+Tree after the tap and the refusal (snapshot, url /training/zyklus):
+- main
+  - heading "Zyklus" [level=1]
+  - paragraph "Di, 29.12.26 · Übersicht und Freigaben. Vertraulich – es sieht nur, wen du unten ausdrücklich freigibst."
+  - generic
+    - paragraph "Nutzt du Kontrazeptiva (Verhütung)?"
+    - paragraph "Einmalige Angabe – sie beeinflusst, wie deine Zyklusdaten ausgewertet werden. Jederzeit änderbar."
+    - button "Ja" [ref=e778]
+    - button "Nein" [ref=e779]
+    - button "Speichern" [disabled, ref=e780]
+  - StaticText "Bitte oben einmalig deinen Kontrazeptiva-Status angeben – danach kannst du dein tägliches Check-in erfassen."
+  - alert
+    - StaticText "Inzwischen ist ein anderes Konto angemeldet, nichts wurde geändert."
+    - button "Meldung schließen" [ref=e777] "×"
+- navigation "Bereiche": Start, Leistung, Zyklus, Freunde, Profil
+- alert
+Eval: Ja and Nein have aria-pressed null (no answer preselected); Speichern disabled.
+Not in the page: the Freigaben block (no switches, aria-pressed count 0), the VBG card (text count 0), the amber sentence of A (no role=status element).
+Screenshot: device-web-10.png (question open, refusal readable above the navigation bar, × at the right).

@@ -1,0 +1,14 @@
+Step 5: Reset to A (tab 2 signed in as A, tab 1 reloaded fresh as A). Tab 2 signed out, nobody signed in. Tab 1: tap "Kontrazeptiva" of Athletiktrainer (was off).
+Tree right after the tap (click result, abridged): buttons Detaildaten, Kontrazeptiva, Insights (Physio too); VBG card "nicht freigegeben"
+- alert
+  - StaticText "Ergebnis unbekannt. Bitte prüfen."
+  - button "Meldung schließen" [ref=e337] "×"
+Tree on the next read of tab 1 (snapshot, url still /training/zyklus, content is the sign-in page):
+- alert
+- main
+  - image "Performance Hub"
+  - heading "Performance Hub" [level=1]
+  - paragraph "Melde dich an, um zu starten."
+  - form: textbox "Benutzername" [required]; textbox [required] (Passwort); button "Anzeigen"; button "Anmelden"
+  - paragraph "powered by Athlenergy"; paragraph "© 2026 Athlenergy. Alle Rechte vorbehalten."
+"Gespeichert" / "Freigegeben" in page text: false

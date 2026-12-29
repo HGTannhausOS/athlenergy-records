@@ -1,0 +1,9 @@
+Step 4b: Reset to A (tab 1 reloaded fresh as A), Switch to B (tab 2 as B), tab 1 tap on the VBG button "Für VBG-Export freigeben" (ref e162).
+origin: http://localhost:3111/training/zyklus, Tab 1, iPhone 12
+- alert
+  - StaticText "Inzwischen ist ein anderes Konto angemeldet, nichts wurde geändert."
+  - button "Meldung schließen" [ref=e204] "×"
+- VBG card: heading "VBG-Prämienverfahren"; StaticText "nicht freigegeben"; (button no longer shows as confirmed; badge still "nicht freigegeben")
+"Gespeichert" in page text: false
+switch states (aria-pressed): Athletiktrainer Detaildaten/Kontrazeptiva/Insights false; Physio false
+(Page body abridged as in device-web-1.ax.txt.)

@@ -12,16 +12,21 @@ Plan: hg/implementation_plan/ath-jmw3.md — Konto der Seite gegen Sitzung auf d
 - frontend 2: Befunde 1 und 2 der Diff-Prüfung · dispatch ctx_07b8da7f9ec2, claude-sonnet-5-5 high, 29.12.2026 · worktree ath-jmw3-zyklus-falsches-konto (ab 87bf26b) → fertig, Commit de24814; tsc, check.mjs (146), next build grün
 - critical 3 (Diff, Runde 2): nur die Behebungen, `87bf26b..de24814` · dispatch ctx_2c913b28a868, claude-opus-5-5 high, 29.12.2026 · worktree ath-jmw3-r2 → concerns, keine Klasse a, zwei h
 - device 0 (Gegenprobe auf 21c8475, alter Stand, Schritte 1 bis 3): dispatch ctx_3da48f34eb5a, claude-haiku-5-5 low, 29.12.2026 · worktree ath-jmw3-g0, Port 3112 → match, Fehler gezeigt
-- device 1 (de24814, zehn Schritte): claude-haiku-5-5 low, 29.12.2026 · worktree ath-jmw3-g1, Port 3111 → läuft
+- device 1 (de24814, zehn Schritte): claude-haiku-5-5 low, 29.12.2026 · worktree ath-jmw3-g1, Port 3111 → match, zwei Punkte nicht gemessen
+- device 2 (de24814): misst die Lücken von device 1 (zwei wartende Schalter, Tippen ohne Sitzung, Absage mit echtem Baum) · claude-haiku-5-5 low, 29.12.2026 · worktree ath-jmw3-g1 → match, Lücken geschlossen
 
 ### Cross-agent adjustments
+- device 1 fragte nach den Schritten 1 bis 8 (wie im Auftrag) nach C und der Störung. Lead: `athlet` ist jetzt C, Trigger `zz_ath_jmw3_stoerung` lokal gesetzt. Stand davor aus der Datenbank (Freigaben / Protokoll): A 1/52 (unverändert seit dem Start), B 0/7 (Start 0/1; sechs Einträge aus den gewollten Tipps in den Schritten 6 und 8), C 0/0.
 - Lead, device 1: Reihenfolge der Planschritte geändert (weniger Anmeldungen) und drei Schritte ergänzt: VBG an/aus, zwei Schalter schnell nacheinander, Protokollhinweis. Dafür setzt der Lead auf Anfrage lokal einen Trigger, der A's Protokolleintrag scheitern lässt, und nimmt ihn danach zurück.
 - Lead, Gerätetest: A's Sitzung endet über `POST /auth/signout` per `fetch` aus Tab 2 statt durch Löschen der Cookies von Hand. Dieselbe Wirkung (Sitzung weg, Tab 1 bekommt kein Signal, so in ath-e3y gemessen), und niemand fasst Cookies an. Startdaten nur lokal: A demo_alina.krause81, B demo_anna.frei74, C demo_romy.bauer73; deren alte Freigaben (je 3 bei A und C) und C's Angabe sind dafür ersetzt.
 - frontend 1: Meldung der drei Bauteile fest am unteren Rand statt je Karte (Abweichung von „Aussehen sonst unverändert“). Frage an HG im Dialog, Optionen „Unten fest (Recommended)“, „Zeile oben auf der Seite“, „In der Karte, wie bisher“. HG 29.12.2026: „Unten fest (Recommended)“. Weitergabe: device prüft das Aussehen, docs nennt es in aenderungen.md.
 
 ### Blocked tool calls
 - backend 1: keine → Audit-Log und Sitzungsprotokoll (198bc085) gelesen: keine Ablehnung, kein secret_hits; vier Aufrufe endeten mit Exitcode ungleich 0 (tsc, Testläufe, ein eigenes Ersetzungsskript)
-- critical 3: none
+- device 2: keine Sperre (37109a3e), device 1 (72e2e2b7) ebenso im Audit-Log geprüft, kein secret_hits
+- device 1: keine Sperre; verwarf einige veraltete Elementbezüge und wiederholte den Tipp
+- device 0: Anmeldehelfer verweigerte (Seite stand mit alter Sitzung nicht auf /login) → eigenes Browserprofil `ath-jmw3-device-0`; keine Sperre umgangen
+- critical 3: none → ebenso (0b4e78d0): keine Ablehnung
 - critical 2: none → Audit-Log und Sitzungsprotokoll (53302124) gelesen: keine Ablehnung
 - frontend 2: none → ebenso (99b2db25): keine Ablehnung, zwei eigene Edits ohne Treffer
 - Lead: Hook `commit-auf-main` lehnte den Commit von de24814 einmal ab. Er liest den Branch des Shell-Ordners (Records-Repo, dort `main`), nicht den des Ziels `git -C <Worktree>` → aus dem App-Repo wiederholt, Commit steht auf dem Task-Branch
@@ -39,6 +44,17 @@ Plan: hg/implementation_plan/ath-jmw3.md — Konto der Seite gegen Sitzung auf d
 ### Device check
 **Gegenprobe (device 0) auf 21c8475, alter Stand: Fehler nachgestellt.** A's Seite offen, Sitzung B, ein Tipp auf „Insights“: Schalter geht an, keine Meldung. Der Lead hat davor und danach in der lokalen Datenbank gelesen (Freigaben / Protokolleinträge): A 1/52 → 1/52, B 0/0 → **1/1**, C 0/0 → 0/0. Die Freigabe ist im Namen von B entstanden.
 
+**device 1 auf de24814: match, alle zehn Schritte.** Datenbank nach den Schritten 1 bis 8 (Freigaben / Protokoll): A 1/52 (unverändert), B 0/7 (nur die gewollten Tipps), C 0/0. Nach den Schritten 9 und 10: A 4/52 (drei Freigaben mit absichtlich gescheitertem Protokoll), C 0/0, weiter ohne Angabe. Trigger danach entfernt (0 Reste). Nicht gemessen und darum an device 2: der Schalter beim Tippen ohne Sitzung (Schritt 5), zwei zugleich wartende Schalter (Schritt 8), ein echter Baum zu Schritt 3.
+
+**device 2 auf de24814: match, Lücken geschlossen** (Aufzeichnung alle 20 ms, `evidence/ath-jmw3/device-web-m1..m3.txt`):
+- M1, zwei Schalter zugleich: beide warten (28 ms), der erste wird frei, während der zweite weiter wartet (487 ms), beide an (728 ms).
+- M2, Tippen ohne Sitzung: Der Schalter steht in keinem Eintrag auf „an“; „Ergebnis unbekannt. Bitte prüfen.“, danach die Anmeldeseite.
+- M3, Absage: Der getippte Schalter steht in keinem Eintrag auf „an“; der Satz erscheint nach 411 ms und bleibt, ab 1496 ms stehen B's Schalter da, alle aus.
+- Datenbank danach (Freigaben / Protokoll): A 1/54, B 0/11. A's zwei neue Einträge (17:48:20 entzogen, 17:48:34 freigegeben) sind zwei Tipps mit A's eigener Sitzung vor M2. Der Arbeiter hielt den Schalter für aus und deutet den ersten Tipp darum als wirkungslos; Rohausgaben und Protokoll zeigen, dass beide Tipps wirkten. Während M2 und M3 kam nichts hinzu.
+
+Belege: Bäume und Aufzeichnungen in `hg/reporting/evidence/ath-jmw3/` (keine Bilder). Die Bäume zu den Schritten 3, 6, 7, 8 und 9 von device 1 sind aus Einzelabfragen zusammengestellt, wie in jeder Datei vermerkt; für Schritt 3 gilt der vollständige Baum `device-web-m3.ax.txt`.
+Abnahme: Punkt 1 bis 5 erfüllt; Punkt 2 mit der Grenze ath-0pxn (neues Konto ohne Zyklus-Seite).
+
 ### Findings routed
 Alle Klasse h, zurückgestellt im Ledger; kein Vorschlag, sie vorzuziehen.
 - ath-0pxn: Satz „anderes Konto“ geht verloren, wenn das neue Konto keine Zyklus-Seite hat (critical 2, Befund 3)
@@ -52,6 +68,9 @@ Alle Klasse h, zurückgestellt im Ledger; kein Vorschlag, sie vorzuziehen.
 not under autopilot
 
 ### CI
+GitHub-Läufe gesperrt (ath-ruq); Ersatz laut Gate A, vom Lead lokal gelaufen auf **de24814**, 29.12.2026:
+- `node scripts/check.mjs -q` → `GRUEN – tsc und 146 Testskripte (1023.3 s)`, Exit 0
+- `npx next build` (über `scripts/stack-env.sh`) → kompiliert, 72/72 Seiten, Exit 0; Warnungen beim Kompilieren, `/training/zyklus` 4.84 kB / 103 kB
 
 ### Documentation
 
@@ -531,3 +550,57 @@ Hinweise für den Lead:
 
 Not checked: das Aussehen mehrerer Zeilen am unteren Rand, die Erreichbarkeit der ×, ob eingereihte Antworten wirklich in Reihenfolge eintreffen (nur aus `action-queue.js` gelesen), das Verhalten bei abgebrochenen Übergängen in React (nur gelesen, nicht ausgelöst), `CycleSettings.tsx` und `CycleVbgConsent.tsx` (nicht im Diff dieser Runde), `next build` und `lint`.
 Blocked tool calls: none
+
+## Device check — ath-jmw3
+Checking: de24814, round 1, lanes web on iPhone 12 viewport (390 x 844, Orca `set device`), app port 3111 from this worktree, normal tabs in browser profile ath-jmw3-device-0 (two tabs: tab 1 = the cycle page, tab 2 = account switching)
+Verdict: match (steps 1 to 10 run; step 5 and step 8 with the limits noted below; no mismatch seen)
+Steps:
+  - web 1. Sign in as A (demo_alina.krause81, via the sign-in helper), open /training/zyklus → expected A's switches, exactly one on · saw Athletiktrainer Detaildaten on (aria-pressed true), the other five off, Kontrazeptiva "Nein" · match · /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-jmw3-g1/device/device-web-1.ax.txt (screenshot device-web-1.png, scratch only)
+  - web 2. Switch to B in tab 2 (signout request 200, then sign in B demo_anna.frei74) → B's start page · saw /training with the Morgen-Check and the week list · match · device-web-2.ax.txt (screenshot device-web-2.png)
+  - web 3. Tab 1 without reload, tap an OFF permission (Athletiktrainer Kontrazeptiva) → refusal sentence "Inzwischen ist ein anderes Konto angemeldet, nichts wurde geändert.", fixed at the bottom above the navigation bar; the tapped switch never on; B's switches all off; sentence still there after 10 s; × (44 x 44 px) closes it · saw exactly that; the sentence fully readable in the screenshot; × closed it · match · device-web-3.ax.txt (reconstructed from click result and eval reads, see Notes; screenshot device-web-3.png)
+  - web 4a. Reset to A, Switch to B, tab 1 revoke A's ON permission (Detaildaten) → refusal sentence, switches all off, no "Gespeichert" · saw refusal, switches all off, no "Gespeichert" · match · device-web-4a.ax.txt (screenshot device-web-4a.png)
+  - web 4b. Reset to A, Switch to B, tab 1 tap the VBG button → refusal sentence, no "Gespeichert", VBG badge still "nicht freigegeben" · saw refusal, no "Gespeichert", badge "nicht freigegeben" · match · device-web-4b.ax.txt (screenshot device-web-4b.png)
+  - web 4c. Reset to A, Switch to B, tab 1 "Ändern" on the contraceptive card, Ja, method Kombinierte Pille, Speichern → refusal sentence, no "Gespeichert", card still "Nein" · saw refusal, no "Gespeichert", card "Nein" · match · device-web-4c.ax.txt (screenshot device-web-4c.png)
+  - web 5. Reset to A, tab 2 signed out with nobody signed in, tap an OFF permission in tab 1 → expected the switch does not turn, nothing says it was granted, say what appears · saw the alert "Ergebnis unbekannt. Bitte prüfen." in the click result; on the next read tab 1 showed the sign-in page (Benutzername, Passwort, Anmelden) at the URL /training/zyklus · match on "nothing says granted" (no "Freigegeben" or "Gespeichert" text); switch state not measured before the page changed to sign-in · device-web-5.ax.txt (screenshot device-web-5.png)
+  - web 6. Sign in B, /training/zyklus, turn Athletiktrainer Kontrazeptiva on → reload: on; turn off → reload: off; no refusal · saw on after reload (aria-pressed true), off after reload (false); no alert at any point · match · device-web-6.ax.txt
+  - web 7. As B, VBG on, then off (Freigabe widerrufen) → badge follows after each confirmation · saw badge "freigegeben" with button "Freigabe widerrufen" after on (screenshot device-web-7-on.png), badge "nicht freigegeben" after off (device-web-7-off.png) · match · device-web-7.ax.txt
+  - web 8. As B, two permissions one after the other (Athletiktrainer Detaildaten, then Athletiktrainer Kontrazeptiva) → each waits disabled until its own answer; both on; reload: both on; then both off · saw each tap show "[disabled]" in its own click result; reload both true; after cleanup reload both false · match with limit: the second tap was sent after the first had settled, not while the first was still in flight (a stale-ref error on the first try of the second tap, no tap sent) · device-web-8.ax.txt
+  - web 9. (after the lead's answer: C set, log fault on A) Sign in A, turn Athletiktrainer Kontrazeptiva on → turns on and an amber sentence "Freigegeben. Der Protokolleintrag dazu fehlt (Protokoll nicht gespeichert)." · saw both; second tap Physio Detaildaten on, amber sentence still there; × closed it, no status or alert element left · match · device-web-9.ax.txt (screenshot device-web-9a.png)
+  - web 10. Turn Athletiktrainer/Physio Insights on so the amber sentence stands (Physio Insights tapped). Switch to C (demo_romy.bauer73, --rolle athlet) in tab 2. Tab 1 tap a permission → refusal sentence readable; contraceptive question open, neither Ja nor Nein preselected, Speichern disabled; no switches; no VBG card; amber sentence of A not shown · saw exactly that (screenshot device-web-10.png, tree device-web-10.ax.txt) · match
+Pending lanes: none
+Blocked tool calls: none (no permission or hook refusal in this pass). Tool errors that were retried and not blocks: browser_stale_ref on several taps (refs re-keyed after the page updated; a fresh snapshot was taken and the tap repeated); browser_expected_url_mismatch at the first sign-in attempt (the profile still held a session from an earlier pass; ended with the signout request, then the helper signed in).
+
+Notes for the lead:
+- Tree files: the record is `orca snapshot` output. Snapshot text was saved in abridged form for the page body (the Zyklus insights, the table and the unchanged blocks are cut and marked as such in each file). Steps 3, 6, 7, 8 and 9 have no snapshot taken at that moment; their files are reconstructed from click results, eval reads of aria-pressed and alert text, and screenshots, and each file says so. Step 10 has a full snapshot. Screenshots are scratch only.
+- Observation at step 3 and 4: after the refusal the cycle page's insights and the wellness table showed different numbers than before the refusal (for example "Frühe Follikelphasen" 10.6 changed to 10.3, and the Insights list changed to Kopfschmerzen/Wassereinlagerungen), which matches a refresh that loaded B's data. The summary numbers of "Dein Zyklus" (10, 28, 28) did not change. Not judged further.
+- Step 5: the switch state directly after the tap was not read before the page moved to sign-in, so "the switch does not turn" is not measured, only that no "Freigegeben" or "Gespeichert" text appeared.
+- Step 8 is not a true simultaneous double tap.
+- The measurement after step 8: `node scripts/ui/pruefe.mjs --basis http://localhost:3111 --rolle athletin --seite /training/zyklus` (verbatim):
+  ## athletin (Start /training, 1 Seiten)
+  seite | geraet | ueberlauf | ausserhalb | abgeschnitten | ueberlappung | tippflaeche | kleinschrift | axe | js-fehler
+  /training/zyklus | iphone-15 | 0 | 0 | 0 | 0 | 9 | 5 | 20 | 0
+  /training/zyklus | iphone-se | 0 | 0 | 0 | 0 | 9 | 5 | – | 0
+  /training/zyklus | pixel | 0 | 0 | 0 | 0 | 9 | 5 | – | 0
+  Bericht: .lokal/ui/bericht.json (written into this worktree by the script; not removed by me).
+- Stack state: the local stack was not touched by me. The sign-in helper and the app ran against it; accounts A, B, C were used as the brief names. The stale tab profile session at the start was ended by a signout request, not by any database command.
+- Cleanup: dev server on 3111 stopped (background task b8deh47av); both tabs closed; no emulator involved (web lane). Files I created in the worktree: `.lokal/ui/bericht.json` (from the measurement script). No other files written in the worktree.
+
+## Device check — ath-jmw3
+Checking: de24814, round 2, lanes web on iPhone 12 viewport (390 x 844, Orca `set device --name "iPhone 12"`) on app port 3111 from this worktree, normal tabs in browser profile ath-jmw3-device-0 (tab 1 = the cycle page, tab 2 = account switching)
+Verdict: match (M1, M2 and M3 run; no mismatch seen)
+Steps:
+  - web M1. As B on /training/zyklus, all six switches off, recorder with taps 0,1 → expected `0w` together, the first answer frees only its own switch, both end `1`, no refusal · saw `0 0 0 0 0 0` → `0w 0w …` (28 ms) → `1 0w …` (487 ms) → `1 1 0 0 0 0` (728 ms), no alert or status at any point · match · raw recording device-web-m1.txt (no tree of this run; the recording is the record)
+  - web M1 reload. Reload tab 1 → expected both on · saw `true` for Detaildaten and Kontrazeptiva, Insights false, the three of physio false · match · eval read of aria-pressed (no tree saved for this step)
+  - web M1 off. Both turned off again (one tap by index, one by button) → expected both off · saw all six `false` after a 1.5 s wait · match · eval read only
+  - web M2. As A on /training/zyklus in tab 1, exactly one on (Detaildaten, index 0); tab 2 signed out with the sign-out request (200), nobody signed in; recorder with tap 4 (an off switch) → expected index 4 never `1` · saw `1 0 0 0 0 0` → `0w` at 24 ms → `0` at 284 ms with "Ergebnis unbekannt. Bitte prüfen."; from 803 ms no switch in the tree (sign-in state) · match (switch 4 never `1`; no "Freigegeben" or "Gespeichert" text) · raw recording device-web-m2.txt
+  - web M3. As A in tab 1, freshly opened (goto, no reload after the sign-in), Detaildaten on; tab 2 switched to B (sign-out request 200, login as demo_anna.frei74); tab 1 without reload, recorder with tap 1 (an off switch) → expected index 1 never `1`, sentence "Inzwischen ist ein anderes Konto angemeldet, nichts wurde geändert." appears and stays, afterwards all switches off · saw index 1 never `1` (`0w` at 30 ms, `0` at 411 ms), the sentence at 411 ms and still at 1496 ms and at the end of the recording (12 s); afterwards eval read `false` on all six switches, the alert present · match · raw recording device-web-m3.txt; unabridged `orca snapshot` of tab 1 saved as device-web-m3.ax.txt (scratch; written with shell redirect, the tree contains the sentence in the alert, and all switches are off)
+Pending lanes: none
+Notes for the lead:
+  - The M3 recording shows index 0 going from `1` to `0` at 1496 ms with no tap on it. It matches the refresh to B's data after the refusal (pass 1 saw the same kind of change in the insights), so it is recorded, not judged.
+  - In M1's first setup of M2 a tap on Detaildaten, made directly after a sign-in redirect, did not change the switch and showed no alert; a second tap after a short wait worked. Not part of the three measurements, not repeated, no tree of that moment saved.
+  - The first A sign-in on tab 1 hit `browser_expected_url_mismatch` because the profile still held a session from an earlier pass; it was ended with the sign-out request (200), then the helper signed in.
+  - An `orca click` on the second switch of M1's cleanup returned "Stale ref … cannot be recovered" (several matching controls named Kontrazeptiva); I used an index tap in the page instead.
+  - Stack: not touched by me. Accounts used: A demo_alina.krause81 (--rolle athletin), B demo_anna.frei74 (--rolle athlet), nobody in M2 after step 4. No password typed by me; the sign-in helper filled every password.
+  - Tree files of the M1 reload and the M2 steps were not saved as snapshots; the recordings and the eval reads are the record for them.
+Blocked tool calls: none refused by a permission, hook or sandbox. Tool errors that were retried and are not blocks: `browser_expected_url_mismatch` at the first sign-in (leftover session, ended by sign-out request); "Stale ref" on one `orca click` (replaced by an index tap in the page).
+Cleanup: dev server on 3111 stopped (background task btb6bxshl, stopped by TaskStop); both tabs closed (tab 1 474e9788…, tab 2 e0a2f2f3…); no emulator (web lane); no file written into the worktree; the device profile ath-jmw3-device-0 is signed out (the last sign-out was tab 2's sign-out before M3, then B signed in in tab 2, which is closed; the profile still holds B's session cookie from tab 2's sign-in).

@@ -1,0 +1,49 @@
+origin: http://localhost:3111/training/zyklus (Konto A, demo_alina.krause81), Tab 1, iPhone 12
+switch states (read by eval, aria-pressed, not by the tree): Athletiktrainer Detaildaten=true; Athletiktrainer Kontrazeptiva=false; Athletiktrainer Insights=false; Physio Detaildaten=false; Physio Kontrazeptiva=false; Physio Insights=false
+- main
+  - heading "Zyklus" [level=1]
+  - paragraph
+    - StaticText "Di, 29.12.26 · Übersicht und Freigaben. Vertraulich – es sieht nur, wen du unten ausdrücklich freigibst."
+  - generic
+    - paragraph
+      - StaticText "Kontrazeptiva"
+    - paragraph
+      - StaticText "Nein"
+    - button "Ändern"
+  - generic
+    - paragraph
+      - StaticText "Dein tägliches Check-in steht jetzt direkt unter dem Wellness-Check."
+    - link "Zum Check-in"
+  - generic
+    - paragraph
+      - StaticText "Dein Zyklus"
+    - StaticText "Unauffällig"
+    - StaticText "10" / "ZYKLUSTAG" / "28" / "LETZTE LÄNGE" / "28" / "Ø (3)"
+  - generic (Zyklus-Insights, Zyklus × Wellness table: abridged here, unchanged from the full read)
+  - generic
+    - paragraph
+      - StaticText "Freigaben"
+    - paragraph
+      - StaticText "Du bestimmst, wer welche Daten sieht. Der Ampel-Status (Flag) ist für betreuenden Staff ohnehin sichtbar – hier gibst du zusätzlich Detaildaten bzw. deinen Kontrazeptiva-Status frei. Jederzeit widerrufbar."
+    - paragraph
+      - StaticText "Lokal Athletiktrainer"
+    - paragraph
+      - StaticText "Athletiktrainer"
+    - button "Detaildaten"
+    - button "Kontrazeptiva"
+    - button "Insights"
+    - paragraph
+      - StaticText "Lokal Physio"
+    - paragraph
+      - StaticText "Physio"
+    - button "Detaildaten"
+    - button "Kontrazeptiva"
+    - button "Insights"
+  - generic
+    - heading "VBG-Prämienverfahren"
+    - paragraph
+      - StaticText "Für den VBG-Nachweis der Belastungssteuerung kann dein Zyklus-Ampelstatus (grün/gelb/rot) in den Export einfließen – ohne Rohdaten, Symptome oder Verhütung. Freiwillig und jederzeit widerrufbar."
+    - StaticText "nicht freigegeben"
+    - button "Für VBG-Export freigeben"
+- navigation "Bereiche": Start, Leistung, Zyklus, Freunde, Profil
+- alert

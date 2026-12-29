@@ -1,0 +1,6 @@
+Step 9 (from the click results, the snapshot, and eval reads; konto A, tab 1 /training/zyklus).
+9a: tap Athletiktrainer Kontrazeptiva (was off). Click result: Kontrazeptiva "[disabled]" while pending. Eval after the wait: Athletiktrainer Detaildaten=true, Kontrazeptiva=true (turned on).
+Alert after the tap (role=alert): "Freigegeben. Der Protokolleintrag dazu fehlt (Protokoll nicht gespeichert)." with close button "×". Amber, in the bottom area above the navigation (screenshot device-web-9a.png).
+9b: tap Physio Detaildaten (was off). Click result: Physio Detaildaten "[disabled]" while pending. Eval after the wait: Physio Detaildaten=true. The amber alert still present (same text).
+9c: close with "Meldung schließen" (× , ref e745 in the snapshot). Eval after the click: no role=alert / role=status elements left.
+Snapshot taken between 9a and 9b (status region, abridged): - status: StaticText "Freigegeben. Der Protokolleintrag dazu fehlt (Protokoll nicht gespeichert)."; button "Meldung schließen" [ref=e745] "×". Permission buttons: Athletiktrainer Detaildaten e739, Kontrazeptiva e740, Insights e741; Physio Detaildaten e742, Kontrazeptiva e743, Insights e744. VBG card "nicht freigegeben".

@@ -1,0 +1,2 @@
+M1 (B, /training/zyklus, all off at start, TAPS=0,1) — raw recording from sessionStorage "jmw3":
+[[0,"0 0 0 0 0 0 |  | /training/zyklus"],[28,"0w 0w 0 0 0 0 |  | /training/zyklus"],[487,"1 0w 0 0 0 0 |  | /training/zyklus"],[728,"1 1 0 0 0 0 |  | /training/zyklus"]]

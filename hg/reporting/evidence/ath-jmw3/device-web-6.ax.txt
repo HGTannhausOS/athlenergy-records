@@ -1,0 +1,6 @@
+Step 6 (reconstructed from the click results, eval reads and the cycle page snapshot at the reload): Konto B, tab 1 /training/zyklus.
+Before: Athletiktrainer Kontrazeptiva aria-pressed=false.
+Tap on Kontrazeptiva (Athletiktrainer): click result shows the button "[disabled]" while pending. After waiting 2 s, eval: Detaildaten=false, Kontrazeptiva=true, Insights=false; no role=alert text.
+Reload (goto /training/zyklus) and eval: Kontrazeptiva=true (persisted).
+Tap again: click result shows "[disabled]" while pending. After waiting 2 s, eval and reload: Kontrazeptiva=false; no alert text.
+No refusal sentence at any point.

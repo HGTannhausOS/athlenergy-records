@@ -1,0 +1,15 @@
+origin: http://localhost:3111/training (Konto B, demo_anna.frei74), Tab 2, iPhone 12
+- alert
+- main
+  - StaticText "Dezember" · "KW" "53"
+  - list "Diese Woche" (Mo 28.12. bis So 3.1.)
+  - StaticText "Nächstes Spiel" "3" "Tage" · "Fr" "1.1." "SC Union · Auswärts"
+  - link "Physio Kein Termin Termin planen ›"
+  - region "Heute"
+    - heading "Morgen-Check" [level=1]
+    - list: 17:30 Athletiktraining; 19:00 Mannschaftstraining
+    - StaticText "Mannschaftstraining" " 19:00" "Du bist dabei"
+    - button "Mannschaftstraining absagen"
+    - link "Check starten"
+- navigation "Bereiche": Start, Leistung, Zyklus, Freunde, Profil
+(Tree abridged to the landmarks shown; the full tool output is the same page.)

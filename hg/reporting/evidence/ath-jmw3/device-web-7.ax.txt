@@ -1,0 +1,5 @@
+Step 7 (from the snapshot taken at the on-state, the click results and eval reads): Konto B, tab 1 /training/zyklus.
+VBG card, on-state snapshot (abridged): heading "VBG-Prämienverfahren"; StaticText "freigegeben"; button "Freigabe widerrufen" [ref=e478].
+Tap on the VBG button: click result shows button "Speichere…" [disabled] while pending. After waiting 2 s, eval: badge text "freigegeben"; no alert text.
+Off-state, read by eval after the revoke tap and wait: badge text "nicht freigegeben"; no alert text.
+Screenshots: device-web-7-on.png (badge freigegeben, button "Freigabe widerrufen") and device-web-7-off.png (badge nicht freigegeben).

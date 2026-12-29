@@ -1,0 +1,7 @@
+Step 3 (reconstructed, no snapshot was taken at that moment): tab 1 still on A's page, no reload. Tap "Kontrazeptiva" of Athletiktrainer (was off). Source of the lines below: the click result, a read of the page by eval (aria-pressed, alert text) after the tap, and the screenshot device-web-3.png.
+Click result (abridged): Athletiktrainer Detaildaten, Kontrazeptiva "[disabled]" while pending, Insights; Physio buttons unchanged.
+Read after the tap (eval): aria-pressed Athletiktrainer Detaildaten=false, Kontrazeptiva=false, Insights=false; Physio all false.
+Alert (role=alert) text: "Inzwischen ist ein anderes Konto angemeldet, nichts wurde geändert." with a close button "×" (ref e86, label "Meldung schließen").
+Read after 10 seconds (eval): the same alert text still present.
+Close button: 44 x 44 px at x 330, y 770 on the 390 x 844 viewport; clicked e86 → alert gone (page lines removed).
+"Gespeichert" in page text: false.

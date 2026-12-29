@@ -1,0 +1,7 @@
+Step 8 (from the click results, the snapshots and eval reads): Konto B, tab 1 /training/zyklus.
+Tap 1, Athletiktrainer Detaildaten: click result shows "Detaildaten [disabled]" while pending and Kontrazeptiva enabled. Eval after the wait: Detaildaten=true.
+Tap 2, Athletiktrainer Kontrazeptiva: the first attempt failed with a stale ref (tool error, no tap sent). After a fresh snapshot the tap was sent; click result shows "Kontrazeptiva [disabled]" while pending. Eval after the wait: Detaildaten=true, Kontrazeptiva=true.
+Reload (goto /training/zyklus) and eval: Detaildaten=true, Kontrazeptiva=true (both persisted).
+Cleanup: Detaildaten off (click result "[disabled]" while pending, then off); Kontrazeptiva off after a fresh snapshot. Reload and eval: Detaildaten=false, Kontrazeptiva=false.
+Limit: the two taps were sent one after the other, each after the previous had settled, not simultaneously. "Both wait until their own answer" was seen per tap, not with two requests in flight at once.
+No alert text at any point.
