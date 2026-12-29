@@ -10,7 +10,7 @@ Plan: hg/implementation_plan/ath-dvy.md — „Gesamt“ ist das Mittel der vier
 - frontend 1: ein Satz, ein Kommentar · dispatch ctx_541b8896ac2e → fertig, Commit 1bd1e6c
 - critical 1 (Diff, 1bd1e6c): dispatch ctx_e88880b3952f · worktree ath-dvy-r1 → pass, 2 h
 - backend 2: direkte Prüfung der vier Phasen in Teil B → wartet auf einen freien Platz
-- device 1 (1bd1e6c, Port 3116, Worktree ath-dvy-r1) → wartet auf einen freien Platz
+- device 1 (1bd1e6c, Port 3116, Worktree ath-dvy-r1) · dispatch ctx_3dcf7eb83f3f → läuft
 
 ### Cross-agent adjustments
 - backend 1 fand eine falsche Zahl in der Planprüfung (50,9 % statt 26,8 % als untere Grenze der Simulation). Lead: Plan berichtigt; der Befund gilt weiter.
