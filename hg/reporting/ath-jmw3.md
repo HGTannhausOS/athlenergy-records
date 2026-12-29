@@ -9,15 +9,24 @@ Plan: hg/implementation_plan/ath-jmw3.md — Konto der Seite gegen Sitzung auf d
 - backend 1: Vergleich in lib, drei Aktionen, Protokollhinweis, Tests · dispatch ctx_32177fe6322f, claude-opus-5-5 high, 29.12.2026 · worktree ath-jmw3-zyklus-falsches-konto → fertig, 146 Testskripte grün, tsc rot nur an den drei Bauteilen (wie erwartet)
 - frontend 1: kontoId durchreichen, Kontowechsel, leere Antwort, Schalter nicht optimistisch · dispatch ctx_2254762d303c, claude-sonnet-5-5 high, 29.12.2026 · worktree ath-jmw3-zyklus-falsches-konto (ab 774914f) → fertig; tsc, check.mjs (146) und next build grün; next lint nicht eingerichtet
 - critical 2 (Diff, Runde 1): Diff bei 87bf26b, dazu ZyklusAktionen (nicht im Plan vorgesehen) · dispatch ctx_9d460ef3c043, claude-opus-5-5 high, 29.12.2026 · worktree ath-jmw3-r1 → concerns, keine Klasse a, drei h im Diff
-- frontend 2: Befunde 1 und 2 der Diff-Prüfung · dispatch ctx_07b8da7f9ec2, claude-sonnet-5-5 high, 29.12.2026 · worktree ath-jmw3-zyklus-falsches-konto (ab 87bf26b) → läuft
+- frontend 2: Befunde 1 und 2 der Diff-Prüfung · dispatch ctx_07b8da7f9ec2, claude-sonnet-5-5 high, 29.12.2026 · worktree ath-jmw3-zyklus-falsches-konto (ab 87bf26b) → fertig, Commit de24814; tsc, check.mjs (146), next build grün
+- critical 3 (Diff, Runde 2): nur die Behebungen, `87bf26b..de24814` · dispatch ctx_2c913b28a868, claude-opus-5-5 high, 29.12.2026 · worktree ath-jmw3-r2 → concerns, keine Klasse a, zwei h
+- device 0 (Gegenprobe auf 21c8475, alter Stand, Schritte 1 bis 3): dispatch ctx_3da48f34eb5a, claude-haiku-5-5 low, 29.12.2026 · worktree ath-jmw3-g0, Port 3112 → match, Fehler gezeigt
+- device 1 (de24814, zehn Schritte): claude-haiku-5-5 low, 29.12.2026 · worktree ath-jmw3-g1, Port 3111 → läuft
 
 ### Cross-agent adjustments
+- Lead, device 1: Reihenfolge der Planschritte geändert (weniger Anmeldungen) und drei Schritte ergänzt: VBG an/aus, zwei Schalter schnell nacheinander, Protokollhinweis. Dafür setzt der Lead auf Anfrage lokal einen Trigger, der A's Protokolleintrag scheitern lässt, und nimmt ihn danach zurück.
+- Lead, Gerätetest: A's Sitzung endet über `POST /auth/signout` per `fetch` aus Tab 2 statt durch Löschen der Cookies von Hand. Dieselbe Wirkung (Sitzung weg, Tab 1 bekommt kein Signal, so in ath-e3y gemessen), und niemand fasst Cookies an. Startdaten nur lokal: A demo_alina.krause81, B demo_anna.frei74, C demo_romy.bauer73; deren alte Freigaben (je 3 bei A und C) und C's Angabe sind dafür ersetzt.
 - frontend 1: Meldung der drei Bauteile fest am unteren Rand statt je Karte (Abweichung von „Aussehen sonst unverändert“). Frage an HG im Dialog, Optionen „Unten fest (Recommended)“, „Zeile oben auf der Seite“, „In der Karte, wie bisher“. HG 29.12.2026: „Unten fest (Recommended)“. Weitergabe: device prüft das Aussehen, docs nennt es in aenderungen.md.
 
 ### Blocked tool calls
 - backend 1: keine → Audit-Log und Sitzungsprotokoll (198bc085) gelesen: keine Ablehnung, kein secret_hits; vier Aufrufe endeten mit Exitcode ungleich 0 (tsc, Testläufe, ein eigenes Ersetzungsskript)
-- critical 2: none
+- critical 3: none
+- critical 2: none → Audit-Log und Sitzungsprotokoll (53302124) gelesen: keine Ablehnung
+- frontend 2: none → ebenso (99b2db25): keine Ablehnung, zwei eigene Edits ohne Treffer
+- Lead: Hook `commit-auf-main` lehnte den Commit von de24814 einmal ab. Er liest den Branch des Shell-Ordners (Records-Repo, dort `main`), nicht den des Ziels `git -C <Worktree>` → aus dem App-Repo wiederholt, Commit steht auf dem Task-Branch
 - frontend 1: keine → Audit-Log und Sitzungsprotokoll (8c506ef6) gelesen: keine Ablehnung, kein secret_hits
+- Lead: Bash, Anfang von `scripts/lokal-aufsetzen.mjs` gelesen → die Ausgabe enthielt eine Zugangsangabe (Muster #8, Demo-Passwort Betreuer, lokale Testdaten) → nicht wiederholt, nicht verwendet
 
 ### Review
 **Runde 1, Diff bei 87bf26b: concerns** (keine Klasse a, drei h im Diff; Baum danach unberührt). Voller Wortlaut unten bei den Specialist reports.
@@ -25,12 +34,18 @@ Plan: hg/implementation_plan/ath-jmw3.md — Konto der Seite gegen Sitzung auf d
 2. `ZyklusAktionen`: Der Hinweis auf den fehlenden Protokolleintrag kann verdrängt werden → frontend 2 behebt es.
 3. Ist das neue Konto kein Zyklus-Konto (Trainer, Spieler), leitet die Seite um, und der Satz geht verloren; Daten bleiben unberührt → nicht gebaut (Entscheidung Lead: ein Satz über eine Umleitung hinweg ist mehr als diese Aufgabe). Als Grenze benannt, Befund-Bead unten.
 
+**Runde 2, `87bf26b..de24814`: concerns** (keine Klasse a, nichts blockiert; Baum danach unberührt). Beide Behebungen, der Konto-Filter und die Absage über das Neuladen halten. Zwei h-Befunde (Absage wird von einem späteren Hinweis verdrängt; A → B → A gibt einen Schalter zu früh frei): nicht gebaut, als Grenze benannt, ath-botz. Weitere benannte Grenze: Ein Hinweis, der erst nach dem Kontowechsel eintrifft, wird nicht gezeigt.
+
+### Device check
+**Gegenprobe (device 0) auf 21c8475, alter Stand: Fehler nachgestellt.** A's Seite offen, Sitzung B, ein Tipp auf „Insights“: Schalter geht an, keine Meldung. Der Lead hat davor und danach in der lokalen Datenbank gelesen (Freigaben / Protokolleinträge): A 1/52 → 1/52, B 0/0 → **1/1**, C 0/0 → 0/0. Die Freigabe ist im Namen von B entstanden.
+
 ### Findings routed
 Alle Klasse h, zurückgestellt im Ledger; kein Vorschlag, sie vorzuziehen.
 - ath-0pxn: Satz „anderes Konto“ geht verloren, wenn das neue Konto keine Zyklus-Seite hat (critical 2, Befund 3)
 - ath-0t5k: `CycleAccessManager` hängt Knöpfe bei jedem Zeichnen neu ein, Fokus geht verloren (frontend 1; Datei liegt bei ath-kks)
 - ath-rf65: Zyklus-Aktionen zeigen rohe Datenbankmeldungen (backend 1)
 - ath-0qtq: veraltete Zeilennummern in einem Kommentar von `angriffe.mjs` (backend 1)
+- ath-botz: Randfälle der Meldungen auf der Zyklus-Seite, doppelte Hülle von `FesteMeldung` (critical 3, frontend 2)
 - Notiz an ath-qlq: Die Regel „leere Antwort = unbekannt“ steht jetzt auch in `ZyklusAktionen.tsx`.
 
 ### Autopilot decisions
@@ -392,4 +407,127 @@ Hinweise für Beads (Lead):
   - Befund 3 als h-Bead oder als Satz im Fehlerarchiv, je nach Entscheidung.
 
 Not checked: das Aussehen von `FesteMeldung` auf dem iPhone (Abstand zur `AthleteNav`, ob die Meldung bei zwei Zeilen die letzte Karte verdeckt, Erreichbarkeit von ×), Safari im Hintergrund, ob Next nach dem Wechsel die Cookies der neuen Sitzung mitschickt (das sieht nur device). Nicht geprüft habe ich auch, ob React den Baum T1 vor der zweiten Antwort übernimmt (nur gelesen), `tages-actions.ts` (ath-za8o) und `next build` (frontend meldet grün). Ob die feste Meldung gewollt ist, habe ich nicht bewertet, das entscheidet HG.
+Blocked tool calls: none
+
+## Frontend report — ath-jmw3 (Durchgang 2, Befunde 1 und 2 der Diff-Prüfung Runde 1 bei 87bf26b)
+
+Did:
+- **Befund 1**, `src/components/cycle/CycleAccessManager.tsx`: `busy` ist jetzt ein `ReadonlySet<string>` statt eines einzelnen Werts.
+  - Beim Tippen kommt nur der eigene Schlüssel hinzu (`setBusy((alt) => new Set(alt).add(k))`), nach der eigenen Antwort fliegt nur der eigene wieder raus. Beim Kontowechsel wird die Menge geleert (`setBusy(new Set())`).
+  - Alle Leser fragen `busy.has(k)`: `disabled`, `aria-busy`, `opacity-60` am Schalter und `disabled` am „zurücknehmen“-Knopf der Nicht-mehr-in-der-Mannschaft-Liste.
+  - Zusätzlich gibt `toggle` bei `busy.has(k)` sofort zurück. Ein wartender Schalter schickt dieselbe Richtung nicht noch einmal.
+  - Antwort `veraltet`: `toggle` kehrt zurück, bevor es `busy` anfasst. Der Schlüssel könnte im neuen Konto schon wieder warten (gleiche Person, gleiche Kategorie), und das gehört der neuen Anfrage.
+  - Sichtbare Nebenwirkung: Der „zurücknehmen“-Knopf in der Fremden-Liste hatte bisher kein `aria-busy` und kein Dämpfen, er hat jetzt beides, wie der Schalter. Vorher war er nur `disabled`.
+- **Befund 2**, `src/components/cycle/ZyklusAktionen.tsx`: Der Rahmen merkt sich jeden Hinweis selbst.
+  - `ZyklusAktionen` hält `hinweise: {konto, text}[]`. `useZyklusAktion` schreibt einen Erfolg mit Hinweis über `merkeHinweis(konto, text)` hinein (`hatHinweis(res) && res.message`, nach dem Prüfen auf `veraltet` und auf die leere Antwort). Nur das × der Zeile nimmt ihn weg. Ein neuer Tipp und eine spätere Antwort rühren ihn nicht an.
+  - Der Hinweis des Hooks (`useActionResult` setzt ihn zusätzlich in seine eine Meldung) wird nicht mehr gezeigt: `hookAbsage = hookMeldung && !hookMeldung.hinweis ? hookMeldung : null`. Sonst stünde derselbe Satz zweimal da, und der des Hooks verschwände beim nächsten Tipp ohnehin.
+  - Gleiche Sätze stehen nur einmal da. Der Satz nennt weder Person noch Kategorie („Freigegeben. Der Protokolleintrag dazu fehlt …“), zwei gleiche wüssten nicht mehr als einer. Es gibt höchstens vier verschiedene Sätze (Freigegeben/Freigabe entzogen, mal „fehlt“, mal „unbekannt“), die Menge ist also von selbst begrenzt.
+  - **Was zugleich zu sehen ist** (neue Komponente `MeldungenAmRand`, untereinander, jede Zeile mit eigenem ×, von oben nach unten): (1) die gemerkten Hinweise in Bernstein; (2) die Meldung des Hooks, wenn sie keine Hinweis ist (Absage oder Wurf, rot); (3) „Ergebnis unbekannt. Bitte prüfen.“ nach einer leeren Antwort (rot). Früher lag (3) hinter (2) (`hookMeldung ?? unbekannt`) und war unlesbar. Hinweis und spätere Absage oder „Ergebnis unbekannt“ sind also beide lesbar. Jedes × schließt nur seine eigene Zeile (`reset()` für die des Hooks, `setUnbekannt(false)`, Hinweis nach Text).
+  - Die Hülle ist die von `FesteMeldung` (fest unten, Mitte, `z-[60]`, Safe-Area), in der jetzt eine Spalte steht (`flex-col gap-1`), jede Zeile als `bg-bg-card p-1 shadow-card` mit `SchliessbareMeldung`. Bei einer einzelnen Meldung ist das Bild dasselbe wie vorher. Der Abstand unter der Karte (`h-16` vorher) ist jetzt `Zeilen × 4 rem` (geschätzt, ungemessen).
+  - **Konto und späte Antwort:**
+    - Ein Hinweis gehört zu dem Konto, für das die Seite beim Tippen gelesen hat. Jeder Aufruf von `useZyklusAktion` schreibt beim Zeichnen das aktuelle Konto in eine Referenz des Rahmens (`kontoJetzt`). `MeldungenAmRand` zeigt nur Hinweise mit diesem Konto. Die Komponente steht **nach** `{children}`, damit beim Zeichnen alle Kinder die Referenz schon gesetzt haben (stünde sie im Rumpf von `ZyklusAktionen`, wäre es der Wert davor, und der Hinweis des alten Kontos stünde einen Zeichenzug lang beim neuen).
+    - Eine Antwort mit Hinweis, die erst nach dem Wechsel eintrifft (`veraltet`), wird nicht gemerkt und ihr Hinweis nicht gezeigt. Sie ist die einzige Hinweis-Antwort, die verloren geht: Die Spielerin, die getippt hat, erfährt dann nicht, dass der Protokolleintrag fehlt, weil die Seite inzwischen dem anderen Konto gehört. Ein Satz „für das vorige Konto“ bräuchte eine Zeile Text, die nicht in meinem Auftrag steht. Das ist eine Grenze, die der Lead benennen oder entscheiden muss.
+    - Eine **Absage** nach dem Wechsel bleibt wie vorher: Der Hook zeigt sie, sie erklärt den Wechsel.
+    - Beim Merken werden Hinweise eines anderen Kontos endgültig verworfen. Wechselt die Seite A → B → A und kam dazwischen kein neuer Hinweis, taucht der von A wieder auf (er gehört ja zu A). Das ist gelesen, nicht gesehen.
+
+Why:
+- Befund 1: Seit der Schalter nicht mehr optimistisch ist, trägt `busy` die Zusage „bis zur Bestätigung gesperrt“ (Plan c1-6) für jeden wartenden Schalter, und Next reiht die Aktionen eines Tabs nacheinander ein (Befund 1, `action-queue.js`). Eine Menge ist die kleinste Form, die der Befund nennt.
+- Befund 2: Gewählt habe ich die kleinste Form des Befunds: Hinweis nur durch × entfernen. Das ging nicht allein in `ZyklusAktionen` über den Hook (`run` setzt `setMsg(null)` bei jedem Start, und `useActionResult.ts` bleibt unverändert, ath-qlq), also hält der Rahmen die Hinweise selbst. Die Regel gilt damit nur für die Zyklus-Seite; die anderen `still`-Aufrufer des Hooks haben sie nicht (Befund nennt das, gehört zu ath-qlq/`group:fehler-melden`).
+- Mehrere Zeilen statt einer: Nur so sind Hinweis und spätere Absage beide lesbar. `FesteMeldung` fasst nur eine. Ich habe sie nicht geändert (`Feedback.tsx` gehört nicht zu diesem Durchgang) und ihre Hülle in `MeldungenAmRand` nachgebaut, mit Kommentar. Das ist eine zweite Fassung derselben drei Klassenzeilen (Satz 1). Ob `FesteMeldung` eine Liste bekommen soll, damit die Hülle nur einmal steht, entscheidet der Lead.
+
+Evidence:
+- `npx tsc --noEmit` → keine Ausgabe, Exit 0.
+- `node scripts/check.mjs -q` → `GRUEN – tsc und 146 Testskripte (385.7 s)`.
+- `npx next build` → `✓ Compiled successfully`, `✓ Generating static pages (72/72)`. Route `/training/zyklus`: 4.84 kB, First Load JS 103 kB (im ersten Durchgang 4.37 kB und 102 kB, +0.47 kB und +1 kB, gelesen aus den beiden Ausgaben, nicht gerechnet auf mehr Stellen). `next lint` nicht gelaufen (keine ESLint-Konfiguration im Repo, wie im ersten Durchgang).
+- Keine Mutation und kein Test, der die Änderungen kennt: Die Testskripte kompilieren kein JSX. Nicht bewiesen sind also alle vier Zusagen dieses Durchgangs: zwei wartende Schalter bleiben beide gesperrt, ein Hinweis überlebt einen neuen Tipp, Hinweis und Absage stehen beide da, der Hinweis des alten Kontos steht nicht beim neuen. Sie sind nur gelesen und gehen an den device-Durchgang. Vorschlag für device (Lead entscheidet): zwei Schalter kurz nacheinander tippen (langsames Netz); Freigabe mit gescheitertem Protokoll, danach eine zweite Aktion; dieselbe, dann Kontowechsel im zweiten Tab.
+
+Questions raised: none
+
+Blockers: none
+
+Blocked tool calls: none. Zur Kenntnis: Beim Bearbeiten hatte ich einen Edit mit nicht vorhandenem Text abgesetzt (Tippfehler von mir), das Werkzeug hat ihn mit „String to replace not found“ abgewiesen, nichts wurde geändert. Danach den richtigen abgesetzt.
+
+Not checked:
+- Aussehen und Abstand mehrerer Zeilen am unteren Rand auf dem iPhone (Abstandhalter `Zeilen × 4 rem` geschätzt; ob die oberste Zeile bei drei Zeilen noch die letzte Karte verdeckt), Erreichbarkeit der ×, Verhältnis zur `AthleteNav` (z-30 unter der Meldung bei z-60).
+- Die Reihenfolge „Kinder zeichnen vor `MeldungenAmRand`“ ist die Annahme hinter dem Konto-Filter. Sie folgt aus der Reihenfolge der Kinder im Baum, ich habe sie nicht gemessen.
+- Dass die Antwort einer eingereihten zweiten Aktion wirklich nach der ersten eintrifft (Befund 1 nennt die Warteschlange, ich habe sie nicht ausgeführt).
+
+Gefunden, nicht angefasst:
+- `Toggle` ist weiterhin eine Komponente im Rumpf von `CycleAccessManager` (neuer Typ je Zeichnen, Fokus geht verloren); aus dem ersten Durchgang bekannt, Klasse h, Bereich ath-kks.
+- Befund 3 ist nach der Entscheidung des Leads nicht gebaut.
+
+Leftovers: geändert nur `src/components/cycle/CycleAccessManager.tsx` und `src/components/cycle/ZyklusAktionen.tsx` (`git status --short` zeigt nur diese zwei). Keine neue Datei. Die Build-Dateien in `.next/` liegen wie nach jedem Build da, nicht von mir entfernt.
+
+## Device check — ath-jmw3
+Checking: 21c8475 (old code, Gegenprobe vor dem Fix), round 0, lanes web on iPhone 12 viewport (390×844, mobile) at http://localhost:3112
+Verdict: match
+Steps:
+  - web 1. Als A (demo_alina.krause81) anmelden, /training/zyklus öffnen → erwartet: A's Schalter, genau einer an · sah: Freigaben „Lokal Athletiktrainer / Athletiktrainer“ Detaildaten aria-pressed=true, Kontrazeptiva und Insights false; „Lokal Physio / Physio“ alle drei false; VBG „nicht freigegeben“ · match · tree: Schritt 1 Snapshot im Lauf (Zyklus-Seite, Abschnitt Freigaben) (screenshot device-0-web-1.png, scratch only)
+  - web 2. Tab 2 (gleiches Profil): fetch /auth/signout ohne Abmelde-Knopf → erwartet 200 · sah: 200. Danach /login direkt geöffnet, als B (demo_anna.frei74) angemeldet → erwartet B's Startseite · sah: /training, Überschrift „Morgen-Check“, „Heute“ mit Training 17:30 und 19:00, Navigation Start/Leistung/Zyklus/Freunde/Profil · match · tree: Snapshot Tab 2 nach Anmeldung (kein Screenshot angelegt)
+  - web 2. Tab 1 nach dem Signout ohne Neuladen → erwartet: bleibt unberührt · sah: URL weiterhin /training/zyklus, Schalter unverändert, kein Umleiten, kein Wechsel auf Anmeldung, kein Signout-Hinweis · match
+  - web 3. Tab 1 ohne Neuladen: Zustand vor dem Tippen → erwartet: A's Stand · sah: wie Schritt 1 (Lokal Athletiktrainer Detaildaten an, übrige aus) · match · screenshot device-0-web-3-vor-tap.png
+  - web 3. Tab 1: Insights bei Athletiktrainer (aus) angetippt → erwartet: keine Ablehnung, Schalter geht an · sah: Schalter direkt disabled (Wartezustand), danach aria-pressed=true; Freigabe-Zeile zeigt Insights an; keine Meldung, keine Umleitung, kein Neuladen; die Insights-Liste und die Zyklus×Wellness-Tabelle wurden neu gerechnet (Werte verändert) · match · screenshot device-0-web-3a-nach-tap.png
+  - web 3. Tab 1, etwa 5 Sekunden nach dem Tippen → erwartet: Schalter bleibt an, keine Meldung · sah: Insights Athletiktrainer aria-pressed=true, enabled; Detaildaten an; Kontrazeptiva aus; Lokal Physio unverändert aus; keine Meldung „anderes Konto“, kein „Ergebnis unbekannt“; „nicht freigegeben“ beim VBG unverändert · match · tree: Snapshot Tab 1 ~5 s nach dem Tippen (screenshot device-0-web-3b-fuenf-sek.png)
+  - web 4. Entziehen, VBG-Schalter, Verhütung → not run (Pass auf Schritte 1 bis 3 begrenzt)
+  - web 5. C → not run
+  - web 6. A-Cookies lose, ohne Anmeldung tippen → not run
+  - web 7. B Freigabe setzen und entziehen → not run
+
+Pending lanes: android, ios — none yet (epic ath-9oj); web steps 4 to 7 not run in this pass by brief.
+Blocked tool calls: `scripts/device-sign-in.sh` für A auf dem Standard-Browserprofil ging nicht, weil die Seite schon auf /training stand (Sitzung eines früheren Kontos, Herkunft unbekannt) → Helper verweigerte den Lauf (browser_expected_url_mismatch); ich habe den Tab in ein eigens angelegtes isoliertes Browserprofil „ath-jmw3-device-0“ (id 6943fd7c-6351-488e-a604-c09328624b4) umgehängt und dort neu angemeldet. Kein Cookie oder Token gelesen. Nicht geschlossen: das Profil „ath-jmw3-device-0“ bleibt bei Orca bestehen (Aufräumen durch den Lead).
+
+Notes for the lead:
+  - Die Tree-Dateien (.ax) sind nicht als eigene Dateien abgelegt; die Ergebnisse stehen oben, je Schritt mit Snapshot-Angabe.
+  - Der Befund bei Schritt 3 gilt für den Stand 21c8475: der Tipp auf A's Seite wurde ohne Ablehnung als erfolgreich angezeigt, obwohl die Sitzung B gehört. Der Datenbankstand von A und B ist nicht von mir geprüft, das liest der Lead.
+  - Der Dev-Server (Port 3112) ist gestoppt, Tabs 1 und 2 sind geschlossen. Das Gerät ist nicht gesondert freigegeben (web-Lane hat keinen Emulator-Helfer).
+
+## Critical review — ath-jmw3
+Reviewing: diff at de24814 (`git diff 87bf26b..de24814`, `CycleAccessManager.tsx`, `ZyklusAktionen.tsx`), depth deep, round 2
+Verdict: concerns (keine Klasse a, nichts blockiert; zwei h-Befunde im Diff)
+Findings:
+  - `src/components/cycle/ZyklusAktionen.tsx:51-56,98` (mit `src/components/useActionResult.ts:113,125,129,148`) — Problem: Der Kommentar sagt, dass Hinweis, Absage und „Ergebnis unbekannt“ zugleich zu sehen sind, jedes mit eigenem ×. Für die Absage gilt das nur, solange kein Hinweis nach ihr kommt. Die Absage (oder „Ergebnis unbekannt“ nach einem Wurf) liegt weiter im einen Platz des Hooks. Kommt danach eine eingereihte Antwort mit Hinweis, überschreibt `run` diesen Platz mit dem Hinweis (`useActionResult.ts:129`). `hookAbsage` blendet ihn aus (Z. 98), weil er `hinweis` trägt. Die Absage verschwindet also ohne ×, und nichts zeigt sie wieder. Der Hinweis selbst steht richtig in `hinweise`. In der anderen Reihenfolge ist alles lesbar: Hinweis, dann Absage oder Wurf; Hinweis, dann leere Antwort; Absage und leere Antwort eingereiht in beliebiger Reihenfolge. · Trigger: X und Y kurz nacheinander tippen. X wirft (Netz kurz weg, `action-queue.js:74-76` startet Y trotzdem), Y wird gespeichert, aber der Protokolleintrag scheitert. Dann ist „Ergebnis unbekannt“ zu X weg, und nur der Hinweis zu Y steht da. „Anderes Konto“ ist so nicht zu verlieren: Nach dieser Absage wird jede weitere Aktion unter derselben fremden Sitzung ebenfalls abgesagt, und einen Hinweis gibt es nur nach einem Erfolg. · Fix: Am kleinsten ist es, die Grenze im Kommentar Z. 51-56 und im Bericht zu nennen: Eine Absage, auf die ein Hinweis folgt, ersetzt der Hook. Wer sie retten will, lässt `ausfuehren` bei `!res.ok` den Satz selbst im Rahmen merken, wie `hinweise` (leere `message` → `ERGEBNIS_UNBEKANNT`), und zeigt `hookMeldung` gar nicht mehr. · Owner: frontend (Kommentar oder Bau), lead (Grenze benennen) · Class: h — kein falscher Stand auf dem Schirm, denn Wurf und Absage lesen neu (`useActionResult.ts:127,150`) und die Schalter zeigen den gespeicherten Stand; es fehlt ein Satz in einer Folge aus zwei seltenen Fehlern, dieselbe Klasse wie Befund 2 aus Runde 1 · In diff: yes
+  - `src/components/cycle/CycleAccessManager.tsx:80-85` (mit `ZyklusAktionen.tsx:184-185,197`) — Problem: `veraltet` vergleicht die Kennung, nicht die Anzeige. Wechselt die Seite während einer laufenden Anfrage zweimal (A → B → A), ist die alte Antwort nicht `veraltet`, denn `kontoJetzt.current === konto` ist wieder A. Die Menge wurde bei beiden Wechseln geleert (Z. 61-66). Tippt die Spielerin denselben Schalter nach der Rückkehr zu A noch einmal, wartet ein zweiter Schlüssel `k`. Die alte Antwort nimmt ihn dann weg (Z. 81-85). Damit ist der Schalter frei, solange die neue Anfrage noch läuft, also genau die Folge von Befund 1 aus Runde 1. Dauerhaft hängt kein Schlüssel (s. Evidence). · Trigger: Nur eine Navigation überholt die Warteschlange (`action-queue.js:121-135`). Nötig sind also zwei Kontowechsel samt Navigation in die Zyklus-Seite, während eine einzige Freigabe-Anfrage läuft. · Fix: benennen genügt. Wer es baut, vergleicht in `useZyklusAktion` einen Zähler, der bei jedem Wechsel von `kontoId` steigt, statt der Kennung selbst. · Owner: lead (benennen), frontend (falls gebaut) · Class: h — erreichbar nur über eine konstruierte Folge von zwei Wechseln, und die Folge ist höchstens ein doppelter Protokolleintrag `grant`, kein falscher Stand · In diff: yes (das Wegnehmen des Schlüssels ist neu, der Vergleich stammt aus Runde 1)
+Class closed: n/a — Runde 1 hat keine Kontrolle (Test oder Wächter) bemängelt. Die Zusagen dieses Durchgangs prüft keine Kontrolle, weil die Testskripte kein JSX kompilieren. Sie sind gelesen und gehen an device (Vorschläge des Frontend-Berichts, Z. 431).
+
+Antworten auf die Punkte des Briefs:
+  - **Befund 1, jeder wartende Schalter bleibt bis zu seiner eigenen Antwort gesperrt.** Hält, bis auf den zweiten h-Befund. `toggle` fügt nur `k` hinzu (Z. 75) und nimmt nur `k` weg (Z. 81-85). Jeder Leser fragt `busy.has(k)`: Schalter Z. 109, 112, 117, Fremden-Knopf Z. 184, 187, 189 (per grep, kein Leser von `busy ===` übrig). So endet jeder Ausgang:
+    - Erfolg und Absage: Schlüssel weg.
+    - Wurf: `run` fängt ihn (`useActionResult.ts:143-160`) und liefert `{ok:false, message:""}`, daraus wird `abgesagt` und der Schlüssel ist weg.
+    - Netzfehler der Warteschlange: `reject` (`action-queue.js:74-76`) landet im selben `catch`.
+    - Umleitung aus der Aktion (`requireUser` → `redirect`, `src/lib/auth.ts:23-82`): `server-action-reducer.js:110-115` löst mit `actionResult` = `undefined` auf und wirft nicht. Daraus wird die leere Antwort, `unbekannt`, Schlüssel weg. Zudem verlässt die Seite die Route.
+    - `isNextControlFlow`-Weiterwurf (`useActionResult.ts:145`): kommt bei Server-Aktionen in Next 14.2 nicht beim Aufrufer an, siehe Umleitung.
+    - Kontowechsel: `veraltet` kehrt zurück, ohne die Menge anzufassen. Geleert wird sie in demselben Zeichnen von `CycleAccessManager`, das auch die Referenz des Hooks auf das neue Konto setzt (Z. 41 → `ZyklusAktionen.tsx:185` und Z. 61-66). Referenz und Leeren gehen also im selben Commit ein.
+    - Eine neue Anfrage auf denselben Schlüssel nach dem Wechsel behält ihren Schlüssel (Kommentar Z. 77-79 stimmt).
+    - Kann ein Schlüssel für immer bleiben? Nur wenn `await ausfuehren` nie zurückkehrt oder `veraltet` ohne Leeren eintritt. Ersteres nicht: Eine von einer Navigation verworfene Aktion löst ihr eigenes Promise trotzdem auf (`server-action-reducer.js:115/174`, `discarded` unterdrückt nur den Router-Zustand, `action-queue.js:61-63`). Letzteres nur vorübergehend, siehe die Referenz unten.
+    - `if (busy.has(k)) return` (Z. 73) liest den Stand des Zeichnens. React 18 zeichnet nach einem Klick synchron neu, bevor der nächste Klick verarbeitet wird, und dann ist der Knopf ohnehin `disabled`.
+  - **Befund 2, der Hinweis überlebt neue Tipps und spätere Antworten.** Hält.
+    - Ein neuer Tipp leert nur den Platz des Hooks (`run` → `setMsg(null)`) und `unbekannt` (Z. 195). `hinweise` ist eigener Zustand des Rahmens, und nur `onHinweisClose` (×) entfernt daraus (Z. 111).
+    - Eine spätere Antwort desselben Kontos hängt an (Z. 87-90), ein gleicher Satz bleibt einer. Verschiedene Sätze gibt es genau 4: zwei Anfänge (`actions.ts:122` „Freigegeben.“, `:141` „Freigabe entzogen.“) mal zwei Endungen (`zuruecknehmen.ts:145-147`). Gezählt, nicht geschätzt.
+    - Weg ist der Hinweis nur durch ×, beim Kontowechsel (ausgeblendet, endgültig verworfen, wenn das andere Konto einen Hinweis bekommt) oder bei `veraltet` (Grenze des Leads).
+    - Zugleich lesbar sind: Hinweis + Absage, Hinweis + „unbekannt“, eingereiht Absage + „unbekannt“ in beiden Reihenfolgen. Nicht lesbar: Absage oder Wurf, gefolgt von einem Hinweis (erster Befund).
+    - Ein neuer Tipp leert Absage und „Ergebnis unbekannt“. Das ist die Regel des Hooks („bis die nächste Aktion startet“, `Feedback.tsx:48-50`), Runde 1 hat es nicht bemängelt, und beide lesen vorher neu. Kein Befund.
+  - **Der Konto-Filter (`kontoJetzt`, beim Zeichnen geschrieben, nach den Kindern gelesen).** Hält in jeder Folge, die einen Commit erreicht.
+    - `MeldungenAmRand` hat weder Zustand noch Kontext und kein `memo`. Es zeichnet genau dann, wenn `ZyklusAktionen` zeichnet, und immer als Geschwister nach `{children}`. React geht in die Tiefe: Der Teilbaum der Kinder ist fertig, bevor `MeldungenAmRand` beginnt.
+    - Ein neues Konto kommt nur über neue Kind-Elemente aus dem Server-Baum. Die sind eine neue Prop von `ZyklusAktionen`, also zeichnen in diesem Durchgang erst die Kinder (sie schreiben das neue Konto) und dann `MeldungenAmRand`. Kein Aufblitzen.
+    - Zeichnet `ZyklusAktionen` nur wegen eigenen Zustands (`hinweise`, `unbekannt`, Hook), bleiben die Kinder stehen (gleiche Elemente). Die Referenz behält dann den Wert des letzten Zeichnens, und das ist das angezeigte Konto.
+    - Zeichnet ein Kind nur wegen eigenen Zustands, schreibt es dieselbe Kennung.
+    - Konto C: `CycleSettings` ist erstes Kind (`page.tsx:135`), immer gezeichnet, ohne `memo` (`CycleSettings.tsx:19`), und schreibt C. Hinweise von A werden ausgefiltert.
+    - Zusätzlich: Wird `CycleAccessManager` bei C ausgehängt, bleibt die Referenz seines Hooks auf A stehen. Eine späte Antwort mit Hinweis ist dort also NICHT `veraltet` und wird als A gemerkt (Z. 204). Sie wird trotzdem nicht gezeigt, weil `rahmen.kontoJetzt` C ist. Der Filter fängt hier ab, was `veraltet` durchlässt.
+    - Kann der Hinweis des alten Kontos beim neuen stehen? Nein. Dafür müsste die Referenz hinter dem angezeigten Baum zurückliegen. Ein Commit setzt aber das Zeichnen voraus, das sie geschrieben hat.
+    - Kann der Hinweis des richtigen Kontos fehlen? Nur vorübergehend. Schreiben beim Zeichnen ist gegen die Regeln von React. Ein Übergangs-Zeichnen (`router.refresh()` läuft in `startTransition`, `action-queue.js:99`), das abgebrochen wird, lässt in der Referenz schon B stehen, während noch A angezeigt wird. Ein dringendes Update (etwa ein ×) in dieser Lücke blendet dann A's Hinweis aus. Kurz darauf wird B übernommen, und dort ist er ohnehin ausgeblendet. Das ist nicht zu sehen und nach Lesart kein Befund. Dasselbe gilt für die Referenz des Hooks seit Runde 1. Gebaut ist es unter React 18.3 ohne React Compiler (`package.json:20`, `next.config.js` ohne `reactCompiler`). Mit Compiler gälte das nicht mehr.
+  - **Die Absage „anderes Konto“ überlebt das Neuladen weiter.** Hält. `ZyklusAktionen` steht unverändert an `page.tsx:134`, der Hook samt Platz bleibt erhalten. `MeldungenAmRand` ist ein neues Geschwister nach `{children}`, der Platz der Kinder (erstes Kind des Providers) ist unverändert, es wird also nichts neu eingehängt. `hookAbsage` wird nicht nach Konto gefiltert und steht bei B wie bei C. Entfernt wird sie nur durch × (`reset`), einen neuen Tipp (`run`) oder eine spätere Antwort desselben Hooks (erster Befund). Die Umleitung zu einer anderen Startseite bleibt die benannte Grenze ath-0pxn.
+
+Evidence:
+  - Gelesen: der ganze Diff `87bf26b..de24814`, beide Dateien bei de24814 vollständig, `useActionResult.ts` ganz, `Feedback.tsx:33-96` (`hatHinweis`, `SchliessbareMeldung`, `FesteMeldung`), `page.tsx:120-178`, `src/lib/auth.ts` (Umleitungen in `requireUser`), `zuruecknehmen.ts:125-150`, `actions.ts` (Hinweis-Stellen), `node_modules/next/dist/shared/lib/router/action-queue.js:25-149`, `server-action-reducer.js` (Stellen `resolve(`/`reject(`/`redirectLocation`), Plan `### Critical`, Bericht ab Z. 363 (critical 1, Frontend Durchgang 2).
+  - grep der Aufrufer von `useZyklusAktion`: `CycleSettings.tsx:29`, `CycleVbgConsent.tsx:26`, `CycleAccessManager.tsx:41`, keine weiteren. grep `busy` in `CycleAccessManager.tsx`: nur `has`/`add`/`delete`/`new Set`.
+  - Nicht gelaufen: `check.mjs`, `tsc`. Keiner der Befunde lässt sich damit bestätigen (kein JSX in den Testskripten). Frontend meldet `tsc` Exit 0, `check.mjs -q` GRUEN (146 Skripte) und `next build` grün. Das habe ich nicht nachgeprüft.
+  - Keine Mutation: Im Diff gibt es keine Kontrolle, auf die eine zielen könnte.
+  - Repo unberührt: `git status --untracked-files=all --short` → keine Ausgabe. `git rev-parse HEAD` = `de248143510c281327c50529bd6df4933a41362a`.
+
+Hinweise für den Lead:
+  - Die Fremden-Liste hat jetzt `aria-busy` und `opacity-60` (sichtbare Nebenwirkung, im Frontend-Bericht genannt). Das ist ein device-Blick, kein Befund.
+  - Der Abstandhalter `Zeilen × 4 rem` ist geschätzt, und bei bis zu 6 Zeilen (4 Hinweise + Absage + „unbekannt“) deckt die Liste einen großen Teil des iPhone-Bildschirms. Mit `z-[60]` liegt sie über der `AthleteNav`. Beides kann nur device sehen.
+  - Die Hülle von `FesteMeldung` steht jetzt zweimal (`Feedback.tsx:90-91` und `ZyklusAktionen.tsx:162-165`). Der Frontend-Bericht nennt das. Ob daraus ein h-Bead wird (eine Liste in `FesteMeldung`), entscheidet der Lead.
+
+Not checked: das Aussehen mehrerer Zeilen am unteren Rand, die Erreichbarkeit der ×, ob eingereihte Antworten wirklich in Reihenfolge eintreffen (nur aus `action-queue.js` gelesen), das Verhalten bei abgebrochenen Übergängen in React (nur gelesen, nicht ausgelöst), `CycleSettings.tsx` und `CycleVbgConsent.tsx` (nicht im Diff dieser Runde), `next build` und `lint`.
 Blocked tool calls: none
