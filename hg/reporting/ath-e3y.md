@@ -20,7 +20,7 @@ Plan: ../athlenergy-records/hg/implementation_plan/ath-e3y.md — gesperrte Kont
 - Frontend: critical 3, Befunde 1 bis 4 · dispatch ctx_bc9515d768bb → fertig, Commit 249495b
 - Storage: Probe an die Kontoprüfung anpassen · dispatch ctx_abee9e065dfd → fertig, 226 Prüfungen grün
 - Critical: Behebungen 835047a...249495b · dispatch ctx_096e3d8041a5 → pass, keine Befunde
-- Device: Spur web, neun Schritte, Stand 3b3aa2c · dispatch ctx_3599f459f7e4 → läuft
+- Device: Spur web, neun Schritte, Stand 3b3aa2c · dispatch ctx_3599f459f7e4 → match, Schritte 1 bis 9b
 
 ### Cross-agent adjustments
 - HG 29.12.2026, Befehl `/team:run-task`: erst bauen, wenn der geprüfte Plan steht; kein Push; CI durch lokale Prüfungen ersetzen.
@@ -46,6 +46,8 @@ Diffprüfung critical 4 bei 249495b (nur die Behebungen): pass, keine Befunde. D
 
 ### Device check
 Match, Schritte 1 bis 8b, Spur web, iPhone-15-Ansicht, Stand dbc051c. Der Lead hat nach den Schritten 5 und 8 in der lokalen Datenbank nachgesehen: Freigaben 0, VBG aus. Zu den Schritten 3, 4, 6 und 7 gibt es keinen gespeicherten Baum, nur die Beobachtung im Bericht.
+
+Zweiter Durchgang (device 2) nach der Entscheidung „bleibt markiert stehen“, Stand 3b3aa2c: match, alle neun Schritte. Der Lead hat in der lokalen Datenbank nachgesehen: nach Schritt 8 Freigaben 0 und VBG aus, nach Schritt 9b Freigaben 0. Berichtigung zum Gerätebericht: die Bäume zu Schritt 4 und 7 sind da, das Bild zu Schritt 4 fehlt.
 
 ### Findings routed
 Alle zurückgestellt, warten auf HG: ath-jmw3 (a, Zyklus-Seite wirkt nach Kontowechsel für das falsche Konto, backend 3) · ath-yrj (a, deaktiviert ohne Sitzung) · ath-l31 (a, Freundschaft beenden) · ath-94j (h, Protokollfehler und zweite Abfrage) · ath-2yk (h, Ladezeit-Zähler übersieht den Anmeldedienst)
@@ -956,3 +958,23 @@ Questions raised: none.
 Blockers: none.
 Blocked tool calls:
 - Read `scripts/lokal-aufsetzen.mjs` (Zeilen 140–193, um den Weg zum Konto `athletin` zu finden) → die Ausgabe enthielt eine Zugangsangabe (Muster #9 der Projekt-Richtlinie, Demo-Passwort) → nicht wiederholt. Danach habe ich die Kontendatei nur noch über das Skript gelesen, und es nimmt nur den Benutzernamen.
+
+#### device 2
+## Device check — ath-e3y
+Checking: Commit 3b3aa2c (HEAD des Worktrees bei Start), Runde 2, Lane web (localhost:3111, headless, iPhone 15 393x852) auf this-machine
+Verdict: match (Schritte 1 bis 9b, alle gelaufen)
+Steps:
+  - web 1. Als athletin anmelden → „Kein Zugang“, „Deine Freigaben“ mit zwei Personen (Detaildaten und Kontrazeptiva; Insights) und VBG-Eintrag „Zurücknehmen“, „Abmelden“ · sah genau das · match · Baum d2-1.ax.txt (screenshot d2-1.png, scratch only)
+  - web 1a. Messung `node scripts/ui/pruefe.mjs --basis http://localhost:3111 --rolle athletin --seite /expired` → iphone-15: ueberlauf 0, ausserhalb 0, abgeschnitten 0, ueberlappung 0, tippflaeche 1, kleinschrift 0, axe 1, js-fehler 0; iphone-se und pixel: ueberlauf 0, ausserhalb 0, abgeschnitten 0, ueberlappung 0, tippflaeche 1, kleinschrift 0, js-fehler 0. Bekannt vor dem Pass: Abmelden 42 px hoch, axe meta-viewport · match mit Bekanntem · Bericht .lokal/ui/bericht.json
+  - web 2. „Detaildaten zurücknehmen“ tippen → an gleicher Stelle der ruhige Text „Detaildaten zurückgenommen“ statt Schaltfläche; die drei anderen Einträge unverändert · sah genau das; zusätzlich Statuszeile „Freigabe zurückgenommen.“ (nicht im Schritt genannt) · match · d2-2.ax.txt (screenshot d2-2.png, scratch only)
+  - web 3. Auf den ruhigen Text tippen → nichts passiert · Seite unverändert (Baum wie nach Schritt 2, keine Navigation) · match · d2-3.ax.txt (screenshot d2-3.png, scratch only)
+  - web 4. Seite neu laden → „Detaildaten“ weg; drei übrige Einträge als Schaltflächen · sah genau das · match · d2-4.ax.txt (screenshot d2-4.png, scratch only)
+  - web 5. „Zurücknehmen“ beim VBG-Eintrag → „Zurückgenommen“ an gleicher Stelle; die beiden anderen bleiben · sah genau das, Statuszeile „Freigabe für den VBG-Export zurückgenommen.“ · match · d2-5.ax.txt (screenshot d2-5.png, scratch only)
+  - web 6. Die zwei übrigen nacheinander zurücknehmen → alle drei als zurückgenommen; „Deine Freigaben“ bleibt; nichts verschoben · sah genau das · match · d2-6.ax.txt (screenshot d2-6.png, scratch only)
+  - web 7. Neu laden → „Deine Freigaben“ weg; nur Text und „Abmelden“ · sah genau das · match · d2-7.ax.txt (screenshot d2-7.png, scratch only)
+  - web 8. Als athlet abmelden, als athlet (abgelaufen, ohne Freigaben) anmelden → „Kein Zugang“, Text, „Abmelden“, keine „Deine Freigaben“ · sah genau das · match · d2-8a.ax.txt (screenshot d2-8a.png, scratch only). Danach `/training/zyklus` → auf /expired umgeleitet, „Kein Zugang“ mit „Abmelden“ · match
+  - web 9a. Nach Antwort des Leads („athletin is active now with one grant“) als athletin anmelden → Start /training mit Heute, Morgen-Check, Navigation · match. /training/zyklus → Zyklus-Seite mit Freigaben-Bereich (Lokal Athletiktrainer und Lokal Physio, je Detaildaten, Kontrazeptiva, Insights als Schaltflächen) und VBG-Bereich „nicht freigegeben“ · match als Seite; nichts geändert, keine Schaltfläche gedrückt · d2-9a.ax.txt (screenshot d2-9a.png, scratch only). Der Baum ist bei der Tabelle von Orca gekürzt; Freigaben-Bereich vollständig im Baum.
+  - web 9b. Nach Antwort des Leads („athletin is deactivated now“) neu laden → „Kein Zugang“ mit „Deine Freigaben“ und einem Eintrag „Detaildaten zurücknehmen“ · sah genau das · match · d2-9b.ax.txt (screenshot d2-9b.png, scratch only). Tippen → „Detaildaten zurückgenommen“ an gleicher Stelle, Statuszeile „Freigabe zurückgenommen.“, „Abmelden“ bleibt · match · d2-9b.ax.txt
+Pending lanes: none. Android, iOS: none (nicht in diesem Pass). Die Frage „ready for step 9b“ (msg_92a95f01505d) blieb zuerst ohne Antwort, der Lead beantwortete sie danach mit „deactivated“ (msg_9ba2c8551417); Ablauf wie in der Brief-Anweisung.
+Blocked tool calls: none. Der Dev-Server (3111) wurde dreimal gestartet und gestoppt; alle Headless-Tabs geschlossen; kein Prozess läuft mehr. Kein Emulator im Lauf.
+Hinweis Scratch: d2-1.png bis d2-9b.png und Baum-Dateien liegen nur in scratch; Schritt 4 und 7 ohne Baum-Datei nachträglich nicht geschrieben (Baum steht im Report).
