@@ -9,20 +9,23 @@ Plan: ../athlenergy-records/hg/implementation_plan/ath-e3y.md — gesperrte Kont
 - Backend: Charakterisierungstest, Kern, Lader, Aktionen · dispatch ctx_49d0d27c248b → 45e2cb4 (Test allein), 52e4c41
 - Storage: Probe gegen den lokalen Stack · dispatch ctx_5a5b6d7365ef → dcd142f, vom Lead nachgefahren
 - Frontend: Abschnitt „Deine Freigaben“ auf /expired, drei Anordnungen · dispatch ctx_7c795c6c32fe → 5e62b4d
-- Critical: Diffprüfung, Runde 1, 4875223...5e62b4d · dispatch ctx_806f940dff5a → läuft
+- Critical: Diffprüfung, Runde 1, 4875223...5e62b4d · dispatch ctx_806f940dff5a → concerns, 1 a (plausibel), 4 h
+- Frontend: Befunde 1 bis 3 aus critical diff 1 · dispatch ctx_49cd8aa4150e → läuft
 
 ### Cross-agent adjustments
 - HG 29.12.2026, Befehl `/team:run-task`: erst bauen, wenn der geprüfte Plan steht; kein Push; CI durch lokale Prüfungen ersetzen.
 
 ### Blocked tool calls
-critical 1: none · backend 1: none (Audit-Protokoll: zwei Sperren der Rolle backend, beide vom 27.12.2026 aus einer anderen Aufgabe) · storage 1: none · frontend 1: none
+critical 1: none · backend 1: none (Audit-Protokoll: zwei Sperren der Rolle backend, beide vom 27.12.2026 aus einer anderen Aufgabe) · storage 1: none · frontend 1: none · critical diff 1: none
 
 ### Review
 Planprüfung critical 1 bei 4875223: concerns, 11 Befunde; keine Migration nötig. Neun im Plan (c1-n), zwei als Befund-Beads. Voller Text unter Specialist reports.
 
+Diffprüfung critical 1 bei 5e62b4d: concerns. Klasse a: leere Antwort gilt als Bestätigung, Eintrag verschwindet ohne Löschung. Befunde 1 bis 3 → frontend 2, Befund 4 (kein Test für den Freigabe-Zweig) → backend 2. Befund 5 (gesperrter Betreuer sieht bei einem Lesefehler den Satz zu Freigaben) vom Lead angenommen: Im Fehlerfall ist die Rolle nicht sicher bekannt, eine zusätzliche Abfrage lohnt nicht. Voller Text unter Specialist reports.
+
 ### Findings routed
 Alle zurückgestellt, warten auf HG: ath-yrj (a, deaktiviert ohne Sitzung) · ath-l31 (a, Freundschaft beenden) · ath-94j (h, Protokollfehler und zweite Abfrage) · ath-2yk (h, Ladezeit-Zähler übersieht den Anmeldedienst)
-- storage 1 → ath-3pl (h): die beiden HTTP-Proben laufen nicht in der CI
+- storage 1 → ath-2et (h, bestand schon, ergänzt): die beiden HTTP-Proben laufen nicht in der CI; ath-3pl war doppelt und ist geschlossen
 - frontend 1 → ath-7n9 (h): Abmelden 42 px, hover am Handy. Kein `loading.tsx` für /expired: Entscheidung des Leads, nicht nachgezogen (die Seite wartet auf Anmeldedienst und eine Runde; eine zweite Fassung der Karte wäre mehr Pflege als Nutzen).
 
 ### Autopilot decisions
@@ -376,3 +379,79 @@ Welche Bilder was zeigen (alle im Scratch `…/frontend/`):
 - `tap-1-start.png`, `tap-2-nach-doppeltippen.png`, `tap-4-nach-Kontrazeptiva.png`, `tap-4-nach-Insights.png`, `tap-4-nach-Zurcknehmen.png`: die echten Rücknahmen Schritt für Schritt.
 - `zyklus-vorher.html`, `zyklus-nachher.html`, `zyklus-kaputt.html` (Gegenprobe): Markup der Zyklus-Komponente.
 - Skripte: `render-zyklus.cjs`, `stub-actions.cjs`, `proto-messen.mjs`, `proto-doppeltipp.mjs`, `sehen.mjs`, `langname.mjs`, `taps.mjs`.
+
+#### critical 1 (Diff)
+## Critical review — ath-e3y
+Reviewing: diff `4875223...5e62b4d` (HEAD 5e62b4db6590ce465cb3ae8d2c432af17c6ffedb), depth deep, round 1
+Verdict: concerns
+
+Kurz: Die Sperren halten. Die Kennung kommt nur aus der Sitzung, keine Eingabe trifft eine fremde Zeile, nichts gibt frei, und `setCycleAccess` sowie die Zurücknahme der VBG-Freigabe verhalten sich wie vorher. Alle neun Planbefunde c1-1 bis c1-9 sind im Code erfüllt. Ein Befund betrifft die Komponente: Ein Eintrag kann ohne Bestätigung verschwinden, wenn die Sitzung während der offenen Seite endet. Er ist PLAUSIBLE und aus dem Quelltext von Next hergeleitet, nicht gefahren; ein device-Schritt klärt ihn. Dazu kommen drei h-Befunde im Diff.
+
+Findings:
+  - `src/components/cycle/FreigabenZuruecknehmen.tsx:82-89` (mit `src/components/useActionResult.ts:122`) — Problem: Die Komponente behandelt jedes `res.ok` als bestätigte Rücknahme. `useActionResult` macht aus einer **leeren** Antwort der Aktion (`res == null`) aber `{ ok: true, message: "" }`, gedacht für eine Umleitung aus der Aktion. Dann setzt die Komponente den Eintrag auf `weg`. Er verschwindet, obwohl nichts gelöscht wurde. Es gibt keine Meldung und kein Neuladen (`router.refresh()` läuft nur bei Misserfolg). Damit ist „ein Eintrag verschwindet nie ohne Bestätigung“ verletzt. · Trigger: Die Sitzung endet, während `/expired` offen ist. Das ist genau das Fenster aus c1-4: Bei einer deaktivierten Athletin läuft das Zugangstoken ab, oder sie meldet sich in einem zweiten Tab ab. Dann tippt sie „… zurücknehmen“. Die Middleware (`src/lib/supabase/middleware.ts:107-111`, Matcher deckt jeden POST ab) leitet den Aufruf der Aktion mit 307 auf `/login`. Für `/login` gibt es diese Aktion nicht, also rendert Next die Not-found-Seite als HTML (`node_modules/next/dist/server/app-render/app-render.js:916-925`). Der Client sieht keine Flight-Antwort und löst mit `undefined` auf (`server-action-reducer.js:89-92, 114-115`, Next 14.2.35). Die Athletin hält die Freigabe für zurückgenommen, der Betreuer liest weiter. Nach einem Neuladen landet sie auf `/login`, wo die Anmeldesperre greift, und sieht den Irrtum nie. Hergeleitet aus dem Quelltext, nicht gefahren: ob der Browser die 307 samt `Next-Action`-Kopfzeile so weiterreicht, habe ich nicht gemessen. · Fix: In `zuruecknehmen()` nur `res.ok && res.message !== ""` als Bestätigung nehmen; beide Aktionen geben bei Erfolg immer einen Text zurück. Sonst den Eintrag stehen lassen, „Ergebnis unbekannt“ zeigen und `router.refresh()` rufen, was dann richtig auf `/login` führt. Den Hook nicht ändern, andere `still`-Aufrufer verlassen sich auf das Verhalten bei Umleitungen. Device-Schritt dazu: als abgelaufene Athletin `/expired` in Tab 1 öffnen, in Tab 2 abmelden, in Tab 1 eine Freigabe zurücknehmen. Erwartet: Der Eintrag bleibt oder die Seite geht auf `/login`; danach mit dem Dienstzugang prüfen, dass die Freigabe noch steht. · Owner: frontend · Class: a — eine deaktivierte Athletin am Ende ihres Fensters bekommt angezeigt, ihre Freigabe sei weg, während der Betreuer weiter ihre Zyklusdaten liest (nach dem Merge erreichbar). · Verdict: PLAUSIBLE · In diff: yes
+
+  - `src/components/cycle/FreigabenZuruecknehmen.tsx:84-88` — Problem: Bei Misserfolg gibt die Komponente die Sperre sofort frei (`gesperrt.current = false`), während `run` die Seite neu liest (`router.refresh()`). Bei „Ergebnis unbekannt“ kann die Löschung aber geklappt haben. Dann verschwindet der Eintrag mit dem Neuladen, und der nächste rückt nach, ohne die Sperre `NACHLAUF_MS`. Ein Doppeltippen trifft ihn nicht, das zweite Tippen fällt in den laufenden Aufruf. Ein bewusstes zweites Tippen zum Wiederholen trifft ihn aber, wenn das Neuladen kurz davor eintrifft. · Trigger: Die Antwort aufs Löschen geht verloren (`code: ""` oder 5xx-Gateway), die Athletin liest „Ergebnis unbekannt“ und tippt auf dieselbe Stelle, um es noch einmal zu versuchen. · Fix: Die Sperre nicht an die eigene Antwort binden, sondern an das Nachrücken: Ein `useEffect` auf die Liste der sichtbaren Schlüssel setzt `NACHLAUF_MS`, sobald ein Eintrag oberhalb eines anderen wegfällt, egal ob durch Bestätigung, Neuladen oder neue Daten der Seite. Oder einfacher: Auch bei Misserfolg `NACHLAUF_MS` halten. · Owner: frontend · Class: h — braucht verlorene Antwort, tatsächliche Löschung und ein genau getimtes zweites Tippen, und es trifft nur eine weitere eigene Freigabe (die sichere Richtung). · In diff: yes
+
+  - `src/components/cycle/CycleAccessManager.tsx:119-125` — Problem: Die Toggles auf der Zyklus-Seite schreiben „Detaildaten“, „Kontrazeptiva“ und „Insights“ weiter als feste Texte. Der Plan verlangte, die Kategorienamen „nicht ein zweites Mal“ hinzuschreiben. frontend 1 schreibt „importiert sie statt eigener Kopien“, aber nur `ROLE_LABEL` und der Block „Nicht mehr in deiner Mannschaft“ lesen `freigabeTexte.ts`. Familie „halb umgestellt“. Dazu ist `type Category` (Z. 14) eine Kopie von `FreigabeKategorie`. · Trigger: Jemand ändert eine Beschriftung in `freigabeTexte.ts`, und die Toggles der Zyklus-Seite zeigen weiter das alte Wort. · Fix: `label={KATEGORIE_LABEL.detail}` usw. (oder über `FREIGABE_KATEGORIEN` schleifen) und `Category` durch `FreigabeKategorie` ersetzen. Das Markup bleibt byte-gleich; frontends `render-zyklus.cjs` belegt es mit einem `cmp`. · Owner: frontend · Class: h — heute gleicher Wortlaut, keine sichtbare Abweichung. · In diff: yes (Datei im Diff, Zeilen nicht)
+
+  - `src/app/training/zyklus/actions.ts:63-82` — Problem: Der Diff baut den Freigabe-Zweig von `setCycleAccess` um. Das Protokoll `grant` wandert aus dem gemeinsamen Schluss in den Zweig, und aus `input.on ? "grant" : "revoke"` wird `"grant"`. Keine Prüfung hält diesen Zweig fest. Der Charakterisierungstest deckt mit Absicht nur `on: false` ab, `test-zuruecknehmen.mjs` lädt die Datei nicht, und `angriffe.mjs` prüft nur SQL. Gelesen ist der Umbau gleichwertig, gleiche Reihenfolge und gleicher Wurf. Belegt hat das keine Kontrolle (Mutation unten: grün). · Trigger: Eine spätere Änderung im Zweig schreibt `revoke` oder lässt den Eintrag weg, und `check.mjs` bleibt grün. · Fix: Einen Fall `on: true` in **einer anderen** Datei, nicht im Charakterisierungstest, der unverändert bleiben muss. Etwa in `test-zuruecknehmen.mjs` mit derselben Zustands-Attrappe: Freigabe neu → genau ein `grant`; schon vorhanden (`ignoreDuplicates`) → Verhalten festhalten; Protokoll scheitert → Wurf. · Owner: backend · Class: h — heute nach Lesart gleichwertig, nur eine fehlende Kontrolle. · In diff: yes
+
+  - `src/app/expired/page.tsx:52-61` — Problem: Plan Frontend, Zustand 1: „nichts freigegeben, keine Sitzung **oder kein Athlet**: Seite sieht aus wie heute“. Der Lader kennt die Rolle nicht. Scheitert das Lesen oder der Anmeldedienst, zeigt `/expired` auch einem gesperrten Betreuer „Deine Freigaben konnten gerade nicht geladen werden.“, obwohl Betreuer nie Freigaben haben. Im Normalfall ist die Seite für Betreuer byte-gleich wie vorher (0 Zeilen → Bauteil `null`, kein `py-8`). · Trigger: Ein abgelaufenes Betreuerkonto öffnet `/expired`, während der Dienstschlüssel oder das Netz zur Datenbank stört. · Fix: Entweder hinnehmen und im Plan festhalten, dass Zustand 3 auch Betreuer trifft: Bei einem Fehler des Anmeldedienstes ist die Rolle ohnehin nicht zu wissen. Oder bei Sitzung `da` die Rolle in derselben Runde mitlesen und für Nicht-Spieler Zustand 1 zeigen, was eine Abfrage mehr kostet und das Budget ändert. Entscheidung des Leads. · Owner: lead, frontend · Class: h — nur im Fehlerfall, ein falscher Satz ohne Datenfolge. · In diff: yes
+
+Class closed: n/a
+
+Evidence:
+- **Punkt 1, `FreigabenZuruecknehmen.tsx`** (ganz gelesen, dazu `useActionResult.ts`, `Feedback.tsx:51-76`):
+  - Doppeltippen: Das erste Tippen setzt `gesperrt.current` synchron, jedes weitere Tippen während `run` kehrt in Z. 78 zurück. Nach Erfolg bleibt die Referenz `NACHLAUF_MS = 700` gesetzt. `setLaeuft(null)` und `setNachlauf(true)` stehen nach demselben `await` und werden in React 18 zusammen gerendert, also gibt es keinen Takt, in dem `disabled` falsch wäre. Bei Misserfolg bleibt der Eintrag stehen, ein zweites Tippen trifft also denselben Eintrag. Ausnahme ist das Neuladen, Befund 2.
+  - Verschwinden ohne Bestätigung: nur über die leere Antwort, Befund 1. Sonst erst nach `res.ok` mit Text.
+  - Misserfolg: `setMsg({ok:false})` → `SchliessbareMeldung` mit `role="alert"`, dazu `router.refresh()`.
+  - Ergebnis unbekannt: Ein Wurf wird zu `ERGEBNIS_UNBEKANNT` mit Neuladen. „Ergebnis unbekannt …“ von `schreibAktion` kommt als `ok:false` zurück (`actionGuard.ts:328`) und wird gezeigt.
+  - Protokolleintrag fehlt: `ok:true, hinweis:true` → `useActionResult.ts:128-129` → Feedback vom Typ „hinweis“. Beim letzten Eintrag hält `!meldung` (Z. 111) den Abschnitt offen.
+  - Neue Daten der Seite, während die Sperre läuft: `weg` ist eine Menge von Schlüsseln, und das Filtern ist idempotent. Liefert `revalidatePath` die neuen Props mit der Antwort oder kurz davor, ist der Eintrag ohnehin weg, und die Sperre steht über `laeuft !== null` bzw. die Referenz. Ein Eintrag, der in den neuen Props wieder auftauchte, bliebe durch `weg` verborgen. Das ist auf `/expired` nicht erreichbar, denn dort gibt niemand frei.
+  - Nebenbei, ohne Befund: Nach der letzten Rücknahme ohne Meldung verschwindet die Überschrift, auf der der Fokus liegt, und der Fokus fällt auf `body`.
+- **Punkt 2, `page.tsx`**:
+  - `nicht-lesbar` → eigener Abschnitt mit Satz, nie das leere Bauteil.
+  - `keine-sitzung` → nichts.
+  - `gelesen` ohne Einträge → Bauteil `null`, `main` ohne `py-8`. frontend 1 hat das Markup verglichen (885 Zeichen, `cmp` gleich).
+  - Betreuer: Der Lader fragt `player_id = <Betreuer-Kennung>` ab, das ergibt 0 Zeilen → wie vorher. Ausnahme ist der Fehlerfall, Befund 5.
+  - Keine Schleife: Die Seite ruft keinen Wächter, kein `redirect`, kein `.from(`.
+  - `createClient().setAll` schluckt den Cookie-Fehler in Server-Komponenten (`lib/supabase/server.ts:19-27`), also wird ein Erneuern im Lader nicht fälschlich zu „nicht lesbar“.
+- **Punkt 3, Texte**: `grep` über `src` nach den Kategorienamen und `ROLE_LABEL`. Die einzige verbliebene Kopie im Aufrufer sind die Toggles, Befund 3. `ROLE_LABELS` in `components/akte/InjuryDetailView.tsx:69` und die Rollentexte in `admin/layout.tsx:49` und `admin/players/actions.ts:183` sind ältere, eigene Tabellen außerhalb des Plans; nicht als Befund gezählt. Zyklus-Seite unverändert: belegt durch frontends Rendervergleich mit Gegenprobe; die beiden Zeilen im Diff von `CycleAccessManager` sind nur Import und Entfernen der Konstanten.
+- **Punkt 4, Charakterisierungstest**:
+  - `git show --stat 45e2cb4` → nur `scripts/test-zyklus-zuruecknehmen-vorher.mjs`, 344 Zeilen.
+  - `git diff --stat 45e2cb4 HEAD -- scripts/test-zyklus-zuruecknehmen-vorher.mjs` → leer.
+  - Der Test lädt die echte `actions.ts` und damit den echten Kern (`@/lib/cycle/zuruecknehmen` ist nicht ersetzt). Er schützt also den neuen Weg.
+  - Mutationen auf einer Kopie (s. u.): M-A und M-B rot, M-C grün (Befund 4).
+- **Punkt 5, c1-1 bis c1-9**:
+  - c1-1: Der Kern wirft, die Aufrufer hüllen selbst. `setCycleAccess` übersetzt `NichtZurueckgenommen` in die rohe Meldung und wirft bei `ProtokollFehlt` `ursache`, also den alten Fehler aus `mussKlappen`, der immer wirft (`lib/db/schreiben.ts:57-62`). Der Test steht allein im Commit davor.
+  - c1-2: Die Schleifenprüfung erfasst Kern, Lader, Aktionen und jeden Importeur, mit sechs kaputten Fassungen. Alle exportierten Wächter in `lib/auth.ts` beginnen mit `require`, also deckt der reguläre Ausdruck sie.
+  - c1-3: `budget.json` ändert nur `/expired`, auf 1/2/0, gemessen von backend und frontend. `.limit(300)` steht im Lader, beide Abfragen in einem `Promise.all`.
+  - c1-4: Device-Schritt 8 steht im Plan, die Doku folgt bei close-task. Der Rest ist Bead ath-yrj.
+  - c1-5: Die Probe ruft die echten Aktionen mit Cookies, die `@supabase/ssr` geschrieben hat, und kein eigenes `.delete(` beim Zurücknehmen (`grep`: nur `glas.delete` für Cookies). Die Tabellen je Kategorie sind wie im Plan.
+  - c1-6: `sitzungAus` gibt nur bei `AuthSessionMissingError` oder `user == null` „keine“ zurück. Gegenprobe G3 vorhanden.
+  - c1-7: `vbgZuruecknehmen` macht `update … eq(vbg_export_ok, true)` mit `.select()`, ohne `upsert`, und `setVbgExportConsent(false)` ruft es.
+  - c1-8: G1 und G2 vorhanden.
+  - c1-9: Es gibt `freigabenLesen(client, playerId)`.
+- **Plan-Punkte**:
+  - Aktionen: `staffId` per UUID, `category` per Liste. Die Kennung kommt nur aus `kennungAusSitzung()`, der Dienstzugang erst danach (G5). Es gibt kein `insert/upsert/update` auf `cycle_access_grants` (Syntaxbaum, G11). Zusätzliche Felder in der Eingabe wirken nicht (Test „fremde Kennung in der Eingabe“, Probe Schritt 5).
+  - Ein Fehler beim Prüfen der Sitzung meldet „Nicht gelöscht. Deine Anmeldung konnte nicht geprüft werden: …“, nie „Nicht angemeldet“.
+  - VBG legt keine Zeile an, und das Feld, das der Export liest, misst die Probe (M5, M6).
+  - Server-Protokoll: nur Vorgang und Code, keine Kennung und keine Meldung (Lader Z. 71/88/95, `guard`).
+- **Mutationen** (Kopie unter `<scratch>/critical/kopie/`, `rsync` ohne `node_modules`, `.git`, `.next`, `.lokal`; `node_modules` zurückverlinkt; je eine Fassung, nacheinander, freier Speicher 45 %):
+  - Heil: `node kopie/scripts/test-zuruecknehmen.mjs` → `OK – 178 Pruefungen gruen`.
+  - **M-A** Kern ohne `.eq("staff_id", staffId)` → `test-zuruecknehmen.mjs` Exit 1, `10 von 178`, rot u. a. an „Kern: nur die eigene Zeile gelöscht“, „Aktion: genau die eigene Zeile weg“, „Aktion: nichts zu löschen → kein Protokoll“. `test-zyklus-zuruecknehmen-vorher.mjs` Exit 1, `9 von 50`, rot u. a. an „entziehen: genau diese Freigabe weg, alle anderen da“, „keine Freigabe: Antwort“. Das ergänzt G6, das nur den Spielerfilter verdirbt.
+  - **M-B** `setCycleAccess`: `ProtokollFehlt` → `return { ok: true, … }` statt Wurf → Vorher-Test Exit 1, `2 von 50`, rot an genau „Protokoll scheitert: die Aktion wirft“ und „Protokoll ohne Antwort: Wurf fliegt durch“. Der Charakterisierungstest schützt also auch gegen den neuen Code.
+  - **M-C** `setCycleAccess`, Freigabe-Zweig: `action: "grant"` → `"revoke"` → Vorher-Test `OK – 50 Pruefungen gruen`. `grep` nach `cycle_access_log` in `scripts/test-*.mjs` findet nur die beiden Tests dieser Aufgabe → Befund 4.
+  - Nach jeder Mutation zurückgesetzt. `diff -r -q` zwischen `src` des Worktrees und der Kopie → leer.
+- **Repo unberührt**: `git diff --exit-code` → keine Ausgabe, Exit 0. `git status --untracked-files=all --short` → keine Ausgabe.
+- Datenschutz: Der Lader gibt dem gesperrten Konto mit dem Dienstzugang Name und Rolle **aller** Personen, denen es selbst etwas freigegeben hat, auch wenn RLS ihm deren Profil heute verbergen würde. Die Zyklus-Seite zeigt dort „Name nicht geladen“. Das ist kein Befund: Es sind die eigenen Empfänger, und kein Gesundheitswert wird gelesen. Ich nenne es, weil sich das Verhalten der beiden Seiten hier unterscheidet.
+
+Not checked:
+- Nichts gegen den Stack und keinen Browser (Auftrag, Rolle). Befund 1 ist nur aus dem Quelltext von Next 14.2.35 hergeleitet; dazu gehört der device-Schritt oben.
+- `check.mjs` voll, `tsc` und `next build` nicht neu gelaufen (frontend 1 grün auf diesem Code). Gelaufen sind nur zwei einzelne Testskripte auf der Kopie.
+- `zaehle.mjs` nicht selbst gelaufen. Das Budget hat backend mit `zaehle.mjs` und frontend mit `test-ladezeit.mjs --liste` gemessen; `test-ladezeit` ist in frontends grünem `check.mjs`.
+- Die Probe `scripts/sicherheit/zuruecknehmen.mjs` habe ich nur auf den Rücknahmeweg gelesen (c1-5), nicht Zeile für Zeile; ihre Gegenproben M1 bis M6 aus storage 1 nicht nachgefahren.
+- Prototyp `docs/prototypen/…` und Gestaltung (device, HG bei Gate B). „Verschwinden oder stehen bleiben“ nicht als Befund gezählt (HG offen).
+- Statistik: nicht betroffen. `docs/befunde.md` nicht nach Zeilen zu diesen Dateien durchsucht.
+
+Blocked tool calls: none
