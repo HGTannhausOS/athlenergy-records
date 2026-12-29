@@ -9,12 +9,15 @@ Plan: hg/implementation_plan/ath-cqk6.md — Zyklus-Ampel in Hub und Mannschaft 
 - backend 1: Lader, Hub-Zustand, Test · dispatch ctx_c5208e08ba9b · worktree ath-cqk6-hub-ampel → fertig, 410 Prüfungen, Commit d02d0f4; tsc an sechs Stellen in src/app/hub rot (gewollt)
 - frontend 1: Kachel und Zyklus-Karte · dispatch ctx_e483c2d36b80 · dieselbe Worktree → fertig, Commit 1537deb; tsc und next build grün (Lauf des Workers)
 - critical 1 (Diff, 1537deb) · dispatch ctx_1942b8c5dfdd · Worktree ath-cqk6-r1 → concerns, 2 h im Test, 1 h und 1 a außerhalb
-- backend 2: Befunde 1 und 2 (nur Testskript) · dispatch ctx_456e939fb6d5 → läuft
+- backend 2: Befunde 1 und 2 (nur Testskript) · dispatch ctx_456e939fb6d5 → fertig, 422 Prüfungen, Commit 1f3a879
+- critical 2 (Diff 1537deb...1f3a879), Worktree ath-cqk6-r1 · dispatch ctx_5f83c124deb8 → pass, 1 h
 
 ### Cross-agent adjustments
 - none
 
 ### Blocked tool calls
+- critical 2 (Diff): none → Audit-Log gelesen (8411a6be): keine Ablehnung, kein secret_hits
+- backend 2: none → Audit-Log gelesen (fc716328): keine Ablehnung, kein secret_hits
 - critical 1 (Diff): none → Audit-Log gelesen (d09dd71f): keine Ablehnung, kein secret_hits
 - frontend 1: none; zwei Werkzeugfehler (Seite lud noch, Gerät nicht einstellbar), keine Ablehnung → Audit-Log gelesen (c9205f34): keine Ablehnung, kein secret_hits
 - backend 1: none → Audit-Log gelesen (34332dc6): keine Ablehnung, kein secret_hits
@@ -25,7 +28,7 @@ Plan r1: concerns. Im Plan geändert: Hub-Kachel sagt „Nicht alles geladen“,
 
 ### Findings routed
 - ath-9i8e (a): Mannschaftsseite zeigt bei einem Lesefehler des Kaders eine leere Mannschaft. Außerhalb des Diffs.
-- ath-dwww (h): drei gleiche Protokoll-Hilfen zusammenlegen.
+- ath-dwww (h): drei gleiche Protokoll-Hilfen zusammenlegen. Dazu aus critical r2 (h): Der Test prüft „nur weiblich“ nur an einem Mann, nicht an `divers` und ohne Angabe. Der Code ist richtig; der Lead behebt das nicht mehr hier, sondern mit ath-dwww in derselben Datei.
 - ath-jlga (a): Akte, Briefing und Auswertungen zeigen bei unlesbaren Einstellungen eine Ampel trotz hormoneller Verhütung. HG 29.12.: in den Sprint, nach ath-9t7.
 - ath-j3gj (h, a sobald eine Zahl der Abfrage über 1 000 liegt): Hub liest Pläne ohne Blättern.
 - ath-jskm (h): `staffTeams` und `teamAcwrModels` verschlucken Lesefehler.
@@ -216,3 +219,87 @@ Evidence:
 Not checked: keine App, kein Stack, keine Datenbank, keine RLS-Probe (keine Rechteänderung im Diff). Die Fehlerzustände der Seiten habe ich nicht gesehen, nur gelesen; gesehen hat sie frontend einmal erzwungen. Nicht gelaufen: der volle `check.mjs` (Vorgabe), `next build` und `next lint` (frontend meldet `next build` Exit 0). Das Stückeln von `selectIn` ab 151 Spielerinnen fehlt im Test (höchstens 7 gefragt), ich verlasse mich auf die eigenen Tests von `selectIn`. `getLoadMaps`, `teamAcwrModels` und `staffTeams` nicht neu geprüft (Befunde ath-jskm, ath-j3gj schon angelegt). `lib/cockpit.ts` nur an der Kaderabfrage gelesen.
 
 Blocked tool calls: none.
+
+## Backend report — ath-cqk6 (Durchgang 2, Befunde 1 und 2 aus critical Runde 1)
+Did:
+- Nur `scripts/test-hub-ampel.mjs` geändert (107 Zeilen dazu, 7 weg, `git diff --stat`). Kein Quelltext unter `src/` angefasst.
+- **Befund 1, „nicht weiblich, keine Ampel“:**
+  - Neuer Bestand `bestandM()` = `bestandA()` plus Blutungstage für M (männlich, Freigabe `detail`), dieselbe Form wie bei H: Zyklen ab 0, 28, 56, 84, 99, also zuletzt 15 Tage (< 21). `bestandA()` ist unverändert, Fall A bleibt bei genau 1 001 gefragten Tagen („Vorbedingung A: genau 1 001 gefragte Blutungstage“ läuft unverändert und ist grün).
+  - Vorbedingungen, die der Test selbst rechnet: `Vorbedingung M: M ohne die Regel rot` (`computeCycleStatus` mit M's Tagen, `hormonal: false` → `red`) und `Vorbedingung M: M ist maennlich, hat eine Freigabe und keine Verhuetung` (`["male", true, false]`). Ohne Eintrag in `cycle_settings` kann die Hormon-Regel M nicht zufällig ausschließen.
+  - Prüfung `M1 maennlich mit Freigabe und roten Tagen: keine Ampel` in `pruefeLader`: `freigegebeneAmpeln` mit `gefragt: [M]` muss `readable` mit leerer Liste liefern.
+  - Eingebaute Gegenprobe „Nicht weiblich bekommt eine Ampel“ (Mutant 9: Zeile `if (!weiblich.has(id)) continue;` weg), `muss` = M1.
+- **Befund 2, Reihenfolge „auffällig, unbekannt, unauffällig“:**
+  - Neue Funktion `pruefeReihenfolge(mod, pref)` (Abschnitt R), läuft mit dem echten `lib/hubKachel` und mit den Gegenproben. Eingabe direkt an `hubKacheln`, Zyklus nicht lesbar (`zyklusFlag: null`).
+  - R1: „Aaa“ (ohne Spieler → unauffällig), „Beta“ und „Delta“ (mit Plan → unbekannt). Erwartet `["Beta", "Delta", "Aaa"]`; nach Name stünde Aaa vorn.
+  - R2: „Zeta“ (ein Spieler ohne Plan → auffällig), „Beta“ (unbekannt), „Aaa“ (unauffällig). Erwartet `["Zeta", "Beta", "Aaa"]`; nach Name stünde Zeta hinten.
+  - Vorbedingungen je Fall, im Test gerechnet: die Markierung jeder Kachel (`R1a`, `R2a`) und die Namensfolge mit `localeCompare` (`R1b`, `R2b`), damit R1 und R2 nicht zufällig mit der Namensfolge übereinstimmen.
+  - Eingebaute Gegenproben „unbekannt gleichrangig mit unauffaellig“ (Mutant 12, `unbekannt: 2`), `muss` = R1; „unbekannt gleichrangig mit auffaellig“ (`unbekannt: 0`), `muss` = R2.
+- Damit die Gegenproben auch `hubKachel.ts` kopieren können: eine Tabelle `ZIEL` (Datei → Quelltext, Name der Kopie, Prüffunktion) statt der zwei Verzweigungen F/H; die echte Fassung läuft zusätzlich durch `pruefeReihenfolge` (`rotEchtK`). Kopfkommentar um M, R und die drei Gegenproben ergänzt.
+
+Why:
+- M bekommt seine Tage in einem eigenen Bestand statt in `bestandA`: Sonst hätte sich die Zahl 1 001 in A verschoben, und G1 hätte M's Tage im Hub mitgelesen. Mit `gefragt: [M]` prüft M1 genau eine Spielerin, ohne Einfluss auf A–F.
+- R ist rein (ohne Attrappe), weil die Reihenfolge eine Eigenschaft von `hubKacheln` ist; der Hub-Lauf G reicht sie nur durch. Jeder Fall hat eine leere unauffällige Mannschaft „Aaa“, die nach Name vorn stünde, wie critical vorschlägt.
+
+Evidence:
+- `node scripts/test-hub-ampel.mjs` → `OK – 422 Pruefungen gruen (davon 11 Gegenproben)`. Nachgezählt: 410 + 2 (Vorbedingung M) + 1 (M1) + 6 (R1a, R1b, R1, R2a, R2b, R2) + 3 Gegenproben = 422.
+- `node scripts/check.mjs hub-ampel` → `Typen … ok`, `GRUEN – tsc und 1 Testskripte (29.9 s)`.
+- Die eingebauten Gegenproben prüfen über `rot.has(g.muss)` den Namen der Prüfung, nicht den Exitcode. Alle drei neuen sind im grünen Lauf mitgelaufen; wäre eine an ihrer benannten Prüfung grün geblieben, stünde `FAIL H. … bleibt gruen` da.
+- Gegenprobe auf Kopien, wie in critical Runde 1: Treiber `/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-cqk6-hub-ampel/backend/mutanten-2.mjs`, Ergebnis `/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-cqk6-hub-ampel/backend/mutanten-2-ergebnis.md`. Je Mutant eine eigene frische Kopie von `src/lib` und dem Test unter `…/backend/mut2/<nr>/`, die Ersetzung als Text im Speicher, `TMPDIR` im Scratch. Die Läufe liefen nacheinander. Gelesen habe ich die Namen der roten Prüfungen:
+  - 0 unverändert: exit 0, `OK – 422 Pruefungen gruen (davon 11 Gegenproben)`.
+  - 9 (`if (!weiblich.has(id)) continue;` entfernt): exit 1, rot an `M1 maennlich mit Freigabe und roten Tagen: keine Ampel`, sonst an keiner Prüfung der echten Fassung. In Runde 1 war dieser Mutant grün (410 gruen).
+  - 12 (`unbekannt: 2`): exit 1, rot an `R1 unbekannt vor unauffaellig, auch wenn der Name spaeter kommt`, dazu R2. R2 enthält auch „Aaa“, die bei Gleichrang vor „Beta“ rutscht. In Runde 1 war dieser Mutant grün.
+  - 12b (`unbekannt: 0`): exit 1, rot an `R2 auffaellig vor unbekannt, auch wenn der Name spaeter kommt` und `G3` (G3 fing diesen schon in Runde 1, R2 prüft es jetzt auch rein). R1 bleibt dabei grün, wie es soll: Beta und Delta stehen weiter vor Aaa.
+  - In jeder mutierten Kopie meldet der Test zusätzlich `H. …: Ersetzung greift nicht` für die eingebaute Gegenprobe derselben Stelle. Das ist erwartet, weil der Quelltext der Kopie die Ersetzung schon enthält. Die oben genannten Prüfungen sind davon unabhängig rot.
+- Nicht gelaufen (Vorgabe): der volle `check.mjs`, `next build`, keine Datenbank, keine App. Absichtlich nicht abgedeckt: die Reihenfolge innerhalb gleichen Rangs nach Sprache (`localeCompare` ohne Sprache wie vorher, das prüft schon der Vergleich über 300 Zufallskader).
+
+Questions raised: none
+
+Blockers: none
+
+Blocked tool calls: none. Übrig im Arbeitsbaum: nur `scripts/test-hub-ampel.mjs` geändert (`git status --short`). Im Scratch liegen von mir `mutanten-2.mjs`, `mutanten-2-ergebnis.md`, die Kopien unter `mut2/` und `tmp2/` (Gegenproben-Kopien der mutierten Läufe). Der Test selbst legt seine Gegenproben-Kopien wie bisher in einem neuen Temp-Ordner des Systems an (`hub-ampel-*`).
+
+## Critical review — ath-cqk6
+Reviewing: diff `1537deb...1f3a879` (nur `scripts/test-hub-ampel.mjs`) at 1f3a8795764f76635a94393026f4291da2fbef7c, depth standard, round 2
+Verdict: pass
+
+Kurz: Beide Befunde aus Runde 1 sind behoben. Die Mutanten 9 und 12 werden jetzt rot, und zwar an den Prüfungen M1 und R1, die dafür gebaut wurden. Die neue Tabelle `ZIEL` schwächt keine bestehende Prüfung, und jede der 11 eingebauten Gegenproben wird an ihrer benannten Prüfung rot. Bei Befund 2 ist die Klasse geschlossen. Bei Befund 1 ist eine Achse offen: „weiblich“ gegen „nicht männlich“ (Geschlecht `divers` oder `null`). Das ist h, Größe S, und liegt im Diff.
+
+Findings:
+  - scripts/test-hub-ampel.mjs:246-252, 398-401 (Bestand M, Prüfung M1) mit src/lib/cycle/freigabeServer.ts:190-192 — Problem: M1 prüft die Regel nur an einem Mann. Die Regel heißt aber „nur weiblich“ (`p.gender === "female"`), und `profiles.gender` darf laut `supabase/migrations/0011_branding_gender.sql:13` auch `'divers'` oder `null` sein. Wird die Regel zu „nicht männlich“ aufgeweicht, bekäme eine Person mit `divers` oder ohne Angabe eine Ampel, und der Test bliebe grün. · Trigger: Mein Mutant A (`p.gender === "female"` → `p.gender !== "male"`) → `exit 0`, `OK – 422 Pruefungen gruen (davon 11 Gegenproben)`. · Fix: In `bestandM()` zwei weitere Personen mit Freigabe `detail` und denselben roten Tagen anlegen, eine mit `gender: "divers"` und eine mit `gender: null`. M1 fragt alle drei ab (`gefragt: [M, D, U]`) und erwartet `[]`. Die Vorbedingung M wird erweitert: alle drei ohne die Regel rot. Dazu eine Gegenprobe „nicht männlich statt weiblich“ mit `muss` = M1. · Owner: backend · Class: h — Heute erreicht das niemand: Der Code ist richtig, und in der App kann nur `female` Zyklustage eintragen (`src/app/training/zyklus/actions.ts:31`). Es fehlt nur der Schutz gegen eine künftige Aufweichung. Weil der Befund im Diff einer Runde 2 liegt, ist er nach `team:conventions` in der Aufgabe zu beheben, sonst im h-Ledger festzuhalten. · In diff: yes
+
+Class closed:
+  - Befund 2 (Reihenfolge): **ja**. Folgende Achsen sind gedeckt:
+    - unbekannt vor unauffällig: R1, Mutant 12;
+    - auffällig vor unbekannt: R2, eingebaute Gegenprobe `unbekannt: 0`;
+    - auffällig vor unauffällig: G1, „Delta“ vor „Beta“ entgegen der Namensfolge;
+    - Namensfolge innerhalb von auffällig und unauffällig: Vergleich über 300 Zufallskader;
+    - Namensfolge innerhalb von unbekannt: mein Mutant B, rot an G6.
+  - Befund 1 („nicht weiblich, keine Ampel“): **offen ist eine Achse**, Geschlecht `divers` oder `null` (siehe Finding). Gegen das Entfernen der Regel (Mutant 9) ist die Klasse geschlossen.
+
+Evidence:
+- **Unveränderter Stand:** `node scripts/check.mjs hub-ampel` → `Typen … ok`, `GRUEN – tsc und 1 Testskripte (38.3 s)`. Auf einer frischen Kopie lief der Test selbst mit `exit 0` und `OK – 422 Pruefungen gruen (davon 11 Gegenproben)`. Die Zahl habe ich mit Node nachgerechnet:
+  - 410 − 8 = 402 Prüfungen ohne Gegenproben;
+  - 402 + 2 (Vorbedingung M) + 1 (M1) + 6 (R1a, R1b, R1, R2a, R2b, R2) = 411;
+  - 411 + 11 Gegenproben = 422, wie im backend-Bericht.
+  - „zuletzt 15 Tage“ in `bestandM`: 99 − 84 = 15.
+- **Befund 1 gelesen.** `bestandM()` kopiert `bestandA()` und hängt Tage für M an. `bestandA` ist unverändert, und „Vorbedingung A: genau 1 001 gefragte Blutungstage“ bleibt grün. G1 und die anderen Fälle lesen weiter `bestandA`, M's Tage fließen also nirgends sonst ein. Die Vorbedingung M rechnet den Test selbst aus: `computeCycleStatus` ergibt `red`; Geschlecht, Freigabe und fehlende Verhütung als `["male", true, false]`. Damit kann weder die Hormonregel noch eine fehlende Freigabe M zufällig ausschließen. M1 vergleicht `alsListe(l.r)` mit `[]`. Bei `unreadable` wäre das ein Objekt, also rot. Kommt M1 nur durch einen Lesefehler grün durch, fällt das ebenfalls auf.
+- **Befund 2 gelesen.** `pruefeReihenfolge` ruft `hubKacheln` direkt auf, mit `zyklusFlag: null`. In R1 und R2 gibt es jeweils eine leere Mannschaft „Aaa“, die nach Name vorn stünde. R1b und R2b rechnen das mit demselben `localeCompare` aus. R1a und R2a halten die Markierung als Literal fest.
+- **Hat `ZIEL` eine bestehende Prüfung geschwächt? Nein.**
+  - Für F und H ist der Umbau gleichwertig: `ZIEL[g.datei].quelle` und `.pruefe` liefern dieselbe Quelle und dieselbe Prüffunktion wie vorher die Verzweigung `g.datei === "F" ? … : …`. Auch der Name der Kopie ist derselbe (`freigabeServer` bzw. `hub`).
+  - Die einzige Abweichung: Vorher lief ein unbekanntes `datei` still als H. Jetzt wirft `ziel.quelle` auf `undefined`, und der Test endet rot. Das ist strenger.
+  - Die `muss`-Namen der acht alten Gegenproben sind im Diff unverändert.
+  - Die Prüfung `rot.has(g.muss)` verlangt, dass jede Gegenprobe an ihrer benannten Prüfung rot wird. Der grüne unveränderte Lauf zeigt das also für alle 11.
+  - Dass diese Prüfung auch auf dem neuen Weg K Zähne hat, zeigen zwei Mutanten am Test selbst:
+    - **C:** Die `muss` einer K-Gegenprobe zeigt auf R1b, die grün bleibt → `exit 1`, `FAIL H. unbekannt gleichrangig mit unauffaellig: „R1b …“ bleibt gruen (rot: R1 …; R2 …)`.
+    - **D:** `ZIEL.K.pruefe` ist `pruefeHub` → `exit 1`, beide K-Gegenproben `bleibt gruen`, rot sind dabei nur G-Prüfungen.
+- **Eigene Mutanten** (Treiber `/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-cqk6-r1/critical/mutanten-2.mjs`, Ergebnis `/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-cqk6-r1/critical/mutanten-2-ergebnis.md`):
+  - Ablauf: Je Mutant eine frische Kopie von `src/lib` und dem Test unter `…/critical/mut2/<name>/`. `node_modules` ist ein Verweis auf die Worktree, `TMPDIR` liegt in `…/critical/tmp2`. Die Mutanten liefen nacheinander, vorher waren laut `memory_pressure -Q` 40 % frei. Gelesen habe ich die Namen der roten Prüfungen, nicht nur den Exitcode.
+  - **A** (`gender === "female"` → `gender !== "male"`): grün, siehe Finding.
+  - **B** (innerhalb von „unbekannt“ nicht nach Name sortiert): `exit 1`, rot nur an `G6 Kader nicht lesbar: keine Zahl, nie 0, nie unauffaellig`. Nur G6 stellt mehrere unbekannte Kacheln in eine andere Reihenfolge als die Namensfolge: Eingabe Gamma vor Delta, erwartet Delta vor Gamma. In G3 und R1 stimmen Eingabe- und Namensfolge schon überein. Die Achse ist also gedeckt, aber nur durch G6 und durch keine eingebaute Gegenprobe. Das ist kein Befund.
+  - **C, D:** siehe oben.
+- **Worktree unberührt:** `git diff --exit-code` → keine Ausgabe, Exit 0. `git status --untracked-files=all --short` → keine Ausgabe. `git rev-parse HEAD` → `1f3a8795764f76635a94393026f4291da2fbef7c`.
+- **Bericht backend-2:** `Blocked tool calls` ist vorhanden. Die Zahlen (422, 107/7 laut `git diff --stat`) stimmen.
+
+Not checked: Ich habe keine App, keinen Stack und keine Datenbank benutzt. Der volle `check.mjs` lief nicht (Vorgabe). Quelltext unter `src/` hat sich seit Runde 1 nicht geändert (der Diff betrifft nur den Test), deshalb habe ich ihn nicht erneut geprüft. Die Befunde 3 und 4 aus Runde 1 (ath-dwww, ath-9i8e) liegen nicht bei mir. Die Namensfolge nach Sprache (`localeCompare` ohne Locale) habe ich nicht neu geprüft.
+
+Blocked tool calls: none. Übrig sind nur meine Dateien im Scratch: `mutanten-2.mjs`, `mutanten-2-ergebnis.md`, `mut2/`, `tmp2/`. In `tmp2/` liegen die Gegenproben-Kopien, die der Test während der Mutantenläufe anlegt. Der Lauf über `check.mjs` hat wie bisher einen Ordner `hub-ampel-*` im System-Temp-Ordner angelegt.
