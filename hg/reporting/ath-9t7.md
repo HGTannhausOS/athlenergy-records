@@ -8,7 +8,8 @@ Plan: hg/implementation_plan/ath-9t7.md — Akte sagt „nicht freigegeben“ st
 - backend 1: Abschnitt „Backend“ · dispatch ctx_dfa9faa83c40 · worktree ath-9t7-akte-nicht-freigegeben → fertig, Lader mit drei Zuständen, 45 Prüfungen; tsc nur in CycleDetailCard rot (erwartet)
 - frontend 1: Abschnitt „Frontend“ (CycleDetailCard) · dispatch ctx_e08fc4b14e48 · worktree ath-9t7-akte-nicht-freigegeben → fertig, Karte mit drei Zuständen, tsc und next build grün
 - critical 1 (Diff, 0b2eaa0): dispatch ctx_a27af64df66e · worktree ath-9t7-r1 → concerns, 5 h, keiner Klasse a belegt
-- backend 2: Befunde 1, 2, 4, 5 · dispatch ctx_799f8cf75cd3 → läuft
+- backend 2: Befunde 1, 2, 4, 5 · dispatch ctx_799f8cf75cd3 → fertig, 56 Prüfungen, Commit a67474b
+- frontend 2: Befunde 2 und 3 in der Karte · dispatch ctx_0e25e2e7c11b → läuft
 
 ### Cross-agent adjustments
 - Lead: Zweig vor dem Bau von 21c8475 auf 3d33d0f (entwicklung mit ath-jmw3) vorgespult, er hatte keine eigenen Commits.
@@ -16,6 +17,7 @@ Plan: hg/implementation_plan/ath-9t7.md — Akte sagt „nicht freigegeben“ st
 - Lead zu Befund 2: `contraceptive_use = null` heißt in der Karte „keine Angabe“ statt „Nein“ (sichtbare Änderung, HG am 29.12. angesagt). Zu Befund 3: Ist die Verhütung nicht lesbar und sind die Tage nicht freigegeben, steht nur der neutrale Satz.
 
 ### Blocked tool calls
+- backend 2: none → Audit-Log gelesen (f3de8611): keine Ablehnung, kein secret_hits
 - critical 1 (Diff): none → Audit-Log gelesen (6fc5da47): keine Ablehnung, kein secret_hits
 - frontend 1: none → Audit-Log gelesen (c1840967): keine Ablehnung, kein secret_hits. Eine Rückfrage (`rm` der eigenen Vorschauseite, nie committet) hat HG im Terminal erlaubt.
 - backend 1: none → Audit-Log gelesen (f6e1b0ef): keine Ablehnung, kein secret_hits
@@ -242,3 +244,77 @@ Blocked tool calls: none
 Zurückgelassen (Scratch, nicht im Repo): `kopie/` (rsync-Kopie mit Link auf node_modules), `mutanten.mjs`, dieser Bericht. Im System-Temp-Ordner die Gegenproben-Dateien, die `test-zyklus-akte.mjs` bei jedem Lauf schreibt (`zyklus-akte-*`; 1 Lauf im Worktree, 14 in der Kopie).
 
 Vorschlag für den Tracker (der Lead schreibt): Befund 2 bekommt nach der Regel einen Fix in der Aufgabe. Sonst ein Befund-Bead `class:h` mit `Files: src/lib/cycleFlagsServer.ts, src/components/cycle/CycleDetailCard.tsx` und der Zählabfrage oben, der auf **a** hochgestuft wird, wenn sie mehr als 0 ergibt.
+
+## Backend report — ath-9t7 (Durchgang 2: Befunde 1, 2, 4, 5 aus critical r1)
+
+Did:
+- `src/lib/cycleFlagsServer.ts`: nur `getStaffCycleDetail`, der Typ `CycleDetailContraceptive` und der Helfer `oderNull`. `getStaffCycleFlag` und `getEligibleCycleStaff` sind nicht angefasst.
+  - Befund 2: `CycleDetailContraceptive` `visible` trägt jetzt `use: boolean | null` (Zeile 150). Der Lader setzt `use: typeof c.contraceptive_use === "boolean" ? c.contraceptive_use : null` (Zeile 263) statt `Boolean(c.contraceptive_use)`. `null` heißt: Es gibt eine Zeile in `cycle_settings`, aber keine Angabe. Der Typkommentar nennt den Befund und den Weg, auf dem so eine Zeile entsteht (VBG-Schalter).
+  - Befund 4: `oderNull` schreibt jetzt `Fehler` statt `Wurf` ins Protokoll (Zeile 195), der Kommentar sagt warum. Den Code durchreichen geht nicht, ohne `selectIn` zu ändern:
+    - `selectIn` wirft `Error("<tabelle>: <meldung>")` und lässt den Code fallen (`src/lib/supabase/selectIn.ts:163`).
+    - supabase-js macht auch aus einem Netzfehler eine Fehlerantwort mit leerem Code (`node_modules/@supabase/postgrest-js/dist/index.mjs:326–366`, ohne `throwOnError`), und `selectIn` wirft sie genauso.
+    - Eine Fehlerantwort der Datenbank und ein Netzfehler sehen an dieser Stelle also gleich aus. Sie am Präfix der Meldung zu trennen, wäre falsch, weil beide das Präfix tragen.
+    - `selectIn` gehört storage (`src/lib/supabase/**`) und hat andere Aufrufer, deshalb nicht geändert.
+    - Ins Protokoll kommt weiterhin nie eine Meldung, eine Kennung oder ein Wert.
+  - Befund 1: Am Code nichts geändert, er war richtig. Über `if (!darf)` (Zeile 287) steht jetzt ein Kommentar: „nein“ geht vor dem Fehler der Tage, mit Verweis auf die neuen B-Fälle.
+- `scripts/test-zyklus-akte.mjs`: 45 → 56 Prüfungen (40 Fälle gegen den echten Lader, 16 Gegenproben).
+  - `bestand` nimmt `use` (true/false/null). Der Typ ist `"pill"` nur bei `true`, sonst `null`. A10 ist unverändert grün.
+  - Neu A11, A12, A13: Verhütung ja, nein und leer, jeweils als ganzes Objekt geprüft. Leer = `{ status: "visible", use: null, type: null }`.
+  - Neu „B Regel nein, tage fehler, keine Freigabe: keine Karte“ → `null`, und „B Regel nein, tage fehler, nur Verhütung: nicht freigegeben“ → `{ tage: not_granted, verhuetung: visible }`. Beides sind die zwei Fälle aus dem Review.
+  - E2 gibt es jetzt zweimal (Wurf und Fehlerantwort in `selectIn`), erwartet wird jeweils `… cycle_checkin_symptoms Fehler`. Neu ist E4: Regelfehler → `Zyklus-Akte nicht lesbar: cycle_can_see XX000`.
+  - Gegenproben: `rot` darf jetzt eine Liste sein, und **jede** genannte Prüfung muss rot werden. Neu sind vier:
+    - M5 wörtlich aus dem Runner von critical → beide neuen B-Fälle.
+    - `Boolean(null)` (der Stand vor Befund 2) → A13.
+    - M12, auf die neue Zeile übertragen (`null` → `true`) → A13.
+    - M10 wörtlich → E4.
+  - Der Kopfkommentar (A, B, E) ist nachgezogen.
+- `scripts/ladezeit/budget.json`: nur `summe`, von 274/741/336 auf **275/745/332** (Runden/Abfragen/ohne Riegel). `stand` ist nicht angefasst.
+
+Why:
+- Befund 1: Die Reihenfolge war richtig, aber nichts hielt sie fest. Die zwei Fälle sind genau die Kombination „Regel nein + Fehler der Tage“. Mit vertauschten Zeilen bekäme ein Betreuer ohne Detail-Freigabe eine Karte „nicht geladen“, wo keine hingehört.
+- Befund 2: Satz 2, kein stiller Ersatzwert. Entschieden hat der Lead: `null` bleibt `null`, frontend zeigt „keine Angabe“. Den Fall A13 prüfe ich mit „nur Verhütung“, weil dort die Verhütung der einzige Inhalt der Karte ist.
+- Befund 4: Der Auftrag sagt „Fehler“, wenn der Code nicht ohne Änderung an `selectIn` durchgeht. So ist es (siehe Did). `antwort()` behält „Wurf“: Dort ist es wirklich ein Wurf, weil Fehlerantworten mit ihrem Code ankommen. Ein Netzfehler kommt dort als Fehlerantwort ohne Code an und heißt dann „ohne Code“.
+- Befund 5: `summe` habe ich neu gerechnet, nicht fortgeschrieben. `test-ladezeit.mjs:231` bildet `summe` beim Schreiben als Summe der Seitenzeilen, dieselbe Rechnung lief hier gegen die Datei.
+
+Evidence:
+- `summe`, mit Node aus `budget.json` gerechnet (`Object.values(seiten)` reduziert, 88 Seiten) → `{"runden":275,"abfragen":745,"ohneRiegel":332}`.
+  - Dieselbe Rechnung gegen `3d33d0f:scripts/ladezeit/budget.json` (entwicklung, vor ath-9t7) → `{"runden":275,"abfragen":743,"ohneRiegel":336}`, gespeichert war dort aber `274/741/336`.
+  - **`summe` war also schon auf `entwicklung` um +1 Runde und +2 Abfragen veraltet**, unabhängig von dieser Aufgabe. Dazu kommen die +2 Abfragen und −4 ohne Riegel aus ath-9t7. Das ergibt 745 und 332; die neue Zahl stimmt mit beiden Rechnungen überein.
+- `node scripts/test-zyklus-akte.mjs` → `OK – 56 Pruefungen gruen (davon 16 Gegenproben)`.
+- Mutanten aus dem Review, einzeln nacheinander, Runner `mutanten-2.mjs` im Scratch-Ordner. Er kopiert Lader und Test in einen Temp-Ordner, der Worktree wird nicht verändert. Gelesen habe ich die roten Prüfungen in A bis E, nicht nur den Exitcode:
+  - Kontrolle (unverändert) → `exit 0`, nichts rot, `OK – 56 …`
+  - M5 (Tage-Fehler vor Regel-nein) → `exit 1`, rot: „B Regel nein, tage fehler, keine Freigabe: keine Karte“ und „B Regel nein, tage fehler, nur Verhütung: nicht freigegeben“, sonst nichts in A bis E
+  - M10 (Regelfehler nicht protokolliert) → `exit 1`, rot: nur „E4 Regel-Fehler: eine Zeile mit Code“
+  - M12 (leer → `true`, auf die neue Zeile übertragen; der Text aus dem Runner von critical, `use: Boolean(c.contraceptive_use),`, existiert nicht mehr) → `exit 1`, rot: nur „A13 Verhütung leer: keine Angabe, nicht Nein“
+  - `Boolean(null)` (alter Stand) → `exit 1`, rot: nur A13
+  - Die F-Zeilen (1 bzw. 2) sind jeweils die Gegenproben, deren Ersetzungstext in der Mutante nicht mehr vorkommt. Das ist erwartet und zählt nicht als Beleg.
+- Die Listenform von `rot` kann scheitern: `gegenprobe-zaehne.mjs` (Scratch) lässt die M5-Gegenprobe zusätzlich A1 verlangen, und A1 bleibt unter M5 grün → `exit 1`, `FAIL F. Tage-Fehler vor Regel-nein geprüft: „A1 keine Freigabe, 0 Einträge: keine Karte“ bleibt grün …`, `ROT – 1 von 56 Pruefungen`.
+- `npx tsc --noEmit` → **ROT**, aber nicht in `CycleDetailCard.tsx` und nicht in meinen Dateien. Die genauen Zeilen:
+  ```
+  .next/types/app/einwilligung/zz-vorschau/page.ts(2,24): error TS2307: Cannot find module '../../../../../src/app/einwilligung/zz-vorschau/page.js' or its corresponding type declarations.
+  .next/types/app/einwilligung/zz-vorschau/page.ts(5,29): error TS2307: Cannot find module '../../../../../src/app/einwilligung/zz-vorschau/page.js' or its corresponding type declarations.
+  ```
+  Das ist ein veralteter, von `next build` erzeugter Typ-Stummel für die Wegwerf-Vorschauseite aus frontend 1. Die Seite ist gelöscht, `.next/` ist ignoriert. Nicht meine Datei, nicht entfernt (Leftover, siehe unten).
+- Gegenprobe ohne `.next`: `npx tsc --noEmit -p <scratch>/tsconfig-ohne-next.json`. Die Datei erweitert die `tsconfig.json` des Worktrees und lässt nur `.next/` weg → keine Ausgabe, Exit 0. Damit das kein zahnloser Lauf ist: `--listFilesOnly` listet 611 Dateien aus `src/` des Worktrees, darunter `src/lib/cycleFlagsServer.ts` und `src/components/cycle/CycleDetailCard.tsx`, und keine aus `.next/`.
+- **Für frontend wichtig: Der neue Typ macht `tsc` in `CycleDetailCard.tsx` NICHT rot.** Zeile 37 liest `contraceptive.use ? … : …`. Das kompiliert mit `boolean | null`, zeigt aber bei `null` weiter „Nein“. Die Stelle muss frontend selbst ändern; `tsc` findet sie nicht.
+- `node scripts/check.mjs zyklus` → `Typen … ROT` (nur die zwei `.next`-Zeilen oben), `Tests (4) … ····` grün, `ROT – 1 von 5 Pruefungen fehlgeschlagen`.
+- `node scripts/check.mjs ladezeit` → `Typen … ROT` (dieselben zwei Zeilen), `Tests (1) … ·` grün, `ROT – 1 von 2 Pruefungen fehlgeschlagen`.
+- Leser und Aufrufer (grep über `src`, `scripts`, `ARCHITEKTUR.md`, `docs`): `getStaffCycleDetail` nur in den zwei Akten-Seiten (`physio/akte/[playerId]/page.tsx:41`, `admin/akte/[playerId]/page.tsx:42`), die `cycleDetail` nur weiterreichen. `contraceptive.use` liest nur `CycleDetailCard.tsx:37`. Die alte Protokollzeile `… Wurf` aus `selectIn` erwartet außer dem Test niemand.
+- Nicht gelaufen, wie der Auftrag sagt: der volle `check.mjs`, `next build`, App, Datenbank, Stack.
+
+Questions raised:
+- Keine Frage an den Lead nötig gewesen.
+- Gesundheitsdaten: Durch diesen Durchgang kommt nichts heraus, was der Betreuer vorher nicht sah. `use: null` statt `false` zeigt weniger Behauptung, nicht mehr Daten. Das Protokoll enthält weiter nur Tabelle und Code bzw. „Fehler“/„Wurf“/„ohne Code“, nie eine Meldung, Kennung oder einen Wert (E1, E2, E4 und Gegenprobe „Kennung ins Protokoll“).
+- Kandidaten für den Hygiene-Ledger (h, S), nicht angelegt, der Lead entscheidet:
+  - `test-ladezeit.mjs` prüft `summe` weiter nicht. Die Zahl war schon auf `entwicklung` falsch, ohne dass etwas rot wurde. Ob sie gestrichen oder geprüft wird, gehört nicht in meinen Pfad.
+  - `selectIn` wirft ohne Datenbankcode. Ein Aufrufer kann also nie protokollieren, ob es `42501` oder ein Netzfehler war. Das zu ändern wäre storage (`src/lib/supabase/selectIn.ts`, etwa `cause`/`code` am Error, rein additiv).
+
+Blockers: none
+
+Blocked tool calls: none. Hinweis wie in Durchgang 1: `git show 3d33d0f:scripts/ladezeit/budget.json --output=<scratch>/budget-3d33d0f.json` schrieb eine leere Datei und gab den Inhalt auf stdout aus. Das war keine Sperre; die Summe habe ich danach per `execFileSync("git", ["show", …])` in Node gerechnet.
+
+Zurückgelassen:
+- Worktree: `M scripts/ladezeit/budget.json`, `M scripts/test-zyklus-akte.mjs`, `M src/lib/cycleFlagsServer.ts` (`git status --short`). Nicht committet (Lead).
+- Nicht von mir, nicht entfernt: `.next/types/app/einwilligung/zz-vorschau/page.ts`, der veraltete Typ-Stummel aus frontend 1 (`next build` mit der damals vorhandenen Vorschauseite). Er macht `tsc` rot, bis `.next/types` neu erzeugt (`next build`) oder der Stummel entfernt wird. Das entscheidet der Lead.
+- Scratch-Ordner: `mutanten-2.mjs`, `gegenprobe-zaehne.mjs`, `tsconfig-ohne-next.json`, `budget-3d33d0f.json` (leer, siehe Hinweis oben), dieser Bericht; aus Durchgang 1 unverändert die vier Dateien von damals.
+- System-Temp-Ordner: `zyklus-akte-*` (die Gegenproben-Dateien des Tests bei jedem Lauf), `zyklus-akte-b2-*` und `zyklus-akte-b2z-*` (Kopien aus meinen beiden Scratch-Skripten).

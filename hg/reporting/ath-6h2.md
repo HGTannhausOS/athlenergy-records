@@ -7,15 +7,19 @@ Plan: hg/implementation_plan/ath-6h2.md — Gerät meldet auch ohne Anmeldediens
 ### Dispatched
 - backend 1: Abschnitt „Backend“ · dispatch ctx_3f9ca791ebe9 · worktree ath-6h2-geraet-abmelden → fertig, Regel und Test (91 Prüfungen), Aufrufer folgt mit frontend
 - frontend 1: Abschnitt „Frontend“ (Route, Anmeldeseite, Ablauf, Tests) · dispatch ctx_cbac1144af2f · worktree ath-6h2-geraet-abmelden → fertig, Commit 65cc036
+- critical 1 (Diff, 65cc036): dispatch ctx_6e74df606a52 · worktree ath-6h2-r1 → concerns, 5 h, kein a
+- frontend 2: alle fünf Befunde · dispatch ctx_4064d365f03f → läuft
 
 ### Cross-agent adjustments
 - Lead: Zweig vor dem Bau von 21c8475 auf 3d33d0f (entwicklung mit ath-jmw3) vorgespult, er hatte keine eigenen Commits.
 
 ### Blocked tool calls
+- critical 1 (Diff): `git archive` in eine Datei im Scratch vom Wächter `critical-readonly` abgelehnt, nicht wiederholt → Audit-Log gelesen (ff48a71f): genau diese eine Ablehnung, kein secret_hits. Folge: Wie der alte Test auf M1 reagiert hätte, ist nicht gemessen.
 - backend 1: none → Audit-Log gelesen (293d29db): keine Ablehnung, kein secret_hits
 - frontend 1: `scripts/stack-env.sh env …` vom Wrapper abgelehnt; ein eigenes Startskript im Scratch setzt nur die Adresse des Anmeldedienstes um → Audit-Log gelesen (eef32752): keine Ablehnung eines Wächters, kein secret_hits. Der Wrapper weist `env` ab, weil es Schlüssel ausgibt; das Startskript gibt nichts aus.
 
 ### Review
+- Diff r1 (65cc036): concerns, 5 h (Bericht unten). Alle fünf werden in der Aufgabe behoben, auch der Kommentar in `device-sign-in.sh` außerhalb des Diffs (eine Zeile, durch diesen Diff veraltet).
 
 ### Findings routed
 - ath-4509 (h): Middleware erkennt das Anmelde-Cookie mit eigener, lockerer Regel. Bleibt in der Mängelliste.
@@ -159,3 +163,73 @@ Blocked tool calls:
 
 Dateien (geändert): `src/app/auth/signout/route.ts`, `src/app/login/page.tsx`, `src/components/entwuerfe/ablauf.ts`, `src/components/entwuerfe/texte.ts`, `scripts/test-entwurf-ablauf.mjs`, `scripts/test-entwurf-verdrahtung.mjs`; neu: `src/app/login/LoginForm.tsx`.
 Leftovers: `.next` (Ergebnis von `next build` und `next dev` im Worktree, vom Build erzeugt, nicht von mir entfernt). In Scratch: `blick.cjs`, `dev-ausfall.cjs`, `haenger.cjs`, `route-abschnitt.mjs`, `splice.py`, `lauf*.txt`, `verdrahtung1.txt`, vier Screenshots (`login-*.png`). Meine Server (3112 und der Hänge-Port 55398) sind gestoppt, `lsof` zeigt keinen Lauscher.
+
+## Critical review — ath-6h2
+Reviewing: diff at 65cc036 (`git diff entwicklung...task/ath-6h2-geraet-abmelden`), depth standard, round 1
+Verdict: concerns
+
+Kein Befund der Klasse a. Die Route, das Zusammenspiel mit der Middleware unter `next dev`/`next start` und der Ablauf halten an den Punkten der Liste. Vier Befunde liegen im Diff und sind klein (Hinweis der Anmeldeseite, zwei Schwächen im Test, ein Kommentar), einer liegt außerhalb.
+
+Findings:
+  - src/app/login/page.tsx:17 — Problem: Der Hinweis „Auf diesem Gerät bist du abgemeldet …“ hängt nur an der Adresse, nicht am Zustand des Geräts. Er erscheint auch, wenn das Gerät noch ein Anmelde-Cookie trägt. · Trigger: Angemeldetes Gerät, der Anmeldedienst ist gestört, jemand öffnet `/login?abgemeldet=geraet` aus dem Verlauf, mit „Zurück“, über die Vorschläge der Adresszeile oder über ein Lesezeichen. Die Middleware leitet dann nicht auf `/` um: Bei Zeitablauf und vorhandenem Cookie geht es durch (`middleware.ts:86`), und bei einem Fehler von `getClaims()` ist `user` null (`:76`, `:114`). Die Seite sagt dann „abgemeldet“, obwohl das Cookie lebt. Ist der Dienst gesund, leitet die Middleware einen Angemeldeten auf `/` um, und es erscheint kein Hinweis. · Fix: Die Seite liest `cookies()` und zeigt den Hinweis nur, wenn `zuLoeschendeCookies(namen, process.env.NEXT_PUBLIC_SUPABASE_URL)` genau `[]` ergibt. Die Seite ist wegen `searchParams` ohnehin dynamisch. Dazu ein Fall im Test „abgemeldet=geraet mit Anmelde-Cookie: kein Hinweis“ samt Gegenprobe. Den zweiten Halbsatz („nicht bestätigt“) kann nach einem Neuladen nur ein Einmal-Merker exakt machen. Das wäre zu groß, es bleibt bei diesem Satz. · Owner: frontend · Class: h — Erreichbar nur während eines Ausfalls und nur, wenn jemand diese Adresse erneut aufruft. Falsch ist ein fester Satz, es werden keine Daten gezeigt und keine Grenze überschritten. · In diff: yes
+  - scripts/test-entwurf-ablauf.mjs:106-113, 760-767 (Gerüst) und die faulen Gegenproben `rt` und `ls` (:829-858 und :1053-1058 im neuen Stand) — Problem: Passt die Textstelle einer Gegenprobe nicht mehr zum Quelltext, wirft `ladeMutiert` „Gegenprobe passt nicht mehr“. Dieser Wurf fällt bei `rt` und `ls` in `laden()` innerhalb der Prüfung. Dort wird er als „Ausnahme“ zur roten Prüfung und zählt als „rot wie gewollt“. Eine veraltete Gegenprobe meldet also Erfolg. Die Gegenprobe „ein Wurf von signOut() wird nicht gefangen“ wird gewollt rot an genau dieser „Ausnahme“ und ist darum von einer veralteten nicht zu unterscheiden. Bei den Gegenproben `rt` war das schon vorher so. Der Diff legt 18 neue `rt` und 5 neue `ls` auf dieses Gerüst. `test-entwurf-verdrahtung.mjs:394-397` macht es richtig: Eine fehlende Stelle ist dort FAIL. · Trigger: Die nächste Änderung am Wortlaut von `route.ts` oder `page.tsx`. Gemessen mit M1 (unten): Zwei Gegenproben veralteten, meldeten „rot wie gewollt: Ausnahme“, und der Lauf blieb `GRUEN 441/441`. · Fix: In `gegenprobe` und `gegenprobeAsync` eine Rötung mit „Gegenprobe passt nicht mehr“ als FAIL zählen, oder in `rt`/`ls` die Textstelle sofort prüfen, bevor die Prüfung läuft. Für „Wurf nicht gefangen“ die erwartete Meldung benennen. · Owner: frontend · Class: h — Ein Prüfwerkzeug, das heute stimmt, aber bei der nächsten Änderung still seine Zähne verliert. Kein Nutzer erreicht das. · In diff: yes (das Gerüst ist älter, die neuen Gegenproben sind neu)
+  - scripts/test-entwurf-ablauf.mjs (Abschnitt 4, Route) — Problem: Der alte Fall `anfrage("application/json, text/plain, */*")` → JSON ist bei der Umstellung weggefallen. Heute schickt jeder JSON-Fall genau `application/json`. Die Prüfung, dass `includes` und nicht Gleichheit entscheidet, ist damit schwächer als vorher. · Trigger: Mutant M1 `alsJson = (… ?? "") === "application/json"` bleibt `GRUEN 441/441`, auch `test-entwurf-verdrahtung` bleibt grün (`"application/json"` steht weiter im Text). · Fix: Einen der Ausfall-Fälle oder den Erfolg zusätzlich mit gemischtem `Accept` rufen. · Owner: frontend · Class: h — Der einzige Aufrufer schickt genau `application/json` (`ablauf.ts:166`). Heute erreicht niemand den Unterschied. · In diff: yes
+  - src/app/auth/signout/route.ts:65-71 (Kommentar „WANN DIE NAMEN GELESEN WERDEN“) — Problem: „Dort stehen … die, die die Middleware gesetzt hat“ stimmt nur, weil `middleware.ts:47-49` jedes Cookie auch in `request.cookies` schreibt (Kopfzeilen `x-middleware-request-*`). Nexts eigene Übernahme (`mergeMiddlewareCookies`, `request-async-storage-wrapper.js:32-45`) prüft `"x-middleware-set-cookie" in req.headers`. In einer App-Route ist `req` ein `NextRequest` mit einem `Headers`-Objekt (`app-route/module.js:171-173`), und dort ist dieses `in` nach meiner Lesart falsch. Gelesen, nicht gelaufen. Schriebe die Middleware nur noch auf die Antwort, sähe die Route die Namen nicht mehr. · Trigger: eine Änderung an `setAll` der Middleware, etwa im Zuge von ath-4509. · Fix: Die Abhängigkeit im Kommentar der Route nennen und in ath-4509 vermerken. · Owner: frontend (Kommentar), Lead (Vermerk an ath-4509) · Class: h — Heute erfüllt. Eine geplante Änderung an der Middleware ist nicht bekannt, ath-4509 ist ein Hygiene-Eintrag. · In diff: yes (Kommentar)
+  - scripts/device-sign-in.sh:21 — Problem: Der Kommentar nennt `src/app/login/page.tsx` als Ort des Passwortfelds. Seit dem Diff steht es in `src/app/login/LoginForm.tsx`. Halb umgestellt, nur im Kommentar: Der Selektor `input[type="password"][autocomplete="current-password"]` trifft unverändert. · Trigger: der Nächste, der den Selektor nachschlägt. · Fix: Pfad im Kommentar ändern. · Owner: Lead teilt zu (die Datei steht in keiner Zeile der Team-Karte) · Class: h — nur ein Kommentar. · In diff: no (outside the list)
+Class closed: n/a
+
+Evidence:
+- **Liste des Plans, Route** (`route.ts` bei 65cc036): Es gibt drei Ausgänge. Nur `"ok"` lässt die Cookies stehen, und dann hat auth-js sie selbst entfernt (`GoTrueClient.js:3289-3315`, 2.108.1: Fehler außer 401/403/404 und `AuthSessionMissingError` → `{ error }` ohne `_removeSession`, sonst `_removeSession` und `{ error: null }`). Fehler, Wurf und Frist löschen über `zuLoeschendeCookies`. Bei `[]` meldet die Route `ok: true, nurGeraet: true` ohne Löschen, das ist richtig, denn es gibt kein Anmelde-Cookie. `null` ergibt `{ ok: false }` 502. `ok: true` mit einem verbliebenen Anmelde-Cookie fand ich auf keinem Weg.
+- **Spätes Ende von `signOut()`** (gelesen in next 14.2.35, nicht gemessen):
+  - `app-route/module.js:258-293`: Nach `await handler(...)` läuft ohne weiteres `await` `appendMutableCookies` und baut eine neue `Response` mit kopierten Kopfzeilen.
+  - `requestContext` hat kein `res` (`:171-176`), also kein `onUpdateCookies` (`request-async-storage-wrapper.js:61-65, 90`; `request-cookies.js:98-115`). Ein späteres `cookieStore.set` von auth-js ändert nur den Speicher im Arbeitsspeicher, wirft nichts und erreicht das Gerät nie.
+  - Die Frist löst in ihrem eigenen Zeitgeber-Takt aus. Die Kette race → `abmelden` → `POST` → `appendMutableCookies` läuft in der Mikrotask-Abarbeitung dieses Takts. `lauf` kann nur über eigenes I/O oder eigene Zeitgeber weiterlaufen, also in einem anderen Takt. Darum sehe ich kein Fenster, in dem ein Schreiben von `signOut()` zwischen das Löschen der Route und den Bau der Antwort fällt.
+  - Ein spätes, erfolgreiches `signOut()` beendet höchstens die Sitzung auf dem Server, das ist erwünscht.
+  - Ein später Wurf geht in den eigenen `catch` von `lauf`. Ohne ihn hätte `Promise.race` die Ablehnung schon abonniert, auch dann gäbe es kein `unhandledRejection`.
+  - `createServerClient` (`server.ts:19-27`) fängt Fehler von `set` ab.
+- **`cookies().set` gegen die Middleware** (gelesen, Node-Server von `next dev`/`next start`):
+  - `router-server.js:258-260` setzt die Kopfzeilen der Middleware, ihre `set-cookie` eingeschlossen, mit `res.setHeader`, bevor die Route läuft.
+  - `send-response.js:27-31` hängt die `set-cookie` der Route mit `appendHeader` dahinter. Das Löschen der Route steht also nach dem Setzen der Middleware, und bei gleichem Namen mit `Path=/` ohne `Domain` gewinnt im Browser das spätere.
+  - Innerhalb der Route ersetzt `appendMutableCookies` (`request-cookies.js:70-89`) gleichnamige Einträge, zuletzt mit dem Löschen der Route.
+  - `@edge-runtime/cookies/index.js:37` schreibt `Max-Age=0` auch für 0. `LOESCH_ANGABEN` hat kein `domain`, das passt zu den Angaben der Middleware (`supabaseResponse.cookies.set(name, value, options)` mit den Angaben von ssr).
+  - Vercel habe ich nicht gelesen, der Punkt ist im Plan schon offen.
+- **„Schlüssel unbekannt“ (`null`)**:
+  - Unerreichbar. `createClient()` steht außerhalb von `lauf` (`route.ts:88`) und wirft für genau die Eingaben, für die die Regel `null` gibt: `createServerClient.js:9` bei fehlender URL, `validateSupabaseUrl` (`supabase-js/dist/index.cjs:993-1001`) mit demselben Trimmen, `^https?://` und `new URL` mit Schrägstrich am Ende. Das zusätzliche `host === ""` der Regel tritt bei http(s) nicht ein, weil `new URL` vorher wirft.
+  - Beide lesen dasselbe `process.env.NEXT_PUBLIC_SUPABASE_URL`. Ergebnis wäre 500 auf beiden Wegen, wie vor dem Diff, wo `createClient()` ebenfalls außerhalb des `try` stand.
+  - Der Zweig 502 / `/login` ohne Hinweis ist in Produktion toter Code und nur im Test mit ersetztem `createClient` erreichbar. Wäre er erreichbar, entspräche er genau dem alten Verhalten bei Fehler: Formular 303 `/login` ohne Hinweis, Cookie bleibt.
+- **Anmeldeseite**:
+  - `vergleich-form.mjs` (Scratch) vergleicht `entwicklung:src/app/login/page.tsx` mit `LoginForm.tsx` ohne Einrückung: Importe 4/4, Logik 24/24, Formular 44/44 Zeilen gleich, erste Zeile `"use client";`.
+  - Außerhalb des Formulars sind Rahmen, Logo, Überschrift und Fußzeilen wörtlich gleich, neu ist nur der Hinweis davor.
+  - `scripts/ui/sitzung.mjs:40-46` und `device-sign-in.sh` hängen an `/login` und am Passwortfeld, beide unverändert.
+  - `test-heute-berlin.mjs:410` nennt weiter `login/page.tsx` für `getFullYear()`, das dort geblieben ist.
+  - Nebenbei: Die Jahreszahl war vorher bei statisch vorgerendertem `/login` die des Builds, jetzt ist es die des Servers zur Anfrage. Keine Verschlechterung.
+- **Ablauf** (`ablauf.ts`): Gelöscht wird nur bei `"ja"` oder `"nurGeraet"`, das heißt 2xx und `ok === true`. `nurGeraet` zählt nur als genau `true` mit `ok: true`. Die Gegenproben dazu wurden im Grundlauf alle rot.
+- **Umgestellte Erwartungen**: Die sechs Punkte des Frontend-Berichts sind einzeln gegen den Diff gelesen. Die alten Gegenproben haben gleichwertigen Ersatz bekommen.
+  - Schwächer geworden ist nur der gemischte `Accept`-Fall (Befund 3).
+  - Die Summe „signOut() lief in jedem Fall: 7“ ist durch „lief genau einmal“ je Ausfall ersetzt. Ein Formularweg ohne `signOut()` fällt über die Ausfall-Fälle des Formulars auf (Ziel `/login?abgemeldet=geraet`).
+  - `test-entwurf-verdrahtung.mjs` R4: `braucht` liest Code ohne Kommentare. Eine fehlende Textstelle einer Gegenprobe ist dort FAIL, und jede neue Zeile hat ihre Gegenprobe.
+- **Eigene Gegenproben** auf einer Kopie (`…/critical/kopie`, rsync ohne `node_modules`, `.git`, `.next`; `node_modules` verlinkt). Jede lief einzeln mit `node scripts/test-entwurf-ablauf.mjs` in der Kopie:
+  - Grundlauf: `GRUEN test-entwurf-ablauf: 441/441`.
+  - M1 `alsJson` nur bei genau `application/json`: Exit 0, `GRUEN 441/441`, dazu „route: immer JSON“ und „route: nie JSON“ → „rot wie gewollt: Ausnahme“ (veraltet, Befunde 2 und 3). Ausgabe in `m1.txt`.
+  - M2 Route setzt 100 ms nach der Antwort die Anmelde-Cookies neu: Exit 1, einzige FAIL `Route – …und die Route setzt danach nichts mehr: ist 2, soll 1`. Die Prüfung hat also Zähne gegen ein spätes Schreiben der Route. Ausgabe in `m2.txt`.
+  - M3 Löschen nur auf dem JSON-Weg: Exit 1, 4 FAIL, darunter `Route – Fehler von signOut(), Formular: das Anmelde-Cookie wird geloescht, das andere bleibt: ist [], soll ["sb-127-auth-token"]`. Ausgabe in `m3.txt`.
+  - Nach jeder Gegenprobe ist die Kopie zurückgesetzt: `diff` zwischen Worktree und Kopie von `route.ts` ist leer.
+- **Läufe im Worktree**:
+  - `node scripts/check.mjs entwurf` → `Typen … ok`, `GRUEN – tsc und 2 Testskripte (172.8 s)`.
+  - `node scripts/check.mjs geraet-abmelden` → `GRUEN – tsc und 1 Testskripte (24.4 s)`.
+- **Repo unberührt**: `git diff --exit-code` ohne Ausgabe, Exit 0. `git status --untracked-files=all` meldet `On branch review/ath-6h2-r1 / nothing to commit, working tree clean`. `git rev-parse HEAD` ergibt `65cc036376f3f0412f3fe37a6d479b77ded4109c`.
+- **Datenschutz**: Route, Regel und Seite sehen nur Cookie-Namen und die Adresse des Dienstes, nie Werte. Kein Log, kein Gesundheitswert. Der Hinweis ist ein fester Satz, nichts aus der Adresse wird übernommen (Test mit Gegenprobe). Die bleibende Sitzung auf dem Server ist im Plan als Grenze benannt. Keine weitere Sorge.
+
+Not checked:
+- Reihenfolge der `Set-Cookie` auf Vercel (Middleware am Rand, Funktion getrennt) und `Max-Age=0` in Safari am iPhone. Beides ist im Plan offen, und von hier aus ist es nicht prüfbar.
+- Der Fall „Middleware erneuert, danach scheitert das Abmelden“ im Browser. Ich habe nur den Code gelesen: Die Middleware schreibt die neuen Namen in `request.cookies`, die Route sieht sie in `getAll()`.
+- `test-geraet-abmelden.mjs` (Backend) habe ich nicht mutiert, nur laufen lassen.
+- Ladezeit: `/login` lädt keine Daten, `zaehle.mjs` lief nicht.
+- Alles außerhalb der Liste nur im Vorbeigehen.
+- Der Befund zu `mergeMiddlewareCookies` ist gelesen und nicht mit einer laufenden App bestätigt.
+
+Blocked tool calls:
+- `git archive --format=tar -o <scratch>/alt.tar entwicklung scripts src …` (um den alten Test gegen M1 laufen zu lassen) → der `critical_readonly`-Wächter („writing command run inside the project“) → nicht wiederholt und nicht umgangen. Für den alten Stand habe ich nur den Diff gelesen, also dass der alte Test den gemischten `Accept`-Fall enthielt. Wie der alte Test auf M1 reagiert hätte, ist nicht gemessen.
+- Sonst keine Ablehnung.
+
+Leftovers (Scratch, vom Lead zu übernehmen oder zu verwerfen): `/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-6h2-r1/critical/kopie/` (Kopie, zurückgesetzt), `vergleich-form.mjs`, `m1.txt`, `m2.txt`, `m3.txt`. Nichts läuft mehr.

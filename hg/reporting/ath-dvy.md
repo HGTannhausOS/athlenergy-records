@@ -7,12 +7,14 @@ Plan: hg/implementation_plan/ath-dvy.md — „Gesamt“ ist das Mittel der vier
 ### Dispatched
 - critical 1 (Plan, mit ath-za8o): ctx_7abb30a4977c, claude-opus-5-5 high, 29.12.2026, worktree ath-za8o-plan-r1 → concerns, 5 h, alle eingearbeitet
 - backend 1: Abschnitt „Backend“ · dispatch ctx_ba51090df658 · worktree ath-dvy-gesamt-mittel → fertig, Commit d65e1d9
-- frontend 1: ein Satz, ein Kommentar → wartet auf einen freien Platz
+- frontend 1: ein Satz, ein Kommentar · dispatch ctx_541b8896ac2e → fertig, Commit 1bd1e6c
+- critical 1 (Diff, 1bd1e6c): dispatch ctx_e88880b3952f · worktree ath-dvy-r1 → läuft
 
 ### Cross-agent adjustments
 - backend 1 fand eine falsche Zahl in der Planprüfung (50,9 % statt 26,8 % als untere Grenze der Simulation). Lead: Plan berichtigt; der Befund gilt weiter.
 
 ### Blocked tool calls
+- frontend 1: none → Audit-Log gelesen (40546cbc): keine Ablehnung, kein secret_hits
 - backend 1: none → Audit-Log gelesen (eed1249a): keine Ablehnung, kein secret_hits
 - critical 1 (Plan): none → Audit-Log gelesen (a4574345): keine Ablehnung, kein secret_hits
 
@@ -116,4 +118,28 @@ Questions raised:
 - Datenschutz: Die Abfrage liest jetzt eine Gesundheitsspalte weniger (`total`). RLS und Leserechte sind nicht berührt (Dienst-Client wie vorher). Keine weiteren Bedenken.
 
 Blockers: none
+Blocked tool calls: none
+
+## Frontend report — ath-dvy (Durchgang 1)
+Did:
+- `src/components/cycle/CycleWellnessMatrix.tsx`, Unterzeile der Karte: Satz ergänzt: „Gesamt = Mittel der vier Werte.“ (hinter „… grün = besser.“).
+- Kommentar an `tintColor`: der Text aus Backend 1 übernommen, wörtlich und ungekürzt (Schwelle 0,5 Skalenpunkte als Konvention, Summe färbte bei 0,125 je Frage, R3-Hinweis, Verweis ath-pz7.35, Fehlalarmspannen mit dem Wort „Simuliert“ bei den Zahlen). Keine Änderung an Logik, Farben, Schwelle oder Aussehen. Nur diese eine Datei geändert.
+
+Why:
+- Plan `### Frontend`: Beschriftung ergänzen, Kommentar nach Backend, sonst nichts. Die Tabelle zeigt jetzt das Mittel (1–7); die Unterzeile sagt, wie „Gesamt“ entsteht, sonst wirkt es neben den Einzelwerten wie ein fünfter Wert derselben Art.
+- Die Spannen im Kommentar habe ich gegengerechnet, weil sie eine Zusage sind: critical's Skript `.../ath-za8o-plan-r1/critical/nullkader-dvy.mjs` (festes Saatkorn) noch einmal laufen lassen, Min/Max über die 12 Zeilen: Einzelfrage 0,0–22,1 %, Gesamt (Mittel) 0,0–10,1 %, Gesamt (Summe) 8,0–65,5 %. Stimmt mit dem Kommentar. Es bleibt eine Simulation (Annahmen im Kommentar genannt), nicht an echten Daten gemessen.
+
+Evidence:
+- `npx tsc --noEmit`: keine Ausgabe, Exit 0.
+- `npx next build`: Exit 0, „Compiled successfully“, 72/72 Seiten. Warnungen nur die bekannten (supabase-js Edge-Runtime `process.version`, Browserslist). First Load JS: `/training/zyklus` 4,84 kB / 103 kB, `/physio/akte/[playerId]` und `/admin/akte/[playerId]` je 166 B / 219 kB. Die Änderung ist ein Satz Text, keine neue Abhängigkeit; ein Vorher-Wert zum Vergleichen liegt mir nicht vor (kein Build vor der Änderung gelaufen).
+- `node scripts/check.mjs zyklus-wellness`: GRUEN – tsc und 1 Testskripte (4,9 s).
+- `node scripts/check.mjs design`: GRUEN – tsc und 2 Testskripte (4,9 s) (Ratsche `test-design.mjs` steigt nicht: keine neue `text-[…]`-Größe, keine neue Klasse).
+- `node scripts/check.mjs statistik`: GRUEN – tsc und 1 Testskripte (3,2 s).
+- Einbaustellen gelesen (grep `CycleWellnessMatrix`): `src/app/training/zyklus/page.tsx:165` (Athletin, Handy), `src/app/physio/akte/[playerId]/page.tsx:97` und `src/app/admin/akte/[playerId]/page.tsx:99` (Betreuer, iPad quer). Die Unterzeile ist ein `<p className="text-xs text-gray-500">` im normalen Fluss der `card`; alle drei Stellen setzen die Karte als Block in eine vertikale `space-y`-Spalte, ohne `truncate`, `whitespace-nowrap`, feste Höhe oder Flex-Zeile um die Unterzeile. Der längere Text bricht also um und schneidet nichts ab. Das ist Lesen, kein Blick am Gerät: ob es auf 375 px gut aussieht (jetzt etwa vier statt drei Zeilen, Schätzung, nicht gemessen), prüft die device-Runde Schritt 1 und 2.
+- Nicht gelaufen: volles `node scripts/check.mjs` (laut Brief), `next lint` (keine Konfiguration im Repo, bewusst nicht eingerichtet), device, Browser.
+
+Questions raised: none
+
+Blockers: none
+
 Blocked tool calls: none
