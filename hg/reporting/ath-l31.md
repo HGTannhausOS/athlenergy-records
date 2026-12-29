@@ -5,7 +5,7 @@
 - critical 2 (Plan, neue Fassung): ctx_000c8270cd1a, claude-opus-5-5 high, 29.12.2026
 - storage 1: Abschnitt „Storage“, Migration 0170, dazu die Fahrplan-Zeile · dispatch ctx_830b54adda42 · worktree ath-l31-freunde-gesperrt (vorher auf 3d33d0f vorgespult) → fertig, Commit fca63c2
 - frontend 1: Vergleichsseite · dispatch ctx_e0b7a82de0b5 · dieselbe Worktree → fertig
-- backend 1 (nicht im Plan): Entscheidung der Seite als geprüfte Regel → wartet auf einen freien Platz
+- backend 1 (nicht im Plan): Entscheidung der Seite als geprüfte Regel · dispatch ctx_4600a808e91d → läuft
 
 ### Cross-agent adjustments
 - frontend 1 zeigte per Mutation, dass keine Kontrolle die Entscheidung der Seite prüft. Lead: Die Entscheidung wird eine reine Funktion mit Test (backend 1), weil eine Textprüfung den Fall „Fehler ist nicht nein“ nicht ausführt.
