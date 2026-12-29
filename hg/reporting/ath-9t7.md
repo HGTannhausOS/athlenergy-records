@@ -1,0 +1,243 @@
+# Report — ath-9t7
+
+## Task: ath-9t7
+Bead: ath-9t7 · Branch: task/ath-9t7-akte-nicht-freigegeben
+Plan: hg/implementation_plan/ath-9t7.md — Akte sagt „nicht freigegeben“ statt „keine Einträge“. Review depth: standard.
+
+### Dispatched
+- backend 1: Abschnitt „Backend“ · dispatch ctx_dfa9faa83c40 · worktree ath-9t7-akte-nicht-freigegeben → fertig, Lader mit drei Zuständen, 45 Prüfungen; tsc nur in CycleDetailCard rot (erwartet)
+- frontend 1: Abschnitt „Frontend“ (CycleDetailCard) · dispatch ctx_e08fc4b14e48 · worktree ath-9t7-akte-nicht-freigegeben → fertig, Karte mit drei Zuständen, tsc und next build grün
+- critical 1 (Diff, 0b2eaa0): dispatch ctx_a27af64df66e · worktree ath-9t7-r1 → concerns, 5 h, keiner Klasse a belegt
+- backend 2: Befunde 1, 2, 4, 5 → wartet auf einen freien Platz
+
+### Cross-agent adjustments
+- Lead: Zweig vor dem Bau von 21c8475 auf 3d33d0f (entwicklung mit ath-jmw3) vorgespult, er hatte keine eigenen Commits.
+- backend 1 fragte: Verhütung ebenfalls nach „nicht freigegeben“ und „nichts gespeichert“ trennen? Lead: nein, nach Plan. Das brächte Betreuern eine Karte, die sie heute nicht sehen, ohne Bezug zum gemeldeten Fehler; `not_visible` bleibt ohne Aussage.
+- Lead zu Befund 2: `contraceptive_use = null` heißt in der Karte „keine Angabe“ statt „Nein“ (sichtbare Änderung, HG am 29.12. angesagt). Zu Befund 3: Ist die Verhütung nicht lesbar und sind die Tage nicht freigegeben, steht nur der neutrale Satz.
+
+### Blocked tool calls
+- critical 1 (Diff): none → Audit-Log gelesen (6fc5da47): keine Ablehnung, kein secret_hits
+- frontend 1: none → Audit-Log gelesen (c1840967): keine Ablehnung, kein secret_hits. Eine Rückfrage (`rm` der eigenen Vorschauseite, nie committet) hat HG im Terminal erlaubt.
+- backend 1: none → Audit-Log gelesen (f6e1b0ef): keine Ablehnung, kein secret_hits
+
+### Review
+- Diff r1 (0b2eaa0): concerns, 5 h (Bericht unten). Alle in der Aufgabe behoben.
+
+### Findings routed
+
+### Autopilot decisions
+not under autopilot
+
+### CI
+
+### Documentation
+
+### Specialist reports
+
+## Backend report — ath-9t7
+
+Did:
+- `src/lib/cycleFlagsServer.ts`, nur `getStaffCycleDetail` und die Typen dazu (`getStaffCycleFlag`, `getEligibleCycleStaff` unberührt, siehe `git diff -U0`):
+  - Erste Runde, ein `Promise.all`: `supabase.rpc("cycle_can_see", { p_player: playerId, p_category: "detail" })`, die Tage (`cycle_checkins`, 60 Tage) und die Verhütung (`cycle_settings`). Vorher liefen Tage und Verhütung nacheinander. Gelesen wird über die Sitzung des Betreuers, kein Dienstzugang.
+  - Zweite Runde (nur wenn die Regel ja sagt und Tage da sind): Symptome und Mengen über `selectIn(…, ["id"])`, eigene Symptome wie bisher über `.from().eq()`.
+  - Jede Abfrage läuft durch `antwort()` (Fehlerantwort oder Wurf → Fehler) bzw. `oderNull()` (Wurf aus `selectIn` → `null`). Ins Protokoll geht nur `console.error("Zyklus-Akte nicht lesbar:", <tabelle>, <code>)`. Der Code wird wie in `lib/akteProtokoll` gesäubert, es gibt keine Kennung und keine Fehlermeldung.
+  - Entscheidungsreihenfolge für die Tage: Regel mit Fehler oder ohne booleschen Wert → `unreadable`. Regel `false` → `not_granted`, Zeilen werden verworfen, auch wenn welche kamen. Regel `true` und Tage mit Fehler → `unreadable`. Keine Zeilen → `granted` mit `[]`. Fehler bei Symptomen, eigenen Symptomen oder Mengen → `unreadable`: nicht „ohne Symptome“, nicht „ohne Menge“, nicht „Eigenes Symptom“ statt des Namens.
+  - `null` (Karte fehlt) genau dann, wenn `days.status === "not_granted"` und `contraceptive.status === "not_visible"`.
+- Neu: `scripts/test-zyklus-akte.mjs`, 45 Prüfungen. Davon sind 33 Fälle gegen den echten Lader (A Freigabe × Einträge, B Fehler je Abfrage als Fehlerantwort und als Wurf, C Regel nein trotz Zeilen, D Regelaufruf, eine Runde, 1 037 Symptome, E Protokoll) und 12 Gegenproben (F).
+- `scripts/ladezeit/budget.json`: nur `/admin/akte/[playerId]` und `/physio/akte/[playerId]`, jeweils Abfragen 36 → 37 und ohne Riegel 27 → 25, Runden 3 → 3. `summe` und `stand` habe ich nicht angefasst, weil der Auftrag nur die zwei Zeilen erlaubt; `test-ladezeit.mjs` prüft `summe` nicht. Damit ist `summe` jetzt um +2 Abfragen und −4 ohne Riegel veraltet.
+
+**Für frontend: der Ergebnistyp (exportiert aus `@/lib/cycleFlagsServer`)**
+
+```ts
+export type CycleDetailDays =
+  | { status: "granted"; days: CycleDetailDay[] }
+  | { status: "not_granted" }
+  | { status: "unreadable" };
+
+export type CycleDetailContraceptive =
+  | { status: "visible"; use: boolean; type: string | null }
+  | { status: "not_visible" }
+  | { status: "unreadable" };
+
+export interface CycleDetail {
+  days: CycleDetailDays;
+  contraceptive: CycleDetailContraceptive;
+}
+// getStaffCycleDetail(supabase, playerId): Promise<CycleDetail | null>
+// CycleDetailDay ist unverändert.
+```
+
+- Tage, Feld `detail.days.status`:
+  - „nicht freigegeben“ = `"not_granted"`
+  - „freigegeben, leer“ = `"granted"` mit `detail.days.days.length === 0`
+  - „nicht lesbar“ = `"unreadable"`
+- Verhütung, Feld `detail.contraceptive.status`:
+  - sichtbar = `"visible"` (mit `use`, `type`)
+  - „nicht lesbar“ = `"unreadable"`
+  - `"not_visible"` = keine Zeile. „Nicht freigegeben“ und „freigegeben, aber nichts gespeichert“ sind **hier nicht zu unterscheiden**. Der Plan fragt die Regel nur für `detail`. Ohne Zeile bleibt die Verhütungszeile weg wie heute; der Zustand sagt nichts aus. Siehe Questions raised.
+- `null`: weder Tage freigegeben noch eine Verhütungsangabe sichtbar, und nichts ist gescheitert. Die Karte fehlt wie heute.
+- Kombinationen, die eine Karte ergeben, die es heute nicht gab:
+  - Detail freigegeben, keine Einträge, keine Verhütung: `{granted [], not_visible}`. Der Plan sieht das vor („Sichtbare Folge“).
+  - Ein Lesefehler bei einem Betreuer ganz ohne Freigabe, zum Beispiel `{not_granted, unreadable}` oder `{unreadable, not_visible}`. Die Karte meldet dann den Fehler. Sie verrät nichts über Einträge, erscheint aber auch bei jemandem, der sonst keine Karte sähe.
+
+Why:
+- Das ist die eine Regel (0141: Freigabe **und** zuständig), dieselbe wie in den Zeilenregeln. Sie wird gefragt, nicht nachgebaut (Satz 1). „Nein“ hat Vorrang vor den Zeilen, damit eine gerade geänderte Freigabe nichts durchreicht.
+- Wenn die Regel nein sagt, wird `not_granted` gemeldet, auch wenn die Tage-Abfrage gleichzeitig einen Fehler hatte. Die Aussage stammt aus der Regel, nicht aus den Zeilen. Der Fehler wird trotzdem protokolliert.
+- Fehler in der zweiten Runde machen die ganzen Tage `unreadable` statt Teilfelder zu markieren. Ein Tag ohne seine Symptome sähe aus wie ein Tag ohne Symptome (Leerwert als Messwert), und die Karte braucht so nur drei Zustände.
+- Den Feldnamen `days` bzw. `contraceptive` habe ich mit neuem Typ beibehalten. So wird jeder alte Leser rot (`tsc`), statt still das Falsche zu lesen (halb umgestellt).
+
+Evidence:
+- `node scripts/test-zyklus-akte.mjs` → `OK – 45 Pruefungen gruen (davon 12 Gegenproben)`.
+  - Jede Gegenprobe ersetzt genau eine Stelle im Quelltext (genau einmal, sonst ROT) und verlangt, dass die **genannte** Prüfung rot wird, nicht irgendeine. Gegenproben: Fehler der Tage, der Verhütung, der Symptome und der eigenen Symptome verschluckt; Regel nicht gefragt; falsche Kategorie; Regel umgekehrt; Zeilen trotz „nein“; Regelfehler als „nicht freigegeben“; Regel vor den anderen abgewartet (zwei Runden); Symptome ohne Blättern; Kennung ins Protokoll.
+  - Die Attrappe beantwortet ohne `range` höchstens 1 000 Zeilen, spielt die Zeilenregeln je Kategorie nach und wirft bei unbekannter Tabelle oder Methode.
+- Derselbe Test gegen den Lader von HEAD (3d33d0f), per Kopie im Scratch-Ordner (`gegen-vorher.mjs`) → `ROT – 41 von 45 Pruefungen`, `EXIT 1`, jede Prüfung mit Namen. Unter anderem A5 (nur Verhütung) → `{}` statt `not_granted`, B „tage wurf“ → `{"wurf":"fetch failed"}`, D3 → `null` statt 1037. Grün blieben A1, A2, A9 und E3: Verhalten, das schon vorher stimmte (keine Karte, kein Protokoll).
+- `node scripts/check.mjs zyklus` (test-zyklus-akte, test-zyklus-freigabe, test-zyklus-zuruecknehmen-vorher, test-zyklusflaggen): 4 Skripte grün, `tsc` ROT, siehe unten.
+- Die Skripte, die `cycleFlagsServer` nennen: `node scripts/check.mjs zuruecknehmen` (2 Skripte), `node scripts/check.mjs briefing` (2 Skripte), `node scripts/check.mjs konto-der-seite` (1 Skript). Alle grün, nur `tsc` ist ROT.
+- `node scripts/check.mjs ladezeit`: vor der Änderung GRUEN. Danach zunächst `FAIL /admin/akte/[playerId]: ohneRiegel 25, Budget 27 – besser` (ebenso physio); nach dem Nachziehen der zwei Zeilen grün, nur `tsc` ist ROT.
+  - Die Abfragezahl stammt aus `zaehle.mjs` (`analysiereSeite`, Skript `akte-zaehlen.mjs` im Scratch-Ordner): beide Seiten `{"runden":3,"abfragen":37,"ohneRiegel":25}`.
+  - Ohne Riegel bleiben in diesem Lader die Tage (`cycle_checkins`; `unique (player_id, entry_date)` in 0085, also bei Einträgen bis heute höchstens 61 Zeilen) und die eigenen Symptome.
+- `npx tsc --noEmit` → ROT, **nur** in `src/components/cycle/CycleDetailCard.tsx`, wie der Auftrag es vorsieht. Datei nicht angefasst, Typ nicht gelockert. Die genauen Fehler:
+  ```
+  src/components/cycle/CycleDetailCard.tsx(23,33): error TS2339: Property 'use' does not exist on type 'CycleDetailContraceptive'.
+    Property 'use' does not exist on type '{ status: "not_visible"; }'.
+  src/components/cycle/CycleDetailCard.tsx(25,38): error TS2339: Property 'type' does not exist on type 'CycleDetailContraceptive'.
+    Property 'type' does not exist on type '{ status: "not_visible"; }'.
+  src/components/cycle/CycleDetailCard.tsx(26,67): error TS2339: Property 'type' does not exist on type 'CycleDetailContraceptive'.
+    Property 'type' does not exist on type '{ status: "not_visible"; }'.
+  src/components/cycle/CycleDetailCard.tsx(33,20): error TS2339: Property 'length' does not exist on type 'CycleDetailDays'.
+    Property 'length' does not exist on type '{ status: "granted"; days: CycleDetailDay[]; }'.
+  src/components/cycle/CycleDetailCard.tsx(39,24): error TS2339: Property 'map' does not exist on type 'CycleDetailDays'.
+    Property 'map' does not exist on type '{ status: "granted"; days: CycleDetailDay[]; }'.
+  src/components/cycle/CycleDetailCard.tsx(39,29): error TS7006: Parameter 'd' implicitly has an 'any' type.
+  src/components/cycle/CycleDetailCard.tsx(65,36): error TS7006: Parameter 'sy' implicitly has an 'any' type.
+  src/components/cycle/CycleDetailCard.tsx(65,40): error TS7006: Parameter 'i' implicitly has an 'any' type.
+  ```
+  Keine Fehler in `src/app/physio/akte/[playerId]/page.tsx`, in `src/app/admin/akte/[playerId]/page.tsx` oder sonst irgendwo. Die Seiten reichen `cycleDetail` nur weiter und prüfen auf `null`.
+- Alle Leser und Aufrufer, per grep: `getStaffCycleDetail` nur in den beiden Akten-Seiten; `CycleDetail` nur in `CycleDetailCard.tsx`. Die vier Testskripte, die `@/lib/cycleFlagsServer` ersetzen, ersetzen nur `getStaffCycleFlag` bzw. `getEligibleCycleStaff`.
+- Mit Node gerechnet: 17 × 61 = 1037 (16 × 61 = 976, also unter der Grenze) und die Menge im Test 6 × 2 + 3 × 1 = 15 ml.
+- Nicht gelaufen, wie der Auftrag sagt: der volle `check.mjs`, `next build`, Datenbank, Stack, App. Ob die echte und die lokale Datenbank `cycle_can_see` an `authenticated` herausgeben und die Zeilenregeln so greifen, sieht die Attrappe nicht. Das misst device (Schritte 1 bis 3), dazu die Abfrage in `docs/grosses-update.md`.
+
+Questions raised:
+- Verhütung mit drei Zuständen (Brief: „für die Verhütungsangabe“) → nicht gefragt, nach Plan gebaut. Der Plan fragt die Regel nur für `detail`. Deshalb kann der Lader bei der Verhütung „nicht freigegeben“ und „freigegeben, nichts gespeichert“ nicht unterscheiden (`not_visible`). Sollen beide getrennt werden: eine zweite Abfrage `cycle_can_see(playerId, 'contraceptive')` im selben `Promise.all` (0 Runden mehr, +1 Abfrage je Akten-Seite). Folge: Ein Betreuer mit Verhütungs-Freigabe ohne gespeicherte Angabe und ohne Detail-Freigabe sähe dann eine Karte („nicht freigegeben“ plus „keine Angabe“), die er heute nicht sieht. Das wäre eine sichtbare Änderung über den Plan hinaus, deshalb gehört die Entscheidung dem Lead bzw. HG.
+- Gesundheitsdaten (zur Kenntnis für critical): Es kommt nichts heraus, was der Betreuer vorher nicht sah. Die Tage werden bei „nein“ sogar verworfen, obwohl die Zeilenregeln sie durchließen. Neu ist nur die Karte mit „nicht lesbar“ bei einem Lesefehler, auch für jemanden ganz ohne Freigabe; sie nennt keinen Wert und sagt nicht, ob Einträge existieren. Das Protokoll enthält nur Tabellenname und Code.
+- Die eigenen Symptome (`cycle_custom_symptoms`) bleiben ohne Riegel, weil der Plan nur Symptome und Mengen nennt. Höchstens 1 000 eigene Symptome je Athletin, sonst still abgeschnitten (geschätzt unkritisch, ungeprüft). Kandidat für den Hygiene-Ledger (h, S), nicht angelegt.
+
+Blockers: none
+
+Blocked tool calls: none. Hinweis: `git show HEAD:… --output=<datei>` schrieb eine leere Datei und gab den Inhalt auf stdout aus. Das war keine Sperre; danach habe ich die alte Fassung im Scratch-Skript per `execFileSync("git", ["show", …])` gelesen.
+
+Zurückgelassen:
+- Scratch-Ordner: `gegen-vorher.mjs`, `test-gegen-vorher.mjs`, `cycleFlagsServer-vorher.ts`, `akte-zaehlen.mjs`.
+- Im System-Temp-Ordner: die Gegenproben-Dateien des Tests (`zyklus-akte-*`), wie bei `test-briefing-load.mjs`.
+- Im Worktree nur die drei Dateien des Auftrags (`git status`: `M scripts/ladezeit/budget.json`, `M src/lib/cycleFlagsServer.ts`, `?? scripts/test-zyklus-akte.mjs`).
+
+## Frontend report — ath-9t7
+
+Did:
+- Nur `src/components/cycle/CycleDetailCard.tsx` geändert (`git status`: ein Eintrag, `M`). Die beiden Akten-Seiten blieben unberührt: der Typ ändert sich für sie nicht, sie reichen `cycleDetail` nur weiter und prüfen auf `null`. `src/lib/**` nicht angefasst, Typ nicht gelockert.
+- Die Karte liest jetzt `detail.days.status` und `detail.contraceptive.status` und sagt jeden Zustand ausdrücklich:
+  - Tage `not_granted`: „Zyklustage sind für dich nicht freigegeben.“
+  - Tage `granted`, leer: „Keine Einträge in den letzten 60 Tagen.“ (wie heute)
+  - Tage `granted`, mit Einträgen: die Liste, unverändert im Aussehen.
+  - Tage `unreadable`: „Zyklusdaten konnten gerade nicht geladen werden.“
+  - Verhütung `visible`: Zeile „Kontrazeptiva: Ja/Nein …“ wie heute.
+  - Verhütung `not_visible`: keine Zeile, wie heute.
+  - Verhütung `unreadable`: „Die Verhütungsangabe konnte gerade nicht geladen werden.“ (nie weglassen, nie „Nein“).
+  - Beides `unreadable`: nur der eine Satz „Zyklusdaten konnten gerade nicht geladen werden.“, die Verhütungszeile entfällt.
+- Plakette „freigegeben“: im Kopf nur, wenn `days.status === "granted"`. Sonst steht sie rechts in der Verhütungszeile, und nur, wenn die Verhütung `visible` ist. Bei `unreadable` steht sie nirgends, weil die Karte dann nichts über eine Freigabe weiß.
+- Keine neue Farbe, keine neue `text-[…]`-Größe, keine neue Klasse: die Sätze nutzen `text-sm text-gray-500` (wie der Leersatz heute) und `text-xs text-gray-400` (wie die Verhütungszeile heute). „Nicht lesbar“ ist neutral gehalten, weil es kein Urteil der App ist (Farbbedeutungen, Abschnitt 4).
+- Der Kommentar über der Komponente nennt den Vorfall (ath-9t7, Leerwert als Messwert), statt dass die Karte „nur bei Freigabe gerendert“ behauptet.
+
+Why:
+- Plan, Abschnitt Frontend: drei Zustände statt einer leeren Liste; die Plakette darf dem Satz darunter nicht widersprechen. Vorher stand „freigegeben“ im Kopf auch dann, wenn nur die Verhütung freigegeben war, und darunter „Keine Einträge“.
+- Entscheidungen des Leads seit dem Plan umgesetzt: `not_visible` sagt nichts, `unreadable` wird genannt, Plakette nur bei freigegebenen Tagen sonst bei der Verhütungszeile, bei beidem nicht lesbar ein Satz.
+- Fall „Tage nicht freigegeben, Verhütung nicht lesbar“ (backend nennt ihn als Karte für jemanden ohne Freigabe): beide Sätze stehen untereinander, der Fehler wird gesagt, der Satz „nicht freigegeben“ verrät nichts über Einträge.
+- Die Texte gehören in die Komponente, nicht nach `lib/`: es ist Beschriftung, keine prüfbare Regel. Die Regel, welcher Zustand gilt, liegt im Lader und ist dort getestet.
+
+Evidence:
+- `npx tsc --noEmit` → ohne Ausgabe, Exit 0 (vorher rot, nur in `CycleDetailCard`).
+- `node scripts/check.mjs zyklus` → `Typen … ok`, `Tests (4) … ····`, `GRUEN – tsc und 4 Testskripte (22.5 s)`.
+- `npx next build` → `✓ Compiled successfully`, `Generating static pages (72/72)`, Exit 0. Warnung (Edge-Runtime/`process.version` aus supabase-js in der Middleware) und Browserslist-Hinweis waren schon vorher da und haben nichts mit dieser Änderung zu tun (nicht verglichen, ungeprüft). Routen: `/physio/akte/[playerId]` 166 B / First Load JS 219 kB, `/admin/akte/[playerId]` 165 B / 219 kB. Einen Stand davor habe ich nicht gemessen, also kein Vorher/Nachher.
+- Der volle `check.mjs` lief nicht (Auftrag).
+- Eigener Blick, `scripts/stack-env.sh npm run dev -- -p 3113`, Chromium (Playwright) mit 1180×820, hell. Gesehen habe ich alle Zustände der Karte, aber **nicht in den echten Akten-Seiten**: `.lokal/konten.json` gibt es in diesem Worktree nicht (`ls .lokal` → „No such file“), also keine Anmeldung. Stattdessen habe ich in meiner Kopie eine Wegwerf-Seite unter `src/app/einwilligung/zz-vorschau/` gebaut (der Pfad ist ohne Anmeldung erreichbar) und die Karte dort mit erfundenen Werten in acht Kombinationen gerendert. Seite wieder gelöscht (`git status`: nur `CycleDetailCard.tsx`). Es wurde kein Wert aus einer Datenbank gelesen und nichts verändert.
+  - gesehen (Text und Screenshot):
+    1. Tage `not_granted` + Verhütung sichtbar: Kopf ohne Plakette; „Kontrazeptiva: Ja“ mit Plakette rechts; darunter „Zyklustage sind für dich nicht freigegeben.“
+    2. Tage mit einem Eintrag + Verhütung „Nein“: Plakette im Kopf, Liste wie bisher.
+    3. Tage leer, Verhütung `not_visible`: Plakette im Kopf, „Keine Einträge in den letzten 60 Tagen.“
+    4. Tage `unreadable`, Verhütung `not_visible`: nur der Satz „Zyklusdaten konnten gerade nicht geladen werden.“, keine Plakette.
+    5. beides `unreadable`: nur dieser eine Satz.
+    6. Tage `not_granted`, Verhütung `unreadable`: Verhütungssatz und „nicht freigegeben“ untereinander, keine Plakette.
+    7. Tage `unreadable`, Verhütung sichtbar: Plakette bei der Verhütungszeile, darunter der Fehlersatz.
+    8. Tage leer, Verhütung `unreadable`: Plakette im Kopf, Verhütungssatz, „Keine Einträge“.
+  - „nicht lesbar“ also **mit Wegwerf-Werten gesehen, nicht mit erzwungenem Fehler im Lader**: ich habe den Lader nicht manipuliert (er gehört backend, und ohne Anmeldung wäre die Akten-Seite nicht erreichbar gewesen). Dass der Lader in dem Fall wirklich `unreadable` liefert, belegt `scripts/test-zyklus-akte.mjs` (backend 1), nicht mein Blick.
+  - nur gelesen, nicht gesehen: die echten Seiten `/physio/akte/[playerId]` und `/admin/akte/[playerId]` mit echtem Lader; ob die lokale Datenbank `cycle_can_see` herausgibt; Handy, Desktop, dunkles Bild; die Zustände mit den Startdaten A bis D (Device-Pass, Schritte 1 bis 5).
+  - Nur eine Fensterklasse (weit, iPad quer) und nur das helle Bild angesehen. Tippflächen gibt es in der Karte nicht (nichts ist tippbar).
+- Mutation: keine. Es gibt keinen Komponententest (die Testskripte kompilieren kein JSX, `athlenergy` hat keine Komponentensuite). Die Zustandsfälle der Karte sind damit **nur durch den Blick und `tsc` abgedeckt**: `tsc` fängt einen vergessenen Zustand nur dort, wo ein Feld gelesen wird, nicht ein falscher Satz. Das ist bewusst offen; es fängt device (Schritte 1 bis 4).
+
+Questions raised:
+- none. Gesundheitsdaten: Die Karte zeigt keinen Wert, den der Lader nicht schon liefert. Der Satz „nicht freigegeben“ verrät nicht, ob Einträge existieren. Der Fall 6/7 (Karte erscheint wegen eines Lesefehlers auch ohne Freigabe) kommt aus dem Lader, siehe backend 1.
+- Für den Device-Pass: Der Satz „… für dich nicht freigegeben“ spricht den Betreuer an, nach Plan wörtlich übernommen.
+- Für den Device-Pass: `.lokal/konten.json` fehlt im Worktree; der Lead schreibt sie vor dem Pass mit `scripts/stack-env.sh node scripts/lokal-aufsetzen.mjs`.
+
+Blockers: none
+
+Blocked tool calls: none. Hinweis: Ich habe die Datei `.lokal/konten.json` des Hauptordners nicht gelesen (nur `ls` auf den Ordner, der Dateiname erschien in der Liste). Der Stack lief (`scripts/stack-status.sh`), ich habe ihn weder gestoppt noch geschrieben.
+
+Zurückgelassen:
+- Worktree: nur `M src/components/cycle/CycleDetailCard.tsx`. `npx next build` hat `.next/` neu geschrieben (ignoriert, nicht von mir zu entfernen).
+- Dev-Server auf 3113 gestoppt (`lsof -i :3113` leer).
+- Scratch-Ordner: `blick.mjs`, `vorschau.png`, dieser Bericht. Das Bild zeigt nur erfundene Werte.
+
+## Critical review — ath-9t7
+Reviewing: diff at 0b2eaa0 (`git diff entwicklung...task/ath-9t7-akte-nicht-freigegeben`), depth standard, round 1
+Verdict: concerns
+
+Kurz: Der Lader hält, was der Plan verlangt. Keine Kombination macht aus „nicht freigegeben“ oder einem Fehler ein „keine Einträge“, und kein Zustand verrät, ob Einträge existieren. Kein Befund der Klasse a ist belegt. Offen sind drei Dinge: eine Prüfung im Test fehlt, die der Plan als Entscheidung festlegt (Reihenfolge); `contraceptive_use = null` erscheint weiter als „Nein“; und ein Wortlaut in den Fehlerzuständen für Betreuer ohne Freigabe.
+
+Findings:
+  - scripts/test-zyklus-akte.mjs:292 (fehlender Fall) — Problem: Die Reihenfolge „Regel sagt nein“ vor „Tage nicht lesbar“ (cycleFlagsServer.ts:269–271) hält keine Prüfung. Meine Mutante M5 vertauscht die beiden Zeilen, und der Test bleibt grün (exit 0, nichts rot in A bis E, keine F-Zeile). Es gibt keinen Fall „Regel false + Fehler bei `cycle_checkins`“. · Trigger: Ein Betreuer ohne Detail-Freigabe, dazu ein Lesefehler bei den Tagen. Mit der Mutante erschiene eine Karte „Zyklusdaten konnten gerade nicht geladen werden.“, wo heute keine Karte steht (oder bei „nur Verhütung“ der Satz „nicht freigegeben“). · Fix: zwei B-Fälle, `sz("keine", true, { fehler: { cycle_checkins: "fehler" } })` → `null` und `sz("verhuetung", true, { fehler: { cycle_checkins: "fehler" } })` → `{ tage: "not_granted", verhuetung: "visible" }`, dazu eine Gegenprobe „Tage-Fehler vor Regel-nein“. · Owner: backend · Class: h — es geht um die Robustheit des Tests: Der Code ist heute richtig, nur hält ihn nichts fest. · In diff: yes
+  - src/lib/cycleFlagsServer.ts:245 — Problem: `contraceptive_use` ist `null`, solange die Einrichtung offen ist (0085:17). `Boolean(null)` macht daraus `use: false`, und die Karte schreibt „Kontrazeptiva: Nein“. Das ist ein Leerwert als Messwert (Satz 2). Die Zeile hat der Diff neu geschrieben und dabei sogar den Typ auf `boolean | null` gesetzt, die Umwandlung aber behalten. Vor dem Diff war es genauso (alte Zeile `use: Boolean((cfg as …).contraceptive_use)`), der Fehler ist also nicht neu. Kein Test prüft `null`: Meine Mutante M12 (`null` → `true`) bleibt grün. · Trigger: eine Zeile in `cycle_settings` mit `contraceptive_use is null`, dazu eine Freigabe `contraceptive` an einen zuständigen Betreuer. Wie so eine Zeile entsteht: `setVbgExportConsent(true)` macht ein Upsert ohne `contraceptive_use` (actions.ts:209), auf `main` jeder VBG-Schalter (`upsert vbg_export_ok`); `setCycleAccess` verlangt keine Einrichtung (actions.ts:72–106). Über die Oberfläche geht das auf `entwicklung` nicht: Freigaben und VBG-Schalter erscheinen erst nach der Einrichtung (zyklus/page.tsx:141), und seit ath-jmw3 prüft `kontoId` das Konto. Erreichbar ist es über einen direkten Aufruf der Server-Aktion durch die Athletin selbst. Auf `main` (vor ath-jmw3) ist es außerdem über eine alte Seite eines anderen Kontos auf demselben Gerät erreichbar, mit zwei Klicks (VBG und Verhütungs-Freigabe). · Ob es in der echten Datenbank solche Zeilen gibt: Vermutung, ich kann sie nicht prüfen. Diese Abfrage bestätigt oder widerlegt sie: `select count(*) as null_mit_freigabe from public.cycle_settings s where s.contraceptive_use is null and exists (select 1 from public.cycle_access_grants g where g.player_id = s.player_id and g.category = 'contraceptive');` · Fix (S): `null` nicht zu `false` machen. Entweder `use: boolean | null` mit dem Kartentext „Kontrazeptiva: keine Angabe“ (sichtbare Änderung, vorher ansagen), oder `null` als `not_visible` behandeln (die Zeile entfällt, sagt aber nichts). Dazu ein A-Fall mit `contraceptive_use: null`. · Owner: backend (Lader und Test), frontend (Text, falls „keine Angabe“) · Class: h — der Fehler bestand schon vorher und ist über die Oberfläche von `entwicklung` nicht erreichbar; **a**, falls die Abfrage oben mehr als 0 ergibt (dann sieht ein Betreuer heute einen falschen Wert) · In diff: yes (die Zeile ist neu geschrieben; der Fix ist klein und gehört nach der Regel für Funde im eigenen Diff in diese Aufgabe)
+  - src/components/cycle/CycleDetailCard.tsx:50–60 mit cycleFlagsServer.ts:261–263 — Problem: Die Zustände 4 bis 7 erscheinen bei einem Lesefehler auch für Betreuer ganz ohne Freigabe. Sie erscheinen auch für Admins und auf der Akte **männlicher** Athleten, denn beide Seiten rufen den Lader für jede Akte auf, ohne Geschlechtsprüfung (physio/akte/[playerId]/page.tsx:41, admin/akte/[playerId]/page.tsx:42). Ein Leck ist das nicht: Jeder dieser Fehler hängt weder an der Freigabe noch an den Daten (Regel, Tage und Verhütung laufen immer, die zweite Runde nur bei „ja“ und Einträgen). Der Betreuer erfährt also nichts über Freigabe, Einträge oder Zyklusnutzung. Zustand 6 (`not_granted` + Verhütung `unreadable`) behauptet aber etwas, das nicht stimmt: „Die Verhütungsangabe konnte gerade nicht geladen werden.“ unterstellt, es gebe für diesen Betreuer eine Verhütungsangabe, und „Zyklustage sind für dich nicht freigegeben.“ steht dann auch bei einem männlichen Athleten. Vorher fehlte die Karte in diesen Fällen. · Trigger: ein vorübergehender Fehler bei `cycle_settings` oder `cycle_can_see`, Akte eines beliebigen Athleten, Betreuer ohne Freigabe. · Fix: Ist die Verhütung `unreadable` und sind die Tage nicht `granted`, nur den neutralen Satz „Zyklusdaten konnten gerade nicht geladen werden.“ zeigen, ohne „nicht freigegeben“. Oder bewusst so lassen und die Entscheidung im Bericht festhalten. · Owner: frontend · Class: h — es geht um den Wortlaut in einem Fehlerzustand; kein falscher Gesundheitswert und kein Leck · In diff: yes
+  - src/lib/cycleFlagsServer.ts:175–180 — Problem: `oderNull` schreibt bei jedem Fehler aus `selectIn` den Code „Wurf“ ins Protokoll, auch bei einer Fehlerantwort der Datenbank. `selectIn` wirft mit Tabelle und Meldung, ohne Code. Ein `42501` bei den Symptomen ist im Protokoll so nicht von einem Netzfehler zu unterscheiden. Außerdem prüft kein Test, dass ein Regelfehler protokolliert wird: Meine Mutante M10 streicht `zyklusFehler("cycle_can_see", …)` (Zeile 253), und der Test bleibt grün. · Trigger: eine Fehlerantwort bei `cycle_checkin_symptoms` oder `cycle_bleeding_items`, oder ein Regelfehler. · Fix: einen E-Fall „Regel-Fehler: Zeile `cycle_can_see XX000`“ ergänzen; den Code in `oderNull` als „Fehler“ statt „Wurf“ benennen oder den Code aus `selectIn` durchreichen. · Owner: backend · Class: h — betrifft nur, wie gut sich ein Fehler diagnostizieren lässt · In diff: yes
+  - scripts/ladezeit/budget.json (outside the list) — Problem: `summe` ist jetzt um +2 Abfragen und −4 ohne Riegel veraltet (backend hat das selbst genannt; mit 2 × (+1) und 2 × (−2) nachgerechnet). `test-ladezeit.mjs` prüft `summe` nicht, eine Prüfung ohne Zähne für diesen Wert. · Fix: `summe` nachziehen oder aus der Datei nehmen. · Owner: backend · Class: h — eine Zahl in einer Datei ohne Leser im Test · In diff: no (die Zeile selbst ist nicht geändert)
+
+Class closed: n/a
+
+Evidence:
+- `getStaffCycleDetail` (cycleFlagsServer.ts:203–387) gegen den Plan gelesen. Die Entscheidungsreihenfolge: Regelfehler oder Antwort ohne Wahrheitswert → `unreadable` (Zeile 258–266). Regel `false` → `not_granted`, die Zeilen werden verworfen (269). Regel `true` und Fehler bei den Tagen oder kein Array → `unreadable` (270). Keine Zeilen → `granted []` (281). Fehler in der zweiten Runde → `unreadable` (343). `null` nur bei `not_granted` + `not_visible` (261–263). Daraus folgt: „keine Einträge“ (`granted []`) entsteht nur, wenn die Regel `true` sagt **und** die Tage ohne Fehler als leere Liste kommen. Weder „nein“ noch ein Fehler führen dahin. Neues kommt nicht heraus: Die Tage werden bei „nein“ sogar verworfen. Neu für den Betreuer ist nur der eigene Freigabestand („nicht freigegeben“, bei sichtbarer Verhütung) und „keine Einträge“ ohne Verhütungs-Freigabe, beides im Plan.
+- „nicht freigegeben“: Das ist eine Antwort der Regel allein (0141:51–69), unabhängig von den Zeilen. Der Satz ist bei „nichts eingetragen“ und bei „Einträge da“ derselbe (Test A5/A6, beide grün). Er verrät nichts über Einträge, und „nicht zuständig“ und „keine Freigabe“ ergeben beide `false`.
+- Die Regel ist auf einer Datenbank nicht aufrufbar: Die RPC liefert einen Fehler (fehlendes Recht oder PGRST202) → `unreadable`. Bei fehlendem Recht scheitert auch das Lesen von `cycle_settings`, weil die Policy `cycle_settings_staff_read` (0086:86–88) dieselbe Funktion ruft → Zustand 5, „Zyklusdaten konnten gerade nicht geladen werden.“, auf jeder Akte und für jeden Betreuer, auf Dauer. Das ist richtig, denn es behauptet weder „keine Einträge“ noch „nicht freigegeben“. Vor dem Diff blieb derselbe Zustand still (Fehler verworfen → `null`, Karte weg). Nur das „gerade“ ist bei einem Dauerzustand ungenau (Wortlaut, nicht als Befund geführt). Bei PGRST202 allein (Schema-Cache) kämen die Zeilen über die Zeilenregeln trotzdem an, die Karte sagt dann vorsichtig „nicht geladen“. Device fängt beides (Schritte 1–3), dazu die Abfrage in docs/grosses-update.md.
+- `CycleDetailCard` (Zeile 14–76): Kopf und Text passen in jedem Zustand zusammen. Die Plakette steht im Kopf nur bei `granted`, sonst nur bei sichtbarer Verhütung, bei `unreadable` nirgends. Einziger Einwand: Zustand 6, siehe Befund 3. Keine ASCII-Anführung in deutschen Texten des Diffs (grep auf `„…"` in den hinzugefügten Zeilen: 0 Treffer).
+- Beide Akten-Seiten: derselbe Lader und dieselbe Karte, beide rendern nur `cycleDetail && <CycleDetailCard>` und beide sitzen hinter `notFound()` von `buildAkte`. Die Seiten selbst sind nicht geändert. Gleiche Antwort in physio und admin.
+- `contraceptive_use = null`: Schreiber per grep gesucht (`contraceptive_use` in src, migrations und Seeds). Nur `saveCycleSettings` setzt die Spalte (immer boolean). `setVbgExportConsent(true)` (entwicklung) bzw. jeder VBG-Schalter (`main`, über `git show main:src/app/training/zyklus/actions.ts`) legt eine Zeile ohne die Spalte an. Den Zustand vor dem Diff habe ich im Diff gelesen (alte Zeile identisch).
+- Test: `node scripts/test-zyklus-akte.mjs` im Worktree → `OK – 45 Pruefungen gruen (davon 12 Gegenproben)`. Gezählt: A 10, B 16, C 1, D 3, E 3 = 33, plus 12 = 45. 17 × 61 = 1037 stimmt. `node scripts/check.mjs zyklus` → `GRUEN – tsc und 4 Testskripte (67.2 s)`. `node scripts/check.mjs ladezeit` → `GRUEN – tsc und 1 Testskripte (15.0 s)`.
+- Eigene Mutanten, einzeln nacheinander auf einer Kopie (`rsync` ohne node_modules, .git, .next, .lokal, .env*; node_modules als Link). Runner: `/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-9t7-r1/critical/mutanten.mjs`. Gelesen habe ich jeweils, welche Prüfung in A bis E rot wurde, nicht nur den Exitcode:
+  - M1 `null` auch bei `unreadable` ohne Verhütung → rot: „B nur Detail, regel fehler“, „B nur Detail, 0 Einträge, tage fehler“
+  - M2 Regel ohne Wert als `Boolean` → rot: „B regel ohne Wert“
+  - M3 leer als `not_granted` → rot: A3, A7
+  - M4 Fehler der Mengen verschluckt → rot: „B mengen fehler“, „B mengen wurf“
+  - **M5 Tage-Fehler vor Regel-nein → exit 0, nichts rot (Befund 1)**
+  - M6 Fenster von 60 Tagen entfernt → rot: A4, A8, „B verhuetung fehler/wurf“
+  - M7 Wurf in `antwort` als leere Antwort → rot: „B tage wurf“, „B verhuetung wurf“, „B eigene wurf“
+  - M8 `oderNull` liefert `[]` → rot: „B symptome fehler/wurf“, „B mengen fehler/wurf“
+  - M9 Verhütungsfehler ohne Tage als `null` → rot: „B keine Freigabe, verhuetung fehler“
+  - **M10 Regelfehler nicht protokolliert → exit 0 (Befund 4)**
+  - M11 Fehlermeldung statt Code ins Protokoll → rot: E1
+  - **M12 `contraceptive_use null` → `true` → exit 0, kein Test prüft `null` (Befund 2)**
+  - M13 eigene Symptome mit `.range(0,0)` abgeschnitten → exit 0. Das entspricht dem bekannten h-Hinweis von backend (eigene Symptome ohne Riegel, nicht im Plan), daher kein neuer Befund.
+  - M14 Prüfung `!Array.isArray(checkins.data)` entfernt → exit 1, aber **nichts in A bis E rot**. Rot war nur eine F-Zeile („Ersetzung greift nicht“, weil die Gegenprobe den alten Text sucht). Der Zweig ist von keinem Fall abgedeckt. In der Praxis ist er kaum erreichbar (PostgREST liefert für eine Liste ohne Fehler ein Array), daher kein Befund. Das rote Ergebnis bescheinigt hier aber nicht das Verhalten (conventions C).
+  - Die 12 Gegenproben von backend verlangen jeweils die genannte Prüfung. Gelesen, nicht wiederholt.
+- Repo unberührt: `git diff --exit-code` im Worktree → keine Ausgabe, Exit 0. `git status --untracked-files=all` → „On branch review/ath-9t7-r1, nothing to commit, working tree clean“. HEAD = 0b2eaa0f1d8d05ac5f6f93ff2896bee43ff8087a. Die Quelle in der Kopie habe ich nach jeder Mutante zurückgesetzt (`diff -q` gegen den Worktree: gleich).
+
+Not checked:
+- Die App, die Datenbank und der Stack (Auftrag). Ob die lokale und die echte Datenbank `cycle_can_see` an `authenticated` herausgeben, prüft device mit den Schritten 1–3 und die Abfrage in docs/grosses-update.md.
+- Das Aussehen der Karte; nur der Text ist gelesen (device).
+- `getStaffCycleFlag`, `getEligibleCycleStaff`, die Auswertungen (`insights` an der bloßen Freigabezeile: eigener Befund laut Plan).
+- Der volle `check.mjs` und `next build` (Auftrag; frontend meldet build grün).
+- Statistik: keine Kennzahl im Diff.
+
+Blocked tool calls: none
+
+Zurückgelassen (Scratch, nicht im Repo): `kopie/` (rsync-Kopie mit Link auf node_modules), `mutanten.mjs`, dieser Bericht. Im System-Temp-Ordner die Gegenproben-Dateien, die `test-zyklus-akte.mjs` bei jedem Lauf schreibt (`zyklus-akte-*`; 1 Lauf im Worktree, 14 in der Kopie).
+
+Vorschlag für den Tracker (der Lead schreibt): Befund 2 bekommt nach der Regel einen Fix in der Aufgabe. Sonst ein Befund-Bead `class:h` mit `Files: src/lib/cycleFlagsServer.ts, src/components/cycle/CycleDetailCard.tsx` und der Zählabfrage oben, der auf **a** hochgestuft wird, wenn sie mehr als 0 ergibt.

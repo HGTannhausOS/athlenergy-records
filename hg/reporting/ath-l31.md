@@ -3,6 +3,7 @@
 ### Dispatched
 - critical 1 (erster Entwurf, gemeinsam mit ath-jmw3): siehe hg/reporting/ath-jmw3.md
 - critical 2 (Plan, neue Fassung): ctx_000c8270cd1a, claude-opus-5-5 high, 29.12.2026
+- storage 1: Abschnitt „Storage“, Migration 0170, dazu die Fahrplan-Zeile · dispatch ctx_830b54adda42 · worktree ath-l31-freunde-gesperrt (vorher auf 3d33d0f vorgespult) → läuft
 
 ### critical 2 (Plan)
 

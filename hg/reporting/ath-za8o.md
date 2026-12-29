@@ -6,11 +6,13 @@ Plan: hg/implementation_plan/ath-za8o.md — Morgen-Check lehnt bei fremdem Kont
 
 ### Dispatched
 - critical 1 (Plan, mit ath-dvy): ctx_7abb30a4977c, claude-opus-5-5 high, 29.12.2026, worktree ath-za8o-plan-r1 → concerns, 5 h, alle eingearbeitet
+- backend 1: Abschnitt „Backend“ · dispatch ctx_fdb987040374 · worktree ath-za8o-morgen-check-konto → fertig, 622 Prüfungen
 
 ### Cross-agent adjustments
 
 ### Blocked tool calls
 - critical 1 (Plan): none → Audit-Log gelesen (a4574345): keine Ablehnung, kein secret_hits
+- backend 1: none → Audit-Log gelesen (158ed260): keine Ablehnung, kein secret_hits
 
 ### Review
 Plan r1: concerns, 5 h, eingearbeitet (Bericht unten).
@@ -47,4 +49,56 @@ Evidence:
   - Kontrollen je Abnahme: „schreiben nichts (Test)“ fängt der erweiterte Test, wenn Befund 3 umgesetzt ist. „(Browser)“ kann es erst mit Befund 1. „Antworten bleiben stehen“ zeigt device Schritt 1. „Nach dem Neuladen keine Antwort des alten Kontos“ ist mit Schritt 4 richtig, sagt aber nichts über `key` (Befund 2). „Mit richtigem Konto wie vorher“ zeigt Schritt 5 und der Testfall mit richtiger Kennung.
   - Nichts ausgeführt außer `grep`, `sed`, `bd show`. Kein Test, keine Mutation. Geschrieben nur diese Datei in den Scratch.
 Not checked: `next build`, `tsc`, `check.mjs` (Plan-Review, Maschine belegt); das Aussehen der Absage im Blatt auf dem iPhone (device); ob Safari im Hintergrund das Speicher-Ereignis bekommt; `docs/fehlerarchiv.md` zeilenweise (nur die Familie „halb umgestellt“ über die Aufrufersuche).
+Blocked tool calls: none
+
+## Backend report — ath-za8o
+Did:
+- `src/app/training/wellness/tages-actions.ts`: `saveTagescheckin(kontoId, input)`. Direkt nach `requireUser()` steht `if (!kontoDerSeitePasst(kontoId, me.id)) return { ok: false, message: ANDERES_KONTO_SATZ };`, vor Rolle, Schalter (`verfahrenSperre`) und den Eingabeprüfungen. Geschrieben wird weiter nur mit `me.id` (`checkinSchreiben(s, me.id, …)`). Import der Regel, ein Kommentarblock zum Warum.
+- `src/app/training/hrv/actions.ts`: `saveHrv(kontoId, input)`, derselbe Vergleich an derselben Stelle, Upsert weiter mit `me.id`.
+- `src/app/training/zyklus/actions.ts`: `addCustomSymptom(kontoId, label)`: `requireUser()`, Vergleich, dann `zyklusFreigeschaltet(me)` („Nicht verfügbar.“). `requireFemalePlayer` ist gelöscht, es gab keinen Aufrufer mehr (grep). Den Kopfkommentar habe ich nachgezogen: vier Aktionen statt drei, der Satz „addCustomSymptom vergleicht NICHT … offener Befund ath-za8o“ ist weg, dazu der Grund, warum kein Helfer die Sitzung holt.
+- `src/lib/auth/kontoDerSeite.ts`: nur Kommentare. Neue Aufrufer, Morgen-Check als Anlass, Verweis auf ath-0ntu für die übrigen Seiten. Am `ANDERES_KONTO_SATZ` steht jetzt die Grenze aus dem Plan (Kontowechsel zwischen HRV und Nachspeichern der Tageswerte). Code und Satz sind unverändert.
+- `scripts/test-konto-der-seite.mjs`:
+  - Die Attrappe führt jetzt eine Welt mit allen Tabellen, für beide Konten vorbelegt: `wellness_entries`, `hrv_entries`, `cycle_checkins`, `cycle_checkin_symptoms`, `cycle_bleeding_items`, `cycle_custom_symptoms` (c1-3), dazu die bisherigen drei und `monitoring_config`. Neue Zeilen bekommen eine Kennung (`neu-<n>`), damit `.select("id").single()` nach Upsert und Insert eine Antwort hat.
+  - „beide Konten unverändert“ vergleicht jetzt die ganze Welt, vorher drei Tabellen. „ANDERE unverändert“ bei richtiger Kennung vergleicht alle Zeilen von ANDERE über alle Tabellen. Vorher waren es Anzahl der Freigaben und Einstellungen.
+  - Der Schalter ist nicht ersetzt, er läuft echt gegen die Attrappe. Sein Lesen zählt also als Tabelle und Client. Bei richtiger Kennung wird zusätzlich geprüft, dass er gelesen hat.
+  - Neue Fälle: `addCustomSymptom` neu und Duplikat (das Duplikat liest nur), `saveTagescheckin` ohne und mit Zyklus (zwei Symptome, davon ein eigenes, und ein Mengenposten), `saveHrv`. Bei eigener Kennung und falscher Rolle erwartet jeder Fall die Antwort seiner Aktion („Nur Athleten können einen Check-in abgeben.“ bzw. „… HRV-Werte erfassen.“ bzw. „Nicht verfügbar.“).
+  - Teil C: Exporte je Datei (zyklus, tages, hrv), dazu „jeder Export hat einen Fall“. Teil D: Import der Regel und kein eigener Vergleich, auch für `tages-actions.ts` und `hrv/actions.ts`.
+  - Teil G, je neue Aktion: „Regel nicht gerufen“, „Kennung aus der Eingabe“, „erst nach dem ersten Schreiben“. Den Anker für `saveTagescheckin` habe ich nach c1-3 gesetzt: `const r = await schreibAktion(…); <Vergleich>; return r;`. Für `saveTagescheckin` und `saveHrv` kommt „Vergleich nach dem Schalter“ dazu. R1, R2 und R4 tragen je eine Erwartung an einer neuen Aktion.
+
+Why:
+- Die Regel gibt es schon. Ich rufe sie auf und baue keine zweite. Der Vergleich steht sichtbar in jeder Aktion, damit das Testskript ihn je Aufrufstelle verderben kann, wie in ath-jmw3.
+- Der Vergleich kommt vor den Schalter, weil `verfahrenSperre` schon `monitoring_config` liest, über den Admin-Client. Ohne den echten Schalter in der Attrappe hätte diese Reihenfolge keine Kontrolle (c1-3, Punkt 2).
+- `requireFemalePlayer` ist gelöscht statt umgebaut. Ein Helfer, der die Sitzung holt und prüft, lädt dazu ein, den Vergleich hinter ihm zu vergessen. Der Plan sagt „entfällt, wenn niemand sie mehr ruft“.
+- Anders als in ath-jmw3 vergleicht der Schnappschuss die ganze Welt. So kann „erst nach dem ersten Schreiben“ an der Prüfung rot werden, für die die Gegenprobe gebaut ist (c1-3, Punkt 1). Der Lauf unten zeigt das.
+
+Evidence:
+- `node scripts/test-konto-der-seite.mjs` → `OK – 622 Pruefungen gruen`, Exitcode 0.
+- `ZEIGE=1 node scripts/test-konto-der-seite.mjs`: Jede Gegenprobe wird rot, und zwar an den Prüfungen, die sie nennt (der Lauf prüft jede genannte Prüfung einzeln; grün heißt, alle wurden rot). Aus der Ausgabe:
+  - „S saveTagescheckin: Vergleich nach dem Schalter“ wird rot (24) nur an „… keine Tabelle angefasst, kein Client, keine Zuständigen gefragt“, nicht an „unverändert“. So war es gemeint: Gelesen ist dann schon, geschrieben noch nicht. „S saveHrv“ ebenso (12).
+  - „N Check-in ohne/mit Zyklus: nach dem Schreiben“ (je 64), „N HRV“ (22) und „N Eigenes Symptom“ (44) werden rot an „<Fall> fremde Kennung: beide Konten unverändert“.
+  - „Z … Regel nicht gerufen“ für addCustomSymptom (64), saveTagescheckin (84) und saveHrv (42). „Z … Kennung aus der Eingabe“ für dieselben drei (28, 28, 14).
+  - Beim Duplikat ohne Regel bleibt die Welt unverändert, nur gelesen wurde. Der Test erwartet dort rot an „kein Zugriff“ und an der Absage, nicht an „unverändert“.
+- `node scripts/check.mjs konto-der-seite` → `ROT – 1 von 2 Pruefungen fehlgeschlagen`. Typen ROT, Testskript grün.
+- `npx tsc --noEmit`, die vollständige Liste, genau diese drei Fehler und keine anderswo:
+  - `src/components/training/check/MorgenCheck.tsx(199,5): error TS2554: Expected 2 arguments, but got 1.` (saveTagescheckin)
+  - `src/components/training/check/MorgenCheck.tsx(228,25): error TS2554: Expected 2 arguments, but got 1.` (saveHrv)
+  - `src/components/training/CycleFields.tsx(112,23): error TS2554: Expected 2 arguments, but got 1.` (addCustomSymptom)
+  Beide Dateien habe ich nicht angefasst und keine Signatur gelockert (Brief).
+- Weitere Skripte, die meine Dateien lesen, einzeln:
+  - `node scripts/test-zuruecknehmen.mjs` → `OK – 287 Pruefungen gruen`
+  - `node scripts/test-zyklus-zuruecknehmen-vorher.mjs` → `OK – 50 Pruefungen gruen (echte Aktionsdatei)`
+  - `node scripts/test-schreibpruefung.mjs` → `OK – 49 Pruefungen gruen (611 Dateien, 1888 Funktionen; 49 Aktionsdateien, 0 Ausnahmen).`
+  - `node scripts/test-actionguard.mjs` → `OK – 109 Pruefungen gruen`
+  - Die Zeilen „Server-Action … fehlgeschlagen“ in diesen Läufen sind Protokollausgaben der Tests selbst. Exitcode jeweils 0.
+- Aufrufer, mechanisch gesucht (`grep` über `src` und `scripts`): `saveTagescheckin` nur `MorgenCheck.tsx:24,199`; `saveHrv` nur `MorgenCheck.tsx:25,228` (dazu ein Kommentar in `hrv/page.tsx:7`); `addCustomSymptom` nur `CycleFields.tsx:13,112`. `requireFemalePlayer` hatte keinen weiteren Aufrufer. Skripte, die die Dateien laden: test-konto-der-seite, test-zuruecknehmen und test-zyklus-zuruecknehmen-vorher (zyklus); test-schreibpruefung und test-actionguard durchsuchen alle Aktionsdateien. Alle oben grün. `angriffe.mjs` nennt `zyklus/actions.ts` nur im Kommentar (`:2033`, die Zeilenangabe darin war schon vorher veraltet, das ist nicht von hier).
+- Nicht gelaufen (Brief): das ganze `check.mjs`, `next build`, Datenbank, Stack, App. Das Testskript prüft die Aktionen. Ob die Oberfläche die Kennung mitgibt und bei anderem Konto neu beginnt (`key`), prüft es nicht.
+
+Für frontend, die drei Signaturen und ihre Absage:
+- `saveTagescheckin(kontoId: string, input: { wellness: TagesWellness; zyklus: TagesZyklus | null }): Promise<SaveResult>`, `SaveResult = { ok: boolean; message: string }` (aus `tages-actions.ts`).
+- `saveHrv(kontoId: string, input: HrvInput): Promise<SaveResult>`, `SaveResult = { ok: boolean; message: string }` (aus `hrv/actions.ts`).
+- `addCustomSymptom(kontoId: string, label: string): Promise<{ ok: boolean; message: string; id?: string; label?: string }>`.
+- Bei fremdem, fehlendem oder leerem `kontoId` antworten alle drei mit `{ ok: false, message: "Inzwischen ist ein anderes Konto angemeldet, nichts wurde geändert." }`, dem Wert von `ANDERES_KONTO_SATZ` aus `@/lib/auth/kontoDerSeite`. `addCustomSymptom` gibt dann weder `id` noch `label` zurück. Die Absage wirft nicht, sie kommt vor jedem Zugriff und ohne `revalidatePath`. Die Seite liest also nicht neu. Ohne Sitzung leitet `requireUser()` wie bisher um, bevor verglichen wird.
+
+Questions raised: none. Beobachtung ohne Befund: `addCustomSymptom` ruft `label.trim()` ungeprüft. Ein Wert, der über HTTP kein Text ist, wirft, und `CycleFields` fängt den Wurf nicht. Das war vorher schon so, der Plan lässt es unberührt (Context, ath-qlq). Ich habe nichts daran geändert.
+Blockers: none
 Blocked tool calls: none
