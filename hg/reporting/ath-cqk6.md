@@ -11,11 +11,14 @@ Plan: hg/implementation_plan/ath-cqk6.md — Zyklus-Ampel in Hub und Mannschaft 
 - critical 1 (Diff, 1537deb) · dispatch ctx_1942b8c5dfdd · Worktree ath-cqk6-r1 → concerns, 2 h im Test, 1 h und 1 a außerhalb
 - backend 2: Befunde 1 und 2 (nur Testskript) · dispatch ctx_456e939fb6d5 → fertig, 422 Prüfungen, Commit 1f3a879
 - critical 2 (Diff 1537deb...1f3a879), Worktree ath-cqk6-r1 · dispatch ctx_5f83c124deb8 → pass, 1 h
+- docs 1 · dispatch ctx_caf90f91bd4f → fertig, Commit 0286bcd
+- device 1 (Port 3118) → wartet
 
 ### Cross-agent adjustments
 - none
 
 ### Blocked tool calls
+- docs 1: none → Audit-Log gelesen (0761c7f2): keine Ablehnung, kein secret_hits
 - critical 2 (Diff): none → Audit-Log gelesen (8411a6be): keine Ablehnung, kein secret_hits
 - backend 2: none → Audit-Log gelesen (fc716328): keine Ablehnung, kein secret_hits
 - critical 1 (Diff): none → Audit-Log gelesen (d09dd71f): keine Ablehnung, kein secret_hits
@@ -40,6 +43,7 @@ not under autopilot
 offen (GitHub-Läufe gesperrt, ath-ruq)
 
 ### Documentation
+Commit 0286bcd; der Lead hat das Diff gelesen. Nach dem Gerätetest zwei Sätze anpassen (`aenderungen.md`, `grosses-update.md`).
 offen
 
 ### Specialist reports
@@ -303,3 +307,41 @@ Evidence:
 Not checked: Ich habe keine App, keinen Stack und keine Datenbank benutzt. Der volle `check.mjs` lief nicht (Vorgabe). Quelltext unter `src/` hat sich seit Runde 1 nicht geändert (der Diff betrifft nur den Test), deshalb habe ich ihn nicht erneut geprüft. Die Befunde 3 und 4 aus Runde 1 (ath-dwww, ath-9i8e) liegen nicht bei mir. Die Namensfolge nach Sprache (`localeCompare` ohne Locale) habe ich nicht neu geprüft.
 
 Blocked tool calls: none. Übrig sind nur meine Dateien im Scratch: `mutanten-2.mjs`, `mutanten-2-ergebnis.md`, `mut2/`, `tmp2/`. In `tmp2/` liegen die Gegenproben-Kopien, die der Test während der Mutantenläufe anlegt. Der Lauf über `check.mjs` hat wie bisher einen Ordner `hub-ampel-*` im System-Temp-Ordner angelegt.
+
+## Documentation report — ath-cqk6 (Durchgang 1)
+
+Did:
+- `ARCHITEKTUR.md`, Abschnitt „Zyklus“: Zeile „Die Ampeln eines Kaders holen“ neu geschrieben (`freigegebeneAmpeln`: Union `readable`/`unreadable`, wirft nie, alle Tage in Seiten, Freigaben mit einer Abfrage ohne Werteliste, Dienstzugang erst nach gelesener Freigabe, kein Teil-Ergebnis, Protokoll ohne Meldung, beide Aufrufer, Prüfung, Grenzen). Die von backend angelegte Zeile `lib/hubKachel` (Abschnitt „Welcher Verein ist aktiv?“) gegen den Code geprüft, stimmt; um die Grenzen ergänzt (ath-j3gj, ath-jskm, ath-9i8e).
+- `docs/aenderungen.md`: eine Zeile `task/ath-cqk6-hub-ampel` (sichtbar: Kachel „Nicht alles geladen“, Ring, keine Zahl bei nicht lesbarem Kader, Satz in der Karte „Zyklus“; keine Migration).
+- `docs/fehlerarchiv.md`: eine Zeile, Muster **Leerwert als Messwert** (vorhandener Name). Sie nennt auch die zwei Testlücken aus critical Runde 1 und die offene Achse aus Runde 2.
+- `docs/grosses-update.md`: neuer Abschnitt „ath-cqk6 – … (keine Migration)“ vor „3. Nach dem Update“, nur Code. Diff `3d33d0f...1f3a879` enthält keine Datei unter `supabase/` (`git diff --stat`).
+- Keine weitere Datei unter `docs/**` gefunden, die etwas Falsches sagt: `git grep` nach `freigegebeneAmpeln`, `playerCount`, `HubTeam` in `docs`, `ARCHITEKTUR.md`, `README.md` trifft nur `ARCHITEKTUR.md`.
+
+Why:
+- Zeile `freigegebeneAmpeln`: `src/lib/cycle/freigabeServer.ts` (gelesen bis zum Ende bei 1f3a879) und Berichte backend 1, critical 1/2. Geprüft gegen den Code: `FreigegebeneAmpeln`, `selectAll`/`selectIn`, Schlüsselspalten, Protokollzeile `Zyklus-Ampeln nicht lesbar:`, Nachbedingungen vor der Ampelberechnung (`profs/setts/checkins === null`). Die Namen `freigegebeneAmpeln`, `hubKacheln`, `HubLuecke`, `HubMarkierung`, `hubNichtLesbar` per `grep` im Quelltext bestätigt.
+- Zahlen: 1 000 (PostgREST-Grenze, `ARCHITEKTUR`/Plan), 422 Prüfungen und 11 Gegenproben (backend 2, von critical r2 nachgerechnet), `ohneRiegel` 9 → 5 (backend 1, `test-ladezeit` gemessen), 300 von 300 Kader (backend 1). Nichts selbst neu gemessen außer den unten genannten Testläufen.
+- Keine Aussage über die echte Datenbank als Fakt; die Frage, ob ein Verein heute über 1 000 Blutungstage hat, steht als Vermutung in `fehlerarchiv.md` mit Verweis auf die Zählabfrage im Bead (Wortlaut der Abfrage nicht kopiert; sie steht im Bead ath-cqk6, nicht im Bericht).
+- Benannte Grenzen: Fehlerzustände nur einmal erzwungen von frontend gesehen (iPad-Emulation 1024 breit, nicht 1180×820), Gerätedurchgang steht aus (sein Ergebnis steht nirgends); ath-9i8e, ath-j3gj, ath-jlga, ath-jskm, ath-dwww.
+
+Checks (einzeln, nicht der volle `check.mjs`):
+- `test-belege.mjs` (liest `ARCHITEKTUR.md`): ok, unbelegt 0 von 61.
+- `test-zyklusflaggen.mjs`: OK, 37 Prüfungen.
+- `test-migrations.mjs` (liest `grosses-update.md`): OK, 509 Prüfungen, 169 Migrationen.
+- `test-staff-zuordnung.mjs`: OK, 39 Prüfungen.
+- `test-zugang-gesperrt.mjs`: OK, 197 Prüfungen.
+- `test-hooks.mjs`: ok, 103 Prüfungen.
+- Nicht gelaufen: der volle `check.mjs` (Lead), `next build`.
+
+Left for the lead:
+- Keine Statuswörter markiert. Ich habe weder „CI grün“ noch „abgenommen“ noch das Ergebnis des Gerätedurchgangs geschrieben; in `aenderungen.md` und `grosses-update.md` steht ausdrücklich, dass er noch aussteht und kein GitHub-Lauf lief (ath-ruq). Wenn der Gerätedurchgang gelaufen ist, muss der Lead den Satz „die Prüfung am Gerät steht noch aus“ in `docs/aenderungen.md` (Zeile ath-cqk6) und „nie am Gerät geprüft“ in `docs/grosses-update.md` anpassen.
+- Der Satz zur offenen Achse „`divers`/ohne Angabe“ in `fehlerarchiv.md` (Verweis auf ath-dwww) ist der Stand von critical r2; hat der Lead sie mit ath-dwww behoben, ändern.
+- Tracker-Änderungen, die ich vorschlage (nicht geschrieben): keine neuen Beads.
+
+Task summary (draft for the user):
+Die Zyklus-Ampel im Hub und auf der Mannschaftsseite liest jetzt alle Blutungstage (vorher fehlten ab 1 000 Zeilen still die jüngsten) und sagt, wenn sie etwas nicht lesen konnte. Startseite, Athletiktrainer, iPad quer: Fehlt einer Mannschaft Kader, Pläne oder Zyklus, steht auf ihrer Kachel „Nicht alles geladen“, der Punkt ist ein leerer Ring statt „unauffällig“; eine bekannte Auffälligkeit bleibt gelb; bei nicht lesbarem Kader steht keine Zahl (vorher „0 Athleten“). Mannschaftsseite: Ist der Zyklus nicht lesbar, steht in der Karte „Zyklus“ „Zyklus-Hinweise konnten gerade nicht geladen werden.“ Eine Spielerin mit hormoneller Verhütung bekommt in keinem Fehlerfall eine Ampel. Ohne Lesefehler sieht alles aus wie vorher. Test: `test-hub-ampel.mjs`, 422 Prüfungen, 11 Gegenproben. Keine Migration. Offen: Gerätedurchgang, die Fehlerzustände sah nur frontend einmal erzwungen; ath-9i8e, ath-j3gj, ath-jlga, ath-jskm; kein GitHub-Lauf (gesperrt).
+
+Questions raised:
+- `docs/befunde.md` wurde nicht angefasst: Ich habe keine `B-…`-Zeile gefunden, die dieser Task nach Berichten und Plan abschließt (Plan nennt keine). Falls ein B-Eintrag zu „Ampel schneidet bei 1 000 Zeilen ab“ existiert, hat der Lead die Nummer.
+- Das Hub-Protokollformat „Hub nicht vollstaendig: <Tabelle> Fehler“ habe ich in `grosses-update.md` für HG genannt; es kommt aus `lib/hub.ts` (`hubNichtLesbar`) bei 1f3a879.
+
+Blocked tool calls: none

@@ -9,13 +9,16 @@
 - critical 1 (Diff, 801163e, deep), Worktree ath-l31-r1 · dispatch ctx_114ad76c66be → vom Lead angehalten: Team-Plugin im neuen Kontoprofil nicht geladen (Marketplace-Eintrag v2.0.0-rc.3 statt v2.1.6); Neustart mit geladenem Plugin (Audit-Log geprüft): dispatch ctx_00fcc81744c9 → concerns, 5 h, kein a
 - backend 2: Befund 1 · dispatch ctx_7a2c87479464 → fertig, Commit 72fee88 (vier Gegenproben statt der verlangten zwei, vom Lead angenommen)
 - storage 2: Befunde 2, 3, 4 · dispatch ctx_ceda65a8aa85 → fertig, Commit 703b5f6
-- critical 2 (Diff 801163e...703b5f6, deep), Worktree ath-l31-r1 · dispatch ctx_b4b3832a152e → läuft
+- critical 2 (Diff 801163e...703b5f6, deep), Worktree ath-l31-r1 · dispatch ctx_b4b3832a152e → concerns, 4 h, kein a; keine dritte Runde
+- docs 1 (mit Befund 5 aus Runde 1) · dispatch ctx_6ebbaa3b7dde → läuft
+- device 1 (Port 3114) → wartet
 
 ### Cross-agent adjustments
 - storage 2 fragte zu Befund 3 nach dem Weg. Lead: B, nur ein Kommentar. Nach dem Schema im Repo hat jede Mannschaft einen Verein; der Abbruch braucht eine Datenbank ohne einen einzigen Athleten mit Mannschaft und ändert nichts.
 - frontend 1 zeigte per Mutation, dass keine Kontrolle die Entscheidung der Seite prüft. Lead: Die Entscheidung wird eine reine Funktion mit Test (backend 1), weil eine Textprüfung den Fall „Fehler ist nicht nein“ nicht ausführt.
 
 ### Blocked tool calls
+- critical 2 (Diff): none → Audit-Log gelesen (b71a0673): keine Ablehnung, kein secret_hits
 - storage 2: none → Audit-Log gelesen (ece1d9ce): keine Ablehnung, kein secret_hits
 - backend 2: none → Audit-Log gelesen (70dddede): keine Ablehnung, kein secret_hits
 - critical 1 (Diff): none → Audit-Log gelesen (a7a1f414): keine Ablehnung, kein secret_hits
@@ -25,6 +28,9 @@
 
 ### Review, Stand Diff r1 (801163e, deep)
 concerns, 5 h, kein a. Befund 1 → backend 2; Befunde 2 bis 4 → storage 2; Befund 5 → docs-Durchgang. 0170 ist nach unserem Stand auf der echten Datenbank noch nicht eingespielt und darf sich darum noch ändern (Annahme des Leads, vor dem Einspielen mit 0170-A zu prüfen).
+
+### Review, Stand Diff r2 (703b5f6)
+concerns, 4 h, kein a. Die Korrekturen aus Runde 1 treffen ihre Fälle. Die Reste sind Hygiene und gehen in die Mängelliste, statt eine weitere Runde auszulösen: ath-cxum (Test der Seite, Mutanten N1 und N2), ath-fhxu (Wache in test-migrations, V2, V3, V5, V10).
 
 ### critical 2 (Plan)
 
@@ -386,3 +392,79 @@ Blockers: none
 Blocked tool calls: none. Keine Verweigerung durch Rechte oder Hooks, kein Hinweis auf einen Schlüssel in einer Ausgabe; `angriffe.mjs` habe ich nicht gelesen, nur ausgeführt, die Ausgabe in eine Datei geleitet und auf Verbindungs-URLs gezählt (0). Zwei Aufrufe taten nicht, was ich wollte, ohne Ablehnung: `sed … -o /dev/null` (macOS-sed kennt `-o` nicht) gab die Kopie von `test-migrations.mjs` auf die Konsole aus statt eine Mutante zu schreiben, und `git show HEAD:<0170> --output=…` gab die alte Migration aus statt sie zu schreiben. Beides schrieb nichts; danach habe ich eigene Skripte im Scratch benutzt. psql-Läufe mit `<`-Umleitung und ein Lauf mit `>`-Umleitung, jeweils als ein einzelner Befehl.
 
 Übrig: Im Worktree sind 4 Dateien geändert (`git status`: docs/grosses-update.md, scripts/test-migrations.mjs, 0170-Migration, 0170-Rückweg), nichts committet. Im Scratch: `kopie2/` (Kopie mit MM3-Dateien und den Mutanten `test-migrations-alt.mjs`, `-mut-signatur.mjs`, `-mut-alter.mjs`), `mutante-abschnitt9.mjs`, `pass2/` (`bau-proben.mjs`, Probedateien p1–p5, q1, q2, `angriffe.txt`). Nichts läuft von mir.
+
+## Critical review — ath-l31
+Reviewing: diff `801163e...703b5f6` (Fixes aus Runde 1) at 703b5f62291b637fd72859d532b418c5916ee019 (Worktree ath-l31-r1, Zweig review/ath-l31-r1), depth deep, round 2
+Verdict: concerns
+
+Kurz: Alle vier Fixes treffen den Fall aus Runde 1: MS1 wird rot, MM3 wird rot, der Kommentar zu Befund 3 stimmt, die Abfrage `0170-rueckweg` passt in beiden Ständen. Kein Fix hat etwas kaputtgemacht. Bei beiden Kontrollen ist die Klasse aber nicht geschlossen. Zu Befund 1 überleben zwei Mutanten (ein PostgREST-Alias im Profil-Select, eine Änderung am Freund-Objekt in `entscheidung.ts`). Zu Befund 2 überleben drei eigene Mutanten in Abschnitt 9 (verschachtelter Kommentar, Drop im Rumpf einer Funktion, die nie läuft, Name in Anführungszeichen mit Großbuchstaben), dazu eine im vorhandenen Helfer `nurCode`. Alle h, kein a.
+
+Findings:
+  - `scripts/test-freunde-entscheidung.mjs:267-352` (Prüfung „Name im Sperrfall“) mit `src/app/training/freunde/[friendId]/page.tsx:75` — Problem: Die Prüfung verlangt, dass X nur aus `.nickname`/`.name` des Freundes besteht. Woraus PostgREST diese beiden Felder füllt, liest sie nicht. Mutante N1 (Kopie, ein Ersatz in Z. 75): `.select("id, name, nickname:birthdate, birthdate, gender")`. Damit trägt `friend.nickname` das Geburtsdatum, und der Satz im Sperrfall lautet „Mit <Geburtsdatum> ist gerade kein Vergleich möglich.“ Alle drei Skripte, die die Seite lesen, bleiben grün: `test-freunde-entscheidung` „ok – … Seite 7 Pruefungen, 19 Mutanten rot an der genannten Stelle“, `test-freunde-vergleich` „ok – 83 Pruefungen“, `test-messgeraet` „OK – 75 Pruefungen gruen“. `tsc` sieht es auch nicht: `createServerClient` ist ohne `Database`-Typ (`src/lib/supabase/server.ts:1-11`). Kein Skript liest den Select-String (grep `nickname, birthdate` in `scripts/` → kein Treffer). · Trigger: eine spätere Änderung an der Spaltenliste des Profils. · Fix: In `pruefeSeite` den ersten Argumentstring von `.select` am Aufruf `from:profiles` lesen. Kein Eintrag darf den Alias `name` oder `nickname` tragen (`/^\s*(name|nickname)\s*:/`), und `name` sowie `nickname` müssen als nackte Spalten darin stehen. Dazu N1 als Gegenprobe mit `nurDort`. · Owner: backend · Class: h — Kontrolle stärker machen; heute verlässt nur der Name die Seite (Select gelesen), kein Nutzer erreicht etwas · In diff: yes
+  - `scripts/test-freunde-entscheidung.mjs:57, 117-118, 145` (Teil A) mit `src/lib/freunde/entscheidung.ts:64-66` — Problem: Teil A prüft nur, dass `freund` dasselbe Objekt wie `profil.data` ist (`=== FREUND`, `=== P?.data`), nicht dass das Objekt unverändert ist. Mutante N2 (Kopie, vor Z. 66 eingefügt, Z. 66 selbst unberührt, damit die eingebauten Gegenproben ihr Ziel finden): `const f = freund as Record<string, unknown> | null; if (f != null && regel.data === false) f.nickname = \`${f.name}, geb. ${f.birthdate}, gesperrt\`;`. Damit steht im Sperrfall der Name mit Geburtsdatum und „gesperrt“ im Satz, und die neue Seitenprüfung ist zufrieden, weil die Seite nur `.nickname` liest. Ergebnis: `test-freunde-entscheidung` „ok – … 19 Mutanten rot …“ (Exit 0), `tsc --noEmit` auf der Kopie ohne Ausgabe (Exit 0). Eine erste Fassung, die Z. 66 selbst umschrieb, war nur über „Ziel 0-mal gefunden“ der Gegenproben „Regel ignoriert“ und „Fehler schlaegt nicht alles“ rot, an keiner Prüfung. · Trigger: eine spätere Änderung an `vergleichsEntscheidung`. · Fix: In Teil A nach den Läufen `JSON.stringify(FREUND)` gegen eine Kopie vom Anfang vergleichen, als eigene Prüfung „Profil unverändert“. Das greift unabhängig davon, ob das übersetzte Modul im strict mode läuft; ein `Object.freeze` allein hinge davon ab (ungeprüft). N2 als Gegenprobe der Funktion. · Owner: backend · Class: h — Kontrolle stärker machen; heute ändert die Funktion nichts (gelesen, Z. 64-67) · In diff: yes
+  - `scripts/test-migrations.mjs:1488-1524` (Abschnitt 9, `sperrAenderungen`) — Problem: Die Wache zählt Text, den Postgres nicht ausführt, als Anfassen oder Auflösen, und einen fremden Namen als den Anker. Drei eigene Mutanten auf der Kopie, je als `0171_m_feigenblatt.sql` (`zugang_pruefen` ersetzt, mit `revoke`/`grant` wie 0169) und `0172_m_nur_zugang.sql`:
+      - V2, verschachtelter Kommentar: `/* alt: /* siehe 0170 */ drop function if exists public.konto_gesperrt(uuid); */`. Postgres schachtelt Blockkommentare, die Zeile ist also ganz Kommentar. `nurCode` (`:55`, nicht gierig bis zum ersten `*/`) lässt das Drop als Code stehen. 0172 ersetzt nur `zugang_pruefen`. Ergebnis: Abschnitt 9 grün für 0171 **und** 0172, rot nur „Fahrplan: … steht weder in der Marke …“, „1 von 538“. **Überlebt, und die Wache ist für alle späteren Dateien aufgelöst** (wie MM3).
+      - V3, Drop im Rumpf einer Funktion, die nie läuft: `create or replace function public.aufraeumen_m() … as $$ begin drop function if exists public.konto_gesperrt(uuid); end $$;` mit `grant execute … to service_role`, 0172 wie oben. Ergebnis wie V2: nur „Fahrplan“, „1 von 538“. **Überlebt, Wache aufgelöst.** (Ein `create … konto_gesperrt(uuid)` im Rumpf fängt dagegen die Rumpfprüfung, weil `leseDatei` die innere Anlage nicht findet und der Rumpf dann leer ist. Gelesen, nicht mutiert.)
+      - V5, Name in Anführungszeichen: `create or replace function public."Konto_Gesperrt"(p_konto uuid) …` mit `zugang_abgelaufen(…)` und `active` im Rumpf, `grant execute … to service_role`, 0172 = `select 1;`. Für Postgres ist das eine andere Funktion als `konto_gesperrt`. `nurCodeOhneQuotes` streicht die Anführungszeichen, `sperrAenderungen` schreibt klein, also zählt es als Anfassen des Ankers. Ergebnis: nur „Fahrplan“, „1 von 538“. **Überlebt** für die Datei selbst (Feigenblatt). Es löst nicht auf: Mit 0172 = nur `zugang_pruefen` war 0172 rot. Zudem wird `letzterRumpf` der Rumpf der fremden Funktion, sodass die Rumpfprüfung danach die falsche Funktion liest.
+    · Trigger: eine spätere Migration mit einem dieser Muster neben einer Änderung an `zugang_pruefen`/`zugang_abgelaufen`. · Fix: (1) Blockkommentare mit Tiefenzähler entfernen statt per Regex. (2) Für Anker und Partner in Rümpfen von `create function/procedure` nichts zählen (Dollar-Zitat-Rümpfe aus `leseDatei` ausblenden; `do`-Blöcke weiter zählen, weil sie laufen). (3) Einen Namen in Anführungszeichen mit Großbuchstaben nicht klein schreiben, also nur `"konto_gesperrt"` oder unquotiertes `konto_gesperrt` als Anker zählen. Je ein Selbsttestfall (V2, V3, V5). Und im Kopf unter „WAS SIE NICHT SIEHT“ nennen, was davon bleibt. · Owner: storage · Class: h — Wache stärker machen; braucht eine ungewöhnliche spätere Migration, nichts erreichbar · In diff: yes
+  - `scripts/test-migrations.mjs:53-56` (`nurCode`, von Abschnitt 9 benutzt) — Problem: `nurCode` entfernt `--`-Kommentare **vor** den Zeichenketten. Ein `--` in einer Zeichenkette schneidet deshalb den Rest der Zeile weg, auch echten Code dahinter. Mutante V10: 0171 = `select 'Stand -- 0171' as hinweis; create or replace function public.zugang_pruefen() … $$ begin perform 1; end $$;` auf **einer** Zeile, `revoke`/`grant` darunter; 0172 = `select 1;`. Ergebnis: Abschnitt 9 grün (nur „Fahrplan“, „1 von 538“), obwohl `zugang_pruefen` allein geändert ist. Dieselbe Ausblendung trifft die Abschnitte 2/3 und 5, die `nurCode` ebenfalls nutzen (outside the list, nicht einzeln gemessen). · Trigger: eine Zeichenkette mit `--` vor Code auf derselben Zeile. · Fix: `nurCode` als einen Durchlauf von links schreiben, der Zeichenketten (auch `E'…'`), Dollar-Zitate, Zeilen- und verschachtelte Blockkommentare in der Reihenfolge ihres Auftretens erkennt. Selbsttest mit V10. · Owner: storage · Class: h — Prüfwerkzeug stärker machen; braucht eine ungewöhnliche Zeile in einer späteren Migration · In diff: no (Helfer älter als ath-l31; Abschnitt 9 stützt sich darauf)
+Class closed: no. Offene Achsen: Befund 1 (Kontrolle „Name im Sperrfall“): woher die Felder `name`/`nickname` kommen (Alias im Select, N1) und eine Änderung am Freund-Objekt in der Funktion (N2). Befund 2 (Abschnitt 9): Code, den Postgres nicht ausführt (verschachtelter Kommentar V2, Rumpf einer nie gerufenen Funktion V3), ein Name in Anführungszeichen mit Großbuchstaben (V5) und der Helfer `nurCode` (V10). Geschlossen in Abschnitt 9: andere Signatur (MM3/V1, rot), anderes Schema (V6, rot), `alter … owner to` als Feigenblatt (Selbsttest; dazu Abschnitt 5), `drop` ohne Argumente (löst zu Recht auf, s. Evidence), Anlage und Drop in derselben Datei.
+
+Antworten auf den Brief (Look at):
+  - **Befund 1, wird der Test rot, wenn im Sperrfall mehr als der Name die Seite verlässt?** An der Seite selbst ja, auf allen Wegen, die ich gefunden habe: zweite Prop, Spread, Kinder (`attrs` nur bei selbstschließendem Element), anderes Feld, Template, Bedingung, Destrukturierung oder Alias von `entscheidung`/`friend`, Zuweisung, `++`, `delete`, Funktionsargument (`Object.assign(friend, …)` → `friend` an nicht erlaubter Stelle). `profil.data` vor der Entscheidung fängt die vorhandene Prüfung „Antworten: nur in der Entscheidung benutzt“. MS1 und die drei weiteren Gegenproben sind laut `-v` **nur** an „Name im Sperrfall …“ rot (`nurDort`, gelesen `:411`). Offen sind zwei Wege außerhalb der Zeilen, die die Prüfung liest: Select-Alias (N1) und Funktion (N2), siehe Findings.
+  - **Befund 2, Abschnitt 9:** Fall für Fall:
+    - `drop` ohne Argumente löst auf. Das stimmt mit Postgres überein: Ohne Argumentliste nimmt `drop function` nur einen eindeutigen Namen an, sonst „function name … is not unique“, auch mit `if exists`. Gibt es neben `konto_gesperrt(uuid)` eine zweite Fassung, bricht die Migration ab, statt still aufzulösen. Selbsttest „Drop ohne Argumentliste loest auf“ ist vorhanden.
+    - Anführungszeichen um `konto_gesperrt` oder `public` werden richtig gelesen. Großbuchstaben in Anführungszeichen nicht (V5).
+    - Anderes Schema: V6 (`drop function if exists extensions.konto_gesperrt(uuid)` und `alter function "extensions".konto_gesperrt(uuid) owner to postgres` als Feigenblatt) → rot „0171…: aendert zugang_pruefen, aber nicht konto_gesperrt“ und „0172…“ (dazu Abschnitt 5 für das `alter`). Geschlossen.
+    - Zwei Anweisungen in einer Datei: Drop und Neuanlage von `konto_gesperrt(uuid)` in derselben Datei halten die Wache (`angelegt` geht vor, `:1548`). Mehrere Ziele in einem Drop liest `leseZiele` (Selbsttest „Drop mit Argumentname, Liste und cascade“). Geschlossen.
+    - Kommentare: `--` und einfache `/* */` werden entfernt (Selbsttest „nur im Kommentar“). Verschachtelte nicht (V2), `--` in einer Zeichenkette verschluckt Code (V10).
+  - **Befund 3, stimmt der Kommentar?** Ja, für das Schema im Repo. `teams` wird nur in `0007_teams.sql:15` angelegt, mit `club_id uuid not null references public.clubs (id)` (`:17`). Keine Migration schreibt `drop not null` an `teams` oder legt `teams` neu an (grep über alle Migrationen; die übrigen `alter table public.teams` in 0018, 0026, 0028, 0037, 0039 und 0068 fügen nur Spalten hinzu). `profiles.team_id` verweist per Fremdschlüssel auf `teams` (`0007:24`). Die Abfrage der Selbstprüfung (`0170:393-396`, inner join auf `teams`, `role = 'player'`, `t.club_id is not null`) findet also genau dann niemanden, wenn kein Athlet einer Mannschaft zugeordnet ist. „Der Abbruch aendert nichts“ stimmt: `raise exception` (`:614`) innerhalb von `begin` (`:185`) … `commit` (`:621`). Der Satz in `docs/grosses-update.md` 0170-B sagt dasselbe, mit „Über die echte Datenbank sagt das nichts“. Gegen fca63c2: `git diff fca63c2 703b5f6 -- supabase/migrations/0170_…sql` ändert nur die fünf `--`-Zeilen 138-142, also keinen Funktionsrumpf, kein Recht und keine Zeile der Selbstprüfung. `git diff --stat fca63c2 703b5f6 -- supabase/` nennt nur 0170 (6 Zeilen) und den Rückweg (8 Zeilen, nur der Kopf).
+  - **Befund 4, `0170-rueckweg`:** Gelesen gegen beide Rümpfe:
+    - `rumpf_0139` und `rumpf_0170` vergleichen das md5 mit derselben Normalisierung wie die Vorprüfung von 0170 (`:197`, `:213`) und der Rückweg (`:35`, `:40`, `:92`). Die Konstanten `cd5615a9…`/`f33862c4…` sind dieselben wie dort.
+    - Fehlt `are_friends`, liefert die Unterabfrage keine Zeile → `coalesce(…, false)`, die Abfrage bricht nicht ab.
+    - `freunde_ausfuehren_duerfen`: 0170 setzt `revoke … from public, anon` und `grant … to authenticated, service_role` (`:305-306`), und `create or replace` im Rückweg behält die Rechteliste. Also ist es in beiden Ständen „authenticated, service_role“ (alphabetisch, `order by r`).
+    - `sperre_funktionen` zählt über `pg_proc` und ruft `konto_gesperrt` nicht auf: 0 nach dem Rückweg (der prüft selbst, dass keine `konto_gesperrt` übrig ist, `:95-97`), 1 mit 0170 (0170 bricht ab, wenn es eine andere Fassung gibt, `:217-223`).
+    - Storage hat beide Stände lokal laufen lassen (storage-2, Evidence Befund 4: „f | t | authenticated, service_role | 1“ und „t | f | authenticated, service_role | 0“; 0170-C nach dem Rückweg „function … does not exist“). Das passt zu meiner Lesung.
+    - Der Text führt HG richtig: Tabelle 2.1 (Z. 199) zeigt auf den Abschnitt „0170“. Dort steht die Abfrage direkt unter dem Rückweg, mit „**Nicht 0170-C**“ und Grund. 0170-C verweist nach dem Rückweg auf `0170-rueckweg`, der Kopf des Rückwegs ebenso. Der falsche Spaltenname `konto_gesperrt_da` ist weg.
+  - **Hat ein Fix etwas kaputtgemacht?** Nein.
+    - `gegenprobe` ohne `nurDort` verhält sich wie vorher (`:411`).
+    - Die Partnererkennung in Abschnitt 9 ist jetzt listengenau statt Text-irgendwo, aber nicht schwächer an den Stellen, die ich geprüft habe: `cascade`/`restrict`, Liste, Leerzeichen vor `(`, Anführungszeichen, `alter` mit und ohne Argumente.
+    - `0170` und der Rückweg ändern nur Kommentare.
+    - `node scripts/check.mjs freunde` und `migrations` sind im Worktree grün.
+
+Evidence:
+  - Gelesen:
+    - `git diff 801163e...703b5f6` ganz (5 Dateien).
+    - Bericht ath-l31 Z. 288-322 (backend 2), storage-2.md ganz, critical-1.md ganz.
+    - `test-freunde-entscheidung.mjs` ganz.
+    - `page.tsx:1-140`, `entscheidung.ts` ganz, `src/lib/supabase/server.ts:1-11`.
+    - `test-migrations.mjs:40-60, 200-360, 1420-1609`.
+    - `0170:185-244, 380-499` und grep nach `raise exception`/`begin`/`commit`.
+    - `rueckweg/0170` ganz, `0169` (grep Rechte und Signaturen), `0007_teams.sql` (grep), grep über alle Migrationen nach `teams`.
+    - `docs/grosses-update.md:4578-4617`, grep 0170.
+  - Worktree: `node scripts/check.mjs freunde` → „GRUEN – tsc und 2 Testskripte (9.1 s)“; `node scripts/check.mjs migrations` → „GRUEN – tsc und 1 Testskripte (8.6 s)“.
+  - Mutation auf der Kopie `/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-l31-r1/critical/kopie-r2` (rsync ohne node_modules/.git/.next/tsconfig.tsbuildinfo, node_modules als Link), je eine Fassung, nacheinander:
+    - Heil: `test-freunde-entscheidung` → „ok – … Seite 7 Pruefungen, 19 Mutanten rot an der genannten Stelle“.
+    - N1 (Select-Alias) → `test-freunde-entscheidung` ok, `test-freunde-vergleich` „ok – 83“, `test-messgeraet` „OK – 75“. **Überlebt.** Zurückgenommen.
+    - N2, erste Fassung (Z. 66 umgeschrieben) → Exit 1, nur „Ziel 0-mal …“ bei „Regel ignoriert“ und „Fehler schlaegt nicht alles“, „2 von 21“.
+    - N2, zweite Fassung (Zeile davor) → ok, Exit 0. `node …/typescript/bin/tsc --noEmit -p <Kopie>/tsconfig.json` → keine Ausgabe. **Überlebt.** Zurückgenommen.
+    - V1 (MM3, Drop `konto_gesperrt(text)`) → rot an 0171 und 0172 in „Sperre zweimal“ („2 von 538“). Gefangen.
+    - V2 (verschachtelter Kommentar) → nur „Fahrplan“, „1 von 538“. **Überlebt.**
+    - V3 (Drop im Rumpf von `aufraeumen_m`) → nur „Fahrplan“, „1 von 538“. **Überlebt.**
+    - V5 (`"Konto_Gesperrt"`) mit 0172 = nur `zugang_pruefen` → rot nur an 0172 (dazu Abschnitt 5 „ohne grant execute“, solange das `grant` fehlte). Mit `grant` und 0172 = `select 1;` → nur „Fahrplan“, „1 von 538“. **Überlebt** (Feigenblatt für die Datei).
+    - V6 (anderes Schema) → rot an 0171 und 0172 in „Sperre zweimal“, dazu Abschnitt 5 für das `alter`. Gefangen.
+    - V10 (`--` in einer Zeichenkette) → nur „Fahrplan“, „1 von 538“. **Überlebt.**
+  - Nach den Läufen: `diff -r -q` Kopie gegen Worktree (ohne node_modules/.git/.next/tsconfig.tsbuildinfo) → nur „Only in …/kopie-r2/supabase/migrations: 0171_m_feigenblatt.sql“ und „… 0172_m_nur_zugang.sql“, sonst gleich. `src/` der Kopie ist also zurückgenommen.
+  - Repo unberührt: `git diff --exit-code` → keine Ausgabe, Exit 0; `git status --untracked-files=all --short` → keine Ausgabe (vor und nach `check.mjs`). HEAD `703b5f62291b637fd72859d532b418c5916ee019`.
+
+Not checked:
+  - Kein Stack, keine Datenbank, kein HTTP: die Abfrage `0170-rueckweg`, die Selbstprüfung und der Rückweg sind nur gelesen; für die Läufe stütze ich mich auf storage-2.
+  - Ob `has_function_privilege(text, regprocedure, text)` auf HGs Postgres-Version genauso auflöst, ist ungeprüft; lokal ist es laut storage gelaufen.
+  - Die echte Datenbank: Ob dort `teams.club_id` NOT NULL ist, ist eine Vermutung. Die Abfrage dazu steht in storage-2 („Questions raised“) und ist nach Weg B nicht im Fahrplan.
+  - Die Komponente `KeinVergleich` selbst über ihre Texte hinaus, etwa ein eigenes Lesen darin: nicht mutiert, nichts behauptet.
+  - Ein bedingter Drop in einem `do`-Block (`if false then drop …`): nicht mutiert.
+  - `E'…'`-Zeichenketten in `nurCode`: nicht mutiert.
+  - Volle `check.mjs` (so befohlen), `next build`, Aussehen (device), Befund 5 (docs-Durchgang, nicht zu prüfen).
+Blocked tool calls: none
+
+Übrig im Scratch (nicht im Repo): `kopie-r2/` (Kopie des Worktrees, `src/` zurückgenommen, die Mutantendateien `supabase/migrations/0171_m_feigenblatt.sql` (Stand V10) und `0172_m_nur_zugang.sql` (`select 1;`) liegen noch darin, weil ich nichts löschen sollte; `tsconfig.tsbuildinfo` vom tsc-Lauf), `kopie/` aus Runde 1, dieser Bericht.

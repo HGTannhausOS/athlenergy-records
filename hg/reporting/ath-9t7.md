@@ -13,7 +13,8 @@ Plan: hg/implementation_plan/ath-9t7.md — Akte sagt „nicht freigegeben“ st
 - frontend 3: Plakette „freigegeben“ nur einmal im Code · dispatch ctx_4a293903a7e9 → fertig, Commit 61188c5, design wieder grün
 - critical 2 (Diff, 61188c5), Worktree ath-9t7-r1 · dispatch ctx_1912d4b59090 → approve, 3 h, kein a
 - backend 3: Befunde 1 und 2 (nur Testskript) · dispatch ctx_1af101bd3177 → fertig, 71 Prüfungen, Commit 9fbb14e; Bericht vom Lead gelesen
-- device 1 (Port 3113) → wartet, mit einem Zusatzschritt für Befund 3: Athletin mit Zeile in den Zyklus-Einstellungen ohne Verhütungsangabe → „Kontrazeptiva: keine Angabe“
+- docs 1 · dispatch ctx_05445b5ff07d → läuft
+- device 1 (Port 3113) → wartet, prüft auch die Tabelle „Zyklus × Wellness“ am iPad quer (ath-dvy, HG 29.12.), mit einem Zusatzschritt für Befund 3: Athletin mit Zeile in den Zyklus-Einstellungen ohne Verhütungsangabe → „Kontrazeptiva: keine Angabe“
 
 ### Cross-agent adjustments
 - Lead: Zweig vor dem Bau von 21c8475 auf 3d33d0f (entwicklung mit ath-jmw3) vorgespult, er hatte keine eigenen Commits.

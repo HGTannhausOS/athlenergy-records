@@ -1,16 +1,20 @@
 # Report — ath-dc3
 
 ## Task: ath-dc3
-Bead: ath-dc3 · Branch: task/ath-dc3-blutungstag-nachtragen (wird nach dem Merge von ath-za8o angelegt)
+Bead: ath-dc3 · Branch: task/ath-dc3-blutungstag-nachtragen (setzt auf 930e20b auf, dem fertigen Stand von ath-za8o)
 Plan: hg/implementation_plan/ath-dc3.md — vergessene Zyklustage nachtragen. Review depth: standard.
 
 ### Dispatched
 - critical 1 (Plan): ctx_26010e8de878, claude-opus-5-5 high, 29.12.2026, worktree ath-za8o-plan-r1 → concerns, 13 Befunde, eingearbeitet
+- backend 1: nur der Festhalte-Test · dispatch ctx_b67e6ed55a54 → fertig, 298 Prüfungen, 23 Gegenproben; eigener Commit 57ebc8a vor dem Umbau
+- backend 2: Umbau, neue Aktion, Lücken-Regel, Lader · dispatch ctx_16c508fdc7ca → läuft
 
 ### Blocked tool calls
+- backend 1: none → Audit-Log gelesen (b632ffdd): keine Ablehnung, kein secret_hits
 - critical 1 (Plan): none → Audit-Log gelesen (762ba157): keine Ablehnung, kein secret_hits
 
 ### Findings routed
+- ath-8hpp (h): zwei Prüflücken im Zyklusteil des Morgen-Checks; bleiben in dieser Aufgabe unverändert.
 - ath-cqk6 (a): Hub-Ampel rechnet ab 1 000 Blutungstagen aus altem Stand. HG 29.12.: in den Sprint.
 - ath-w9fe (h): Datenbank prüft die Besitzerin des eigenen Symptoms nicht (schon aus ath-za8o bekannt).
 
@@ -66,3 +70,68 @@ Questions raised:
 - Gate A: Fenster (eine Konstante für Liste, Aktion und Regel, und ob Teilungen vor dem Fenster still rot bleiben sollen), Sperre bei ausgeschaltetem Wellness-Check, größte Lücke, die noch als „vergessen" gilt, Hinweis zusätzlich im Morgen-Check.
 
 Blocked tool calls: none (ein `grep` mit `[teamId]` im Pfad scheiterte an zsh: „no matches found“, ein Fehler der Shell, keine Sperre. Ich habe ihn mit dem Ordner als Pfad wiederholt.)
+
+## Backend report — ath-dc3 (Durchgang 1: Festhalte-Test)
+
+Did:
+- Neu: `scripts/test-zyklus-morgencheck-vorher.mjs` (ungetrackt im Worktree, auf 930e20b; nichts unter `src/` geändert). Er ruft `saveTagescheckin` über den Export der ECHTEN `src/app/training/wellness/tages-actions.ts` auf. Echt laufen auch `lib/monitoring/schalter`, `lib/cycle`, `lib/cycle/menge`, `lib/wellness`, `lib/actionGuard` und `heuteBerlin`. Ersetzt sind Datenbank (Tabellen als Zustand, jeder Zugriff im Log, Fehler je Tabelle und Vorgang einspeisbar), `requireUser`, `revalidatePath` und die Uhr (`new Date()`/`Date.now()`; Intl bleibt echt). 298 Prüfungen in acht Gruppen:
+  - A: jede Absage wörtlich und ihre Reihenfolge. Die Kette ist Rolle → Schalter → Pflichtwerte → Stimmung → Mengenposten → Blutungsangabe → Symptome. In einem Symptom gilt Quelle → Standard → Stärke → Dauer, und das erste Symptom wird ganz geprüft, bevor das zweite drankommt. Bei jeder Absage gilt: kein Schreibzugriff, gelesen höchstens `monitoring_config`, die Welt unverändert, kein Neuladen. Dazu Wellness gültig mit ungültigem Zyklusteil: kein Schreibzugriff auf irgendeine Tabelle.
+  - B: Erfolg. Wellness-Zeile Wort für Wort (Summe 16, Notiz getrimmt), Zyklustag (Stärke null ohne Angabe, Notiz getrimmt, `updated_at` = Uhr), Symptome und Mengenposten. Sonst ändert sich nichts, auch nicht der Eintrag einer anderen Spielerin am selben Tag. Die drei Pfade werden neu geladen, das Server-Protokoll bleibt leer. Dazu fehlende Felder (`mood`, `note`, `dauer` undefined → null).
+  - C: Berliner Tag. 22:30 und 23:30 UTC im Winter, 21:30 und 22:30 UTC im Sommer, Jahreswechsel 31.12. 23:30 UTC → 2027-01-01. `updated_at` ist der Zeitpunkt.
+  - D: `zyklus: null` und `undefined`. Keine Zyklustabelle wird angefasst, auch nicht gelesen.
+  - E: `menstruation: false` mit Posten und Stärke 3 → `bleeding_intensity` null, keine Posten, Symptome werden geschrieben.
+  - F: zweites Speichern ersetzt Wellness, Zyklustag (dieselbe Zeile), Symptome und Posten. Ein drittes Speichern ohne Blutung räumt Posten und Symptome ab. Speichern ohne Zyklusteil lässt den Zyklustag von heute stehen.
+  - G: Teilprotokoll. Jeder der sechs Schritte scheitert einmal mit Antwort, die Meldung steht wörtlich da, ebenso der Stand danach, das Neuladen auch nach dem Fehler und das Server-Protokoll `["Server-Action fehlgeschlagen:", "saveTagescheckin", "XX000"]`. Ohne Antwort (`code: ""`): Wellness → „Ergebnis unbekannt …“, Zyklustag → „… Ob dieser Schritt ausgeführt wurde, ist unbekannt …“.
+  - H: hingenommen, wie es ist (siehe unten).
+- Neu im Scratch-Ordner: `gegenproben.mjs` (Läufer), `fassungen/00-unveraendert.ts` und `fassungen/01-…` bis `23-….ts` (je eine eigene verdorbene Kopie), dazu `gegenproben-ergebnis.txt` (Ausgabe des letzten Laufs, mit allen roten Prüfungsnamen).
+
+Why:
+- Der Test prüft die WIRKUNG (Antwort, Zeilen danach, Neuladen, Server-Protokoll), nicht die Form der Abfragen. Er enthält keinen Text aus `tages-actions.ts`. So soll er den Umbau (`pruefeZyklusTag` in lib, `schreibeZyklusTag` ohne Export) ohne Änderung überstehen: `git diff <Test-Commit>..<Umbau-Commit> -- scripts/test-zyklus-morgencheck-vorher.mjs` leer.
+- Die Gegenproben liegen deshalb AUSSERHALB der Testdatei. Ihre Anker passen nur auf den Text von 930e20b. So hält es schon `test-zyklus-zuruecknehmen-vorher.mjs` mit `ZYKLUS_AKTIONEN_DATEI`. Hier heißt die Variable `TAGES_AKTIONEN_DATEI`; sie tauscht nur die Aktionsdatei, nie eine lib-Datei.
+- Folgendes legt der Test für den Umbau fest, und das ist gewollt: Bei einer Absage wird nur der Schalter gelesen (die Prüfung bleibt rein). Die Schrittnamen im Teilprotokoll („Zyklus-Check-in schreiben“, „alte Symptome entfernen“, „Symptome schreiben“, „alte Mengenangaben entfernen“, „Mengenangaben schreiben“) muss `schreibeZyklusTag` wörtlich behalten. Der Vorgangsname im Server-Protokoll bleibt `saveTagescheckin`. Neu geladen wird auch nach einem Fehler.
+- Die Kontokennung prüft der Test nicht. Er übergibt immer die Kennung der Sitzung; fremde Kennungen prüft `test-konto-der-seite.mjs`.
+
+Evidence:
+- `node scripts/test-zyklus-morgencheck-vorher.mjs` → `OK – 298 Pruefungen gruen (echte Aktionsdatei)`, Ausgang 0. Erste Fassung, alle Erwartungen aus dem gelesenen Code, keine angepasst.
+- `TZ=Pacific/Kiritimati node scripts/test-zyklus-morgencheck-vorher.mjs` → `OK – 298 Pruefungen gruen`. Der Test hängt nicht an der Zeitzone des Prozesses.
+- `node scripts/check.mjs zyklus` → `Typen … ok`, `Tests (4) … ····`, `GRUEN – tsc und 4 Testskripte (82.9 s)`. Der Filter findet die neue Datei.
+- `node …/backend/gegenproben.mjs <worktree>`: Die unveränderte Kopie ist grün (Ausgang 0, über `TAGES_AKTIONEN_DATEI`). Alle 23 verdorbenen Fassungen enden mit Ausgang 1, und zwar an den genannten Prüfungen (FAIL-Zeilen gelesen, nicht nur der Ausgang). Je Fassung die Prüfung, die rot wird:
+  - 01 „Zyklusprüfung nach dem Schreiben der Wellness“ (Prüfblock hinter das Wellness-Upsert verschoben) → 93 rot. Für jede Zyklus-Absage gilt: „kein Schreibzugriff, gelesen höchstens der Schalter“, „Welt unverändert“, „nichts neu geladen“, z. B. `A Posten Anzahl 0: …`. Die Meldungen selbst bleiben grün, wie zu erwarten.
+  - 02 „Tag aus der UTC-Uhr“ (`toISOString().slice(0,10)`) → 6 rot: `C Winter 23:30 UTC (00:30 MEZ): Wellness und Zyklustag am Berliner Tag 2026-12-30`, ebenso Sommer 22:30 und Jahreswechsel, dazu deren `updated_at`-Prüfung (die Zeile liegt am falschen Tag). Winter 22:30 bleibt grün, wie zu erwarten.
+  - 03 Zyklus vor Wellness geprüft → `A Wellness ungültig und Zyklus ungültig: Absage wörtlich`, `A Stimmung ungültig und Zyklus ungültig: Absage wörtlich` (genau diese 2).
+  - 04 Schalter nach der Eingabeprüfung → `A Schalter aus, Wellness und Zyklus ungültig: Absage wörtlich` und je Absage `kein Schreibzugriff …` (45).
+  - 05 Rolle nach dem Schalter → `A Betreuerin mit ungültiger Wellness, Schalter aus: Absage wörtlich`, `A Betreuerin: kein Schreibzugriff …` (3).
+  - 06 Blutungsangabe vor den Posten → `A ungültiger Posten und Blutung ohne Angabe: Absage wörtlich` (11).
+  - 07 Posten nur bei Blutung geprüft → die 4 Prüfungen von `A ungültiger Posten ohne Blutung`.
+  - 08 Dauer vor Symptomstärke → `A Symptom: Stärke und Dauer ungültig: Absage wörtlich` (genau 1).
+  - 09 Quelle zuletzt → `A Symptom: beide Quellen und Stärke ungültig: Absage wörtlich` (genau 1).
+  - 10 ohne Zyklusteil „keine Blutung“ erfunden → `D zyklus null: keine Zyklustabelle angefasst, auch nicht gelesen`, `… Zyklustabellen unverändert`, `F Speichern ohne Zyklusteil nach einem Zyklustag: …` (5).
+  - 11 Stärke ohne Blutung geschrieben → `E ohne Blutung: Zyklustag mit menstruation false und Stärke null`, `F drittes Speichern ohne Blutung: …` (2).
+  - 12 Posten ohne Blutung geschrieben → `E ohne Blutung: keine Mengenposten, Symptome geschrieben` (2).
+  - 13 Symptome angehängt statt ersetzt → `F zweites Speichern: nur die neuen Symptome` und G-Meldungen (8).
+  - 14 Posten angehängt statt ersetzt → `F zweites Speichern: nur die neuen Mengenposten` (6).
+  - 15 Symptome ungeprüft geschrieben (`void (…)`) → `G Symptome schreiben scheitert: Meldung` (5).
+  - 16 Wellness nicht im Teilprotokoll (`s.lies`) → `G Zyklus-Check-in schreiben scheitert: Meldung`, `G Zyklustag ohne Antwort: …` (7).
+  - 17 ein Pfad nicht neu geladen → `B neu geladen: die drei Pfade`, `D … neu geladen`, `G … trotzdem neu geladen` (10).
+  - 18 Neuladen nur nach Erfolg → nur die 7 `G … trotzdem neu geladen` / `… neu geladen`.
+  - 19 `updated_at` nicht gesetzt → `B Zyklustag: …`, `C …: updated_at ist der Zeitpunkt` (7).
+  - 20 Wellness-Notiz ungetrimmt → `B Wellness: …`, `B Stärke statt Posten: Wellness …` (4).
+  - 21 Zyklusnotiz ungetrimmt → `B Zyklustag: …`, `B Stärke statt Posten: Zyklustag …` (3).
+  - 22 Summe mit Stimmung → `B Wellness: …` (3).
+  - 23 Zyklusteil nur für Weibliche → `H Spieler mit Zyklusteil: angenommen und geschrieben` (genau 1).
+- Bewusst nicht abgedeckt: eine Prüfung gegen eine Fassung „Tag aus der Uhr des Servers, lokal“ (`dateKey(new Date())`). Sie hinge an der Zeitzone des Prozesses; abgedeckt ist nur „UTC-Uhr“. Nicht gelaufen: der volle `check.mjs` (laut Auftrag), `next build`, Datenbank, App.
+
+Hingenommen, wie es ist (Gruppe H; sieht nach Fehlern aus, im Test so festgehalten, nicht behoben):
+1. **Stärke wird nicht geprüft, sobald gültige Posten da sind.** `blutungAngabeFehlt` verlangt Stufe ODER Menge, die Stufe allein prüft niemand. `staerke: 9` (oder 2.5) neben gültigen Posten geht unverändert ins Upsert (`H Stärke 9 …`). In der echten Datenbank lehnt die Prüfbedingung aus 0085 (Zeile 57: `bleeding_intensity between 1 and 4`) das ab, aber erst NACH dem Wellness-Schreiben. Die Folge ist ein halber Tag: „Teilweise gespeichert: Wellness schreiben. Nicht: Zyklus-Check-in schreiben …“. Erreichbar nur über eine selbst gebaute Anfrage, falls die Oberfläche nur 1–4 anbietet (ungeprüft, `CycleFields` nicht gelesen). Vorschlag: Befund-Bead, Klasse h. Die neue Aktion erbt das, wenn `pruefeZyklusTag` die Regel unverändert übernimmt.
+2. **Standard-Symptom „toString“ gilt als bekannt.** `STANDARD_SYMPTOM_LABEL[s.key]` ist ein gewöhnliches Objekt, also besteht jeder Schlüssel des Objekt-Prototyps die Prüfung (`toString`, `constructor`, …). Er wird als `symptom_key` geschrieben (`H Standard-Symptom „toString“ …`). Die Datenbank prüft `symptom_key` nicht gegen die Liste (nur 0085 erwähnt die Spalte, grep). Eigene Daten, nur über eine selbst gebaute Anfrage. Vorschlag: Befund-Bead, Klasse h.
+3. Bekannt und nur festgehalten: Ein Zyklusteil wird angenommen von einem Spieler (männlich) und ohne Einrichtung (`cycle_settings` wird nicht gelesen; Planprüfung c1-4/c1-6). Ein eigenes Symptom einer anderen Spielerin wird angenommen (ath-w9fe).
+4. Kein Fehler, nur zur Kenntnis: Ungültige Mengenposten führen auch bei `menstruation: false` zur Absage, obwohl sie dann gar nicht geschrieben würden.
+- `ladeZyklusCheckin` verwirft Lesefehler (bekannt). Das liegt im Lader und ist nicht Teil dieses Tests.
+
+Questions raised: none. Die Gesundheitsdaten im Test sind erfunden (Demo-Kennungen, keine echten Werte). Vorschlag für das Tracking (der Lead entscheidet): Befund-Beads für die Punkte 1 und 2 oben, Klasse h, `Files: src/app/training/wellness/tages-actions.ts`.
+
+Blockers: none
+
+Blocked tool calls: none
+
+Leftovers: `scripts/test-zyklus-morgencheck-vorher.mjs` ist ungetrackt und bleibt für den Commit des Leads liegen. Sonst ist im Worktree nichts geändert (`git status --short` zeigt nur diese Datei). Die Scratch-Dateien oben bleiben für den Lead.
