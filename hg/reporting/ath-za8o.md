@@ -12,6 +12,8 @@ Plan: hg/implementation_plan/ath-za8o.md — Morgen-Check lehnt bei fremdem Kont
 - backend 2: zwei Prüfungen im Testskript · dispatch ctx_f6b9dd1a60c0 → fertig, 676 Prüfungen, Commit 2f191a3; auch Zustand, Memo und Callback bleiben geprüft (Lead)
 - device 1 (2f191a3, Port 3115, Worktree ath-za8o-r1) · dispatch ctx_f9cd10d46387 → match; Konten: A demo_charlotte.frei69, B demo_katharina.gruber71, Gegenprobe auf 3d33d0f mit demo_sophie.ziegler72 und demo_lina.vogt70
 
+- docs 1: dispatch ctx_130ea8530666 · Worktree ath-za8o-morgen-check-konto → läuft
+
 ### Cross-agent adjustments
 
 ### Blocked tool calls

@@ -12,7 +12,7 @@ Plan: hg/implementation_plan/ath-9t7.md — Akte sagt „nicht freigegeben“ st
 - frontend 2: Befunde 2 und 3 in der Karte · dispatch ctx_0e25e2e7c11b → fertig, Commit 5d346a3, test-design rot (492 statt 491)
 - frontend 3: Plakette „freigegeben“ nur einmal im Code · dispatch ctx_4a293903a7e9 → fertig, Commit 61188c5, design wieder grün
 - critical 2 (Diff, 61188c5), Worktree ath-9t7-r1 · dispatch ctx_1912d4b59090 → approve, 3 h, kein a
-- backend 3: Befunde 1 und 2 (nur Testskript) → wartet; Prüfung danach durch den Lead (Rundengrenze)
+- backend 3: Befunde 1 und 2 (nur Testskript) · dispatch ctx_1af101bd3177 → fertig, 71 Prüfungen, Commit 9fbb14e; Bericht vom Lead gelesen
 - device 1 (Port 3113) → wartet, mit einem Zusatzschritt für Befund 3: Athletin mit Zeile in den Zyklus-Einstellungen ohne Verhütungsangabe → „Kontrazeptiva: keine Angabe“
 
 ### Cross-agent adjustments
@@ -21,6 +21,7 @@ Plan: hg/implementation_plan/ath-9t7.md — Akte sagt „nicht freigegeben“ st
 - Lead zu Befund 2: `contraceptive_use = null` heißt in der Karte „keine Angabe“ statt „Nein“ (sichtbare Änderung, HG am 29.12. angesagt). Zu Befund 3: Ist die Verhütung nicht lesbar und sind die Tage nicht freigegeben, steht nur der neutrale Satz.
 
 ### Blocked tool calls
+- backend 3: none → Audit-Log gelesen (2f3df19d): keine Ablehnung, kein secret_hits
 - critical 2 (Diff): none. Kein Audit-Log für die Sitzung 95bf250a, weil sie ohne Team-Plugin lief. Ersatz: Transkript durchsucht, 39 Aufrufe, geschrieben nur der Bericht, kein schreibendes git, kein `.env`, kein Netz. Das Skill `team:critical` war nicht geladen, der Bericht folgt der Form aus Runde 1.
 - frontend 3: none → Audit-Log gelesen (5a2a8c9c): keine Ablehnung, kein secret_hits
 - frontend 2: none → Audit-Log gelesen (4e5882d8): keine Ablehnung, kein secret_hits. Seine Aussage, das rote test-design habe nichts mit der Aufgabe zu tun, stimmt nicht: entwicklung ist grün mit 491, der Zweig hat eine Stelle entfernt und zwei hinzugefügt (vom Lead nachgemessen).
@@ -33,6 +34,7 @@ Plan: hg/implementation_plan/ath-9t7.md — Akte sagt „nicht freigegeben“ st
 - Diff r1 (0b2eaa0): concerns, 5 h (Bericht unten). Alle werden in der Aufgabe behoben (backend 2, frontend 2).
 - Zählabfrage zu Befund 2 (`null_mit_freigabe`), von HG am 29.12.2026 an der echten Datenbank ausgeführt: 0. Der Befund bleibt Klasse h.
 - Diff r2 (61188c5): approve, 3 h. Befunde 1 und 2 behebt backend 3; Befund 3 deckt ein Schritt im Gerätetest.
+- backend 3 fragte, ob „Regel ohne Wert“ im Lader richtig protokolliert werden soll. Die Antwort des Leads kam zu spät (13 Minuten Pause zwischen zwei Aufrufen); der Worker hat nur den Test angepasst. Der Lader schreibt dort „unbekannt“ statt „ohne Wert“ (h). Die eine Zeile geht mit ath-jlga, das dieselbe Datei ändert.
 
 ### Findings routed
 
@@ -489,3 +491,65 @@ Blocked tool calls: none
 Zurückgelassen (Scratch, nicht im Repo): `kopie/` (`src` und `scripts` jetzt auf Stand 61188c5, node_modules als Link), `mutanten-r2.mjs`, `liste-zaehne.mjs`, `karte/` (`alt.tsx`, `neu.tsx`, `render.cjs`), dieser Bericht. Aus Runde 1 unverändert `critical-1.md` und `mutanten.mjs`. Im System-Temp-Ordner die Gegenproben-Dateien, die `test-zyklus-akte.mjs` bei jedem Lauf schreibt (`zyklus-akte-*`): 1 Lauf direkt, 15 aus dem Mutanten-Runner (N0–N11, Ersetzung griff überall), 3 aus `liste-zaehne.mjs`, dazu die Läufe in `check.mjs zyklus`. Im Session-Scratchpad die leere `zaehle.txt`.
 
 Vorschlag für den Tracker (der Lead schreibt): ein Befund-Bead `class:h` für Befund 1 und 2 zusammen (`Files: scripts/test-zyklus-akte.mjs`, Owner backend, S) und einer für Befund 3 (`Files: src/components/cycle/CycleDetailCard.tsx`, Lösung a oder b nach Wahl des Leads). Keiner blockiert Gate B.
+
+## Backend report — ath-9t7 (Durchgang 3: Befunde 1 und 2 aus critical Runde 2)
+
+Did:
+- Geändert ist nur `scripts/test-zyklus-akte.mjs` (`git status --short`: nur diese Datei, `M`). Der Lader `src/lib/cycleFlagsServer.ts` ist nicht angefasst.
+- Befund 1, Abschnitt E über alle Quellen:
+  - Neue Tabelle `PROTOKOLL_QUELLEN`, je Eintrag Teil, Code bei Fehlerantwort und Code bei Wurf:
+    - `cycle_can_see`, `cycle_checkins`, `cycle_settings`, `cycle_custom_symptoms`: Fehlerantwort → `XX000`, Wurf → `Wurf`.
+    - `cycle_checkin_symptoms`, `cycle_bleeding_items` (laufen über `selectIn`): beides → `Fehler`.
+  - Aus der Tabelle entstehen 12 E2-Fälle (6 Quellen × Fehlerantwort/Wurf). Dazu kommt „Regel ohne Wert“. Jeder Fall verlangt genau diese eine Protokollzeile, als ganze Liste verglichen.
+  - Die alten Fälle E2 (2 Fälle, nur Symptome) und E4 (Regel-Fehler) stecken jetzt in der Tabelle. E1 (Code ohne Kennung oder Meldung) und E3 (ohne Fehler kein Protokoll) sind unverändert.
+  - Neu ist E4 als Prüfung auf Vollständigkeit: Jeder Teil, den der Quelltext wörtlich an `zyklusFehler(` oder `oderNull(` gibt, muss in `PROTOKOLL_QUELLEN` stehen, und umgekehrt. Kommt eine siebte Quelle dazu, wird E4 rot, statt dass sie still ungeprüft bleibt.
+  - Neue Gegenproben in F: N6, N7, N8 und N11, mit den Ersetzungen so, wie critical sie beschreibt. Die Gegenprobe M10 nennt jetzt die zwei E2-Fälle der Regel statt des alten E4.
+- Befund 2: In F ist eine Gegenprobe, deren Liste `rot` leer ist, ein FAIL („keine Prüfung genannt, die rot werden muss“). `namen = [g.rot].flat()` wird einmal gebildet und auch für die Prüfung auf grün gebliebene Namen benutzt.
+- Den Kopfkommentar (E, F) habe ich nachgezogen.
+- Stand jetzt: 71 Prüfungen = 50 Fälle aus `PRUEFUNGEN` + E4 + 20 Gegenproben. Vorher waren es 56 (40 + 16). Rechnung: 40 − 3 (alte E2 ×2, E4) + 13 (neue E2) = 50. Die Testausgabe bestätigt 71 und 20.
+
+Why:
+- Befund 1: Die Klasse „jede Fehlerquelle wird protokolliert“ war nur an 3 von 6 Stellen geschlossen. Die Tabelle zieht E über alle Quellen, so wie Abschnitt B es für die Ergebnisse schon tut. E4 schließt die nächste Lücke derselben Form: eine Quelle, die neu dazukommt.
+- Befund 2: Satz 4. Eine Gegenprobe ohne Ziel kann nicht scheitern.
+- **„Regel ohne Wert“ erwartet `cycle_can_see unbekannt`, nicht `ohne Wert`.** Der neue Fall war zuerst rot, und schuld war der Lader, nicht der Test:
+  - `cycleFlagsServer.ts:277` übergibt `"ohne Wert"`.
+  - `zyklusFehler` (:161) lässt nur `/^[A-Za-z0-9_]{1,20}$/` durch. Wegen des Leerzeichens schreibt es deshalb „unbekannt“.
+  - Ich habe den Lead gefragt, ob ich die eine Zeile im Lader ändern darf (Variante b). Er hat sich beendet, ohne zu antworten, mit dem Hinweis, ich solle selbst entscheiden.
+  - Ich habe Variante (a) gewählt: Mein freigegebener Pfad ist nur der Test. Der Test hält fest, was der Lader heute schreibt, und ein Kommentar nennt den Grund. N7 (Zeile gestrichen) wird damit weiterhin rot. Der Defekt geht unten als Befund an dich.
+
+Evidence:
+- `node scripts/test-zyklus-akte.mjs` → `OK – 71 Pruefungen gruen (davon 20 Gegenproben)`, Exit 0. Ein Lauf mit `ohne Wert` als Erwartung war vorher rot: `FAIL E2 cycle_can_see ohne Wert … erhalten ["Zyklus-Akte nicht lesbar: cycle_can_see unbekannt"]`.
+- Mutanten einzeln nacheinander. Runner: `mutanten-3.mjs` (Scratch); er legt Kopien von Lader und Test im Temp-Ordner `zyklus-akte-b3-*` an, der Worktree wird nicht verändert. Gelesen habe ich die roten Prüfungen, nicht nur den Exitcode:
+  - Kontrolle → Exit 0, nichts rot, `OK – 71 …`
+  - N6 (Protokoll `cycle_settings` gestrichen) → Exit 1. Rot: `E2 cycle_settings fehler`, `E2 cycle_settings wurf`, außerdem E4 (der Teil fehlt jetzt im Quelltext).
+  - N7 (Protokoll „ohne Wert“ gestrichen) → Exit 1. Rot: nur `E2 cycle_can_see ohne Wert`.
+  - N8 (Protokoll `cycle_custom_symptoms` gestrichen) → Exit 1. Rot: `E2 cycle_custom_symptoms fehler`, `… wurf`, E4.
+  - N11 (`antwort` liefert `error: {}`, im Protokoll also „ohne Code“) → Exit 1. Rot: die vier E2-Fälle mit Wurf der `antwort`-Quellen (Regel, Tage, Verhütung, eigene Symptome).
+  - N11b (`code: undefined`) → Exit 1, rot sind dieselben vier.
+  - E4-a: Im Lader steht eine neue Zeile `if (false) zyklusFehler("cycle_neu", "x");` → Exit 1, rot ist nur E4.
+  - E4-b: Im Test ist `cycle_bleeding_items` aus `PROTOKOLL_QUELLEN` gestrichen → Exit 1, rot ist nur E4 (`ROT – 1 von 69`).
+  - L3 (Gegenprobe M5 mit `rot: []`) → Exit 1, `FAIL F. Tage-Fehler vor Regel-nein geprüft: keine Prüfung genannt, die rot werden muss`. Das ist Befund 2.
+  - L1 (M5 verlangt zusätzlich A1) → Exit 1, `… „A1 …“ bleibt grün`. Die bisherige Wirkung der Liste ist also erhalten.
+  - Unter N6 bis N11 ist jeweils genau eine F-Zeile rot: die Gegenprobe, deren Ersetzungstext in der Mutante nicht mehr vorkommt. Das ist erwartet und zählt nicht als Beleg.
+- Im echten Lauf (Kontrolle) machen die neuen Gegenproben N6, N7, N8 und N11 im Test selbst jeweils jede genannte Prüfung rot, sonst wäre F rot.
+- `node scripts/check.mjs zyklus` → `Typen … ok`, `Tests (4) … ····`, `GRUEN – tsc und 4 Testskripte (10.2 s)`.
+- Nicht gelaufen, wie der Auftrag sagt: der volle `check.mjs`, `next build`, App, Datenbank, Stack.
+
+Questions raised:
+- An den Lead: „Regel ohne Wert“ wird als „unbekannt“ protokolliert. Soll ich den Lader ändern (b) oder nur den Test (a)? → Keine Antwort, der Lead hat sich beendet. Ich habe (a) gewählt, siehe Why.
+- **Vorschlag für einen Befund (der Lead schreibt den Tracker):**
+  - `Files: src/lib/cycleFlagsServer.ts`
+  - Behauptung: Bei „Regel ohne Wert“ steht im Protokoll `cycle_can_see unbekannt` statt `ohne Wert`. Grund: Der Code `"ohne Wert"` hat ein Leerzeichen und fällt durch die Prüfung in `zyklusFehler` (:161). „unbekannt“ steht genauso für einen fremden Datenbankcode, die Spur ist also nicht eindeutig.
+  - Quelle: backend ath-9t7, Durchgang 3, 29.12.2026.
+  - Klasse h: Es geht nur um die Diagnose, was der Betreuer sieht, bleibt richtig („nicht lesbar“, Fall B „regel ohne Wert“).
+  - Size S. Fix: `:277` auf `"ohne_Wert"` ändern und im Test E2 „Regel ohne Wert“ und die Gegenprobe N7 auf `ohne_Wert` umstellen. Weil der Fall im Diff dieser Aufgabe liegt, könnte der Lead ihn auch gleich hier beheben lassen.
+- Gesundheitsdaten: nichts Neues. Der Test benutzt erfundene Werte. E1 und die Gegenprobe „Kennung ins Protokoll“ halten weiter fest, dass nie eine Kennung oder Meldung ins Protokoll kommt.
+
+Blockers: none
+
+Blocked tool calls: none
+
+Zurückgelassen:
+- Worktree: `M scripts/test-zyklus-akte.mjs`, nicht committet (Lead).
+- Scratch: neu `mutanten-3.mjs` und dieser Bericht. Die Dateien aus den Durchgängen 1 und 2 sind unverändert.
+- System-Temp-Ordner: `zyklus-akte-b3-*` (Kopien aus `mutanten-3.mjs`) und `zyklus-akte-*`. Diese Gegenproben-Dateien schreibt der Test bei jedem Lauf, auch in `check.mjs zyklus`.

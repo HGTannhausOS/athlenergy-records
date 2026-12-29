@@ -1,15 +1,18 @@
 # Implementation Plan — ath-qlq
 
 ## Task
-Endet die Sitzung, während eine Seite offen ist, sieht ein Eintrag aus wie gespeichert, obwohl nichts ankam. Künftig führt der Tipp zur Anmeldung, und dort steht, dass die letzte Eingabe nicht gespeichert wurde.
+Endet die Sitzung, während eine Seite offen ist, sieht ein Eintrag aus wie gespeichert, obwohl nichts ankam. Künftig führt der Tipp zur Anmeldung, und dort steht, dass seit dem Ende der Sitzung nichts gespeichert wurde.
 
 ## Context
 - HG 29.12. (Gate B ath-e3y): „als Nächstes“, Plan vor dem Bau zeigen.
 - Ursache: Ohne Sitzung leitet `src/lib/supabase/middleware.ts` auch den Aufruf einer Server-Aktion mit 307 auf /login. Next 14.2.35 gibt der Seite dann `undefined` zurück (gemessen in ath-e3y an /expired; in `server-action-reducer.js` gelesen: ohne RSC-Antwort und ohne `x-action-redirect` wird mit leerem Ergebnis aufgelöst).
 - `useActionResult` macht daraus `{ ok: true, message: "" }`. Bei `still` sieht niemand etwas.
 - Betroffen sind auch Bauteile ohne diesen Hook. Formulare mit `useFormState` bekommen `undefined` als Zustand und zeigen nichts; andere lesen `res.ok` von `undefined` und werfen. Darum reicht der Hook allein nicht.
-- Die Wächter in `lib/auth.ts` leiten innerhalb einer Aktion selbst auf /login oder /expired um; Next schickt dann `x-action-redirect`, und der Browser wechselt die Seite. Die Middleware soll dasselbe tun.
-- In diesem Fall ist sicher, dass nichts gespeichert wurde: Die Anfrage kam nie bei der Aktion an.
+- Die Wächter in `lib/auth.ts` leiten innerhalb einer Aktion selbst auf /login oder /expired um; Next schickt dann `x-action-redirect`, und der Browser wechselt die Seite. Die Middleware soll ebenfalls zur Anmeldung führen. Anders als dort ist es ein harter Seitenwechsel (Planprüfung).
+- Sicher ist nur: Diese Anfrage kam nie bei der Aktion an. Auch reine Leseaufrufe lösen den Wechsel aus, etwa das Überfahren eines Namens. „Die letzte Eingabe wurde nicht gespeichert“ wäre dann falsch (Planprüfung, Klasse a). Der Satz spricht darum nur über die Zeit seit dem Ende der Sitzung.
+- `getClaims()` kann scheitern, obwohl die Sitzung gilt. Heute leitet die Middleware dann um. Mit Cookie soll sie die Aktion durchlassen wie bei der Frist; die Aktion prüft die Anmeldung selbst (Planprüfung, Klasse a).
+- Ungespeicherter Text: Trainingsseiten behalten ihn als Entwurf. Andere Masken verlieren ihn beim Wechsel; heute geht er genauso verloren, nur ohne Hinweis. Auf Desktop und Android fragt der Browser auf einer Trainingsseite mit offenen Eingaben vorher nach.
+- Weg in Next 14.2.35 auf Browser- und Serverseite gelesen und belegt. Vercel ist nicht belegbar, nur nach dem Update zu prüfen.
 - Läuft nur die Frist zum Anmeldedienst ab, lässt die Middleware mit Cookie weiter durch. Das bleibt.
 - `redirect()` in den Aktionsdateien selbst gibt es zweimal (`physio/actions.ts:29`, `hub/actions.ts:46`), beide aus Seiten-Formularen, nicht über den Hook.
 - Seit ath-e3y und ath-jmw3 fangen `FreigabenZuruecknehmen.tsx` und `ZyklusAktionen.tsx` die leere Antwort selbst ab. Mit der Regel im Hook fällt das dort weg.
@@ -22,17 +25,18 @@ Wer nach dem Ende der Sitzung etwas einträgt, erfährt sofort, dass es nicht ge
 
 ## Agent tasks
 ### Storage
-- `src/lib/supabase/middleware.ts`: Ist es der Aufruf einer Server-Aktion (`Next-Action`) ohne Sitzung, antwortet die Middleware so, dass der Browser auf `/login` mit festem Grund wechselt, statt mit 307. Zuerst an Next 14.2.35 belegen, dass der Weg trägt; trägt er nicht, anhalten und fragen.
-- Alles andere bleibt: normale Seiten 307, /login, Einwilligung, Abmelden, Frist mit Cookie. Gelöschte oder erneuerte Cookies gehen nicht verloren.
-- Formulare ohne JavaScript schicken kein `Next-Action`; für sie bleibt 307.
-- `scripts/test-middleware-abmelden.mjs` oder ein eigenes Skript: jeder dieser Fälle, dazu eine Prüfung, die bei einer neuen Next-Fassung ohne diesen Weg rot wird. Kaputte Fassungen: wieder 307 für Aktionen, Umleitung auch mit Sitzung.
-### Frontend
-- Anmeldeseite: fester Satz „Deine Sitzung war beendet. Die letzte Eingabe wurde nicht gespeichert.“, nur bei diesem Grund und nur ohne Anmelde-Cookie, wie der Hinweis aus ath-6h2.
-- `useActionResult`: Eine leere Antwort ist nie ein Erfolg, sondern „Ergebnis unbekannt. Bitte prüfen.“; kein `onSuccess`, das Feld zeigt wieder den gespeicherten Stand.
-- `FreigabenZuruecknehmen.tsx`, `ZyklusAktionen.tsx`: die eigene Behandlung der leeren Antwort entfernen, sichtbar gleiches Verhalten.
-- Test für den Hook mit leerer Antwort, mit und ohne `still`.
+- `src/lib/supabase/middleware.ts`: `POST` mit `Next-Action` ohne Sitzung bekommt eine Antwort, die den Browser auf `/login` mit festem Grund führt. Form: kein 3xx, nicht `text/x-component`, Kopf `x-action-redirect` mit festem Text, nie aus der Anfrage gebaut. Die Prüfung steht innerhalb der heutigen Bedingung, also nach Frist, Einwilligung, Widerruf und Abmelden.
+- Jedes löschende oder erneuerte Cookie geht mit, auch bei der 307 für Seiten. Deren Ziel verliert die Abfrage der alten Adresse, sonst erscheint ein falscher Abmelde-Hinweis.
+- Fehler von `getClaims` mit Sitzungs-Cookie bei `Next-Action`: durchlassen.
+- Seiten bekommen weiter 307, ebenso Formulare ohne JavaScript.
+- `scripts/test-middleware-abmelden.mjs` oder ein eigenes Skript: jeder dieser Fälle, auch Einwilligung und Widerruf mit `Next-Action`. Rot, sobald die installierte Next-Fassung nicht 14.2.35 ist („Weg neu belegen“). Kaputte Fassungen: 307 für Aktionen, Umleitung mit Sitzung, Cookies vergessen, Prüfung vor der Einwilligung.
 ### Backend
-not needed for this task
+- Reine Regel in `lib/`: Antwort einer Aktion → Meldung und Rückgabe. `null` oder `undefined` → „Ergebnis unbekannt. Bitte prüfen.“ und `ok: false`. `{ ok: true, message: "" }` bleibt der stille Erfolg. Mit Test und kaputter Fassung (alte Regel).
+### Frontend
+- `useActionResult` ruft diese Regel; bei leerer Antwort kein `onSuccess`, das Feld zeigt den gespeicherten Stand.
+- Anmeldeseite: „Deine Sitzung war beendet. Seitdem wurde nichts gespeichert. Prüfe bitte deinen letzten Eintrag.“ Nur bei diesem Grund und nur ohne Anmelde-Cookie, wie der Hinweis aus ath-6h2.
+- `FreigabenZuruecknehmen.tsx`, `ZyklusAktionen.tsx`: Nur der eigene Zustand „unbekannt“ entfällt. Bestätigt wird dort weiter nur mit Text.
+- `AbsageZeile.tsx` zeigt nach einer leeren Antwort nicht „abgesagt“. Andere Bauteile, die vor der Antwort umschalten, mechanisch suchen.
 ### Critical
 Review depth: standard — Anmeldeweg, den jede Aktion nimmt.
 Look at:
@@ -48,19 +52,26 @@ Steps:
   2. Handy, Körpermaße (Formular), Sitzung beenden, speichern → Anmeldung mit dem Satz; Werte unverändert.
   3. iPad quer, Plan-Editor, Sitzung beenden, Wert ändern → Anmeldung mit dem Satz; Plan unverändert.
   4. Wieder anmelden → Startseite ohne den Satz; derselbe Eintrag geht durch.
+  5. Handy, Startseite, Sitzung beenden, Absage antippen → was steht vor der Anmeldung da (Fehlerseite, „abgesagt“)? Absage danach unverändert.
+  6. Desktop, Tageswert eines Athleten ändern, dasselbe.
+  7. Desktop, Übersicht, Sitzung beenden, über einen Namen fahren → Anmeldung, der Satz stimmt auch hier.
+  8. Desktop, Training mit ungespeicherter Eingabe, Sitzung beenden, speichern → Frage des Browsers; nach der Anmeldung ist der Entwurf da.
 ### Documentation
 `ARCHITEKTUR.md` (Middleware, `useActionResult`), `docs/aenderungen.md`, `docs/fehlerarchiv.md`, `docs/grosses-update.md` (nur Code).
 
 ## Controls per layer
 - **Middleware:** Der Test am echten `updateSession` fängt falsche Antworten, nicht das Verhalten des Browsers.
-- **Hook:** Sein Test fängt die leere Antwort als Erfolg.
+- **Regel:** Ihr Test fängt die leere Antwort als Erfolg. Dass der Hook sie ruft, lesen critical und device.
+- **Vercel:** ungeprüft. HG prüft es einmal nach dem großen Update; steht in `docs/grosses-update.md`.
 - **Browser:** Nur device zeigt, dass Seite und Satz erscheinen. Safari bleibt ungeprüft, wenn kein iPhone dabei ist.
 
 ## Sequencing
-Nach dem Merge von ath-6h2. storage → frontend → critical (Diff) → device → docs bei `/team:close-task`.
+Nach dem Merge von ath-6h2. storage → backend → frontend → critical (Diff) → device → docs bei `/team:close-task`.
 
 ## Acceptance criteria
 - [ ] Nach dem Ende der Sitzung führt jede Aktion zur Anmeldung, und der Satz steht da.
 - [ ] Keine Stelle zeigt eine leere Antwort als Erfolg.
+- [ ] Der Satz stimmt auch, wenn der letzte Eintrag schon gespeichert war.
+- [ ] Einwilligung und Widerruf ohne Anmeldung gehen wie vorher.
 - [ ] Mit gültiger Sitzung ist alles wie vorher.
 - [ ] `check.mjs`, `tsc`, `next build` grün.

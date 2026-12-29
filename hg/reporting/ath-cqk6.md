@@ -7,12 +7,14 @@ Plan: hg/implementation_plan/ath-cqk6.md — Zyklus-Ampel in Hub und Mannschaft 
 ### Dispatched
 - critical 1 (Plan): dispatch ctx_c23b7aac7819 · worktree ath-za8o-plan-r1 → concerns, eingearbeitet (zwei frühere Starte ohne Ergebnis: Wochenlimit, fehlendes Plugin)
 - backend 1: Lader, Hub-Zustand, Test · dispatch ctx_c5208e08ba9b · worktree ath-cqk6-hub-ampel → fertig, 410 Prüfungen, Commit d02d0f4; tsc an sechs Stellen in src/app/hub rot (gewollt)
-- frontend 1: Kachel und Zyklus-Karte · dieselbe Worktree → startet
+- frontend 1: Kachel und Zyklus-Karte · dispatch ctx_e483c2d36b80 · dieselbe Worktree → fertig, Commit 1537deb; tsc und next build grün (Lauf des Workers)
+- critical 1 (Diff, 1537deb) · dispatch ctx_1942b8c5dfdd · Worktree ath-cqk6-r1 → läuft
 
 ### Cross-agent adjustments
 - none
 
 ### Blocked tool calls
+- frontend 1: none; zwei Werkzeugfehler (Seite lud noch, Gerät nicht einstellbar), keine Ablehnung → Audit-Log gelesen (c9205f34): keine Ablehnung, kein secret_hits
 - backend 1: none → Audit-Log gelesen (34332dc6): keine Ablehnung, kein secret_hits
 - critical 1 (Plan): `git branch -a --contains` vom Wächter `git-lead-only` abgelehnt, nicht wiederholt; mit dem lesenden `git merge-base --is-ancestor` weitergemacht → Audit-Log gelesen (8f9ec9bf): genau diese Ablehnung, kein secret_hits
 
@@ -142,3 +144,37 @@ Questions raised:
 Blockers: none
 
 Blocked tool calls: none. Übrig im Arbeitsbaum ist nur, was zur Aufgabe gehört (4 geänderte, 2 neue Dateien). Im Scratch liegt meine Hilfskopie `test-hub-ampel-zeige-rot.mjs`. Der Test selbst schreibt seine Gegenproben-Kopien in einen neuen Temp-Ordner des Systems (`hub-ampel-*`), wie `test-briefing-load.mjs`.
+
+## Frontend report — ath-cqk6 (Durchgang 1)
+
+Did:
+- `src/app/hub/mannschaft/[teamId]/page.tsx`: `zyklusAmpeln` ist jetzt die Union aus dem Backend. `zyklusNichtLesbar = zyklusAmpeln.status === "unreadable"`; `zyklusEintraege` wird nur bei `"readable"` aus `zyklusAmpeln.ampeln` gebildet (sonst `[]`, es gibt keine Teilliste). Neue eigene `HinweisKarte` „Zyklus“ (ohne „nur freigegebene“) mit dem Satz „Zyklus-Hinweise konnten gerade nicht geladen werden.“, sichtbar immer, wenn nicht lesbar – unabhängig von `zyklusEintraege.length`. Die bestehende Karte mit Einträgen ist unverändert (Bedingung `zyklusEintraege.length > 0`); beide Karten erscheinen nie zugleich.
+- `src/app/hub/page.tsx`: Punkt aus `t.markierung` mit drei Zuständen. `auffaellig` = gelb `#fbbf24`, Titel „Auffälligkeit im Kader“; `unauffaellig` = grau gefüllt `#3f3f46`, Titel „unauffällig“ (beides Markup wie vorher); `unbekannt` = **leerer Ring** (`border border-gray-500`, kein Füllfarbton, nicht gelb) mit eigenem Titel „Zustand unbekannt – nicht alles geladen“. Unten: ohne Lücke und mit Zahl dasselbe `<p>` wie vorher (`{athletenZahl} Athlet(en)`); mit Lücke ein Wrapper mit der Zahl (nur wenn `athletenZahl !== null`, nie 0) und dem Satz „Nicht alles geladen“ (`text-xs text-gray-400`, `title` nennt die Lücken: Kader, Pläne, Zyklus). `nichtGeladen` wird gelesen (`tsc` erzwingt das nicht); `HubLuecke` für die Titeltexte aus `@/lib/hubKachel`.
+- Keine neue `text-[…]`-Größe, keine neue Farbe außer der Standardstufe `gray-500`/`gray-400`; kein Hover als Träger.
+
+Why:
+- „unbekannt“ ist kein Urteil: darum weder Ampelfarbe noch gefüllter Punkt (der hieße „unauffällig“). Die Farbe trägt es nicht allein: Ring + eigener Titel + der sichtbare Satz auf der Kachel (der Punkt selbst hat keine Rolle im Zugänglichkeitsbaum, das war vorher schon so).
+- Eine bekannte Auffälligkeit bleibt gelb, auch mit „Nicht alles geladen“ darunter (Plan, Backend-Schnittstelle).
+- Die Karte „Zyklus“ bei `unreadable` steht immer, weil eine fehlende Karte vorher wie „keine Auffälligkeit“ aussah (Satz 2); `tsc` sieht das nicht.
+- Ohne Fehler Markup wie vorher: der Zweig ohne Lücke zeichnet exakt das alte `<p className="mt-6 …">` und denselben Punkt (gleiche Klassen, gleicher Inline-Stil, gleiche Titel). Verglichen im Diff gegen 3d33d0f.
+
+Evidence:
+- `node scripts/check.mjs design` → `GRUEN – tsc und 2 Testskripte (12.2 s)`.
+- `node scripts/check.mjs hub-ampel` → `GRUEN – tsc und 1 Testskripte (6.9 s)`.
+- `npx tsc --noEmit` → keine Ausgabe (Exit 0).
+- `npx next build` → Exit 0; Routen: `/hub` 188 B / First Load 96.7 kB, `/hub/mannschaft/[teamId]` 149 B / 109 kB. Vorher-Zahlen nicht gemessen (kein Vorher-Build gemacht) – „vorher“ also ungeprüft; die Seiten laden aber keine neue Bibliothek und keine neue Abfrage, nur Typimport.
+- Fehlerzustände einmal gezeichnet, **erzwungen durch eine temporäre Änderung** (Hub: Kacheln 1/2/3 auf `unbekannt+zyklus`, `auffaellig+plaene,zyklus`, `athletenZahl null + kader`; Mannschaft: `zyklusNichtLesbar = true`). Danach komplett zurückgenommen: `diff` beider Dateien gegen die vorher gesicherten Endfassungen im Scratch (`hub-page.final.tsx`, `mannschaft-page.final.tsx`) ohne Ausgabe; `git status --short` zeigt nur die beiden Seiten.
+  - Hub, iPad (Emulation „iPad Pro“, 1024 breit, siehe Lücke unten): `hub-ipad-fehler.png`. Baum: „1. Mannschaft / 22 Athleten / Nicht alles geladen“, „U17 / 16 Athleten / Nicht alles geladen“, „U19 / Nicht alles geladen“ (keine Zahl, kein „0“), „U21 / 14 Athleten“ (ohne Lücke, gelb wie echte Daten), „U21 Frauen / 14 Athleten / Nicht alles geladen“. Bild: Ring klar anders als gelber Punkt; Kachelhöhe unverändert.
+  - Hub, Handy (Emulation „iPhone 16“): `hub-phone-fehler.png`, gleiche Zustände, nichts abgeschnitten (Name „1. Mannsch…“ wird mit Ellipse gekürzt wie bisher bei langen Namen).
+  - Mannschaft, iPad: `mannschaft-ipad-fehler.png`. Baum: Überschrift „Zyklus“ + „Zyklus-Hinweise konnten gerade nicht geladen werden.“ neben „Übergaben vom Physio“. Handy: `mannschaft-phone-fehler.png` (aufgenommen, nicht gesondert ausgewertet).
+  - Der Zugänglichkeitsbaum liegt nicht als Datei im Scratch, sondern nur in diesem Lauf als Ausgabe (die Auszüge oben sind wörtlich daraus).
+- Anmeldung nur über `scripts/device-sign-in.sh … --rolle athletic_trainer` (Konto `lokal.at`); `.lokal/konten.json` nicht geöffnet. Eigenes Browserprofil `ath-cqk6-frontend` angelegt, Tab geschlossen, Profil gelöscht. Dev-Server (Port 3118) gestoppt. Die Datenbank wurde nur gelesen.
+- Nicht gelaufen: voller `check.mjs`, `next lint`, `ui/pruefe.mjs`, `ladezeit/messe-browser.mjs` (nicht beauftragt; device-Durchgang). Der echte Lesefehler wurde nicht ausgelöst, nur die Darstellung erzwungen; ob das Backend die Union richtig liefert, prüft `test-hub-ampel.mjs`, nicht diese Sicht.
+
+Questions raised:
+- iPad quer (1180×820) ist im Browserwerkzeug nicht einstellbar (nur benannte Geräte; `set viewport` abgelehnt). Ich habe „iPad Pro“ genommen (1024×1366, also die Fensterklasse weit, `lg:`). Für das Ergebnis ohne Belang, device sollte aber mit `scripts/ui/pruefe.mjs` auf 1180×820 messen. Keine Antwort nötig.
+- Beobachtung außerhalb des Auftrags (nicht angefasst): Auf dem Handy bricht die Überschrift „Meine Mannschaften“ und der Zähler „5/10 Plätze“ in zwei bzw. drei Zeilen um. Vermutlich schon vorher so (nicht gegen 3d33d0f verglichen); Befund-Vorschlag, Klasse h.
+
+Blockers: none
+
+Blocked tool calls: none. Zwei Aufrufe schlugen fehl und wurden wiederholt, ohne Umgehung: (1) `scripts/device-sign-in.sh` gleich nach dem Öffnen → `browser_navigation_failed`, weil der Dev-Server die Login-Seite noch übersetzte (27 s); zweiter Aufruf lief. (2) `orca set device --name "iPad Pro 11 landscape"` und `orca exec "set viewport …"` → vom Werkzeug abgelehnt (nur benannte Geräte); stattdessen „iPad Pro“, siehe oben. Übrig im Arbeitsbaum sind nur die zwei geänderten Seiten; im Scratch liegen die Bilder und die zwei `*.final.tsx`-Sicherungen.
