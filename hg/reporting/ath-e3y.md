@@ -6,16 +6,22 @@ Plan: ../athlenergy-records/hg/implementation_plan/ath-e3y.md — gesperrte Kont
 
 ### Dispatched
 - Critical: Planprüfung, Runde 1 · dispatch ctx_c8513eef1f6c · worktree /Users/lukaslue/orca/workspaces/athlenergy/ath-e3y-plan-r1 → concerns, 11 Befunde, in den Plan eingearbeitet
+- Backend: Charakterisierungstest, Kern, Lader, Aktionen · dispatch ctx_49d0d27c248b → 45e2cb4 (Test allein), 52e4c41
+- Storage: Probe gegen den lokalen Stack · dispatch ctx_5a5b6d7365ef → dcd142f, vom Lead nachgefahren
+- Frontend: Abschnitt „Deine Freigaben“ auf /expired, drei Anordnungen · dispatch ctx_7c795c6c32fe → läuft
 
 ### Cross-agent adjustments
 - HG 29.12.2026, Befehl `/team:run-task`: erst bauen, wenn der geprüfte Plan steht; kein Push; CI durch lokale Prüfungen ersetzen.
 
 ### Blocked tool calls
+critical 1: none · backend 1: none (Audit-Protokoll: zwei Sperren der Rolle backend, beide vom 27.12.2026 aus einer anderen Aufgabe) · storage 1: none
 
 ### Review
 Planprüfung critical 1 bei 4875223: concerns, 11 Befunde; keine Migration nötig. Neun im Plan (c1-n), zwei als Befund-Beads. Voller Text unter Specialist reports.
 
 ### Findings routed
+Alle zurückgestellt, warten auf HG: ath-yrj (a, deaktiviert ohne Sitzung) · ath-l31 (a, Freundschaft beenden) · ath-94j (h, Protokollfehler und zweite Abfrage) · ath-2yk (h, Ladezeit-Zähler übersieht den Anmeldedienst)
+- storage 1 → ath-3pl (h): die beiden HTTP-Proben laufen nicht in der CI
 
 ### Autopilot decisions
 not under autopilot
@@ -211,3 +217,91 @@ Blocked tool calls: none
 
 Leftovers: Ich habe keine Datei im Worktree angelegt außer den genannten Quell- und Testdateien. Die Gegenproben schreiben nur in temporäre Speicherstände (test-zuruecknehmen) oder in den Scratch (`backend/gegenproben-vorher/`). Im Scratch liegen `gegenproben-vorher.mjs`, `gegenproben-vorher/` (verdorbene Kopien von `actions.ts` aus Demo-Code, keine Daten) und `zaehle-expired.mjs`.
 
+#### storage 1
+## Storage report — ath-e3y
+Did:
+- **Keine Migration.** Neue Probe `scripts/sicherheit/zuruecknehmen.mjs` (shasum `6ec3f42d…`, ungetrackt im Worktree, Basis 52e4c41). Sie läuft gegen den lokalen Stack, nur über `scripts/stack-env.sh`, und verweigert jede andere URL als `127.0.0.1`/`localhost`. Exit 0 = wie erwartet, 1 = Abweichung, 2 = Probe wertlos.
+- **Der echte Weg, keine Nachbildung** (c1-5): Die Probe lädt die echten Dateien `src/app/expired/actions.ts`, `src/lib/cycle/zuruecknehmenServer.ts`, `src/lib/cycle/zuruecknehmen.ts` und `src/lib/supabase/server.ts`, übersetzt mit `typescript` wie `test-zuruecknehmen.mjs`. Ersetzt sind nur `next/headers` und `next/cache`:
+  - `next/headers` liefert ein `cookies()` mit den Sitzungs-Cookies der Athletin. Diese Cookies schreibt `@supabase/ssr` selbst, per `setSession` mit dem echten Token.
+  - Der echte `createClient()` liest die Kennung also über `auth.getUser()` beim Anmeldedienst.
+  - Die Probe löscht nichts selbst: Zurückgenommen wird über `freigabeZuruecknehmen` und `vbgFreigabeZuruecknehmen`. Damit misst sie mehr als den Kern, den der Plan nennt: Aktion, Sitzung, Kern und Lader zusammen.
+- **Aufbau:** Wegwerf-Verein und -Mannschaft, Athletin A und B, Athletiktrainer S1 und Physio S2 (beide mit `staff_teams`, also zuständig nach 0141). Synthetische Zyklusdaten je Athletin: 2 Check-ins, 2 Symptome, 1 eigenes Symptom, 1 Blutungsangabe, `cycle_settings`.
+- **Je Sperrart** (abgelaufen: `access_until` = gestern, Berliner Tag; deaktiviert: Anmeldesperre `876000h` und `active = false` wie `aktivSchalten`, Token davor geholt) werden die Freigaben neu gesetzt: A → S1 detail/contraceptive/insights, A → S2 detail, B → S1 detail/contraceptive, B → S2 insights, VBG bei beiden an. Danach:
+  1. **Vorher:** Jeder Betreuer liest über die Schnittstelle genau, was seine Freigaben zeigen. `detail` → `cycle_checkins`, `cycle_checkin_symptoms`, `cycle_custom_symptoms`, `cycle_bleeding_items`; `contraceptive` → `cycle_settings`; `insights` → die eigene Zeile in `cycle_access_grants`. Dazu eine Gegenprobe je Kategorie, dass bei A vorher wirklich gelesen wird.
+  2. **A bleibt gesperrt:** Aktiv liest A ihre Freigaben (200, 4 Zeilen). Gesperrt bekommt sie 403 PT403 auf GET Freigaben, GET `cycle_settings`, DELETE Freigaben, POST neue Freigabe und PATCH VBG. Mit dem Dienstzugang nachgelesen: nichts geschrieben. Gemessen vor und nach der Rücknahme. Deaktiviert: `banned_until` liegt in der Zukunft.
+  3. **Lader und Sitzung:** `eigeneSitzung()` liefert für die gesperrte A `da` mit A's Kennung. `freigabenZumZuruecknehmen()` gibt genau A's Freigaben mit Name, Rolle und Kategorien zurück, VBG an, nicht abgeschnitten. Die Einbettung `staff:profiles!cycle_access_grants_staff_id_fkey(name, role)` funktioniert gegen das echte PostgREST; die Attrappe konnte das nicht zeigen.
+  4. **Ohne Sitzung** (keine Cookies): beide Aktionen „Nicht angemeldet. Bitte neu anmelden.“, der Lader `keine-sitzung`, nichts geändert.
+  5. **Zurücknehmen als A:** 4× „Freigabe zurückgenommen.“ ohne `hinweis`, VBG „… zurückgenommen.“. Eine Eingabe mit `playerId`/`player_id` von B und `on: true` ergibt „Diese Freigabe bestand schon nicht mehr.“; ein zweites VBG „war schon zurückgenommen“. Jede Aktion lädt `/expired` neu.
+  6. **Nachher:**
+     - S1 und S2 lesen von A in allen 6 Lesungen 0 Zeilen, von B genau wie vorher.
+     - B's Zeilen in allen 7 Tabellen (`cycle_settings`, `cycle_access_grants`, `cycle_checkins`, `cycle_checkin_symptoms`, `cycle_custom_symptoms`, `cycle_bleeding_items`, `cycle_access_log`) sind Feld für Feld gleich.
+     - A's Zyklusdaten sind unverändert; in `cycle_settings` stehen nur `vbg_export_ok = false` und `vbg_export_at = null`, der Rest ist gleich.
+     - `cycle_access_grants` von A ist leer.
+     - Protokoll: genau eine Zeile `revoke` je zurückgenommener Freigabe (Person und Kategorie), alte Zeilen unverändert, bei B keine.
+     - Der Lader zeigt 0 Personen und VBG aus.
+     - Entsperrt liest A mit demselben Token wieder.
+- **Aufräumen:** sofort registriert, wie `zugang.mjs` (ath-wam), mit `finally`, SIGINT und SIGTERM und einem Abschnitt, der Reste früherer Läufe nach Präfix löscht. Reihenfolge: erst die Freigaben, dann das Protokoll, dann die Konten. Grund:
+  - `cycle_access_log.staff_id` ist seit 0167 ein aufgeschobener Schlüssel ohne Kaskade: Eine Protokollzeile hält das Betreuerkonto.
+  - Stünden die Freigaben beim Löschen der `staff_teams`-Zeilen noch, schriebe der Auslöser aus 0133 `auto_revoke`.
+  - Am Ende prüft die Probe, dass kein Wegwerfkonto mehr steht; sonst Exit 2.
+- **Nicht Teil von `angriffe.mjs`.** Die Probe legt Konten über den Anmeldedienst an und spricht HTTP; `angriffe.mjs` läuft in SQL in zurückgerollten Transaktionen. Sie läuft wie `zugang.mjs` von Hand. CI kennt sie nicht.
+- Gegenproben, Abbruch-Probe und Zähler stehen im Scratch (siehe Evidence). Im Repo steht nur die eine neue Datei.
+
+Why:
+- Plan, Storage, Punkte 1 bis 4 und c1-5 verlangen den echten Weg mit der Kennung aus `auth.getUser(<Token der gesperrten Athletin>)`. Am ehrlichsten geht das über die Aktionen selbst mit dem echten Server-Client. Ein eigener Aufruf des Kerns mit einer Kennung, die die Probe selbst einsetzt, ließe die Verdrahtung „Kennung nur aus der Sitzung“ ungemessen.
+- Die Gegenprobe „vorher liest der Betreuer“ je Kategorie ist der Grund, warum „nachher 0“ etwas beweist (Satz 4).
+- B wird über alle sieben Tabellen verglichen, nicht nur über die Betreuersicht. Die VBG-Freigabe sieht kein Betreuer über die Schnittstelle, nur der Export mit dem Dienstzugang. Die Gegenprobe M6 zeigt, dass genau dieser Vergleich sie fängt.
+
+Interface:
+- Kein Schema, keine Policy, kein Recht geändert. Tabellen, Spalten und Funktionen wie bisher.
+- Neues Prüfwerkzeug: `scripts/stack-env.sh node scripts/sicherheit/zuruecknehmen.mjs [--kern <datei>] [-q]`. `--kern` lädt statt `src/lib/cycle/zuruecknehmen.ts` eine andere Fassung (für Gegenproben; ihre `@/`-Importe zeigen auf `src`).
+- Die Probe hängt an den Exporten `freigabeZuruecknehmen`, `vbgFreigabeZuruecknehmen` (actions), `freigabenZumZuruecknehmen` und `eigeneSitzung` (Lader) und an deren genauen Meldungstexten. Ändert frontend oder backend einen davon, wird die Probe rot; dann ist sie mitzuziehen.
+- Für docs: In `ARCHITEKTUR.md` gehört die Probe in die neue Zeile „Wie nimmt ein gesperrtes Konto Freigaben zurück?“, unter „Prüfung“. Zeile 25 nennt unter „Nicht erfasst“ „… kann Zyklus-Freigabe und VBG-Einwilligung nicht widerrufen (ath-e3y)“; das wird mit dieser Aufgabe hinfällig.
+
+Evidence (alle Läufe lokal, Stack `supabase_db_athlenergy`, API-Port 55321):
+- `scripts/stack-env.sh node scripts/sicherheit/zuruecknehmen.mjs -q` am Stand der Datei → `OK – 197 Pruefungen`, Exit 0. Ein voller Lauf ohne `-q` (vor dem Zusatz „ohne Sitzung“ und „banned_until“, 192 Prüfungen) zeigt jede Zahl; Auszug:
+  - `vorher: S1 liest von A checkins – 200 (2 Zeilen), erwartet 2` … `vorher: S2 liest von A settings – 200 (0 Zeilen), erwartet 0`
+  - `vorher: A DELETE Freigaben → 403 PT403` · `A schreibt ueber die Schnittstelle nichts … Freigaben 4 → 4`
+  - `freigabeZuruecknehmen S1 detail → „Freigabe zurückgenommen.“ – {"ok":true,"message":"Freigabe zurückgenommen."}`
+  - `nachher: S1 liest von A checkins nicht mehr – 200 (0 Zeilen)` · `nachher: S1 liest von B checkins wie vorher – vorher 200 (2 Zeilen), jetzt 200 (2 Zeilen)`
+  - `Protokoll A: genau eine Zeile revoke je zurueckgenommener Freigabe – 4 neue Zeilen, erwartet 4; Aktionen revoke`
+  - dasselbe unter `[deaktiviert]`; `beide Sperrarten gelaufen`.
+- **Gegenproben** (die Probe kann scheitern): `scripts/stack-env.sh node <scratch>/gegenproben.mjs <worktree>` verdirbt den echten Kern an je einer Stelle (jede Ersetzung trifft genau einmal) und lässt die Probe mit `--kern` laufen, eine nach der anderen. Verlangt sind Exit 1 und jede vorhergesagte Prüfung rot. Ergebnis `ALLE 6 Gegenproben rot wie vorhergesagt, heile Kopie gruen`:
+  - heil: Exit 0, 0 rot.
+  - **M1 löscht nichts** (`.eq("category", "keine")`): Exit 1, 38 rot. Darunter `freigabeZuruecknehmen S1 detail → …` (meldet „bestand schon nicht mehr“), `nachher: S1/S2 liest von A … nicht mehr`, `A cycle_access_grants: keine mehr`, `Protokoll A …`, `Lader als A nachher`.
+  - **M2 ohne Spielerfilter** (löscht auch für B): Exit 1, 14 rot, nur bei B. Je Sperrart `nachher: S1 liest von B checkins/symptome/eigene/blutung/settings/freigaben wie vorher` (2 → 0 usw.) und `B cycle_access_grants unveraendert – 3 → 1`.
+  - **M3 falsche Spielerin** (`.neq("player_id", playerId)`: löscht nur bei anderen): Exit 1, 48 rot. A liest weiter, B verliert, `freigabeZuruecknehmen S2 detail`, `Protokoll A`.
+  - **M4 ohne Protokoll:** Exit 1, 2 rot. `Protokoll A … 0 neue Zeilen, erwartet 4` je Sperrart.
+  - **M5 VBG bleibt an:** Exit 1, 6 rot. `VBG zweimal`, `A cycle_settings: VBG aus … nachher true`, `Lader als A nachher … vbg true`.
+  - **M6 VBG für die ganze Mannschaft** (falsche Spielerin bei VBG, auf die Wegwerf-Mannschaft begrenzt, damit keine Demo-Spielerin getroffen wird): Exit 1, 2 rot. Rot ist nur `B cycle_settings unveraendert` je Sperrart; keine Betreuersicht fängt das.
+  - Ausgaben je Fassung: `<scratch>/gegenproben/<name>.aus.txt`, die verdorbenen Fassungen daneben (`<name>.ts`).
+- **Abbruch** (`<scratch>/abbruch.mjs`): SIGINT nach 1,5 s und 5 s, SIGTERM nach 3 s und 7 s. Jeder Lauf lief beim Signal noch und endete mit Exit 2. Beim Signal standen bis zu 4 Konten, 1 Mannschaft und 1 Verein; danach `{"konten":0,"teams":0,"clubs":0}`. Beim 1,5-s-Lauf war das Konto beim Signal noch im Entstehen („1 Wegwerfkonten geloescht“).
+- **Nebenwirkung auf den Stack** (`<scratch>/auto-revoke.mjs`, nach allen Läufen): `cycle_access_log` hat grant 0, revoke 0, auto_revoke 0 Zeilen; `cycle_access_grants` hat 7 Zeilen (Demo). Der Auslöser aus 0133 hat bei keinem Lauf eine Freigabe gelöscht, und die Probe hinterlässt keine Protokollzeile. Ob es vor dem ersten Lauf auch 7 Freigaben waren, habe ich nicht gezählt; jedes Löschen durch den Auslöser stünde aber als `auto_revoke` im Protokoll.
+- `scripts/stack-env.sh node scripts/sicherheit/angriffe.mjs` (einmal, am Ende) → `OK – 1185 Proben`, Exit 0. Ausgabe: `<scratch>/angriffe.aus.txt`.
+- `scripts/stack-env.sh node scripts/datenschutz/pruefe.mjs` (einmal, am Ende) → Exit 0, 639 Zeilen, `Q0.4 Fingerabdruck gleich – alle Konstruktionen zurueckgerollt.` Ausgabe: `<scratch>/pruefe.aus.txt`.
+- `node scripts/check.mjs -q` → `GRUEN – tsc und 145 Testskripte (813.9 s)`, Exit 0. Er lief vor der letzten Änderung, die nur den Kopfkommentar der Probe betraf. Die Probe selbst ist kein Teil von `check.mjs`.
+- Kein `supabase db reset`, keine Migration eingespielt. Die Läufe nacheinander, nie parallel.
+
+Nicht gemessen (benannt):
+- Next selbst: der echte Cookie-Speicher, Middleware, Seite und Komponente. Das ist Sache von device; die Probe ersetzt `next/headers` durch die Cookies, die `@supabase/ssr` schreibt.
+- Ein deaktiviertes Konto nach Ablauf seines Tokens (lokal 3600 s): gefahren nur mit frischem Token.
+- Der VBG-Export selbst: gemessen ist das Feld `cycle_settings.vbg_export_ok`, das er liest.
+- Die echte Datenbank: Rechte von `service_role` dort nach der Abfrage im Fahrplan (Plan, Documentation).
+- Eine Eingabe mit fremder Kennung, die die Aktion auswerten würde: prüft der Syntaxbaum in `test-zuruecknehmen.mjs`. Die Probe zeigt nur, dass zusätzliche Felder nichts bewirken.
+- Eine Gegenprobe an Aktionen oder Lader (nur der Kern wurde verdorben, wie im Auftrag); dort decken `test-zuruecknehmen.mjs` und `test-zugang-gesperrt.mjs` ab.
+
+Questions raised:
+- Keine Frage an den Lead nötig gewesen.
+- Datenschutz, zur Kenntnis: Die Probe legt nur synthetische Zyklusdaten an Wegwerfkonten an und gibt nur Zahlen, Status, Codes und die Meldungstexte der Aktionen aus, nie Zeileninhalte, Token oder Cookies. Die Gegenproben-Ausgaben im Scratch enthalten dasselbe.
+- Vorschläge für Beads (Schreiben ist Sache des Leads):
+  - **h**, `Files: scripts/sicherheit/zuruecknehmen.mjs, scripts/sicherheit/zugang.mjs, .github/workflows/ci.yml`: Die beiden HTTP-Proben laufen nur von Hand, weder in `angriffe.mjs` noch in der CI (Job `datenbank` hat einen frischen Stack). Eine Änderung an 0168/0169 oder am Kern fällt dort nicht auf. Größe S. Grund: heute kein erreichbarer Fehler, nur eine Kontrolle, die stärker sein könnte.
+  - Für docs: Die Probe in den Fahrplan vor dem großen Update aufnehmen, neben `zugang.mjs` (lokal, vor dem Merge nach `main`).
+
+Blockers: none
+
+Blocked tool calls: none. Ein einziger Aufruf scheiterte: `orca orchestration task-update` als Werkzeug ohne Bash (kein solches Werkzeug). Das war mein Fehler im Aufruf, keine Sperre; danach über Bash ausgeführt.
+
+Leftovers:
+- Im Worktree: nur `scripts/sicherheit/zuruecknehmen.mjs` (neu, ungetrackt; `git status --short` zeigt genau diese Zeile).
+- Im Scratch `/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-e3y-freigaben-zuruecknehmen/storage/`: `gegenproben.mjs`, `gegenproben/` (6 verdorbene Kernfassungen, eine heile Kopie und je eine Ausgabe), `abbruch.mjs`, `auto-revoke.mjs`, `angriffe.aus.txt`, `pruefe.aus.txt`, `check.aus.txt`, dieser Bericht.
+- Auf dem Stack: keine Wegwerfkonten, -Mannschaften oder -Vereine (zuletzt gezählt: 0/0/0).
