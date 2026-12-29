@@ -72,3 +72,8 @@ Nach ath-dc3 (gleiches Testskript), vor ath-qlq im Frontend (`AbsageZeile`, `Bod
 - [ ] Der Satz ist überall lesbar, Eingaben bleiben stehen.
 - [ ] Betreuer tragen weiter für andere ein wie vorher.
 - [ ] `check.mjs`, `tsc`, `next build` grün.
+
+## Gate A decisions
+- HG 29.12.2026, Dialog: ath-0qsa „In den Sprint, gleich nach ath-0ntu (Recommended)“; ath-i01o „Zusammen mit ath-0qsa (Recommended)“.
+- HG 29.12.2026, Dialog „Gate A für ath-0ntu freigeben?“: „Freigeben (Recommended)“.
+- CI: GitHub-Läufe gesperrt (ath-ruq); stattdessen lokal `check.mjs` und `next build`, dazu die Prüfungen im Plan.
