@@ -12,12 +12,16 @@ Plan: hg/implementation_plan/ath-6h2.md — Gerät meldet auch ohne Anmeldediens
 - critical 2 (Diff, b9f1733), Worktree ath-6h2-r1 · dispatch ctx_aef74717764d → pass, 4 h, kein a
 - frontend 3: die vier h in einem kleinen Durchgang · dispatch ctx_70ce4505901b → fertig, Commit 4f46cf7. Der Lead hat das Diff gelesen: nur Kommentare, ein Prüfname und die Regel im Testgerüst; M8 wird jetzt gemeldet (465/466, Lauf des Workers)
 - device 1 (4f46cf7, Port 3112) · dispatch ctx_826fce367ed6 → Schritte 1, 3, 6 passen; 2 und 5 ohne Frage (Testablauf, siehe unten), 7 nicht gelaufen
-- device 2: nur die offenen Schritte · dispatch ctx_e497d30e17c2 → läuft
+- device 2: nur die offenen Schritte · dispatch ctx_e497d30e17c2 → mismatch: Hinweis, Rückkehr und Weg ohne JavaScript passen; die Frage kam nicht (Testablauf, Einordnung unten), Zeit im Hänger nicht genau gemessen
+
+- device 3 (4f46cf7, Port 3112): nur die Frage und die Zeit im Hänger → läuft
 
 ### Cross-agent adjustments
 - Lead: Zweig vor dem Bau von 21c8475 auf 3d33d0f (entwicklung mit ath-jmw3) vorgespult, er hatte keine eigenen Commits.
 
 ### Blocked tool calls
+- device 2: none → Audit-Log gelesen (35492432): keine Ablehnung, kein secret_hits
+- Lead, 29.12.: `scripts/lokal-aufsetzen.mjs` im Quelltext gelesen → die Ausgabe enthielt ein Demo-Passwort der lokalen Betreuerkonten (Muster Nr. 8 der Projektliste) → nicht wiederholt
 - device 1: `curl` auf localhost vom Hook gesperrt (netz-umweg), `set viewport` von `orca exec` abgelehnt; beides nicht umgangen → Audit-Log gelesen (cb7af603): kein secret_hits; die Sperren selbst zeigt das Log mit meinem Filter nicht
 - frontend 3: none → Audit-Log gelesen (cc454b5b): keine Ablehnung, kein secret_hits
 - critical 2 (Diff): eigener Tippfehler in zsh, keine Ablehnung → Audit-Log gelesen (a4bcdc23): keine Ablehnung, kein secret_hits
@@ -36,7 +40,14 @@ Plan: hg/implementation_plan/ath-6h2.md — Gerät meldet auch ohne Anmeldediens
 - Schritt 7: Ohne JavaScript bleibt der Inhalt der Trainingsseiten hinter der Ladeansicht (`training/loading.tsx`) verborgen, schon vor dieser Aufgabe. Runde 2 schickt das echte Formular direkt ab; so ruft es auch der Notweg in `SignOutForm`.
 - Schritt 6 lief am iPad hochkant statt quer.
 
+### Device check, Runde 2 (4f46cf7), Einordnung des Leads
+- „Keine Frage“ in A, B und D: aus dem Quelltext erklärt, kein Fehler dieser Aufgabe. Im Trainingsmodus geht ein Satz erst mit dem Tipp auf RIR ins Formular (`TrainingDayView.tsx`, „GESCHRIEBEN WIRD ERST BEIM TIPP AUF RIR“); bis dahin liegt er nur in einem Ref der Seite, nicht im Entwurf. Der Baum aus A zeigt „5 kg“ und „0 erledigt“, RIR wurde nicht getippt. Die Frage zählt Entwürfe, es gab also keinen. Trainingsseite, `SignOutForm`, Schreiber und Regel sind in diesem Diff unverändert (`git diff --stat`: leer).
+- Nicht gezeigt ist damit weiter: die Frage mit einem echten Entwurf auf diesem Stand. `ablauf.ts` ist im Diff geändert; dass die Frage gleich bleibt, belegt bisher nur der Test.
+- Zeit im Hänger: 16 s zwischen zwei Werkzeugaufrufen, darin Wartezeit des Werkzeugs. Erwartet sind rund 8 s (5 s Route, bis 3 s Middleware, gerechnet). Weder bestätigt noch widerlegt.
+- HG 29.12.2026, Dialog: „Ja, kurzer Test mit RIR (Recommended)“ statt „Nein, so genügt es“ → device 3.
+
 ### Findings routed
+- ath-hskc (a): Im Trainingsmodus gehen getippte Werte ohne RIR beim Verlassen still verloren. Außerhalb des Diffs.
 - ath-4509 (h): Middleware erkennt das Anmelde-Cookie mit eigener, lockerer Regel. Bleibt in der Mängelliste.
 
 ### Autopilot decisions
@@ -406,3 +417,29 @@ Notes for the lead:
 Blocked tool calls: `curl -s -o /dev/null -w … http://localhost:3112/login` (Server prüfen) → PreToolUse-Hook bash-waechter „Gesperrt (netz-umweg)“ → nicht umgangen, Seitenstatus über Orca und Server-Logs geprüft. `orca exec --command "set viewport 1180 820"` → „exec does not run set viewport“ → nicht umgangen, iPad hochkant genommen.
 
 Aufräumen: Dev-Server NORMAL, OUTAGE und HÄNGEND gestoppt; Tabs geschlossen; Profil ath-6h2-device gelöscht. Im Scratch bleiben Bilder, Bäume, ohne-js.mjs, ohne-js-check.mjs und die Flag-Dateien (ohne-js-*.flag), keine Projektdateien verändert.
+
+## Device check — ath-6h2
+Checking: 4f46cf7, round 2 (Nachlauf, nur die Schritte A bis E aus Pass 1, die nicht entschieden waren), lanes web on Chromium (Orca-Profil ath-6h2-device-2, gelöscht), viewport iPhone 12 (390×844), Schritt E in Playwright 393×852
+Verdict: mismatch
+
+Steps:
+  - web A. NORMAL: angemeldet (athlet), Trainingstag geöffnet, Gewicht Kreuzheben 5 kg eingetragen, „Fertig“ gedrückt, 3 s gewartet, nicht gespeichert; „Training verlassen“, Profil, „Abmelden“ → Frage zum ungespeicherten Training, Abbrechen → noch angemeldet, Trainingstag mit Wert · saw keine Frage beim Verlassen des Trainings, keine Frage bei „Abmelden“; direkt Anmeldeseite /login ohne Hinweis; nach erneutem Anmelden stand der Trainingstag auf „Los geht’s“ (Wert weg); Abbrechen nicht ausführbar · mismatch · device-2-A-training-ungespeichert.ax.json (Bild device-2-A-training-ungespeichert.png, Scratch)
+  - web A (Wiederholung der Vorbereitung, gleiches Ergebnis): zweiter Durchlauf mit 5 kg, Fertig, 3 s, Verlassen, Profil, „Abmelden“ in NORMAL → wieder keine Frage, direkt /login ohne Hinweis · mismatch · kein eigener Baum-Export, Wiederholung bestätigt den ersten Durchlauf
+  - web B. OUTAGE, gleicher Zustand (Profil offen, ungespeicherter Wert vorbereitet), „Abmelden“ → Frage, Bestätigung → Anmeldeseite mit Hinweis in ≤ ~10 s · saw keine Frage; Anmeldeseite /login?abgemeldet=geraet mit Hinweis „Auf diesem Gerät bist du abgemeldet. Der Anmeldedienst hat es nicht bestätigt: Auf anderen Geräten kannst du noch angemeldet sein.“ · mismatch (Frage fehlt), Hinweis match · Zeit nicht genau gemessen: der Hinweis war nach dem Klick sofort da (Warten auf den Text, Werkzeug-Latenz nicht abziehbar) · device-2-B-outage-hinweis.ax.json (Bild device-2-B-outage-hinweis.png, Scratch)
+  - web C. NORMAL, „/“ öffnen → Anmeldeseite · saw /login ohne Hinweis · match · Baum nur im Werkzeug-Ergebnis, nicht als Datei
+  - web C (Fortsetzung). Anmelden als dieselbe Athletin, Trainingstag öffnen → ungespeicherter Wert weg · saw „Los geht’s“, Training nicht gestartet, Kreuzheben 122,5 kg · match (Ergebnis wie vom Fragetext angekündigt; die Frage selbst erschien nicht) · device-2-C-training-nach-outage.ax.json
+  - web D. HANGING, Vorbereitung wie in A (5 kg, Fertig, 3 s, Verlassen, Profil), dann „Abmelden“, Frage, Bestätigung → Anmeldeseite mit Hinweis, Sekunden notiert · saw keine Frage; Anmeldeseite mit Hinweis (gleicher Wortlaut wie in B) · mismatch (Frage fehlt), Hinweis match · Zeit: Klick 22:51:04, Hinweis gesehen 22:51:20 (Uhr des Werkzeugs, auf die Sekunde; etwa 16 s, darin Werkzeug-Latenz. Das Ende ist also nicht genauer als ±1 s, und die 10 s sind damit nicht sicher eingehalten) · device-2-D-haenger-hinweis.ax.json (Bild device-2-D-haenger-hinweis.png, Scratch)
+  - web E. Ohne JavaScript (Playwright, 393×852, Anmeldung über scripts/ui/sitzung.mjs), Formular /auth/signout nativ abgeschickt (`form.submit()`), OUTAGE → Anmeldeseite mit Hinweis · saw /login?abgemeldet=geraet mit Hinweis; Hinweis im Text gefunden nach dem Warten von 15 s im Skript, also spätestens nach 15 s · match · Zeit nicht genauer gemessen · Ausgabe in Scratch (device-2-ohne-js.mjs, Ausgabe nur als Text, kein Baum gespeichert)
+  - web E (Fortsetzung). NORMAL, „/“ im selben Kontext → Anmeldeseite · saw /login ohne Hinweis · match · Cookie-Namen nach dem Abmelden: keine; nach „/“: keine
+  - web Beobachtung (kein Schritt): Der Schritt „Training verlassen“ zeigte keine Frage; bei den Profilseiten erschien die Frage in keinem Lauf, weder in NORMAL noch in OUTAGE oder HANGING. Auf der Profilseite steht die Sprachwahl „English“ als gewählt, die Oberfläche ist deutsch (nur gemerkt, nicht bewertet).
+
+Pending lanes: none. android, ios: keine Lane auf diesem Gerät (ath-9oj).
+
+Notes for the lead:
+  - Die Frage vor dem Abmelden fehlt in allen Läufen mit ungespeichertem Wert (A zweimal, B, D). Das Ergebnis wiederholt Pass 1: Abmelden meldet ab, ohne zu fragen, und der ungespeicherte Wert geht verloren. Ob die Frage auf der Profilseite erscheinen soll, ist offen; das ist ein Befund für frontend/backend, nicht bewertet.
+  - Die Zeit bis zum Hinweis in B und D ist nicht genauer gemessen als bis auf ein bis zwei Sekunden (Werkzeug-Latenz). Für D liegt die obere Schranke bei etwa 16 s, die Erwartung „≤ ~10 s“ ist damit nicht bestätigt, nicht widerlegt.
+  - In A habe ich beim ersten Durchlauf einmal in NORMAL abgemeldet, dann die Vorbereitung wiederholt; beide Durchläufe ergaben dasselbe. Der Demo-Athlet hat dabei jedes Mal einen Trainingstag gestartet und einen Satz eingetragen, nicht gespeichert; gespeichert wurde nichts.
+  - Die Anmeldung für Schritt E lief über scripts/ui/sitzung.mjs, das Passwort ist in keinem Befehl und keiner Ausgabe erschienen.
+
+Blocked tool calls: none
+Aufräumen: NORMAL-, OUTAGE- und HANGING-Server gestoppt (Hintergrundprozesse dev-Server, dev-ausfall.cjs, haenger.cjs); alle Tabs geschlossen; Profil ath-6h2-device-2 gelöscht. Im Scratch bleiben: Bilder und Bäume device-2-*, device-2-ohne-js.mjs, device-2-ohne-js-bereit.flag, device-2-ohne-js-outage.flag, device-2-ohne-js-normal.flag, device-2-ohne-js-ausgefuehrt.flag (Flag-Dateien dieses Passes, nicht entfernt). Im Worktree nichts verändert.

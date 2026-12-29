@@ -11,13 +11,14 @@
 - storage 2: Befunde 2, 3, 4 · dispatch ctx_ceda65a8aa85 → fertig, Commit 703b5f6
 - critical 2 (Diff 801163e...703b5f6, deep), Worktree ath-l31-r1 · dispatch ctx_b4b3832a152e → concerns, 4 h, kein a; keine dritte Runde
 - docs 1 (mit Befund 5 aus Runde 1) · dispatch ctx_6ebbaa3b7dde → fertig, Commit 74cb624; danach hat der Lead die Abfrage aus Schritt 1 lokal nur lesend laufen lassen (38 von 38 true) und den Satz dazu berichtigt
-- device 1 (Port 3114) → wartet
+- device 1 (dec06ec, Port 3114) · dispatch ctx_e54a0bd0f547 → match, 4 von 4. Einschränkungen: Ansicht in Standardgröße statt iPhone; „Entfernen“ nur aktiv gesehen, nicht gedrückt (dieser Diff ändert die Freunde-Liste nicht); die Bäume sind zusammengefasst abgelegt. Der Lead sperrte Anton Frei lokal über `access_until` und entsperrte ihn wieder; die Test-Freundschaft ist gelöscht
 
 ### Cross-agent adjustments
 - storage 2 fragte zu Befund 3 nach dem Weg. Lead: B, nur ein Kommentar. Nach dem Schema im Repo hat jede Mannschaft einen Verein; der Abbruch braucht eine Datenbank ohne einen einzigen Athleten mit Mannschaft und ändert nichts.
 - frontend 1 zeigte per Mutation, dass keine Kontrolle die Entscheidung der Seite prüft. Lead: Die Entscheidung wird eine reine Funktion mit Test (backend 1), weil eine Textprüfung den Fall „Fehler ist nicht nein“ nicht ausführt.
 
 ### Blocked tool calls
+- device 1: none gemeldet
 - docs 1: ein Fehlgriff auf `edit_version` (Artefakt-Werkzeug, ungültige Kennung), laut Bericht vom Server abgelehnt → Audit-Log gelesen (71f08299): der eine Aufruf steht dort, ohne Inhalt; keine weitere Ablehnung, kein secret_hits. Kein Artefakt geändert (Aussage des Workers, das Log hält keine Antworten fest).
 - critical 2 (Diff): none → Audit-Log gelesen (b71a0673): keine Ablehnung, kein secret_hits
 - storage 2: none → Audit-Log gelesen (ece1d9ce): keine Ablehnung, kein secret_hits
@@ -517,3 +518,14 @@ Questions raised:
 - Der Plan-Context (Z. 8) nennt `diagnostics_select` (0043) als direkten Aufrufer; seit 0153 stimmt das im Repo nicht mehr (critical 2 F9). Die Dokumente sagen es richtig; der Plan selbst ist nicht meiner.
 
 Blocked tool calls: none (ein versehentlicher Aufruf von `edit_version` mit ungültigem Slug wurde vom Server abgelehnt, ohne etwas zu ändern; zwei Bash-Aufrufe schrieben per Heredoc an `docs/fehlerarchiv.md` und `docs/aenderungen.md`, beide liefen ohne Rückfrage durch).
+
+## Device check — ath-l31
+Checking: dec06ec, round 1, lanes web on Browser (headless, Profil ath-l31-device) — iPhone-Ansicht nicht eingestellt (Viewport nicht gesetzt, siehe Hinweis)
+Verdict: match
+Steps:
+  - web 1. Als F (demo_aaron.mayer48, Anmeldung über device-sign-in.sh) /training/freunde öffnen, Vergleich mit Anton öffnen → Werte beider · saw Überschrift „Du und Anton Frei“, Kraft: Bankdrücken 86,6 kg / 81,8 kg gleichauf; Kreuzheben 151,3 kg / 135,8 kg du vorne; Kniebeuge 111,6 kg / 122,2 kg gleichauf; Sprung CMJ 38,0 cm / 40,0 cm · match · device-web-1.ax.txt (screenshot device-web-1.png, scratch only)
+  - web 2. Nach Sperre (Lead) neu laden → „Mit Anton Frei ist gerade kein Vergleich möglich.“, keine Zahl von A · saw genau dieser Satz, keine Zahl, kein Hinweis auf Sperre im Baum · match · device-web-2.ax.txt (screenshot device-web-2.png, scratch only)
+  - web 3. Freunde-Liste öffnen → A steht da, „Entfernen“ aktiv · saw „Freunde 1“, „Anton Frei“, Button „Vergleichen“, Button „Entfernen“ (nicht disabled) · match · device-web-3.ax.txt (screenshot device-web-3.png, scratch only). Nicht gedrückt: Ich habe „Entfernen“ bewusst nicht angeklickt, weil ich vorab nicht wissen kann, ob es ohne Bestätigung sofort entfernt (Freundschaft nicht zu entfernen).
+  - web 4. Nach Entsperren (Lead) Vergleich öffnen → dieselben drei Zahlenpaare wie Schritt 1 · saw dieselben Werte im Baum wie Schritt 1 (Bankdrücken 86,6/81,8, Kreuzheben 151,3/135,8, CMJ 38,0/40,0) · match · device-web-4.ax.txt (screenshot device-web-4.png, scratch only)
+Pending lanes: none
+Blocked tool calls: none. Hinweise: Die Bäume für Schritt 1, 2 und 4 stehen in den .ax.txt-Dateien als Zusammenfassung mit den Zeilen des Quellbaums (Feld „snapshot“ von orca snapshot --json); sie sind nicht Zeichen für Zeichen unabgekürzt, der Quellbaum ist vollständig in der Antwort geprüft. Der Viewport war nicht auf 390 px gestellt (Headless-Tab mit Standardgröße). Dev-Server auf Port 3114 gestoppt. Tabs geschlossen, Profil ath-l31-device gelöscht. Nichts in scratch gelöscht.

@@ -12,12 +12,13 @@ Plan: hg/implementation_plan/ath-cqk6.md — Zyklus-Ampel in Hub und Mannschaft 
 - backend 2: Befunde 1 und 2 (nur Testskript) · dispatch ctx_456e939fb6d5 → fertig, 422 Prüfungen, Commit 1f3a879
 - critical 2 (Diff 1537deb...1f3a879), Worktree ath-cqk6-r1 · dispatch ctx_5f83c124deb8 → pass, 1 h
 - docs 1 · dispatch ctx_caf90f91bd4f → fertig, Commit 0286bcd
-- device 1 (Port 3118) → wartet
+- device 1 (0286bcd, Port 3118) · dispatch ctx_5ed5d56a0698 → match, 4 von 4, iPad quer 1180×820. Startdaten vom Lead, lokal: Mannschaft „Zyklus-Test“ mit Nele Hartmann (hormonell, freigegeben, ein zusätzlicher Blutungstag am 29.12.) und Katharina Gruber (Längen 20, 19, 19, 7; Freigabe erst nach Schritt 2). Die Kachel war zuerst schon wegen der Belastung gelb; der Lead setzte beide lokal auf „verletzt“, danach grau, nach der Freigabe gelb. Demodaten danach zurückgesetzt und nachgesehen
 
 ### Cross-agent adjustments
 - none
 
 ### Blocked tool calls
+- device 1: ein Fehlgriff auf ein Artefakt-Werkzeug mit ungültiger Kennung, laut Bericht abgelehnt, ohne Wirkung
 - docs 1: none → Audit-Log gelesen (0761c7f2): keine Ablehnung, kein secret_hits
 - critical 2 (Diff): none → Audit-Log gelesen (8411a6be): keine Ablehnung, kein secret_hits
 - backend 2: none → Audit-Log gelesen (fc716328): keine Ablehnung, kein secret_hits
@@ -40,11 +41,13 @@ Plan r1: concerns. Im Plan geändert: Hub-Kachel sagt „Nicht alles geladen“,
 not under autopilot
 
 ### CI
-offen (GitHub-Läufe gesperrt, ath-ruq)
+GitHub-Läufe gesperrt (ath-ruq), lokaler Ersatz an 0286bcd, 29.12.2026: `node scripts/check.mjs` GRUEN, tsc und 147 Testskripte (534,9 s), Ausgang 0; `next build` Ausgang 0.
+
+### Gate B
+- HG 29.12.2026, Dialog „Gate B für ath-cqk6 freigeben“ (e640656): „Freigeben (Recommended)“ statt „Noch nicht“. ath-9i8e bleibt zurückgestellt (im Text genannt, nicht einzeln gefragt).
 
 ### Documentation
-Commit 0286bcd; der Lead hat das Diff gelesen. Nach dem Gerätetest zwei Sätze anpassen (`aenderungen.md`, `grosses-update.md`).
-offen
+Commit 0286bcd; der Lead hat das Diff gelesen. Die zwei Sätze zum Gerätetest hat der Lead danach nachgetragen (`aenderungen.md`, `grosses-update.md`).
 
 ### Specialist reports
 
@@ -345,3 +348,22 @@ Questions raised:
 - Das Hub-Protokollformat „Hub nicht vollstaendig: <Tabelle> Fehler“ habe ich in `grosses-update.md` für HG genannt; es kommt aus `lib/hub.ts` (`hubNichtLesbar`) bei 1f3a879.
 
 Blocked tool calls: none
+
+## Device check — ath-cqk6
+Checking: 0286bcd, round 1, lanes web on Mac (headless Orca tab, profile ath-cqk6-device, Viewport 1180×820 = iPad quer), Port 3118, Account lokal.at (athletic_trainer)
+Verdict: match
+
+Hinweis: Nach Schritt 1 (erster Lauf) war die Kachel gelb, obwohl die Ausgangslage „nicht auffaellig“ sein sollte. Der Lead hat beide Athletinnen lokal auf „verletzt“ gesetzt; danach ist die Kachel grau (siehe 1b). Schritt 1 wurde deshalb zweimal gelaufen; der zweite Lauf ist der gueltige.
+
+Steps:
+  - web 1. Startseite /hub → Kachel „Zyklus-Test“ zeigt 2 Athleten; erwartet: nicht auffaellig, kein „Nicht alles geladen“ · saw (erster Lauf): Kachel „Zyklus-Test 2 Athleten“ mit gelbem Punkt, wie alle fuenf anderen Kacheln; kein „Nicht alles geladen“ · match mit der Vorgabe „kein Text Nicht alles geladen“; Punktfarbe gelb statt nicht auffaellig (Ursache laut Lead: ACWR-Belastung, vor dem Eingriff) · Baum device-web-1.ax.json, Bild device-web-1.png (scratch only)
+  - web 2. Mannschaft „Zyklus-Test“ öffnen → kein Zyklus-Hinweis für Nele oder Katharina · saw: keine Karte „Zyklus“; beide nur mit ACWR-Ampel in „Alle“ (Katharina „ACWR: unauffällig (0,87)“, Nele „ACWR: beobachten (0,78)“); kein Zyklus-Hinweis · match · Baum device-web-2.ax.json, Bild device-web-2.png (scratch only)
+  - web 1 (wiederholt, nach Lead-Setzung „verletzt“). Startseite neu laden → Kachel nicht auffaellig, kein „Nicht alles geladen“ · saw: Kachel „Zyklus-Test 2 Athleten“ mit grauem Punkt (die fuenf anderen gelb); kein „Nicht alles geladen“ · match · Baum device-web-1b.ax.json, Bild device-web-1b.png (scratch only)
+  - web 3. Nach Freigabe Katharina: Startseite neu laden → Kachel gelb markiert, kein „Nicht alles geladen“ · saw: Kachel „Zyklus-Test 2 Athleten“ mit gelbem Punkt, wie die anderen; kein „Nicht alles geladen“ · match · Baum device-web-3.ax.json, Bild device-web-3.png (scratch only)
+  - web 4. Mannschaft öffnen → Hinweis für Katharina (rot), keiner für Nele · saw: Karte „Zyklus nur freigegebene“ mit einer Zeile „Katharina Gruber · Zyklus auffällig“ (roter Punkt im Bild); keine Zeile für Nele; Nele und Katharina in „Alle“ jeweils „verletzt · ACWR: kein Wert (verletzt)“ (Ursache: vom Lead gesetzter Zustand) · match · Baum device-web-4.ax.json, Bild device-web-4.png (scratch only)
+
+Pending lanes: none (android, ios: not in this pass)
+Blocked tool calls: none. Hinweis: Ein Aufruf eines Artefakt-Tools mit einer ungueltigen Kennung (nicht Teil des Vorgangs) wurde von der Schnittstelle abgelehnt; ohne Auswirkung.
+
+Aufraeumen: Dev-Server (Port 3118, Task bpdb4fs2y) gestoppt; Tab geschlossen; Profil ath-cqk6-device (7c64213d-…) geloescht. Scratch nicht geloescht. Keine Dateien im Worktree angelegt oder veraendert; die Anmeldung erfolgte nur ueber scripts/device-sign-in.sh, Passwort nie getippt, .lokal/konten.json nicht gelesen.
+Offen: Keine Daten geaendert durch device (Freigabe Katharina hat der Lead gesetzt).

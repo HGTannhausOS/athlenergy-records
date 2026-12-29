@@ -14,7 +14,8 @@ Plan: hg/implementation_plan/ath-9t7.md — Akte sagt „nicht freigegeben“ st
 - critical 2 (Diff, 61188c5), Worktree ath-9t7-r1 · dispatch ctx_1912d4b59090 → approve, 3 h, kein a
 - backend 3: Befunde 1 und 2 (nur Testskript) · dispatch ctx_1af101bd3177 → fertig, 71 Prüfungen, Commit 9fbb14e; Bericht vom Lead gelesen
 - docs 1 · dispatch ctx_05445b5ff07d → fertig; fand `test-migrations` rot (Ausführrecht für `cycle_can_see`)
-- storage 1 (nicht im Plan, HG 29.12.): Migration 0171 → läuft
+- storage 1 (nicht im Plan, HG 29.12.): Migration 0171 · dispatch ctx_36022ede78f0 → fertig, lokal geprobt, Commit d3b0d9e
+- critical 3 (nur Migration 0171 und Fahrplan, bbf64c2...d3b0d9e; neuer Teil, noch nie geprüft) · Worktree ath-9t7-r1 · dispatch ctx_f2910a68e2c1 → läuft
 - device 1 (Port 3113) → wartet, prüft auch die Tabelle „Zyklus × Wellness“ am iPad quer (ath-dvy, HG 29.12.), mit einem Zusatzschritt für Befund 3: Athletin mit Zeile in den Zyklus-Einstellungen ohne Verhütungsangabe → „Kontrazeptiva: keine Angabe“
 
 ### Cross-agent adjustments
@@ -22,7 +23,10 @@ Plan: hg/implementation_plan/ath-9t7.md — Akte sagt „nicht freigegeben“ st
 - backend 1 fragte: Verhütung ebenfalls nach „nicht freigegeben“ und „nichts gespeichert“ trennen? Lead: nein, nach Plan. Das brächte Betreuern eine Karte, die sie heute nicht sehen, ohne Bezug zum gemeldeten Fehler; `not_visible` bleibt ohne Aussage.
 - Lead zu Befund 2: `contraceptive_use = null` heißt in der Karte „keine Angabe“ statt „Nein“ (sichtbare Änderung, HG am 29.12. angesagt). Zu Befund 3: Ist die Verhütung nicht lesbar und sind die Tage nicht freigegeben, steht nur der neutrale Satz.
 
+- 29.12.2026, Lead zu den Fragen aus storage 1: (1) 0171 bleibt in Schritt 2 vor dem Code, unabhängig von 0170. (2) Beim Merge nach ath-l31 die Zahl der Migrationen im Fahrplan nachziehen: 32 statt 31, an drei Stellen. (3) Keine Zeile in der Abfrage zu Schritt 1. (7) Der Absturz der lokalen Datenbank um 22:51:51 (rund 2 s) fiel in den Gerätetest ath-6h2; dessen Bericht nennt keinen Lesefehler.
+
 ### Blocked tool calls
+- storage 1: `rm` einer eigenen leeren Datei im Scratch, vom Lead abgelehnt (Worker löschen dort nichts), nicht wiederholt → Audit-Log gelesen (d15a00cc): keine Ablehnung eines Wächters, kein secret_hits
 - docs 1: none → Audit-Log gelesen (f0cc3ae0): keine Ablehnung, kein secret_hits
 - backend 3: none → Audit-Log gelesen (2f3df19d): keine Ablehnung, kein secret_hits
 - critical 2 (Diff): none. Kein Audit-Log für die Sitzung 95bf250a, weil sie ohne Team-Plugin lief. Ersatz: Transkript durchsucht, 39 Aufrufe, geschrieben nur der Bericht, kein schreibendes git, kein `.env`, kein Netz. Das Skill `team:critical` war nicht geladen, der Bericht folgt der Form aus Runde 1.
@@ -600,3 +604,127 @@ Questions raised:
 - Keine Status- oder Ledger-Zeilen geschrieben.
 
 Blocked tool calls: none
+
+## Storage report — ath-9t7
+
+Durchgang 1 (Änderung nach Gate A: Migration 0171), Worktree bei bbf64c2, nichts committet.
+
+Did:
+- **Neu `supabase/migrations/0171_zyklusregel_ausfuehrrecht.sql`.** Sie ändert nur die Rechteliste von `public.cycle_can_see(uuid, text)`. Vorher: `revoke all … from public, anon`. Danach: `grant execute … to authenticated, service_role`. Rumpf, Merkmale, Daten und Regel bleiben unberührt.
+  - Alles läuft in einer Transaktion mit `lock_timeout` 5 s.
+  - **Vorprüfung:** Ohne Änderung bricht die Migration ab, wenn die Funktion fehlt, wenn es eine weitere `cycle_can_see` gibt, wenn die Rückgabe nicht boolean ist, wenn die Funktion nicht security definer ist oder wenn weder der Eigentümer noch ein Superuser einspielt. Sie sichert die Rechteliste und das wirksame Recht je Rolle in Temp-Tabellen.
+  - **Selbstprüfung a:** Die Rechteliste ist gleich der Liste von vorher ohne PUBLIC und anon, plus authenticated und service_role.
+  - **Selbstprüfung b:** anon hat kein wirksames Recht, PUBLIC steht nicht in der Liste. authenticated und service_role haben ein wirksames Recht.
+  - **Selbstprüfung c:** Je Rolle wird vorher gegen nachher verglichen. Gewinnen dürfen nur authenticated und service_role. Verlieren darf nur eine Systemrolle aus der Liste von 0155 oder eine `pg_`-Rolle ohne eigenen Eintrag in der Liste. Sie wird als „Ausnahme“ gemeldet, mit dem Zusatz „liest Zyklustabellen unter RLS: t/f“. Jede andere Rolle, die ein Recht verlöre, führt zum Abbruch mit ihrem Namen und der Zeile, die das Recht gezielt zurückgibt.
+  - Die Migration darf zweimal laufen.
+  - Der Kopf enthält: Anlass, die Aufrufer (fünf Leseregeln und die App, kein anderer Aufrufer), die Reihenfolge, die Abbruchgründe, die VORHER-Abfrage mit lokalem Ergebnis und Stoppbedingungen, die erwarteten Werte für NACHHER, die Meldungen und die Begründung, warum es keinen Rückweg gibt.
+- **Kein Rückweg-Datei.** Ein Rückweg würde nur anon und PUBLIC das Recht zurückgeben. Braucht eine andere Rolle es doch, steht die gezielte Zeile im Kopf und in 2.6: `grant execute on function public.cycle_can_see(uuid, text) to <rolle>;`, nie an anon oder PUBLIC.
+- **`docs/grosses-update.md` geändert:**
+  - Die Zahl der Migrationen von 30 auf 31 an drei Stellen. Der Satz zur Reihenfolge nennt jetzt „0171 vor dem Code nach 0167, 0162 als letzte vor dem Code (nach 0171)“.
+  - Ein Absatz „0171 kam danach dazu“ beschreibt, was geprobt ist.
+  - Neue Zeile 0171 in der Übersicht 2.1, dazu ein Absatz zur Reihenfolge.
+  - Schritt 2: „fünfzehn“ wird „sechzehn“, und ein Haken für 0171 steht zwischen 0167 und 0162.
+  - Die Strukturabfrage `schritt-2-struktur` hat eine neue Zeile 0171 (`true/true/false/false`). „19 Zeilen“ wird „20“, und das veraltete „alle 18 Zeilen“ (zuvor Zeile 724) wird „20“.
+  - Neue Zeile 0171 in der Rückweg-Tabelle 2.6.
+  - Der Abschnitt „ath-9t7“ ist neu geschrieben, die Überschrift endet jetzt auf „(0171)“ statt „(keine Migration)“. Erst die Migration, dann der Code. Schritt ath-9t7-A ist die Abfrage `0171-vorher` (wörtlich wie im Kopf der Migration), mit erwarteten Werten und Stoppbedingungen. Schritt ath-9t7-B kommt nach 0171 und vor dem Code: die vorhandene Abfrage `ath-9t7-a` (unverändert, erwartet `t`) und danach noch einmal `0171-vorher`.
+- **`docs/aenderungen.md`:** In der Zeile ath-9t7 heißt die Spalte „Migration“ nicht mehr „nein; nur Code“, sondern „**0171** … **Migration vor dem Code**, davor und danach eine Abfrage“.
+- **`ARCHITEKTUR.md`:** nicht geändert. Kein Satz ist falsch geworden. Der Grenzsatz „ob die Datenbank `cycle_can_see` an `authenticated` herausgibt, sieht die Attrappe nicht (Abfrage …)“ stimmt weiter.
+- **Lokaler Stack:** 0171 mit psql im Container eingespielt (`-v ON_ERROR_STOP=1`), zweimal, beide Male mit COMMIT. Die Migrationshistorie ist nicht angefasst, es gibt also keine Zeile 0171 in `schema_migrations`. Ein späteres `supabase migration up` spielt 0171 deshalb noch einmal ein, und das ist harmlos.
+
+Why:
+- `getStaffCycleDetail` fragt `cycle_can_see` per rpc mit der Sitzung des Betreuers. Bisher hing das Recht an Supabases Standardrecht oder an dem dynamischen SQL von 0155. Laut Stand vom 28.12. fehlt 0155 in der echten Datenbank.
+- `test-migrations` Abschnitt 2/3 verlangt ein statisches `grant execute … to authenticated` nach dem letzten Verlust. Das war vor 0171 rot (1 von 509, laut Brief).
+- `anon` und PUBLIC werden mit entzogen. Sonst stünde nach 0171 ein ausdrückliches Recht neben einem Recht für alle, und der Ausführbarkeitstest von Abschnitt 5 verlangt nach 0155 keine Rechte für anon oder PUBLIC. Für 0155 selbst und für den Rückweg von 0155 ist das neutral (geprobt, siehe Evidence).
+- **Einordnung in Schritt 2 statt nach 0170:** 0170 steht in Schritt 4, also nach dem Code. 0171 muss aber vor den Code. Beide berühren verschiedene Funktionen. Die Vorgabe „nach 0170“ im Plan habe ich als „höhere Nummer“ gelesen, nicht als Abhängigkeit (siehe Questions raised).
+
+Interface:
+- `public.cycle_can_see(p_player uuid, p_category text) returns boolean`. Rumpf unverändert seit 0141: security definer, stable, `search_path=public`, Eigentümer postgres.
+- Ausführen dürfen: `authenticated` und `service_role` (ausdrücklich), dazu der Eigentümer. **Nicht** `anon`, nicht PUBLIC.
+- Aufrufer, die weiter funktionieren:
+  - die App über rpc als authenticated;
+  - die fünf Leseregeln `cycle_checkins_staff_read`, `cycle_custom_symptoms_staff_read`, `cycle_checkin_symptoms_staff_read`, `cycle_bleeding_items_staff_read` und `cycle_settings_staff_read`, die mit der Rolle des Fragenden laufen.
+- Für anon antwortet PostgREST schon vor der Funktion mit 401 (`zugang_pruefen`, 0168).
+
+Evidence (alles lokal; Zeilen wörtlich aus den Ausgaben im Scratch `aus-*.txt` bzw. Konsole):
+- **Probe h1 (heutiger Stand, nach 0155), 0171 zweimal, zurückgerollt.** Rollentabelle vorher und nachher gleich (Spalten: detail | verhuetung | tage | symptome | blutung | eigene | einstellung):
+
+  | Rolle | detail | verhuetung | tage | symptome | blutung | eigene | einstellung |
+  |---|---|---|---|---|---|---|---|
+  | Physio mit Freigabe | t | t | 36 | 31 | 0 | 0 | 1 |
+  | Athletiktrainer ohne Freigabe | f | f | 0 | 0 | 0 | 0 | 0 |
+  | Admin | f | f | 0 | 0 | 0 | 0 | 0 |
+  | Trainer | f | f | 0 | 0 | 0 | 0 | 0 |
+  | Athletin selbst | t | t | 36 | 31 | 0 | 0 | 1 |
+  | andere Athletin | f | f | 0 | 0 | 0 | 0 | 0 |
+  | service_role | – | – | 36 | 31 | 0 | 0 | 1 |
+
+  - anon, vorher und nachher: `ERROR: permission denied for function cycle_can_see` und `permission denied for table cycle_checkins`.
+  - Rechteliste vorher, nachher und nach dem zweiten Lauf: `{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}` | anon f | authenticated t | service_role t | ohne_eigenen_eintrag leer.
+  - Meldung beider Läufe: „0171: cycle_can_see ausfuehren: authenticated, service_role (dazu der Eigentuemer); anon und PUBLIC nicht. Selbstpruefung ohne Abweichung.“
+- **Probe h2 (Rechteliste wie vor 0155:** `{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}`, also wie in `rechte_sicherung.vor_0155`).
+  - Die Rollentabelle ist vorher und nachher gleich der Tabelle oben.
+  - anon vorher: Die Regel antwortet (null), das Lesen der Tabelle ist verweigert. anon nachher: `permission denied for function cycle_can_see`.
+  - Es kommen 25 Ausnahme-Meldungen, nur `pg_read_all_data` mit „liest unter RLS: t“. Danach „Selbstpruefung ohne Abweichung“.
+  - Der zweite Lauf meldet keine Ausnahme.
+- **Probe h3 (wie vor 0155, dann 0171, dann 0155 in derselben Transaktion):**
+  - 0171 meldet 25 Ausnahmen und „ohne Abweichung“.
+  - 0155 meldet danach „0155: anon und PUBLIC ohne Rechte in public; Selbstpruefung ohne Abweichung.“
+  - Rechteliste danach: `{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}`, anon f.
+- **Probe h4 (0171, dann Rückweg 0155, dann 0171 noch einmal):**
+  - Der Rückweg 0155 meldet „747 Rechte von anon und PUBLIC zurueckgestellt“. Danach steht `{…,=X/postgres,anon=X/postgres}`, anon_darf t, und 25 Rollen ohne eigenen Eintrag.
+  - 0171 danach: 25 Ausnahmen, „ohne Abweichung“, Rechteliste wieder ohne anon und PUBLIC, anon f.
+  - Deshalb steht im Fahrplan: nach einem Rückweg 0155 noch einmal 0171.
+- **Abbrüche.** Jeder endet mit „0171 abgebrochen, nichts geaendert: …“; die Befehle danach sind abgewiesen, am Ende steht ROLLBACK.
+  - a1, Funktion umbenannt: „public.cycle_can_see(uuid, text) fehlt.“
+  - a2, zweite Fassung `cycle_can_see(uuid)`: „Es gibt weitere Funktionen cycle_can_see (cycle_can_see(uuid)).“
+  - a3, eingespielt als authenticated: „authenticated ist weder Eigentuemer von cycle_can_see (postgres) noch Superuser“.
+  - a4, fremde Rolle `probe_0171_verliert` mit dem Recht nur über PUBLIC: „probe_0171_verliert verloere das Ausfuehrrecht … `grant execute … to probe_0171_verliert;` und 0171 noch einmal“.
+  - a5, security invoker: „gibt boolean zurueck, security definer f; erwartet boolean und true (0141)“.
+- **Verstümmelte Fassungen** (die Selbstprüfung muss rot werden, und sie wird es an der gemeinten Stelle):
+  - m1, ohne die grant-Zeile, mit authenticated und service_role vorher entzogen: „Rechteliste {postgres:EXECUTE} statt {authenticated:EXECUTE,postgres:EXECUTE,service_role:EXECUTE}; authenticated fuehrt cycle_can_see nicht aus; service_role …; authenticated verloere das Ausfuehrrecht …“.
+  - m2, revoke nur von public: „Rechteliste {anon:EXECUTE,…} statt …; anon fuehrt cycle_can_see weiter aus“.
+  - m3, revoke nur von anon: „… PUBLIC:EXECUTE … statt …; anon fuehrt cycle_can_see weiter aus …; PUBLIC steht weiter in der Rechteliste“.
+- **Lokal eingespielt (COMMIT), zweimal.** Danach liefert `0171-vorher`: `cycle_can_see(uuid,text) | boolean | t | postgres | {postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres} | f | t | t |` (leer). `ath-9t7-a` liefert `t`.
+- **Strukturabfrage `schritt-2-struktur`** aus dem Fahrplan (herausgezogen, unverändert) ergibt 20 Zeilen, alle `ok` = t. Die Zeile 0171 hat ist = soll = `true/true/false/false`.
+  - Gegenprobe zurückgerollt, nach `grant execute … to public, anon`: Der Ausdruck der Zeile 0171 liefert `true/true/true/true`, die Zeile würde also rot.
+- **HTTP-Probe über PostgREST** (`scripts/stack-env.sh node …/http-probe.mjs`, Schlüssel nicht ausgegeben):
+  - anon, `rpc/cycle_can_see`: HTTP 401, `42501`, „permission denied for function zugang_pruefen“. Die Sperre von 0168 greift schon vorher.
+  - anon, `cycle_checkins`: HTTP 401, ebenso.
+  - service_role, `rpc/cycle_can_see`: HTTP 200 `null`. Die Funktion gibt für den Dienstschlüssel null zurück, so steht es im Rumpf von 0141.
+  - service_role, `cycle_checkins` der Athletin P: HTTP 200, 36 Zeilen.
+- **Checks:**
+  - `node scripts/check.mjs migrations`: GRÜN (tsc und 1 Testskript).
+  - `node scripts/test-migrations.mjs`: „OK – 511 Pruefungen gruen (170 Migrationen)“. Bevor der Fahrplan nachgezogen war, schlug genau eine Prüfung fehl, „Fahrplan: … 0171 … steht weder in der Marke … noch in der Übersicht“. Die Lücke zu 0170 hat keine Prüfung bemängelt.
+  - `node scripts/check.mjs zyklus`: GRÜN (tsc und 4 Testskripte).
+  - `node scripts/check.mjs zugang`: GRÜN (tsc und 5 Testskripte).
+  - `scripts/stack-env.sh node scripts/sicherheit/angriffe.mjs`: „OK – 1185 Proben“. Unter anderem „abgewehrt Unangemeldeter liest cycle_checkins / cycle_settings“, „geht zustaendiger Betreuer mit Freigabe sieht Zyklusdaten“, „abgewehrt Betreuer ohne Freigabe sieht Zyklusdaten“, „geht Spielerin sieht eigene Zyklusdaten“.
+  - Zusätzlich `scripts/stack-env.sh node scripts/datenschutz/pruefe.mjs`: Fingerabdruck vorher gleich nachher (Grants und RLS unverändert). anon ist auf allen Zyklustabellen „verweigert“, `fremd=0` für jede Rolle.
+- **Nicht gelaufen:** das ganze `check.mjs` (laut Brief nicht verlangt), `next build`, ein GitHub-Lauf, die echte Datenbank.
+
+Questions raised:
+1. **Reihenfolge gegenüber 0170.** Der Plan sagt „vor dem Code, nach 0170“. 0170 steht im Fahrplan aber in Schritt 4, also nach dem Code. Ich habe 0171 in Schritt 2 gesetzt (nach 0167, vor 0162), unabhängig von 0170, denn die beiden berühren verschiedene Funktionen. Ist das so gewollt, oder soll 0170 ebenfalls nach vorn?
+2. **Zählstände beim Merge mit 0170.** Dieser Branch hat 0170 nicht. Nach dem Merge sind es 32 Migrationen, nicht 31; der Doc-Commit von 0170 (703b5f6) hatte die Zahl 30 nicht erhöht. Beim Merge prüfen: „31“ an drei Stellen (Kopf, „Die 31 kommen“, „Jede der 31“), außerdem ob 0170 eine eigene Zeile in der Strukturabfrage von Schritt 2 hat, sonst bleibt es bei „20 Zeilen“.
+3. **Die Abfrage in Schritt 1 (37 Zeilen) hat keine Zeile für 0171 bekommen.** Sie fragt Strukturen ab, und eine Rechteliste unterscheidet sich vor und nach 0155 je nach Stand. Den Stand vor 0171 deckt Schritt ath-9t7-A ab. Soll trotzdem eine Zeile dazu?
+4. **`pg_read_all_data` verliert das Recht, solange 0155 fehlt.** Das betrifft nur den Stand vor 0155 und kommt mit „Ausnahme … liest unter RLS: t“. Die Rolle meldet sich nicht an, und ihre drei Mitglieder (postgres, supabase_etl_admin, supabase_read_only_user) umgehen RLS. Ich halte das für harmlos; 0155 entzieht dasselbe.
+5. **Vermutung zur echten Datenbank** (ich kann sie nicht prüfen): Dort hat anon heute das Ausführrecht auf `cycle_can_see` über Supabases Standardrecht, und authenticated hat es auch. `0171-vorher` im Abschnitt „ath-9t7“ bestätigt oder widerlegt das, unverändert lauffähig.
+6. **Datenschutz:** keine Bedenken. 0171 nimmt nur Rechte weg (anon, PUBLIC); keine Daten, keine Sicht.
+7. **Vorfall auf dem lokalen Stack, schon über `task-update` gemeldet.**
+   - Was geschah: Die zweite Fassung meiner Abbruchprobe a3 enthielt `create role probe_0171_fremd; grant probe_0171_fremd to current_user with set true, inherit false;` in einer Transaktion, die ich zurückrollen wollte. Daran stürzte Postgres ab, um 21:51:51 UTC mit Signal 11 (Segmentation fault, laut `docker logs`). Er stellte sich selbst wieder her und war um 21:51:53 UTC bereit.
+   - Folgen: keine Datenänderung. Danach waren keine Proberollen mehr da, die drei Zyklus-Freigaben unverändert und die Rechteliste von `cycle_can_see` wie vorher.
+   - Der Device-Durchgang ath-6h2 kann in diesen etwa 2 s Fehler gesehen haben.
+   - Die Probe läuft jetzt als authenticated und wird nicht wiederholt.
+   - Ob das ein Fehler im Supabase-Postgres-17-Abbild ist, habe ich nicht weiter untersucht. Falls gewünscht: ein h-Befund für die Notiz „kein `grant <rolle> to current_user with set …` lokal“.
+
+Blockers: none
+
+Blocked tool calls:
+- `rm …/storage/fahrplan-703b5f6.md` (eine leere Datei, die ich versehentlich mit `git show --output` angelegt hatte) → ein Hook hat das Löschen verweigert: „Nicht loeschen: Die Datei darf im Scratch liegen bleiben, der Lead raeumt den Scratch … auf“ → nicht wiederholt, die Datei bleibt liegen.
+
+Übrige Dateien im Scratch, alle von mir:
+- `build.mjs`, `abfragen.mjs`, `http-probe.mjs`
+- `katalog*.sql`, `probe-*.sql` (12), `abfrage-*.sql` (3)
+- `aus-h1..h4.txt`
+- die leere `fahrplan-703b5f6.md`
+- dieser Bericht.
+
+Ausgaben der Proben a1–a5 und m1–m3 stehen nur in der Sitzung, nicht in einer Datei. Die wörtlichen Fehlerzeilen stehen oben.
