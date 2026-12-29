@@ -6,12 +6,14 @@ Plan: hg/implementation_plan/ath-cqk6.md — Zyklus-Ampel in Hub und Mannschaft 
 
 ### Dispatched
 - critical 1 (Plan): dispatch ctx_c23b7aac7819 · worktree ath-za8o-plan-r1 → concerns, eingearbeitet (zwei frühere Starte ohne Ergebnis: Wochenlimit, fehlendes Plugin)
-- backend 1: Lader, Hub-Zustand, Test · worktree ath-cqk6-hub-ampel → startet
+- backend 1: Lader, Hub-Zustand, Test · dispatch ctx_c5208e08ba9b · worktree ath-cqk6-hub-ampel → fertig, 410 Prüfungen, Commit d02d0f4; tsc an sechs Stellen in src/app/hub rot (gewollt)
+- frontend 1: Kachel und Zyklus-Karte · dieselbe Worktree → startet
 
 ### Cross-agent adjustments
 - none
 
 ### Blocked tool calls
+- backend 1: none → Audit-Log gelesen (34332dc6): keine Ablehnung, kein secret_hits
 - critical 1 (Plan): `git branch -a --contains` vom Wächter `git-lead-only` abgelehnt, nicht wiederholt; mit dem lesenden `git merge-base --is-ancestor` weitergemacht → Audit-Log gelesen (8f9ec9bf): genau diese Ablehnung, kein secret_hits
 
 ### Review
@@ -19,6 +21,8 @@ Plan r1: concerns. Im Plan geändert: Hub-Kachel sagt „Nicht alles geladen“,
 
 ### Findings routed
 - ath-jlga (a): Akte, Briefing und Auswertungen zeigen bei unlesbaren Einstellungen eine Ampel trotz hormoneller Verhütung. HG 29.12.: in den Sprint, nach ath-9t7.
+- ath-j3gj (h, a sobald eine Zahl der Abfrage über 1 000 liegt): Hub liest Pläne ohne Blättern.
+- ath-jskm (h): `staffTeams` und `teamAcwrModels` verschlucken Lesefehler.
 
 ### Autopilot decisions
 not under autopilot
@@ -74,3 +78,67 @@ Evidence:
 Not checked: kein Lauf von `check.mjs` (Vorgabe: andere Aufgaben bauen), kein `tsc`, keine Mutation (Planprüfung, nichts gebaut); keine App, kein Stack, keine Datenbank. `getHubContext` habe ich nur an den Zyklus- und Lesestellen gelesen, `getLoadMaps` und `teamAcwrModels` nicht. Ob `test-ladezeit` auch bei einem Wert unter dem Budget rot wird: nicht geprüft. Die Zahl der Spieler je AT in der echten Datenbank ist eine Vermutung; ich kann sie nicht prüfen (für F-Ladezeit: `select st.profile_id, count(p.id) from staff_teams st join profiles p on p.team_id = st.team_id and p.role = 'player' and p.active group by st.profile_id order by 2 desc limit 5;`).
 
 Blocked tool calls: `git branch -a --contains 61188c5` (wollte wissen, ob ath-9t7 schon in entwicklung ist) → vom Hook `git_lead_only.py` (team-Plugin) abgelehnt, weil „branch“ dem Namen nach ein Schreibbefehl ist. Weitergemacht mit dem nur lesenden `git merge-base --is-ancestor 61188c5 HEAD` (Exit 1); der abgelehnte Befehl wurde nicht wiederholt.
+
+## Backend report — ath-cqk6
+Did:
+- `src/lib/cycle/freigabeServer.ts`: `freigegebeneAmpeln` gibt jetzt `FreigegebeneAmpeln` zurück, `{ status: "readable"; ampeln: Map<string, Ampel> } | { status: "unreadable" }`, und wirft nie. Freigaben über `selectAll(session, "cycle_access_grants", "id, player_id, staff_id, category", { filters: { staff_id }, orderBy: "id" })`, eine Abfrage ohne Werteliste, in JS mit `playerIds` geschnitten, dann wie bisher `freigegebenFuer`. Danach über den Dienstzugang, parallel, je `selectIn` mit eindeutigem Schlüssel: `profiles` `["id"]`, `cycle_settings` `["player_id"]`, `cycle_checkins` `["player_id", "entry_date"]` mit `{ eq: { menstruation: true } }`. Scheitert eine Abfrage (Fehlerantwort, Wurf, spätere Seite, fehlender Dienstzugang), ist das Ergebnis `unreadable`, ohne Teil-Ampeln. Sind die Freigaben nicht lesbar, wird `createAdminClient` gar nicht gerufen. Ohne Freigabe: `readable` mit leerer Map, ohne Dienstzugang. Protokoll `console.error("Zyklus-Ampeln nicht lesbar:", <tabelle>, "Fehler")`, dasselbe Format wie ath-9t7 (`61188c5`), nie die Meldung. `freigegebeneSpielerinnen` ist jetzt modul-privat (einziger Aufrufer war `freigegebeneAmpeln`, grep).
+- `src/lib/hubKachel.ts` (neu, rein, ohne Importe): `hubKachel`, `hubKacheln`, Typen `HubTeam`, `HubMarkierung`, `HubLuecke`. Entscheidet Zahl, Punkt und Lücken je Mannschaft.
+- `src/lib/hub.ts`: `profiles`-Fehler → Protokoll, dann sofort Kacheln mit `athletenZahl: null`, `markierung: "unbekannt"`, `nichtGeladen: ["kader"]`; keine weitere Abfrage. `training_plans`-Fehler → `withPlan = null` (nie „ohne Plan“). `freigegebeneAmpeln` → `unreadable` → `zyklusFlag = null`. Protokoll `console.error("Hub nicht vollstaendig:", <tabelle>, "Fehler")`. `HubTeam` wird aus `lib/hubKachel` re-exportiert.
+- `scripts/test-hub-ampel.mjs` (neu, 410 Prüfungen, davon 8 Gegenproben).
+- `scripts/ladezeit/budget.json`: nur `/hub` und `/hub/mannschaft/[teamId]`, `ohneRiegel` 9 → 5 (gemessen, siehe Evidence).
+- `ARCHITEKTUR.md`: eine Zeile für `lib/hubKachel` (unter „Welcher Verein ist aktiv?“). Die Zeile `freigegebeneAmpeln` unter „Zyklus“ habe ich nicht angefasst, sie gehört laut Plan dem docs-Durchgang.
+
+**Schnittstelle für frontend**
+
+1. `freigegebeneAmpeln(supabase, staffId, playerIds): Promise<FreigegebeneAmpeln>` (Typ exportiert aus `@/lib/cycle/freigabeServer`). Wirft nie, also bleibt sie im `Promise.all` von `page.tsx:53` ohne `catch`.
+   - `status: "readable"`: `ampeln` wie die frühere Map (nur wer eine Ampel hat; hormonell, männlich, ohne Freigabe nie).
+   - `status: "unreadable"`: kein Feld `ampeln`. Es gibt keine Teilliste.
+2. `HubTeam` (aus `@/lib/hub` oder `@/lib/hubKachel`):
+   - `athletenZahl: number | null`: `null` heißt, der Kader ist nicht lesbar. Dann keine Zahl zeigen, nie 0.
+   - `markierung: "auffaellig" | "unbekannt" | "unauffaellig"`: `auffaellig` heißt bekannte Auffälligkeit (ohne Plan, ACWR, Zyklus rot/gelb), auch wenn daneben etwas fehlt → gelb wie bisher. `unbekannt`: nichts Auffälliges gelesen, aber etwas fehlt → nie „unauffällig“. `unauffaellig`: alles gelesen.
+   - `nichtGeladen: ("kader" | "plaene" | "zyklus")[]`, feste Reihenfolge, leer = alles gelesen. Ist sie nicht leer, steht „Nicht alles geladen“ auf der Kachel (Gate A). Bei einer Mannschaft ohne Spieler fehlt nie etwas.
+   - Sortierung macht `hubKacheln` schon: auffällig, unbekannt, unauffällig, dann Name. Ohne Fehler bleibt es dieselbe Reihenfolge wie vorher.
+   - Felder umbenannt (`playerCount` → `athletenZahl`, `flagged` → `markierung`), damit `tsc` beide alten Leser meldet: `{null}` zeichnet React still als nichts, und `flagged ? … : "unauffällig"` hätte bei einer Lücke wieder „unauffällig“ gesagt.
+
+**Absichtlich rote Stellen (`tsc`), und was die Seite dort lesen muss**
+- `src/app/hub/mannschaft/[teamId]/page.tsx:86` und `:87` (`zyklusAmpeln.has` / `.get`): erst `zyklusAmpeln.status` fragen. Bei `"readable"` aus `zyklusAmpeln.ampeln` lesen wie bisher. Bei `"unreadable"` ist `zyklusEintraege` leer, und die Karte „Zyklus“ muss trotzdem erscheinen, mit dem Satz aus dem Plan („Zyklus-Hinweise konnten gerade nicht geladen werden.“). Die Bedingung in `:168` (`zyklusEintraege.length > 0 &&`) muss also auch bei `unreadable` wahr sein. Sonst schweigt die Seite, und `tsc` sieht das nicht.
+- `src/app/hub/page.tsx:101`, `:102` (`t.flagged`, Farbe und `title` des Punkts): aus `t.markierung` drei Zustände lesen. Bei `"unbekannt"` nie `title="unauffällig"`. `:106` (`t.playerCount` zweimal): `t.athletenZahl`, bei `null` keine Zahl und kein „Athleten“. „Nicht alles geladen“ aus `t.nichtGeladen.length > 0`. **`tsc` erzwingt nur `markierung` und `athletenZahl`, nicht das Lesen von `nichtGeladen`**: Ob der Satz dasteht, sieht nur der erzwungene Fehlerfall in frontend.
+
+Why:
+- Die Union mit `status` statt `Map | "unreadable"`: Ein String ist iterierbar, `for (const [id, a] of ergebnis)` in `hub.ts` wäre mit dem Fehlerfall durch `tsc` gekommen.
+- Freigaben über `selectAll` ohne Werteliste: eine Anfrage, auch bei mehr als 150 Spielern (critical, Planprüfung). Die Sortierung `id` ist eindeutig (0086).
+- Kein Dienstzugang vor gelesener Freigabe: So kann ein Fehler der Freigaben nie zu „alle frei“ werden, und es wird nichts über die Service-Role gelesen, was niemandem gezeigt werden darf.
+- `createAdminClient` in `try`: Ohne Schlüssel hätte die Funktion sonst geworfen und die Seite gerissen. Die Zusage „wirft nie“ gilt damit auch dort.
+- Die Kachel-Regel als reines Modul: Die Testskripte kompilieren kein JSX, und die Entscheidung (drei Zustände, Lücken, Sortierung) ist prüfbar (Skill `neue-regel`). Weil sie vorher in `hub.ts` stand, gibt es keine zweite Antwort; die alte Stelle ist ersetzt.
+- Kader-Fehler: keine weiteren Abfragen, weil ohne Spielerliste weder Pläne noch Zyklus gefragt werden können. „kader“ allein nennt den Grund.
+
+Evidence:
+- `node scripts/test-hub-ampel.mjs` → `OK – 410 Pruefungen gruen (davon 8 Gegenproben)`.
+- Zähne, mit einer Kopie im Scratch, die je Gegenprobe die roten Prüfungen ausgibt und eine harmlose Änderung als neunte Gegenprobe enthält (`/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-cqk6-hub-ampel/backend/test-hub-ampel-zeige-rot.mjs`). Ergebnis: Die harmlose wird als „bleibt gruen“ gemeldet (Exit 1), jede echte Gegenprobe ist rot an ihrer benannten Prüfung:
+  - ohne Blättern (die alte Abfrageform) → `A1 Ampeln aus allen Tagen (X rot)`, dazu A3, B1, C4
+  - Sortierung nur nach Datum → `B1 Gleichstaende: jede Zeile genau einmal geliefert`
+  - Fehler der Verhütung verschluckt → `D2 nur cycle_settings scheitert: keine Ampel fuer H`, dazu C1 cycle_settings ×2
+  - Fehler der Freigaben gibt alle frei → `C3 … keine Abfrage ueber den Dienstzugang`, dazu C1 ×2
+  - Protokoll mit der Meldung → `E2 … Protokoll ohne Meldung und ohne Kennung` (alle 8 Fehlerfälle), dazu E1
+  - Fehler im Hub zählt als unauffällig → `G3 Zyklus nicht lesbar: nie unauffaellig, bekanntes Flag bleibt`, dazu G5
+  - Pläne-Fehler als „ohne Plan“ → `G9 …`
+  - Kader-Fehler ungeprüft → `G6 …`, dazu G8
+- Die Attrappe schneidet ohne `range` bei 1 000 in der angefragten Sortierung ab, liefert nur gewählte Spalten (A4), beantwortet `count/head` und antwortet 416 hinter dem Ende. Gleichstände kehrt sie auf jeder zweiten Seite einer Tabelle um, unbekannte Methoden werfen.
+- Vorbedingungen im Test gerechnet, nicht angenommen: genau 1 001 gefragte Blutungstage; der jüngste gehört allein X; X mit allen Tagen `red`, ohne den jüngsten `ok`; H ohne die Hormon-Regel `red`.
+- Die Kachel über den ganzen Wertebereich: 56 Fälle (2×2×2 Lücken × 7 Spielerlagen), dazu drei Invarianten je Fall. „Ohne Fehler wie vorher“: die alte Regel (3d33d0f, `hub.ts` 161–176) als Vergleich über 300 Zufallskader, 300 von 300 gleich.
+- `node scripts/test-ladezeit.mjs` vor der Budgetänderung: `FAIL /hub/mannschaft/[teamId]: ohneRiegel 5, Budget 9 – besser` und `FAIL /hub: ohneRiegel 5, Budget 9 – besser`; Runden und Abfragen ohne Meldung, also unverändert (3/13 und 4/29). Nach dem Nachziehen der zwei Zeilen: `ok – Ladezeit-Ratsche haelt (88 Seiten, 275 Runden, 747 Abfragen, 328 ohne Riegel; …)`. Das entspricht der Vorhersage aus der Planprüfung (−4 je Seite).
+- `node scripts/check.mjs zyklus` → Tests (3) grün, `tsc` ROT nur mit den 6 erwarteten Zeilen (`page.tsx` Mannschaft 86, 87; `hub/page.tsx` 101, 102, 106 ×2). `node scripts/check.mjs ladezeit` → Test (1) grün, `tsc` gleich. `node scripts/check.mjs hub-ampel` → Test (1) grün, `tsc` gleich.
+- Direkt: `test-zyklus-freigabe.mjs` `OK – 29`, `test-zyklusflaggen.mjs` `OK – 37`, `test-zyklus-zuruecknehmen-vorher.mjs` `OK – 50` (die zwei Zeilen „Nebenschritt fehlgeschlagen“ sind die erwarteten Fehlerfälle dieses Tests). `test-belege.mjs` (liest `ARCHITEKTUR.md`) `ok`.
+- Leser und Aufrufer per grep: `freigegebeneAmpeln` nur `lib/hub.ts:186` und `app/hub/mannschaft/[teamId]/page.tsx:54`; `getHubContext` / `HubTeam` / `playerCount` nur `app/hub/page.tsx`; `freigegebeneSpielerinnen` nur intern. Kein anderes Testskript liest `hub.ts` oder `freigabeServer.ts`.
+- Nicht gelaufen: der volle `check.mjs` (Vorgabe), `next build`, `next lint`, keine Datenbank, keine App, keine Probe gegen den lokalen Stack. Ohne Gegenprobe ist `lib/hubKachel` selbst: Seine Fälle in Abschnitt F stehen gegen eine eigene Erwartung im Test, die Hub-Gegenproben (G) laufen durch das echte Modul. RLS und PostgREST sieht die Attrappe nicht.
+
+Questions raised:
+- **Vorschlag Befund, außerhalb des Plans (nicht gebaut):** `lib/hub.ts` liest `training_plans` mit `.in("player_id", allPlayerIds)` ohne Sortierung und ohne `selectIn`. Hat ein Athletiktrainer im aktiven Verein mehr als 1 000 Planzeilen (alte Pläne zählen mit), schneidet PostgREST still ab. Spieler, deren Zeilen fehlen, gelten dann als „ohne Plan“, und ihre Mannschaft ist fälschlich markiert. Ab etwa 1 100 Spielern scheitert die URL, das ist jetzt immerhin die Lücke „plaene“ statt eines Fehlalarms. Dasselbe gilt für `profiles` (`.in("team_id")`, mehr als 1 000 aktive Spieler, unwahrscheinlich). Abhilfe wäre `selectIn(…, ["id"])`, eine Zeile je Abfrage. Ob es heute jemanden trifft, ist eine Vermutung, ich kann sie nicht prüfen. Diese Abfrage bestätigt oder widerlegt sie (zählt über alle Vereine, also eine Obergrenze):
+  `select st.profile_id, count(tp.id) as plaene from staff_teams st join profiles p on p.team_id = st.team_id and p.role = 'player' and p.active join training_plans tp on tp.player_id = p.id group by st.profile_id order by plaene desc limit 5;`
+  Klasse a, wenn die Zahl über 1 000 liegt (ein AT sieht dann heute falsche Markierungen), sonst h.
+- **Weitere Lesefehler im Hub, außerhalb des Plans:** `staffTeams` (`lib/data/teams.ts:85`) verwirft seinen Fehler; die Startseite sagt dann „Noch keine Mannschaft“. `teamAcwrModels` (`lib/acwrModel.ts:54`) verwirft seinen Fehler und rechnet still mit dem Standardmodell. `getLoadMaps` wirft, dann zeigt `/hub` die Fehlerseite (laut, nicht still). Als Befunde vorgeschlagen, Klasse h (der erste ist eine sichtbare Falschaussage; ob a, entscheidet der Lead).
+- Datenschutz: Die Protokollzeilen tragen nur Tabelle und festes Wort, geprüft in E1/E2 und G8/G10 gegen jede Kennung des Testbestands und gegen die Meldung. Der Dienstzugang wird erst nach gelesener Freigabe erzeugt (C3). Keine weitere Sorge.
+
+Blockers: none
+
+Blocked tool calls: none. Übrig im Arbeitsbaum ist nur, was zur Aufgabe gehört (4 geänderte, 2 neue Dateien). Im Scratch liegt meine Hilfskopie `test-hub-ampel-zeige-rot.mjs`. Der Test selbst schreibt seine Gegenproben-Kopien in einen neuen Temp-Ordner des Systems (`hub-ampel-*`), wie `test-briefing-load.mjs`.
