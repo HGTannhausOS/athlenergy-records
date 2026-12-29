@@ -1,7 +1,46 @@
 # Report — ath-jmw3
 
+## Task: ath-jmw3
+Bead: ath-jmw3 · Branch: task/ath-jmw3-zyklus-falsches-konto
+Plan: hg/implementation_plan/ath-jmw3.md — Konto der Seite gegen Sitzung auf der Zyklus-Seite. Review depth: deep.
+
 ### Dispatched
 - critical 1 (Plan, gemeinsam fuer ath-jmw3, ath-6h2, ath-9t7, ath-l31): ctx_9cd4dd7de7fe, claude-opus-5-5 high, 29.12.2026
+- backend 1: Vergleich in lib, drei Aktionen, Protokollhinweis, Tests · dispatch ctx_32177fe6322f, claude-opus-5-5 high, 29.12.2026 · worktree ath-jmw3-zyklus-falsches-konto → fertig, 146 Testskripte grün, tsc rot nur an den drei Bauteilen (wie erwartet)
+- frontend 1: kontoId durchreichen, Kontowechsel, leere Antwort, Schalter nicht optimistisch · dispatch ctx_2254762d303c, claude-sonnet-5-5 high, 29.12.2026 · worktree ath-jmw3-zyklus-falsches-konto (ab 774914f) → fertig; tsc, check.mjs (146) und next build grün; next lint nicht eingerichtet
+- critical 2 (Diff, Runde 1): Diff bei 87bf26b, dazu ZyklusAktionen (nicht im Plan vorgesehen) · dispatch ctx_9d460ef3c043, claude-opus-5-5 high, 29.12.2026 · worktree ath-jmw3-r1 → concerns, keine Klasse a, drei h im Diff
+- frontend 2: Befunde 1 und 2 der Diff-Prüfung · dispatch ctx_07b8da7f9ec2, claude-sonnet-5-5 high, 29.12.2026 · worktree ath-jmw3-zyklus-falsches-konto (ab 87bf26b) → läuft
+
+### Cross-agent adjustments
+- frontend 1: Meldung der drei Bauteile fest am unteren Rand statt je Karte (Abweichung von „Aussehen sonst unverändert“). Frage an HG im Dialog, Optionen „Unten fest (Recommended)“, „Zeile oben auf der Seite“, „In der Karte, wie bisher“. HG 29.12.2026: „Unten fest (Recommended)“. Weitergabe: device prüft das Aussehen, docs nennt es in aenderungen.md.
+
+### Blocked tool calls
+- backend 1: keine → Audit-Log und Sitzungsprotokoll (198bc085) gelesen: keine Ablehnung, kein secret_hits; vier Aufrufe endeten mit Exitcode ungleich 0 (tsc, Testläufe, ein eigenes Ersetzungsskript)
+- critical 2: none
+- frontend 1: keine → Audit-Log und Sitzungsprotokoll (8c506ef6) gelesen: keine Ablehnung, kein secret_hits
+
+### Review
+**Runde 1, Diff bei 87bf26b: concerns** (keine Klasse a, drei h im Diff; Baum danach unberührt). Voller Wortlaut unten bei den Specialist reports.
+1. `CycleAccessManager`: Wartezustand gilt nur für einen Knopf → frontend 2 behebt es.
+2. `ZyklusAktionen`: Der Hinweis auf den fehlenden Protokolleintrag kann verdrängt werden → frontend 2 behebt es.
+3. Ist das neue Konto kein Zyklus-Konto (Trainer, Spieler), leitet die Seite um, und der Satz geht verloren; Daten bleiben unberührt → nicht gebaut (Entscheidung Lead: ein Satz über eine Umleitung hinweg ist mehr als diese Aufgabe). Als Grenze benannt, Befund-Bead unten.
+
+### Findings routed
+Alle Klasse h, zurückgestellt im Ledger; kein Vorschlag, sie vorzuziehen.
+- ath-0pxn: Satz „anderes Konto“ geht verloren, wenn das neue Konto keine Zyklus-Seite hat (critical 2, Befund 3)
+- ath-0t5k: `CycleAccessManager` hängt Knöpfe bei jedem Zeichnen neu ein, Fokus geht verloren (frontend 1; Datei liegt bei ath-kks)
+- ath-rf65: Zyklus-Aktionen zeigen rohe Datenbankmeldungen (backend 1)
+- ath-0qtq: veraltete Zeilennummern in einem Kommentar von `angriffe.mjs` (backend 1)
+- Notiz an ath-qlq: Die Regel „leere Antwort = unbekannt“ steht jetzt auch in `ZyklusAktionen.tsx`.
+
+### Autopilot decisions
+not under autopilot
+
+### CI
+
+### Documentation
+
+### Specialist reports
 
 ### critical 1 (Plan)
 
@@ -131,4 +170,226 @@ Gate A, Empfehlung:
 
 Evidence (Befehle): `node -e` Versionen (next 14.2.35, @supabase/ssr 0.5.2, auth-js 2.108.1, supabase-js 2.108.1), `node scripts/check.mjs ladezeit` (grün, 13,7 s), `node -e` Rechnung 1000/61 = 16,39, 61×16 = 976, 61×17 = 1 037; `bd show ath-94j`, `ath-qlq`, `ath-kks`; sonst nur gelesen. Keine Datei im Projekt geändert, keine Kopie angelegt, nichts gestartet.
 Not checked: keine Mutation (kein Diff), kein Stack, keine echte Datenbank, kein Browser, Vercel.
+Blocked tool calls: none
+
+## Backend report — ath-jmw3
+
+Did:
+- **Neue Regel** `src/lib/auth/kontoDerSeite.ts` (rein, ohne Importe, läuft also auch im Browser):
+  - `kontoDerSeitePasst(kontoDerSeite: unknown, kontoDerSitzung: string): boolean`: true nur, wenn beide derselbe nicht leere Text sind. Es wird nicht getrimmt und Groß-/Kleinschreibung zählt.
+  - `ANDERES_KONTO_SATZ = "Inzwischen ist ein anderes Konto angemeldet, nichts wurde geändert."` Ohne „zurückgenommen“, gilt für Freigeben, Entziehen, VBG und Verhütung.
+- **`src/app/training/zyklus/actions.ts`**:
+  - Neue Signaturen: `setCycleAccess(kontoId, input)`, `saveCycleSettings(kontoId, input)`, `setVbgExportConsent(kontoId, on)`.
+  - In jeder der drei Aktionen gilt dieselbe Reihenfolge, sichtbar in der Aktion selbst und nicht in einem Helfer:
+    1. `const me = await requireUser();`
+    2. direkt danach `if (!kontoDerSeitePasst(kontoId, me.id)) return { ok: false, message: ANDERES_KONTO_SATZ };`
+    3. danach `zyklusFreigeschaltet(me)` (Rolle und Geschlecht)
+    4. erst dann Client, Zuständige und Tabellen.
+  - Geschrieben wird weiter nur mit `me.id`. `kontoId` ist reiner Vergleichswert.
+  - `requireFemalePlayer()` bleibt nur für `addCustomSymptom`. Die Aktion vergleicht nicht und ist im Kopfkommentar als ath-za8o benannt.
+  - `SaveResult` heißt jetzt `ActionResult` (`{ ok, message, hinweis?: true }`). Das passt zu den alten Aufrufern.
+- **ath-94j Teil 1 (Protokollhinweis)** in `src/lib/cycle/zuruecknehmen.ts`:
+  - Neu `freigabeProtokollieren(client, { playerId, staffId, category, action: "grant" | "revoke" })`. Herausgezogen aus `zyklusFreigabeZuruecknehmen`, das sie mit `"revoke"` ruft. Sie wirft `ProtokollFehlt` mit `unbekannt` wie bisher.
+  - `mitProtokollHinweis` ist aus `app/expired/actions.ts` hierher gewandert und dort unverändert importiert.
+  - `setCycleAccess` meldet beim Freigeben und beim Entziehen nach einem gescheiterten Protokoll Erfolg mit Hinweis, lädt `/training/zyklus` neu und wirft nicht mehr. Ein Wurf beim Upsert oder beim Löschen fliegt weiter wie bisher.
+- **`src/app/expired/actions.ts`**: Statt `geladenFuer !== playerId` steht an beiden Stellen `!kontoDerSeitePasst(geladenFuer, playerId)`. Der eigene Satz `ANDERES_KONTO` („… nichts wurde zurückgenommen.“) bleibt. Das Verhalten ist gleich, weil `playerId` aus `sitzungAus` nie leer ist.
+- **Tests**:
+  - neu `scripts/test-konto-der-seite.mjs` (322 Prüfungen)
+  - geändert `scripts/test-zyklus-zuruecknehmen-vorher.mjs` (50), `scripts/test-zuruecknehmen.mjs` (287), `scripts/test-zugang-gesperrt.mjs` (197)
+- **Für frontend:**
+  - Signaturen: `setCycleAccess(kontoId: string, input: { staffId: string; category: "detail" | "contraceptive" | "insights"; on: boolean }): Promise<SaveResult>`, `saveCycleSettings(kontoId: string, input: { use: boolean; type: string | null }): Promise<SaveResult>`, `setVbgExportConsent(kontoId: string, on: boolean): Promise<SaveResult>`, mit `SaveResult = ActionResult = { ok: boolean; message: string; hinweis?: true }`.
+  - Regel: `kontoDerSeitePasst` und `ANDERES_KONTO_SATZ` in `src/lib/auth/kontoDerSeite.ts`, Import `@/lib/auth/kontoDerSeite`.
+  - Absagesatz, genau: `Inzwischen ist ein anderes Konto angemeldet, nichts wurde geändert.` (mit `ok: false`, ohne `hinweis`).
+  - Erfolg mit Hinweis, genau, je mit `ok: true, hinweis: true`:
+    - Protokoll scheitert mit Antwort: `Freigegeben. Der Protokolleintrag dazu fehlt (Protokoll nicht gespeichert).` bzw. `Freigabe entzogen. Der Protokolleintrag dazu fehlt (Protokoll nicht gespeichert).`
+    - Protokoll ohne Antwort oder Wurf: `Freigegeben. Ob der Protokolleintrag dazu gespeichert wurde, ist unbekannt.` bzw. `Freigabe entzogen. Ob der Protokolleintrag dazu gespeichert wurde, ist unbekannt.`
+  - Weiter ungefangen werfen können alle drei Aktionen: `requireUser` (Umleitung bzw. `SchrittFehler` beim Profillesen), ein Wurf beim Upsert oder Löschen ohne Netz und `saveCycleSettings`/`setVbgExportConsent` ohne Netz. Das war vorher schon so.
+- **Vorschlag für die `ARCHITEKTUR.md`-Zeile** (docs trägt ein, Abschnitt Zyklus):
+  `| **Gehört die Seite, von der eine Aktion kommt, noch zum angemeldeten Konto?** (ath-jmw3; auf einem geteilten Gerät wirkte ein Tipp im alten Tab sonst für das inzwischen angemeldete Konto) | lib/auth/kontoDerSeite — kontoDerSeitePasst(kontoDerSeite, kontoDerSitzung): true nur bei gleichem, nicht leerem Text; fehlend, leer, Liste, Objekt, String-Objekt, Zahl, Leerzeichen, andere Schreibweise passen nie. Der Wert ist nur Vergleichswert, nie Quelle der Kennung. ANDERES_KONTO_SATZ („Inzwischen ist ein anderes Konto angemeldet, nichts wurde geändert.“). Ohne Importe. Gerufen von setCycleAccess, saveCycleSettings, setVbgExportConsent (direkt nach requireUser, vor Rolle, Geschlecht und jeder Tabelle) und app/expired/actions (nach der geprüften Sitzung, eigener Satz „… nichts wurde zurückgenommen.“). Nicht gerufen von addCustomSymptom und saveTagescheckin (Wellness-Seite, ath-za8o). Prüfung: scripts/test-konto-der-seite.mjs (Regel, drei Aktionen, Gegenproben je Aufrufstelle und in der Regel), test-zuruecknehmen.mjs G17–G26 (expired). |`
+  - In Zeile 292 („Wie nimmt … zurück?“) wären danach zu ändern:
+    - Die Grenze „die Zyklus-Seite nimmt die Kennung weiter aus der Sitzung ohne Vergleich mit der Seite (ath-jmw3)“ fällt weg.
+    - Der Satz zu `test-zyklus-zuruecknehmen-vorher.mjs` („bleibt unverändert“) stimmt nicht mehr: Er hat seit ath-jmw3 die neue Signatur und zwei geänderte Protokoll-Erwartungen.
+    - Ergänzen: `freigabeProtokollieren` und `mitProtokollHinweis` stehen jetzt im Kern.
+
+Why:
+- **Vergleich je Aktion sichtbar statt in `requireFemalePlayer(kontoId)`.** Nur so lassen sich die Gegenproben „nicht gerufen“, „nach dem ersten Schreiben“ und „Kennung aus der Eingabe“ je Aufrufstelle einbauen (c1-5). Critical sieht dann in jeder Aktion, dass der Vergleich vor jedem Zugriff steht.
+- **`requireUser` bleibt die eine Quelle der Sitzung (c1-4).** Sein Profillesen ist im Test ersetzt und zählt nicht als Zugriff.
+- **Der Vergleich steht vor Rolle und Geschlecht.** Ein nicht freigeschaltetes Konto mit fremder Seite bekommt darum „anderes Konto“. Wer gemeint war, ist dann ohnehin unklar.
+- **Protokoll: eine Stelle für das Schreiben und Einordnen des Fehlers, für `grant` und `revoke`.** Sonst müsste `setCycleAccess` beim Freigeben den Fehler aus `mussKlappen` (ein nackter `Error`) neu deuten, ohne `ohneAntwort` zu kennen. Das wäre eine zweite Antwort auf „fehlt der Eintrag, oder ist er offen?“.
+- **`mitProtokollHinweis` wandert in den Kern,** damit `/expired` und die Zyklus-Seite denselben Satz bauen.
+- **Neu laden bei Erfolg mit Hinweis.** Die Freigabe steht bzw. ist weg, die Seite soll den Stand zeigen.
+- **Die Schleifenprüfung folgt den Wert-Importen der drei `/expired`-Dateien jetzt transitiv,** statt nur ein Modul mehr aufzuzählen. Damit ist auch das nächste neue `lib/`-Modul auf diesem Weg erfasst (critical 1, Befund 5).
+
+Evidence:
+- **`npx tsc --noEmit`** → Exit 2, genau drei Fehler, sonst keine:
+  ```
+  src/components/cycle/CycleAccessManager.tsx(45,23): error TS2554: Expected 2 arguments, but got 1.
+  src/components/cycle/CycleVbgConsent.tsx(26,33): error TS2554: Expected 2 arguments, but got 1.
+  src/components/training/CycleSettings.tsx(33,23): error TS2554: Expected 2 arguments, but got 1.
+  ```
+- **`node scripts/check.mjs`** (alles) → `Typen … ROT`, `Tests (146)`: alle 146 Testskripte grün, `ROT – 1 von 147 Pruefungen fehlgeschlagen (280.8 s)`. Das eine Rot ist tsc mit genau den drei Zeilen oben.
+- **Einzeln gelaufen:**
+  - `node scripts/test-konto-der-seite.mjs` → `OK – 322 Pruefungen gruen`
+  - `node scripts/test-zyklus-zuruecknehmen-vorher.mjs` → `OK – 50 Pruefungen gruen (echte Aktionsdatei)`. Zwei Zeilen auf stderr, `Server-Action Nebenschritt fehlgeschlagen: setCycleAccess 23503` und `… TypeError`, sind gewollt: Server-Protokoll nur mit Vorgang und Code.
+  - `node scripts/test-zuruecknehmen.mjs` → `OK – 287 Pruefungen gruen`
+  - `node scripts/test-zugang-gesperrt.mjs` → `OK – 197 Pruefungen gruen (Code aus 0169_abgelaufen_liest_nichts.sql)`
+- **Gegenproben mit `ZEIGE=1` gelesen, nicht nur der Exitcode.** Jede wird an den genannten Prüfungen rot:
+  - **In der Regel** (`test-konto-der-seite.mjs`):
+    - R1 locker (`==` ohne Typprüfung): rot an „Wert als Liste“, „Wert als String-Objekt“ und an den Aktionen (z. B. „setCycleAccess Freigeben Wert als Liste: Absage“, „… beide Konten unverändert“).
+    - R2 fehlender Wert passt: rot an „Wert fehlt/null passt nicht“ und an den Aktionen.
+    - R3 leerer Wert passt auf leere Sitzung: rot nur an „Regel: leer gegen leer passt nicht“. In den Aktionen nicht erreichbar, weil `me.id` nie leer ist.
+    - R4 verkehrt: rot an „gleiche Kennung passt“ und an „richtige Kennung: Antwort wie vorher“.
+  - **Je Zyklus-Aufrufstelle**, je Aktion:
+    - „Regel nicht gerufen“: rot an „fremde Kennung: Absage“, „keine Tabelle angefasst“, „beide Konten unverändert“.
+    - „Kennung aus der Eingabe statt aus der Sitzung“ (`me = { ...requireUser(), id: kontoId }`): rot an „fremde Kennung: keine Tabelle angefasst“ und „beide Konten unverändert“.
+  - **Je Zweig „Regel erst nach dem ersten Schreiben“:** Freigeben (nach dem Upsert), Entziehen (nach dem Löschen), Verhütung (nach dem Upsert), VBG an (nach dem Upsert), VBG aus (nach dem Zurücknehmen). Jeweils rot an „<Fall> fremde Kennung: beide Konten unverändert“.
+  - **`/expired`** (`test-zuruecknehmen.mjs`):
+    - G17/G18 (Regel nicht gerufen), G19/G20 (fehlender Wert passt an der Aufrufstelle), G21/G22 (verkehrt), G23 (Kennung aus dem Vergleichswert): rot wie vorher an denselben Prüfungen.
+    - Neu G25/G26 (Regel erst nach dem Löschen bzw. Schreiben): rot an „anderes Konto: beide Konten unverändert, kein Protokoll“ und „kein Dienstzugang, kein Schreiben“.
+    - G15 (kein `freigabeProtokollieren`) und G16 (Hinweis durch glatten Erfolg ersetzt): rot an „Protokolleintrag grant“ bzw. „Erfolg mit Hinweis, kein Wurf“.
+  - **Schleifenprüfung** (`test-zugang-gesperrt.mjs`), alle grün:
+    - Neu kaputt: „Regel kontoDerSeite ruft requireUser“ → rot an „ruft keinen Waechter“, „Regel kontoDerSeite leitet um“ → rot an „leitet nicht um“.
+    - Synthetische Fälle: ein neues Modul und ein zweites dahinter werden erfasst, ein reiner Typ-Import nicht. Ohne den Import fällt `kontoDerSeite` aus der Liste. Das zeigt, dass die Aufnahme am Import hängt und nicht fest eingetragen ist.
+- **Geänderte Erwartungen** (bewusst, Plan Backend). An jeder Stelle steht die alte Erwartung im Kommentar:
+  1. `test-zyklus-zuruecknehmen-vorher.mjs` „Protokoll scheitert: die Aktion wirft“ [„Freigabe protokollieren fehlgeschlagen: …“, Error] → „Erfolg mit Hinweis, kein Wurf“ `{ ok: true, message: "Freigabe entzogen. Der Protokolleintrag dazu fehlt (Protokoll nicht gespeichert).", hinweis: true }`
+  2. dort „Protokoll scheitert: nicht neu geladen“ `[]` → „neu geladen“ `["/training/zyklus"]`
+  3. dort „Protokoll ohne Antwort: Wurf fliegt durch“ [„fetch failed“, TypeError] → Erfolg mit Hinweis „… ist unbekannt.“
+  4. `test-zuruecknehmen.mjs` Teil H „Zyklus Freigabe, Protokoll scheitert (Fehler|Wurf): Aktion wirft“ → „Erfolg mit Hinweis, kein Wurf“ (`Freigegeben.` plus Satz)
+  5. dort „… nicht neu geladen“ → „… neu geladen“
+  6. G16 muss jetzt an „Erfolg mit Hinweis, kein Wurf“ rot werden statt an „Aktion wirft“ und „nicht neu geladen“.
+  - Sonst sind nur Aufrufe um das erste Argument (die Sitzungskennung, derselbe Fall wie vorher) und die Texte der Gegenproben G15–G22 an den neuen Quelltext angepasst. Keine andere `chk`/`check`-Erwartung ist geändert (`git diff -U0` gelesen).
+- **Leser und Aufrufer, mechanisch gesucht** (`grep setCycleAccess|setVbgExportConsent|saveCycleSettings|ANDERES_KONTO` in `src`, `scripts`):
+  - Komponenten: `CycleAccessManager.tsx:45`, `CycleVbgConsent.tsx:26`, `CycleSettings.tsx:33`. Das sind die drei tsc-Fehler.
+  - Tests: `test-zyklus-zuruecknehmen-vorher.mjs`, `test-zuruecknehmen.mjs` (angepasst).
+  - `scripts/sicherheit/zuruecknehmen.mjs`: ruft nur die `/expired`-Aktionen, deren Signatur und Satz unverändert sind.
+  - `scripts/sicherheit/angriffe.mjs:2033`: nur ein Kommentar mit Zeilennummern (siehe unten).
+  - `CycleFields.tsx` importiert nur `addCustomSymptom` (unverändert).
+- **Nicht gelaufen** (nach Brief): `next build`, Stack, Probe `scripts/sicherheit/zuruecknehmen.mjs`, device. Ob Next die Cookies der neuen Sitzung mitschickt, sieht kein Test hier, das misst device.
+
+Questions raised:
+- Keine Frage an den Lead nötig gewesen.
+- Datenschutz (Skill gelesen): keine neue Tabelle, Spalte oder Zeilenregel. Geschrieben wird nur mit der Kennung der Sitzung, und das Server-Protokoll trägt nur Vorgang und Fehlercode, nie Kennung oder Meldung. Offen bleibt wie geplant ath-za8o: `addCustomSymptom` und `saveTagescheckin` vergleichen nicht. Das betrifft Art.-9-Werte im falschen Konto auf geteiltem Gerät.
+
+Blockers: keine.
+- Erwartet und nach Brief so gelassen: `tsc` bleibt rot an den drei Komponenten, bis frontend sie umstellt. Keine Signatur gelockert.
+
+Hinweise für Beads (h, nicht gebaut):
+- `scripts/sicherheit/angriffe.mjs:2033` (storage): Der Kommentar „Wie setCycleAccess (src/app/training/zyklus/actions.ts:57-90)“ nennt Zeilennummern, die schon vor dieser Aufgabe nicht mehr stimmten. Jetzt steht `setCycleAccess` bei 72–149. Klasse h, Wortlaut. Size S.
+- Die drei Zyklus-Aktionen sind weiter nicht in `schreibAktion`/`guard` gehüllt: Rohe Datenbankmeldungen und Würfe laufen bis zur Oberfläche. Das ist der Stand vor ath-e3y und von der Charakterisierung so festgehalten, im Plan nicht vorgesehen. Klasse h. Wahrscheinlich gehört das zu ath-qlq oder `group:fehler-melden`.
+- ath-94j kann laut Notiz auf Teil 2 verkleinert werden. Teil 1 ist hier gebaut.
+
+Blocked tool calls: keine.
+- Ein Bash-Aufruf von mir enthielt `;` und Pipes (zwei Testläufe hintereinander) gegen die Worktree-Vorgabe „ein Befehl je Aufruf“. Er lief durch, es kam keine Ablehnung. Danach nur noch Einzelbefehle.
+- Eine Edit-Meldung „file had been modified on disk since you last read it“ kam von meiner eigenen vorherigen Änderung per `node -e`, keine Ablehnung.
+
+Leftovers: keine. Neu angelegt sind nur `src/lib/auth/kontoDerSeite.ts` und `scripts/test-konto-der-seite.mjs`, beide Teil der Lieferung. `test-zugang-gesperrt.mjs` legt wie bisher einen Ordner unter dem System-Temp an (`zugang-gesperrt-*`); das ist das Verhalten des Skripts, nicht neu.
+
+## Frontend report — ath-jmw3
+
+Did:
+- **Neues Bauteil** `src/components/cycle/ZyklusAktionen.tsx` (Client). Es hält **einen** `useActionResult({ still: true })` und die eine Meldung der Seite, und es gibt den drei Bauteilen den Hook `useZyklusAktion(kontoId)`. Der Hook wickelt jeden Aufruf ab:
+  - Er ruft die Aktion mit der `kontoId`, die das Bauteil beim Tippen hatte, und gibt eines von vier Ergebnissen zurück: `bestaetigt`, `abgesagt`, `unbekannt`, `veraltet`.
+  - `bestaetigt` heißt nur: `ok` **mit** Text. Eine leere Antwort ergibt `unbekannt` („Ergebnis unbekannt. Bitte prüfen.“) und `router.refresh()`.
+  - `veraltet` heißt: Die Seite zeigt inzwischen ein anderes Konto. Das Bauteil ändert dann nichts mehr.
+  - Die Meldung steht als `FesteMeldung` (fest am unteren Rand, wie im Training) mit Schließen-Knopf und etwas Luft darunter.
+- `src/app/training/zyklus/page.tsx`: `profile.id` als `kontoId` an alle drei Bauteile. `<ZyklusAktionen>` umschließt `CycleSettings` und die Bedingung `onboarded`, die Meldung steht also oberhalb von `onboarded` (c1-2).
+- `src/components/cycle/CycleAccessManager.tsx`:
+  - **Nicht mehr optimistisch.** Der Schalter kippt erst bei `bestaetigt`. Bis dahin ist der Knopf gesperrt und gedämpft (`disabled`, `opacity-60`, neu `aria-busy`).
+  - Der eigene `msg`-Zustand und `Feedback` sind weg.
+  - `granted` beginnt neu aus `grants`, wenn sich `kontoId` oder der **Inhalt** der Freigaben ändert (Vergleich über eine sortierte Schlüsselliste, nicht über die Identität des Arrays). Bei Kontowechsel wird zusätzlich `busy` freigegeben.
+- `src/components/cycle/CycleVbgConsent.tsx`:
+  - Eigener Hook und `SchliessbareMeldung` sind weg.
+  - Bei Kontowechsel wird `ok` aus `initialOk` erzwungen (`useFolgtProp` allein ändert bei gleichem Wert beider Konten nichts) und `busy` freigegeben.
+  - Die Plakette kippt nur bei `bestaetigt`.
+- `src/components/training/CycleSettings.tsx`:
+  - `open`, `use`, `type`, `saving` und die lokale Meldung beginnen neu, wenn sich `kontoId`, `initialUse` oder `initialType` ändern (`open = initialUse == null`). Damit steht bei einem Konto ohne Angabe die offene Frage da, nie „Nein“ (c1-2).
+  - Die Karte klappt nur bei `bestaetigt` zu. Nur „Bitte die Methode wählen.“ bleibt lokal, weil es vor dem Senden entsteht.
+- Der Hook `src/components/useActionResult.ts` und alle `*actions*.ts` sind unverändert.
+
+Why:
+- **Eine Meldung oben im Rahmen statt je Bauteil (c1-2).** Hat das neue Konto keine Verhütungsangabe, verschwinden `CycleAccessManager` und `CycleVbgConsent` nach dem Neuladen, und ihre Meldung mit ihnen. Der Rahmen bleibt gezeichnet.
+- **`FesteMeldung` statt einer Zeile oben auf der Seite.** Wer bei den Freigaben ganz unten tippt, sähe eine Zeile oben nicht. Das ist eine **sichtbare Änderung**: Die Meldungen aus `CycleAccessManager` (stand in der Karte), `CycleVbgConsent` (unter dem Knopf) und `CycleSettings` (in der Karte) stehen jetzt alle am unteren Rand. Ob das HG so will, entscheidet er. Zurück auf „inline je Bauteil“ geht nur, wenn die Absage beim nicht eingerichteten Konto anders gehalten wird.
+- **Leere Antwort einmal im Rahmen** statt dreimal nachgebaut (Satz 1). Der Hook bleibt unverändert (ath-qlq).
+- **Kein `key={kontoId}`**, weil er den Hook samt Absage verwirft. Der Wechsel wird beim Zeichnen erkannt, wie in `FreigabenZuruecknehmen`.
+- **Inhalt statt Identität im `CycleAccessManager`.** Jedes Neuladen liefert ein neues Array. Zusätzlich folgt der Schalter jetzt der Seite nach „Ergebnis unbekannt“, wenn doch gespeichert wurde.
+- **Regel im Bauteil.** „Nur `ok` mit Text bestätigt“ steht in `ZyklusAktionen.tsx` und damit in einer Komponente. Die Skripte kompilieren kein JSX. Die Regel ist eine Zeile (`res.ok && res.message === ""`), dieselbe wie in `FreigabenZuruecknehmen.tsx:260`. Soll sie nach `lib/`, ist das Sache von backend, und beide Stellen zögen um.
+
+**Einbaustellen** (mechanisch gesucht: `grep -rnE "CycleSettings|CycleAccessManager|CycleVbgConsent" src scripts`):
+- `CycleSettings`: nur `src/app/training/zyklus/page.tsx` (einmal). Sonst nirgends.
+- `CycleAccessManager`: nur `page.tsx` (einmal).
+- `CycleVbgConsent`: nur `page.tsx` (einmal).
+- `useZyklusAktion` wird nur von diesen drei gerufen. Ohne `ZyklusAktionen` darüber wirft der Hook sofort (Fehler beim Bauen der Seite statt stiller Fehlfunktion).
+- Skripte nennen die Namen nur in Kommentaren (`test-zyklus-zuruecknehmen-vorher.mjs:26`, `test-konto-der-seite.mjs`, `lib/auth/kontoDerSeite.ts:22`).
+
+**Verhalten je Bauteil** (Meldung = Zeile in `FesteMeldung`):
+
+| | Absage (`ok: false`) | leere Antwort | Wurf (kein Netz) | Erfolg | Antwort nach Kontowechsel |
+|---|---|---|---|---|---|
+| **CycleAccessManager** | Schalter bleibt, Knopf frei. Satz aus der Aktion steht da, die Seite liest neu (Hook). | Schalter bleibt, Knopf frei. „Ergebnis unbekannt. Bitte prüfen.“, `router.refresh()`. | Schalter bleibt, Knopf frei. „Ergebnis unbekannt. Bitte prüfen.“, die Seite liest neu (Hook, `still`). | Schalter kippt **erst jetzt**. Kein Satz, außer bei `hinweis: true` („Freigegeben. Der Protokolleintrag dazu fehlt …“): Der Schalter kippt, der Satz steht in Bernstein. „Keine Freigabe vorhanden.“ (`ok: true`) zählt als bestätigt, der Schalter ist aus. | `busy` ist beim Wechsel schon frei, `granted` aus den Props des neuen Kontos. Die Antwort ändert weder Schalter noch `busy`. Ihr Satz (falls einer erscheint) steht im Hook. |
+| **CycleVbgConsent** | Plakette bleibt, Knopf frei, Satz steht da, die Seite liest neu. | Plakette bleibt, Knopf frei, „Ergebnis unbekannt“, Neuladen. | wie Zeile Absage, „Ergebnis unbekannt“. | Plakette kippt, `router.refresh()`. | `ok` und `busy` sind beim Wechsel schon neu. Die Antwort ändert nichts. |
+| **CycleSettings** | Karte bleibt offen, Auswahl bleibt, Satz steht da, die Seite liest neu. Hat das neue Konto eine Angabe, zeigt die Karte danach deren Stand (zu); hat es keine, steht die Frage offen da, ohne Vorauswahl. | Karte bleibt offen, „Ergebnis unbekannt“, Neuladen. Liefert die Seite danach andere Werte (doch gespeichert), zeigt die Karte den gespeicherten Stand. | wie leere Antwort. | Karte klappt zu, `router.refresh()`. | Alles beim Wechsel neu aus den Props. Die Antwort ändert nichts mehr (`saving` bleibt unangetastet). |
+
+Evidence:
+- `npx tsc --noEmit` → keine Ausgabe, Exit 0.
+- `node scripts/check.mjs -q` → `GRUEN – tsc und 146 Testskripte (324.7 s)`.
+- `npx next build` → `✓ Compiled successfully`, `✓ Generating static pages (72/72)`. Route `/training/zyklus`: 4.37 kB, First Load JS 102 kB. Der Wert vorher ist nicht gemessen (kein Build von `entwicklung` gelaufen, und `budget.json` führt für diese Seite nur Runden und Abfragen, nicht JS). Runden, Abfragen und Lader der Seite sind unverändert: 6 / 17 / 12 im Budget, kein Eingriff in den Lader. Die Warnung zu `process.version` in `supabase-js` (Edge Runtime, `middleware.ts`) und die Browserslist-Hinweise sind vorhanden, nicht von dieser Änderung.
+- `npx next lint` → **nicht gelaufen**: Es fragte interaktiv nach der ESLint-Einrichtung („How would you like to configure ESLint?“), im Repo ist keine ESLint-Konfiguration. Ich habe nichts bestätigt, `git status` danach zeigt keine neue Datei. `next build` meldet „Skipping linting“. Ein Lint-Ergebnis gibt es also nicht.
+- Mutation (einzige Kontrolle für die Verdrahtung, kein JSX-Test möglich): `kontoId` an `CycleVbgConsent` in `page.tsx` entfernt → `tsc` rot mit `page.tsx(172,12): error TS2741: Property 'kontoId' is missing …`. Zurückgesetzt, `tsc` wieder grün. Das beweist nur: Ein Einbau ohne `kontoId` baut nicht. Nicht bewiesen: dass der Wert aus der Seite und nicht aus dem Bauteil kommt, das Zurücksetzen beim Wechsel, die Reihenfolge der Antworten.
+- Nicht abgedeckt, ausdrücklich: Das Verhalten nach einem Kontowechsel (Zurücksetzen von Schaltern, Plakette, `open`; „Meldung bleibt“; „späte Antwort ändert nichts“) hat keinen Test, den eine kaputte Fassung rot machen könnte. Die Skripte kompilieren kein JSX. Das fängt nur der device-Durchgang (Schritte 3 bis 6) und critical beim Lesen.
+
+Not checked:
+- **Kein eigener Blick auf die laufende App** (nach Brief: Der lokale Stack ist mit anderen Aufgaben geteilt). Wie die feste Meldung auf dem iPhone aussieht (Abstand zur `AthleteNav`, die darunter bei z-30 liegt; die Meldung bei z-60 deckt sie ab, solange sie steht, wie im Training), ob `h-16` Luft genug lässt und ob ein Tipp auf „×“ erreichbar ist, ist ungesehen.
+- Ob Next nach `revalidatePath` die neuen Props mit **neuer `kontoId`** in dieselbe Instanz bringt (das ist die Annahme hinter jedem Zurücksetzen) und ob die Cookies der neuen Sitzung mitgeschickt werden, sieht nur device.
+- Safari am iPhone, Hintergrund-Tab.
+- Reihenfolge Antwort der Aktion gegen neue Seite (beide Fälle sind behandelt, keiner gemessen).
+
+Gefunden, nicht angefasst (außerhalb meines Auftrags):
+- `CycleAccessManager`: `Toggle` ist als Komponente **innerhalb** des Renders definiert (`const Toggle = …`, `<Toggle …/>`). Bei jedem Zeichnen ist das ein neuer Typ, die Knöpfe werden ausgehängt und neu eingehängt, der Fokus geht verloren. Das war schon vorher so. Klasse h, Größe S, Datei liegt in ath-kks' Bereich (baut Seite und Freigaben um).
+- `saveCycleSettings` liefert bei Erfolg „Gespeichert.“, das nirgends mehr angezeigt wird (`still`; vorher stand es nur in der geöffneten Karte, die sich sofort schloss). Kein Fehler, nur zur Kenntnis.
+- Eine Absage mit leerem `message` würde in `Feedback` nichts zeigen (`message` leer → `null`). Die Aktionen liefern immer Text, es gibt keinen Weg dorthin außer einem Wurf (der hat seinen eigenen Satz). Nur zur Kenntnis.
+
+Questions raised: none (die Entscheidung `FesteMeldung` statt einer Zeile oben steht unter „Why“ und ist eine Zeile zu ändern).
+
+Blockers: none
+
+Blocked tool calls: none. Zwei Bemerkungen ohne Ablehnung: (1) `npx next lint` wurde nicht abgelehnt, sondern blieb an der interaktiven ESLint-Abfrage hängen (Exit 1, nichts bestätigt, keine Datei entstanden). (2) Nach dem Lauf von `next build` liegen die üblichen Build-Dateien in `.next/`, nicht von mir entfernt.
+
+Leftovers: neu angelegt nur `src/components/cycle/ZyklusAktionen.tsx` (Teil der Lieferung). Geändert: `page.tsx`, `CycleAccessManager.tsx`, `CycleVbgConsent.tsx`, `CycleSettings.tsx`. Die Einrückung der Kinder unter `<ZyklusAktionen>` in `page.tsx` ist nicht eingerückt (kein Formatierer im Lauf), Verhalten unberührt.
+
+## Critical review — ath-jmw3
+Reviewing: diff at 87bf26b (`git diff entwicklung...task/ath-jmw3-zyklus-falsches-konto`, 774914f backend, 87bf26b frontend), depth deep, round 1
+Verdict: concerns (keine Klasse a; drei h-Befunde im Diff, davon einer mit Entscheidung „beheben oder als Grenze benennen“)
+Findings:
+  - `src/components/cycle/CycleAccessManager.tsx:44,66,70` — Problem: Der Wartezustand ist ein einziger Wert (`busy: string | null`). Seit der Schalter nicht mehr optimistisch ist, trägt dieser Zustand die Zusage „bis zur Bestätigung Wartezustand am Knopf“ (Plan, Frontend, c1-6), und das hält er nur für einen Knopf. Next reiht Server-Aktionen eines Tabs nacheinander ein (`next/dist/shared/lib/router/action-queue.js:112-143`). Tippt die Spielerin X und dann Y, setzt `setBusy(Y)` X wieder frei, obwohl X noch wartet. X zeigt dann den alten Stand, ist tippbar und gibt keine Rückmeldung. Ein zweiter Tipp auf X schickt dieselbe Richtung noch einmal, weil `granted` noch nicht gekippt ist: beim Freigeben ein zweiter Protokolleintrag `grant`, beim Entziehen „Keine Freigabe vorhanden.“. Kommt danach die Antwort zu X, gibt `setBusy(null)` (Z. 70) auch Y frei, während Y noch läuft. Der Endstand der Schalter stimmt, weil Set-Operationen gleich bleiben, wenn man sie wiederholt. · Trigger: zwei Schalter kurz nacheinander antippen, bei langsamem Netz. · Fix: `busy` als `Set<string>`: beim Start hinzufügen, nach der eigenen Antwort nur den eigenen Schlüssel entfernen, beim Kontowechsel leeren. Z. 94, 97, 102 und 169 lesen dann `busy.has(k)`. · Owner: frontend · Class: h — weder falsche Daten noch ein Weg über eine Grenze; die Folge ist ein fehlender Wartezustand und höchstens ein doppelter `grant`-Eintrag im Protokoll · In diff: yes
+  - `src/components/cycle/ZyklusAktionen.tsx:53-54,95-100` (mit `src/components/useActionResult.ts:113,125,129,148`) — Problem: Die drei Bauteile teilen sich **einen** Platz für die Meldung. Er wird auf drei Wegen geleert oder ersetzt, bevor die Spielerin ihn gelesen haben muss. (1) Jeder neue Tipp in einem der drei Bauteile ruft `run` → `setMsg(null)` und `setUnbekannt(false)`. (2) Die Antwort einer schon eingereihten zweiten Aktion überschreibt die erste: Der Hinweis „Freigegeben. Der Protokolleintrag dazu fehlt …“ wird durch „Ergebnis unbekannt“ eines Wurfs ersetzt oder durch einen zweiten Hinweis. (3) `hookMeldung ?? unbekannt` (Z. 54) versteckt ein gleichzeitiges „Ergebnis unbekannt“ hinter einer anderen Meldung, und × (Z. 66-69) löscht beide. Bei der Absage schadet das nicht: Jede weitere Aktion unter der fremden Sitzung wird ebenfalls abgesagt und zeigt denselben Satz wieder. Verloren gehen kann aber der Hinweis auf den fehlenden Protokolleintrag (Abnahme 4: „wird gemeldet statt geworfen“). Gemeldet wird er, nur lesbar ist er nicht sicher. Nebenbei ist `veraltet` nicht ganz still: Eine Antwort mit `hinweis` zeigt ihren Satz über `run` (Z. 96) auch dann, wenn die Seite inzwischen dem anderen Konto gehört. Erreichbar ist das nur über eine Navigation, während die Aktion läuft. Nur sie überholt die Warteschlange (`action-queue.js:121-135`). Der neu gelesene Baum einer erfolgreichen Aktion entsteht mit den Cookies derselben Anfrage, also für dasselbe Konto. · Trigger: (2) Freigabe X mit gescheitertem Protokoll, gleich danach Y antippen, Y wirft (kein Netz). · Fix: Die kleinste Änderung, die den Hinweis rettet: Ein Hinweis (`hinweis: true`) wird nicht durch einen neuen Tipp gelöscht, sondern nur durch ×. Alternativ ausdrücklich so lassen und die Grenze im Bericht nennen, weil dieselbe Regel in allen `still`-Aufrufern des Hooks gilt (dann gehört sie zu ath-qlq/`group:fehler-melden`). · Owner: frontend · Class: h — kein falscher Stand auf dem Schirm (die Schalter zeigen den gespeicherten Stand), nur eine Meldung, die verdrängt werden kann · In diff: yes
+  - `src/app/training/zyklus/page.tsx:24,26` mit `src/components/useActionResult.ts:127` — Problem: Die Absage überlebt `router.refresh()` nur, solange das neue Konto selbst eine Spielerin mit Zyklus-Seite ist. Ist B ein Spieler, ein Trainer, Physio oder Athletiktrainer, leitet die neu gelesene Seite um (`redirect("/training")` bzw. `"/admin/monitoring"`). Damit wird `ZyklusAktionen` samt Satz ausgehängt. Der alte Tab steht dann ohne ein Wort auf B's Startseite. Dasselbe gilt, wenn `requireUser` beim Neulesen für B umleitet (Passwort, Einwilligung, Nickname, `/expired`). Abnahme 2 („Die Seite sagt es in einem Satz“) und das Overall goal („erfährt, warum nichts passiert ist“) gelten für diesen Fall nicht. Die device-Startdaten (drei Athletinnen) treffen ihn nicht. Daten sind nicht betroffen: Die Aktion hat vor jedem Zugriff abgesagt (Test B, „keine Tabelle angefasst“). · Trigger: Auf dem geteilten iPad meldet sich in Tab 2 ein Trainer oder ein Mitspieler an, und A tippt in Tab 1. · Fix: Entscheidung des Leads. Entweder als Grenze in Bericht und `docs/fehlerarchiv.md`-Zeile benennen (empfohlen, weil ein Satz über eine Umleitung hinweg einen eigenen Weg bräuchte, etwa `sessionStorage` oder einen Hinweis-Parameter am Ziel, und das ist mehr als diese Aufgabe), oder einen device-Schritt „B ist Trainer“ ergänzen, damit das Verhalten wenigstens gesehen ist. · Owner: lead (Benennen), frontend (falls gebaut) · Class: h — nichts wird geändert oder falsch angezeigt, es fehlt nur der erklärende Satz · In diff: yes
+Class closed: n/a
+
+Antworten auf die Punkte des Briefs und des Plans:
+  - `zyklus/actions.ts`: Der Vergleich steht vor jedem Zugriff. In allen drei Aktionen (`:80-82`, `:159-161`, `:191-193`) kommt erst `requireUser()`, direkt danach `kontoDerSeitePasst(kontoId, me.id)`, dann Rolle und Geschlecht, dann erst Client und Tabellen. Geschrieben wird nur mit `me.id` (`:104,114,173,200,211`). `kontoId` kommt sonst nirgends vor. Hält.
+  - Alle exportierten Aktionen: `addCustomSymptom` vergleicht nicht. Sie ist im Kopf benannt (`:125-126`), der Befund ath-za8o existiert (class:a, deferred), und Test C (`test-konto-der-seite.mjs:316-317`) wird bei jedem neuen Export rot. Andere Aufrufer der drei Aktionen gibt es nicht (grep `src`). Hält.
+  - `expired/actions.ts`: Verhalten und Sätze unverändert. `kontoDerSeitePasst(geladenFuer, playerId)` unterscheidet sich von `!==` nur, wenn beide leer sind, und `playerId` ist nie leer (`sitzungAus` gibt eine leere Kennung als `fehler` zurück). `ANDERES_KONTO` bleibt der eigene Satz. `mitProtokollHinweis` ist Zeichen für Zeichen derselbe Text samt `console.error` (alt `expired/actions.ts:67-79` gegen neu `zuruecknehmen.ts:139-150`), der Aufruf `:105` ist unverändert. Hält.
+  - `zuruecknehmen.ts`: `freigabeProtokollieren` ist der alte Block aus `zyklusFreigabeZuruecknehmen` mit `action` als Parameter, Wurf → `ProtokollFehlt(e, true, …)`, Fehler → `mussKlappen`-Ursache und `ohneAntwort`. Gelesen gegen `git show entwicklung:src/lib/cycle/zuruecknehmen.ts`. Der Pfad `revoke` für `/expired` ist unverändert. Hält.
+  - Protokollfehler: Freigeben (`actions.ts:112-123`) und Entziehen (`:139-142`) melden `ok: true, hinweis: true` und laden neu. Ein Wurf beim Upsert oder Löschen fliegt weiter wie vorher. `CycleAccessManager` kippt bei `hinweis` (es ist `bestaetigt`), und der Hook zeigt den Satz in Bernstein (`useActionResult.ts:128-130`). Hält, mit Befund 2 (der Satz kann verdrängt werden).
+  - `ZyklusAktionen`, zwei Aktionen gleichzeitig: Next schickt die Aktionen eines Tabs nacheinander, nicht gleichzeitig (Warteschlange, s. Befund 1). Wirkliche Überholung gibt es nur durch eine Navigation. Was dabei verdrängt werden kann: Befund 2. Eine Absage wird nie durch einen falschen Erfolg ersetzt: Jede weitere Aktion unter der fremden Sitzung wird selbst abgesagt, und ein stiller Erfolg setzt keine Meldung.
+  - `veraltet`, was die Spielerin sieht, wenn die Antwort nach dem Wechsel kommt. Absage: Der Satz steht (über `run`), nichts kippt. Leere Antwort: kein Satz, nichts kippt. Praktisch nicht erreichbar, weil eine leere Antwort aus einer Umleitung kommt und die Seite dann ohnehin geht. Erfolg mit Hinweis: Der Satz steht auf der Seite des anderen Kontos (Befund 2, nur über eine Navigation erreichbar). Stiller Erfolg: nichts. `busy`/`saving` sind beim Wechsel schon frei (`CycleAccessManager.tsx:58-63`, `CycleVbgConsent.tsx:30-35`, `CycleSettings.tsx:40-48`, dort steht `kontoId` im Stand).
+  - Absage und Neuladen, B mit und C ohne Verhütungsangabe: `ZyklusAktionen` steht in beiden Fällen an derselben Stelle (`page.tsx:134`, zweites Kind von `div`). Der Zustand bleibt also über `router.refresh()` erhalten. `CycleSettings` bleibt erstes Kind und setzt `open = initialUse == null` (C: Frage offen, ohne Vorauswahl, nirgends „Nein“). `loading.tsx` unter `/training` greift beim Neuladen nicht (Übergang, kein Fallback). `main.animate-rise` hält kein `transform` (`tailwind.config.ts:169-175`, `backwards`), `fixed` richtet sich also am Bildschirm aus. Aus dem Quelltext gelesen; den Beweis liefert device Schritt 3 und 5. Grenze: Befund 3.
+  - `CycleAccessManager`, `granted` gegen `grants`: Ich habe keine Reihenfolge gefunden, die einen Schalter **dauerhaft** falsch lässt. Erfolg mit `revalidatePath`: Die Fortsetzung setzt `k` lokal, danach bringt der Baum `k` mit → gleich. „Keine Freigabe vorhanden.“ (ohne neuen Baum) löscht `k` lokal, und das ist der Stand des Servers. Wurf mit gespeicherter Änderung: Neuladen → `stand` ändert sich → angeglichen. Absage oder Fehler: nichts lokal, und der Stand ändert sich nicht. Zwei Antworten kommen nie in vertauschter Reihenfolge an (Warteschlange). Möglich ist ein kurzes Zurückspringen: Wird der Baum T1 der ersten Aktion erst nach der lokalen Änderung der zweiten übernommen, verliert Y für einen Augenblick seinen Stand, bis T2 kommt. Gesehen ist das nicht, es ist nur gelesen.
+  - Geänderte Testerwartungen (Backend-Bericht 1-6): Jede ist im Plan gedeckt (Backend, Z. 38-39, „ändert sich bewusst“). Neu laden beim Hinweis ist eine Folge, die backend begründet, und `[]` → `["/training/zyklus"]` ist genauso scharf wie vorher. Die Liste in G16 hat jetzt einen Eintrag statt zwei. Der zweite („nicht/neu geladen“) kann nach dem Umbau nicht mehr rot werden, weil `revalidatePath` vor dem `return` steht. Das ist keine Lockerung. Sonst ist keine `chk`/`check`-Erwartung entfernt, nur das erste Argument ergänzt (Diff Zeile für Zeile gelesen).
+  - Tests, jede neue Prüfung kann rot werden: `test-konto-der-seite.mjs` hat Gegenproben je Aufrufstelle (nicht gerufen, Kennung aus der Eingabe, nach dem ersten Schreiben in fünf Zweigen) und in der Regel (R1-R4). Jede verlangt das Rot an genannten Prüfungen (`:425`), und „Stelle genau einmal im Text“ (`:414`) fängt Gegenproben, die verrutscht sind. Die Reihenfolge „vor Rolle“ sichert die Prüfung `Spieler mit fremder Kennung: Absage „anderes Konto“` (`:303`). Eine Fassung, die nach der Rolle vergleicht, liefert dort „Nicht verfügbar.“. Das ist gelesen, nicht gelaufen.
+
+Evidence:
+  - Gelesen: Plan (f14f3e9), Bericht (critical 1, Backend, Frontend), der ganze Diff `src/`, die Test-Diffs von `test-zuruecknehmen.mjs`, `test-zyklus-zuruecknehmen-vorher.mjs` und `test-zugang-gesperrt.mjs`, `test-konto-der-seite.mjs` ganz, `useActionResult.ts`, `useFolgtProp.ts`, `Feedback.tsx` (`FesteMeldung`, `SchliessbareMeldung`), `training/layout.tsx`, `tailwind.config.ts:155-180`, `globals.css:575-600`, `next/dist/shared/lib/router/action-queue.js:25-154`, die Stellen `resolve(`/`redirectLocation` in `server-action-reducer.js`, `bd show ath-za8o`, `bd show ath-qlq`.
+  - `node scripts/check.mjs konto-der-seite` → `GRUEN – tsc und 1 Testskripte (28.8 s)`.
+  - `node scripts/check.mjs zuruecknehmen` → `GRUEN – tsc und 2 Testskripte (8.0 s)`.
+  - grep der Aufrufer (`setCycleAccess|saveCycleSettings|setVbgExportConsent|useZyklusAktion|mitProtokollHinweis|freigabeProtokollieren` in `src`): nur die genannten Stellen.
+  - Keine eigene Mutation. Die Mutationen, die der Plan als Sicherheitsargument nennt, sind die eingebauten Gegenproben, und sie laufen in den beiden grünen Läufen oben mit (`test-konto-der-seite.mjs:413-426`, `test-zuruecknehmen.mjs` G15-G26). Die Oberfläche hat keine Kontrolle, die eine Mutation treffen könnte (keine JSX-Tests). Ihre Zusagen sind oben gelesen und gehen an device.
+  - Repo unberührt: `git status --untracked-files=all --short` → keine Ausgabe; `git rev-parse HEAD` = `87bf26b29f1d4913f31dc5eb80184d021467900f` = Kopf des Task-Branches.
+  - Ladezeit: Am Lader der Seite ändert der Diff nichts (`page.tsx`: nur JSX und Props). Keine neue Abfrage, darum `zaehle.mjs` nicht gelaufen.
+
+Hinweise für Beads (Lead):
+  - ath-qlq: Unter `Files:` steht `CycleVbgConsent.tsx`. Die Regel „leere Antwort = unbekannt“ steht für die Zyklus-Seite jetzt in `src/components/cycle/ZyklusAktionen.tsx:98` (dieselbe Zeile wie `FreigabenZuruecknehmen.tsx:260`, also zweimal in Komponenten). Bekommt der Hook die Vorgabe, werden beide überflüssig. Die Datei nachtragen.
+  - Befund 3 als h-Bead oder als Satz im Fehlerarchiv, je nach Entscheidung.
+
+Not checked: das Aussehen von `FesteMeldung` auf dem iPhone (Abstand zur `AthleteNav`, ob die Meldung bei zwei Zeilen die letzte Karte verdeckt, Erreichbarkeit von ×), Safari im Hintergrund, ob Next nach dem Wechsel die Cookies der neuen Sitzung mitschickt (das sieht nur device). Nicht geprüft habe ich auch, ob React den Baum T1 vor der zweiten Antwort übernimmt (nur gelesen), `tages-actions.ts` (ath-za8o) und `next build` (frontend meldet grün). Ob die feste Meldung gewollt ist, habe ich nicht bewertet, das entscheidet HG.
 Blocked tool calls: none
