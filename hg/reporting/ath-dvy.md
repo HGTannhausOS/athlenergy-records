@@ -9,13 +9,14 @@ Plan: hg/implementation_plan/ath-dvy.md — „Gesamt“ ist das Mittel der vier
 - backend 1: Abschnitt „Backend“ · dispatch ctx_ba51090df658 · worktree ath-dvy-gesamt-mittel → fertig, Commit d65e1d9
 - frontend 1: ein Satz, ein Kommentar · dispatch ctx_541b8896ac2e → fertig, Commit 1bd1e6c
 - critical 1 (Diff, 1bd1e6c): dispatch ctx_e88880b3952f · worktree ath-dvy-r1 → pass, 2 h
-- backend 2: direkte Prüfung der vier Phasen in Teil B → wartet auf einen freien Platz
+- backend 2: direkte Prüfung der vier Phasen in Teil B · dispatch ctx_e1913116603b → fertig, Commit ca49657
 - device 1 (1bd1e6c, Port 3116, Worktree ath-dvy-r1) · dispatch ctx_3dcf7eb83f3f → am Wochenlimit des Kontos abgebrochen, ohne Bericht; Neustart: dispatch ctx_f04a1084b8c9 → fertig: Zahlen, Farben und Beschriftung stimmen; iPad nur im Hochformat, Tabelle scrollt am Handy seitlich (wie vor der Aufgabe, gleiche Spalten, gelesen)
 
 ### Cross-agent adjustments
 - backend 1 fand eine falsche Zahl in der Planprüfung (50,9 % statt 26,8 % als untere Grenze der Simulation). Lead: Plan berichtigt; der Befund gilt weiter.
 
 ### Blocked tool calls
+- backend 2: none → Audit-Log gelesen (771f2bad): keine Ablehnung, kein secret_hits
 - device 1 (Neustart): `curl` zur Port-Prüfung vom Projekt-Hook abgelehnt, nicht umgangen. Kein Audit-Log für diese Sitzung (6c450375): Team-Plugin im neuen Kontoprofil nicht geladen (Marketplace-Eintrag v2.0.0-rc.3 statt v2.1.6); `team:device` war nicht geladen, die Wächter des Plugins liefen nicht. Worktree danach unverändert (`git status` leer).
 - critical 1 (Diff): none → Audit-Log gelesen (72d5965c): keine Ablehnung, kein secret_hits
 - Lead: `sed` auf `scripts/lokal-aufsetzen.mjs` → its output held a credential (Muster #8, Demo-Passwort der Betreuer, nur lokale Demo-Datenbank) → not repeated. Spätere Ausgaben maskiert.
@@ -241,3 +242,28 @@ Berichte: .lokal/ui/bericht.json (Worktree); Ausgaben: pruefe-athletin.txt und p
 - Akte 7568b216-… nicht ueber pruefe.mjs gemessen.
 
 Blocked tool calls: `curl` fuer die Port-Pruefung des Dev-Servers wurde vom Bash-Hook gesperrt (netz-umweg); nicht umgangen, der Server wurde ueber den Start und die Browser-Ansicht bestaetigt.
+
+## Backend report — ath-dvy (Durchgang 2)
+Did:
+- `scripts/test-zyklus-wellness.mjs`, Teil B: neue Prüfung `B-phasen-reihenfolge`. Die Verdrahtung `getCycleWellnessCorrelation` muss alle vier Phasen in fester Folge liefern (`r.phases.map((p) => p.phase).join() === PHASEN.join()`), auch die leere Phase `early_luteal`. Bei Rot steht die gelieferte Folge im Detail. Gebaut wie `A-phasen-reihenfolge` in Teil A, mit Kommentar zum Warum.
+- Neue Gegenprobe `G8 Verdrahtung filtert leere Phasen weg`. Das ist Mutant M1 aus dem Review, eingesetzt an der eindeutigen Stelle `const tabelle = cycleWellnessTabelle({ eintraege: well, phaseByDate });`. Die Ersatzzeile ist `const t0 = …; const tabelle = { ...t0, phases: t0.phases.filter((p) => p.n > 0) };`. Die Rückgabezeile bleibt gleich, damit die Textstelle von G7 erhalten bleibt.
+- Das Geschirr hat ein neues Feld `nur: true`. Damit muss eine Gegenprobe an **genau** den genannten Prüfungen rot werden und an keiner anderen. Sonst kommt `FAIL … soll nur an … rot werden, rot waren auch: …`. G8 nutzt das Feld mit `rot: ["B-phasen-reihenfolge"]`. G1–G7 bleiben unverändert (ohne `nur`).
+- Kopfkommentar, Teil G: G8 ergänzt.
+- Diff: 1 Datei, 20 Zeilen dazu, 2 weg (`git diff --stat`). Sonst ist nichts angefasst.
+
+Why:
+- Laut Review hatte M1 seine Zähne nur durch die Erwartungslisten von G5 und G6. Die Leer-Prüfungen in `zeilen()` laufen nur für Phasen, die in `r.phases` stehen. Jetzt prüft Teil B die Verdrahtung direkt.
+- „rot an genau dieser Prüfung“ habe ich wörtlich genommen und mit `nur` maschinell festgemacht. So kann eine spätere Änderung an G5 oder G6 den Schutz nicht still wegnehmen. Fiele `B-phasen-reihenfolge` weg, würde G8 rot (siehe Selbstprobe 1).
+
+Evidence:
+- `ZEIGE=1 node scripts/test-zyklus-wellness.mjs`: Die echte Datei ist grün. `G8 Verdrahtung filtert leere Phasen weg: rot an B-phasen-reihenfolge (early_follicular,late_follicular,late_luteal)`, keine weitere rote Prüfung. G1–G7 werden an denselben Prüfungen rot wie zuvor. Schlusszeile: `ok – … 8 Gegenproben rot`.
+- Selbstprobe 1, die neue Prüfung abgeschaltet (`if (0) pruefe("B-phasen-reihenfolge", …)`): Exit 1, `FAIL G8 Verdrahtung filtert leere Phasen weg: nicht rot an B-phasen-reihenfolge (rot waren: keine)`. Ohne die neue Prüfung sieht in diesem Lauf also keine andere Prüfung M1. G5 und G6 merken es nur in ihren eigenen Läufen.
+- Selbstprobe 2, Zweig `nur` (Erwartung von G8 auf `rot: []` gesetzt): Exit 1, `FAIL G8 …: soll nur an  rot werden, rot waren auch: B-phasen-reihenfolge`. Der neue Zweig kann also scheitern.
+- Beide Selbstproben habe ich mit Edit zurückgenommen. `git diff -U0` zeigt danach nur die beabsichtigten Zeilen.
+- `node scripts/check.mjs zyklus-wellness`: `Typen … ok`, `GRUEN – tsc und 1 Testskripte (2.7 s)`.
+- Nicht gelaufen (laut Brief): das volle `node scripts/check.mjs`, `next build`, Datenbank, App.
+
+Questions raised: none
+Blockers: none
+Blocked tool calls: none
+Leftovers: keine. `git status --short`: nur ` M scripts/test-zyklus-wellness.mjs`, nicht committet (das macht der Lead).
