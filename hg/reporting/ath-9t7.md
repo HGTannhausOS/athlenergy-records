@@ -8,7 +8,7 @@ Plan: hg/implementation_plan/ath-9t7.md — Akte sagt „nicht freigegeben“ st
 - backend 1: Abschnitt „Backend“ · dispatch ctx_dfa9faa83c40 · worktree ath-9t7-akte-nicht-freigegeben → fertig, Lader mit drei Zuständen, 45 Prüfungen; tsc nur in CycleDetailCard rot (erwartet)
 - frontend 1: Abschnitt „Frontend“ (CycleDetailCard) · dispatch ctx_e08fc4b14e48 · worktree ath-9t7-akte-nicht-freigegeben → fertig, Karte mit drei Zuständen, tsc und next build grün
 - critical 1 (Diff, 0b2eaa0): dispatch ctx_a27af64df66e · worktree ath-9t7-r1 → concerns, 5 h, keiner Klasse a belegt
-- backend 2: Befunde 1, 2, 4, 5 → wartet auf einen freien Platz
+- backend 2: Befunde 1, 2, 4, 5 · dispatch ctx_799f8cf75cd3 → läuft
 
 ### Cross-agent adjustments
 - Lead: Zweig vor dem Bau von 21c8475 auf 3d33d0f (entwicklung mit ath-jmw3) vorgespult, er hatte keine eigenen Commits.
@@ -21,7 +21,8 @@ Plan: hg/implementation_plan/ath-9t7.md — Akte sagt „nicht freigegeben“ st
 - backend 1: none → Audit-Log gelesen (f6e1b0ef): keine Ablehnung, kein secret_hits
 
 ### Review
-- Diff r1 (0b2eaa0): concerns, 5 h (Bericht unten). Alle in der Aufgabe behoben.
+- Diff r1 (0b2eaa0): concerns, 5 h (Bericht unten). Alle werden in der Aufgabe behoben (backend 2, frontend 2).
+- Zählabfrage zu Befund 2 (`null_mit_freigabe`), von HG am 29.12.2026 an der echten Datenbank ausgeführt: 0. Der Befund bleibt Klasse h.
 
 ### Findings routed
 

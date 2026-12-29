@@ -12,7 +12,7 @@ In „Zyklus × Wellness“ steht unter „Gesamt“ die Summe von vier Werten, 
 - `wellness_entries.total` bleibt, wie es ist: Zonen, Ausgangswert und Auswertungen rechnen mit der Summe. Nur diese Tabelle rechnet um.
 - Die Schwelle 0,5 ist eine Setzung ohne Beleg, und das Zyklusmittel enthält die bewertete Phase selbst (Skill `statistik` R3). Beides bleibt hier unverändert und wird im Code als Konvention benannt; das Aussehen der Zyklus-Seite baut ath-pz7.35 neu.
 - Für `cycleWellness.ts` gibt es keinen Test.
-- **Planprüfung critical 1 (concerns, 5 Befunde, alle h):** eingearbeitet, unten „c1-n“. Simulation ohne echte Veränderung (4 000 Läufe je Annahme, 12 Annahmen, nicht an echten Daten gemessen): Heute hat „Gesamt“ in 51 bis 97 % der Tabellen mindestens ein gefärbtes Feld, mit dem Mittel in 0 bis 32 %.
+- **Planprüfung critical 1 (concerns, 5 Befunde, alle h):** eingearbeitet, unten „c1-n“. Simulation ohne echte Veränderung (4 000 Läufe je Annahme, 12 Annahmen, nicht an echten Daten gemessen): Heute hat „Gesamt“ in 27 bis 97 % der Tabellen mindestens ein gefärbtes Feld, mit dem Mittel in 0 bis 32 % (untere Grenze am 29.12. berichtigt: critical schrieb 50,9 %, sein Skript ergibt 26,8 %; backend 1).
 - Ledger: N 110/60 · G 63/15. Ausnahme: Klasse a. Kein Hygiene-Eintrag nennt diese Dateien. Keine Migration.
 
 ## Overall goal

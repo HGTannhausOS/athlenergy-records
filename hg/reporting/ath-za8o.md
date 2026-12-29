@@ -6,11 +6,14 @@ Plan: hg/implementation_plan/ath-za8o.md — Morgen-Check lehnt bei fremdem Kont
 
 ### Dispatched
 - critical 1 (Plan, mit ath-dvy): ctx_7abb30a4977c, claude-opus-5-5 high, 29.12.2026, worktree ath-za8o-plan-r1 → concerns, 5 h, alle eingearbeitet
-- backend 1: Abschnitt „Backend“ · dispatch ctx_fdb987040374 · worktree ath-za8o-morgen-check-konto → fertig, 622 Prüfungen
+- backend 1: Abschnitt „Backend“ · dispatch ctx_fdb987040374 · worktree ath-za8o-morgen-check-konto → fertig, 622 Prüfungen, Commit 97f77a1
+- frontend 1: Abschnitt „Frontend“ · dispatch ctx_09ddc8ba3e82 · dieselbe Worktree → fertig, Commit d7cad0d
+- critical 1 (Diff, d7cad0d): dispatch ctx_509b589ed171 · worktree ath-za8o-r1 → läuft
 
 ### Cross-agent adjustments
 
 ### Blocked tool calls
+- frontend 1: none; `next lint` hat im Repo keine Konfiguration → Audit-Log gelesen (9cf5949f): keine Ablehnung, kein secret_hits
 - critical 1 (Plan): none → Audit-Log gelesen (a4574345): keine Ablehnung, kein secret_hits
 - backend 1: none → Audit-Log gelesen (158ed260): keine Ablehnung, kein secret_hits
 
@@ -102,3 +105,53 @@ Für frontend, die drei Signaturen und ihre Absage:
 Questions raised: none. Beobachtung ohne Befund: `addCustomSymptom` ruft `label.trim()` ungeprüft. Ein Wert, der über HTTP kein Text ist, wirft, und `CycleFields` fängt den Wurf nicht. Das war vorher schon so, der Plan lässt es unberührt (Context, ath-qlq). Ich habe nichts daran geändert.
 Blockers: none
 Blocked tool calls: none
+
+## Frontend report — ath-za8o (Pass 1)
+
+Did:
+- `src/app/training/wellness/daten.ts`: `MorgenCheckDaten.kontoId` (Wert `profile.id`, in `ladeMorgenCheck`), und `morgenCheckProps` gibt `kontoId: d.kontoId` mit. Seite und Blatt bauen ihre Props darüber, bekommen die Kennung also ohne eigene Zeile.
+- `src/components/training/check/MorgenCheck.tsx`:
+  - `MorgenCheckProps.kontoId: string` ist Pflicht.
+  - Der Export ist jetzt ein dünner Mantel: `export default function MorgenCheck(p) { return <MorgenCheckInhalt key={p.kontoId} {...p} />; }`. Der bisherige Körper heißt `MorgenCheckInhalt`. Das Bauteil beginnt bei anderer `kontoId` neu (c1-2). Kein `useEffect`, keine Ref, kein Kontext: `p.kontoId` wird nur im Zeichnen der Instanz gelesen, an die es gebunden ist.
+  - `saveTagescheckin(p.kontoId, {…})` (`speichereTageswerte`), `saveHrv(p.kontoId, {…})` (`speichern`), `<CycleFields kontoId={p.kontoId} …/>`.
+  - Dabei den Einzug des `saveTagescheckin`-Aufrufs gerichtet und das doppelte Semikolon (`});;`) entfernt. Kein Verhalten geändert.
+- `src/components/training/CycleFields.tsx`: Prop `kontoId: string`, `addCustomSymptom(kontoId, label)`. Der Satz der Absage landet über das vorhandene `addFehler` am Feld (`<p className="text-xs text-red-300">`), wie jede andere Absage der Aktion.
+- Keine Änderung am Aussehen. Kein neues Element, keine neue Klasse, keine neue `text-[…]`-Größe. Der Absagesatz erscheint nur an den vorhandenen Fehlerstellen: `role="alert"` über dem Knopf (Tageswerte und HRV) und am Feld für eigene Symptome.
+
+Mount-Stellen und Aufrufer (mechanisch gesucht, `grep` über `src` und `scripts`):
+- `MorgenCheck` wird an genau zwei Stellen eingebaut, beide mit `{...morgenCheckProps(d)}`: `src/app/training/wellness/page.tsx:33` und `src/app/training/@blatt/(.)wellness/page.tsx:25`. Keine dritte. Beide ändere ich nicht, sie bekommen `kontoId` über `morgenCheckProps`.
+- `CycleFields` wird nur in `MorgenCheck.tsx:284` eingebaut (jetzt mit `kontoId`). Keine andere Einbaustelle.
+- Aufrufer der Aktionen: `saveTagescheckin` nur `MorgenCheck.tsx` (`speichereTageswerte`); `saveHrv` nur `MorgenCheck.tsx` (`speichern`); `addCustomSymptom` nur `CycleFields.tsx` (`eigenesAnlegen`). Sonst nur Kommentare (`hrv/page.tsx:7`, `zyklus/actions.ts`, `lib/auth/kontoDerSeite.ts`) und `scripts/test-konto-der-seite.mjs`.
+- Wer `MorgenCheckDaten`/`ladeMorgenCheck`/`morgenCheckProps` nutzt: nur die beiden Seiten oben. Das neue Pflichtfeld bricht niemanden sonst.
+
+Why:
+- `key` statt Zurücksetzen (c1-2): Alle Eingaben (11 `useState` in `MorgenCheck`, dazu `customs` und `newLabel` in `CycleFields`) liegen im Zustand. Mit `key` stammen Antworten und Kennung immer aus demselben Zeichnen. Eine bleibende Instanz mit fremden Props kann es nicht mehr geben. Der Mantel ist eine Stelle für Seite, Blatt und jeden künftigen Einbau.
+- `kontoId` in die geladenen Daten, nicht in die beiden Seiten: eine Stelle, damit Seite und Blatt nie auseinanderlaufen (Familie „halb umgestellt“).
+- Pflichtfeld statt optional: `tsc` fängt eine vergessene Einbaustelle (Controls per layer).
+
+gehe und das Nachspeichern geänderter Tageswerte (gelesen, nicht geändert):
+- `gehe` (`MorgenCheckInhalt`): Bei `tagGeaendert && p.wellnessAn` wird `speichereTageswerte()` gerufen. `if (!r.ok) return setFehler(r.message);` kommt vor `setTagGeaendert(false)`. Nach einer Absage bleibt `tagGeaendert` also gesetzt (die Werte werden nicht verworfen und nicht als gespeichert gezählt), der Satz steht über dem Knopf, und die Funktion kehrt zurück, ohne `router.back/push/replace/refresh` oder `window.location.assign` zu erreichen: der Ablauf geht nicht weiter. `speichern` ruft `gehe` mit `await`, das `finally` gibt `speichert` frei, der Knopf bleibt nutzbar.
+- HRV-Schritt, Absage von `saveHrv`: `if (!r.ok) return setFehler(r.message);` vor `await gehe(ziel)`. Kein Weiterkommen, keine Änderung nötig.
+- Tageswerte-Schritt, Absage von `saveTagescheckin`: dieselbe Form, `setTagGeaendert(false)` nur nach `ok`.
+- Der Satz bleibt bis `zuSchritt` stehen (das `setFehler(null)` macht), die Seite lädt nach einer Absage nicht neu, die Antworten bleiben im Zustand.
+- Grenze (aus dem Plan, im Bericht zu nennen, nicht gebaut): Wechselt das Konto genau zwischen `saveHrv` und dem Nachspeichern der Tageswerte in `gehe`, ist HRV für das richtige Konto gespeichert, und der Satz sagt trotzdem „nichts wurde geändert“. Kein Wert landet falsch.
+- Beobachtung ohne Befund: Der Absagesatz ist derselbe, ob `saveHrv` oder das Nachspeichern ihn liefert. Wer nach einer Absage im HRV-Schritt erneut „Speichern“ tippt, ruft `saveHrv` noch einmal; auch das lehnt ab. Nichts wird doppelt geschrieben.
+
+Evidence:
+- `npx tsc --noEmit` → keine Ausgabe, Exitcode 0. Die drei vorherigen Fehler (`MorgenCheck.tsx:199`, `:228`, `CycleFields.tsx:112`) sind weg, kein neuer.
+- `node scripts/check.mjs konto-der-seite` → `GRUEN – tsc und 1 Testskripte (26.6 s)`.
+- Weitere Läufe mit Filter, einzeln: `node scripts/check.mjs design` → `GRUEN – tsc und 2 Testskripte` (enthält die Ratsche `test-design.mjs`, keine neue `text-[…]`-Größe); `node scripts/check.mjs entwurf` → `GRUEN – tsc und 2 Testskripte`; `node scripts/check.mjs nachtrag` → `GRUEN – tsc und 1 Testskripte`. Ich habe die Skripte mit `grep` nach `MorgenCheck`, `CycleFields`, `wellness/daten` durchsucht: nur `test-konto-der-seite.mjs` nennt sie (in Kommentaren und Fällen). Die anderen oben genannten Skripte lesen `components/training/…` allgemein oder alle Dateien. Das ganze `check.mjs` nicht gelaufen (Brief).
+- `scripts/stack-env.sh npx next build` → Exitcode 0 („✓ Compiled successfully“, „Generating static pages (72/72)“). Route-Tabelle: `/training/wellness` 177 B / 96.9 kB First Load JS, `/training/(.)wellness` 1.4 kB / 98.1 kB. Einen Vorher-Wert habe ich nicht gemessen (kein Build auf 97f77a1 gemacht): keine Aussage über eine Veränderung. Warnungen: Edge-Runtime-Hinweis zu `@supabase/supabase-js` und alte Browserslist-Daten, beides nicht von hier.
+- `npx next lint --file …` → startet die interaktive ESLint-Einrichtung („How would you like to configure ESLint?“) und bricht ohne Konfiguration ab. Im Repo gibt es also keine ESLint-Konfiguration; das Lint-Ergebnis fehlt. Ich habe nichts bestätigt und keine Konfiguration angelegt (`git status` danach: nur meine drei Dateien).
+- Kontrolle für das `key`: gibt es keine, weder Test noch Gerät (Plan, Controls per layer). Es ist nur durch Lesen belegt: `MorgenCheck.tsx` Mantel vor `MorgenCheckInhalt`. Gegenprobe am Quelltext nicht gelaufen: ich habe das `key` nicht entfernt, um zu sehen, was rot wird, weil nichts rot werden kann.
+
+Eigener Blick: nicht gemacht. In meiner Worktree gibt es kein `.lokal/konten.json` (die Datei schreibt der Lead vor dem Durchgang), ohne Konto kommt die App nicht über `/login`, und ich darf keine Daten verändern. Ich habe keinen Server gestartet (Port 3115 nicht belegt, nichts zu beenden). Gelesen, nicht gesehen: der Absagesatz am Feld und über dem Knopf, die Antworten bleiben im Zustand, der Neubeginn bei anderer Kennung. Die Wirkung im Browser prüft device (Plan, Device check, Schritte 1–6).
+
+Nicht angefasst und offen für andere:
+- `CycleFields` fängt einen Wurf von `addCustomSymptom` nicht (ath-qlq, Plan). Unberührt.
+- Hygiene (nicht eingefaltet, Plan): ath-rf65 (rohe Datenbankmeldungen).
+- Absagesatz am Feld ist `text-xs text-red-300` ohne `role="alert"`: Das war schon so (`addFehler`), den Plan lässt Aussehen unverändert. Als Anmerkung für critical/device, kein Befund von mir.
+
+Questions raised: none
+Blockers: none
+Blocked tool calls: `npx next lint --file …` → kein Block durch eine Regel, sondern der Aufruf scheiterte, weil im Repo keine ESLint-Konfiguration liegt (interaktive Einrichtung, Exitcode 1) → ich habe nicht eingerichtet und lint nicht weiter versucht, Lücke oben genannt. Sonst none.

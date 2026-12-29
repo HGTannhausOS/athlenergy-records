@@ -6,10 +6,14 @@ Plan: hg/implementation_plan/ath-dvy.md — „Gesamt“ ist das Mittel der vier
 
 ### Dispatched
 - critical 1 (Plan, mit ath-za8o): ctx_7abb30a4977c, claude-opus-5-5 high, 29.12.2026, worktree ath-za8o-plan-r1 → concerns, 5 h, alle eingearbeitet
+- backend 1: Abschnitt „Backend“ · dispatch ctx_ba51090df658 · worktree ath-dvy-gesamt-mittel → fertig, Commit d65e1d9
+- frontend 1: ein Satz, ein Kommentar → wartet auf einen freien Platz
 
 ### Cross-agent adjustments
+- backend 1 fand eine falsche Zahl in der Planprüfung (50,9 % statt 26,8 % als untere Grenze der Simulation). Lead: Plan berichtigt; der Befund gilt weiter.
 
 ### Blocked tool calls
+- backend 1: none → Audit-Log gelesen (eed1249a): keine Ablehnung, kein secret_hits
 - critical 1 (Plan): none → Audit-Log gelesen (a4574345): keine Ablehnung, kein secret_hits
 
 ### Review
@@ -50,4 +54,66 @@ Evidence:
   - Für `cycleWellness` gibt es keine Zeile in `ARCHITEKTUR.md` (grep): Der Plan sieht sie vor, richtig.
   - Projekt unberührt: Geschrieben habe ich nur in den Scratch (Skript und diese Datei), keine Mutation im Baum.
 Not checked: wie die Tabelle mit dem neuen Satz auf dem iPhone umbricht (device); ob die Schwelle 0,5 fachlich trägt (der Plan nennt sie richtig eine Konvention); `assignPhases` bei Zyklen, die nicht 28 Tage lang sind (die Simulation nimmt 28 an); Gate-Checks.
+Blocked tool calls: none
+
+## Backend report — ath-dvy
+Did:
+- `src/lib/cycleWellness.ts`: „Gesamt“ (Schlüssel `total`, Name bleibt, damit `CycleWellnessMatrix` unverändert liest) ist je Eintrag das Mittel der vier Pflichtfragen aus `CORE_WELLNESS_KEYS` (`src/lib/wellness.ts`), nicht mehr die gespeicherte Spalte `total` (c1-3). Die Abfrage liest `total` nicht mehr (`select("entry_date, sleep, fatigue, soreness, stress")`).
+- Neue reine Funktion `cycleWellnessTabelle({ eintraege, phaseByDate })` baut `{ overall, phases }`. Phasen und „Ø Zyklus“ gehen durch dieselbe Hilfsfunktion `werteJeSpalte`. `getCycleWellnessCorrelation` gibt das Ergebnis unverändert zurück (`...tabelle`, c1-2). Neuer exportierter Typ `ZyklusWellnessEintrag`.
+- Leere Phase: alle fünf Werte `null`, n = 0. Das Zyklusmittel läuft wie bisher über alle Einträge des Fensters, auch über die vor dem ersten Zyklusstart. Die Spaltenwerte rechnen wie vorher.
+- Kopfkommentar der Datei: warum Mittel, warum nicht aus `total`, und dass alle anderen Leser von `total` bei der Summe bleiben.
+- Neues `scripts/test-zyklus-wellness.mjs` lädt die echte Datei (transpiliert) gegen eine Attrappe des Dienst-Clients:
+  - A: die reine Funktion. Die Werte stehen von Hand fest und sind in Node nachgerechnet: Phase 2,75 statt Summe 11, Spalten 2/2,5/3/3,5, Zyklusmittel 3,8, Ränder 7 und 1. Dazu die leere Liste.
+  - B: die Verdrahtung mit 3 abgeschlossenen Zyklen à 28 Tage in 100 Tagen. Die frühe Lutealphase hat keinen Eintrag, und `total` ist absichtlich Summe + 5. Je Phase und für das Zyklusmittel wird die Zahl unabhängig nachgerechnet. Geprüft wird auch, dass nur gelesen wird.
+  - In beiden Teilen gilt: „Gesamt“ = Mittel der vier Spalten und liegt zwischen 1 und 7, in Phasen **und** „Ø Zyklus“. Die leere Phase bleibt `null`.
+  - G: 7 Gegenproben aus dem echten Text: Summe statt Mittel, `total`/4, nur Phasen umgerechnet, nur Zyklusmittel umgerechnet, „/4“ ohne null-Schutz, leere Menge wird 0, Verdrahtung rechnet das Zyklusmittel selbst aus `total`. Jede muss an genannten Prüfungen rot werden. Steht eine Stelle nicht genau einmal im Text, ist die Gegenprobe rot.
+- Nicht angefasst: `src/lib/wellness.ts`, `CycleWellnessMatrix.tsx`, alle anderen Leser von `total`.
+
+**Text für frontend, Kommentar an `tintColor`** (ersetzt die zwei Zeilen über der Funktion):
+```
+// Färbung nach Abweichung vom Zyklus-Ø. Wellness-Skala: höher = belasteter,
+// also Abweichung nach oben = schlechter (rot), nach unten = besser (grün).
+// Schwelle: 0,5 Skalenpunkte (1–7) in jeder Spalte, auch in „Gesamt“, das
+// seit ath-dvy das Mittel der vier Fragen ist und nicht mehr ihre Summe (die
+// Summe färbte schon bei 0,125 je Frage). Die 0,5 ist eine Konvention, keine
+// Messung, und das Zyklusmittel enthält die bewertete Phase selbst (Skill
+// statistik, R3); beides bleibt bis zum Neubau der Zyklus-Seite (ath-pz7.35).
+// Gleiche Schwelle heißt nicht gleich viele Fehlalarme: Das Mittel aus vier
+// Fragen schwankt weniger als eine einzelne und färbt seltener. Simuliert,
+// ohne echte Veränderung, nicht an echten Daten gemessen (12 Annahmen, je
+// 4 000 Tabellen, Planprüfung ath-dvy): gefärbte Zellen je Einzelfrage
+// 0,0–22,1 %, je „Gesamt“ 0,0–10,1 % (mit der Summe waren es 8,0–65,5 %).
+```
+Die Spannen habe ich aus einem eigenen Lauf von critical's Skript `/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-za8o-plan-r1/critical/nullkader-dvy.mjs` abgelesen: Min. und Max. über alle 12 Zeilen der Spalten `zelle_einzelfrage`, `zelle_gesamt_mittel` und `zelle_gesamt_summe_heute`. Das Saatkorn ist fest.
+
+Why:
+- Der Plan verlangt „Gesamt“ aus den vier Spalten. Nur dann gilt Abnahme 1 durch die Rechnung selbst und hängt nicht an der unbedingten Spalte `total`. Die Attrappe liefert deshalb ein falsches `total`: G2 (`total`/4) und G7 werden dadurch rot.
+- Die Tabelle entsteht in einer Funktion, und die Verdrahtung wird getestet (Teil B). Sonst bliebe „nur die Phasen umgerechnet“ in `getCycleWellnessCorrelation` unsichtbar (c1-2). G7 zeigt, dass Teil B Zähne hat: Diese Gegenprobe wird nur in B rot.
+- G5 ist critical's Fassung c1-1 (`null / 4` = 0). Sie wird nur an den Prüfungen „leere Phase `null`“ rot, in A und in B. B hat dafür eine aktive Tabelle mit n = 0 in einer Phase.
+- Die lokale Funktion `avg` bleibt. `lib/zahlen.mittel` wäre die eine Antwort, aber der Tausch senkt die Statistik-Ratsche, und die Basis `scripts/statistik-ratsche.json` gehört nicht zu meinen Pfaden. Unten als Vorschlag. Die neue Hilfsfunktion heißt `werteJeSpalte` und nicht `mittelJeSpalte`, weil die Ratsche `function mittel…` als neuen Helfer zählt. Sie rechnet nichts selbst, sie ruft `avg`.
+
+Evidence:
+- `env ZEIGE=1 node scripts/test-zyklus-wellness.mjs`: Die echte Datei ist grün. G1 bis G7 werden je an allen genannten Prüfungen rot, zum Beispiel:
+  - G3: rot an `A-hand-zyklus-gesamt (15.2)`, `B-zyklus-gesamt-mittel (16.179… gegen 4.044…)`;
+  - G5: rot nur an `A-leer-gesamt-null (Gesamt=0)`, `A-leer-phasen-null`, `B-leer-gesamt-null (Gesamt=0)`;
+  - G7: rot nur an `B-zyklus-gesamt-*`.
+  - Schlusszeile: `ok – Zyklus × Wellness: Gesamt ist das Mittel der vier, in Phasen und Zyklusmittel, leere Phase null; 7 Gegenproben rot`.
+- Selbstprobe des Prüfgeschirrs: Eine Kopie im Scratch (`selbstprobe-harmlos.mjs`) hat eine harmlose „Gegenprobe“ (`werteJeSpalte([...eintraege])`). Ergebnis Exit 1 mit `FAIL X harmlos: nicht rot an A-zyklus-gesamt-mittel (rot waren: keine)`. Der erste Lauf der Kopie scheiterte aus dem falschen Grund: `typescript` war aus dem Scratch nicht auflösbar. Nach der Korrektur kam die Absage aus dem richtigen Grund.
+- Handzahlen in Node: `2.75 [2,2.5,3,3.5] [3.4,3.8,4.2,3.8] 3.8`.
+- `node scripts/check.mjs zyklus-wellness`: `GRUEN – tsc und 1 Testskripte (31.7 s)`.
+- `node scripts/check.mjs statistik`: `GRUEN – tsc und 1 Testskripte (10.8 s)`. `test-statistik.mjs --liste`: `cycleWellness.ts:50` (Helfer) und `:51` (inline) wie vorher, `ok – Statistik-Ratsche haelt (helfer 9, inline 22)`.
+- Skripte, die meine Datei lesen (`grep -rln cycleWellness scripts`): `test-zyklus-wellness.mjs` und `test-akte-protokoll.mjs`. `node scripts/check.mjs akte-protokoll`: `GRUEN – tsc und 1 Testskripte (36.0 s)`. Dazu `node scripts/check.mjs belege`: `GRUEN` (der neue Kommentar zitiert keine Quelle).
+- `npx tsc --noEmit`: ohne Ausgabe, Exit 0 (auch innerhalb jedes check-Laufs: „Typen … ok“).
+- Leser und Aufrufer (grep `getCycleWellnessCorrelation|WELLNESS_METRICS|CycleWellnessCorrelation`):
+  - Aufrufer sind die drei Einbaustellen `training/zyklus/page.tsx:100`, `physio/akte/[playerId]/page.tsx:62` und `admin/akte/[playerId]/page.tsx:63`. Sie sind unverändert, und die Form der Rückgabe ist gleich.
+  - Leser ist nur `CycleWellnessMatrix.tsx`.
+  - `cycleWellnessTabelle` und `ZyklusWellnessEintrag` ruft nur der Test.
+- Nicht gelaufen: volles `node scripts/check.mjs` (laut Brief macht das der Lead), `npx next build`, `scripts/ladezeit/zaehle.mjs` (critical's Prüfung; die Zahl der Abfragen ist unverändert, nur eine Spalte weniger), device.
+
+Questions raised:
+- **Zahl in Plan und Planprüfung stimmt nicht mit dem Skript überein.** Critical c1-4 schreibt: „Tabellen mit mindestens einer gefärbten Gesamt-Zelle, heute gegen neu: 50,9–97,0 % gegen 0,0–32,3 % über alle 12 gerechneten Annahmen“. Plan Context Z. 15 übernimmt „51 bis 97 %“. Mein Lauf desselben Skripts mit festem Saatkorn gibt für `tabelle_min1_gesamt_summe_heute` 26,8 % (SD 0,7, r 0, täglich) bis 97,0 %. 50,9 % ist der kleinste Wert erst ab SD 1,0. Die Spanne für das Mittel (0,0–32,3 %) stimmt. Der Befund bleibt richtig, nur die untere Grenze ist falsch. Bitte im Plan und im Report korrigieren und nicht in `docs/aenderungen.md` oder `docs/fehlerarchiv.md` übernehmen. Familie „Behauptung statt Rechnung“, Vorschlag für eine Zeile im Fehlerarchiv durch docs oder den Lead.
+- Vorschlag für einen Hygiene-Befund (h, Size S): Die lokale Funktion `avg` in `cycleWellness.ts:50` durch `lib/zahlen.mittel` ersetzen und die Ratschen-Basis nachziehen (`node scripts/test-statistik.mjs --basis`, Datei `scripts/statistik-ratsche.json`). Verhalten gleich, weil die Spalten `not null` mit Bedingung 1–7 sind. Ich habe es nicht gemacht: Die Basisdatei gehört nicht zu meinen Pfaden, und es ist Umfang außerhalb des Plans.
+- Datenschutz: Die Abfrage liest jetzt eine Gesundheitsspalte weniger (`total`). RLS und Leserechte sind nicht berührt (Dienst-Client wie vorher). Keine weiteren Bedenken.
+
+Blockers: none
 Blocked tool calls: none
