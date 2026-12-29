@@ -17,7 +17,9 @@ Plan: ../athlenergy-records/hg/implementation_plan/ath-e3y.md — gesperrte Kont
 - Frontend: zurückgenommener Eintrag bleibt markiert stehen (Entscheidung HG) · dispatch ctx_5354289b5eef → fertig, Commit 835047a
 - Critical: Diff dbc051c...835047a · dispatch ctx_f1721fa400c5 → concerns, 2 a, 2 h
 - Backend: Kontowechsel im selben Browser (critical 3, Befund 2) · dispatch ctx_4350ce4463ce → fertig, 282 Prüfungen grün, Commit fda487e
-- Frontend: critical 3, Befunde 1 bis 4 · dispatch ctx_bc9515d768bb → läuft
+- Frontend: critical 3, Befunde 1 bis 4 · dispatch ctx_bc9515d768bb → fertig, Commit 249495b
+- Storage: Probe an die Kontoprüfung anpassen · dispatch ctx_abee9e065dfd → läuft
+- Critical: Behebungen 835047a...249495b · dispatch ctx_096e3d8041a5 → läuft
 
 ### Cross-agent adjustments
 - HG 29.12.2026, Befehl `/team:run-task`: erst bauen, wenn der geprüfte Plan steht; kein Push; CI durch lokale Prüfungen ersetzen.
@@ -772,3 +774,52 @@ Evidence:
 Questions raised: none. Datenschutz-Anliegen: der Befund oben zur Zyklus-Seite (Einwilligung im Namen einer anderen Spielerin auf geteiltem Gerät), an critical weiterzugeben.
 Blockers: none
 Blocked tool calls: none
+
+#### frontend 4
+## Frontend report — ath-e3y (Durchgang 4: critical Diff 3, Befunde 1–4)
+
+Did:
+- `src/components/cycle/FreigabenZuruecknehmen.tsx`
+  - **Befund 1, Daten schlagen die Marke.** Kommen neue Daten (Zweig `vorProps !== personen`), fliegt aus `zurueck` alles, was der Server wieder liefert (und `VBG`, wenn `vbg` wahr ist). Die Zeile wird wieder zum Knopf. Gezeichnet wird mit dem lokalen Stand `zu`, nicht mit dem State, der erst im nächsten Zeichnen gilt.
+  - **Befund 2, Konto der Seite.** Neue Pflicht-Eigenschaft `kontoId`. Jede Rücknahme gibt sie als erstes Argument an die Aktion (`freigabeZuruecknehmen(konto, { … })`, `vbgFreigabeZuruecknehmen(konto)`). Eine Absage ist `ok: false` und markiert nie eine Zeile (gleicher Zweig wie jeder Misserfolg). Eine Antwort, die nach einem Kontowechsel eintrifft, markiert nichts und holt den Fokus nicht zurück (`kontoJetzt`).
+  - Wechselt `kontoId` (Daten des neuen Kontos), beginnen Marken, Anzeige, Fokus und `gesehen` beim Zeichnen neu, und die Liste ist 700 ms gesperrt. **Kein `key={kontoId}`**: Es würde den Hook mit der Absage verwerfen, der Satz käme nie an (siehe Gegenprobe). Der Wechsel wird darum im Bauteil erkannt, die Meldung bleibt.
+  - **Befund 3.** Gesperrt wird auch, wenn eine neue Zeile VOR einer schon gesehenen steht (`neuVorGesehenem`). Nur Anhängen am Ende sperrt nicht.
+  - **Befund 4.** Verschwindet die Zeile mit dem Fokus (`fokus.key` nicht mehr in den Schlüsseln), geht der Fokus auf die Überschrift (`h2` wieder mit `tabIndex={-1}`, `ref`, `outline-none`), aber nur, wenn der Fokus sonst auf `<body>` liegt. Wer zu „Abmelden“ gewechselt ist, wird nicht zurückgeholt.
+  - Kopfkommentar um alle vier Punkte ergänzt, mit dem Vorfall.
+- `src/app/expired/page.tsx`: `kontoId={stand.kontoId}` an das Bauteil (nur im Zweig `stand === "gelesen"`).
+
+Why: Befund 1 und 2 sind dieselbe Frage, „gehört, was ich zeige, zu dem, was gilt“: Die Daten und das Konto gelten, die Marke ist nur ein Gedächtnis. Zu 2 nimmt die Aktion die Kennung aus der Sitzung und vergleicht nur (backend 3); hier reicht das Bauteil den Vergleichswert durch und zeigt den Satz.
+
+Evidence (echte Seite, `athletin`, iPhone SE 375 × 667, Touch, `scripts/ui/sitzung.mjs`, Dev-Server Port 3111; Skript `ablauf4.mjs` im Scratch, nur Zählungen und Kurzkennungen, kein Passwort; jedes Skript stellt die Zeilen wieder her). Jede Gegenprobe: eine Zeile verdorben, gefahren, zurückgesetzt; am Ende `grep GEGENPROBE src` leer.
+- **Befund 1** (`neu`: Detaildaten und VBG zurückgenommen, beide per Dienstzugang wieder erteilt, dann „Insights zurücknehmen“):
+  - heil: Detaildaten und VBG sind wieder Knöpfe, Insights still; erneutes Tippen auf Detaildaten nimmt es zurück (DB 3 → 1 Freigaben, VBG 1);
+  - Gegenprobe (Marken bleiben): Detaildaten und VBG stehen weiter als „zurückgenommen“, obwohl die DB beide hat (Freigaben 3, VBG 1). Rot.
+- **Befund 2** (`konto`: Marke gesetzt, im selben Browserkontext die Cookies auf `athlet` getauscht = Anmeldung in Tab 2, dann Tippen auf „Insights“ in Tab 1):
+  - heil: Absage „Inzwischen ist ein anderes Konto angemeldet, nichts wurde zurückgenommen.“ steht (Bild `f4-konto-heil-1.png`), die Zeilen des ersten Kontos sind weg (das zweite hat keine), Fokus auf der Überschrift, 1 Aktions-Anfrage, **DB unverändert** für beide Konten (Freigaben 2 / VBG 1 des ersten, 4 der anderen, wie vor dem Tippen);
+  - Gegenprobe `key={kontoId}` an der Seite: Satz **nicht** zu sehen, „KEIN ABSCHNITT“. Rot (Bestätigt den Verdacht aus dem Auftrag);
+  - Gegenprobe ohne Neubeginn beim Kontowechsel: die markierte Zeile des ersten Kontos („… zurückgenommen, <Name>“) steht unter dem zweiten Konto. Rot. Das zeigt zugleich, dass ohne den Neubeginn Name und Rolle eines Fremdkontos sichtbar blieben.
+  - Nicht gezeigt: dass eine Absage selbst nie markiert. Der Zweig ist der gemeinsame Misserfolgszweig, und der Neubeginn überdeckt eine Marke ohnehin; eine eigene Gegenprobe wäre nicht rot geworden.
+- **Befund 3** (`nachrueck`: neue Freigabe der ersten Person „Insights“ per Dienstzugang, Tippen auf „Detaildaten“; sie kommt mit der Antwort):
+  - heil: nach dem Eintreffen (345 ms) sind alle 4 Knöpfe gesperrt, nach 1059 ms wieder frei (714 ms);
+  - Gegenprobe (`neuVorGesehenem` aus): 0 gesperrt, die Zeilen darunter sind um 60 px nach unten gerückt. Rot.
+- **Befund 4** (`fokus`: Antwort der Aktion geht verloren, Zeile per Dienstzugang gelöscht, Neuladen nimmt den Knopf weg):
+  - heil: Fokus auf `h2#freigaben-titel`, Meldung „Ergebnis unbekannt. Bitte prüfen.“;
+  - Gegenprobe (Prüfung aus): Fokus auf `body`. Rot.
+- **Wie in Durchgang 3** (`ablauf3.mjs ablauf` und `leer` unverändert gefahren): nach einer Rücknahme bleibt die Zeile still an derselben Stelle (y 333, 52 × 309), nur 1 Anfrage, Tippen auf die stille Zeile 2× → 0 Anfragen; Doppeltippen: 2 Anfragen insgesamt, DB 1 Freigabe; nach allen vier stille Zeilen an den alten Plätzen, DB 0 / 0, Überschrift da, nach Neuladen kein Abschnitt, Konsole leer. Leere Antwort: Knöpfe 85 ms gesperrt, bei 173 ms wieder frei mit „Ergebnis unbekannt“, bei 331 ms Anmeldeseite, DB 3 / 1, keine stille Zeile.
+- `npx tsc --noEmit` ohne Ausgabe. `node scripts/check.mjs zugang` GRUEN (5), `… design` GRUEN (2), `… zuruecknehmen` GRUEN (2). `npx next build` (Dev-Server vorher gestoppt, Port 3111 frei) grün; `/expired` 2,64 kB, First Load JS 94,3 kB (Durchgang 3: 2,38 kB / 94 kB). Das volle `check.mjs` fährt der Lead.
+- Stack-Stand am Ende: `athletin` 3 Freigaben, VBG an; andere Konten 4 Freigaben, unverändert.
+
+Questions raised:
+- Nach dem Kontowechsel zeigt die Seite (jetzt das zweite Konto) die Überschrift „Deine Freigaben“ mit der Absage darunter und sonst nichts, bis die Meldung geschlossen wird (Bild `f4-konto-heil-1.png`). Der Satz sagt, was geschehen ist; ich habe das so gelassen. Falls der Lead die Überschrift dort nicht will, wäre das eine Ein-Zeilen-Änderung.
+- Dieselbe Form auf der Zyklus-Seite (backend 3, Befund): `setCycleAccess` und `setVbgExportConsent` nehmen die Kennung aus der Sitzung. Nicht mein Auftrag, nicht angefasst; das Bauteil dort bräuchte dieselbe Weitergabe.
+- `kontoJetzt.current = kontoId` wird beim Zeichnen gesetzt (Muster wie `vorProps`); der Test kann es nicht rot machen: Der Fall „Antwort trifft nach Kontowechsel ein“ ließ sich an der echten Seite nicht erzwingen (die Daten kamen im Lauf nie vor der Absage). Der Zweig ist Absicherung, ungeprüft.
+- Datenschutz: Skripte lasen nur Zählungen und Kurzkennungen aus der lokalen Demo-Datenbank. Ein Fremdkonto sah in der Gegenprobe ohne Neubeginn Name und Rolle aus dem Konto davor; mit dem Code ist das behoben.
+
+Blockers: none
+
+Blocked tool calls: none
+
+Leftovers:
+- Im Worktree geändert: `src/components/cycle/FreigabenZuruecknehmen.tsx`, `src/app/expired/page.tsx`. Nichts committet.
+- Von mir erzeugt, ignoriert von git: `.next` (Dev und Build). Dev-Server gestoppt, Port 3111 frei, nichts läuft.
+- Scratch (`…/frontend/`): `ablauf4.mjs`, Bilder `f4-neu-*`, `f4-konto-*`, `f4-nachrueck-*`, `f4-fokus-*`.
