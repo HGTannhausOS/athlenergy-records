@@ -7,13 +7,14 @@
 - frontend 1: Vergleichsseite · dispatch ctx_e0b7a82de0b5 · dieselbe Worktree → fertig
 - backend 1 (nicht im Plan): Entscheidung der Seite als geprüfte Regel · dispatch ctx_4600a808e91d → fertig, Commit 801163e
 - critical 1 (Diff, 801163e, deep), Worktree ath-l31-r1 · dispatch ctx_114ad76c66be → vom Lead angehalten: Team-Plugin im neuen Kontoprofil nicht geladen (Marketplace-Eintrag v2.0.0-rc.3 statt v2.1.6); Neustart mit geladenem Plugin (Audit-Log geprüft): dispatch ctx_00fcc81744c9 → concerns, 5 h, kein a
-- backend 2: Befund 1 → wartet auf einen freien Platz
+- backend 2: Befund 1 · dispatch ctx_7a2c87479464 → fertig, Commit 72fee88 (vier Gegenproben statt der verlangten zwei, vom Lead angenommen)
 - storage 2: Befunde 2, 3, 4 → danach (gleiche Worktree, braucht die lokale Datenbank)
 
 ### Cross-agent adjustments
 - frontend 1 zeigte per Mutation, dass keine Kontrolle die Entscheidung der Seite prüft. Lead: Die Entscheidung wird eine reine Funktion mit Test (backend 1), weil eine Textprüfung den Fall „Fehler ist nicht nein“ nicht ausführt.
 
 ### Blocked tool calls
+- backend 2: none → Audit-Log gelesen (70dddede): keine Ablehnung, kein secret_hits
 - critical 1 (Diff): none → Audit-Log gelesen (a7a1f414): keine Ablehnung, kein secret_hits
 - backend 1: none → Audit-Log gelesen (5e56fd03): keine Ablehnung, kein secret_hits
 - frontend 1: none → Audit-Log gelesen (7c31f7e8): keine Ablehnung, kein secret_hits
@@ -283,3 +284,38 @@ Not checked: lokaler Stack, HTTP und SQL-Läufe (Selbstprüfung 0170, `angriffe.
 Blocked tool calls: none
 
 Übrig im Scratch (nicht im Repo): `kopie/` (Kopie des Worktrees, Mutanten zurückgenommen), `zaehle-seite.mjs` (Hilfsskript), dieser Bericht.
+
+## Backend report — ath-l31 (Durchgang 2)
+Did: Nur `scripts/test-freunde-entscheidung.mjs` geaendert (+110/−4, `git diff --stat`). `src/` ist unberuehrt.
+- In `pruefeSeite` gibt es eine neue Pruefung „Name im Sperrfall: genau <KeinVergleich name={X} />, X nur aus .nickname/.name des Freundes der Entscheidung“. Sie verlangt:
+  - Die Weiche `kein_vergleich` gibt genau ein selbstschliessendes `<KeinVergleich>` zurueck, ohne Typargumente, mit genau einem Attribut `name={Bezeichner}`. Ein Spread oder eine zweite Prop macht sie rot.
+  - X ist im ganzen File genau einmal deklariert, als `const` oben im Seitenrumpf und vor der Weiche.
+  - Der Initialisierer von X besteht nur aus `.nickname`/`.name`-Zugriffen, verbunden mit `??` oder `||` (Klammern erlaubt). Kein Template, kein Bedingungsausdruck, kein anderes Feld, kein `?.`.
+  - Die Basis jedes Zugriffs ist `entscheidung.freund` selbst oder eine einzige Konstante F, deren Initialisierer genau `entscheidung.freund` ist (heute `friend`).
+  - Bis zum Ende der Weiche kommen X, F und `entscheidung.freund` nur an diesen erlaubten Stellen vor. `entscheidung` steht dort nur als Basis eines Feldzugriffs, also nicht destrukturiert und nicht als Argument. Kein Ziel einer Zuweisung (alle Zuweisungsoperatoren, auch `??=`, `||=`, `&&=`, per Node nachgesehen: Token 64–79), von `++`/`--` oder `delete` hat X, F oder `entscheidung` als Wurzel. So aendert auch kein Alias und keine Zuweisung den Freund, bevor X gebildet wird.
+- `gegenprobe` hat eine neue Option `nurDort`. Damit muss die Mutante genau an der genannten Pruefung rot werden und an keiner anderen (Regel C: welche Pruefung fing sie).
+- Vier Gegenproben, alle mit `nurDort`:
+  1. **MS1** wortgleich aus dem Review: `friendName` bekommt nur im Sperrfall Geburtsdatum, Geschlecht und „Konto gesperrt“. Die Zeile `KV` bleibt unberuehrt.
+  2. Ein weiteres Feld als zweite Prop: `geburt={friend.birthdate}`.
+  3. Der Name kommt aus einem anderen Feld: `friend.nickname ?? friend.birthdate`.
+  4. Der Freund wird vor dem Namen umgeschrieben: `friend.nickname = \`…geb. ${friend.birthdate}\``.
+- Der Dateikopf (Abschnitt B) nennt die neue Pruefung.
+
+Why: Laut Review (F1) las der Satz-Test nur die Texte in `KeinVergleich`. Was die Seite als `name` mitgibt, sah keine Kontrolle, deshalb ueberlebte MS1. Die neue Pruefung sieht auf die Aufrufstelle und den Ursprung von X, nicht nur auf die Komponente. Die Gegenproben 3 und 4 habe ich ueber den Auftrag hinaus ergaenzt (zwei verlangt, vier gebaut). Sie belegen die Zweige „kein anderes Feld“ und „keine Aenderung vorher“, sonst waeren diese Zweige ungeprueft (Satz 4). Im Plan steht unter `### Backend` „not needed for this task“. Diesen Durchgang hat der Lead nach dem Review eigens vergeben, deshalb habe ich ihn ohne Rueckfrage gebaut.
+
+Evidence:
+- `node scripts/test-freunde-entscheidung.mjs -v` mit Exit 0, letzte Zeile: „ok – Vergleichsentscheidung: Funktion 17 Pruefungen (390 Kombinationen), Seite 7 Pruefungen, 19 Mutanten rot an der genannten Stelle“. Vorher waren es 6 Seitenpruefungen und 15 Mutanten.
+- Die echte Seite ist an allen 7 Pruefungen gruen (heile Fassung).
+- Rot laut `-v`, jeweils **nur** an „Name im Sperrfall …“: „MS1: Name mit Geburtsdatum, Geschlecht und Sperre nur im Sperrfall“, „weiteres Feld als zweite Prop“, „Name aus einem anderen Feld“, „Freund vor dem Namen umgeschrieben“.
+- Nebenbei ist die alte Mutante „frontend 1: if (false) …“ jetzt zusaetzlich an der neuen Pruefung rot, weil die Weiche fehlt. Sie hat kein `nurDort`, ihre genannte Pruefung bleibt rot.
+- `node scripts/check.mjs freunde`: „GRUEN – tsc und 2 Testskripte (19.1 s)“.
+- Den vollen `check.mjs` habe ich wie verlangt nicht laufen lassen. Keine Datenbank, keine App. Die Mutanten sind Textersatz im Speicher, nichts wurde angelegt oder geloescht.
+
+Nicht gedeckt:
+- Die Komponente `KeinVergleich` selbst prueft weiter nur der vorhandene Satz-Test, also ihre Texte. Was sie mit `name` macht, ist nur im Rahmen dieses Satzes geprueft.
+- Die Pruefung ist syntaktisch. Eine Aenderung ueber einen anderen Weg als die Seite (etwa ein anderes Profil-Select in `vergleichsEntscheidung`) liegt ausserhalb. Die Funktion gibt laut Matrix `freund === profil.data` zurueck.
+- `ARCHITEKTUR.md:517` („der Satz … nennt keinen Grund“) passt jetzt zur Kontrolle. Die Zeile habe ich nicht angefasst (nicht mein Pfad).
+
+Questions raised: none. Keine Datenschutzfrage ueber den Befund hinaus. Die Pruefung verengt, was die Seite im Sperrfall an den Freund gibt.
+Blockers: none
+Blocked tool calls: none
