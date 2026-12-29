@@ -8,13 +8,14 @@ Plan: ../athlenergy-records/hg/implementation_plan/ath-e3y.md — gesperrte Kont
 - Critical: Planprüfung, Runde 1 · dispatch ctx_c8513eef1f6c · worktree /Users/lukaslue/orca/workspaces/athlenergy/ath-e3y-plan-r1 → concerns, 11 Befunde, in den Plan eingearbeitet
 - Backend: Charakterisierungstest, Kern, Lader, Aktionen · dispatch ctx_49d0d27c248b → 45e2cb4 (Test allein), 52e4c41
 - Storage: Probe gegen den lokalen Stack · dispatch ctx_5a5b6d7365ef → dcd142f, vom Lead nachgefahren
-- Frontend: Abschnitt „Deine Freigaben“ auf /expired, drei Anordnungen · dispatch ctx_7c795c6c32fe → läuft
+- Frontend: Abschnitt „Deine Freigaben“ auf /expired, drei Anordnungen · dispatch ctx_7c795c6c32fe → 5e62b4d
+- Critical: Diffprüfung, Runde 1, 4875223...5e62b4d · dispatch ctx_806f940dff5a → läuft
 
 ### Cross-agent adjustments
 - HG 29.12.2026, Befehl `/team:run-task`: erst bauen, wenn der geprüfte Plan steht; kein Push; CI durch lokale Prüfungen ersetzen.
 
 ### Blocked tool calls
-critical 1: none · backend 1: none (Audit-Protokoll: zwei Sperren der Rolle backend, beide vom 27.12.2026 aus einer anderen Aufgabe) · storage 1: none
+critical 1: none · backend 1: none (Audit-Protokoll: zwei Sperren der Rolle backend, beide vom 27.12.2026 aus einer anderen Aufgabe) · storage 1: none · frontend 1: none
 
 ### Review
 Planprüfung critical 1 bei 4875223: concerns, 11 Befunde; keine Migration nötig. Neun im Plan (c1-n), zwei als Befund-Beads. Voller Text unter Specialist reports.
@@ -22,6 +23,7 @@ Planprüfung critical 1 bei 4875223: concerns, 11 Befunde; keine Migration nöti
 ### Findings routed
 Alle zurückgestellt, warten auf HG: ath-yrj (a, deaktiviert ohne Sitzung) · ath-l31 (a, Freundschaft beenden) · ath-94j (h, Protokollfehler und zweite Abfrage) · ath-2yk (h, Ladezeit-Zähler übersieht den Anmeldedienst)
 - storage 1 → ath-3pl (h): die beiden HTTP-Proben laufen nicht in der CI
+- frontend 1 → ath-7n9 (h): Abmelden 42 px, hover am Handy. Kein `loading.tsx` für /expired: Entscheidung des Leads, nicht nachgezogen (die Seite wartet auf Anmeldedienst und eine Runde; eine zweite Fassung der Karte wäre mehr Pflege als Nutzen).
 
 ### Autopilot decisions
 not under autopilot
@@ -305,3 +307,72 @@ Leftovers:
 - Im Worktree: nur `scripts/sicherheit/zuruecknehmen.mjs` (neu, ungetrackt; `git status --short` zeigt genau diese Zeile).
 - Im Scratch `/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-e3y-freigaben-zuruecknehmen/storage/`: `gegenproben.mjs`, `gegenproben/` (6 verdorbene Kernfassungen, eine heile Kopie und je eine Ausgabe), `abbruch.mjs`, `auto-revoke.mjs`, `angriffe.aus.txt`, `pruefe.aus.txt`, `check.aus.txt`, dieser Bericht.
 - Auf dem Stack: keine Wegwerfkonten, -Mannschaften oder -Vereine (zuletzt gezählt: 0/0/0).
+
+#### frontend 1
+## Frontend report — ath-e3y (Durchgang 1)
+
+Did:
+- **Seite** `src/app/expired/page.tsx`: jetzt `async`, ruft `freigabenZumZuruecknehmen()` (Lader von backend). Drei Zustände:
+  1. keine Sitzung oder nichts freigegeben → Markup **byte-gleich** zu vorher (Beleg unten);
+  2. Freigaben da → „Deine Freigaben“ unter dem vorhandenen Text, über „Abmelden“;
+  3. Lesen gescheitert → Überschrift „Deine Freigaben“ und ein Satz „Deine Freigaben konnten gerade nicht geladen werden.“ Nie wie „nichts freigegeben“.
+  - `py-8` an `<main>` nur, wenn der Abschnitt da ist (sonst bliebe die Klasse leer; ein Leerzeichen hätte das Markup von Zustand 1 verändert, das hat der erste Vergleich gefangen).
+  - Das Bauteil wird bei „gelesen“ auch ohne Freigaben eingebunden und zeichnet dann nichts: Sonst verschwände eine Meldung der letzten Rücknahme („Protokoll fehlt“) mit der Seite, sobald der Server neu liefert.
+- **Neue Client-Komponente** `src/components/cycle/FreigabenZuruecknehmen.tsx` (Anordnung A „Stapel“, siehe unten): je Person Name (`font-medium`) und Rolle, darunter je Kategorie eine ganze Zeile „Detaildaten zurücknehmen“ (`btn-secondary`, 52 px hoch, volle Breite); am Ende „Ampelstatus für den VBG-Export“ mit „Zurücknehmen“. Trennung nur durch Haarlinien, kein Kasten im Kasten, keine Großbuchstaben, keine Erklärabsätze, keine Akzentfarbe. `name: null` → „Name nicht geladen“ (Wortlaut der Zyklus-Seite), `rolle: null` → „Rolle unbekannt“. `vielleichtMehr` → ein Satz „Weitere Freigaben erscheinen, sobald du diese zurückgenommen hast.“
+  - **Nicht optimistisch:** Der Eintrag verschwindet erst, wenn die Aktion `ok` meldet (`useActionResult({ still: true })`: Misserfolg und „Ergebnis unbekannt“ zeigen eine Meldung und lesen die Seite neu; Erfolg mit `hinweis` erscheint als Hinweis, nicht als Fehler). Für Bildschirmleser sagt ein `role="status"` die Antwort an; der Fokus geht auf die Überschrift, damit ein Enter nicht den nachgerückten Eintrag trifft.
+  - **Doppeltippen trifft nie den nächsten Eintrag:** Jeder Knopf ist `disabled`, solange eine Rücknahme läuft, und `NACHLAUF_MS = 700` nach dem Verschwinden; dazu eine Referenz, die auch zwei Tippen im selben Takt fängt, und `touch-manipulation`.
+- **Gemeinsame Stelle** `src/components/cycle/freigabeTexte.ts` (neu): `ROLE_LABEL`, `KATEGORIE_LABEL`. `CycleAccessManager.tsx` importiert sie statt eigener Kopien; sonst keine Änderung dort (`git diff` zeigt nur Kopf, zwei Konstanten, Import).
+- **Budget** `scripts/ladezeit/budget.json`, nur die Zeile `/expired`: 0/0/0 → `runden 1, abfragen 2, ohneRiegel 0`. Gemessen mit `node scripts/test-ladezeit.mjs --liste` (nicht aus dem Plan kopiert): `1  2  0  /expired`. Dieselbe Zahl wie backend. Echte Netzrunden sind 2, weil `auth.getUser()` nicht gezählt wird (backend hat das als h-Vorschlag).
+- **Prototyp** `docs/prototypen/expired-freigaben-varianten.html` (statisch, nur Dunkel, nur erfundene Namen, Werte der App aus `globals.css`): drei Anordnungen nebeneinander auf 375 px, umschaltbar auf sechs Zustände (Mit Freigaben, Grenzfälle, Nur VBG, Ein Eintrag, Lesen gescheitert, Nichts), Schalter „Tipp-Sperre an/aus“. Alles antippbar (0,4 s Wartezeit wie vom Server).
+
+Die drei Anordnungen (Gate B zeigt HG alle):
+- **A · Stapel** (gebaut): ganze Zeile je Kategorie unter dem Namen. Verhalten: Eintrag verschwindet nach Bestätigung, Tipp-Sperre. Ein Wort je Handlung, größte Ziele (52 × 309 px), ruhig; am längsten (Grenzfall mit 7 Einträgen: Abschnitt 735 px, Karte 1 025 px, die Seite scrollt).
+- **B · Eine Zeile je Freigabe**: flache Liste, links Kategorie und „Name · Rolle“, rechts „Zurücknehmen“ (48 × 138 px). Verhalten: **Eintrag bleibt stehen, durchgestrichen, „Zurückgenommen“**, nichts rückt nach. Am kürzesten (Grenzfall: Abschnitt 575 px), aber Name und „Zurücknehmen“ wiederholen sich: 45 Wörter im Grenzfall gegen 30 bei A; der Name bricht in 2 Zeilen um.
+- **C · Raster**: je Person eine Reihe mit drei festen Plätzen, Kachel „Detaildaten ×“ (56 × 98 px). Verhalten: Platz wird leer, Nachbarn bleiben; die Person geht erst nach 0,5 s, wenn alle Plätze leer sind. Kompakt (Abschnitt 575 px), aber „Kontrazeptiva“ füllt die Kachel bis zum Rand (erste Fassung brach mitten im Wort: eine Überarbeitung nachgezogen), das „×“ sagt nicht „zurücknehmen“, und der VBG-Eintrag fällt aus dem Raster.
+
+Meine Empfehlung: **A**. Zu der offenen Frage (verschwinden oder markiert stehen bleiben): B zeigt die ruhigste Lösung gegen das Nachrücken, kostet aber mehr Platz und Wörter und lässt zurückgenommene Zeilen als „Reste“ stehen, bis neu geladen wird; bei A löst die Tipp-Sperre dasselbe Problem ohne Rest. Folgt HG B, ändert sich die Komponente an einer Stelle (Zeile statt `filter`). Ich habe dem `design-kritiker` nicht gefolgt, er war per Auftrag ausgenommen; die Wahl beruht auf meinen Messungen und Bildern.
+
+Why:
+- A trägt den Plan („je Person Name und Rolle, je Kategorie ein Knopf ‚… zurücknehmen‘“) wörtlich und braucht keine neue Bildsprache. Die Texte stehen nur noch einmal (Satz 1). Das Nachrücken ist ein echter Fehlerweg (Prototyp, siehe Evidence), also gehört die Sperre in den Entwurf und nicht in eine Nachbesserung.
+- Keine Reibung („gedrückt halten“, design-system 1b) beim Zurücknehmen: Es ist die sichere Richtung (nimmt der App etwas, gibt nichts frei), und auf `/expired` kann man danach nichts mehr freigeben. Hier wäre eine zweite Tipp-Stufe nur Last.
+- Kein Pfeil, kein Zähler, keine Meldung bei Erfolg: Das Verschwinden ist die Antwort (design-system 1d: nichts Optimistisches an Freigaben, aber auch kein Lärm).
+
+Evidence:
+- **Zyklus-Seite unverändert** (Rendern, nicht Lesen): `render-zyklus.cjs` (Scratch) rendert `CycleAccessManager` mit fünf Eingaben (mit/ohne Freigaben, ohne Staff, mit „fremden“, fremde ohne Freigaben; alle Rollen inkl. unbekannter) zu statischem Markup. `zyklus-vorher.html` (Stand dcd142f) und `zyklus-nachher.html`: `cmp` → gleich, 20 278 Zeichen beide. **Gegenprobe:** Beschriftung „Insights“ → „Insight“ in `freigabeTexte.ts`: `cmp` → verschieden (Zeichen 15 079, 20 274 Zeichen), danach zurückgesetzt. Grenze: Es ist das Markup der Komponente, nicht die Seite im Browser; ein aktives Athletenkonto gab es auf dem Stack nicht (beide Athletenkonten sind abgelaufen), daher kein Bild der echten Zyklus-Seite. Dieselben Klassen und dasselbe CSS ergeben dasselbe Bild.
+- **`/expired` ohne Freigaben wie heute:** Konto `athlet` (keine Freigaben), iPhone SE, vor dem Umbau und nach dem Umbau, `<main>` per `outerHTML`: `cmp` → gleich (885 Zeichen). Auch `athletin` nach der letzten Rücknahme, nach Neuladen: gleich demselben Stand. Die PNGs sind nicht byte-gleich (zwei Läufe desselben Codes unterscheiden sich schon, Hintergrundeffekt), deshalb zählt das Markup.
+- **Prototyp gemessen** (`proto-messen.mjs`, `scripts/ui/kritik.mjs`-Zahlen, 6 Zustände × 3 Varianten, 375 px): Schriftgrößen überall 14/16/24 px; Kontrast 0 Befunde; abgeschnitten 0; verdeckt 0; Befunde-Liste leer in allen 18 Fällen; kleinste Ziele A 52 × 309, B 48 × 138, C 56 × 98 px. Gegenprobe der Messung nicht neu gefahren (Werkzeug hat seine eigene Gegenprobe `test-design-kritik.mjs`, läuft in `check.mjs`).
+- **Doppeltippen, Prototyp** (`proto-doppeltipp.mjs`: tippen, nach der Antwort sofort noch einmal an dieselbe Stelle): A mit Sperre 1 zurückgenommen, **A ohne Sperre 2**, B 1, C 1. Die Sperre kann also scheitern.
+- **Doppeltippen, echte Seite** (`taps.mjs`, Konto `athletin`, iPhone SE, echtes Touch): zweites Tippen 60 ms nach dem ersten, danach ein drittes 16 ms nach dem Verschwinden des Eintrags (nach 753 ms), beide an dieselbe Stelle. Ergebnis: `["Kontrazeptiva …","Insights …","Zurücknehmen"]`, also nur „Detaildaten“ weg. **Nicht gefahren:** die Gegenprobe an der echten Komponente (`NACHLAUF_MS = 0`, erwartet zwei weg), weil der Zustand danach verbraucht war. Der Lead kann auf Wunsch neu aufsetzen; ich mache sie dann in einem Durchgang.
+- **Echte Rücknahmen** (letzte Schritte, nach den Layoutprüfungen): Start 4 Knöpfe → nach Doppeltippen 3 → Neuladen 3 (gleicher Stand) → nach Kontrazeptiva 2 → nach Insights 1 → nach VBG 0 → Neuladen: Seite wie heute. Konsole: keine Fehler. Das ist Device-Schritt 1 bis 5 aus dem Plan (ohne Gewähr für das iPhone mit Safari). Nicht gefahren: Schritt 6 bis 8 (Athlet ohne Freigaben ist mit dem Markupvergleich belegt; Weg `/training/zyklus` und deaktivierte Konten gehören dem device-Durchgang).
+- **Lesen gescheitert, echt erzwungen:** Dev-Server mit ungültigem Dienstschlüssel (`scripts/stack-env.sh sh -c 'SUPABASE_SERVICE_ROLE_KEY=ungueltig exec npm run dev -- -p 3111'`, danach wieder normal): `athletin` meldet sich an (Anmeldedienst geht), Seite zeigt „Deine Freigaben konnten gerade nicht geladen werden.“, Bild `expired-lesefehler.png`. Nicht wie „nichts freigegeben“.
+- **Gemessen am echten Bild** (`scripts/ui/pruefe.mjs --basis http://localhost:3111 --rolle athletin --seite /expired`, iPhone 15, SE, Pixel): Überlauf 0, außerhalb 0, abgeschnitten 0, Überlappung 0, Kleinschrift 0, JS-Fehler 0. Ein Befund je Gerät: Tippfläche „Abmelden“ 111 × 42 px (< 44; **besteht schon heute**, `btn-secondary`), axe: `meta-viewport` (Zoomsperre, bekannter Befund aus design-system 3). Meine Knöpfe: 52 px.
+- **Längster Name** (`langname.mjs`, Anzeige im DOM geändert, nichts gespeichert): „Maximilian Oberhuber-Stein“ und ein 46 Zeichen langer Name ohne Leerzeichen bei 375 und bei 320 px: Dokumentbreite = Fensterbreite, Name bricht um (24 → 48 px hoch), keine Verschiebung nach rechts.
+- `npx tsc --noEmit` → ohne Ausgabe. `npx next build` → grün; `/expired` 1,72 kB, First Load JS 93,4 kB (vorher nicht gemessen, kein Vorher-Build gefahren). `node scripts/check.mjs -q` → `GRUEN – tsc und 145 Testskripte (654.7 s)`, Exit 0, nach dem letzten Codestand. Darin `test-design.mjs` (Ratsche: keine neue `text-[…px]`), `test-ladezeit.mjs` (Budget), `test-zugang-gesperrt.mjs` (Schleifenprüfung erfasst die neue Komponente, weil sie die Aktionen importiert).
+- **`npx next lint` nicht gelaufen:** Das Projekt hat keine ESLint-Konfiguration; `next lint` fragt interaktiv nach einer (Abbruch, es wurde nichts angelegt, `git status` geprüft). Das steht auch in der Rollentabelle des Profils als Prüfung; sie ist faktisch nicht eingerichtet.
+
+Questions raised:
+- Verschwinden oder stehen bleiben? Ich baue A (Eintrag verschwindet) mit Tipp-Sperre, wie vom Lead verlangt; B zeigt die Alternative. → HG entscheidet bei Gate B.
+- Ob `/expired` ein `loading.tsx` braucht (Skill `ladezeit`: jede Seite mit Datenzugriff). Keines gebaut: Die Karte hätte dann eine zweite Fassung von Kopf und Text (CLAUDE.md Satz 1), und die Seite wartet nur auf `getUser` und eine Runde. → Frage an den Lead, ob nachgezogen werden soll.
+- Datenschutz, zur Kenntnis: Die Komponente zeigt Name und Rolle der Betreuer, denen die angemeldete Person selbst etwas freigegeben hat, sonst nichts; die Kennung stammt nicht aus der Komponente. Meine Screenshots und der Prototyp enthalten nur lokale Demo- bzw. erfundene Namen, keine Gesundheitswerte.
+- Vorschläge für Beads (Schreiben ist Sache des Leads):
+  - **h**, `Files: src/app/expired/page.tsx`, Größe S: „Abmelden“ ist 42 px hoch (unter 44), Befund von `pruefe.mjs` auf allen drei Handygeräten. Nicht angefasst, weil Zustand 1 aussehen soll wie heute; ath-mwd nennt dieselbe Seite.
+  - **h**, `Files: src/components/cycle/FreigabenZuruecknehmen.tsx, src/app/globals.css`, Größe S: `btn-secondary` hat `hover:` ohne `@media (hover: hover)`; nach dem Tippen auf dem Handy steht der nachgerückte Knopf violett umrandet (Bild `tap-2-nach-doppeltippen.png`). Regel steht in design-system 3.
+
+Blockers: none
+
+Blocked tool calls: none. (`npx next lint` fragte interaktiv nach einer Konfiguration und endete ohne Ausgabe; das ist keine Sperre, sondern fehlende Einrichtung. `node scripts/ui/pruefe.mjs --help` kennt keine Hilfe und lief mit Vorgabe `localhost:3000` ins Leere: keine Wirkung, kein Server dort.)
+
+Leftovers:
+- Im Worktree geändert oder neu: `scripts/ladezeit/budget.json` (eine Zeile), `src/app/expired/page.tsx`, `src/components/cycle/CycleAccessManager.tsx`; neu: `docs/prototypen/expired-freigaben-varianten.html`, `src/components/cycle/FreigabenZuruecknehmen.tsx`, `src/components/cycle/freigabeTexte.ts`. Nichts committet.
+- Von meinen Prüfungen erzeugt, ignoriert von git: `.lokal/ui/` (Bericht und Bilder von `pruefe.mjs`), `.next` (Build und Dev). Nicht entfernt.
+- Zustand des Stacks: Konto `athletin` hat jetzt **keine** Freigaben mehr und `vbg_export_ok = false` (echte Rücknahmen). Für eine Wiederholung muss der Lead neu aufsetzen. Mein Dev-Server ist gestoppt, Port 3111 frei, nichts läuft.
+
+Welche Bilder was zeigen (alle im Scratch `…/frontend/`):
+- `proto-a|b|c-voll.png`, `proto-a|b|c-grenz.png`, `proto-a|b|c-fehler.png`: die drei Anordnungen, Zustand „Mit Freigaben“ (2 Personen + VBG), „Grenzfälle“ (längster Name, Name und Rolle fehlen, 7 Einträge) und „Lesen gescheitert“.
+- `expired-vorher-athlet.png` / `expired-nachher-athlet.png` (+ `.html`): `/expired` ohne Freigaben vor und nach dem Umbau (Markup gleich).
+- `expired-vorher-athletin.png`: Seite vor dem Umbau, Konto mit Freigaben (zeigt noch keine). `expired-nachher-athletin.png`: dasselbe Konto danach, mit „Deine Freigaben“ (iPhone SE).
+- `expired-lesefehler.png`: Zustand 3 mit erzwungenem Fehler.
+- `langname-se375.png`, `langname-klein320.png`: längster Name bei 375 und 320 px.
+- `tap-1-start.png`, `tap-2-nach-doppeltippen.png`, `tap-4-nach-Kontrazeptiva.png`, `tap-4-nach-Insights.png`, `tap-4-nach-Zurcknehmen.png`: die echten Rücknahmen Schritt für Schritt.
+- `zyklus-vorher.html`, `zyklus-nachher.html`, `zyklus-kaputt.html` (Gegenprobe): Markup der Zyklus-Komponente.
+- Skripte: `render-zyklus.cjs`, `stub-actions.cjs`, `proto-messen.mjs`, `proto-doppeltipp.mjs`, `sehen.mjs`, `langname.mjs`, `taps.mjs`.
