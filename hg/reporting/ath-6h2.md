@@ -8,12 +8,14 @@ Plan: hg/implementation_plan/ath-6h2.md — Gerät meldet auch ohne Anmeldediens
 - backend 1: Abschnitt „Backend“ · dispatch ctx_3f9ca791ebe9 · worktree ath-6h2-geraet-abmelden → fertig, Regel und Test (91 Prüfungen), Aufrufer folgt mit frontend
 - frontend 1: Abschnitt „Frontend“ (Route, Anmeldeseite, Ablauf, Tests) · dispatch ctx_cbac1144af2f · worktree ath-6h2-geraet-abmelden → fertig, Commit 65cc036
 - critical 1 (Diff, 65cc036): dispatch ctx_6e74df606a52 · worktree ath-6h2-r1 → concerns, 5 h, kein a
-- frontend 2: alle fünf Befunde · dispatch ctx_4064d365f03f → am Wochenlimit des Kontos abgebrochen, ohne Bericht; Neustart mit demselben Stand: dispatch ctx_ab62f152cc00 → läuft
+- frontend 2: alle fünf Befunde · dispatch ctx_4064d365f03f → am Wochenlimit des Kontos abgebrochen, ohne Bericht; Neustart mit demselben Stand: dispatch ctx_ab62f152cc00 → fertig, 466 Prüfungen, Commit b9f1733
+- critical 2 (Diff, b9f1733), Worktree ath-6h2-r1 → wartet auf einen freien Platz
 
 ### Cross-agent adjustments
 - Lead: Zweig vor dem Bau von 21c8475 auf 3d33d0f (entwicklung mit ath-jmw3) vorgespult, er hatte keine eigenen Commits.
 
 ### Blocked tool calls
+- frontend 2 (Neustart): keine Ablehnung gemeldet. Kein Audit-Log für die Sitzung e7c34e31, weil das Team-Plugin im neuen Kontoprofil nicht lud (HG hat die Korrektur am 29.12. freigegeben). Ersatz: Transkript durchsucht, 30 Bash-Aufrufe, kein schreibendes git, kein `.env`, kein `konten.json`, kein Netz.
 - critical 1 (Diff): `git archive` in eine Datei im Scratch vom Wächter `critical-readonly` abgelehnt, nicht wiederholt → Audit-Log gelesen (ff48a71f): genau diese eine Ablehnung, kein secret_hits. Folge: Wie der alte Test auf M1 reagiert hätte, ist nicht gemessen.
 - backend 1: none → Audit-Log gelesen (293d29db): keine Ablehnung, kein secret_hits
 - frontend 1: `scripts/stack-env.sh env …` vom Wrapper abgelehnt; ein eigenes Startskript im Scratch setzt nur die Adresse des Anmeldedienstes um → Audit-Log gelesen (eef32752): keine Ablehnung eines Wächters, kein secret_hits. Der Wrapper weist `env` ab, weil es Schlüssel ausgibt; das Startskript gibt nichts aus.
@@ -233,3 +235,50 @@ Blocked tool calls:
 - Sonst keine Ablehnung.
 
 Leftovers (Scratch, vom Lead zu übernehmen oder zu verwerfen): `/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-6h2-r1/critical/kopie/` (Kopie, zurückgesetzt), `vergleich-form.mjs`, `m1.txt`, `m2.txt`, `m3.txt`. Nichts läuft mehr.
+
+## Frontend report — ath-6h2 (Pass 2, Korrekturen aus dem Diff-Review Runde 1)
+
+Stand: Ein früherer Worker dieses Passes brach an einer Nutzungsgrenze vor seinem Bericht ab. Seinen Diff in den vier eigenen Dateien habe ich wie einen fremden gelesen, die Punkte 1 bis 5 zu Ende geführt (nur der Kommentar der Route musste ich noch umbauen) und jede Prüfung und jeden Mutanten unten selbst neu laufen lassen. Nichts davon stützt sich auf seine Ausgaben (`m1-neu.txt`, `m1-seite.txt`).
+
+Did:
+1. **Hinweis nur ohne Anmelde-Cookie** (`src/app/login/page.tsx`). Die Server-Seite liest `cookies().getAll().map((c) => c.name)` (nur Namen, nie Werte) und zeigt den Hinweis nur, wenn `zuLoeschendeCookies(namen, process.env.NEXT_PUBLIC_SUPABASE_URL)` genau `[]` ergibt (`ohneAnmeldeCookie()`); `null` (Schlüssel unbekannt) heißt kein Hinweis. Test: Seite wird mit Ersatz für `next/headers` gerendert, dessen Cookies bei einem Zugriff auf `.value` werfen. Neue Fälle: `abgemeldet=geraet` mit Anmelde-Cookie (ein Cookie, Teile `.0/.1`, nur `-code-verifier`, neben fremden Cookies): kein Hinweis, Formular da; nur fremde Cookies (`theme`, `sb-andere-auth-token`, `sb-127-auth-tokenx`) und gar keine: Hinweis; Schlüssel unbekannt (Adresse nicht gesetzt, leer, `ftp://127.0.0.1`, `kaputt`): kein Hinweis, Formular da; ohne `abgemeldet` mit Cookie: kein Hinweis. Gegenproben dazu: Cookie wird nicht geprüft; unbekannter Schlüssel gilt als „kein Cookie“; jedes Cookie (nicht nur das Anmelde-Cookie) sperrt; die Seite liest einen Cookie-Wert (rot an der Ausnahme „die Seite hat einen Cookie-Wert gelesen“).
+2. **Veraltete Gegenprobe ist FAIL** (`scripts/test-entwurf-ablauf.mjs`). `ladeMutiert` markiert den Wurf „Gegenprobe passt nicht mehr zum Quelltext“ mit `veraltet`; beide Hüllen (`lauf`, `laufAsync`) zählen ihn nicht mehr als Ausnahme, sondern merken ihn, und die gemeinsame Auswertung `wertGegenprobe` zählt eine veraltete Gegenprobe als FAIL (ebenso eine, die an etwas anderem rot wird als angegeben). `echt`/`echtAsync` zählen ein `veraltet` ebenfalls als FAIL. `rt` und `ls` haben den vierten Parameter `erwartet`. Für „ein Wurf von signOut() wird nicht gefangen“ ist die erwartete Meldung benannt: `Ausnahme: ist Wurf` (die Meldung des Wurfs im Fall „signOut() wirft“; ohne `catch` bricht der Aufruf damit ab). „ein spätes Ende … wirft ungefangen weiter“ erwartet „das spaete Ende wirft nichts Ungefangenes“; die Gegenproben der Seite („use client“, `useSearchParams`) erwarten ihre Prüfung „die Seite ist eine Server-Seite“.
+3. **Gemischtes `Accept`** zurück: `application/json, text/plain, */*` erwartet JSON bei Erfolg und bei den vier Ausfall-Fällen (Fehler, Wurf, Wurf ohne Fehlerobjekt, Hängen). Neue Gegenprobe „nur der genaue Wert application/json gilt als JSON“ (= der Mutant M1 des Reviews), erwartet rot an „gemischtes Accept“.
+4. **Kommentar der Route** (`src/app/auth/signout/route.ts`, nur Kommentar): Absatz „ABHAENGIGKEIT VON DER MIDDLEWARE“. Die Namen der Middleware stehen in `getAll()` nur, weil `lib/supabase/middleware.ts:47-49` (`setAll`) jedes Cookie auch in `request.cookies` schreibt. Nexts eigene Übernahme prüft `x-middleware-set-cookie` im Kopf der Anfrage und greift in einer App-Route nach der Lesart des Reviews nicht (dort als „gelesen, nicht gelaufen“ gekennzeichnet; ich habe es nicht selbst nachgelesen, die Zeilen 47-49 der Middleware habe ich gelesen und sie stimmen). Verweis auf ath-4509.
+5. **`scripts/device-sign-in.sh:21`**: Kommentar nennt jetzt `src/app/login/LoginForm.tsx`. Selektor und Verhalten unverändert.
+
+Why:
+- Der Hinweis behauptet „abgemeldet“; das darf nur stehen, wenn das Gerät wirklich kein Anmelde-Cookie trägt (Satz 2: unbekannt ist nicht „nein“, darum `null` ohne Hinweis).
+- Ein Prüfwerkzeug, das bei der nächsten Textänderung still „rot wie gewollt“ meldet, hat keine Zähne (Satz 4). Beim Review blieb `GRUEN 441/441` trotz zwei veralteter Gegenproben.
+
+Evidence (alle in diesem Pass gelaufen, Worktree `ath-6h2-geraet-abmelden`):
+- `node scripts/check.mjs entwurf`: `GRUEN – tsc und 2 Testskripte (57.2 s)`. `node scripts/test-entwurf-ablauf.mjs`: `GRUEN 466/466`, Exit 0 (vorher 441).
+- `node scripts/check.mjs geraet-abmelden`, `heute-berlin`, `hooks`: je `GRUEN – tsc und 1 Testskripte` (2,6 s, 5,3 s, 2,0 s; die kurzen Zeiten kommen vom schnellen `tsc`, gelaufen sind sie). Das volle `check.mjs` lief nicht, wie angewiesen.
+- `npx tsc --noEmit`: Exit 0. `npx next build`: Exit 0, „Compiled successfully“; `/login` 1,11 kB, First Load JS 153 kB (wie in Pass 1), `/auth/signout` 0 B.
+- **Mutanten** (auf der Kopie `…/frontend/kopie`, `node_modules` verlinkt; nach jedem Lauf per `cmp` auf den Worktree zurückgesetzt, Ausgaben `p2-m1.txt`, `p2-m4.txt` … `p2-m7.txt` im Scratch):
+  - **M1** `alsJson` mit `=== "application/json"` (der Mutant des Reviews): Exit 1, `ROT 458/466`. 5 FAIL an den neuen Fällen mit gemischtem `Accept` (Erfolg und vier Ausfälle, ist `["weiter",303,null]`, soll `["json",200,…]`) und 3 FAIL „Gegenprobe … ist veraltet“ („nur der genaue Wert“, „immer JSON“, „nie JSON“). Das Review maß hier `GRUEN 441/441`.
+  - **M4** Seite ohne `&& ohneAnmeldeCookie()`: Exit 1, 8 FAIL in der Prüfung (4 mal Anmelde-Cookie, 4 mal Schlüssel unbekannt: Hinweis steht, soll nicht), dazu 3 Meldungen der eigenen Gegenproben (eine veraltet, zwei „rot, aber nicht an …“).
+  - **M5** unbekannter Schlüssel gilt als „kein Cookie“ (`zuLoeschen === null || …`): Exit 1, 4 FAIL „Schluessel unbekannt (…): kein Hinweis“ plus 2 veraltete Gegenproben.
+  - **M6** nur umformuliert (`zuLoeschen.length < 1`, gleiche Bedeutung): Exit 1, genau 2 FAIL „Gegenprobe … ist veraltet“ (`ls`), die Prüfung selbst bleibt grün.
+  - **M7** nur der `catch {` der Route zu `catch (e) {`: Exit 1, 2 FAIL „Gegenprobe … ist veraltet“, darunter „ein Wurf von signOut() wird nicht gefangen“ (`rt`). Vorher hätte sie als „Ausnahme“ gewollt rot gezählt.
+  - Grundlauf auf der Kopie vor den Mutanten: `GRUEN 466/466`.
+- **Eigene Sicht, kein Nachweis** (Playwright/Chromium, iPhone-Breite 393×852, Server `scripts/stack-env.sh node …/dev-ausfall2.cjs` auf Port 3112 mit Dienst-Adresse `127.0.0.1:55399`, auf der nichts lauscht; **synthetisches** Cookie, nicht signierter JWT, `.invalid`-Konto, kein Login, keine Datenänderung auf dem Stack; Ausgabe `p2-blick.txt`), je mit JavaScript an und aus:
+  - Cookie da, `/login?abgemeldet=geraet` von Hand geöffnet: kein Hinweis (beide Male).
+  - Kein Cookie, `/login?abgemeldet=geraet`: Hinweis; `/login`: keiner.
+  - Abmelden im Ausfall: mit JS JSON 200 `{ ok: true, nurGeraet: true }`, Cookies danach nur noch `fremd`, dann `window.location.assign` → Hinweis steht. Ohne JS: 303 auf `/login?abgemeldet=geraet`, Cookies danach nur `fremd`, Seite zeigt den Hinweis. Natives Formular im Browser (Browser folgt dem 303 selbst): Hinweis steht, Cookies leer. Das löschende `Set-Cookie` kommt also vor der Weiterleitung an, und die Seite sieht es.
+  - Nicht gesehen: echte Sitzung, Safari, Vercel-Reihenfolge der `Set-Cookie`, „Zurück“-Taste mit Verlauf (nur die Adresse von Hand geöffnet).
+- Server 3112 gestoppt (`lsof -ti :3112` leer, kein Prozess `dev-ausfall2` mehr). Kein Stack-Zugriff außer `scripts/stack-status.sh` und dem Start über den Wrapper, kein `supabase status`.
+
+Offen / Hinweise:
+- Der Satz bleibt wahr nur bis zum Neuladen: Ob die Abmeldung beim Dienst „bestätigt“ wurde, kann die Seite nicht sagen (Review: bleibt bei diesem Satz).
+- Befund 4 verlangt zusätzlich einen Vermerk an ath-4509: das ist Sache des Leads (Beads), ich habe nichts in Beads geschrieben.
+- `/login` ist als Server-Seite dynamisch (`ƒ`), wegen `searchParams` schon vorher; `cookies()` ändert das nicht.
+- Nicht angefasst: `test-entwurf-verdrahtung.mjs` (läuft in `check.mjs entwurf` grün mit); `ablauf.ts`, `texte.ts`, `LoginForm.tsx`.
+
+Geänderte Dateien (uncommitted, im Worktree): `src/app/login/page.tsx`, `src/app/auth/signout/route.ts` (nur Kommentar), `scripts/test-entwurf-ablauf.mjs`, `scripts/device-sign-in.sh` (eine Kommentarzeile).
+
+Questions raised: keine. Keine Gesundheitsdaten berührt; die Seite liest nur Cookie-Namen.
+
+Blocked tool calls: keine. (`Skill team:frontend` ließ sich nicht laden: „plugin team did not load in this session“; `athlenergy-frontend` ja. Die Rollenregeln habe ich aus dem Projektskill und dem Bericht von Pass 1 übernommen. Ein erster `sed`-Versuch für M1 scheiterte an macOS-`sed`, hat nichts verändert und wurde mit Python wiederholt.)
+
+Leftovers im Scratch (`…/frontend/`): `kopie/` (zurückgesetzt), `p2-*.txt`, `dev-ausfall2.cjs`, `blick2.cjs`. Nichts läuft mehr.

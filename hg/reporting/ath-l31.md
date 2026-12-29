@@ -6,7 +6,7 @@
 - storage 1: Abschnitt „Storage“, Migration 0170, dazu die Fahrplan-Zeile · dispatch ctx_830b54adda42 · worktree ath-l31-freunde-gesperrt (vorher auf 3d33d0f vorgespult) → fertig, Commit fca63c2
 - frontend 1: Vergleichsseite · dispatch ctx_e0b7a82de0b5 · dieselbe Worktree → fertig
 - backend 1 (nicht im Plan): Entscheidung der Seite als geprüfte Regel · dispatch ctx_4600a808e91d → fertig, Commit 801163e
-- critical 1 (Diff, 801163e, deep), Worktree ath-l31-r1 · dispatch ctx_114ad76c66be → vom Lead angehalten: Team-Plugin im neuen Kontoprofil nicht geladen (Marketplace-Eintrag v2.0.0-rc.3 statt v2.1.6); neu starten, sobald es lädt
+- critical 1 (Diff, 801163e, deep), Worktree ath-l31-r1 · dispatch ctx_114ad76c66be → vom Lead angehalten: Team-Plugin im neuen Kontoprofil nicht geladen (Marketplace-Eintrag v2.0.0-rc.3 statt v2.1.6); Neustart mit geladenem Plugin (Audit-Log geprüft): dispatch ctx_00fcc81744c9 → läuft
 
 ### Cross-agent adjustments
 - frontend 1 zeigte per Mutation, dass keine Kontrolle die Entscheidung der Seite prüft. Lead: Die Entscheidung wird eine reine Funktion mit Test (backend 1), weil eine Textprüfung den Fall „Fehler ist nicht nein“ nicht ausführt.
