@@ -1,0 +1,13 @@
+exit 1
+--- stdout
+Kern: src/lib/cycle/zuruecknehmen.ts
+Aktionen: /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-e3y-freigaben-zuruecknehmen/storage/gegenproben-2/M8-vbg-ohne-kontovergleich.ts (Gegenprobe)
+!!! FEHL [abgelaufen] Seite A, Sitzung B, vbgFreigabeZuruecknehmen: Absage „anderes Konto“ – {"ok":true,"message":"Freigabe für den VBG-Export zurückgenommen."}
+!!! FEHL [abgelaufen] Seite A, Sitzung B, vbgFreigabeZuruecknehmen: B unveraendert (sieben Tabellen) – geaendert: cycle_settings
+!!! FEHL [abgelaufen] B cycle_settings unveraendert (jede Zeile, jedes Feld) – 1 → 1 Zeilen
+!!! FEHL [deaktiviert] Seite A, Sitzung B, vbgFreigabeZuruecknehmen: Absage „anderes Konto“ – {"ok":true,"message":"Freigabe für den VBG-Export zurückgenommen."}
+!!! FEHL [deaktiviert] Seite A, Sitzung B, vbgFreigabeZuruecknehmen: B unveraendert (sieben Tabellen) – geaendert: cycle_settings
+!!! FEHL [deaktiviert] B cycle_settings unveraendert (jede Zeile, jedes Feld) – 1 → 1 Zeilen
+6 von 226 Pruefungen schlagen fehl
+
+--- stderr

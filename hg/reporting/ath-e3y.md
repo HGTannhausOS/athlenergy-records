@@ -76,6 +76,9 @@ Nach den Änderungen vom 29.12. (Stand 249495b, danach nur noch die Probe geänd
 ### Documentation
 docs 1: `ARCHITEKTUR.md`, `docs/grosses-update.md` (Abschnitt ath-e3y mit Abfrage ath-e3y-a), `docs/fehlerarchiv.md` (zwei Zeilen), `docs/aenderungen.md`, `docs/datenschutz/gesundheitsdaten.md`. Lead: im Fahrplan „drei Tabellen“ auf vier berichtigt, eine Planungsnotiz gestrichen; Abfrage lokal gelaufen, siebenmal t. Musternamen der zweiten Fehlerzeile so belassen.
 
+### Gate B
+HG, 29.12.2026, im Dialog: „Freigeben (Recommended)“. ath-jmw3 und danach ath-qlq als Nächstes; ath-yrj und ath-l31 vor dem großen Update; echtes iPhone, Safari und Bildschirmleser vor dem großen Update (ath-pz7.22). Merge 21c8475 nach `entwicklung`, 0 Dateien Unterschied zum Aufgaben-Branch d790249. Belege: `evidence/ath-e3y/`.
+
 ### Specialist reports
 
 #### critical 1 (Plan)

@@ -1,0 +1,9 @@
+Stand nach Schritt 5: alle Freigaben zurückgenommen (Schritte 2, 4, Kontrazeptiva, Insights)
+- main
+  - heading "Kein Zugang" [level=1]
+  - paragraph: Dein Zugang ist abgelaufen oder gesperrt. Bitte wende dich an deinen Trainer oder Administrator.
+  - status: Freigabe zurückgenommen.
+  - form
+    - button "Abmelden"
+- alert
+(kein Bereich "Deine Freigaben")

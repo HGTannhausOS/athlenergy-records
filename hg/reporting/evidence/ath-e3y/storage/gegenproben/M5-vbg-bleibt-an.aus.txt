@@ -1,0 +1,12 @@
+exit 1
+--- stdout
+Kern: /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-e3y-freigaben-zuruecknehmen/storage/gegenproben/M5-vbg-bleibt-an.ts (Gegenprobe)
+!!! FEHL [abgelaufen] VBG zweimal → „war schon zurückgenommen“ – {"ok":true,"message":"Freigabe für den VBG-Export zurückgenommen."}
+!!! FEHL [abgelaufen] A cycle_settings: VBG aus, ohne Zeitpunkt – vorher true, nachher true
+!!! FEHL [abgelaufen] Lader als A nachher: gelesen, keine Freigabe, VBG aus – gelesen, 0 Personen, vbg true
+!!! FEHL [deaktiviert] VBG zweimal → „war schon zurückgenommen“ – {"ok":true,"message":"Freigabe für den VBG-Export zurückgenommen."}
+!!! FEHL [deaktiviert] A cycle_settings: VBG aus, ohne Zeitpunkt – vorher true, nachher true
+!!! FEHL [deaktiviert] Lader als A nachher: gelesen, keine Freigabe, VBG aus – gelesen, 0 Personen, vbg true
+6 von 197 Pruefungen schlagen fehl
+
+--- stderr

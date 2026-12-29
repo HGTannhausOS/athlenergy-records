@@ -1,0 +1,9 @@
+URL: http://localhost:3111/expired  — athlet (expired, nothing shared), after sign-out and sign-in
+- alert
+- main
+  - generic
+    - heading "Kein Zugang" [level=1]
+    - paragraph: "Dein Zugang ist abgelaufen oder gesperrt. Bitte wende dich an deinen Trainer oder Administrator."
+    - form
+      - button "Abmelden"
+(no region "Deine Freigaben")

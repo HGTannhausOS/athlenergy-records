@@ -1,0 +1,7 @@
+Stand Schritt 8a: /training/zyklus, Rolle athletin (aktiv), iPhone 15 (393x852). Nur Baum gekürzt; vollständig im Lauf (Revision full, truncated).
+- heading "Zyklus" [level=1]
+- Freigaben-Bereich: Lokal Athletiktrainer / Athletiktrainer: Buttons Detaildaten, Kontrazeptiva, Insights
+- Lokal Physio / Physio: Buttons Detaildaten, Kontrazeptiva, Insights
+- VBG-Prämienverfahren: "nicht freigegeben", Button "Für VBG-Export freigeben"
+- Zyklus-Insights, Zyklus × Wellness (Tabelle), Navigation Start/Leistung/Zyklus/Freunde/Profil
+Hinweis: Die Zyklus-Freigaben-Liste zeigt Athletiktrainer und Physio mit allen drei Kategorien (Detaildaten, Kontrazeptiva, Insights) als Schaltflächen; der Lead hat laut Nachricht nur Detaildaten als aktive Freigabe bestätigt. Der Text zu den Schaltflächen ist im Baum nicht eindeutig sichtbar, daher hier nicht als Befund.

@@ -1,0 +1,18 @@
+URL: http://localhost:3111/expired  (iPhone 15, 393x852)
+- alert
+- main
+  - generic
+    - heading "Kein Zugang" [level=1]
+    - paragraph: "Dein Zugang ist abgelaufen oder gesperrt. Bitte wende dich an deinen Trainer oder Administrator."
+    - region "Deine Freigaben"
+      - heading "Deine Freigaben" [level=2]
+      - paragraph: "Lokal Athletiktrainer" / "Athletiktrainer"
+      - button "Detaildaten zurücknehmen, Lokal Athletiktrainer"
+      - button "Kontrazeptiva zurücknehmen, Lokal Athletiktrainer"
+      - paragraph: "Lokal Physio" / "Physio"
+      - button "Insights zurücknehmen, Lokal Physio"
+      - paragraph: "Ampelstatus für den VBG-Export"
+      - button "Ampelstatus für den VBG-Export zurücknehmen" (Text: "Zurücknehmen")
+      - status
+    - form
+      - button "Abmelden"

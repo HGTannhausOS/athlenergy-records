@@ -1,0 +1,7 @@
+exit 0
+--- stdout
+Kern: src/lib/cycle/zuruecknehmen.ts
+Aktionen: /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-e3y-freigaben-zuruecknehmen/storage/gegenproben-2/heil.ts (Gegenprobe)
+OK – 226 Pruefungen
+
+--- stderr

@@ -1,0 +1,8 @@
+exit 1
+--- stdout
+Kern: /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-e3y-freigaben-zuruecknehmen/storage/gegenproben/M4-ohne-protokoll.ts (Gegenprobe)
+!!! FEHL [abgelaufen] Protokoll A: genau eine Zeile revoke je zurueckgenommener Freigabe – 0 neue Zeilen, erwartet 4; Aktionen –
+!!! FEHL [deaktiviert] Protokoll A: genau eine Zeile revoke je zurueckgenommener Freigabe – 0 neue Zeilen, erwartet 4; Aktionen –
+2 von 197 Pruefungen schlagen fehl
+
+--- stderr

@@ -1,0 +1,9 @@
+Stand Schritt 8b nach Deaktivierung durch den Lead, Rolle athletin: nach Neuladen von /training/zyklus → /expired; Eintrag „Detaildaten zurücknehmen“ getippt; danach:
+- main
+  - heading "Kein Zugang" [level=1]
+  - paragraph: Dein Zugang ist abgelaufen oder gesperrt. Bitte wende dich an deinen Trainer oder Administrator.
+  - status: Freigabe zurückgenommen.
+  - form
+    - button "Abmelden"
+- alert
+(vor dem Tippen: Bereich „Deine Freigaben“ mit einem Eintrag „Lokal Athletiktrainer“ / „Athletiktrainer“, Schaltfläche „Detaildaten zurücknehmen, Lokal Athletiktrainer“)

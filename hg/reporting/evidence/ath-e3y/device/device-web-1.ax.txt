@@ -1,0 +1,18 @@
+Stand: /expired, Rolle athletin, iPhone 15 (393x852)
+- alert
+- main
+  - heading "Kein Zugang" [level=1]
+  - paragraph: Dein Zugang ist abgelaufen oder gesperrt. Bitte wende dich an deinen Trainer oder Administrator.
+  - region "Deine Freigaben"
+    - heading "Deine Freigaben" [level=2]
+    - paragraph: Lokal Athletiktrainer
+    - paragraph: Athletiktrainer
+    - button "Detaildaten zurücknehmen, Lokal Athletiktrainer"
+    - button "Kontrazeptiva zurücknehmen, Lokal Athletiktrainer"
+    - paragraph: Lokal Physio
+    - paragraph: Physio
+    - button "Insights zurücknehmen, Lokal Physio"
+    - paragraph: Ampelstatus für den VBG-Export
+    - button "Ampelstatus für den VBG-Export zurücknehmen" (Text: Zurücknehmen)
+  - form
+    - button "Abmelden"

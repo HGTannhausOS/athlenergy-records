@@ -1,0 +1,13 @@
+9a, round 2, after the lead's answer (athletin active with one grant)
+Start page /training after sign-in: Start page with "Heute", "Morgen-Check", navigation (Start, Leistung, Zyklus, Freunde, Profil). Not the expired screen.
+URL /training/zyklus (iPhone 15, 393x852), tree truncated by Orca at the table; visible parts:
+- heading "Zyklus" [level=1]
+- "Vertraulich – es sieht nur, wen du unten ausdrücklich freigibst."
+- Kontrazeptiva: "Nein", button "Ändern"
+- Zyklus-Ampel: "Unauffällig", Zyklustag 10, letzte Länge 28
+- heading "Zyklus-Insights" [level=2], "Zyklus × Wellness" [level=2] (table, Ø-Werte)
+- heading/section "Freigaben": "Du bestimmst, wer welche Daten sieht."
+  - "Lokal Athletiktrainer" / "Athletiktrainer": buttons "Detaildaten", "Kontrazeptiva", "Insights"
+  - "Lokal Physio" / "Physio": buttons "Detaildaten", "Kontrazeptiva", "Insights"
+- heading "VBG-Prämienverfahren" [level=2]: "nicht freigegeben", button "Für VBG-Export freigeben"
+Nothing changed; no button pressed.

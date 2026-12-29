@@ -1,0 +1,44 @@
+exit 1
+--- stdout
+Kern: /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-e3y-freigaben-zuruecknehmen/storage/gegenproben/M1-loescht-nichts.ts (Gegenprobe)
+!!! FEHL [abgelaufen] freigabeZuruecknehmen S1 detail → „Freigabe zurückgenommen.“ – {"ok":true,"message":"Diese Freigabe bestand schon nicht mehr."}
+!!! FEHL [abgelaufen] freigabeZuruecknehmen S1 contraceptive → „Freigabe zurückgenommen.“ – {"ok":true,"message":"Diese Freigabe bestand schon nicht mehr."}
+!!! FEHL [abgelaufen] freigabeZuruecknehmen S1 insights → „Freigabe zurückgenommen.“ – {"ok":true,"message":"Diese Freigabe bestand schon nicht mehr."}
+!!! FEHL [abgelaufen] freigabeZuruecknehmen S2 detail → „Freigabe zurückgenommen.“ – {"ok":true,"message":"Diese Freigabe bestand schon nicht mehr."}
+!!! FEHL [abgelaufen] nachher: S1 liest von A checkins nicht mehr – 200 (2 Zeilen)
+!!! FEHL [abgelaufen] nachher: S1 liest von A symptome nicht mehr – 200 (2 Zeilen)
+!!! FEHL [abgelaufen] nachher: S1 liest von A eigene nicht mehr – 200 (1 Zeilen)
+!!! FEHL [abgelaufen] nachher: S1 liest von A blutung nicht mehr – 200 (1 Zeilen)
+!!! FEHL [abgelaufen] nachher: S1 liest von A settings nicht mehr – 200 (1 Zeilen)
+!!! FEHL [abgelaufen] nachher: S1 liest von A freigaben nicht mehr – 200 (3 Zeilen)
+!!! FEHL [abgelaufen] nachher: S2 liest von A checkins nicht mehr – 200 (2 Zeilen)
+!!! FEHL [abgelaufen] nachher: S2 liest von A symptome nicht mehr – 200 (2 Zeilen)
+!!! FEHL [abgelaufen] nachher: S2 liest von A eigene nicht mehr – 200 (1 Zeilen)
+!!! FEHL [abgelaufen] nachher: S2 liest von A blutung nicht mehr – 200 (1 Zeilen)
+!!! FEHL [abgelaufen] nachher: S2 liest von A freigaben nicht mehr – 200 (1 Zeilen)
+!!! FEHL [abgelaufen] A cycle_access_grants: keine mehr – 4 → 4
+!!! FEHL [abgelaufen] Protokoll A: genau eine Zeile revoke je zurueckgenommener Freigabe – 0 neue Zeilen, erwartet 4; Aktionen –
+!!! FEHL [abgelaufen] Lader als A nachher: gelesen, keine Freigabe, VBG aus – gelesen, 2 Personen, vbg false
+!!! FEHL [abgelaufen] A entsperrt, dasselbe Token: liest wieder (0 Freigaben) – 200 (4 Zeilen)
+!!! FEHL [deaktiviert] freigabeZuruecknehmen S1 detail → „Freigabe zurückgenommen.“ – {"ok":true,"message":"Diese Freigabe bestand schon nicht mehr."}
+!!! FEHL [deaktiviert] freigabeZuruecknehmen S1 contraceptive → „Freigabe zurückgenommen.“ – {"ok":true,"message":"Diese Freigabe bestand schon nicht mehr."}
+!!! FEHL [deaktiviert] freigabeZuruecknehmen S1 insights → „Freigabe zurückgenommen.“ – {"ok":true,"message":"Diese Freigabe bestand schon nicht mehr."}
+!!! FEHL [deaktiviert] freigabeZuruecknehmen S2 detail → „Freigabe zurückgenommen.“ – {"ok":true,"message":"Diese Freigabe bestand schon nicht mehr."}
+!!! FEHL [deaktiviert] nachher: S1 liest von A checkins nicht mehr – 200 (2 Zeilen)
+!!! FEHL [deaktiviert] nachher: S1 liest von A symptome nicht mehr – 200 (2 Zeilen)
+!!! FEHL [deaktiviert] nachher: S1 liest von A eigene nicht mehr – 200 (1 Zeilen)
+!!! FEHL [deaktiviert] nachher: S1 liest von A blutung nicht mehr – 200 (1 Zeilen)
+!!! FEHL [deaktiviert] nachher: S1 liest von A settings nicht mehr – 200 (1 Zeilen)
+!!! FEHL [deaktiviert] nachher: S1 liest von A freigaben nicht mehr – 200 (3 Zeilen)
+!!! FEHL [deaktiviert] nachher: S2 liest von A checkins nicht mehr – 200 (2 Zeilen)
+!!! FEHL [deaktiviert] nachher: S2 liest von A symptome nicht mehr – 200 (2 Zeilen)
+!!! FEHL [deaktiviert] nachher: S2 liest von A eigene nicht mehr – 200 (1 Zeilen)
+!!! FEHL [deaktiviert] nachher: S2 liest von A blutung nicht mehr – 200 (1 Zeilen)
+!!! FEHL [deaktiviert] nachher: S2 liest von A freigaben nicht mehr – 200 (1 Zeilen)
+!!! FEHL [deaktiviert] A cycle_access_grants: keine mehr – 4 → 4
+!!! FEHL [deaktiviert] Protokoll A: genau eine Zeile revoke je zurueckgenommener Freigabe – 0 neue Zeilen, erwartet 4; Aktionen –
+!!! FEHL [deaktiviert] Lader als A nachher: gelesen, keine Freigabe, VBG aus – gelesen, 2 Personen, vbg false
+!!! FEHL [deaktiviert] A entsperrt, dasselbe Token: liest wieder (0 Freigaben) – 200 (4 Zeilen)
+38 von 197 Pruefungen schlagen fehl
+
+--- stderr

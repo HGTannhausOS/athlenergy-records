@@ -1,0 +1,1 @@
+URL: http://localhost:3111/expired  — after tap on "Detaildaten zurückgenommen" (quiet text). Tree identical to d2-2.ax.txt: page unchanged (no button, no new status, no navigation).

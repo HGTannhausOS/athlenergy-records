@@ -1,0 +1,6 @@
+exit 0
+--- stdout
+Kern: /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-e3y-freigaben-zuruecknehmen/storage/gegenproben/heil.ts (Gegenprobe)
+OK – 197 Pruefungen
+
+--- stderr

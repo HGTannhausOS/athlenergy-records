@@ -1,0 +1,16 @@
+URL: http://localhost:3111/expired  — after taking back the last two (Kontrazeptiva, then Insights)
+- main
+  - generic
+    - heading "Kein Zugang" [level=1]
+    - paragraph: "Dein Zugang ist abgelaufen oder gesperrt. ..."
+    - region "Deine Freigaben"
+      - heading "Deine Freigaben" [level=2]
+      - paragraph: "Lokal Athletiktrainer" / "Athletiktrainer"
+      - paragraph "Kontrazeptiva zurückgenommen , Lokal Athletiktrainer"
+      - paragraph: "Lokal Physio" / "Physio"
+      - paragraph "Insights zurückgenommen , Lokal Physio"
+      - paragraph: "Ampelstatus für den VBG-Export" / "Zurückgenommen"
+      - status: "Freigabe zurückgenommen."
+    - form
+      - button "Abmelden"
+- alert

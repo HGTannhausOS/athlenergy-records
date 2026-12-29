@@ -1,0 +1,8 @@
+exit 1
+--- stdout
+Kern: /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-e3y-freigaben-zuruecknehmen/storage/gegenproben/M6-vbg-ganze-mannschaft.ts (Gegenprobe)
+!!! FEHL [abgelaufen] B cycle_settings unveraendert (jede Zeile, jedes Feld) – 1 → 1 Zeilen
+!!! FEHL [deaktiviert] B cycle_settings unveraendert (jede Zeile, jedes Feld) – 1 → 1 Zeilen
+2 von 197 Pruefungen schlagen fehl
+
+--- stderr

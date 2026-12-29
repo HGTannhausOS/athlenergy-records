@@ -1,0 +1,11 @@
+9b, round 2, after the lead's deactivation of athletin
+Before tap: URL /expired (reload of /training was redirected), tree:
+- main > heading "Kein Zugang" [level=1]; paragraph "Dein Zugang ist abgelaufen oder gesperrt. ..."
+- region "Deine Freigaben" > heading "Deine Freigaben" [level=2]; "Lokal Athletiktrainer" / "Athletiktrainer"; button "Detaildaten zurücknehmen, Lokal Athletiktrainer" (Text: "Detaildaten zurücknehmen"); status
+- form > button "Abmelden"
+After tap:
+- heading "Kein Zugang" [level=1]
+- region "Deine Freigaben" > heading "Deine Freigaben" [level=2]; "Lokal Athletiktrainer" / "Athletiktrainer"
+- paragraph "Detaildaten zurückgenommen , Lokal Athletiktrainer" (same place, quiet text, not a button)
+- status "Freigabe zurückgenommen."
+- form > button "Abmelden"

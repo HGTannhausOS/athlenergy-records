@@ -1,0 +1,9 @@
+URL: http://localhost:3111/expired  — after reload
+- main
+  - generic
+    - heading "Kein Zugang" [level=1]
+    - paragraph: "Dein Zugang ist abgelaufen oder gesperrt. ..."
+    - form
+      - button "Abmelden"
+- alert
+(no region "Deine Freigaben")

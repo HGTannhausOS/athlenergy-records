@@ -1,0 +1,27 @@
+exit 1
+--- stdout
+Kern: src/lib/cycle/zuruecknehmen.ts
+Aktionen: /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-e3y-freigaben-zuruecknehmen/storage/gegenproben-2/M7-freigabe-ohne-kontovergleich.ts (Gegenprobe)
+!!! FEHL [abgelaufen] Seite A, Sitzung B, freigabeZuruecknehmen: Absage „anderes Konto“ – {"ok":true,"message":"Freigabe zurückgenommen."}
+!!! FEHL [abgelaufen] Seite A, Sitzung B, freigabeZuruecknehmen: B unveraendert (sieben Tabellen) – geaendert: cycle_access_grants, cycle_access_log
+!!! FEHL [abgelaufen] Seite A, Sitzung B, freigabeZuruecknehmen: kein neuer Protokolleintrag – A 0 → 0, B 0 → 1
+!!! FEHL [abgelaufen] nachher: S1 liest von B checkins wie vorher – vorher 200 (2 Zeilen), jetzt 200 (0 Zeilen)
+!!! FEHL [abgelaufen] nachher: S1 liest von B symptome wie vorher – vorher 200 (2 Zeilen), jetzt 200 (0 Zeilen)
+!!! FEHL [abgelaufen] nachher: S1 liest von B eigene wie vorher – vorher 200 (1 Zeilen), jetzt 200 (0 Zeilen)
+!!! FEHL [abgelaufen] nachher: S1 liest von B blutung wie vorher – vorher 200 (1 Zeilen), jetzt 200 (0 Zeilen)
+!!! FEHL [abgelaufen] nachher: S1 liest von B freigaben wie vorher – vorher 200 (2 Zeilen), jetzt 200 (1 Zeilen)
+!!! FEHL [abgelaufen] B cycle_access_grants unveraendert (jede Zeile, jedes Feld) – 3 → 2 Zeilen
+!!! FEHL [abgelaufen] B cycle_access_log unveraendert (jede Zeile, jedes Feld) – 0 → 1 Zeilen
+!!! FEHL [deaktiviert] Seite A, Sitzung B, freigabeZuruecknehmen: Absage „anderes Konto“ – {"ok":true,"message":"Freigabe zurückgenommen."}
+!!! FEHL [deaktiviert] Seite A, Sitzung B, freigabeZuruecknehmen: B unveraendert (sieben Tabellen) – geaendert: cycle_access_grants, cycle_access_log
+!!! FEHL [deaktiviert] Seite A, Sitzung B, freigabeZuruecknehmen: kein neuer Protokolleintrag – A 4 → 4, B 1 → 2
+!!! FEHL [deaktiviert] nachher: S1 liest von B checkins wie vorher – vorher 200 (2 Zeilen), jetzt 200 (0 Zeilen)
+!!! FEHL [deaktiviert] nachher: S1 liest von B symptome wie vorher – vorher 200 (2 Zeilen), jetzt 200 (0 Zeilen)
+!!! FEHL [deaktiviert] nachher: S1 liest von B eigene wie vorher – vorher 200 (1 Zeilen), jetzt 200 (0 Zeilen)
+!!! FEHL [deaktiviert] nachher: S1 liest von B blutung wie vorher – vorher 200 (1 Zeilen), jetzt 200 (0 Zeilen)
+!!! FEHL [deaktiviert] nachher: S1 liest von B freigaben wie vorher – vorher 200 (2 Zeilen), jetzt 200 (1 Zeilen)
+!!! FEHL [deaktiviert] B cycle_access_grants unveraendert (jede Zeile, jedes Feld) – 3 → 2 Zeilen
+!!! FEHL [deaktiviert] B cycle_access_log unveraendert (jede Zeile, jedes Feld) – 1 → 2 Zeilen
+20 von 226 Pruefungen schlagen fehl
+
+--- stderr

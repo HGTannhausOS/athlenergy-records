@@ -1,0 +1,16 @@
+URL: http://localhost:3111/expired  — after tap "Zurücknehmen" at the VBG entry
+- alert
+- main
+  - generic
+    - heading "Kein Zugang" [level=1]
+    - paragraph: "Dein Zugang ist abgelaufen oder gesperrt. ..."
+    - region "Deine Freigaben"
+      - heading "Deine Freigaben" [level=2]
+      - paragraph: "Lokal Athletiktrainer" / "Athletiktrainer"
+      - button "Kontrazeptiva zurücknehmen, Lokal Athletiktrainer"
+      - paragraph: "Lokal Physio" / "Physio"
+      - button "Insights zurücknehmen, Lokal Physio"
+      - paragraph "Zurückgenommen , Ampelstatus für den VBG-Export"   (same place as the button, quiet text)
+      - status: "Freigabe für den VBG-Export zurückgenommen."
+    - form
+      - button "Abmelden"

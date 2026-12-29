@@ -1,0 +1,16 @@
+Stand nach Schritt 2: "Detaildaten zurücknehmen" (Person 1) getippt, Status "Freigabe zurückgenommen."
+- main
+  - heading "Kein Zugang" [level=1]
+  - region "Deine Freigaben"
+    - heading "Deine Freigaben" [level=2]
+    - paragraph: Lokal Athletiktrainer
+    - paragraph: Athletiktrainer
+    - button "Kontrazeptiva zurücknehmen, Lokal Athletiktrainer"
+    - paragraph: Lokal Physio
+    - paragraph: Physio
+    - button "Insights zurücknehmen, Lokal Physio"
+    - paragraph: Ampelstatus für den VBG-Export
+    - button "Ampelstatus für den VBG-Export zurücknehmen"
+    - status: Freigabe zurückgenommen.
+  - form
+    - button "Abmelden"

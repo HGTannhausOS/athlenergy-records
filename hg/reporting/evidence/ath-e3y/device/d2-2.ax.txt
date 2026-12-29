@@ -1,0 +1,18 @@
+URL: http://localhost:3111/expired  (iPhone 15, 393x852) — after tap "Detaildaten zurücknehmen"
+- alert
+- main
+  - generic
+    - heading "Kein Zugang" [level=1]
+    - paragraph: "Dein Zugang ist abgelaufen oder gesperrt. ..."
+    - region "Deine Freigaben"
+      - heading "Deine Freigaben" [level=2]
+      - paragraph: "Lokal Athletiktrainer" / "Athletiktrainer"
+      - paragraph "Detaildaten zurückgenommen , Lokal Athletiktrainer"   (quiet text, not a button)
+      - button "Kontrazeptiva zurücknehmen, Lokal Athletiktrainer"
+      - paragraph: "Lokal Physio" / "Physio"
+      - button "Insights zurücknehmen, Lokal Physio"
+      - paragraph: "Ampelstatus für den VBG-Export"
+      - button "Ampelstatus für den VBG-Export zurücknehmen" (Text: "Zurücknehmen")
+      - status: "Freigabe zurückgenommen."   (not named in the step)
+    - form
+      - button "Abmelden"

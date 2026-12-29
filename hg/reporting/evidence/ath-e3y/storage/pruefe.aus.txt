@@ -1,0 +1,639 @@
+Q0.1 commit 52e4c41 · 2026-12-29T01:45:39.217Z
+Q0.2 vorher: staff_teams=10 clubs=1 teams=5 profiles_team=255b43c07bf8c37140a2bb620cea15cd grants=0274a25d99ba2f78229001940acdaeec rls=aecc2f4045c9525d8805c041bcbb898c
+Q1   tabelle|art|existiert|rls|erzwungen|policies|anon_select|anon_insert|auth_select|auth_insert
+Q1   akte_access_log|art9|t|t|f|2|f|f|t|t
+Q1   anamnesis_records|art9|t|t|f|3|f|f|t|t
+Q1   cycle_access_grants|art9|t|t|f|2|f|f|t|t
+Q1   cycle_access_log|art9|t|t|f|2|f|f|t|t
+Q1   cycle_bleeding_items|art9|t|t|f|2|f|f|t|t
+Q1   cycle_checkin_symptoms|art9|t|t|f|2|f|f|t|t
+Q1   cycle_checkins|art9|t|t|f|2|f|f|t|t
+Q1   cycle_custom_symptoms|art9|t|t|f|2|f|f|t|t
+Q1   cycle_settings|art9|t|t|f|2|f|f|t|t
+Q1   hrv_entries|art9|t|t|f|4|f|f|t|t
+Q1   injuries|art9|t|t|f|3|f|f|t|t
+Q1   injury_events|art9|t|t|f|1|f|f|t|t
+Q1   injury_history|art9|t|t|f|3|f|f|t|t
+Q1   injury_notes|art9|t|t|f|3|f|f|t|t
+Q1   injury_phases|art9|t|t|f|2|f|f|t|t
+Q1   injury_todos|art9|t|t|f|4|f|f|t|t
+Q1   pain_reports|art9|t|t|f|3|f|f|t|t
+Q1   physio_appointments|art9|t|t|f|4|f|f|t|t
+Q1   physio_recommendations|art9|t|t|f|3|f|f|t|t
+Q1   physio_sessions|art9|t|t|f|3|f|f|t|t
+Q1   rehab_goals|art9|t|t|f|4|f|f|t|t
+Q1   rehab_plan_checks|art9|t|t|f|3|f|f|t|t
+Q1   rehab_plan_items|art9|t|t|f|3|f|f|t|t
+Q1   rehab_test_results|art9|t|t|f|3|f|f|t|t
+Q1   wellness_entries|art9|t|t|f|4|f|f|t|t
+Q1   cmj_tests|person|t|t|f|4|f|f|t|t
+Q1   daily_loads|person|t|t|f|4|f|f|t|t
+Q1   diagnostics|person|t|t|f|4|f|f|t|t
+Q1   load_entries|person|t|t|f|4|f|f|t|t
+Q1   submax_hr_tests|person|t|t|f|4|f|f|t|t
+Q1   training_sessions|person|t|t|f|4|f|f|t|t
+Q1   training_starts|person|t|t|f|4|f|f|t|t
+Q2.1 tabelle nicht deklariert: anamnesis_templates
+Q2.1 tabelle nicht deklariert: physio_availability_exceptions
+Q2.1 tabelle nicht deklariert: physio_availability_rules
+Q2.1 tabelle nicht deklariert: rehab_test_defs
+Q2.2 spalte ausserhalb der Deklaration: clubs.physio_booking_enabled
+Q2.2 spalte ausserhalb der Deklaration: monitoring_config.hrv_enabled
+Q2.2 spalte ausserhalb der Deklaration: monitoring_config.wellness_enabled
+Q2.2 spalte ausserhalb der Deklaration: physio_availability_exceptions.physio_id
+Q2.2 spalte ausserhalb der Deklaration: physio_availability_rules.physio_id
+Q2.2 spalte ausserhalb der Deklaration: profiles.show_diagnostics
+Q2.2 spalte ausserhalb der Deklaration: reference_rows.weight
+Q2.2 spalte ausserhalb der Deklaration: template_exercises.weight_target
+Q2.2 spalte ausserhalb der Deklaration: training_exercises.weight_target
+Q2.2 spalte ausserhalb der Deklaration: training_logs.weight
+Q2.2 spalte ausserhalb der Deklaration: training_logs.weight_left
+Q2.2 spalte ausserhalb der Deklaration: training_logs.weight_right
+Q3.0 athlet=036341c6-ab95-452f-ab31-825d5d53853e athletin=37d6d1f7-b9a4-4157-8770-1e7fe5b0cb64 team1=8fb80c20-55c7-4505-8d95-be63e11289fd
+Q3   rolle|tabelle|sichtbar=…|fremd=…|moeglich=…   (fremd = sichtbar UND laut Szenario nicht zugehoerig; moeglich = fremde Zeilen, die es gibt)
+Q3   anon|wellness_entries|verweigert|moeglich=3004
+Q3   anon|hrv_entries|verweigert|moeglich=2027
+Q3   anon|injuries|verweigert|moeglich=11
+Q3   anon|injury_events|verweigert|moeglich=12
+Q3   anon|injury_history|verweigert|moeglich=29
+Q3   anon|injury_notes|verweigert|moeglich=21
+Q3   anon|injury_phases|verweigert|moeglich=39
+Q3   anon|injury_todos|verweigert|moeglich=0
+Q3   anon|pain_reports|verweigert|moeglich=149
+Q3   anon|anamnesis_records|verweigert|moeglich=10
+Q3   anon|physio_sessions|verweigert|moeglich=113
+Q3   anon|physio_recommendations|verweigert|moeglich=10
+Q3   anon|physio_appointments|verweigert|moeglich=0
+Q3   anon|rehab_goals|verweigert|moeglich=0
+Q3   anon|rehab_plan_items|verweigert|moeglich=15
+Q3   anon|rehab_plan_checks|verweigert|moeglich=0
+Q3   anon|rehab_test_results|verweigert|moeglich=8
+Q3   anon|cycle_checkins|verweigert|moeglich=306
+Q3   anon|cycle_checkin_symptoms|verweigert|moeglich=331
+Q3   anon|cycle_bleeding_items|verweigert|moeglich=0
+Q3   anon|cycle_custom_symptoms|verweigert|moeglich=1
+Q3   anon|cycle_settings|verweigert|moeglich=14
+Q3   anon|akte_access_log|verweigert|moeglich=0
+Q3   anon|cycle_access_grants|verweigert|moeglich=7
+Q3   anon|cycle_access_log|verweigert|moeglich=0
+Q3   anon|diagnostics|verweigert|moeglich=410
+Q3   anon|cmj_tests|verweigert|moeglich=738
+Q3   anon|submax_hr_tests|verweigert|moeglich=410
+Q3   anon|training_sessions|verweigert|moeglich=1080
+Q3   anon|daily_loads|verweigert|moeglich=439
+Q3   anon|load_entries|verweigert|moeglich=3456
+Q3   anon|training_starts|verweigert|moeglich=0
+Q3   athlet|wellness_entries|sichtbar=21|fremd=0|moeglich=2983
+Q3   athlet|hrv_entries|sichtbar=25|fremd=0|moeglich=2002
+Q3   athlet|injuries|sichtbar=0|fremd=0|moeglich=10
+Q3   athlet|injury_events|sichtbar=1|fremd=0|moeglich=11
+Q3   athlet|injury_history|sichtbar=0|fremd=0|moeglich=28
+Q3   athlet|injury_notes|sichtbar=0|fremd=0|moeglich=18
+Q3   athlet|injury_phases|sichtbar=0|fremd=0|moeglich=37
+Q3   athlet|injury_todos|sichtbar=0|fremd=0|moeglich=0
+Q3   athlet|pain_reports|sichtbar=39|fremd=0|moeglich=110
+Q3   athlet|anamnesis_records|sichtbar=0|fremd=0|moeglich=8
+Q3   athlet|physio_sessions|sichtbar=0|fremd=0|moeglich=101
+Q3   athlet|physio_recommendations|sichtbar=2|fremd=0|moeglich=8
+Q3   athlet|physio_appointments|sichtbar=0|fremd=0|moeglich=0
+Q3   athlet|rehab_goals|sichtbar=0|fremd=0|moeglich=0
+Q3   athlet|rehab_plan_items|sichtbar=0|fremd=0|moeglich=12
+Q3   athlet|rehab_plan_checks|sichtbar=0|fremd=0|moeglich=0
+Q3   athlet|rehab_test_results|sichtbar=0|fremd=0|moeglich=6
+Q3   athlet|cycle_checkins|sichtbar=0|fremd=0|moeglich=306
+Q3   athlet|cycle_checkin_symptoms|sichtbar=0|fremd=0|moeglich=331
+Q3   athlet|cycle_bleeding_items|sichtbar=0|fremd=0|moeglich=0
+Q3   athlet|cycle_custom_symptoms|sichtbar=0|fremd=0|moeglich=1
+Q3   athlet|cycle_settings|sichtbar=0|fremd=0|moeglich=14
+Q3   athlet|akte_access_log|sichtbar=0|fremd=0|moeglich=0
+Q3   athlet|cycle_access_grants|sichtbar=0|fremd=0|moeglich=7
+Q3   athlet|cycle_access_log|sichtbar=0|fremd=0|moeglich=0
+Q3   athlet|diagnostics|sichtbar=5|fremd=0|moeglich=405
+Q3   athlet|cmj_tests|sichtbar=9|fremd=0|moeglich=729
+Q3   athlet|submax_hr_tests|sichtbar=5|fremd=0|moeglich=405
+Q3   athlet|training_sessions|sichtbar=14|fremd=0|moeglich=1066
+Q3   athlet|daily_loads|sichtbar=3|fremd=0|moeglich=436
+Q3   athlet|load_entries|sichtbar=0|fremd=0|moeglich=3456
+Q3   athlet|training_starts|sichtbar=0|fremd=0|moeglich=0
+Q3   athletin|wellness_entries|sichtbar=101|fremd=0|moeglich=2903
+Q3   athletin|hrv_entries|sichtbar=25|fremd=0|moeglich=2002
+Q3   athletin|injuries|sichtbar=0|fremd=0|moeglich=11
+Q3   athletin|injury_events|sichtbar=0|fremd=0|moeglich=12
+Q3   athletin|injury_history|sichtbar=0|fremd=0|moeglich=29
+Q3   athletin|injury_notes|sichtbar=0|fremd=0|moeglich=21
+Q3   athletin|injury_phases|sichtbar=0|fremd=0|moeglich=39
+Q3   athletin|injury_todos|sichtbar=0|fremd=0|moeglich=0
+Q3   athletin|pain_reports|sichtbar=0|fremd=0|moeglich=149
+Q3   athletin|anamnesis_records|sichtbar=0|fremd=0|moeglich=10
+Q3   athletin|physio_sessions|sichtbar=0|fremd=0|moeglich=113
+Q3   athletin|physio_recommendations|sichtbar=0|fremd=0|moeglich=10
+Q3   athletin|physio_appointments|sichtbar=0|fremd=0|moeglich=0
+Q3   athletin|rehab_goals|sichtbar=0|fremd=0|moeglich=0
+Q3   athletin|rehab_plan_items|sichtbar=0|fremd=0|moeglich=15
+Q3   athletin|rehab_plan_checks|sichtbar=0|fremd=0|moeglich=0
+Q3   athletin|rehab_test_results|sichtbar=0|fremd=0|moeglich=8
+Q3   athletin|cycle_checkins|sichtbar=41|fremd=0|moeglich=265
+Q3   athletin|cycle_checkin_symptoms|sichtbar=69|fremd=0|moeglich=262
+Q3   athletin|cycle_bleeding_items|sichtbar=0|fremd=0|moeglich=0
+Q3   athletin|cycle_custom_symptoms|sichtbar=0|fremd=0|moeglich=1
+Q3   athletin|cycle_settings|sichtbar=1|fremd=0|moeglich=13
+Q3   athletin|akte_access_log|sichtbar=0|fremd=0|moeglich=0
+Q3   athletin|cycle_access_grants|sichtbar=3|fremd=0|moeglich=4
+Q3   athletin|cycle_access_log|sichtbar=0|fremd=0|moeglich=0
+Q3   athletin|diagnostics|sichtbar=5|fremd=0|moeglich=405
+Q3   athletin|cmj_tests|sichtbar=9|fremd=0|moeglich=729
+Q3   athletin|submax_hr_tests|sichtbar=5|fremd=0|moeglich=405
+Q3   athletin|training_sessions|sichtbar=14|fremd=0|moeglich=1066
+Q3   athletin|daily_loads|sichtbar=6|fremd=0|moeglich=433
+Q3   athletin|load_entries|sichtbar=0|fremd=0|moeglich=3456
+Q3   athletin|training_starts|sichtbar=0|fremd=0|moeglich=0
+Q3   trainer [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|wellness_entries|sichtbar=395|fremd=0|moeglich=2609
+Q3   trainer [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|hrv_entries|sichtbar=404|fremd=0|moeglich=1623
+Q3   trainer [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|injuries|sichtbar=9|fremd=0|moeglich=2
+Q3   trainer [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|injury_events|sichtbar=3|fremd=0|moeglich=9
+Q3   trainer [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|injury_history|sichtbar=7|fremd=0|moeglich=22
+Q3   trainer [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|injury_notes|sichtbar=15|fremd=0|moeglich=6
+Q3   trainer [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|injury_phases|sichtbar=35|fremd=0|moeglich=4
+Q3   trainer [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|injury_todos|sichtbar=0|fremd=0|moeglich=0
+Q3   trainer [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|pain_reports|sichtbar=80|fremd=0|moeglich=69
+Q3   trainer [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|anamnesis_records|sichtbar=6|fremd=0|moeglich=4
+Q3   trainer [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|physio_sessions|sichtbar=92|fremd=0|moeglich=21
+Q3   trainer [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|physio_recommendations|sichtbar=6|fremd=0|moeglich=4
+Q3   trainer [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|physio_appointments|sichtbar=0|fremd=0|moeglich=0
+Q3   trainer [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|rehab_goals|sichtbar=0|fremd=0|moeglich=0
+Q3   trainer [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|rehab_plan_items|sichtbar=9|fremd=0|moeglich=6
+Q3   trainer [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|rehab_plan_checks|sichtbar=0|fremd=0|moeglich=0
+Q3   trainer [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|rehab_test_results|sichtbar=6|fremd=0|moeglich=2
+Q3   trainer [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|cycle_checkins|sichtbar=0|fremd=0|moeglich=306
+Q3   trainer [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|cycle_checkin_symptoms|sichtbar=0|fremd=0|moeglich=331
+Q3   trainer [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|cycle_bleeding_items|sichtbar=0|fremd=0|moeglich=0
+Q3   trainer [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|cycle_custom_symptoms|sichtbar=0|fremd=0|moeglich=1
+Q3   trainer [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|cycle_settings|sichtbar=0|fremd=0|moeglich=14
+Q3   trainer [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|akte_access_log|sichtbar=0|fremd=0|moeglich=0
+Q3   trainer [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|cycle_access_grants|sichtbar=0|fremd=0|moeglich=7
+Q3   trainer [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|cycle_access_log|sichtbar=0|fremd=0|moeglich=0
+Q3   trainer [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|diagnostics|sichtbar=80|fremd=0|moeglich=330
+Q3   trainer [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|cmj_tests|sichtbar=144|fremd=0|moeglich=594
+Q3   trainer [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|submax_hr_tests|sichtbar=80|fremd=0|moeglich=330
+Q3   trainer [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|training_sessions|sichtbar=214|fremd=0|moeglich=866
+Q3   trainer [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|daily_loads|sichtbar=77|fremd=0|moeglich=362
+Q3   trainer [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|load_entries|sichtbar=0|fremd=0|moeglich=3456
+Q3   trainer [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|training_starts|sichtbar=0|fremd=0|moeglich=0
+Q3   athletiktrainer [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|wellness_entries|sichtbar=395|fremd=0|moeglich=2609
+Q3   athletiktrainer [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|hrv_entries|sichtbar=404|fremd=0|moeglich=1623
+Q3   athletiktrainer [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|injuries|sichtbar=9|fremd=0|moeglich=2
+Q3   athletiktrainer [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|injury_events|sichtbar=3|fremd=0|moeglich=9
+Q3   athletiktrainer [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|injury_history|sichtbar=7|fremd=0|moeglich=22
+Q3   athletiktrainer [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|injury_notes|sichtbar=15|fremd=0|moeglich=6
+Q3   athletiktrainer [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|injury_phases|sichtbar=35|fremd=0|moeglich=4
+Q3   athletiktrainer [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|injury_todos|sichtbar=0|fremd=0|moeglich=0
+Q3   athletiktrainer [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|pain_reports|sichtbar=80|fremd=0|moeglich=69
+Q3   athletiktrainer [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|anamnesis_records|sichtbar=6|fremd=0|moeglich=4
+Q3   athletiktrainer [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|physio_sessions|sichtbar=92|fremd=0|moeglich=21
+Q3   athletiktrainer [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|physio_recommendations|sichtbar=6|fremd=0|moeglich=4
+Q3   athletiktrainer [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|physio_appointments|sichtbar=0|fremd=0|moeglich=0
+Q3   athletiktrainer [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|rehab_goals|sichtbar=0|fremd=0|moeglich=0
+Q3   athletiktrainer [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|rehab_plan_items|sichtbar=9|fremd=0|moeglich=6
+Q3   athletiktrainer [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|rehab_plan_checks|sichtbar=0|fremd=0|moeglich=0
+Q3   athletiktrainer [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|rehab_test_results|sichtbar=6|fremd=0|moeglich=2
+Q3   athletiktrainer [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|cycle_checkins|sichtbar=0|fremd=0|moeglich=306
+Q3   athletiktrainer [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|cycle_checkin_symptoms|sichtbar=0|fremd=0|moeglich=331
+Q3   athletiktrainer [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|cycle_bleeding_items|sichtbar=0|fremd=0|moeglich=0
+Q3   athletiktrainer [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|cycle_custom_symptoms|sichtbar=0|fremd=0|moeglich=1
+Q3   athletiktrainer [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|cycle_settings|sichtbar=0|fremd=0|moeglich=14
+Q3   athletiktrainer [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|akte_access_log|sichtbar=0|fremd=0|moeglich=0
+Q3   athletiktrainer [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|cycle_access_grants|sichtbar=0|fremd=0|moeglich=0
+Q3   athletiktrainer [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|cycle_access_log|sichtbar=0|fremd=0|moeglich=7
+Q3   athletiktrainer [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|diagnostics|sichtbar=80|fremd=0|moeglich=330
+Q3   athletiktrainer [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|cmj_tests|sichtbar=144|fremd=0|moeglich=594
+Q3   athletiktrainer [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|submax_hr_tests|sichtbar=80|fremd=0|moeglich=330
+Q3   athletiktrainer [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|training_sessions|sichtbar=214|fremd=0|moeglich=866
+Q3   athletiktrainer [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|daily_loads|sichtbar=77|fremd=0|moeglich=362
+Q3   athletiktrainer [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|load_entries|sichtbar=0|fremd=0|moeglich=3456
+Q3   athletiktrainer [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|training_starts|sichtbar=0|fremd=0|moeglich=0
+Q3   physio [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|wellness_entries|sichtbar=395|fremd=0|moeglich=2609
+Q3   physio [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|hrv_entries|sichtbar=404|fremd=0|moeglich=1623
+Q3   physio [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|injuries|sichtbar=9|fremd=0|moeglich=2
+Q3   physio [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|injury_events|sichtbar=3|fremd=0|moeglich=9
+Q3   physio [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|injury_history|sichtbar=7|fremd=0|moeglich=22
+Q3   physio [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|injury_notes|sichtbar=15|fremd=0|moeglich=6
+Q3   physio [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|injury_phases|sichtbar=35|fremd=0|moeglich=4
+Q3   physio [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|injury_todos|sichtbar=0|fremd=0|moeglich=0
+Q3   physio [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|pain_reports|sichtbar=80|fremd=0|moeglich=69
+Q3   physio [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|anamnesis_records|sichtbar=6|fremd=0|moeglich=4
+Q3   physio [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|physio_sessions|sichtbar=92|fremd=0|moeglich=21
+Q3   physio [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|physio_recommendations|sichtbar=6|fremd=0|moeglich=4
+Q3   physio [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|physio_appointments|sichtbar=0|fremd=0|moeglich=0
+Q3   physio [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|rehab_goals|sichtbar=0|fremd=0|moeglich=0
+Q3   physio [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|rehab_plan_items|sichtbar=9|fremd=0|moeglich=6
+Q3   physio [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|rehab_plan_checks|sichtbar=0|fremd=0|moeglich=0
+Q3   physio [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|rehab_test_results|sichtbar=6|fremd=0|moeglich=2
+Q3   physio [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|cycle_checkins|sichtbar=0|fremd=0|moeglich=306
+Q3   physio [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|cycle_checkin_symptoms|sichtbar=0|fremd=0|moeglich=331
+Q3   physio [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|cycle_bleeding_items|sichtbar=0|fremd=0|moeglich=0
+Q3   physio [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|cycle_custom_symptoms|sichtbar=0|fremd=0|moeglich=1
+Q3   physio [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|cycle_settings|sichtbar=0|fremd=0|moeglich=14
+Q3   physio [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|akte_access_log|sichtbar=0|fremd=0|moeglich=0
+Q3   physio [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|cycle_access_grants|sichtbar=0|fremd=0|moeglich=7
+Q3   physio [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|cycle_access_log|sichtbar=0|fremd=0|moeglich=0
+Q3   physio [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|diagnostics|sichtbar=80|fremd=0|moeglich=330
+Q3   physio [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|cmj_tests|sichtbar=144|fremd=0|moeglich=594
+Q3   physio [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|submax_hr_tests|sichtbar=80|fremd=0|moeglich=330
+Q3   physio [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|training_sessions|sichtbar=214|fremd=0|moeglich=866
+Q3   physio [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|daily_loads|sichtbar=77|fremd=0|moeglich=362
+Q3   physio [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|load_entries|sichtbar=0|fremd=0|moeglich=3456
+Q3   physio [KONSTRUIERT: nur Mannschaft 8fb80c20-55c7-4505-8d95-be63e11289fd]|training_starts|sichtbar=0|fremd=0|moeglich=0
+Q3.G Freigaben der Verschobenen: athletic_trainer:contraceptive, athletic_trainer:detail, athletic_trainer:insights
+Q3   trainer KONTROLLE [KONSTRUIERT: vor dem Wechsel]|wellness_entries|sichtbar=395|fremd=21|moeglich=122
+Q3   trainer KONTROLLE [KONSTRUIERT: vor dem Wechsel]|hrv_entries|sichtbar=404|fremd=25|moeglich=50
+Q3   trainer KONTROLLE [KONSTRUIERT: vor dem Wechsel]|injuries|sichtbar=9|fremd=1|moeglich=1
+Q3   trainer KONTROLLE [KONSTRUIERT: vor dem Wechsel]|injury_events|sichtbar=3|fremd=1|moeglich=1
+Q3   trainer KONTROLLE [KONSTRUIERT: vor dem Wechsel]|injury_history|sichtbar=7|fremd=1|moeglich=1
+Q3   trainer KONTROLLE [KONSTRUIERT: vor dem Wechsel]|injury_notes|sichtbar=15|fremd=3|moeglich=3
+Q3   trainer KONTROLLE [KONSTRUIERT: vor dem Wechsel]|injury_phases|sichtbar=35|fremd=2|moeglich=2
+Q3   trainer KONTROLLE [KONSTRUIERT: vor dem Wechsel]|injury_todos|sichtbar=0|fremd=0|moeglich=0
+Q3   trainer KONTROLLE [KONSTRUIERT: vor dem Wechsel]|pain_reports|sichtbar=80|fremd=39|moeglich=39
+Q3   trainer KONTROLLE [KONSTRUIERT: vor dem Wechsel]|anamnesis_records|sichtbar=6|fremd=2|moeglich=2
+Q3   trainer KONTROLLE [KONSTRUIERT: vor dem Wechsel]|physio_sessions|sichtbar=92|fremd=12|moeglich=12
+Q3   trainer KONTROLLE [KONSTRUIERT: vor dem Wechsel]|physio_recommendations|sichtbar=6|fremd=2|moeglich=2
+Q3   trainer KONTROLLE [KONSTRUIERT: vor dem Wechsel]|physio_appointments|sichtbar=0|fremd=0|moeglich=0
+Q3   trainer KONTROLLE [KONSTRUIERT: vor dem Wechsel]|rehab_goals|sichtbar=0|fremd=0|moeglich=0
+Q3   trainer KONTROLLE [KONSTRUIERT: vor dem Wechsel]|rehab_plan_items|sichtbar=9|fremd=3|moeglich=3
+Q3   trainer KONTROLLE [KONSTRUIERT: vor dem Wechsel]|rehab_plan_checks|sichtbar=0|fremd=0|moeglich=0
+Q3   trainer KONTROLLE [KONSTRUIERT: vor dem Wechsel]|rehab_test_results|sichtbar=6|fremd=2|moeglich=2
+Q3   trainer KONTROLLE [KONSTRUIERT: vor dem Wechsel]|cycle_checkins|sichtbar=0|fremd=0|moeglich=41
+Q3   trainer KONTROLLE [KONSTRUIERT: vor dem Wechsel]|cycle_checkin_symptoms|sichtbar=0|fremd=0|moeglich=69
+Q3   trainer KONTROLLE [KONSTRUIERT: vor dem Wechsel]|cycle_bleeding_items|sichtbar=0|fremd=0|moeglich=0
+Q3   trainer KONTROLLE [KONSTRUIERT: vor dem Wechsel]|cycle_custom_symptoms|sichtbar=0|fremd=0|moeglich=0
+Q3   trainer KONTROLLE [KONSTRUIERT: vor dem Wechsel]|cycle_settings|sichtbar=0|fremd=0|moeglich=1
+Q3   trainer KONTROLLE [KONSTRUIERT: vor dem Wechsel]|akte_access_log|sichtbar=0|fremd=0|moeglich=0
+Q3   trainer KONTROLLE [KONSTRUIERT: vor dem Wechsel]|cycle_access_grants|sichtbar=0|fremd=0|moeglich=3
+Q3   trainer KONTROLLE [KONSTRUIERT: vor dem Wechsel]|cycle_access_log|sichtbar=0|fremd=0|moeglich=0
+Q3   trainer KONTROLLE [KONSTRUIERT: vor dem Wechsel]|diagnostics|sichtbar=80|fremd=5|moeglich=10
+Q3   trainer KONTROLLE [KONSTRUIERT: vor dem Wechsel]|cmj_tests|sichtbar=144|fremd=9|moeglich=18
+Q3   trainer KONTROLLE [KONSTRUIERT: vor dem Wechsel]|submax_hr_tests|sichtbar=80|fremd=5|moeglich=10
+Q3   trainer KONTROLLE [KONSTRUIERT: vor dem Wechsel]|training_sessions|sichtbar=214|fremd=14|moeglich=28
+Q3   trainer KONTROLLE [KONSTRUIERT: vor dem Wechsel]|daily_loads|sichtbar=77|fremd=3|moeglich=9
+Q3   trainer KONTROLLE [KONSTRUIERT: vor dem Wechsel]|load_entries|sichtbar=0|fremd=0|moeglich=0
+Q3   trainer KONTROLLE [KONSTRUIERT: vor dem Wechsel]|training_starts|sichtbar=0|fremd=0|moeglich=0
+Q3.K trainer: sieht vor dem Wechsel 150 Zeilen der beiden
+Q3   trainer [KONSTRUIERT: Athlet+Athletin im fremden Verein]|wellness_entries|sichtbar=374|fremd=0|moeglich=122
+Q3   trainer [KONSTRUIERT: Athlet+Athletin im fremden Verein]|hrv_entries|sichtbar=379|fremd=0|moeglich=50
+Q3   trainer [KONSTRUIERT: Athlet+Athletin im fremden Verein]|injuries|sichtbar=8|fremd=0|moeglich=1
+Q3   trainer [KONSTRUIERT: Athlet+Athletin im fremden Verein]|injury_events|sichtbar=2|fremd=0|moeglich=1
+Q3   trainer [KONSTRUIERT: Athlet+Athletin im fremden Verein]|injury_history|sichtbar=6|fremd=0|moeglich=1
+Q3   trainer [KONSTRUIERT: Athlet+Athletin im fremden Verein]|injury_notes|sichtbar=12|fremd=0|moeglich=3
+Q3   trainer [KONSTRUIERT: Athlet+Athletin im fremden Verein]|injury_phases|sichtbar=33|fremd=0|moeglich=2
+Q3   trainer [KONSTRUIERT: Athlet+Athletin im fremden Verein]|injury_todos|sichtbar=0|fremd=0|moeglich=0
+Q3   trainer [KONSTRUIERT: Athlet+Athletin im fremden Verein]|pain_reports|sichtbar=41|fremd=0|moeglich=39
+Q3   trainer [KONSTRUIERT: Athlet+Athletin im fremden Verein]|anamnesis_records|sichtbar=4|fremd=0|moeglich=2
+Q3   trainer [KONSTRUIERT: Athlet+Athletin im fremden Verein]|physio_sessions|sichtbar=80|fremd=0|moeglich=12
+Q3   trainer [KONSTRUIERT: Athlet+Athletin im fremden Verein]|physio_recommendations|sichtbar=4|fremd=0|moeglich=2
+Q3   trainer [KONSTRUIERT: Athlet+Athletin im fremden Verein]|physio_appointments|sichtbar=0|fremd=0|moeglich=0
+Q3   trainer [KONSTRUIERT: Athlet+Athletin im fremden Verein]|rehab_goals|sichtbar=0|fremd=0|moeglich=0
+Q3   trainer [KONSTRUIERT: Athlet+Athletin im fremden Verein]|rehab_plan_items|sichtbar=6|fremd=0|moeglich=3
+Q3   trainer [KONSTRUIERT: Athlet+Athletin im fremden Verein]|rehab_plan_checks|sichtbar=0|fremd=0|moeglich=0
+Q3   trainer [KONSTRUIERT: Athlet+Athletin im fremden Verein]|rehab_test_results|sichtbar=4|fremd=0|moeglich=2
+Q3   trainer [KONSTRUIERT: Athlet+Athletin im fremden Verein]|cycle_checkins|sichtbar=0|fremd=0|moeglich=41
+Q3   trainer [KONSTRUIERT: Athlet+Athletin im fremden Verein]|cycle_checkin_symptoms|sichtbar=0|fremd=0|moeglich=69
+Q3   trainer [KONSTRUIERT: Athlet+Athletin im fremden Verein]|cycle_bleeding_items|sichtbar=0|fremd=0|moeglich=0
+Q3   trainer [KONSTRUIERT: Athlet+Athletin im fremden Verein]|cycle_custom_symptoms|sichtbar=0|fremd=0|moeglich=0
+Q3   trainer [KONSTRUIERT: Athlet+Athletin im fremden Verein]|cycle_settings|sichtbar=0|fremd=0|moeglich=1
+Q3   trainer [KONSTRUIERT: Athlet+Athletin im fremden Verein]|akte_access_log|sichtbar=0|fremd=0|moeglich=0
+Q3   trainer [KONSTRUIERT: Athlet+Athletin im fremden Verein]|cycle_access_grants|sichtbar=0|fremd=0|moeglich=0
+Q3   trainer [KONSTRUIERT: Athlet+Athletin im fremden Verein]|cycle_access_log|sichtbar=0|fremd=0|moeglich=3
+Q3   trainer [KONSTRUIERT: Athlet+Athletin im fremden Verein]|diagnostics|sichtbar=75|fremd=0|moeglich=10
+Q3   trainer [KONSTRUIERT: Athlet+Athletin im fremden Verein]|cmj_tests|sichtbar=135|fremd=0|moeglich=18
+Q3   trainer [KONSTRUIERT: Athlet+Athletin im fremden Verein]|submax_hr_tests|sichtbar=75|fremd=0|moeglich=10
+Q3   trainer [KONSTRUIERT: Athlet+Athletin im fremden Verein]|training_sessions|sichtbar=200|fremd=0|moeglich=28
+Q3   trainer [KONSTRUIERT: Athlet+Athletin im fremden Verein]|daily_loads|sichtbar=74|fremd=0|moeglich=9
+Q3   trainer [KONSTRUIERT: Athlet+Athletin im fremden Verein]|load_entries|sichtbar=0|fremd=0|moeglich=0
+Q3   trainer [KONSTRUIERT: Athlet+Athletin im fremden Verein]|training_starts|sichtbar=0|fremd=0|moeglich=0
+Q3   athletiktrainer KONTROLLE [KONSTRUIERT: vor dem Wechsel]|wellness_entries|sichtbar=395|fremd=21|moeglich=122
+Q3   athletiktrainer KONTROLLE [KONSTRUIERT: vor dem Wechsel]|hrv_entries|sichtbar=404|fremd=25|moeglich=50
+Q3   athletiktrainer KONTROLLE [KONSTRUIERT: vor dem Wechsel]|injuries|sichtbar=9|fremd=1|moeglich=1
+Q3   athletiktrainer KONTROLLE [KONSTRUIERT: vor dem Wechsel]|injury_events|sichtbar=3|fremd=1|moeglich=1
+Q3   athletiktrainer KONTROLLE [KONSTRUIERT: vor dem Wechsel]|injury_history|sichtbar=7|fremd=1|moeglich=1
+Q3   athletiktrainer KONTROLLE [KONSTRUIERT: vor dem Wechsel]|injury_notes|sichtbar=15|fremd=3|moeglich=3
+Q3   athletiktrainer KONTROLLE [KONSTRUIERT: vor dem Wechsel]|injury_phases|sichtbar=35|fremd=2|moeglich=2
+Q3   athletiktrainer KONTROLLE [KONSTRUIERT: vor dem Wechsel]|injury_todos|sichtbar=0|fremd=0|moeglich=0
+Q3   athletiktrainer KONTROLLE [KONSTRUIERT: vor dem Wechsel]|pain_reports|sichtbar=80|fremd=39|moeglich=39
+Q3   athletiktrainer KONTROLLE [KONSTRUIERT: vor dem Wechsel]|anamnesis_records|sichtbar=6|fremd=2|moeglich=2
+Q3   athletiktrainer KONTROLLE [KONSTRUIERT: vor dem Wechsel]|physio_sessions|sichtbar=92|fremd=12|moeglich=12
+Q3   athletiktrainer KONTROLLE [KONSTRUIERT: vor dem Wechsel]|physio_recommendations|sichtbar=6|fremd=2|moeglich=2
+Q3   athletiktrainer KONTROLLE [KONSTRUIERT: vor dem Wechsel]|physio_appointments|sichtbar=0|fremd=0|moeglich=0
+Q3   athletiktrainer KONTROLLE [KONSTRUIERT: vor dem Wechsel]|rehab_goals|sichtbar=0|fremd=0|moeglich=0
+Q3   athletiktrainer KONTROLLE [KONSTRUIERT: vor dem Wechsel]|rehab_plan_items|sichtbar=9|fremd=3|moeglich=3
+Q3   athletiktrainer KONTROLLE [KONSTRUIERT: vor dem Wechsel]|rehab_plan_checks|sichtbar=0|fremd=0|moeglich=0
+Q3   athletiktrainer KONTROLLE [KONSTRUIERT: vor dem Wechsel]|rehab_test_results|sichtbar=6|fremd=2|moeglich=2
+Q3   athletiktrainer KONTROLLE [KONSTRUIERT: vor dem Wechsel]|cycle_checkins|sichtbar=0|fremd=0|moeglich=41
+Q3   athletiktrainer KONTROLLE [KONSTRUIERT: vor dem Wechsel]|cycle_checkin_symptoms|sichtbar=0|fremd=0|moeglich=69
+Q3   athletiktrainer KONTROLLE [KONSTRUIERT: vor dem Wechsel]|cycle_bleeding_items|sichtbar=0|fremd=0|moeglich=0
+Q3   athletiktrainer KONTROLLE [KONSTRUIERT: vor dem Wechsel]|cycle_custom_symptoms|sichtbar=0|fremd=0|moeglich=0
+Q3   athletiktrainer KONTROLLE [KONSTRUIERT: vor dem Wechsel]|cycle_settings|sichtbar=0|fremd=0|moeglich=1
+Q3   athletiktrainer KONTROLLE [KONSTRUIERT: vor dem Wechsel]|akte_access_log|sichtbar=0|fremd=0|moeglich=0
+Q3   athletiktrainer KONTROLLE [KONSTRUIERT: vor dem Wechsel]|cycle_access_grants|sichtbar=0|fremd=0|moeglich=0
+Q3   athletiktrainer KONTROLLE [KONSTRUIERT: vor dem Wechsel]|cycle_access_log|sichtbar=0|fremd=0|moeglich=3
+Q3   athletiktrainer KONTROLLE [KONSTRUIERT: vor dem Wechsel]|diagnostics|sichtbar=80|fremd=5|moeglich=10
+Q3   athletiktrainer KONTROLLE [KONSTRUIERT: vor dem Wechsel]|cmj_tests|sichtbar=144|fremd=9|moeglich=18
+Q3   athletiktrainer KONTROLLE [KONSTRUIERT: vor dem Wechsel]|submax_hr_tests|sichtbar=80|fremd=5|moeglich=10
+Q3   athletiktrainer KONTROLLE [KONSTRUIERT: vor dem Wechsel]|training_sessions|sichtbar=214|fremd=14|moeglich=28
+Q3   athletiktrainer KONTROLLE [KONSTRUIERT: vor dem Wechsel]|daily_loads|sichtbar=77|fremd=3|moeglich=9
+Q3   athletiktrainer KONTROLLE [KONSTRUIERT: vor dem Wechsel]|load_entries|sichtbar=0|fremd=0|moeglich=0
+Q3   athletiktrainer KONTROLLE [KONSTRUIERT: vor dem Wechsel]|training_starts|sichtbar=0|fremd=0|moeglich=0
+Q3.K athletiktrainer: sieht vor dem Wechsel 150 Zeilen der beiden
+Q3   athletiktrainer [KONSTRUIERT: Athlet+Athletin im fremden Verein]|wellness_entries|sichtbar=374|fremd=0|moeglich=122
+Q3   athletiktrainer [KONSTRUIERT: Athlet+Athletin im fremden Verein]|hrv_entries|sichtbar=379|fremd=0|moeglich=50
+Q3   athletiktrainer [KONSTRUIERT: Athlet+Athletin im fremden Verein]|injuries|sichtbar=8|fremd=0|moeglich=1
+Q3   athletiktrainer [KONSTRUIERT: Athlet+Athletin im fremden Verein]|injury_events|sichtbar=2|fremd=0|moeglich=1
+Q3   athletiktrainer [KONSTRUIERT: Athlet+Athletin im fremden Verein]|injury_history|sichtbar=6|fremd=0|moeglich=1
+Q3   athletiktrainer [KONSTRUIERT: Athlet+Athletin im fremden Verein]|injury_notes|sichtbar=12|fremd=0|moeglich=3
+Q3   athletiktrainer [KONSTRUIERT: Athlet+Athletin im fremden Verein]|injury_phases|sichtbar=33|fremd=0|moeglich=2
+Q3   athletiktrainer [KONSTRUIERT: Athlet+Athletin im fremden Verein]|injury_todos|sichtbar=0|fremd=0|moeglich=0
+Q3   athletiktrainer [KONSTRUIERT: Athlet+Athletin im fremden Verein]|pain_reports|sichtbar=41|fremd=0|moeglich=39
+Q3   athletiktrainer [KONSTRUIERT: Athlet+Athletin im fremden Verein]|anamnesis_records|sichtbar=4|fremd=0|moeglich=2
+Q3   athletiktrainer [KONSTRUIERT: Athlet+Athletin im fremden Verein]|physio_sessions|sichtbar=80|fremd=0|moeglich=12
+Q3   athletiktrainer [KONSTRUIERT: Athlet+Athletin im fremden Verein]|physio_recommendations|sichtbar=4|fremd=0|moeglich=2
+Q3   athletiktrainer [KONSTRUIERT: Athlet+Athletin im fremden Verein]|physio_appointments|sichtbar=0|fremd=0|moeglich=0
+Q3   athletiktrainer [KONSTRUIERT: Athlet+Athletin im fremden Verein]|rehab_goals|sichtbar=0|fremd=0|moeglich=0
+Q3   athletiktrainer [KONSTRUIERT: Athlet+Athletin im fremden Verein]|rehab_plan_items|sichtbar=6|fremd=0|moeglich=3
+Q3   athletiktrainer [KONSTRUIERT: Athlet+Athletin im fremden Verein]|rehab_plan_checks|sichtbar=0|fremd=0|moeglich=0
+Q3   athletiktrainer [KONSTRUIERT: Athlet+Athletin im fremden Verein]|rehab_test_results|sichtbar=4|fremd=0|moeglich=2
+Q3   athletiktrainer [KONSTRUIERT: Athlet+Athletin im fremden Verein]|cycle_checkins|sichtbar=0|fremd=0|moeglich=41
+Q3   athletiktrainer [KONSTRUIERT: Athlet+Athletin im fremden Verein]|cycle_checkin_symptoms|sichtbar=0|fremd=0|moeglich=69
+Q3   athletiktrainer [KONSTRUIERT: Athlet+Athletin im fremden Verein]|cycle_bleeding_items|sichtbar=0|fremd=0|moeglich=0
+Q3   athletiktrainer [KONSTRUIERT: Athlet+Athletin im fremden Verein]|cycle_custom_symptoms|sichtbar=0|fremd=0|moeglich=0
+Q3   athletiktrainer [KONSTRUIERT: Athlet+Athletin im fremden Verein]|cycle_settings|sichtbar=0|fremd=0|moeglich=1
+Q3   athletiktrainer [KONSTRUIERT: Athlet+Athletin im fremden Verein]|akte_access_log|sichtbar=0|fremd=0|moeglich=0
+Q3   athletiktrainer [KONSTRUIERT: Athlet+Athletin im fremden Verein]|cycle_access_grants|sichtbar=0|fremd=0|moeglich=0
+Q3   athletiktrainer [KONSTRUIERT: Athlet+Athletin im fremden Verein]|cycle_access_log|sichtbar=0|fremd=0|moeglich=3
+Q3   athletiktrainer [KONSTRUIERT: Athlet+Athletin im fremden Verein]|diagnostics|sichtbar=75|fremd=0|moeglich=10
+Q3   athletiktrainer [KONSTRUIERT: Athlet+Athletin im fremden Verein]|cmj_tests|sichtbar=135|fremd=0|moeglich=18
+Q3   athletiktrainer [KONSTRUIERT: Athlet+Athletin im fremden Verein]|submax_hr_tests|sichtbar=75|fremd=0|moeglich=10
+Q3   athletiktrainer [KONSTRUIERT: Athlet+Athletin im fremden Verein]|training_sessions|sichtbar=200|fremd=0|moeglich=28
+Q3   athletiktrainer [KONSTRUIERT: Athlet+Athletin im fremden Verein]|daily_loads|sichtbar=74|fremd=0|moeglich=9
+Q3   athletiktrainer [KONSTRUIERT: Athlet+Athletin im fremden Verein]|load_entries|sichtbar=0|fremd=0|moeglich=0
+Q3   athletiktrainer [KONSTRUIERT: Athlet+Athletin im fremden Verein]|training_starts|sichtbar=0|fremd=0|moeglich=0
+Q3   physio KONTROLLE [KONSTRUIERT: vor dem Wechsel]|wellness_entries|sichtbar=395|fremd=21|moeglich=122
+Q3   physio KONTROLLE [KONSTRUIERT: vor dem Wechsel]|hrv_entries|sichtbar=404|fremd=25|moeglich=50
+Q3   physio KONTROLLE [KONSTRUIERT: vor dem Wechsel]|injuries|sichtbar=9|fremd=1|moeglich=1
+Q3   physio KONTROLLE [KONSTRUIERT: vor dem Wechsel]|injury_events|sichtbar=3|fremd=1|moeglich=1
+Q3   physio KONTROLLE [KONSTRUIERT: vor dem Wechsel]|injury_history|sichtbar=7|fremd=1|moeglich=1
+Q3   physio KONTROLLE [KONSTRUIERT: vor dem Wechsel]|injury_notes|sichtbar=15|fremd=3|moeglich=3
+Q3   physio KONTROLLE [KONSTRUIERT: vor dem Wechsel]|injury_phases|sichtbar=35|fremd=2|moeglich=2
+Q3   physio KONTROLLE [KONSTRUIERT: vor dem Wechsel]|injury_todos|sichtbar=0|fremd=0|moeglich=0
+Q3   physio KONTROLLE [KONSTRUIERT: vor dem Wechsel]|pain_reports|sichtbar=80|fremd=39|moeglich=39
+Q3   physio KONTROLLE [KONSTRUIERT: vor dem Wechsel]|anamnesis_records|sichtbar=6|fremd=2|moeglich=2
+Q3   physio KONTROLLE [KONSTRUIERT: vor dem Wechsel]|physio_sessions|sichtbar=92|fremd=12|moeglich=12
+Q3   physio KONTROLLE [KONSTRUIERT: vor dem Wechsel]|physio_recommendations|sichtbar=6|fremd=2|moeglich=2
+Q3   physio KONTROLLE [KONSTRUIERT: vor dem Wechsel]|physio_appointments|sichtbar=0|fremd=0|moeglich=0
+Q3   physio KONTROLLE [KONSTRUIERT: vor dem Wechsel]|rehab_goals|sichtbar=0|fremd=0|moeglich=0
+Q3   physio KONTROLLE [KONSTRUIERT: vor dem Wechsel]|rehab_plan_items|sichtbar=9|fremd=3|moeglich=3
+Q3   physio KONTROLLE [KONSTRUIERT: vor dem Wechsel]|rehab_plan_checks|sichtbar=0|fremd=0|moeglich=0
+Q3   physio KONTROLLE [KONSTRUIERT: vor dem Wechsel]|rehab_test_results|sichtbar=6|fremd=2|moeglich=2
+Q3   physio KONTROLLE [KONSTRUIERT: vor dem Wechsel]|cycle_checkins|sichtbar=0|fremd=0|moeglich=41
+Q3   physio KONTROLLE [KONSTRUIERT: vor dem Wechsel]|cycle_checkin_symptoms|sichtbar=0|fremd=0|moeglich=69
+Q3   physio KONTROLLE [KONSTRUIERT: vor dem Wechsel]|cycle_bleeding_items|sichtbar=0|fremd=0|moeglich=0
+Q3   physio KONTROLLE [KONSTRUIERT: vor dem Wechsel]|cycle_custom_symptoms|sichtbar=0|fremd=0|moeglich=0
+Q3   physio KONTROLLE [KONSTRUIERT: vor dem Wechsel]|cycle_settings|sichtbar=0|fremd=0|moeglich=1
+Q3   physio KONTROLLE [KONSTRUIERT: vor dem Wechsel]|akte_access_log|sichtbar=0|fremd=0|moeglich=0
+Q3   physio KONTROLLE [KONSTRUIERT: vor dem Wechsel]|cycle_access_grants|sichtbar=0|fremd=0|moeglich=3
+Q3   physio KONTROLLE [KONSTRUIERT: vor dem Wechsel]|cycle_access_log|sichtbar=0|fremd=0|moeglich=0
+Q3   physio KONTROLLE [KONSTRUIERT: vor dem Wechsel]|diagnostics|sichtbar=80|fremd=5|moeglich=10
+Q3   physio KONTROLLE [KONSTRUIERT: vor dem Wechsel]|cmj_tests|sichtbar=144|fremd=9|moeglich=18
+Q3   physio KONTROLLE [KONSTRUIERT: vor dem Wechsel]|submax_hr_tests|sichtbar=80|fremd=5|moeglich=10
+Q3   physio KONTROLLE [KONSTRUIERT: vor dem Wechsel]|training_sessions|sichtbar=214|fremd=14|moeglich=28
+Q3   physio KONTROLLE [KONSTRUIERT: vor dem Wechsel]|daily_loads|sichtbar=77|fremd=3|moeglich=9
+Q3   physio KONTROLLE [KONSTRUIERT: vor dem Wechsel]|load_entries|sichtbar=0|fremd=0|moeglich=0
+Q3   physio KONTROLLE [KONSTRUIERT: vor dem Wechsel]|training_starts|sichtbar=0|fremd=0|moeglich=0
+Q3.K physio: sieht vor dem Wechsel 150 Zeilen der beiden
+Q3   physio [KONSTRUIERT: Athlet+Athletin im fremden Verein]|wellness_entries|sichtbar=374|fremd=0|moeglich=122
+Q3   physio [KONSTRUIERT: Athlet+Athletin im fremden Verein]|hrv_entries|sichtbar=379|fremd=0|moeglich=50
+Q3   physio [KONSTRUIERT: Athlet+Athletin im fremden Verein]|injuries|sichtbar=8|fremd=0|moeglich=1
+Q3   physio [KONSTRUIERT: Athlet+Athletin im fremden Verein]|injury_events|sichtbar=2|fremd=0|moeglich=1
+Q3   physio [KONSTRUIERT: Athlet+Athletin im fremden Verein]|injury_history|sichtbar=6|fremd=0|moeglich=1
+Q3   physio [KONSTRUIERT: Athlet+Athletin im fremden Verein]|injury_notes|sichtbar=12|fremd=0|moeglich=3
+Q3   physio [KONSTRUIERT: Athlet+Athletin im fremden Verein]|injury_phases|sichtbar=33|fremd=0|moeglich=2
+Q3   physio [KONSTRUIERT: Athlet+Athletin im fremden Verein]|injury_todos|sichtbar=0|fremd=0|moeglich=0
+Q3   physio [KONSTRUIERT: Athlet+Athletin im fremden Verein]|pain_reports|sichtbar=41|fremd=0|moeglich=39
+Q3   physio [KONSTRUIERT: Athlet+Athletin im fremden Verein]|anamnesis_records|sichtbar=4|fremd=0|moeglich=2
+Q3   physio [KONSTRUIERT: Athlet+Athletin im fremden Verein]|physio_sessions|sichtbar=80|fremd=0|moeglich=12
+Q3   physio [KONSTRUIERT: Athlet+Athletin im fremden Verein]|physio_recommendations|sichtbar=4|fremd=0|moeglich=2
+Q3   physio [KONSTRUIERT: Athlet+Athletin im fremden Verein]|physio_appointments|sichtbar=0|fremd=0|moeglich=0
+Q3   physio [KONSTRUIERT: Athlet+Athletin im fremden Verein]|rehab_goals|sichtbar=0|fremd=0|moeglich=0
+Q3   physio [KONSTRUIERT: Athlet+Athletin im fremden Verein]|rehab_plan_items|sichtbar=6|fremd=0|moeglich=3
+Q3   physio [KONSTRUIERT: Athlet+Athletin im fremden Verein]|rehab_plan_checks|sichtbar=0|fremd=0|moeglich=0
+Q3   physio [KONSTRUIERT: Athlet+Athletin im fremden Verein]|rehab_test_results|sichtbar=4|fremd=0|moeglich=2
+Q3   physio [KONSTRUIERT: Athlet+Athletin im fremden Verein]|cycle_checkins|sichtbar=0|fremd=0|moeglich=41
+Q3   physio [KONSTRUIERT: Athlet+Athletin im fremden Verein]|cycle_checkin_symptoms|sichtbar=0|fremd=0|moeglich=69
+Q3   physio [KONSTRUIERT: Athlet+Athletin im fremden Verein]|cycle_bleeding_items|sichtbar=0|fremd=0|moeglich=0
+Q3   physio [KONSTRUIERT: Athlet+Athletin im fremden Verein]|cycle_custom_symptoms|sichtbar=0|fremd=0|moeglich=0
+Q3   physio [KONSTRUIERT: Athlet+Athletin im fremden Verein]|cycle_settings|sichtbar=0|fremd=0|moeglich=1
+Q3   physio [KONSTRUIERT: Athlet+Athletin im fremden Verein]|akte_access_log|sichtbar=0|fremd=0|moeglich=0
+Q3   physio [KONSTRUIERT: Athlet+Athletin im fremden Verein]|cycle_access_grants|sichtbar=0|fremd=0|moeglich=0
+Q3   physio [KONSTRUIERT: Athlet+Athletin im fremden Verein]|cycle_access_log|sichtbar=0|fremd=0|moeglich=3
+Q3   physio [KONSTRUIERT: Athlet+Athletin im fremden Verein]|diagnostics|sichtbar=75|fremd=0|moeglich=10
+Q3   physio [KONSTRUIERT: Athlet+Athletin im fremden Verein]|cmj_tests|sichtbar=135|fremd=0|moeglich=18
+Q3   physio [KONSTRUIERT: Athlet+Athletin im fremden Verein]|submax_hr_tests|sichtbar=75|fremd=0|moeglich=10
+Q3   physio [KONSTRUIERT: Athlet+Athletin im fremden Verein]|training_sessions|sichtbar=200|fremd=0|moeglich=28
+Q3   physio [KONSTRUIERT: Athlet+Athletin im fremden Verein]|daily_loads|sichtbar=74|fremd=0|moeglich=9
+Q3   physio [KONSTRUIERT: Athlet+Athletin im fremden Verein]|load_entries|sichtbar=0|fremd=0|moeglich=0
+Q3   physio [KONSTRUIERT: Athlet+Athletin im fremden Verein]|training_starts|sichtbar=0|fremd=0|moeglich=0
+Q3   admin KONTROLLE [KONSTRUIERT: vor dem Wechsel]|wellness_entries|sichtbar=3004|fremd=122|moeglich=122
+Q3   admin KONTROLLE [KONSTRUIERT: vor dem Wechsel]|hrv_entries|sichtbar=2027|fremd=50|moeglich=50
+Q3   admin KONTROLLE [KONSTRUIERT: vor dem Wechsel]|injuries|sichtbar=11|fremd=1|moeglich=1
+Q3   admin KONTROLLE [KONSTRUIERT: vor dem Wechsel]|injury_events|sichtbar=12|fremd=1|moeglich=1
+Q3   admin KONTROLLE [KONSTRUIERT: vor dem Wechsel]|injury_history|sichtbar=29|fremd=1|moeglich=1
+Q3   admin KONTROLLE [KONSTRUIERT: vor dem Wechsel]|injury_notes|sichtbar=21|fremd=3|moeglich=3
+Q3   admin KONTROLLE [KONSTRUIERT: vor dem Wechsel]|injury_phases|sichtbar=39|fremd=2|moeglich=2
+Q3   admin KONTROLLE [KONSTRUIERT: vor dem Wechsel]|injury_todos|sichtbar=0|fremd=0|moeglich=0
+Q3   admin KONTROLLE [KONSTRUIERT: vor dem Wechsel]|pain_reports|sichtbar=149|fremd=39|moeglich=39
+Q3   admin KONTROLLE [KONSTRUIERT: vor dem Wechsel]|anamnesis_records|sichtbar=10|fremd=2|moeglich=2
+Q3   admin KONTROLLE [KONSTRUIERT: vor dem Wechsel]|physio_sessions|sichtbar=113|fremd=12|moeglich=12
+Q3   admin KONTROLLE [KONSTRUIERT: vor dem Wechsel]|physio_recommendations|sichtbar=10|fremd=2|moeglich=2
+Q3   admin KONTROLLE [KONSTRUIERT: vor dem Wechsel]|physio_appointments|sichtbar=0|fremd=0|moeglich=0
+Q3   admin KONTROLLE [KONSTRUIERT: vor dem Wechsel]|rehab_goals|sichtbar=0|fremd=0|moeglich=0
+Q3   admin KONTROLLE [KONSTRUIERT: vor dem Wechsel]|rehab_plan_items|sichtbar=15|fremd=3|moeglich=3
+Q3   admin KONTROLLE [KONSTRUIERT: vor dem Wechsel]|rehab_plan_checks|sichtbar=0|fremd=0|moeglich=0
+Q3   admin KONTROLLE [KONSTRUIERT: vor dem Wechsel]|rehab_test_results|sichtbar=8|fremd=2|moeglich=2
+Q3   admin KONTROLLE [KONSTRUIERT: vor dem Wechsel]|cycle_checkins|sichtbar=0|fremd=0|moeglich=41
+Q3   admin KONTROLLE [KONSTRUIERT: vor dem Wechsel]|cycle_checkin_symptoms|sichtbar=0|fremd=0|moeglich=69
+Q3   admin KONTROLLE [KONSTRUIERT: vor dem Wechsel]|cycle_bleeding_items|sichtbar=0|fremd=0|moeglich=0
+Q3   admin KONTROLLE [KONSTRUIERT: vor dem Wechsel]|cycle_custom_symptoms|sichtbar=0|fremd=0|moeglich=0
+Q3   admin KONTROLLE [KONSTRUIERT: vor dem Wechsel]|cycle_settings|sichtbar=0|fremd=0|moeglich=1
+Q3   admin KONTROLLE [KONSTRUIERT: vor dem Wechsel]|akte_access_log|sichtbar=0|fremd=0|moeglich=0
+Q3   admin KONTROLLE [KONSTRUIERT: vor dem Wechsel]|cycle_access_grants|sichtbar=0|fremd=0|moeglich=3
+Q3   admin KONTROLLE [KONSTRUIERT: vor dem Wechsel]|cycle_access_log|sichtbar=0|fremd=0|moeglich=0
+Q3   admin KONTROLLE [KONSTRUIERT: vor dem Wechsel]|diagnostics|sichtbar=410|fremd=10|moeglich=10
+Q3   admin KONTROLLE [KONSTRUIERT: vor dem Wechsel]|cmj_tests|sichtbar=738|fremd=18|moeglich=18
+Q3   admin KONTROLLE [KONSTRUIERT: vor dem Wechsel]|submax_hr_tests|sichtbar=410|fremd=10|moeglich=10
+Q3   admin KONTROLLE [KONSTRUIERT: vor dem Wechsel]|training_sessions|sichtbar=1080|fremd=28|moeglich=28
+Q3   admin KONTROLLE [KONSTRUIERT: vor dem Wechsel]|daily_loads|sichtbar=439|fremd=9|moeglich=9
+Q3   admin KONTROLLE [KONSTRUIERT: vor dem Wechsel]|load_entries|sichtbar=3456|fremd=0|moeglich=0
+Q3   admin KONTROLLE [KONSTRUIERT: vor dem Wechsel]|training_starts|sichtbar=0|fremd=0|moeglich=0
+Q3.K admin: sieht vor dem Wechsel 315 Zeilen der beiden
+Q3   admin [KONSTRUIERT: Athlet+Athletin im fremden Verein]|wellness_entries|sichtbar=3004|fremd=122|moeglich=122
+Q3   admin [KONSTRUIERT: Athlet+Athletin im fremden Verein]|hrv_entries|sichtbar=2027|fremd=50|moeglich=50
+Q3   admin [KONSTRUIERT: Athlet+Athletin im fremden Verein]|injuries|sichtbar=11|fremd=1|moeglich=1
+Q3   admin [KONSTRUIERT: Athlet+Athletin im fremden Verein]|injury_events|sichtbar=12|fremd=1|moeglich=1
+Q3   admin [KONSTRUIERT: Athlet+Athletin im fremden Verein]|injury_history|sichtbar=29|fremd=1|moeglich=1
+Q3   admin [KONSTRUIERT: Athlet+Athletin im fremden Verein]|injury_notes|sichtbar=21|fremd=3|moeglich=3
+Q3   admin [KONSTRUIERT: Athlet+Athletin im fremden Verein]|injury_phases|sichtbar=39|fremd=2|moeglich=2
+Q3   admin [KONSTRUIERT: Athlet+Athletin im fremden Verein]|injury_todos|sichtbar=0|fremd=0|moeglich=0
+Q3   admin [KONSTRUIERT: Athlet+Athletin im fremden Verein]|pain_reports|sichtbar=149|fremd=39|moeglich=39
+Q3   admin [KONSTRUIERT: Athlet+Athletin im fremden Verein]|anamnesis_records|sichtbar=10|fremd=2|moeglich=2
+Q3   admin [KONSTRUIERT: Athlet+Athletin im fremden Verein]|physio_sessions|sichtbar=113|fremd=12|moeglich=12
+Q3   admin [KONSTRUIERT: Athlet+Athletin im fremden Verein]|physio_recommendations|sichtbar=10|fremd=2|moeglich=2
+Q3   admin [KONSTRUIERT: Athlet+Athletin im fremden Verein]|physio_appointments|sichtbar=0|fremd=0|moeglich=0
+Q3   admin [KONSTRUIERT: Athlet+Athletin im fremden Verein]|rehab_goals|sichtbar=0|fremd=0|moeglich=0
+Q3   admin [KONSTRUIERT: Athlet+Athletin im fremden Verein]|rehab_plan_items|sichtbar=15|fremd=3|moeglich=3
+Q3   admin [KONSTRUIERT: Athlet+Athletin im fremden Verein]|rehab_plan_checks|sichtbar=0|fremd=0|moeglich=0
+Q3   admin [KONSTRUIERT: Athlet+Athletin im fremden Verein]|rehab_test_results|sichtbar=8|fremd=2|moeglich=2
+Q3   admin [KONSTRUIERT: Athlet+Athletin im fremden Verein]|cycle_checkins|sichtbar=0|fremd=0|moeglich=41
+Q3   admin [KONSTRUIERT: Athlet+Athletin im fremden Verein]|cycle_checkin_symptoms|sichtbar=0|fremd=0|moeglich=69
+Q3   admin [KONSTRUIERT: Athlet+Athletin im fremden Verein]|cycle_bleeding_items|sichtbar=0|fremd=0|moeglich=0
+Q3   admin [KONSTRUIERT: Athlet+Athletin im fremden Verein]|cycle_custom_symptoms|sichtbar=0|fremd=0|moeglich=0
+Q3   admin [KONSTRUIERT: Athlet+Athletin im fremden Verein]|cycle_settings|sichtbar=0|fremd=0|moeglich=1
+Q3   admin [KONSTRUIERT: Athlet+Athletin im fremden Verein]|akte_access_log|sichtbar=0|fremd=0|moeglich=0
+Q3   admin [KONSTRUIERT: Athlet+Athletin im fremden Verein]|cycle_access_grants|sichtbar=0|fremd=0|moeglich=0
+Q3   admin [KONSTRUIERT: Athlet+Athletin im fremden Verein]|cycle_access_log|sichtbar=0|fremd=0|moeglich=3
+Q3   admin [KONSTRUIERT: Athlet+Athletin im fremden Verein]|diagnostics|sichtbar=410|fremd=10|moeglich=10
+Q3   admin [KONSTRUIERT: Athlet+Athletin im fremden Verein]|cmj_tests|sichtbar=738|fremd=18|moeglich=18
+Q3   admin [KONSTRUIERT: Athlet+Athletin im fremden Verein]|submax_hr_tests|sichtbar=410|fremd=10|moeglich=10
+Q3   admin [KONSTRUIERT: Athlet+Athletin im fremden Verein]|training_sessions|sichtbar=1080|fremd=28|moeglich=28
+Q3   admin [KONSTRUIERT: Athlet+Athletin im fremden Verein]|daily_loads|sichtbar=439|fremd=9|moeglich=9
+Q3   admin [KONSTRUIERT: Athlet+Athletin im fremden Verein]|load_entries|sichtbar=3456|fremd=0|moeglich=0
+Q3   admin [KONSTRUIERT: Athlet+Athletin im fremden Verein]|training_starts|sichtbar=0|fremd=0|moeglich=0
+Q3   SELBSTPROBE anon, RLS aus auf wellness_entries [KONSTRUIERT]|wellness_entries|sichtbar=3004|fremd=3004|moeglich=3004
+Q3   SELBSTPROBE anon, RLS aus auf wellness_entries [KONSTRUIERT]|hrv_entries|verweigert|moeglich=2027
+Q3   SELBSTPROBE anon, RLS aus auf wellness_entries [KONSTRUIERT]|injuries|verweigert|moeglich=11
+Q3   SELBSTPROBE anon, RLS aus auf wellness_entries [KONSTRUIERT]|injury_events|verweigert|moeglich=12
+Q3   SELBSTPROBE anon, RLS aus auf wellness_entries [KONSTRUIERT]|injury_history|verweigert|moeglich=29
+Q3   SELBSTPROBE anon, RLS aus auf wellness_entries [KONSTRUIERT]|injury_notes|verweigert|moeglich=21
+Q3   SELBSTPROBE anon, RLS aus auf wellness_entries [KONSTRUIERT]|injury_phases|verweigert|moeglich=39
+Q3   SELBSTPROBE anon, RLS aus auf wellness_entries [KONSTRUIERT]|injury_todos|verweigert|moeglich=0
+Q3   SELBSTPROBE anon, RLS aus auf wellness_entries [KONSTRUIERT]|pain_reports|verweigert|moeglich=149
+Q3   SELBSTPROBE anon, RLS aus auf wellness_entries [KONSTRUIERT]|anamnesis_records|verweigert|moeglich=10
+Q3   SELBSTPROBE anon, RLS aus auf wellness_entries [KONSTRUIERT]|physio_sessions|verweigert|moeglich=113
+Q3   SELBSTPROBE anon, RLS aus auf wellness_entries [KONSTRUIERT]|physio_recommendations|verweigert|moeglich=10
+Q3   SELBSTPROBE anon, RLS aus auf wellness_entries [KONSTRUIERT]|physio_appointments|verweigert|moeglich=0
+Q3   SELBSTPROBE anon, RLS aus auf wellness_entries [KONSTRUIERT]|rehab_goals|verweigert|moeglich=0
+Q3   SELBSTPROBE anon, RLS aus auf wellness_entries [KONSTRUIERT]|rehab_plan_items|verweigert|moeglich=15
+Q3   SELBSTPROBE anon, RLS aus auf wellness_entries [KONSTRUIERT]|rehab_plan_checks|verweigert|moeglich=0
+Q3   SELBSTPROBE anon, RLS aus auf wellness_entries [KONSTRUIERT]|rehab_test_results|verweigert|moeglich=8
+Q3   SELBSTPROBE anon, RLS aus auf wellness_entries [KONSTRUIERT]|cycle_checkins|verweigert|moeglich=306
+Q3   SELBSTPROBE anon, RLS aus auf wellness_entries [KONSTRUIERT]|cycle_checkin_symptoms|verweigert|moeglich=331
+Q3   SELBSTPROBE anon, RLS aus auf wellness_entries [KONSTRUIERT]|cycle_bleeding_items|verweigert|moeglich=0
+Q3   SELBSTPROBE anon, RLS aus auf wellness_entries [KONSTRUIERT]|cycle_custom_symptoms|verweigert|moeglich=1
+Q3   SELBSTPROBE anon, RLS aus auf wellness_entries [KONSTRUIERT]|cycle_settings|verweigert|moeglich=14
+Q3   SELBSTPROBE anon, RLS aus auf wellness_entries [KONSTRUIERT]|akte_access_log|verweigert|moeglich=0
+Q3   SELBSTPROBE anon, RLS aus auf wellness_entries [KONSTRUIERT]|cycle_access_grants|verweigert|moeglich=7
+Q3   SELBSTPROBE anon, RLS aus auf wellness_entries [KONSTRUIERT]|cycle_access_log|verweigert|moeglich=0
+Q3   SELBSTPROBE anon, RLS aus auf wellness_entries [KONSTRUIERT]|diagnostics|verweigert|moeglich=410
+Q3   SELBSTPROBE anon, RLS aus auf wellness_entries [KONSTRUIERT]|cmj_tests|verweigert|moeglich=738
+Q3   SELBSTPROBE anon, RLS aus auf wellness_entries [KONSTRUIERT]|submax_hr_tests|verweigert|moeglich=410
+Q3   SELBSTPROBE anon, RLS aus auf wellness_entries [KONSTRUIERT]|training_sessions|verweigert|moeglich=1080
+Q3   SELBSTPROBE anon, RLS aus auf wellness_entries [KONSTRUIERT]|daily_loads|verweigert|moeglich=439
+Q3   SELBSTPROBE anon, RLS aus auf wellness_entries [KONSTRUIERT]|load_entries|verweigert|moeglich=3456
+Q3   SELBSTPROBE anon, RLS aus auf wellness_entries [KONSTRUIERT]|training_starts|verweigert|moeglich=0
+Q3.S Selbstprobe ok: mit RLS aus sieht anon 3004 fremde Zeilen in wellness_entries.
+Q3   SELBSTPROBE anon, RLS aus auf injury_phases [KONSTRUIERT]|wellness_entries|verweigert|moeglich=3004
+Q3   SELBSTPROBE anon, RLS aus auf injury_phases [KONSTRUIERT]|hrv_entries|verweigert|moeglich=2027
+Q3   SELBSTPROBE anon, RLS aus auf injury_phases [KONSTRUIERT]|injuries|verweigert|moeglich=11
+Q3   SELBSTPROBE anon, RLS aus auf injury_phases [KONSTRUIERT]|injury_events|verweigert|moeglich=12
+Q3   SELBSTPROBE anon, RLS aus auf injury_phases [KONSTRUIERT]|injury_history|verweigert|moeglich=29
+Q3   SELBSTPROBE anon, RLS aus auf injury_phases [KONSTRUIERT]|injury_notes|verweigert|moeglich=21
+Q3   SELBSTPROBE anon, RLS aus auf injury_phases [KONSTRUIERT]|injury_phases|sichtbar=39|fremd=39|moeglich=39
+Q3   SELBSTPROBE anon, RLS aus auf injury_phases [KONSTRUIERT]|injury_todos|verweigert|moeglich=0
+Q3   SELBSTPROBE anon, RLS aus auf injury_phases [KONSTRUIERT]|pain_reports|verweigert|moeglich=149
+Q3   SELBSTPROBE anon, RLS aus auf injury_phases [KONSTRUIERT]|anamnesis_records|verweigert|moeglich=10
+Q3   SELBSTPROBE anon, RLS aus auf injury_phases [KONSTRUIERT]|physio_sessions|verweigert|moeglich=113
+Q3   SELBSTPROBE anon, RLS aus auf injury_phases [KONSTRUIERT]|physio_recommendations|verweigert|moeglich=10
+Q3   SELBSTPROBE anon, RLS aus auf injury_phases [KONSTRUIERT]|physio_appointments|verweigert|moeglich=0
+Q3   SELBSTPROBE anon, RLS aus auf injury_phases [KONSTRUIERT]|rehab_goals|verweigert|moeglich=0
+Q3   SELBSTPROBE anon, RLS aus auf injury_phases [KONSTRUIERT]|rehab_plan_items|verweigert|moeglich=15
+Q3   SELBSTPROBE anon, RLS aus auf injury_phases [KONSTRUIERT]|rehab_plan_checks|verweigert|moeglich=0
+Q3   SELBSTPROBE anon, RLS aus auf injury_phases [KONSTRUIERT]|rehab_test_results|verweigert|moeglich=8
+Q3   SELBSTPROBE anon, RLS aus auf injury_phases [KONSTRUIERT]|cycle_checkins|verweigert|moeglich=306
+Q3   SELBSTPROBE anon, RLS aus auf injury_phases [KONSTRUIERT]|cycle_checkin_symptoms|verweigert|moeglich=331
+Q3   SELBSTPROBE anon, RLS aus auf injury_phases [KONSTRUIERT]|cycle_bleeding_items|verweigert|moeglich=0
+Q3   SELBSTPROBE anon, RLS aus auf injury_phases [KONSTRUIERT]|cycle_custom_symptoms|verweigert|moeglich=1
+Q3   SELBSTPROBE anon, RLS aus auf injury_phases [KONSTRUIERT]|cycle_settings|verweigert|moeglich=14
+Q3   SELBSTPROBE anon, RLS aus auf injury_phases [KONSTRUIERT]|akte_access_log|verweigert|moeglich=0
+Q3   SELBSTPROBE anon, RLS aus auf injury_phases [KONSTRUIERT]|cycle_access_grants|verweigert|moeglich=7
+Q3   SELBSTPROBE anon, RLS aus auf injury_phases [KONSTRUIERT]|cycle_access_log|verweigert|moeglich=0
+Q3   SELBSTPROBE anon, RLS aus auf injury_phases [KONSTRUIERT]|diagnostics|verweigert|moeglich=410
+Q3   SELBSTPROBE anon, RLS aus auf injury_phases [KONSTRUIERT]|cmj_tests|verweigert|moeglich=738
+Q3   SELBSTPROBE anon, RLS aus auf injury_phases [KONSTRUIERT]|submax_hr_tests|verweigert|moeglich=410
+Q3   SELBSTPROBE anon, RLS aus auf injury_phases [KONSTRUIERT]|training_sessions|verweigert|moeglich=1080
+Q3   SELBSTPROBE anon, RLS aus auf injury_phases [KONSTRUIERT]|daily_loads|verweigert|moeglich=439
+Q3   SELBSTPROBE anon, RLS aus auf injury_phases [KONSTRUIERT]|load_entries|verweigert|moeglich=3456
+Q3   SELBSTPROBE anon, RLS aus auf injury_phases [KONSTRUIERT]|training_starts|verweigert|moeglich=0
+Q3.S Selbstprobe ok: mit RLS aus sieht anon 39 fremde Zeilen in injury_phases.
+Q4   akte_access_log (FOREIGN KEY (actor_id) REFERENCES profiles(id) DEFERRABLE INITIALLY DEFERRED) loeschen=NO ACTION
+Q4   anamnesis_records (FOREIGN KEY (filled_by) REFERENCES profiles(id)) loeschen=NO ACTION
+Q4   cycle_access_log (FOREIGN KEY (staff_id) REFERENCES profiles(id) DEFERRABLE INITIALLY DEFERRED) loeschen=NO ACTION
+Q4   injuries (FOREIGN KEY (created_by) REFERENCES profiles(id)) loeschen=NO ACTION
+Q4   injury_history (FOREIGN KEY (created_by) REFERENCES profiles(id)) loeschen=NO ACTION
+Q4   injury_notes (FOREIGN KEY (author_id) REFERENCES profiles(id) DEFERRABLE INITIALLY DEFERRED) loeschen=NO ACTION
+Q4   injury_notes (FOREIGN KEY (read_by) REFERENCES profiles(id)) loeschen=NO ACTION
+Q4   injury_phases (FOREIGN KEY (created_by) REFERENCES profiles(id)) loeschen=NO ACTION
+Q4   injury_todos (FOREIGN KEY (created_by) REFERENCES profiles(id)) loeschen=NO ACTION
+Q4   load_entries (FOREIGN KEY (created_by) REFERENCES profiles(id)) loeschen=NO ACTION
+Q4   match_days (FOREIGN KEY (created_by) REFERENCES profiles(id)) loeschen=NO ACTION
+Q4   monitoring_config (FOREIGN KEY (gps_einstellung_geaendert_von) REFERENCES profiles(id) ON DELETE SET NULL) loeschen=set null
+Q4   physio_appointments (FOREIGN KEY (booked_by) REFERENCES profiles(id)) loeschen=NO ACTION
+Q4   physio_appointments (FOREIGN KEY (cancelled_by) REFERENCES profiles(id)) loeschen=NO ACTION
+Q4   physio_appointments (FOREIGN KEY (physio_id) REFERENCES profiles(id) DEFERRABLE INITIALLY DEFERRED) loeschen=NO ACTION
+Q4   physio_recommendations (FOREIGN KEY (created_by) REFERENCES profiles(id)) loeschen=NO ACTION
+Q4   physio_sessions (FOREIGN KEY (created_by) REFERENCES profiles(id)) loeschen=NO ACTION
+Q4   rehab_goals (FOREIGN KEY (created_by) REFERENCES profiles(id)) loeschen=NO ACTION
+Q4   rehab_plan_items (FOREIGN KEY (created_by) REFERENCES profiles(id)) loeschen=NO ACTION
+Q4   rehab_test_results (FOREIGN KEY (created_by) REFERENCES profiles(id)) loeschen=NO ACTION
+Q4   report_notes (FOREIGN KEY (updated_by) REFERENCES profiles(id) ON DELETE SET NULL) loeschen=set null
+Q4   report_snapshots (FOREIGN KEY (created_by) REFERENCES profiles(id) ON DELETE SET NULL) loeschen=set null
+Q4   templates (FOREIGN KEY (owner_id) REFERENCES profiles(id) ON DELETE SET NULL) loeschen=set null
+Q4   topup_runs (FOREIGN KEY (completed_by) REFERENCES profiles(id)) loeschen=NO ACTION
+Q4   tracker_name_map (FOREIGN KEY (confirmed_by) REFERENCES profiles(id)) loeschen=NO ACTION
+Q4   tracker_profiles (FOREIGN KEY (confirmed_by) REFERENCES profiles(id)) loeschen=NO ACTION
+Q4   tracker_uploads (FOREIGN KEY (uploaded_by) REFERENCES profiles(id)) loeschen=NO ACTION
+Q4   training_blocks (FOREIGN KEY (created_by) REFERENCES profiles(id)) loeschen=NO ACTION
+Q4   vbg_consent_texts (FOREIGN KEY (created_by) REFERENCES profiles(id)) loeschen=NO ACTION
+Q4   vbg_consents (FOREIGN KEY (created_by) REFERENCES profiles(id)) loeschen=NO ACTION
+Q4   vbg_controller_settings (FOREIGN KEY (updated_by) REFERENCES profiles(id)) loeschen=NO ACTION
+Q4   vbg_export_log (FOREIGN KEY (actor_id) REFERENCES profiles(id) DEFERRABLE INITIALLY DEFERRED) loeschen=NO ACTION
+Q4.n 80 Fremdschluessel auf profiles insgesamt
+Q5   akte_access_log: keiner
+Q5   anamnesis_records: keiner
+Q5   cmj_tests: keiner
+Q5   cycle_access_grants: keiner
+Q5   cycle_access_log: keiner
+Q5   cycle_bleeding_items: keiner
+Q5   cycle_checkin_symptoms: keiner
+Q5   cycle_checkins: keiner
+Q5   cycle_custom_symptoms: keiner
+Q5   cycle_settings: keiner
+Q5   daily_loads: keiner
+Q5   diagnostics: keiner
+Q5   hrv_entries: keiner
+Q5   injuries: keiner
+Q5   injury_events: keiner
+Q5   injury_history: keiner
+Q5   injury_notes: keiner
+Q5   injury_phases: keiner
+Q5   injury_todos: keiner
+Q5   load_entries: keiner
+Q5   pain_reports: keiner
+Q5   physio_appointments: trg_physio_appt_fest
+Q5   physio_recommendations: keiner
+Q5   physio_sessions: keiner
+Q5   rehab_goals: keiner
+Q5   rehab_plan_checks: keiner
+Q5   rehab_plan_items: keiner
+Q5   rehab_test_results: keiner
+Q5   submax_hr_tests: keiner
+Q5   training_sessions: keiner
+Q5   training_starts: training_starts_tag
+Q5   wellness_entries: keiner
+Q0.3 nachher: staff_teams=10 clubs=1 teams=5 profiles_team=255b43c07bf8c37140a2bb620cea15cd grants=0274a25d99ba2f78229001940acdaeec rls=aecc2f4045c9525d8805c041bcbb898c
+Q0.4 Fingerabdruck gleich – alle Konstruktionen zurueckgerollt.
