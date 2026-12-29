@@ -8,7 +8,7 @@ Plan: hg/implementation_plan/ath-6h2.md — Gerät meldet auch ohne Anmeldediens
 - backend 1: Abschnitt „Backend“ · dispatch ctx_3f9ca791ebe9 · worktree ath-6h2-geraet-abmelden → fertig, Regel und Test (91 Prüfungen), Aufrufer folgt mit frontend
 - frontend 1: Abschnitt „Frontend“ (Route, Anmeldeseite, Ablauf, Tests) · dispatch ctx_cbac1144af2f · worktree ath-6h2-geraet-abmelden → fertig, Commit 65cc036
 - critical 1 (Diff, 65cc036): dispatch ctx_6e74df606a52 · worktree ath-6h2-r1 → concerns, 5 h, kein a
-- frontend 2: alle fünf Befunde · dispatch ctx_4064d365f03f → läuft
+- frontend 2: alle fünf Befunde · dispatch ctx_4064d365f03f → am Wochenlimit des Kontos abgebrochen, ohne Bericht; Neustart mit demselben Stand: dispatch ctx_ab62f152cc00 → läuft
 
 ### Cross-agent adjustments
 - Lead: Zweig vor dem Bau von 21c8475 auf 3d33d0f (entwicklung mit ath-jmw3) vorgespult, er hatte keine eigenen Commits.

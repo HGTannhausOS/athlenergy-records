@@ -11,7 +11,7 @@ Plan: hg/implementation_plan/ath-9t7.md — Akte sagt „nicht freigegeben“ st
 - backend 2: Befunde 1, 2, 4, 5 · dispatch ctx_799f8cf75cd3 → fertig, 56 Prüfungen, Commit a67474b
 - frontend 2: Befunde 2 und 3 in der Karte · dispatch ctx_0e25e2e7c11b → fertig, Commit 5d346a3, test-design rot (492 statt 491)
 - frontend 3: Plakette „freigegeben“ nur einmal im Code · dispatch ctx_4a293903a7e9 → fertig, Commit 61188c5, design wieder grün
-- critical 2 (Diff, 61188c5), Worktree ath-9t7-r1 → wartet auf einen freien Platz
+- critical 2 (Diff, 61188c5), Worktree ath-9t7-r1 · dispatch ctx_1912d4b59090 → läuft, wartet seit dem Neustart auf eine Erlaubnis von HG
 
 ### Cross-agent adjustments
 - Lead: Zweig vor dem Bau von 21c8475 auf 3d33d0f (entwicklung mit ath-jmw3) vorgespult, er hatte keine eigenen Commits.

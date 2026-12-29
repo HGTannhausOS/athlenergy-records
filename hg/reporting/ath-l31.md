@@ -5,12 +5,14 @@
 - critical 2 (Plan, neue Fassung): ctx_000c8270cd1a, claude-opus-5-5 high, 29.12.2026
 - storage 1: Abschnitt „Storage“, Migration 0170, dazu die Fahrplan-Zeile · dispatch ctx_830b54adda42 · worktree ath-l31-freunde-gesperrt (vorher auf 3d33d0f vorgespult) → fertig, Commit fca63c2
 - frontend 1: Vergleichsseite · dispatch ctx_e0b7a82de0b5 · dieselbe Worktree → fertig
-- backend 1 (nicht im Plan): Entscheidung der Seite als geprüfte Regel · dispatch ctx_4600a808e91d → läuft
+- backend 1 (nicht im Plan): Entscheidung der Seite als geprüfte Regel · dispatch ctx_4600a808e91d → fertig, Commit 801163e
+- critical 1 (Diff, 801163e, deep), Worktree ath-l31-r1 → wartet auf einen freien Platz
 
 ### Cross-agent adjustments
 - frontend 1 zeigte per Mutation, dass keine Kontrolle die Entscheidung der Seite prüft. Lead: Die Entscheidung wird eine reine Funktion mit Test (backend 1), weil eine Textprüfung den Fall „Fehler ist nicht nein“ nicht ausführt.
 
 ### Blocked tool calls
+- backend 1: none → Audit-Log gelesen (5e56fd03): keine Ablehnung, kein secret_hits
 - frontend 1: none → Audit-Log gelesen (7c31f7e8): keine Ablehnung, kein secret_hits
 - storage 1: keine Ablehnung. Fünf Ausgaben enthielten eine Verbindungs-URL mit Passwort aus `scripts/sicherheit/angriffe.mjs` → Audit-Log gelesen (a63603da): stimmt überein. Es ist die Adresse des lokalen Stacks, sie stand vorher schon in der Datei; dieser Diff fügt keine hinzu (gezählt, 0).
 
@@ -170,3 +172,58 @@ Blockers: none
 
 Blocked tool calls: none
 Übrig: im Scratch `zaehle-seite.mjs` (mein Hilfsskript) und diese Datei; im Worktree nur `page.tsx` und `budget.json` geändert (`git diff --stat`), nichts committet, kein Server gestartet, `.next` vom Build bleibt (vom Build erzeugt, ignoriert).
+
+## Backend report — ath-l31 (Durchgang 1)
+
+Did:
+- `src/lib/freunde/entscheidung.ts` (neu, rein, ohne Import): `vergleichsEntscheidung<P>({ freundschaft, profil, regel })` → genau eins von `{ art: "fehler", meldung }`, `{ art: "nur_freunde" }`, `{ art: "kein_vergleich", freund }`, `{ art: "vergleich", freund }`. Eingabe sind die drei Supabase-Antworten unverändert (`{ data, error }`).
+  - Reihenfolge: Eine fehlende Antwort oder `error != null` bei Freundschaft, Profil oder Regel ist `fehler`, danach ist eine Regel-Antwort, die kein boolean ist (`null`, `undefined`, `"true"`, `1`, `0`), `fehler`. Ein Fehler schlägt alles, auch eine bestätigte Freundschaft und `true`.
+  - Danach: nicht `accepted` oder kein Profil → `nur_freunde`; Regel `false` → `kein_vergleich`; Regel `true` → `vergleich`. `freund` ist das Profil.
+  - Meldung wie vorher in der Seite (`friendships: …`, `profiles: …`, `are_friends: …`, `are_friends: keine Antwort`), bei Fehler ohne Text „unbekannter Fehler“.
+  - Eigenes Modul statt `vergleich.ts`: `vergleich.ts` beantwortet „wer ist vorne“ (Urteil, Grenzen, mit Importen aus noise/fortschritt). „Was zeigt die Seite“ ist eine andere Frage und so ohne jeden Import prüfbar.
+- `src/app/training/freunde/[friendId]/page.tsx`, nur die Entscheidungszeilen: Die Runde heißt jetzt `const [freundschaft, profil, regel] = await Promise.all([...])` (Abfragen selbst unverändert, Zeichen für Zeichen). Danach `vergleichsEntscheidung<Freund>(…)` und drei Weichen: `fehler` → `throw new Error(meldung)`, `nur_freunde` → `<NurFreunde />`, `kein_vergleich` → `<KeinVergleich name={friendName} />`. Die vier `throw`, der Cast und `if (!regel.data)` sind entfallen. Dazu nötig: ein Import und `type Freund` (der Typ, der vorher im Cast stand). Aussehen, Runden, Abfragen und Wortlaut unverändert. Verhalten gleich wie in frontend 1, mit einer Ausnahme: ein Fehlerobjekt ohne Text heißt jetzt „unbekannter Fehler“ statt „undefined“.
+- `scripts/test-freunde-entscheidung.mjs` (neu). Eigenes Skript, weil `test-freunde-vergleich.mjs` das Urteil prüft. Der Filter `freunde` trifft beide.
+  - A. Die Funktion, übersetzt mit `ts.transpileModule` aus dem echten Quelltext. Ein `require` wirft, also kein Import erlaubt. Es gibt 17 benannte Prüfungen über die ganze Matrix: Freundschaft 6 Fälle × Profil 5 × Regel 13 = 390 Kombinationen (vom Skript gezählt). Fünf Prüfungen sind Aussagen der Form „genau dann, wenn“, die zusammen die Matrix aufteilen: Fehler oder kein boolean ⇔ `fehler`; `vergleich` ⇔ ohne Fehler, bestätigt, Profil, `true`; `kein_vergleich` ⇔ dasselbe mit `false`; `nur_freunde` ⇔ ohne Fehler und nicht (bestätigt und Profil); genau eine Form, nichts geworfen. Die übrigen benannten Prüfungen sind Einzelfälle, an denen die Mutanten rot werden sollen.
+  - B. Die Seite am Syntaxbaum (TypeScript-Parser), 6 Prüfungen:
+    - genau ein `.rpc("are_friends", …)`, Empfänger ist die Variable aus `createClient()` (nicht `admin`), Argumente genau `{ p1: params.friendId, p2: <aus requireUser()>.id }`;
+    - genau ein `vergleichsEntscheidung`-Aufruf, und `freundschaft`/`profil`/`regel` sind die Namen, die in derselben `Promise.all`-Runde an `from("friendships")`/`from("profiles")`/`rpc("are_friends")` gebunden sind;
+    - jede der drei Antworten wird genau einmal benutzt, also keine zweite Entscheidung in der Seite;
+    - drei Weichen auf oberster Ebene der Seitenfunktion, unbedingt, je einmal, in der Reihenfolge `fehler` → throw, `nur_freunde` → `<NurFreunde>`, `kein_vergleich` → `<KeinVergleich>`, nach der Entscheidung;
+    - vor dem Ende der Weiche `kein_vergleich` kein Lesen außer friendships/profiles/are_friends, kein `await` außer `requireUser()`/`Promise.all` und kein Literal `"estimated_1rm"`/`"diagnostics"`. Danach müssen `selectIn(…, "estimated_1rm")` und `from("diagnostics")` vorkommen, sonst prüfte das nichts;
+    - die JSX-Texte von `KeinVergleich` enthalten „ist gerade kein Vergleich möglich“ und nichts von sperr/abgelaufen/deaktiv/zugang/konto/frist/freigabe.
+  - C. 15 Gegenproben als Textersatz am echten Quelltext, je mit der benannten Prüfung, an der sie rot werden muss. Findet ein Ersatz sein Ziel nicht genau einmal, ist das selbst rot. Funktion (6): Regel ignoriert; Regel-Fehler zählt als nein; fehlende Antwort zählt als ja; Freundschaft-Fehler verschluckt; Profil-Fehler verschluckt; Regel-Fehler erst nach dem Status. Seite (9): frontend 1 (`if (false) return <KeinVergleich…/>`); Regel ignoriert (feste Antwort `{ data: true }`); Regel über `admin`; p1/p2 vertauscht; Fehler → `<NurFreunde />`; zweite Entscheidung `if (!regel.data)` daneben; Diagnostik vor der Entscheidung gelesen; Kraft in derselben Runde wie die Regel gelesen; Satz nennt die Sperre. `-v` zeigt je Mutante die roten Prüfungen.
+- `ARCHITEKTUR.md`: eine neue Zeile unter „Wer ist vorne …“: „Was zeigt die Vergleichsseite eines Freundes …?“ → `lib/freunde/entscheidung`, mit Prüfskript.
+
+Why:
+- frontend 1 hat gezeigt, dass die Entscheidung der Seite keine Kontrolle hat. Eine Textprüfung allein führt „Fehler ist nicht nein“ nicht aus. Deshalb gibt es die reine Funktion über alle Eingaben (A) und die Verdrahtung am Syntaxbaum (B). Ein Test der Funktion allein beweist nicht, dass die Seite sie ruft (Regel C: „A unit-tested helper never proves its consumer is wired up“).
+- Die Gegenproben stehen dauerhaft im Skript statt nur in diesem Bericht. Jeder spätere Lauf zeigt also, dass die Prüfungen noch Zähne haben (Satz 4, Familie „Prüfwerkzeug ohne Zähne“).
+- Die Entscheidung bekommt die rohen Antworten, nicht vorab ausgepackte Felder. So kann die Seite einen Fehler nicht mehr vor der Funktion verlieren, und Prüfung B kann an Namen festmachen, dass genau diese drei Antworten hineingehen.
+
+Evidence:
+- `node scripts/test-freunde-entscheidung.mjs` → Exit 0, „ok – Vergleichsentscheidung: Funktion 17 Pruefungen (390 Kombinationen), Seite 6 Pruefungen, 15 Mutanten rot an der genannten Stelle“.
+- `-v`, gelesen, nicht nur den Exitcode: Jede Mutante ist rot an ihrer benannten Prüfung. Beispiele: „frontend 1: if (false) …“ ist rot an „Weichen: …“ und „Werte: …“. „Regel-Fehler zaehlt als nein“ ist rot an „bestaetigt, Regel-Fehler → fehler (nie nein)“ und an 4 weiteren. „fehlende Antwort zaehlt als ja“ ist rot an „bestaetigt, Regel ohne Antwort → fehler (nie ja)“ und an 5 weiteren. „Freundschaft-Fehler verschluckt“ ist rot an „Freundschaft-Fehler → fehler (nicht nur_freunde)“ und weiteren. „Diagnostik vor der Entscheidung“ und „Kraft in derselben Runde“ sind je nur an „Werte: …“ rot. „Regel über den Dienstzugang“ und „p1/p2 vertauscht“ sind je nur an „Regel: …“ rot. „Satz nennt die Sperre“ ist nur an „Satz kein Vergleich: …“ rot.
+- Gegenprobe an den echten Dateien, danach per Edit zurückgenommen:
+  - `page.tsx` mit `if (false) return <KeinVergleich …/>` → Exit 1, „FAIL Seite: alle 6 Pruefungen gruen“ (rot: „Weichen …“, „Werte …“). Dazu die zwei Seiten-Mutanten, deren Ziel fehlte („Ziel 0-mal“), „3 von 17 Pruefungen ROT“.
+  - `entscheidung.ts` ohne die Zeile `kein_vergleich` → Exit 1, „FAIL Funktion: alle 17 Pruefungen gruen“ (rot: „bestaetigt, Regel nein → kein_vergleich“ und zwei Matrix-Aussagen, Beispiel „bestaetigt / da / nein → vergleich“), „4 von 17 Pruefungen ROT“.
+  - Danach zeigt `git diff --stat` nur die beabsichtigten Änderungen, und das Skript ist wieder grün.
+- `node scripts/check.mjs freunde` → „GRUEN – tsc und 2 Testskripte“ (test-freunde-entscheidung, test-freunde-vergleich).
+- `node scripts/check.mjs messgeraet` → „GRUEN – tsc und 1 Testskripte“.
+- `node scripts/check.mjs ladezeit` → „GRUEN – tsc und 1 Testskripte“.
+- `node scripts/check.mjs belege` → „GRUEN – tsc und 1 Testskripte“. Zusätzlich gelaufen, weil `test-belege.mjs` `ARCHITEKTUR.md` liest.
+- `npx tsc --noEmit` → keine Ausgabe, Exit 0.
+- `npx next build` → „Compiled successfully“, „Generating static pages (72/72)“, `/training/freunde/[friendId]` 3,9 kB, First Load JS 99,1 kB, gleich wie im Bericht von frontend 1.
+- Leser und Aufrufer (grep `are_friends|KeinVergleich|vergleichsEntscheidung|frFehler|friendProf` über `src`, `scripts`): die Seite, das neue Modul, das neue Skript, dazu `test-migrations.mjs`, `angriffe.mjs`, `messwerte-rechte.mjs` und `freunde-gesperrt.mjs`. Diese vier fragen nach `are_friends` in SQL bzw. über HTTP, nicht nach der Seite, und sind nicht berührt. Die alten Namen `frFehler`/`friendProf` kommen nirgends mehr vor.
+- Nicht gelaufen: volle `check.mjs` (so befohlen), App, Stack, Datenbank, device.
+
+Questions raised:
+- Keine an den Lead.
+- Grenze der Seitenprüfung, bewusst offen: Prüfung B sieht nur die Seitenfunktion. Ein Lesen über eine Hilfsfunktion aus einem anderen Modul, das ohne `await` vor der Entscheidung angestoßen wird, oder eine Weiche in einer anderen Datei sieht sie nicht. Ein `await` vor der Entscheidung, außer `requireUser()` und `Promise.all`, ist rot. Ob `are_friends` in der Datenbank richtig antwortet, prüfen `angriffe.mjs` 2b und die Selbstprüfung von 0170, nicht dieses Skript.
+- Die Grenze aus dem Plan bleibt: Greift die Sperre zwischen Regel und Lesen der Werte, steht einmal „Noch nichts gemeinsam“. Das prüft keine Kontrolle.
+- Für den docs-Durchgang: Die Zeile in `ARCHITEKTUR.md` steht. Die Planzeile „ARCHITEKTUR.md (Wann liest ein Freund Werte?)“ ist eine andere Frage (Datenbank, `are_friends`/`lesbare_spieler_kraft`) und sollte auf diese Zeile verweisen, statt die Seitenentscheidung neu zu beschreiben.
+- Sensible Daten: keine neue Lese- oder Schreibstelle. Die Fehlermeldung enthält wie vorher nur die Meldung der Datenbank, keinen Wert. Der Freund kann aus „bestätigt, aber kein Vergleich“ weiter auf eine Sperre schließen (HG 29.12.: in Ordnung).
+
+Blockers: none
+
+Blocked tool calls: none
+
+Übrig: Im Worktree sind nur `ARCHITEKTUR.md` und `page.tsx` geändert, dazu die neuen Dateien `src/lib/freunde/entscheidung.ts` und `scripts/test-freunde-entscheidung.mjs` (`git status`). Nichts committet, kein Server gestartet. `.next` vom Build bleibt (vom Build erzeugt, ignoriert). Im Scratch nur dieser Bericht.
