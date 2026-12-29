@@ -71,6 +71,9 @@ not under autopilot
 GitHub-Läufe gesperrt (ath-ruq); Ersatz laut Gate A, vom Lead lokal gelaufen auf **de24814**, 29.12.2026:
 - `node scripts/check.mjs -q` → `GRUEN – tsc und 146 Testskripte (1023.3 s)`, Exit 0
 - `npx next build` (über `scripts/stack-env.sh`) → kompiliert, 72/72 Seiten, Exit 0; Warnungen beim Kompilieren, `/training/zyklus` 4.84 kB / 103 kB
+- `scripts/sicherheit/zuruecknehmen.mjs` (echte `/expired`-Aktionen am lokalen Stack) → OK, 226 Prüfungen
+- `scripts/sicherheit/angriffe.mjs` → OK, 1185 Proben
+GitHub: Zweig gepusht, `git ls-remote` nennt de24814. Lauf 52568254465 für diesen Commit: `failure`, beide Jobs **nicht gestartet** (Abrechnung/Limit des Kontos), https://github.com/HGTannhausOS/athlenergy/actions/runs/52568254465. Kein grüner GitHub-Lauf für diese Aufgabe. Nicht ersetzt: Migrationen von null auf frischer Datenbank (die Aufgabe hat keine Migration).
 
 ### Documentation
 
