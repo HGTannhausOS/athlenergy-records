@@ -1,7 +1,7 @@
 # Report — ath-qlq
 
 ## Task: ath-qlq
-Bead: ath-qlq · Branch: folgt nach Gate A
+Bead: ath-qlq · Branch: folgt nach dem Merge von ath-6h2 (Gate A 29.12.)
 Plan: hg/implementation_plan/ath-qlq.md — Nach dem Ende der Sitzung führt jede Aktion zur Anmeldung, statt wie gespeichert auszusehen. Review depth: standard.
 
 ### Dispatched

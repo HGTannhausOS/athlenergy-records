@@ -12,10 +12,13 @@ Plan: hg/implementation_plan/ath-dvy.md — „Gesamt“ ist das Mittel der vier
 - backend 2: direkte Prüfung der vier Phasen in Teil B · dispatch ctx_e1913116603b → fertig, Commit ca49657
 - device 1 (1bd1e6c, Port 3116, Worktree ath-dvy-r1) · dispatch ctx_3dcf7eb83f3f → am Wochenlimit des Kontos abgebrochen, ohne Bericht; Neustart: dispatch ctx_f04a1084b8c9 → fertig: Zahlen, Farben und Beschriftung stimmen; iPad nur im Hochformat, Tabelle scrollt am Handy seitlich (wie vor der Aufgabe, gleiche Spalten, gelesen)
 
+- docs 1: dispatch ctx_fe5d8e27c827 · Worktree ath-dvy-gesamt-mittel → fertig, Commit 4021a28
+
 ### Cross-agent adjustments
 - backend 1 fand eine falsche Zahl in der Planprüfung (50,9 % statt 26,8 % als untere Grenze der Simulation). Lead: Plan berichtigt; der Befund gilt weiter.
 
 ### Blocked tool calls
+- docs 1: none → Audit-Log gelesen (f438099d): keine Ablehnung, kein secret_hits
 - backend 2: none → Audit-Log gelesen (771f2bad): keine Ablehnung, kein secret_hits
 - device 1 (Neustart): `curl` zur Port-Prüfung vom Projekt-Hook abgelehnt, nicht umgangen. Kein Audit-Log für diese Sitzung (6c450375): Team-Plugin im neuen Kontoprofil nicht geladen (Marketplace-Eintrag v2.0.0-rc.3 statt v2.1.6); `team:device` war nicht geladen, die Wächter des Plugins liefen nicht. Worktree danach unverändert (`git status` leer).
 - critical 1 (Diff): none → Audit-Log gelesen (72d5965c): keine Ablehnung, kein secret_hits
@@ -37,6 +40,7 @@ not under autopilot
 ### CI
 
 ### Documentation
+Commit 4021a28; der Lead hat das Diff gelesen.
 
 ### Specialist reports
 
@@ -267,3 +271,40 @@ Questions raised: none
 Blockers: none
 Blocked tool calls: none
 Leftovers: keine. `git status --short`: nur ` M scripts/test-zyklus-wellness.mjs`, nicht committet (das macht der Lead).
+
+## Documentation report — ath-dvy
+
+Did:
+- `ARCHITEKTUR.md`, Abschnitt „Zyklus“: neue Zeile „Wie steht Wellness je Zyklusphase gegen das Zyklusmittel, und was heißt ‚Gesamt‘ dort?“ (vorher gab es keine Zeile für `cycleWellness`): `getCycleWellnessCorrelation`, `cycleWellnessTabelle`, `werteJeSpalte`, „Gesamt“ = Mittel der vier `CORE_WELLNESS_KEYS` und nicht `wellness_entries.total`, die anderen Leser von `total` bleiben bei der Summe, Anzeige und Schwelle in `CycleWellnessMatrix`, Prüfung `scripts/test-zyklus-wellness.mjs`, Grenzen.
+- `docs/aenderungen.md`: eine Zeile `task/ath-dvy-gesamt-mittel` (sichtbar: ja; Migration: nein) mit vorher/nachher: Summe 4–28 gegen Mittel 1–7, Farbschwelle bei 0,125 je Frage gegen 0,5 Skalenpunkte, Unterzeile; Zahlen aus dem device-Lauf und der Simulation.
+- `docs/fehlerarchiv.md`: eine Zeile, Muster „Behauptung statt Rechnung“ (untere Grenze 50,9 % in der Planprüfung gegen 26,8 % im Skript, von backend 1 gefunden und im Plan berichtigt).
+- `docs/grosses-update.md`: neuer Abschnitt „ath-dvy“ vor „3. Nach dem Update“, nur Code, keine Reihenfolge, keine Zählabfrage, ein Prüfschritt für HG nach dem Live-Gang, Grenzen. Keine Änderung in 2.1 bis 2.7 (kein Migrationsschritt).
+- Keine weitere Datei unter `docs/**` sagt etwas über die Tabelle (grep `cycleWellness`, „Zyklus × Wellness“ in `docs/`: keine Treffer), nichts zu korrigieren.
+
+Why:
+- Diff `3d33d0f...ca49657`: `cycleWellness.ts` (neue reine Funktion, „Gesamt“ als Mittel, `total` nicht mehr gelesen), `CycleWellnessMatrix.tsx` (Unterzeile, Kommentar), neues `test-zyklus-wellness.mjs` (Teil A, B, 8 Gegenproben, G8 mit `nur`).
+- Gegen den Code gelesen und per grep belegt: Funktionen und `CORE_WELLNESS_KEYS` vorhanden (`src/lib/cycleWellness.ts:54,92,107,183`, `src/lib/wellness.ts:36`); `MIN_CYCLES` 2 und `WINDOW_DAYS` 100 stehen im Code; Schwelle der Karte 15 % und mindestens 3 Datenpunkte stehen in `src/lib/cyclePhaseInsights.ts:23-24`.
+- Zahlen stammen aus den Berichten: 0,125 = 0,5 / 4 (critical nachgerechnet); Zellspannen 0,0–22,1 / 0,0–10,1 / 8,0–65,5 % (Frontend und critical je eigener Lauf, festes Saatkorn, Simulation, nicht an echten Daten); Gerätewerte 2,6 / 4,1 / 3,2 und Tabelle 506 px in 324 px (device); 8 Gegenproben (backend 2). Die falsche Zahl 50,9 % steht nur im Fehlerarchiv, als Fehler gekennzeichnet (Wunsch von backend 1).
+- Das Skript zu den Zahlen liegt jetzt in den Records (`hg/reporting/evidence/ath-dvy/nullkader-dvy.mjs`, per `find` gefunden; die Meldung des Reports nannte nur `evidence/ath-dvy/…`). Im Fehlerarchiv mit diesem Pfad genannt.
+
+Checks:
+- `node scripts/check.mjs architektur`: kein Testskript enthält das Wort (Exit 2, „Typen … ok“), kein Mangel der Doku. Stattdessen per grep die Skripte gefunden, die die geänderten Dateien lesen (`test-belege` liest `ARCHITEKTUR.md`, `test-migrations` und `test-zugang-gesperrt` lesen `docs/grosses-update.md`) und einzeln laufen lassen: `belege` GRUEN (3,2 s), `migrations` GRUEN (2,8 s), `zugang-gesperrt` GRUEN (4,2 s). Das volle `check.mjs` nicht gelaufen (Lead).
+- Kein Satz über den Inhalt der echten Datenbank geschrieben.
+
+Left for the lead: nichts markiert. Der Bead-Zustand, Merge und „CI“ stehen in keinem Dokument. Die Zeile in `docs/aenderungen.md` trägt den Branch und das Datum 29.12. (Datum der Aufgabe laut Plan), nicht „gemerged“. Die Marke „Schritt 3 live“ im Fahrplan ist nur die Reihenfolge, kein Status.
+
+Task summary (draft for the user):
+- „Gesamt“ in der Tabelle „Zyklus × Wellness“ ist jetzt das Mittel der vier Werte (Schlaf, Müdigkeit, Muskelkater, Stress) statt ihrer Summe, also 1 bis 7 wie die Spalten daneben (vorher 4 bis 28 unter einer Überschrift „Skala 1–7“).
+- Die Farbe wechselt in „Gesamt“ jetzt bei 0,5 Skalenpunkten Abweichung wie in jeder Spalte, nicht mehr bei 0,125 je Frage. „Gesamt“ färbt dadurch seltener (simuliert, nicht an echten Daten: 0,0–10,1 % der Zellen statt 8,0–65,5 %).
+- Die Unterzeile sagt: „Gesamt = Mittel der vier Werte.“ Zonen, Ausgangswert, Auswertungen und Exporte rechnen unverändert mit der Summe.
+- Zum Durchklicken: als Athletin am Handy Zyklus-Seite, Karte „Zyklus × Wellness“; als Physio dieselbe Karte in der Akte (iPad, Desktop). Jede „Gesamt“-Zahl liegt zwischen 1 und 7 und weicht höchstens 0,1 vom Mittel der vier Zahlen daneben ab.
+- Nur Code, keine Migration.
+- Offen: Schwelle 0,5 ist Konvention ohne Beleg, die Karte darüber nimmt eine andere Schwelle (ath-2fl4, mit ath-pz7.35); auf dem Handy scrollt die Tabelle seitlich (wie vorher); iPad nur im Hochformat gemessen.
+
+Questions raised:
+- Hygiene-Vorschlag von backend 1 (für den Lead, nicht in Docs): lokale `avg` in `cycleWellness.ts` durch `lib/zahlen.mittel` ersetzen und die Ratschen-Basis nachziehen.
+- device: `scripts/ui/pruefe.mjs` hat für den Physio nicht die Akte der Athletin gemessen, sondern die Index-Seite `/physio/akte` (Messung deckt die Karte nicht ab), und das Tool kann das iPad nicht quer stellen. In den Docs nicht als Erfolg geschrieben; ob ein Befund daraus wird, entscheidet der Lead.
+- Die Statistik-Beobachtung von device (Stress 2,6 grau, Muskelkater 2,6 grün in „Früh Follikel“) ist ein erwartbarer Randeffekt der 0,5-Schwelle mit unrunden Werten; ich habe sie nicht in die Docs genommen.
+- Keine Widersprüche zu Architektur- oder Entscheidungsdokumenten gefunden. Kein Dokument mit Statusspalte angefasst.
+
+Blocked tool calls: none

@@ -12,11 +12,12 @@ Plan: hg/implementation_plan/ath-za8o.md — Morgen-Check lehnt bei fremdem Kont
 - backend 2: zwei Prüfungen im Testskript · dispatch ctx_f6b9dd1a60c0 → fertig, 676 Prüfungen, Commit 2f191a3; auch Zustand, Memo und Callback bleiben geprüft (Lead)
 - device 1 (2f191a3, Port 3115, Worktree ath-za8o-r1) · dispatch ctx_f9cd10d46387 → match; Konten: A demo_charlotte.frei69, B demo_katharina.gruber71, Gegenprobe auf 3d33d0f mit demo_sophie.ziegler72 und demo_lina.vogt70
 
-- docs 1: dispatch ctx_130ea8530666 · Worktree ath-za8o-morgen-check-konto → läuft
+- docs 1: dispatch ctx_130ea8530666 · Worktree ath-za8o-morgen-check-konto → fertig, Commit 930e20b
 
 ### Cross-agent adjustments
 
 ### Blocked tool calls
+- docs 1: none → Audit-Log gelesen (97651fbc): keine Ablehnung, kein secret_hits
 - device 1: im Bericht „none“. Nach dem Bericht lehnte die automatische Prüfung (auto mode) eine Korrektur an der eigenen Berichtsdatei ab, nicht wiederholt, im worker_done gemeldet → Audit-Log gelesen (881a9370): keine Ablehnung eines Wächters, kein secret_hits
 - backend 2: none → Audit-Log gelesen (4d544cf3): keine Ablehnung, kein secret_hits
 - critical 1 (Diff): none → Audit-Log gelesen (8991ad4f): keine Ablehnung, kein secret_hits. Eine Erlaubnisfrage in seinem Terminal hat HG beantwortet.
@@ -35,6 +36,7 @@ Runde 1 auf 2f191a3 (iPhone-Ansicht 393 px): match, Schritte 1 bis 5 und 9. Gege
 - Offen: Safari und ein echtes iPhone. Zu den Schritten 7 und 9 gibt es keinen Baum, nur Bilder im Scratch und die Zählung.
 
 ### Findings routed
+- Grenze, gefunden in der Planprüfung zu ath-0ntu (29.12., gelesen, nicht gemessen): Die Kennung hängt am Zeichnen, nicht am Tab. Öffnet jemand im alten Tab das Blatt des Morgen-Checks erst nach dem Kontowechsel, kann der Server es für das neue Konto zeichnen, und der Vergleich passt. ath-0ntu schließt das für alle Athleten-Seiten (Tab merkt sich sein Konto). Offene Seiten und Blätter schützt ath-za8o.
 - ath-0ntu (a): übrige Athleten-Seiten; HG 29.12.: in den Sprint, nach ath-za8o.
 - ath-w9fe (h): Datenbank prüft die Besitzerin des eigenen Symptoms nicht.
 
@@ -44,6 +46,7 @@ not under autopilot
 ### CI
 
 ### Documentation
+Commit 930e20b; der Lead hat das Diff gelesen. Die Grenze „Blatt erst nach dem Wechsel geöffnet“ steht dort noch nicht, sie kommt mit ath-0ntu.
 
 ### Specialist reports
 
@@ -291,3 +294,38 @@ Notes for the lead:
   - The old-state run also shows the bug in the data as you counted: the athlet's account received the athletin's entry.
   - Tracker: no change proposed from device. Finding for the lead: step 5 start from the sheet opens at the HRV step once daily values exist for the day (expected behaviour, not a mismatch).
   - Leftovers: none created in the worktree. The dev servers are stopped. Browser tabs closed; profiles ath-za8o-device and ath-za8o-alt deleted. Scratch files are in device/ (ax.txt trees for steps 1 to 5 and 4; screenshots for steps 1 to 9).
+
+## Documentation report — ath-za8o
+
+Did:
+- `ARCHITEKTUR.md`, Zeile „Gehört die Seite, von der eine Aktion kommt, noch zum angemeldeten Konto?“ (ath-jmw3) in place erweitert:
+  - Frage und Aufrufer: jetzt auch `addCustomSymptom`, `saveTagescheckin` (`wellness/tages-actions`) und `saveHrv` (`hrv/actions`); Vergleich vor Rolle, Schalter (`verfahrenSperre`), Eingabeprüfung und Tabellen; `requireFemalePlayer` gelöscht.
+  - Anzeige: `kontoId` in `wellness/daten.ts` und `morgenCheckProps`; `MorgenCheck` als Mantel mit `key={p.kontoId}`; Absage an den vorhandenen Fehlerstellen, Eingaben bleiben, kein Neuladen.
+  - Prüfung: `test-konto-der-seite.mjs` (sechs Aktionen, Welt mit allen Tabellen, echter Schalter, Teil D2 als Textprüfung des `key`).
+  - Grenzen: der alte Satz „vergleichen noch nicht (ath-za8o)“ ist ersetzt durch die HRV-Grenze, ath-0ntu (übrige Athleten-Seiten, nur gelesen) und ath-w9fe (Datenbank prüft die Besitzerin des eigenen Symptoms nicht).
+- `docs/aenderungen.md`: eine neue Zeile für ath-za8o (sichtbar: ja; Migration: nein). In der ath-jmw3-Zeile „(ath-za8o)“ zu „behoben mit ath-za8o, Zeile darunter“ geändert.
+- `docs/fehlerarchiv.md`: eine neue Zeile, Muster „Oberfläche mit Sperre verwechselt“, mit der Zählung am alten Stand (3d33d0f, lokale Demodaten): je ein Wellness-Eintrag, ein Zyklustag und eine Blutungsangabe im falschen Konto; B zeigt „Heute schon erfasst“ mit A's Antworten.
+- `docs/grosses-update.md`: neuer Abschnitt „ath-za8o“ nach ath-jmw3: nur Code, keine Migration, keine Reihenfolge; Hinweis auf offene Tabs mit alter Signatur (aus dem Quelltext gelesen, nicht gemessen); Prüfpunkt für HG; die Abfrage aus dem Plan (nur Vermutung, ändert nichts); Grenzen. Im ath-jmw3-Abschnitt die Grenze „vergleichen noch nicht (ath-za8o)“ auf den neuen Abschnitt verwiesen.
+- `docs/datenschutz/gesundheitsdaten.md` (nicht in meiner Liste, aber vom Plan genannt und durch die Aufgabe falsch geworden): Satz zu ath-za8o berichtigt.
+
+Why:
+- Diff und Berichte (backend 1 und 2, frontend, critical, device, Lead): drei Aktionen mit `kontoId` als erstem Argument, `MorgenCheck`-Mantel, Testskript 676 Prüfungen (Zahl aus dem Bericht backend 2, von mir nicht neu gerechnet).
+- Gegen den Code bei 2f191a3 geprüft: `git grep` findet `kontoDerSeitePasst` und `ANDERES_KONTO_SATZ` in `hrv/actions.ts:29`, `tages-actions.ts:95` und `zyklus/actions.ts:226`; `requireFemalePlayer` kommt nur noch in einem Kommentar (`zyklus/actions.ts:52`) vor; `acwr/actions`, `profil/actions` und `freunde/actions` sind als Aufrufer in `src` vorhanden. Der Bead ath-w9fe existiert (`bd show`).
+- Zahlen der Gegenprobe stammen aus dem Bericht (Zählung des Lead, device 7). Keine Aussage über die echte Datenbank; die Abfrage steht als Vermutung mit dem Satz „ich kann sie nicht prüfen“.
+
+Checks (einzeln, nicht das ganze `check.mjs`): `test-belege` 61 Quellenangaben ok; `test-migrations` 509 Prüfungen grün; `test-zugang-gesperrt` 197 grün; `test-zyklusflaggen` 37 grün; `test-staff-zuordnung` 39 grün; `test-cod-tests` 37 grün; `test-hooks` 103 grün. Ausgewählt per `grep` auf die Namen der geänderten Dokumente in `scripts/test-*.mjs`.
+
+Left for the lead:
+- Nichts mit Statuswort. Die Wörter „behoben mit ath-za8o“ (aenderungen, ath-jmw3-Zeile) und der neue Abschnitt in `grosses-update.md` gelten, sobald ath-za8o nach `entwicklung` geht; Gate B und CI schreibe ich nicht hin.
+- Nicht aus den Berichten belegt und darum nicht geschrieben: Messwerte zu `next build` (frontend nennt Größen ohne Vorher-Wert).
+- Der Lead prüft die Formulierung „A's Tageswerte stehen in A“ in der Fehlerarchiv-Zeile: Sie beruht auf der Zählung des Lead (bei A je ein Eintrag, bei B nach Schritt 5 nichts Neues) und der Beobachtung von device, nicht auf einer eigenen Messung.
+
+Task summary (draft for the user):
+Der Morgen-Check schreibt nicht mehr in ein anderes Konto. Ist im selben Browser inzwischen jemand anderes angemeldet, lehnen Tageswerte, HRV und „eigenes Symptom anlegen“ ab und sagen: „Inzwischen ist ein anderes Konto angemeldet, nichts wurde geändert.“ Die Antworten bleiben stehen, die Seite lädt nicht neu. Nach dem Neuladen steht ein leerer Morgen-Check für das neue Konto da, kein Rest des alten. Gilt auf `/training/wellness` und im Blatt der Startseite (Athletin, iPhone). Am alten Stand landeten je ein Wellness-Eintrag, ein Zyklustag und eine Blutungsangabe im falschen Konto (lokale Demodaten). Zum Anklicken: als Athletin den Morgen-Check ausfüllen und mit HRV speichern; läuft wie vorher. Keine Migration, nur Code. Offen: Kontowechsel genau zwischen HRV und Nachspeichern der Tageswerte (Satz dann falsch, kein Wert falsch), die übrigen Athleten-Seiten (ath-0ntu), Safari und echtes iPhone nicht geprüft.
+
+Questions raised:
+- `docs/datenschutz/gesundheitsdaten.md` ist nicht in den „Owned paths“ der Brief-Liste, aber der Plan nennt sie, und die Brief-Regel erlaubt die Berichtigung unter `docs/**`; ich habe genau einen Satz geändert.
+- `docs/befunde.md`: ob ein `B-…`-Eintrag durch ath-za8o erledigt ist, habe ich nicht untersucht (nicht im Plan genannt).
+- Die Beobachtung der Backend-Rolle, dass `addCustomSymptom` bei einem Nicht-Text einen Wurf auslöst, den `CycleFields` nicht fängt (ath-qlq), steht nicht in der Dokumentation; sie ist als eigener Befund geführt.
+
+Blocked tool calls: none

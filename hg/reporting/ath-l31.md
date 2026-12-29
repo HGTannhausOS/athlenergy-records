@@ -8,12 +8,15 @@
 - backend 1 (nicht im Plan): Entscheidung der Seite als geprüfte Regel · dispatch ctx_4600a808e91d → fertig, Commit 801163e
 - critical 1 (Diff, 801163e, deep), Worktree ath-l31-r1 · dispatch ctx_114ad76c66be → vom Lead angehalten: Team-Plugin im neuen Kontoprofil nicht geladen (Marketplace-Eintrag v2.0.0-rc.3 statt v2.1.6); Neustart mit geladenem Plugin (Audit-Log geprüft): dispatch ctx_00fcc81744c9 → concerns, 5 h, kein a
 - backend 2: Befund 1 · dispatch ctx_7a2c87479464 → fertig, Commit 72fee88 (vier Gegenproben statt der verlangten zwei, vom Lead angenommen)
-- storage 2: Befunde 2, 3, 4 → danach (gleiche Worktree, braucht die lokale Datenbank)
+- storage 2: Befunde 2, 3, 4 · dispatch ctx_ceda65a8aa85 → fertig, Commit 703b5f6
+- critical 2 (Diff 801163e...703b5f6, deep), Worktree ath-l31-r1 · dispatch ctx_b4b3832a152e → läuft
 
 ### Cross-agent adjustments
+- storage 2 fragte zu Befund 3 nach dem Weg. Lead: B, nur ein Kommentar. Nach dem Schema im Repo hat jede Mannschaft einen Verein; der Abbruch braucht eine Datenbank ohne einen einzigen Athleten mit Mannschaft und ändert nichts.
 - frontend 1 zeigte per Mutation, dass keine Kontrolle die Entscheidung der Seite prüft. Lead: Die Entscheidung wird eine reine Funktion mit Test (backend 1), weil eine Textprüfung den Fall „Fehler ist nicht nein“ nicht ausführt.
 
 ### Blocked tool calls
+- storage 2: none → Audit-Log gelesen (ece1d9ce): keine Ablehnung, kein secret_hits
 - backend 2: none → Audit-Log gelesen (70dddede): keine Ablehnung, kein secret_hits
 - critical 1 (Diff): none → Audit-Log gelesen (a7a1f414): keine Ablehnung, kein secret_hits
 - backend 1: none → Audit-Log gelesen (5e56fd03): keine Ablehnung, kein secret_hits
@@ -319,3 +322,67 @@ Nicht gedeckt:
 Questions raised: none. Keine Datenschutzfrage ueber den Befund hinaus. Die Pruefung verengt, was die Seite im Sperrfall an den Freund gibt.
 Blockers: none
 Blocked tool calls: none
+
+## Storage report — ath-l31 (Durchgang 2: Befunde 2, 3, 4 aus Review r1)
+
+Did:
+- **Befund 2**, `scripts/test-migrations.mjs` Abschnitt 9:
+  - `sperrAenderungen` liest jetzt die Argumentliste. Am Anker zählt nur `konto_gesperrt(uuid)`, beim Anlegen (`create`), Ändern (`alter`) und Entfernen (`drop`). Dafür nimmt es `argTypen`/`leseZiele` aus Abschnitt 2/3. Argumentnamen werden ignoriert, Listen und `cascade`/`restrict` gelesen.
+  - Ein `drop` ohne Argumentliste zählt. Postgres nimmt ihn nur an, wenn es genau eine Funktion dieses Namens gibt, und solange die Wache gilt, ist das `konto_gesperrt(uuid)`.
+  - `alter` gilt als Anfassen, löst aber nur mit `rename to`/`set schema` auf. Vorher löste auch `alter … owner to` die Wache auf. Das ist im eigenen Diff und gehört zu „zählt als Auflösen“, deshalb hier mit behoben.
+  - An den Partnern (`zugang_pruefen`, `zugang_abgelaufen`) zählt weiter jede Signatur. Das macht die Regel nur strenger.
+  - Anker = erste Datei, die `konto_gesperrt(uuid)` anlegt; der jüngste Rumpf wird nur von dieser Signatur genommen.
+  - Kopfkommentar des Abschnitts ergänzt. Meldung bei fehlendem Anker: „keine Migration legt konto_gesperrt an (Signatur uuid) …“.
+  - 9 neue Selbsttestfälle, darunter MM3 wortgleich (0003 ersetzt `zugang_pruefen` plus `drop function if exists public.konto_gesperrt(text);`, 0004 ersetzt nur `zugang_pruefen` → rot an 0004). Weitere Fälle: Drop anderer Signatur ist kein Anfassen; Anlage anderer Signatur ist kein Anfassen; Anker nur mit anderer Signatur fehlt; `alter … owner to` löst nicht auf; `alter` anderer Signatur ist kein Anfassen; `rename to` löst auf; Drop mit Argumentname, Liste und `cascade` löst auf; Drop ohne Argumentliste löst auf.
+- **Befund 3**, Weg B nach Entscheidung des Leads (msg_53c9b9b19b9a):
+  - Die Selbstprüfung von `supabase/migrations/0170_freunde_sehen_gesperrte_nicht.sql` ist wieder genau wie in HEAD. Den Wegwerf-Verein (Lösung b) hatte ich gebaut und gemessen (siehe Evidence), danach per Edit zurückgenommen.
+  - Geändert ist nur der Kopfkommentar, 4 Zeilen (`git diff` der Datei: ein Abschnitt, nur `--`-Zeilen). Er sagt: Nach dem Schema im Repo heißt der Abbruch „kein Athlet mit Mannschaft und Verein“, dass kein einziger Athlet in einer Mannschaft ist. `teams.club_id` ist seit 0007 `not null references public.clubs`. Über die echte Datenbank sagt das nichts. Der Abbruch ändert nichts.
+  - Funktionsrümpfe, Rechte und Vorprüfung sind byte-gleich wie in HEAD.
+  - `docs/grosses-update.md` Schritt 0170-B: Unter „Steht ‚0170 abgebrochen …‘“ steht derselbe Satz für die Meldung „kein Athlet mit Mannschaft und Verein“.
+- **Befund 4**:
+  - `supabase/rueckweg/0170_rueckweg.sql`: Im Kopf stand die Spalte `konto_gesperrt_da` (falsch) und als Kontrolle 0170-C. Jetzt steht dort die neue Abfrage `0170-rueckweg` mit den erwarteten Werten, dazu „NICHT 0170-c“ mit Grund.
+  - `docs/grosses-update.md` Abschnitt 0170 unter „Rückweg zuerst“: neue Abfrage `<!-- abfrage: 0170-rueckweg -->`. Sie ruft `konto_gesperrt` nicht auf, läuft in beiden Ständen und liefert die Spalten `rumpf_0139`, `rumpf_0170`, `freunde_ausfuehren_duerfen`, `sperre_funktionen` (Anzahl der Funktionen namens `konto_gesperrt` aus `pg_proc`). Erwartet wird nach dem Rückweg t, f, „authenticated, service_role“, 0 und mit 0170 f, t, …, 1. Der falsche Satz „Danach 0170-C: `rumpf_0170` f, `sperre_da` f“ ist entfernt. In 0170-C steht der Hinweis „nach dem Rückweg gilt die Abfrage `0170-rueckweg`, nicht diese“.
+- Lokal: 0170 in dieser Form zweimal hintereinander eingespielt (psql im Container, mit commit), beide ohne Fehler.
+
+Why:
+- Befund 2: Ein Drop einer Signatur, die es nicht gibt, war ein Feigenblatt. Es erfüllte die Paarregel und löste die Wache für alle späteren Dateien auf, obwohl `konto_gesperrt(uuid)` weiterlebt.
+- Befund 3: Nach dem Schema im Repo hat jede Mannschaft einen Verein. Alte und neue Fassung brechen also im selben Fall ab: kein Athlet in einer Mannschaft. Rot wurde die alte nur mit `drop not null`, einem Schema, das das Repo nicht hat. Der Wegwerf-Verein hätte nur bei einem abweichenden Schema der echten Datenbank geholfen; das ist eine Vermutung. Der Lead hat B gewählt: keine neue Zeile, kein neuer Schritt für HG, und die Selbstprüfung ist schon in Durchgang 1 gegengeprüft.
+- Befund 4: HG bekäme nach dem Rückweg einen Fehler statt der zugesagten Zeile.
+
+Interface: unverändert gegenüber Durchgang 1. `public.are_friends(p1 uuid, p2 uuid) → boolean` (authenticated, service_role) und `public.konto_gesperrt(uuid)` (nur Eigentümer) haben dieselben Rümpfe und Rechte (md5 are_friends f33862c4…, konto_gesperrt 899fb6ab…, von der Selbstprüfung beim Einspielen bestätigt). Neu für HG ist nur die Abfrage `0170-rueckweg` im Fahrplan.
+
+Evidence:
+- Befund 2, Gegenprobe an einer Kopie (`…/storage/kopie2`, mit Migrationen, docs, `test-migrations.mjs`, `loeschregeln.mjs` und einem Link auf `src`; dazu MM3 als `0171_mutante_feigenblatt.sql` und `0172_mutante_nur_zugang.sql`):
+  - Alte Fassung (`test-migrations-alt.mjs`): Exit 1, aber Abschnitt 9 bleibt grün. Rot sind nur „Fahrplan: … steht weder in der Marke …“ und „anon: … ohne grant execute“ (meine Mutante hat kein grant), „2 von 529“. **MM3 überlebt.**
+  - Neue Fassung: zusätzlich „FAIL Sperre zweimal: … 0171_mutante_feigenblatt.sql: aendert zugang_pruefen, aber nicht konto_gesperrt …“ und dasselbe für „0172_mutante_nur_zugang.sql“, „3 von 538“. **MM3 rot in Abschnitt 9.**
+  - Mutante „Signatur egal“ (`zaehlt` ohne Signaturbedingung, Skript `mutante-abschnitt9.mjs`): Fünf neue Selbsttests rot, gelesen: „Drop einer anderen Signatur ist kein Anfassen“, „Drop einer anderen Signatur loest die Wache nicht auf (MM3)“, „Anlage einer anderen Signatur ist kein Anfassen“, „Anker nur mit anderer Signatur fehlt“, „alter einer anderen Signatur ist kein Anfassen“. Die Hauptprüfung mit MM3 ist dabei wieder grün.
+  - Mutante „jedes alter löst auf“: genau „Selbsttest Sperre zweimal: alter … owner to aendert, loest aber nicht auf“ rot.
+  - Worktree: `node scripts/test-migrations.mjs` → „OK – 534 Pruefungen gruen (170 Migrationen)“ (vorher 525); `node scripts/check.mjs migrations` → „GRUEN – tsc und 1 Testskripte“.
+- Befund 3, lokal gemessen, jede Probe in EINER Transaktion mit `rollback`. Setup: `alter table public.teams alter column club_id drop not null; update public.teams set club_id = null;`, danach „Mannschaften mit Verein 0 von 5“, „Athleten mit Mannschaft 82“, dann der Inhalt von 0170 ohne begin/commit:
+  - HEAD-Fassung (= heutige Fassung, Weg B): „ERROR: 0170 abgebrochen, nichts geaendert: kein Athlet mit Mannschaft und Verein: die festen Faelle blieben ungeprueft“. Davor „kein zweiter Athlet, Freundesfaelle nicht geprueft“ (a_id leer).
+  - Fassung mit Wegwerf-Verein (gebaut, danach verworfen): „14 feste Faelle, 7 Freundesfaelle, 86 Konten und 0 bestaetigte Freundschaften wie zugang_pruefen. Selbstpruefung ohne Abweichung.“
+  - Danach: teams 5/5 mit Verein, `club_id` `is_nullable` = NO, 1 Verein, kein Wegwerf-Verein übrig.
+  - Gegenprobe der Selbstprüfung (Mutanten m1–m3) in diesem Durchgang nicht neu gelaufen: Die Selbstprüfung ist wieder Zeichen für Zeichen die aus Durchgang 1, wo sie per Mutation belegt ist. Die Dateien `p4-*`/`p5-*` in `pass2/` sind gebaut, aber nicht ausgeführt.
+- Befund 4, lokal, beide Abfragen in beiden Ständen:
+  - Mit 0170: `0170-rueckweg` → f | t | authenticated, service_role | 1. 0170-C → t | authenticated, service_role | t | t | keine | 0 | 0 | f.
+  - Nach dem Rückweg (Inhalt des Rückwegs in einer Transaktion, zurückgerollt; Meldung „0170-Rueckweg: are_friends wie 0139 (Merkmale und Rechte wie vorher), konto_gesperrt entfernt.“): `0170-rueckweg` → t | f | authenticated, service_role | 0. 0170-C → „ERROR: function public.konto_gesperrt(uuid) does not exist“, so wie das Review es vorhergesagt hat.
+  - Danach wieder mit 0170 (0170-C wie oben).
+- 0170 zweimal eingespielt: Beide Läufe melden „Rumpf von are_friends vorher schon 0170 (zweiter Lauf)“ und „… 14 feste Faelle, 7 Freundesfaelle, 86 Konten und 0 bestaetigte Freundschaften wie zugang_pruefen. Selbstpruefung ohne Abweichung.“, Exit 0 (ON_ERROR_STOP an). Die Version in `schema_migrations` bleibt 0170; `supabase migration up` sieht die Datei als eingespielt, deshalb der Lauf per psql.
+- `scripts/stack-env.sh node scripts/sicherheit/angriffe.mjs` → „OK – 1217 Proben“, Abschnitt 2b alle wie erwartet (Ausgabe in `pass2/angriffe.txt`, auf Verbindungs-URLs gezählt: 0).
+- `scripts/stack-env.sh node scripts/sicherheit/freunde-gesperrt.mjs -q` → „OK – 51 Pruefungen (sperre)“, je Sperrart F → A e1rm 0, diagnostik 0, are_friends false.
+- `node scripts/check.mjs zugang` → „GRUEN – tsc und 5 Testskripte“.
+- Endstand lokal: max(version) 0170, 86 Profile, 0 Freundschaften, 5/5 Mannschaften mit Verein, 1 Verein, 0 deaktiviert, 0 Probekonten in auth.users, `teams.club_id` NOT NULL.
+- Nicht gelaufen: volle `check.mjs` (so befohlen), `datenschutz/pruefe.mjs` (keine Rechteänderung in diesem Durchgang), next build.
+
+Questions raised:
+- Stack frei? → Lead: ja, alle drei Schritte (msg_cf2d6950d8b4).
+- Befund 3: Wegwerf-Verein (A), zurück auf HEAD mit Kommentar (B) oder B plus Zählabfrage mit Halt (C)? → Lead: B (msg_53c9b9b19b9a).
+- Vermutung, ich kann sie nicht prüfen: Die echte Datenbank hat `teams.club_id` wie das Repo NOT NULL. Diese Abfrage bestätigt oder widerlegt es: `select is_nullable from information_schema.columns where table_schema = 'public' and table_name = 'teams' and column_name = 'club_id';` (erwartet NO). Sie ist nicht in den Fahrplan geschrieben (Weg B).
+- Für den docs-Durchgang: Befund 5 bleibt offen (Zeile 0170 in Schritt 1, Satz Z. 56, 2.5, Browser-Schritt 0170-C, `ARCHITEKTUR.md:25`). Die Rückweg-Tabelle in 2.6 sollte auf `0170-rueckweg` zeigen, falls sie eine Kontrolle nennt.
+- Sensible Daten: keine neue Lese- oder Schreibstelle. Die Proben liefen nur auf Demodaten.
+
+Blockers: none
+
+Blocked tool calls: none. Keine Verweigerung durch Rechte oder Hooks, kein Hinweis auf einen Schlüssel in einer Ausgabe; `angriffe.mjs` habe ich nicht gelesen, nur ausgeführt, die Ausgabe in eine Datei geleitet und auf Verbindungs-URLs gezählt (0). Zwei Aufrufe taten nicht, was ich wollte, ohne Ablehnung: `sed … -o /dev/null` (macOS-sed kennt `-o` nicht) gab die Kopie von `test-migrations.mjs` auf die Konsole aus statt eine Mutante zu schreiben, und `git show HEAD:<0170> --output=…` gab die alte Migration aus statt sie zu schreiben. Beides schrieb nichts; danach habe ich eigene Skripte im Scratch benutzt. psql-Läufe mit `<`-Umleitung und ein Lauf mit `>`-Umleitung, jeweils als ein einzelner Befehl.
+
+Übrig: Im Worktree sind 4 Dateien geändert (`git status`: docs/grosses-update.md, scripts/test-migrations.mjs, 0170-Migration, 0170-Rückweg), nichts committet. Im Scratch: `kopie2/` (Kopie mit MM3-Dateien und den Mutanten `test-migrations-alt.mjs`, `-mut-signatur.mjs`, `-mut-alter.mjs`), `mutante-abschnitt9.mjs`, `pass2/` (`bau-proben.mjs`, Probedateien p1–p5, q1, q2, `angriffe.txt`). Nichts läuft von mir.
