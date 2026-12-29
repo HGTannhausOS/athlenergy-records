@@ -11,13 +11,14 @@ Plan: ../athlenergy-records/hg/implementation_plan/ath-e3y.md — gesperrte Kont
 - Frontend: Abschnitt „Deine Freigaben“ auf /expired, drei Anordnungen · dispatch ctx_7c795c6c32fe → 5e62b4d
 - Critical: Diffprüfung, Runde 1, 4875223...5e62b4d · dispatch ctx_806f940dff5a → concerns, 1 a (plausibel), 4 h
 - Frontend: Befunde 1 bis 3 aus critical diff 1 · dispatch ctx_49cd8aa4150e → f6b43f7, Fehler an der echten Seite nachgestellt und behoben
-- Backend: Befund 4, Test für den Freigabe-Zweig · dispatch ctx_5a3a1130d2d4 → läuft
+- Backend: Befund 4, Test für den Freigabe-Zweig · dispatch ctx_5a3a1130d2d4 → dbc051c
+- Critical: Diffprüfung, Runde 2, 5e62b4d...dbc051c · dispatch ctx_1a1bdfad4d06 → läuft
 
 ### Cross-agent adjustments
 - HG 29.12.2026, Befehl `/team:run-task`: erst bauen, wenn der geprüfte Plan steht; kein Push; CI durch lokale Prüfungen ersetzen.
 
 ### Blocked tool calls
-critical 1: none · backend 1: none (Audit-Protokoll: zwei Sperren der Rolle backend, beide vom 27.12.2026 aus einer anderen Aufgabe) · storage 1: none · frontend 1: none · critical diff 1: none · frontend 2: none
+critical 1: none · backend 1: none (Audit-Protokoll: zwei Sperren der Rolle backend, beide vom 27.12.2026 aus einer anderen Aufgabe) · storage 1: none · frontend 1: none · critical diff 1: none · frontend 2: none · backend 2: none
 
 ### Review
 Planprüfung critical 1 bei 4875223: concerns, 11 Befunde; keine Migration nötig. Neun im Plan (c1-n), zwei als Befund-Beads. Voller Text unter Specialist reports.
@@ -499,3 +500,35 @@ Leftovers:
 - Im Worktree geändert: `src/components/cycle/FreigabenZuruecknehmen.tsx`, `src/components/cycle/CycleAccessManager.tsx`. Nichts committet.
 - Von mir erzeugt, ignoriert von git: `.next` (Dev und Build). Dev-Server gestoppt, Port 3111 frei, nichts läuft.
 - Scratch (`…/frontend/`): `repro-leer.mjs`, `sperre.mjs`, `stand.mjs`, `leer-nachher.png`, `sperre-nachrueck-mit-sperre.png`, `sperre-nachrueck-gegenprobe.png`, `sperre-doppel-nachlauf-0.png`, `sperre-doppel-nachlauf-700.png`, `zyklus-vorher-r2.html`, `zyklus-nachher-r2.html`, `zyklus-gegenprobe-r2.html`. `leer-vorher.png`.
+
+#### backend 2
+## Backend report — ath-e3y (backend 2: critical Diff-Prüfung 1, Befund 4)
+Did:
+- `scripts/test-zuruecknehmen.mjs`, neuer Teil H: lässt die echte `src/app/training/zyklus/actions.ts` laufen, nur `setCycleAccess({ on: true })`. Insgesamt 18 Prüfungen:
+  - Neue Freigabe: Antwort „Freigegeben.“, genau eine Zeile mehr und genau ein Eintrag `grant`. Erst `upsert`, dann `insert`. Geschrieben wird nur mit dem Zugang der Spielerin, ohne Dienstzugang. `/training/zyklus` wird neu geladen.
+  - Freigabe besteht schon (`ignoreDuplicates`): keine zweite Zeile, trotzdem genau ein weiterer Eintrag `grant`, Antwort „Freigegeben.“. So verhält sich die Aktion heute und so vor ath-e3y (Belege unten).
+  - Protokoll scheitert (Fehler / Wurf): die Aktion wirft („Freigabe protokollieren fehlgeschlagen: …“ als `Error` bzw. `TypeError` „fetch failed“). Die Freigabe steht trotzdem, die Seite wird nicht neu geladen.
+  - Zusätzlich, weil es zum umgebauten Zweig gehört: `upsert` scheitert → rohe Meldung, keine Zeile, kein Protokoll.
+- Gegenproben im selben Muster wie G1–G13: G14 `"grant"` → `"revoke"` (critical's M-C), G15 Protokoll-insert weg, G16 `mussKlappen` entfernt. Jede muss an den genannten Prüfungen rot werden.
+- Attrappe: `upsert` beachtet jetzt `onConflict` und `ignoreDuplicates`. Ohne Optionen gilt der Schlüssel `player_id` wie bisher, und kein bestehender Fall nutzt `upsert` mit Optionen.
+- `requireUser` und `getEligibleCycleStaff` werden nur ersetzt, wenn `zyklus/actions.ts` sie lädt (Abfrage auf `parent.filename`). Kern, Lader und `/expired`-Aktionen sehen weiter die echten Module.
+- Den Dateikopf um Teil H ergänzt. Die Zyklus-Datei steht nicht in `DATEI`, weil Teil F (kein Schreiben auf `cycle_access_grants`) für sie nicht gilt.
+Why: Befund 4 (class h): Den Freigabe-Zweig hielt keine Prüfung fest, und M-C blieb grün. Der Charakterisierungstest bleibt unverändert (Auftrag). Darum steht `on: true` in einer anderen Datei, mit derselben Art Zustands-Attrappe.
+Evidence:
+- `ZEIGE=1 node scripts/test-zuruecknehmen.mjs` → `OK – 205 Pruefungen gruen` (vorher 178; +18 Teil H, +9 aus G14–G16: je eine Textanker-Prüfung und zwei „rot an“-Prüfungen). Woran die Gegenproben rot werden:
+  - G14: „Zyklus Freigabe neu: genau ein Protokolleintrag grant“ und „Zyklus Freigabe schon da: trotzdem genau ein Protokolleintrag grant“.
+  - G15: dieselben zwei, dazu „erst Freigabe, dann Protokoll“ und die Protokoll-scheitert-Fälle.
+  - G16: „Protokoll scheitert (Fehler): Aktion wirft“ und „nicht neu geladen“.
+- Mutation auf einer Kopie, `<scratch>/backend/kopie-2/` (`src` und die beiden Testskripte kopiert, `node_modules` verlinkt):
+  - Kopie unverändert → `OK – 205 Pruefungen gruen`.
+  - M-C (`sed` auf `action: "grant",` → `"revoke"`; `git diff --no-index --stat` zeigt 1 Datei, 1 Zeile) → Exit 1, `4 von 201`. Rot sind genau die zwei `grant`-Prüfungen, mit erwartet `grant` und erhalten `revoke`. Dazu kommen die Textanker von G14 und G15, die nach der Mutation den Text nicht mehr finden (erwartet).
+  - Derselbe Stand gegen `test-zyklus-zuruecknehmen-vorher.mjs` → `OK – 50 Pruefungen gruen`. Das reproduziert die Lücke, die critical gefunden hat.
+- Heutiges Verhalten = Verhalten vor dem Umbau: In der Kopie liegt `zyklus/actions.ts` aus 45e2cb4. Ergebnis: Exit 1, `3 von 199`. Rot sind nur die Textanker von G14–G16, weil der alte Text `action: input.on ? "grant" : "revoke"` lautet. Alle 18 Prüfungen von Teil H sind auf der alten Fassung grün.
+- `npx tsc --noEmit` → keine Ausgabe, Exit 0.
+- `node scripts/test-zyklus-zuruecknehmen-vorher.mjs` → `OK – 50 Pruefungen gruen (echte Aktionsdatei)`. `git diff --stat 45e2cb4 -- scripts/test-zyklus-zuruecknehmen-vorher.mjs` → leer.
+- `git status --short --untracked-files=all` → nur ` M scripts/test-zuruecknehmen.mjs`. Nichts unter `src/` geändert.
+- `check.mjs` voll nicht gelaufen (Auftrag: der Lead beim letzten Commit).
+Questions raised: keine. Nur ein Hinweis, kein Defekt nach Auftrag: Bei einer schon bestehenden Freigabe schreibt die Aktion einen weiteren `grant` ins Protokoll, ohne dass sich etwas ändert. Das war vor ath-e3y genauso und ist jetzt festgehalten. Soll das anders werden, wäre das eine neue Entscheidung (höchstens h), nicht Teil dieses Passes.
+Blockers: keine
+Blocked tool calls: keine. Ein eigener Fehlgriff, nichts wurde verweigert: `git show <rev>:<datei> --output=<kopie>` hat die Kopie der Zyklus-Aktionen leer geschrieben. Danach habe ich sie mit `git show … > <kopie>` neu geschrieben und per `git diff --no-index --stat` geprüft (31+/51−, nur diese Datei). Betroffen war nur die Kopie im Scratch.
+Übrig: `<scratch>/backend/kopie-2/` (Kopie von `src` und zwei Testskripten, `node_modules` als Link; `zyklus/actions.ts` dort ist der Stand aus 45e2cb4). Sie bleibt nach Rolle liegen, der Lead räumt auf.
