@@ -10,6 +10,8 @@ Plan: hg/implementation_plan/ath-pz7.7.md — Zeichen je Vorlage und Einheit. Re
 - backend: Durchgang 1: Regeln, 14 Kopierwege, 3 Leer-Wege, Setz-Aktionen, Lader · dispatch ctx_14cb3bbd8269 · derselbe Worktree → fertig; alle Kopierwege gegen die lokale Datenbank grün (38), check.mjs rot nur test-migrations (Fahrplan-Zeilen, docs)
 - frontend: Durchgang 1: Zeichen, Auswahl, beide Editoren · dispatch ctx_b0b65c9dcbed · derselbe Worktree → fertig; tsc, check zeichen/ladezeit/design und next build grün, eigener Blick iPad hoch und Handy
 - critical: Diff, Runde 1, an 74de093 · dispatch ctx_205119f115d3 · worktree /Users/lukaslue/orca/workspaces/athlenergy/ath-pz7-7-diff-r1 → concerns, 7 Befunde (1× a, 1× b, 5× h). Bericht: evidence/ath-pz7.7/critical-diff-1.md
+- backend: Durchgang 2: Befunde F2, F3, F5, F6 · dispatch ctx_6feb5dd6880d · worktree ath-pz7-7-zeichen-je-einheit → fertig (d452643)
+- frontend: Durchgang 2: Befunde F1, F4, F7 · dispatch ctx_226c3fddb520 · derselbe Worktree → läuft
 
 ### Cross-agent adjustments
 - Gate A am 30.12.2026 durch HG (Dialog); Antworten stehen im Plan. Die überarbeitete Fassung wurde nicht erneut geprüft.
@@ -28,6 +30,7 @@ Runde 1 an 74de093: **concerns**. Bericht: evidence/ath-pz7.7/critical-diff-1.md
 - Begonnene Einheit: Das Zeichen bleibt änderbar (berührt keinen Eintrag des Athleten), critical und Lead einig.
 
 ### Findings routed
+- ath-xrmd (h): Wahl vor den Übungen bei neuen Zeilen und in copyBlockWeek, .rpc im Scan; Hygiene-Ledger.
 
 ### Autopilot decisions
 not under autopilot
@@ -308,3 +311,130 @@ Leftovers:
 - Scratch (nicht gelöscht): `vorher/` (Stand `626484c` per `git archive`, mit Link auf `node_modules` und eigenem `.next`), `vorher.tar`, `plaene.mjs` (nur lesende Abfrage der Plan-Arten über `stack-env.sh`, gab keine Schlüssel aus), dieser Bericht.
 - Lokale Datenbank: eine Vorlage (`ZEICHEN-BLICK`, samt Einheit und einer Übung) angelegt und über die Oberfläche wieder gelöscht, Liste danach leer; an den Plänen der Demo-Spieler nichts geändert. Die Demo-Pläne habe ich nur geöffnet; der Plan war nicht fortlaufend, `ensureRollingWeeks` hat nichts angelegt (Woche 6 stand schon).
 - Dev-Server auf 3107 beendet (nichts lauscht mehr), Orca-Tabs geschlossen, Profil „zeichen-blick“ gelöscht.
+
+## Backend report — ath-pz7.7 (Pass 2: Befunde F2, F3, F5, F6 aus critical-diff-1)
+
+Did:
+
+**F5 – Reihenfolge bei einem Abbruch.** Regel des Leads umgesetzt: Die Wahl am Ziel geht vor dem Leeren auf `null`, die neue Wahl wird erst geschrieben, wenn die Übungen stehen.
+- `src/app/admin/plans/actions.ts`
+  - `clearDay`: `unit_symbol: null` jetzt vor dem Löschen der Übungen.
+  - `clearDayForRoster`: `schreibeWahlen(…null)` vor der Lösch-Schleife.
+  - `applyDayTemplateForRoster`: Vor der Schleife je Athlet setzt ein gesammeltes Update (je 150 Kennungen) alle vorhandenen, nicht gesperrten Zieltage auf `null`, deren Einheit die Vorlage hat. Die Tage kommen aus `gesperrteWochentage(...).tage`, das schon gelesen wurde, also ohne neue Lesung. Neu angelegte Tage haben ohnehin `null`. Am Ende werden nur noch die Wahlen ungleich `null` geschrieben. Den teureren Weg „je Ziel direkt nach den Übungen“ brauchte es also nicht.
+  - `kopiereTage`: Das Update von Notiz und Wahl steht jetzt vor dem Leeren, mit `unit_symbol: null`. Die neue Wahl kommt je Ziel direkt nach dessen Übungen, nur wenn sie nicht `null` ist.
+- `src/app/admin/templates/actions.ts` `copyTemplateDay`: Notiz zusammen mit `null` vor dem Leeren, die neue Wahl nach Übungen und Alternativen.
+- `src/app/admin/blocks/actions.ts`
+  - `uebernehmenSchritte`: in drei Phasen umgestellt. Erst werden die Ziele ermittelt (anlegen bzw. finden, „belegt“ prüfen), dann ein `null`-Update je 150, dann die Übungen eingefügt, zuletzt die Wahlen ungleich `null`. Eingebaut ist ein Schutz gegen zwei Quelltage mit gleichem Datum und gleicher Einheit: Vorher zählte der zweite als „belegt“, weil der erste schon eingefügt war. Jetzt prüft `ziele.some(z => z.destId === destId)` das selbst, sonst stünden beide Übungsreihen im selben Ziel.
+  - `zieleSchreibenSchritte`: `null` für `writableDayIds` vor dem Leeren. Die neuen Wahlen (nur ungleich `null`) kommen nach den Alternativen und vor „Herkunft der Tage speichern“.
+  - `clearCells`: `null` vor dem Löschen.
+- **Dieselbe Form, mitbehoben:** `src/lib/plans/applyTemplate.ts` `applyTemplateToDayId` (Vorlage laden, auf Athleten anwenden). Vorher konnte die alte Wahl bei einem gescheiterten Einfügen an einer leeren Einheit stehen bleiben, und bei einem gescheiterten Schreiben der Wahl auf den neuen Übungen. Jetzt `null` vor dem Löschen, die neue Wahl nach dem Einfügen (nur ungleich `null`). Es gibt hier nur ein Ziel, also gilt die Hauptregel des Leads.
+- Nicht geändert, aber dieselbe Familie:
+  - `copyBlockWeek` (`week-actions.ts`): schreibt die Wahl schon je Ziel direkt nach dessen Übungen, entspricht also der Ausweichregel des Leads für Schleifen. Eine Lücke bleibt: Scheitert das Einfügen nach dem Leeren, steht die alte Wahl an der leeren Einheit.
+  - Neue Zeilen mit der Wahl vor den Übungen: `createPlansFromWeekTemplate`, `createPlansFromBlockTemplate`, `savePlanAsBlockTemplate`, `ensureRollingWeeks`. Scheitert das Einfügen, trägt die neue Einheit eine Wahl ohne Übungen. Das ist keine fremde Wahl. `ensureRollingWeeks` liest dazu seine Fehler gar nicht, das war schon vor dieser Aufgabe so.
+  - Beides liegt außerhalb der Liste von F5, darum nur hier genannt (Vorschlag: h-Befund).
+
+**F6 – `s.geaendert` statt eigener Zählung.**
+- `setUnitSymbol` (`plans/actions.ts`), `setTemplateUnitSymbol` und `setTemplateUnitLabel` (`templates/actions.ts`) rufen jetzt `s.geaendert(antwort, "Zeichen" | "Name der Einheit", "gespeichert" | "zurückgenommen")`.
+- Damit führt 0 Zeilen zu: „Zeichen wurde nicht gespeichert: schon weg oder keine Berechtigung. Bitte die Seite neu laden und prüfen.“ Eine fehlende Anzahl führt zu „Ergebnis unbekannt …“. Vorher meldete die Aktion bei fehlender Anzahl Erfolg, das hat die Gegenprobe unten bestätigt.
+- `ZEICHEN_KEIN_RECHT` in `src/lib/plans/zeichen.ts` entfernt. Es hat keinen Leser mehr; `grep` in `src`, `scripts`, `ARCHITEKTUR.md` und `docs` war leer.
+
+**F2 – Scan mit Zähnen** (`scripts/test-zeichen-kopierwege.mjs`, Teil A).
+- Jedes insert/upsert an `training_exercises`/`template_exercises` wird seiner Funktion zugeordnet. Die Funktion muss als Kopierweg (`KOPIERWEGE`/`KOPIERWEGE_UEBER`, mit Muster) oder in der neuen Liste `UEBUNG_AUSNAHMEN` mit Grund stehen. Dort stehen fünf Ausnahmen: `addExercise`, `addExerciseToDay` (live), `addTemplateExercise`, `insertWarmupIntoTemplateDay`, `warmupSetzen`.
+- `KOPIERWEGE_UEBER` braucht jetzt selbst eine Einfügestelle; ohne sie gilt die Liste als veraltet.
+- `.from(<kein Literal>)` in **allen** Dateien unter `src/` ist rot, außer in `FROM_VARIABEL` mit Grund. Dort stehen `selectIn.ts` (4 Lesehelfer), `zeichenServer.schreibeWahlen`, `startseiteBetreuerLaden.ladeLetzterTest`, `rpe-actions.setTageswert` und `e1rmNachTausch.loescheEintraegeMitUmzug`. `Array.from`, `Buffer.from` und die typisierten Arrays sind ausgenommen.
+- Die Muster prüfen den Rumpf **ohne Kommentare** (`ohneKommentare`: Kommentar-Trivia vor jedem Token wird durch Leerzeichen ersetzt, die Zeilennummern bleiben).
+- Mitgefunden: Der Scan las jede `.ts` als TSX. Deshalb fehlte `e1rmNachTausch.ts` ganz in der Fundliste, weil eine `<T>wert`-Umwandlung den Baum zerbricht. Jetzt wird die Art nach der Endung gewählt. Die Fundliste der Tagestabellen ist danach unverändert, siehe `--liste`.
+- Neue Selbsttests:
+  - Wahl nur im Kommentar, als Zeilen- und als Blockkommentar;
+  - m1 der Kritik wörtlich;
+  - m1 als Kopierweg eingetragen, aber mit `kopierteWahl(` nur im Kommentar;
+  - `.from(t)` neben `Array.from`;
+  - Übungs-Ausnahme ohne Einfügestelle.
+
+**F3 – Lesefehler des Katalogs.**
+- `loadBlock` (`blocks/actions.ts`) gibt das neue Feld `katalogFehler` zurück. Bei einem Lesefehler (oder ohne Katalog) ist das der feste Satz `ZEICHEN_KATALOG_FEHLT` aus `lib/plans/zeichen.ts`: „Zeichen nicht geladen: Die Übungsliste ließ sich nicht lesen. Bitte die Seite neu laden.“ Er enthält keinen Text der Datenbank. Sonst ist das Feld `null`.
+- Typ in `src/lib/blocks/types.ts` (`BlockDetail.katalogFehler`).
+- Test in `scripts/test-belegung.mjs` 14b.
+
+**Teil B (Lauf gegen die Attrappe), neu.**
+- Die Attrappe kann einen Schreibaufruf scheitern lassen (`scheitert(table, op, werte, nr)`), 0 Zeilen liefern (`leer`) oder ohne Anzahl antworten (`ohneAnzahl`).
+- Neu sind 13 Abbruchfälle (F5) und 5 Fälle mit 0 Zeilen bzw. ohne Anzahl (F6). Das Skript prüft jetzt 77 statt 51 Punkte.
+
+**Was nach einem Abbruch am Ziel steht** ([Wahl, Zahl der Übungen]; nachgewiesen mit der Attrappe, nicht gegen die Datenbank):
+
+| Weg | Abbruch | neu | vorher (HEAD) |
+|---|---|---|---|
+| applyDayTemplateForRoster | Einfügen beim 2. freien Athleten (Cem) | Ben [null,1], Cem [null,0], Anna gesperrt ["lower",1] | Ben ["lower",1] (alte Wahl auf neuen Übungen), Cem ["lower",0] |
+| vorlageAnwenden (zieleSchreibenSchritte) | Einfügen | Ben [null,0], Anna ["lower",1] | Ben ["lower",0] |
+| vorlageAnwenden | „Herkunft der Tage speichern“ | Ben ["power",1] | Ben ["lower",1] |
+| vorlageAnwenden „nur Lücken“ | Einfügen | Ziel unberührt ["lower",1] | gleich |
+| adoptPlansIntoBlock (uebernehmenSchritte) | 2. Übertragung | [null,1] und [null,0] | ["upper",1] und ["upper",0] |
+| copyDay (kopiereTage) | Einfügen | [null,0] | ["sprint",0] (neue Wahl an leerer Einheit) |
+| copyWeekForRoster (kopiereTage) | Einfügen am Dienstag | Mo ["sprint",1], Di [null,0] | gleich (Quelle Di ohne Wahl, unterscheidet nicht) |
+| copyTemplateDay | Einfügen | [null,0] | ["power",0] |
+| applyTemplateDay (applyTemplateToDayId) | Einfügen | [null,0] | ["lower",0] |
+| applyTemplateDay | Schreiben der neuen Wahl | [null,1] | ["lower",1] |
+| clearDay | Zurücksetzen der Wahl | ["sprint",1] (nichts geleert) | ["sprint",0] |
+| clearDay | Leeren nach dem Zurücksetzen | [null,1] | ["sprint",1] |
+| clearDayForRoster | Zurücksetzen | Ben, Cem je ["lower",1] | je ["lower",0] |
+| clearCells | Zurücksetzen | ["lower",1] | ["lower",0] |
+
+Why:
+- F5: Ein Abbruch hinterlässt jetzt nur „Vorschlag aus den Übungen“ oder die neue Wahl, nie eine fremde. Die Ziele, die unberührt bleiben müssen (gesperrt, „nur Lücken“, fehlende Quelle), stehen in keiner der `null`-Listen; die bestehenden Fälle (3) laufen weiter grün.
+- Der Preis bei den Leerwegen: Scheitert das Leeren **nach** dem Zurücksetzen, verliert eine noch volle Einheit ihre Wahl und zeigt den Vorschlag (Zeile „clearDay, Leeren scheitert“). Vorher war es umgekehrt: Die alte Wahl blieb an einer leeren Einheit und tauchte beim nächsten Eintragen auf fremden Übungen wieder auf. Das folgt der Entscheidung des Leads.
+- Zusätzliche Aufrufe, aus dem Code abgeleitet (nicht gemessen):
+  - applyDayTemplateForRoster, uebernehmenSchritte (je Plan), zieleSchreibenSchritte: je 150 Ziele ein Update mehr. Am Ende werden nur noch die Wahlen ungleich `null` geschrieben.
+  - kopiereTage, copyTemplateDay, applyTemplateToDayId: ein Update mehr je Ziel, nur wenn die Quelle eine Wahl hat.
+  - Leerwege: gleich viele Aufrufe, nur in anderer Reihenfolge.
+  - Die Seitenlader sind nicht betroffen (`check.mjs ladezeit` grün).
+- F6: eine Antwort statt zwei. `geaendert` unterscheidet „0 Zeilen“ von „keine Anzahl“; der Nachbau tat das nicht.
+- F2: Der Scan folgt jetzt dem Code statt der eigenen Liste. Ein Kopierweg, der das Ziel über einen Helfer holt, wird über seine Einfügestelle gefunden.
+- F3: Satz 2, „null und ein Satz dazu“. Den Text der Datenbank bekommt der Trainer nicht zu sehen.
+
+Evidence:
+- `npx tsc --noEmit` → keine Ausgabe, Exit 0.
+- `node scripts/check.mjs zeichen` → „GRUEN – tsc und 2 Testskripte (10.7 s)“ (letzter Lauf nach der Kopfzeilen-Änderung).
+- `node scripts/check.mjs belegung` → „GRUEN – tsc und 1 Testskripte (8.0 s)“.
+- `node scripts/check.mjs zugang` → „GRUEN – tsc und 5 Testskripte (7.9 s)“.
+- `node scripts/check.mjs ladezeit` → „GRUEN – tsc und 1 Testskripte (6.1 s)“.
+- `node scripts/test-zeichen-kopierwege.mjs` → „OK – 77 Pruefungen gruen“. Die Zeilen „Server-Action fehlgeschlagen: … XX000 / 0-zeilen / ohne-anzahl“ auf stderr sind das Protokoll von `guard` in den gewollten Abbruchfällen; Exit 0.
+- **Gegenproben (welche Prüfung rot wurde):**
+  - **Alter Code (HEAD) mit dem neuen Testskript.** Kopie unter `backend/kopie-alt`: `src` und `scripts` aus dem Worktree, darin die 6 geänderten `src`-Dateien per `git show HEAD:<pfad>` ersetzt, `node_modules` als Link. Ergebnis: „ROT – 21 von 77“.
+    - Rot wurde jeder F5-Fall mit Unterscheidungskraft (12 Zeilen, Werte wie in der Spalte „vorher“): applyDayTemplateForRoster, vorlageAnwenden (Einfügen, Herkunft), uebernehmenSchritte, copyDay, copyTemplateDay, applyTemplateToDayId (zwei Fälle), clearDay (zwei Fälle), clearDayForRoster, clearCells.
+    - Rot wurden alle 5 F6-Fälle. Darunter „setUnitSymbol ohne Anzahl“: erhalten `[true,false]`, also Erfolg ohne Anzahl, wie die Kritik vermutet hatte.
+    - Dazu 4 Selbsttest-Zeilen, weil die gesuchte `kopiereTage`-Zeile im alten Code anders lautet. Das ist kein Beleg.
+    - Nicht rot: copyWeekForRoster (Quelle ohne Wahl) und „nur Lücken“. Beide beschreiben nur, was am Ziel steht.
+    - Der Scan selbst war am alten Code grün: Auch dort fehlt kein Weg.
+  - **m2** (Kopie `backend/kopie-m2`, `s.geaendert` → `s.muss` in `setUnitSymbol`) → „ROT – 3 von 77“: „F6 setUnitSymbol, Update trifft 0 Zeilen → Absage, Wahl unverändert“ (erhalten `{"ok":true,"message":""}`), „F6 setUnitSymbol zurücknehmen, 0 Zeilen → Absage“, „F6 setUnitSymbol ohne Anzahl …“.
+    - Einzeln dieselbe Mutation in `setTemplateUnitSymbol` → „ROT – 1 von 77“: „F6 setTemplateUnitSymbol, Update trifft 0 Zeilen …“.
+    - In `setTemplateUnitLabel` → „ROT – 1 von 77“: „F6 setTemplateUnitLabel, Update trifft 0 Zeilen …“.
+    - Jeweils eine Mutante pro Lauf, die vorige zurückgesetzt.
+  - **m1** der Kritik (`m1-anhang.ts.txt` an `kopie-m2/src/app/admin/plans/actions.ts` angehängt, ganzes Skript) → rot an „Scan: jede Schreibstelle steht in einer Liste, jeder Kopierweg trägt die Wahl“ mit „neue Uebungs-Einfuegestelle ohne Eintrag: src/app/admin/plans/actions.ts:2196 kopiereEinheitOhneWahl (training_exercises.insert)“. Die übrigen 8 roten Zeilen sind Selbsttests, die die mutierte Datei als „heil“ nehmen; das ist die Folge, kein eigener Beleg. Zusätzlich steht m1 jetzt im Selbsttest und ist dort grün, also erkannt.
+  - **Kommentar-Mutante** (Selbsttest im Skript): Ohne `ohneKommentare` würde „Selbsttest: kopierteWahl( nur im Kommentar → rot“ fehlschlagen. Sie besteht, das heißt, der Scan meldet „Kopierweg ohne Wahl: … kopiereTage“. Ebenso besteht „Selbsttest m1 gelistet, Wahl nur im Kommentar → rot“.
+  - **F3, im Worktree, je Mutante ein Lauf von `node scripts/test-belegung.mjs`, danach mit Edit zurückgesetzt:**
+    - Die Zeile `katalogFehler = …` außer Kraft gesetzt → „belegung: 361/362“, rot „14b loadBlock: Katalog scheitert → katalogFehler ist der Satz …“, erhalten `[null,null,null,"filled",null]`.
+    - `katalogFehler = katalogLesefehler` (Datenbanktext) → dieselbe Prüfung rot, erhalten `["exercises: permission denied for table exercises (Attrappe)",true,…]`.
+    - Danach `grep -n katalogLesefehler` → die Zeile steht wieder auf `ZEICHEN_KATALOG_FEHLT`. Der grüne Lauf `check.mjs belegung` oben lief vor den Mutanten; `check.mjs zeichen`, `zugang` und `ladezeit` liefen nach dem Zurücksetzen.
+- **Leser und Aufrufer** (`grep`):
+  - `ZEICHEN_KEIN_RECHT`: kein Leser mehr.
+  - `setUnitSymbol`, `setTemplateUnitSymbol`, `setTemplateUnitLabel`: Signatur unverändert, nur die Absage lautet anders.
+  - `katalogFehler`: einziger Erzeuger `loadBlock`. `BlockDetail` wird sonst nirgends gebaut; `tsc` ist grün. Die Seite zeigt das Feld noch nicht, die Blockansicht zeigt heute ja auch kein Zeichen (Kritik, Evidence 0174).
+  - `schreibeWahlen`: alle Aufrufer in den Listen des Scans.
+- Der Abschnitt Teil A stützt sich auf `node scripts/test-zeichen-kopierwege.mjs --liste` (Fundliste mit `tag`/`uebung`/`from`).
+
+Questions raised:
+- Für frontend (nach mir, zusammen mit F4): `BlockDetail.katalogFehler` ist da. Zeigt die Blockansicht einmal Zeichen (ath-pz7.5), gehört der Satz über die Matrix. Heute braucht es keine Anzeige.
+- Für docs: In der Zeile für `lib/plans/zeichen` in `ARCHITEKTUR.md` können `ZEICHEN_KATALOG_FEHLT` und der Wegfall von `ZEICHEN_KEIN_RECHT` stehen. Die 0-Zeilen-Absage beantwortet `Schritte.geaendert`.
+- Für den Lead, Tracker-Vorschlag (ich schreibe nichts):
+  - h-Befund „Wahl vor den Übungen bei neuen Zeilen und in `copyBlockWeek`“. Files: `src/app/admin/templates/actions.ts`, `src/lib/rollingPlan.ts`, `src/app/admin/blocks/week-actions.ts`.
+  - Offene Achsen von F2 als h: `.rpc(…)` sieht der Scan weiterhin nicht. Ein Muster deckt nur eine von mehreren Schreibstellen eines Rumpfs. Die Prüfung „14 Kopierwege und 3 Leerwege“ zählt weiter die eigene Liste. Die erste Lücke ist jetzt dadurch eingegrenzt, dass jede Einfügestelle von Übungen eine Zuordnung braucht.
+- Gesundheitsdaten: keine berührt.
+
+Blockers: none
+
+Blocked tool calls: none. Kein Aufruf wurde abgewiesen. Ein Lauf von `node <kopie-alt>/scripts/test-belegung.mjs` hing über 300 s ohne Ausgabe, vermutlich an der eingebauten Gegenprobe gegen git: Die Kopie hat kein `.git`. Das Harness hat ihn in den Hintergrund geschoben, ich habe ihn mit TaskStop beendet und die F3-Gegenprobe stattdessen im Worktree gemacht (oben).
+
+Leftovers (im Scratch, nicht gelöscht):
+- `backend/kopie-alt/`: Stand HEAD für die 6 `src`-Dateien, neue Testskripte, `supabase/` kopiert, `node_modules` als Link.
+- `backend/kopie-m2/`: neuer Stand. `plans/actions.ts` trägt m1 angehängt, die drei Setz-Aktionen sind zurück auf `geaendert`.
+- Im Worktree: nur die 8 geänderten Dateien (`git status --short`), keine neuen.

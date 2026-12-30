@@ -1,0 +1,204 @@
+{
+  "id": "29c59be1-8c6d-4403-ab04-b59dafbc6268",
+  "ok": true,
+  "result": {
+    "origin": "http://localhost:3121/admin/progress/vbg?team=4a49bc55-4c05-4582-a1b5-7d5ce57d9d12",
+    "snapshot": {
+      "kind": "full",
+      "refs": {
+        "e480": {
+          "name": "",
+          "role": "navigation"
+        },
+        "e481": {
+          "name": "Testverein",
+          "role": "link"
+        },
+        "e482": {
+          "name": "Suche ⌘K",
+          "role": "button"
+        },
+        "e483": {
+          "name": "Passwort",
+          "role": "link"
+        },
+        "e484": {
+          "name": "",
+          "role": "form"
+        },
+        "e485": {
+          "name": "Upload",
+          "role": "link"
+        },
+        "e486": {
+          "name": "VBG-Export",
+          "role": "link"
+        },
+        "e487": {
+          "name": "VBG-Export",
+          "role": "heading"
+        },
+        "e488": {
+          "name": "Heute",
+          "role": "link"
+        },
+        "e489": {
+          "name": "Erfassen",
+          "role": "link"
+        },
+        "e490": {
+          "name": "Planung",
+          "role": "link"
+        },
+        "e491": {
+          "name": "Übungen",
+          "role": "link"
+        },
+        "e492": {
+          "name": "Monitoring",
+          "role": "link"
+        },
+        "e493": {
+          "name": "Analyse",
+          "role": "link"
+        },
+        "e494": {
+          "name": "Spieltag",
+          "role": "link"
+        },
+        "e495": {
+          "name": "Abmelden",
+          "role": "button"
+        },
+        "e496": {
+          "name": "EN",
+          "role": "button"
+        },
+        "e497": {
+          "name": "Pflichtangaben des VerantwortlichenTestverein vollständig ▾",
+          "role": "button"
+        },
+        "e498": {
+          "name": "Einwilligungstextv1 – Ausgangsfassung ▾",
+          "role": "button"
+        },
+        "e499": {
+          "name": "Einwilligungen",
+          "role": "heading"
+        },
+        "e500": {
+          "name": "Nur offene (13)",
+          "role": "button"
+        },
+        "e501": {
+          "name": "Anfordern",
+          "role": "button"
+        },
+        "e502": {
+          "name": "Anfordern",
+          "role": "button"
+        },
+        "e503": {
+          "name": "Widerrufen",
+          "role": "button"
+        },
+        "e504": {
+          "name": "Widerrufen",
+          "role": "button"
+        },
+        "e505": {
+          "name": "Anfordern",
+          "role": "button"
+        },
+        "e506": {
+          "name": "Anfordern",
+          "role": "button"
+        },
+        "e507": {
+          "name": "Anfordern",
+          "role": "button"
+        },
+        "e508": {
+          "name": "Anfordern",
+          "role": "button"
+        },
+        "e509": {
+          "name": "Anfordern",
+          "role": "button"
+        },
+        "e510": {
+          "name": "Anfordern",
+          "role": "button"
+        },
+        "e511": {
+          "name": "Anfordern",
+          "role": "button"
+        },
+        "e512": {
+          "name": "Anfordern",
+          "role": "button"
+        },
+        "e513": {
+          "name": "Anfordern",
+          "role": "button"
+        },
+        "e514": {
+          "name": "Anfordern",
+          "role": "button"
+        },
+        "e515": {
+          "name": "Widerrufen",
+          "role": "button"
+        },
+        "e516": {
+          "name": "Anfordern",
+          "role": "button"
+        },
+        "e517": {
+          "name": "Excel erzeugen & herunterladen",
+          "role": "button"
+        },
+        "e518": {
+          "name": "Halbjahr",
+          "role": "combobox"
+        },
+        "e519": {
+          "name": "Jahr",
+          "role": "combobox"
+        },
+        "e520": {
+          "name": "H1 · 01.01.–30.06.",
+          "role": "option"
+        },
+        "e521": {
+          "name": "H2 · 01.07.–31.12.",
+          "role": "option"
+        },
+        "e522": {
+          "name": "2027",
+          "role": "option"
+        },
+        "e523": {
+          "name": "2026",
+          "role": "option"
+        },
+        "e524": {
+          "name": "2025",
+          "role": "option"
+        },
+        "e525": {
+          "name": "2024",
+          "role": "option"
+        }
+      },
+      "revision": 93,
+      "tree": "- navigation [ref=e480] clickable [onclick]\n  - link \"Testverein\" [ref=e481]\n    - StaticText \"Testverein\"\n  - generic\n    - link \"Heute\" [ref=e488]\n      - StaticText \"Heute\"\n    - link \"Erfassen\" [ref=e489]\n      - StaticText \"Erfassen\"\n    - link \"Planung\" [ref=e490]\n      - StaticText \"Planung\"\n    - link \"Übungen\" [ref=e491]\n      - StaticText \"Übungen\"\n    - link \"Monitoring\" [ref=e492]\n      - StaticText \"Monitoring\"\n    - link \"Analyse\" [ref=e493]\n      - StaticText \"Analyse\"\n    - link \"Spieltag\" [ref=e494]\n      - StaticText \"Spieltag\"\n  - button \"Suche ⌘K\" [ref=e482]\n    - StaticText \"Suche\"\n    - StaticText \"⌘K\"\n  - link \"Passwort\" [ref=e483]\n    - StaticText \"Passwort\"\n  - form [ref=e484] clickable [onclick]\n    - button \"Abmelden\" [ref=e495]\n      - StaticText \"Abmelden\"\n  - generic\n    - StaticText \"Lokal Athletiktrainer\"\n- button \"EN\" [expanded=false, ref=e496]\n- main\n  - link \"Upload\" [ref=e485]\n  - link \"VBG-Export\" [ref=e486]\n  - heading \"VBG-Export\" [level=1, ref=e487]\n  - paragraph\n    - StaticText \"Erzeugt die VBG-Verletzungsdokumentation als Excel-Datei (Kader, Exposition, Monitoring, Belastungssteuerung) für ein Halbjahr – direkt als Nachweis fürs Prämienverfahren verwendbar.\"\n  - button \"Pflichtangaben des VerantwortlichenTestverein vollständig ▾\" [ref=e497]\n    - StaticText \"Pflichtangaben des Verantwortlichen\"\n    - StaticText \"Testverein\"\n    - StaticText \"vollständig\"\n    - StaticText \"▾\"\n  - button \"Einwilligungstextv1 – Ausgangsfassung ▾\" [ref=e498]\n    - StaticText \"Einwilligungstext\"\n    - StaticText \"v1 – Ausgangsfassung\"\n    - StaticText \"▾\"\n  - generic\n    - heading \"Einwilligungen\" [level=2, ref=e499]\n    - paragraph\n      - StaticText \"3 von 16 liegen vor · ohne Einwilligung wird die Person nicht exportiert\"\n    - button \"Nur offene (13)\" [ref=e500]\n    - StaticText \"Ben Reinhardt\"\n    - paragraph\n      - StaticText \"Einwilligung der Person selbst nötig\"\n    - StaticText \"nicht angefordert\"\n    - button \"Anfordern\" [ref=e501]\n    - StaticText \"Colin Kern\"\n    - paragraph\n      - StaticText \"Einwilligung der Person selbst nötig\"\n    - StaticText \"nicht angefordert\"\n    - button \"Anfordern\" [ref=e502]\n    - StaticText \"Finn Ott\"\n    - paragraph\n      - StaticText \"Spieler:in selbst · Finn Ott · Mi, 30.12.26\"\n    - StaticText \"Einwilligung liegt vor\"\n    - button \"Widerrufen\" [ref=e503]\n    - StaticText \"Jost Böhm\"\n    - paragraph\n      - StaticText \"Spieler:in selbst · Jost Böhm · Fr, 02.10.26\"\n    - StaticText \"Einwilligung liegt vor\"\n    - button \"Widerrufen\" [ref=e504]\n    - StaticText \"Kilian Frei\"\n    - paragraph\n      - StaticText \"Einwilligung der Person selbst nötig\"\n    - StaticText \"nicht angefordert\"\n    - button \"Anfordern\" [ref=e505]\n    - StaticText \"Leon Sommer\"\n    - paragraph\n      - StaticText \"Einwilligung der Person selbst nötig\"\n    - StaticText \"nicht angefordert\"\n    - button \"Anfordern\" [ref=e506]\n    - StaticText \"Luca Wolf\"\n    - paragraph\n      - StaticText \"Einwilligung der Person selbst nötig\"\n    - StaticText \"nicht angefordert\"\n    - button \"Anfordern\" [ref=e507]\n    - StaticText \"Max Wolf\"\n    - paragraph\n      - StaticText \"Einwilligung der Person selbst nötig\"\n    - StaticText \"nicht angefordert\"\n    - button \"Anfordern\" [ref=e508]\n    - StaticText \"Nico Sturm\"\n    - paragraph\n      - StaticText \"Einwilligung der Person selbst nötig\"\n    - StaticText \"nicht angefordert\"\n    - button \"Anfordern\" [ref=e509]\n    - StaticText \"Noah Vogel\"\n    - paragraph\n      - StaticText \"Einwilligung der Person selbst nötig\"\n    - StaticText \"widerrufen\"\n    - button \"Anfordern\" [ref=e510]\n    - StaticText \"Robin Hartmann\"\n    - paragraph\n      - StaticText \"Einwilligung der Person selbst nötig\"\n    - StaticText \"nicht angefordert\"\n    - button \"Anfordern\" [ref=e511]\n    - StaticText \"Robin Vogt\"\n    - paragraph\n      - StaticText \"Einwilligung der Person selbst nötig\"\n    - StaticText \"nicht angefordert\"\n    - button \"Anfordern\" [ref=e512]\n    - StaticText \"Simon Keller\"\n    - paragraph\n      - StaticText \"Einwilligung der Person selbst nötig\"\n    - StaticText \"nicht angefordert\"\n    - button \"Anfordern\" [ref=e513]\n    - StaticText \"Theo Ludwig\"\n    - paragraph\n      - StaticText \"Einwilligung der Person selbst nötig\"\n    - StaticText \"nicht angefordert\"\n    - button \"Anfordern\" [ref=e514]\n    - StaticText \"Til Beck\"\n    - paragraph\n      - StaticText \"Spieler:in selbst · Til Beck · So, 06.12.26\"\n    - StaticText \"Einwilligung liegt vor\"\n    - button \"Widerrufen\" [ref=e515]\n    - StaticText \"Tim Kern\"\n    - paragraph\n      - StaticText \"Einwilligung der Person selbst nötig\"\n    - StaticText \"Eltern ab dem 18. Geburtstag – neu einholen\"\n    - button \"Anfordern\" [ref=e516]\n    - paragraph\n      - StaticText \"Der Einwilligungstext ist ein fachlicher Entwurf und wurde nicht juristisch geprüft. Vor dem produktiven Einsatz bitte vom Datenschutzbeauftragten des Vereins freigeben lassen.\"\n  - generic\n    - generic\n      - StaticText \"Mannschaft: U19\"\n    - LabelText\n      - StaticText \"Halbjahr\"\n      - combobox \"Halbjahr\" [expanded=false, ref=e518]: H2 · 01.07.–31.12.\n        - MenuListPopup\n          - option \"H1 · 01.01.–30.06.\" [ref=e520]\n          - option \"H2 · 01.07.–31.12.\" [selected, ref=e521]\n    - LabelText\n      - StaticText \"Jahr\"\n      - combobox \"Jahr\" [expanded=false, ref=e519]: 2026\n        - MenuListPopup\n          - option \"2027\" [ref=e522]\n          - option \"2026\" [selected, ref=e523]\n          - option \"2025\" [ref=e524]\n          - option \"2024\" [ref=e525]\n    - button \"Excel erzeugen & herunterladen\" [ref=e517]\n    - paragraph\n      - StaticText \"Der Export umfasst den gesamten Kader (nicht nur versicherte Spielerinnen). Zyklus-Status fließt nur bei ausdrücklicher Freigabe der Spielerin ein.\"\n    - paragraph\n      - StaticText \"Die Datei enthält keine Namen.Athletinnen und Athleten stehen als Kennung (S-01, S-02 …), vom Geburtsdatum nur das Jahr. Die Kennung bleibt über alle Halbjahre dieselbe, damit die VBG einen Verletzungsverlauf zusammenführen kann.\"\n- alert"
+    },
+    "browserPageId": "264eaa32-4dcc-4f8d-a16a-3fa7d72852d3",
+    "url": "http://localhost:3121/admin/progress/vbg?team=4a49bc55-4c05-4582-a1b5-7d5ce57d9d12",
+    "title": "Athlenergy Performance Hub"
+  },
+  "_meta": {
+    "runtimeId": "bfa7f3fc-2aed-4746-9fc6-f5abaa09b147"
+  }
+}

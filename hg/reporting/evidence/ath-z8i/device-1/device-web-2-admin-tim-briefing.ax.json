@@ -1,0 +1,252 @@
+{
+  "id": "2e2ad446-808f-4418-a696-2850e9e2c65d",
+  "ok": true,
+  "result": {
+    "origin": "http://localhost:3121/hub/mannschaft/4a49bc55-4c05-4582-a1b5-7d5ce57d9d12",
+    "snapshot": {
+      "kind": "full",
+      "refs": {
+        "e161": {
+          "name": "",
+          "role": "generic"
+        },
+        "e162": {
+          "name": "Kurzakte",
+          "role": "dialog"
+        },
+        "e164": {
+          "name": "Tim Kern",
+          "role": "heading"
+        },
+        "e165": {
+          "name": "↑",
+          "role": "button"
+        },
+        "e166": {
+          "name": "↓",
+          "role": "button"
+        },
+        "e167": {
+          "name": "Schließen",
+          "role": "button"
+        },
+        "e168": {
+          "name": "Wellness – heute offen",
+          "role": "button"
+        },
+        "e169": {
+          "name": "HRV 66 ms · +14 %",
+          "role": "button"
+        },
+        "e170": {
+          "name": "CMJ 29,1 cm · Mo, 28.12.26",
+          "role": "button"
+        },
+        "e171": {
+          "name": "Submax 168 bpm",
+          "role": "button"
+        },
+        "e172": {
+          "name": "ACWR 0.44 niedrig",
+          "role": "button"
+        },
+        "e173": {
+          "name": "Schmerz – heute offen",
+          "role": "button"
+        },
+        "e174": {
+          "name": "Einheiten 0/3 diese Woche",
+          "role": "button"
+        },
+        "e175": {
+          "name": "Reha-Plan 0/14 Tage erledigt",
+          "role": "button"
+        },
+        "e176": {
+          "name": "Volle Akte",
+          "role": "link"
+        },
+        "e177": {
+          "name": "Analyse",
+          "role": "link"
+        },
+        "e178": {
+          "name": "Plan",
+          "role": "link"
+        },
+        "e53": {
+          "name": "",
+          "role": "navigation"
+        },
+        "e54": {
+          "name": "Testverein",
+          "role": "link"
+        },
+        "e55": {
+          "name": "Heute",
+          "role": "link"
+        },
+        "e56": {
+          "name": "Erfassen",
+          "role": "link"
+        },
+        "e57": {
+          "name": "Planung",
+          "role": "link"
+        },
+        "e58": {
+          "name": "Übungen",
+          "role": "link"
+        },
+        "e59": {
+          "name": "Monitoring",
+          "role": "link"
+        },
+        "e60": {
+          "name": "Analyse",
+          "role": "link"
+        },
+        "e61": {
+          "name": "Spieltag",
+          "role": "link"
+        },
+        "e62": {
+          "name": "Suche ⌘K",
+          "role": "button"
+        },
+        "e63": {
+          "name": "Passwort",
+          "role": "link"
+        },
+        "e64": {
+          "name": "",
+          "role": "form"
+        },
+        "e65": {
+          "name": "U19",
+          "role": "heading"
+        },
+        "e66": {
+          "name": "Kader verwalten ›",
+          "role": "link"
+        },
+        "e67": {
+          "name": "EN",
+          "role": "button"
+        },
+        "e68": {
+          "name": "Abmelden",
+          "role": "button"
+        },
+        "e69": {
+          "name": "Offen Erfassen ›",
+          "role": "heading"
+        },
+        "e70": {
+          "name": "Übergaben vom Physio 2 neu",
+          "role": "heading"
+        },
+        "e71": {
+          "name": "Braucht Aufmerksamkeit 3 von 16",
+          "role": "heading"
+        },
+        "e72": {
+          "name": "Alle anderen 13",
+          "role": "heading"
+        },
+        "e73": {
+          "name": "Erfassen ›",
+          "role": "link"
+        },
+        "e74": {
+          "name": "Eintragen",
+          "role": "link"
+        },
+        "e75": {
+          "name": "Hochladen",
+          "role": "link"
+        },
+        "e76": {
+          "name": "Ben Reinhardt 1 neu · Akte ›",
+          "role": "link"
+        },
+        "e77": {
+          "name": "Tim Kern 1 neu · Akte ›",
+          "role": "link"
+        },
+        "e78": {
+          "name": "Ben Reinhardt eingeschränkt · Außenverteidiger ACWR: beobachten (0,75) Wellness: kein Wert (Heute nicht eingetragen) HRV: unauffällig (Normal) CMJ: auffällig (Auffällig · Test vom 28.12.) Submax: beobachten (Beobachten · Test vom 28.12.)",
+          "role": "button"
+        },
+        "e79": {
+          "name": "Luca Wolf Zentrales Mittelfeld ACWR: unauffällig (0,85) Wellness: kein Wert (Heute nicht eingetragen) HRV: auffällig CMJ: beobachten (Beobachten · Test vom 28.12.) Submax: unauffällig (Normal · Test vom 28.12.)",
+          "role": "button"
+        },
+        "e80": {
+          "name": "Tim Kern eingeschränkt · Zentrales Mittelfeld ACWR: beobachten (0,44) Wellness: kein Wert (Heute nicht eingetragen) HRV: unauffällig (Über dem gewohnten Bereich) CMJ: auffällig (Auffällig · Test vom 28.12.) Submax: beobachten (Beobachten · Test vom 28.12.)",
+          "role": "button"
+        },
+        "e81": {
+          "name": "Colin Kern Innenverteidiger ACWR: beobachten (0,31) Wellness: kein Wert (Heute nicht eingetragen) HRV: unauffällig (Normal) CMJ: unauffällig (Erholt · Test vom 28.12.) Submax: unauffällig (Normal · Test vom 28.12.)",
+          "role": "button"
+        },
+        "e82": {
+          "name": "Finn Ott Torwart ACWR: beobachten (0,55) Wellness: kein Wert (Heute nicht eingetragen) HRV: unauffällig (Normal) CMJ: unauffällig (Normal · Test vom 28.12.) Submax: unauffällig (Normal · Test vom 28.12.)",
+          "role": "button"
+        },
+        "e83": {
+          "name": "Jost Böhm Torwart ACWR: beobachten (0,29) Wellness: kein Wert (Heute nicht eingetragen) HRV: unauffällig (Normal) CMJ: unauffällig (Erholt · Test vom 28.12.) Submax: unauffällig (Normal · Test vom 28.12.)",
+          "role": "button"
+        },
+        "e84": {
+          "name": "Kilian Frei eingeschränkt · Flügel ACWR: beobachten (0,67) Wellness: kein Wert (Heute nicht eingetragen) HRV: unauffällig (Über dem gewohnten Bereich) CMJ: beobachten (Beobachten · Test vom 28.12.) Submax: beobachten (Beobachten · Test vom 28.12.)",
+          "role": "button"
+        },
+        "e85": {
+          "name": "Leon Sommer Außenverteidiger ACWR: unauffällig (1,02) Wellness: kein Wert (Heute nicht eingetragen) HRV: unauffällig (Normal) CMJ: beobachten (Beobachten · Test vom 28.12.) Submax: unauffällig (Normal · Test vom 28.12.)",
+          "role": "button"
+        },
+        "e86": {
+          "name": "Max Wolf Innenverteidiger ACWR: beobachten (0,66) Wellness: kein Wert (Heute nicht eingetragen) HRV: unauffällig (Normal) CMJ: beobachten (Beobachten · Test vom 28.12.) Submax: unauffällig (Normal · Test vom 28.12.)",
+          "role": "button"
+        },
+        "e87": {
+          "name": "Nico Sturm Zentrales Mittelfeld ACWR: beobachten (0,69) Wellness: kein Wert (Heute nicht eingetragen) HRV: unauffällig (Normal) CMJ: beobachten (Beobachten · Test vom 28.12.) Submax: unauffällig (Normal · Test vom 28.12.)",
+          "role": "button"
+        },
+        "e88": {
+          "name": "Noah Vogel Innenverteidiger ACWR: beobachten (0,38) Wellness: kein Wert (Heute nicht eingetragen) HRV: unauffällig (Normal) CMJ: unauffällig (Normal · Test vom 28.12.) Submax: unauffällig (Normal · Test vom 28.12.)",
+          "role": "button"
+        },
+        "e89": {
+          "name": "Robin Hartmann Außenverteidiger ACWR: beobachten (0,56) Wellness: kein Wert (Heute nicht eingetragen) HRV: unauffällig (Normal) CMJ: unauffällig (Erholt · Test vom 28.12.) Submax: unauffällig (Normal · Test vom 28.12.)",
+          "role": "button"
+        },
+        "e90": {
+          "name": "Robin Vogt Außenverteidiger ACWR: beobachten (0,55) Wellness: kein Wert (Heute nicht eingetragen) HRV: unauffällig (Normal) CMJ: beobachten (Beobachten · Test vom 28.12.) Submax: unauffällig (Normal · Test vom 28.12.)",
+          "role": "button"
+        },
+        "e91": {
+          "name": "Simon Keller Zentrales Mittelfeld ACWR: beobachten (0,28) Wellness: kein Wert (Heute nicht eingetragen) HRV: unauffällig (Normal) CMJ: unauffällig (Normal · Test vom 28.12.) Submax: unauffällig (Normal · Test vom 28.12.)",
+          "role": "button"
+        },
+        "e92": {
+          "name": "Theo Ludwig Zentrales Mittelfeld ACWR: beobachten (0,52) Wellness: kein Wert (Heute nicht eingetragen) HRV: beobachten CMJ: unauffällig (Normal · Test vom 28.12.) Submax: unauffällig (Normal · Test vom 28.12.)",
+          "role": "button"
+        },
+        "e93": {
+          "name": "Til Beck Innenverteidiger ACWR: unauffällig (0,83) Wellness: kein Wert (Heute nicht eingetragen) HRV: unauffällig (Normal) CMJ: unauffällig (Erholt · Test vom 28.12.) Submax: unauffällig (Normal · Test vom 28.12.)",
+          "role": "button"
+        }
+      },
+      "revision": 29,
+      "tree": "- generic\n  - alert\n  - button \"EN\" [expanded=false, ref=e67]\n  - navigation [ref=e53] clickable [onclick]\n    - link \"Testverein\" [ref=e54]\n      - StaticText \"Testverein\"\n    - generic\n      - link \"Heute\" [ref=e55]\n        - StaticText \"Heute\"\n      - link \"Erfassen\" [ref=e56]\n        - StaticText \"Erfassen\"\n      - link \"Planung\" [ref=e57]\n        - StaticText \"Planung\"\n      - link \"Übungen\" [ref=e58]\n        - StaticText \"Übungen\"\n      - link \"Monitoring\" [ref=e59]\n        - StaticText \"Monitoring\"\n      - link \"Analyse\" [ref=e60]\n        - StaticText \"Analyse\"\n      - link \"Spieltag\" [ref=e61]\n        - StaticText \"Spieltag\"\n    - button \"Suche ⌘K\" [ref=e62]\n      - StaticText \"Suche\"\n      - StaticText \"⌘K\"\n    - link \"Passwort\" [ref=e63]\n      - StaticText \"Passwort\"\n    - form [ref=e64] clickable [onclick]\n      - button \"Abmelden\" [ref=e68]\n        - StaticText \"Abmelden\"\n    - generic\n      - StaticText \"Lokal Athletiktrainer\"\n  - main\n    - heading \"U19\" [level=1, ref=e65]\n    - paragraph\n      - StaticText \"Mi 30.12. · MD+5\"\n    - link \"Kader verwalten ›\" [ref=e66]\n    - generic\n      - heading \"Offen Erfassen ›\" [level=2, ref=e69]\n        - StaticText \"Offen\"\n        - link \"Erfassen ›\" [ref=e73]\n          - StaticText \"Erfassen ›\"\n      - list\n        - listitem [level=1]\n          - StaticText \"Tageswerte\"\n          - StaticText \"heute noch nichts eingetragen\"\n          - StaticText \"0/16\"\n          - link \"Eintragen\" [ref=e74]\n        - listitem [level=1]\n          - StaticText \"GPS-Import\"\n          - StaticText \"Spiel Fr 25.12. mit GPS-Daten\"\n          - link \"Hochladen\" [ref=e75]\n    - generic\n      - heading \"Übergaben vom Physio 2 neu\" [level=2, ref=e70]\n        - StaticText \"Übergaben vom Physio\"\n        - StaticText \"2 neu\"\n      - list\n        - listitem [level=1]\n          - link \"Ben Reinhardt 1 neu · Akte ›\" [ref=e76]\n            - StaticText \"Ben Reinhardt\"\n            - StaticText \"1 neu\"\n            - StaticText \" · Akte ›\"\n        - listitem [level=1]\n          - link \"Tim Kern 1 neu · Akte ›\" [ref=e77]\n            - StaticText \"Tim Kern\"\n            - StaticText \"1 neu\"\n            - StaticText \" · Akte ›\"\n    - generic\n      - heading \"Braucht Aufmerksamkeit 3 von 16\" [level=2, ref=e71]\n        - StaticText \"Braucht Aufmerksamkeit\"\n        - StaticText \"3\"\n        - StaticText \" von \"\n        - StaticText \"16\"\n      - list\n        - listitem [level=1]\n          - button \"Ben Reinhardt eingeschränkt · Außenverteidiger ACWR: beobachten (0,75) Wellness: kein Wert (Heute nicht eingetragen) HRV: unauffällig (Normal) CMJ: auffällig (Auffällig · Test vom 28.12.) Submax: beobachten (Beobachten · Test vom 28.12.)\" [ref=e78]\n            - StaticText \"Ben Reinhardt\"\n            - StaticText \"eingeschränkt\"\n            - StaticText \" · \"\n            - StaticText \"Außenverteidiger\"\n            - StaticText \"ACWR: beobachten (0,75)\"\n            - StaticText \"Wellness: kein Wert (Heute nicht eingetragen)\"\n            - StaticText \"HRV: unauffällig (Normal)\"\n            - StaticText \"CMJ: auffällig (Auffällig · Test vom 28.12.)\"\n            - StaticText \"Submax: beobachten (Beobachten · Test vom 28.12.)\"\n        - listitem [level=1]\n          - button \"Luca Wolf Zentrales Mittelfeld ACWR: unauffällig (0,85) Wellness: kein Wert (Heute nicht eingetragen) HRV: auffällig CMJ: beobachten (Beobachten · Test vom 28.12.) Submax: unauffällig (Normal · Test vom 28.12.)\" [ref=e79]\n            - StaticText \"Luca Wolf\"\n            - StaticText \"Zentrales Mittelfeld\"\n            - StaticText \"ACWR: unauffällig (0,85)\"\n            - StaticText \"Wellness: kein Wert (Heute nicht eingetragen)\"\n            - StaticText \"HRV: auffällig\"\n            - StaticText \"CMJ: beobachten (Beobachten · Test vom 28.12.)\"\n            - StaticText \"Submax: unauffällig (Normal · Test vom 28.12.)\"\n        - listitem [level=1]\n          - button \"Tim Kern eingeschränkt · Zentrales Mittelfeld ACWR: beobachten (0,44) Wellness: kein Wert (Heute nicht eingetragen) HRV: unauffällig (Über dem gewohnten Bereich) CMJ: auffällig (Auffällig · Test vom 28.12.) Submax: beobachten (Beobachten · Test vom 28.12.)\" [ref=e80]\n            - StaticText \"Tim Kern\"\n            - StaticText \"eingeschränkt\"\n            - StaticText \" · \"\n            - StaticText \"Zentrales Mittelfeld\"\n            - StaticText \"ACWR: beobachten (0,44)\"\n            - StaticText \"Wellness: kein Wert (Heute nicht eingetragen)\"\n            - StaticText \"HRV: unauffällig (Über dem gewohnten Bereich)\"\n            - StaticText \"CMJ: auffällig (Auffällig · Test vom 28.12.)\"\n            - StaticText \"Submax: beobachten (Beobachten · Test vom 28.12.)\"\n      - heading \"Alle anderen 13\" [level=2, ref=e72]\n        - StaticText \"Alle anderen\"\n        - StaticText \"13\"\n      - list\n        - listitem [level=1]\n          - button \"Colin Kern Innenverteidiger ACWR: beobachten (0,31) Wellness: kein Wert (Heute nicht eingetragen) HRV: unauffällig (Normal) CMJ: unauffällig (Erholt · Test vom 28.12.) Submax: unauffällig (Normal · Test vom 28.12.)\" [ref=e81]\n            - StaticText \"Colin Kern\"\n            - StaticText \"Innenverteidiger\"\n            - StaticText \"ACWR: beobachten (0,31)\"\n            - StaticText \"Wellness: kein Wert (Heute nicht eingetragen)\"\n            - StaticText \"HRV: unauffällig (Normal)\"\n            - StaticText \"CMJ: unauffällig (Erholt · Test vom 28.12.)\"\n            - StaticText \"Submax: unauffällig (Normal · Test vom 28.12.)\"\n        - listitem [level=1]\n          - button \"Finn Ott Torwart ACWR: beobachten (0,55) Wellness: kein Wert (Heute nicht eingetragen) HRV: unauffällig (Normal) CMJ: unauffällig (Normal · Test vom 28.12.) Submax: unauffällig (Normal · Test vom 28.12.)\" [ref=e82]\n            - StaticText \"Finn Ott\"\n            - StaticText \"Torwart\"\n            - StaticText \"ACWR: beobachten (0,55)\"\n            - StaticText \"Wellness: kein Wert (Heute nicht eingetragen)\"\n            - StaticText \"HRV: unauffällig (Normal)\"\n            - StaticText \"CMJ: unauffällig (Normal · Test vom 28.12.)\"\n            - StaticText \"Submax: unauffällig (Normal · Test vom 28.12.)\"\n        - listitem [level=1]\n          - button \"Jost Böhm Torwart ACWR: beobachten (0,29) Wellness: kein Wert (Heute nicht eingetragen) HRV: unauffällig (Normal) CMJ: unauffällig (Erholt · Test vom 28.12.) Submax: unauffällig (Normal · Test vom 28.12.)\" [ref=e83]\n            - StaticText \"Jost Böhm\"\n            - StaticText \"Torwart\"\n            - StaticText \"ACWR: beobachten (0,29)\"\n            - StaticText \"Wellness: kein Wert (Heute nicht eingetragen)\"\n            - StaticText \"HRV: unauffällig (Normal)\"\n            - StaticText \"CMJ: unauffällig (Erholt · Test vom 28.12.)\"\n            - StaticText \"Submax: unauffällig (Normal · Test vom 28.12.)\"\n        - listitem [level=1]\n          - button \"Kilian Frei eingeschränkt · Flügel ACWR: beobachten (0,67) Wellness: kein Wert (Heute nicht eingetragen) HRV: unauffällig (Über dem gewohnten Bereich) CMJ: beobachten (Beobachten · Test vom 28.12.) Submax: beobachten (Beobachten · Test vom 28.12.)\" [ref=e84]\n            - StaticText \"Kilian Frei\"\n            - StaticText \"eingeschränkt\"\n            - StaticText \" · \"\n            - StaticText \"Flügel\"\n            - StaticText \"ACWR: beobachten (0,67)\"\n            - StaticText \"Wellness: kein Wert (Heute nicht eingetragen)\"\n            - StaticText \"HRV: unauffällig (Über dem gewohnten Bereich)\"\n            - StaticText \"CMJ: beobachten (Beobachten · Test vom 28.12.)\"\n            - StaticText \"Submax: beobachten (Beobachten · Test vom 28.12.)\"\n        - listitem [level=1]\n          - button \"Leon Sommer Außenverteidiger ACWR: unauffällig (1,02) Wellness: kein Wert (Heute nicht eingetragen) HRV: unauffällig (Normal) CMJ: beobachten (Beobachten · Test vom 28.12.) Submax: unauffällig (Normal · Test vom 28.12.)\" [ref=e85]\n            - StaticText \"Leon Sommer\"\n            - StaticText \"Außenverteidiger\"\n            - StaticText \"ACWR: unauffällig (1,02)\"\n            - StaticText \"Wellness: kein Wert (Heute nicht eingetragen)\"\n            - StaticText \"HRV: unauffällig (Normal)\"\n            - StaticText \"CMJ: beobachten (Beobachten · Test vom 28.12.)\"\n            - StaticText \"Submax: unauffällig (Normal · Test vom 28.12.)\"\n        - listitem [level=1]\n          - button \"Max Wolf Innenverteidiger ACWR: beobachten (0,66) Wellness: kein Wert (Heute nicht eingetragen) HRV: unauffällig (Normal) CMJ: beobachten (Beobachten · Test vom 28.12.) Submax: unauffällig (Normal · Test vom 28.12.)\" [ref=e86]\n            - StaticText \"Max Wolf\"\n            - StaticText \"Innenverteidiger\"\n            - StaticText \"ACWR: beobachten (0,66)\"\n            - StaticText \"Wellness: kein Wert (Heute nicht eingetragen)\"\n            - StaticText \"HRV: unauffällig (Normal)\"\n            - StaticText \"CMJ: beobachten (Beobachten · Test vom 28.12.)\"\n            - StaticText \"Submax: unauffällig (Normal · Test vom 28.12.)\"\n        - listitem [level=1]\n          - button \"Nico Sturm Zentrales Mittelfeld ACWR: beobachten (0,69) Wellness: kein Wert (Heute nicht eingetragen) HRV: unauffällig (Normal) CMJ: beobachten (Beobachten · Test vom 28.12.) Submax: unauffällig (Normal · Test vom 28.12.)\" [ref=e87]\n            - StaticText \"Nico Sturm\"\n            - StaticText \"Zentrales Mittelfeld\"\n            - StaticText \"ACWR: beobachten (0,69)\"\n            - StaticText \"Wellness: kein Wert (Heute nicht eingetragen)\"\n            - StaticText \"HRV: unauffällig (Normal)\"\n            - StaticText \"CMJ: beobachten (Beobachten · Test vom 28.12.)\"\n            - StaticText \"Submax: unauffällig (Normal · Test vom 28.12.)\"\n        - listitem [level=1]\n          - button \"Noah Vogel Innenverteidiger ACWR: beobachten (0,38) Wellness: kein Wert (Heute nicht eingetragen) HRV: unauffällig (Normal) CMJ: unauffällig (Normal · Test vom 28.12.) Submax: unauffällig (Normal · Test vom 28.12.)\" [ref=e88]\n            - StaticText \"Noah Vogel\"\n            - StaticText \"Innenverteidiger\"\n            - StaticText \"ACWR: beobachten (0,38)\"\n            - StaticText \"Wellness: kein Wert (Heute nicht eingetragen)\"\n            - StaticText \"HRV: unauffällig (Normal)\"\n            - StaticText \"CMJ: unauffällig (Normal · Test vom 28.12.)\"\n            - StaticText \"Submax: unauffällig (Normal · Test vom 28.12.)\"\n        - listitem [level=1]\n          - button \"Robin Hartmann Außenverteidiger ACWR: beobachten (0,56) Wellness: kein Wert (Heute nicht eingetragen) HRV: unauffällig (Normal) CMJ: unauffällig (Erholt · Test vom 28.12.) Submax: unauffällig (Normal · Test vom 28.12.)\" [ref=e89]\n            - StaticText \"Robin Hartmann\"\n            - StaticText \"Außenverteidiger\"\n            - StaticText \"ACWR: beobachten (0,56)\"\n            - StaticText \"Wellness: kein Wert (Heute nicht eingetragen)\"\n            - StaticText \"HRV: unauffällig (Normal)\"\n            - StaticText \"CMJ: unauffällig (Erholt · Test vom 28.12.)\"\n            - StaticText \"Submax: unauffällig (Normal · Test vom 28.12.)\"\n        - listitem [level=1]\n          - button \"Robin Vogt Außenverteidiger ACWR: beobachten (0,55) Wellness: kein Wert (Heute nicht eingetragen) HRV: unauffällig (Normal) CMJ: beobachten (Beobachten · Test vom 28.12.) Submax: unauffällig (Normal · Test vom 28.12.)\" [ref=e90]\n            - StaticText \"Robin Vogt\"\n            - StaticText \"Außenverteidiger\"\n            - StaticText \"ACWR: beobachten (0,55)\"\n            - StaticText \"Wellness: kein Wert (Heute nicht eingetragen)\"\n            - StaticText \"HRV: unauffällig (Normal)\"\n            - StaticText \"CMJ: beobachten (Beobachten · Test vom 28.12.)\"\n            - StaticText \"Submax: unauffällig (Normal · Test vom 28.12.)\"\n        - listitem [level=1]\n          - button \"Simon Keller Zentrales Mittelfeld ACWR: beobachten (0,28) Wellness: kein Wert (Heute nicht eingetragen) HRV: unauffällig (Normal) CMJ: unauffällig (Normal · Test vom 28.12.) Submax: unauffällig (Normal · Test vom 28.12.)\" [ref=e91]\n            - StaticText \"Simon Keller\"\n            - StaticText \"Zentrales Mittelfeld\"\n            - StaticText \"ACWR: beobachten (0,28)\"\n            - StaticText \"Wellness: kein Wert (Heute nicht eingetragen)\"\n            - StaticText \"HRV: unauffällig (Normal)\"\n            - StaticText \"CMJ: unauffällig (Normal · Test vom 28.12.)\"\n            - StaticText \"Submax: unauffällig (Normal · Test vom 28.12.)\"\n        - listitem [level=1]\n          - button \"Theo Ludwig Zentrales Mittelfeld ACWR: beobachten (0,52) Wellness: kein Wert (Heute nicht eingetragen) HRV: beobachten CMJ: unauffällig (Normal · Test vom 28.12.) Submax: unauffällig (Normal · Test vom 28.12.)\" [ref=e92]\n            - StaticText \"Theo Ludwig\"\n            - StaticText \"Zentrales Mittelfeld\"\n            - StaticText \"ACWR: beobachten (0,52)\"\n            - StaticText \"Wellness: kein Wert (Heute nicht eingetragen)\"\n            - StaticText \"HRV: beobachten\"\n            - StaticText \"CMJ: unauffällig (Normal · Test vom 28.12.)\"\n            - StaticText \"Submax: unauffällig (Normal · Test vom 28.12.)\"\n        - listitem [level=1]\n          - button \"Til Beck Innenverteidiger ACWR: unauffällig (0,83) Wellness: kein Wert (Heute nicht eingetragen) HRV: unauffällig (Normal) CMJ: unauffällig (Erholt · Test vom 28.12.) Submax: unauffällig (Normal · Test vom 28.12.)\" [ref=e93]\n            - StaticText \"Til Beck\"\n            - StaticText \"Innenverteidiger\"\n            - StaticText \"ACWR: unauffällig (0,83)\"\n            - StaticText \"Wellness: kein Wert (Heute nicht eingetragen)\"\n            - StaticText \"HRV: unauffällig (Normal)\"\n            - StaticText \"CMJ: unauffällig (Erholt · Test vom 28.12.)\"\n            - StaticText \"Submax: unauffällig (Normal · Test vom 28.12.)\"\n      - paragraph\n        - StaticText \"Wellness heute 0/16 · Einheiten heute: nein · Ø ACWR 0,58 (16 von 16)\"\n      - StaticText \"A ACWR · W Wellness · H HRV · C CMJ · S Submax\"\n      - StaticText \"Zeichen: gefüllt auffällig, Ring beobachten, ruhig unauffällig, gestrichelt kein Wert.\"\n  - generic [ref=e161] clickable [onclick]\n    - dialog \"Kurzakte\" [ref=e162] clickable [onclick]\n      - StaticText \"TK\"\n      - heading \"Tim Kern\" [level=2, ref=e164]\n      - StaticText \"Physio-Vorgabe\"\n      - paragraph\n        - StaticText \"Zentrales Mittelfeld · 19 J. · 179 cm / 73.1 kg · Mannschaft\"\n      - button \"↑\" [ref=e165]\n      - button \"↓\" [ref=e166]\n      - button \"Schließen\" [ref=e167]\n        - StaticText \"✕\"\n      - StaticText \"Eingeschränkt belastbar\"\n      - StaticText \"Wade rechts re., RTS · Rückkehr geplant 03.01. (in 4 Tagen)\"\n      - StaticText \"Tag 32\"\n      - StaticText \"seit 28.11.\"\n      - StaticText \"WARUM\"\n      - paragraph\n        - StaticText \"Vorgabe der Physiotherapie: „In den ersten 48 h regelmäßig kühlen und hochlagern.\\\" (und 1 weitere Vorgabe) · Der Trainingsplan pausiert währenddessen.\"\n      - StaticText \"aktiv\"\n      - paragraph\n        - StaticText \"Belastungsabfall: ACWR 0.44 – die akute Woche liegt deutlich unter dem chronischen Mittel.\"\n      - StaticText \"gestern\"\n      - paragraph\n        - StaticText \"Wiederverletzung: Dieselbe Region war zuletzt 2023 betroffen.\"\n      - StaticText \"Historie\"\n      - button \"Wellness – heute offen\" [ref=e168]\n        - StaticText \"Wellness\"\n        - StaticText \"–\"\n        - StaticText \"heute offen\"\n      - button \"HRV 66 ms · +14 %\" [ref=e169]\n        - StaticText \"HRV\"\n        - StaticText \"66\"\n        - StaticText \"ms · +14 %\"\n      - button \"CMJ 29,1 cm · Mo, 28.12.26\" [ref=e170]\n        - StaticText \"CMJ\"\n        - StaticText \"29,1\"\n        - StaticText \"cm · Mo, 28.12.26\"\n      - button \"Submax 168 bpm\" [ref=e171]\n        - StaticText \"Submax\"\n        - StaticText \"168\"\n        - StaticText \"bpm\"\n      - button \"ACWR 0.44 niedrig\" [ref=e172]\n        - StaticText \"ACWR\"\n        - StaticText \"0.44\"\n        - StaticText \"niedrig\"\n      - button \"Schmerz – heute offen\" [ref=e173]\n        - StaticText \"Schmerz\"\n        - StaticText \"–\"\n        - StaticText \"heute offen\"\n      - button \"Einheiten 0/3 diese Woche\" [ref=e174]\n        - StaticText \"Einheiten\"\n        - StaticText \"0/3\"\n        - StaticText \"diese Woche\"\n      - button \"Reha-Plan 0/14 Tage erledigt\" [ref=e175]\n        - StaticText \"Reha-Plan\"\n        - StaticText \"0/14\"\n        - StaticText \"Tage erledigt\"\n      - StaticText \"LETZTE \"\n      - StaticText \"14\"\n      - StaticText \" TAGE\"\n      - StaticText \"Do, 17.12.26\"\n      - StaticText \" → heute\"\n      - StaticText \"Ereignis\"\n      - StaticText \"T\"\n      - StaticText \"P\"\n      - StaticText \"Wellness\"\n      - StaticText \"–\"\n      - StaticText \"Last\"\n      - StaticText \"0.44\"\n      - StaticText \"Schmerz\"\n      - StaticText \"–\"\n      - StaticText \"Training\"\n      - StaticText \"0/3\"\n      - StaticText \"Reha-Plan\"\n      - StaticText \"0/14\"\n      - StaticText \"unauffällig\"\n      - StaticText \"beobachten\"\n      - StaticText \"auffällig\"\n      - StaticText \"kein Wert\"\n      - StaticText \"V Verletzung · P Behandlung · Ziffer Phase · T Test\"\n      - StaticText \"VBG: Eltern ab dem 18. Geburtstag – neu einholen\"\n      - link \"Volle Akte\" [ref=e176]\n      - link \"Analyse\" [ref=e177]\n      - link \"Plan\" [ref=e178]"
+    },
+    "browserPageId": "264eaa32-4dcc-4f8d-a16a-3fa7d72852d3",
+    "url": "http://localhost:3121/hub/mannschaft/4a49bc55-4c05-4582-a1b5-7d5ce57d9d12",
+    "title": "Athlenergy Performance Hub"
+  },
+  "_meta": {
+    "runtimeId": "bfa7f3fc-2aed-4746-9fc6-f5abaa09b147"
+  }
+}

@@ -1,0 +1,548 @@
+{
+  "id": "43f6f7e2-4eae-425c-ac63-28193ee27203",
+  "ok": true,
+  "result": {
+    "origin": "http://localhost:3121/admin/monitoring/uebersicht?team=4a49bc55-4c05-4582-a1b5-7d5ce57d9d12",
+    "snapshot": {
+      "kind": "full",
+      "refs": {
+        "e526": {
+          "name": "",
+          "role": "navigation"
+        },
+        "e527": {
+          "name": "Testverein",
+          "role": "link"
+        },
+        "e528": {
+          "name": "Suche ⌘K",
+          "role": "button"
+        },
+        "e529": {
+          "name": "Passwort",
+          "role": "link"
+        },
+        "e530": {
+          "name": "",
+          "role": "form"
+        },
+        "e531": {
+          "name": "Gesamtübersicht",
+          "role": "heading"
+        },
+        "e532": {
+          "name": "Heute",
+          "role": "link"
+        },
+        "e533": {
+          "name": "Erfassen",
+          "role": "link"
+        },
+        "e534": {
+          "name": "Planung",
+          "role": "link"
+        },
+        "e535": {
+          "name": "Übungen",
+          "role": "link"
+        },
+        "e536": {
+          "name": "Monitoring",
+          "role": "link"
+        },
+        "e537": {
+          "name": "Analyse",
+          "role": "link"
+        },
+        "e538": {
+          "name": "Spieltag",
+          "role": "link"
+        },
+        "e539": {
+          "name": "Abmelden",
+          "role": "button"
+        },
+        "e540": {
+          "name": "EN",
+          "role": "button"
+        },
+        "e541": {
+          "name": "Überblick",
+          "role": "link"
+        },
+        "e542": {
+          "name": "Belastung",
+          "role": "link"
+        },
+        "e543": {
+          "name": "Readiness",
+          "role": "link"
+        },
+        "e544": {
+          "name": "Setup",
+          "role": "link"
+        },
+        "e545": {
+          "name": "Gesamt",
+          "role": "link"
+        },
+        "e546": {
+          "name": "Team-Wochen",
+          "role": "link"
+        },
+        "e547": {
+          "name": "Ben Reinhardt Außenverteidiger",
+          "role": "button"
+        },
+        "e548": {
+          "name": "Luca Wolf Zentrales Mittelfeld",
+          "role": "button"
+        },
+        "e549": {
+          "name": "Tim Kern Zentrales Mittelfeld",
+          "role": "button"
+        },
+        "e550": {
+          "name": "Colin Kern Innenverteidiger",
+          "role": "button"
+        },
+        "e551": {
+          "name": "Finn Ott Torwart",
+          "role": "button"
+        },
+        "e552": {
+          "name": "Jost Böhm Torwart",
+          "role": "button"
+        },
+        "e553": {
+          "name": "Kilian Frei Flügel",
+          "role": "button"
+        },
+        "e554": {
+          "name": "Leon Sommer Außenverteidiger",
+          "role": "button"
+        },
+        "e555": {
+          "name": "Max Wolf Innenverteidiger",
+          "role": "button"
+        },
+        "e556": {
+          "name": "Nico Sturm Zentrales Mittelfeld",
+          "role": "button"
+        },
+        "e557": {
+          "name": "Noah Vogel Innenverteidiger",
+          "role": "button"
+        },
+        "e558": {
+          "name": "Robin Hartmann Außenverteidiger",
+          "role": "button"
+        },
+        "e559": {
+          "name": "Robin Vogt Außenverteidiger",
+          "role": "button"
+        },
+        "e560": {
+          "name": "Simon Keller Zentrales Mittelfeld",
+          "role": "button"
+        },
+        "e561": {
+          "name": "Theo Ludwig Zentrales Mittelfeld",
+          "role": "button"
+        },
+        "e562": {
+          "name": "Til Beck Innenverteidiger",
+          "role": "button"
+        },
+        "e563": {
+          "name": "Wellness – Ø Team-Total",
+          "role": "heading"
+        },
+        "e564": {
+          "name": "HRV – Ø RMSSD",
+          "role": "heading"
+        },
+        "e565": {
+          "name": "CMJ – Ø Sprunghöhe (cm)",
+          "role": "heading"
+        },
+        "e566": {
+          "name": "Submax – Ø HRex (bpm)",
+          "role": "heading"
+        },
+        "e567": {
+          "name": "Intensität über die Wochen",
+          "role": "heading"
+        },
+        "e568": {
+          "name": "Raster",
+          "role": "button"
+        },
+        "e569": {
+          "name": "Woche",
+          "role": "button"
+        },
+        "e570": {
+          "name": "28.12.",
+          "role": "cell"
+        },
+        "e571": {
+          "name": "·",
+          "role": "cell"
+        },
+        "e572": {
+          "name": "·",
+          "role": "cell"
+        },
+        "e573": {
+          "name": "·",
+          "role": "cell"
+        },
+        "e574": {
+          "name": "·",
+          "role": "cell"
+        },
+        "e575": {
+          "name": "·",
+          "role": "cell"
+        },
+        "e576": {
+          "name": "·",
+          "role": "cell"
+        },
+        "e577": {
+          "name": "·",
+          "role": "cell"
+        },
+        "e578": {
+          "name": "·",
+          "role": "cell"
+        },
+        "e579": {
+          "name": "21.12.",
+          "role": "cell"
+        },
+        "e580": {
+          "name": "·",
+          "role": "cell"
+        },
+        "e581": {
+          "name": "·",
+          "role": "cell"
+        },
+        "e582": {
+          "name": "·",
+          "role": "cell"
+        },
+        "e583": {
+          "name": "·",
+          "role": "cell"
+        },
+        "e584": {
+          "name": "·",
+          "role": "cell"
+        },
+        "e585": {
+          "name": "·",
+          "role": "cell"
+        },
+        "e586": {
+          "name": "·",
+          "role": "cell"
+        },
+        "e587": {
+          "name": "·",
+          "role": "cell"
+        },
+        "e588": {
+          "name": "14.12.",
+          "role": "cell"
+        },
+        "e589": {
+          "name": "·",
+          "role": "cell"
+        },
+        "e590": {
+          "name": "·",
+          "role": "cell"
+        },
+        "e591": {
+          "name": "·",
+          "role": "cell"
+        },
+        "e592": {
+          "name": "·",
+          "role": "cell"
+        },
+        "e593": {
+          "name": "7.2",
+          "role": "cell"
+        },
+        "e594": {
+          "name": "·",
+          "role": "cell"
+        },
+        "e595": {
+          "name": "·",
+          "role": "cell"
+        },
+        "e596": {
+          "name": "7.2",
+          "role": "cell"
+        },
+        "e597": {
+          "name": "07.12.",
+          "role": "cell"
+        },
+        "e598": {
+          "name": "·",
+          "role": "cell"
+        },
+        "e599": {
+          "name": "·",
+          "role": "cell"
+        },
+        "e600": {
+          "name": "·",
+          "role": "cell"
+        },
+        "e601": {
+          "name": "·",
+          "role": "cell"
+        },
+        "e602": {
+          "name": "7.4",
+          "role": "cell"
+        },
+        "e603": {
+          "name": "·",
+          "role": "cell"
+        },
+        "e604": {
+          "name": "·",
+          "role": "cell"
+        },
+        "e605": {
+          "name": "7.4",
+          "role": "cell"
+        },
+        "e606": {
+          "name": "30.11.",
+          "role": "cell"
+        },
+        "e607": {
+          "name": "·",
+          "role": "cell"
+        },
+        "e608": {
+          "name": "·",
+          "role": "cell"
+        },
+        "e609": {
+          "name": "·",
+          "role": "cell"
+        },
+        "e610": {
+          "name": "·",
+          "role": "cell"
+        },
+        "e611": {
+          "name": "7.2",
+          "role": "cell"
+        },
+        "e612": {
+          "name": "·",
+          "role": "cell"
+        },
+        "e613": {
+          "name": "·",
+          "role": "cell"
+        },
+        "e614": {
+          "name": "7.2",
+          "role": "cell"
+        },
+        "e615": {
+          "name": "23.11.",
+          "role": "cell"
+        },
+        "e616": {
+          "name": "·",
+          "role": "cell"
+        },
+        "e617": {
+          "name": "·",
+          "role": "cell"
+        },
+        "e618": {
+          "name": "·",
+          "role": "cell"
+        },
+        "e619": {
+          "name": "·",
+          "role": "cell"
+        },
+        "e620": {
+          "name": "6.8",
+          "role": "cell"
+        },
+        "e621": {
+          "name": "·",
+          "role": "cell"
+        },
+        "e622": {
+          "name": "·",
+          "role": "cell"
+        },
+        "e623": {
+          "name": "6.8",
+          "role": "cell"
+        },
+        "e624": {
+          "name": "16.11.",
+          "role": "cell"
+        },
+        "e625": {
+          "name": "·",
+          "role": "cell"
+        },
+        "e626": {
+          "name": "·",
+          "role": "cell"
+        },
+        "e627": {
+          "name": "·",
+          "role": "cell"
+        },
+        "e628": {
+          "name": "·",
+          "role": "cell"
+        },
+        "e629": {
+          "name": "6.7",
+          "role": "cell"
+        },
+        "e630": {
+          "name": "·",
+          "role": "cell"
+        },
+        "e631": {
+          "name": "·",
+          "role": "cell"
+        },
+        "e632": {
+          "name": "6.7",
+          "role": "cell"
+        },
+        "e633": {
+          "name": "WOCHE",
+          "role": "columnheader"
+        },
+        "e634": {
+          "name": "MO",
+          "role": "columnheader"
+        },
+        "e635": {
+          "name": "DI",
+          "role": "columnheader"
+        },
+        "e636": {
+          "name": "MI",
+          "role": "columnheader"
+        },
+        "e637": {
+          "name": "DO",
+          "role": "columnheader"
+        },
+        "e638": {
+          "name": "FR",
+          "role": "columnheader"
+        },
+        "e639": {
+          "name": "SA",
+          "role": "columnheader"
+        },
+        "e640": {
+          "name": "SO",
+          "role": "columnheader"
+        },
+        "e641": {
+          "name": "Ø",
+          "role": "columnheader"
+        },
+        "e642": {
+          "name": "",
+          "role": "generic"
+        },
+        "e643": {
+          "name": "Kurzakte",
+          "role": "dialog"
+        },
+        "e645": {
+          "name": "Finn Ott",
+          "role": "heading"
+        },
+        "e646": {
+          "name": "↑",
+          "role": "button"
+        },
+        "e647": {
+          "name": "↓",
+          "role": "button"
+        },
+        "e648": {
+          "name": "Schließen",
+          "role": "button"
+        },
+        "e649": {
+          "name": "Wellness – heute offen",
+          "role": "button"
+        },
+        "e650": {
+          "name": "HRV 79 ms · -3 %",
+          "role": "button"
+        },
+        "e651": {
+          "name": "CMJ 39,5 cm · Mo, 28.12.26",
+          "role": "button"
+        },
+        "e652": {
+          "name": "Submax 153 bpm",
+          "role": "button"
+        },
+        "e653": {
+          "name": "ACWR 0.55 niedrig",
+          "role": "button"
+        },
+        "e654": {
+          "name": "Einheiten 0/3 diese Woche",
+          "role": "button"
+        },
+        "e655": {
+          "name": "Diagnostik 1,88 vor 1 Wo.",
+          "role": "button"
+        },
+        "e656": {
+          "name": "Volle Akte",
+          "role": "link"
+        },
+        "e657": {
+          "name": "Analyse",
+          "role": "link"
+        },
+        "e658": {
+          "name": "Plan",
+          "role": "link"
+        }
+      },
+      "revision": 97,
+      "tree": "- generic\n  - navigation [ref=e526] clickable [onclick]\n    - link \"Testverein\" [ref=e527]\n      - StaticText \"Testverein\"\n    - generic\n      - link \"Heute\" [ref=e532]\n        - StaticText \"Heute\"\n      - link \"Erfassen\" [ref=e533]\n        - StaticText \"Erfassen\"\n      - link \"Planung\" [ref=e534]\n        - StaticText \"Planung\"\n      - link \"Übungen\" [ref=e535]\n        - StaticText \"Übungen\"\n      - link \"Monitoring\" [ref=e536]\n        - StaticText \"Monitoring\"\n      - link \"Analyse\" [ref=e537]\n        - StaticText \"Analyse\"\n      - link \"Spieltag\" [ref=e538]\n        - StaticText \"Spieltag\"\n    - button \"Suche ⌘K\" [ref=e528]\n      - StaticText \"Suche\"\n      - StaticText \"⌘K\"\n    - link \"Passwort\" [ref=e529]\n      - StaticText \"Passwort\"\n    - form [ref=e530] clickable [onclick]\n      - button \"Abmelden\" [ref=e539]\n        - StaticText \"Abmelden\"\n    - generic\n      - StaticText \"Lokal Athletiktrainer\"\n  - button \"EN\" [expanded=false, ref=e540]\n  - main\n    - navigation\n      - link \"Überblick\" [ref=e541]\n      - link \"Belastung\" [ref=e542]\n      - link \"Readiness\" [ref=e543]\n      - link \"Setup\" [ref=e544]\n      - link \"Gesamt\" [ref=e545]\n      - link \"Team-Wochen\" [ref=e546]\n    - heading \"Gesamtübersicht\" [level=1, ref=e531]\n    - paragraph\n      - StaticText \"Alle aktiven Verfahren je Athlet zusammengeführt. Gesamt = konservativster Marker (schlechtester zählt), disaggregiert dargestellt.\"\n    - button \"Ben Reinhardt Außenverteidiger\" [ref=e547]\n      - StaticText \"Ben Reinhardt\"\n      - StaticText \"Außenverteidiger\"\n    - generic\n      - StaticText \"ACWR \"\n      - StaticText \"0.75\"\n    - generic\n      - StaticText \"Well\"\n    - generic\n      - StaticText \"HRV\"\n    - generic\n      - StaticText \"CMJ\"\n    - generic\n      - StaticText \"Submax\"\n    - button \"Luca Wolf Zentrales Mittelfeld\" [ref=e548]\n      - StaticText \"Luca Wolf\"\n      - StaticText \"Zentrales Mittelfeld\"\n    - generic\n      - StaticText \"ACWR \"\n      - StaticText \"0.85\"\n    - generic\n      - StaticText \"Well\"\n    - generic\n      - StaticText \"HRV\"\n    - generic\n      - StaticText \"CMJ\"\n    - generic\n      - StaticText \"Submax\"\n    - button \"Tim Kern Zentrales Mittelfeld\" [ref=e549]\n      - StaticText \"Tim Kern\"\n      - StaticText \"Zentrales Mittelfeld\"\n    - generic\n      - StaticText \"ACWR \"\n      - StaticText \"0.44\"\n    - generic\n      - StaticText \"Well\"\n    - generic\n      - StaticText \"HRV\"\n    - generic\n      - StaticText \"CMJ\"\n    - generic\n      - StaticText \"Submax\"\n    - button \"Colin Kern Innenverteidiger\" [ref=e550]\n      - StaticText \"Colin Kern\"\n      - StaticText \"Innenverteidiger\"\n    - generic\n      - StaticText \"ACWR \"\n      - StaticText \"0.31\"\n    - generic\n      - StaticText \"Well\"\n    - generic\n      - StaticText \"HRV\"\n    - generic\n      - StaticText \"CMJ\"\n    - generic\n      - StaticText \"Submax\"\n    - button \"Finn Ott Torwart\" [ref=e551]\n      - StaticText \"Finn Ott\"\n      - StaticText \"Torwart\"\n    - generic\n      - StaticText \"ACWR \"\n      - StaticText \"0.55\"\n    - generic\n      - StaticText \"Well\"\n    - generic\n      - StaticText \"HRV\"\n    - generic\n      - StaticText \"CMJ\"\n    - generic\n      - StaticText \"Submax\"\n    - button \"Jost Böhm Torwart\" [ref=e552]\n      - StaticText \"Jost Böhm\"\n      - StaticText \"Torwart\"\n    - generic\n      - StaticText \"ACWR \"\n      - StaticText \"0.29\"\n    - generic\n      - StaticText \"Well\"\n    - generic\n      - StaticText \"HRV\"\n    - generic\n      - StaticText \"CMJ\"\n    - generic\n      - StaticText \"Submax\"\n    - button \"Kilian Frei Flügel\" [ref=e553]\n      - StaticText \"Kilian Frei\"\n      - StaticText \"Flügel\"\n    - generic\n      - StaticText \"ACWR \"\n      - StaticText \"0.67\"\n    - generic\n      - StaticText \"Well\"\n    - generic\n      - StaticText \"HRV\"\n    - generic\n      - StaticText \"CMJ\"\n    - generic\n      - StaticText \"Submax\"\n    - button \"Leon Sommer Außenverteidiger\" [ref=e554]\n      - StaticText \"Leon Sommer\"\n      - StaticText \"Außenverteidiger\"\n    - generic\n      - StaticText \"ACWR \"\n      - StaticText \"1.02\"\n    - generic\n      - StaticText \"Well\"\n    - generic\n      - StaticText \"HRV\"\n    - generic\n      - StaticText \"CMJ\"\n    - generic\n      - StaticText \"Submax\"\n    - button \"Max Wolf Innenverteidiger\" [ref=e555]\n      - StaticText \"Max Wolf\"\n      - StaticText \"Innenverteidiger\"\n    - generic\n      - StaticText \"ACWR \"\n      - StaticText \"0.66\"\n    - generic\n      - StaticText \"Well\"\n    - generic\n      - StaticText \"HRV\"\n    - generic\n      - StaticText \"CMJ\"\n    - generic\n      - StaticText \"Submax\"\n    - button \"Nico Sturm Zentrales Mittelfeld\" [ref=e556]\n      - StaticText \"Nico Sturm\"\n      - StaticText \"Zentrales Mittelfeld\"\n    - generic\n      - StaticText \"ACWR \"\n      - StaticText \"0.69\"\n    - generic\n      - StaticText \"Well\"\n    - generic\n      - StaticText \"HRV\"\n    - generic\n      - StaticText \"CMJ\"\n    - generic\n      - StaticText \"Submax\"\n    - button \"Noah Vogel Innenverteidiger\" [ref=e557]\n      - StaticText \"Noah Vogel\"\n      - StaticText \"Innenverteidiger\"\n    - generic\n      - StaticText \"ACWR \"\n      - StaticText \"0.38\"\n    - generic\n      - StaticText \"Well\"\n    - generic\n      - StaticText \"HRV\"\n    - generic\n      - StaticText \"CMJ\"\n    - generic\n      - StaticText \"Submax\"\n    - button \"Robin Hartmann Außenverteidiger\" [ref=e558]\n      - StaticText \"Robin Hartmann\"\n      - StaticText \"Außenverteidiger\"\n    - generic\n      - StaticText \"ACWR \"\n      - StaticText \"0.56\"\n    - generic\n      - StaticText \"Well\"\n    - generic\n      - StaticText \"HRV\"\n    - generic\n      - StaticText \"CMJ\"\n    - generic\n      - StaticText \"Submax\"\n    - button \"Robin Vogt Außenverteidiger\" [ref=e559]\n      - StaticText \"Robin Vogt\"\n      - StaticText \"Außenverteidiger\"\n    - generic\n      - StaticText \"ACWR \"\n      - StaticText \"0.55\"\n    - generic\n      - StaticText \"Well\"\n    - generic\n      - StaticText \"HRV\"\n    - generic\n      - StaticText \"CMJ\"\n    - generic\n      - StaticText \"Submax\"\n    - button \"Simon Keller Zentrales Mittelfeld\" [ref=e560]\n      - StaticText \"Simon Keller\"\n      - StaticText \"Zentrales Mittelfeld\"\n    - generic\n      - StaticText \"ACWR \"\n      - StaticText \"0.28\"\n    - generic\n      - StaticText \"Well\"\n    - generic\n      - StaticText \"HRV\"\n    - generic\n      - StaticText \"CMJ\"\n    - generic\n      - StaticText \"Submax\"\n    - button \"Theo Ludwig Zentrales Mittelfeld\" [ref=e561]\n      - StaticText \"Theo Ludwig\"\n      - StaticText \"Zentrales Mittelfeld\"\n    - generic\n      - StaticText \"ACWR \"\n      - StaticText \"0.52\"\n    - generic\n      - StaticText \"Well\"\n    - generic\n      - StaticText \"HRV\"\n    - generic\n      - StaticText \"CMJ\"\n    - generic\n      - StaticText \"Submax\"\n    - button \"Til Beck Innenverteidiger\" [ref=e562]\n      - StaticText \"Til Beck\"\n      - StaticText \"Innenverteidiger\"\n    - generic\n      - StaticText \"ACWR \"\n      - StaticText \"0.83\"\n    - generic\n      - StaticText \"Well\"\n    - generic\n      - StaticText \"HRV\"\n    - generic\n      - StaticText \"CMJ\"\n    - generic\n      - StaticText \"Submax\"\n    - generic\n      - heading \"Wellness – Ø Team-Total\" [level=3, ref=e563]\n      - paragraph\n        - StaticText \"niedriger = besser · letzte 28 Tage\"\n      - SvgRoot\n        - StaticText \"03.12.\"\n        - StaticText \"07.12.\"\n        - StaticText \"10.12.\"\n        - StaticText \"13.12.\"\n        - StaticText \"16.12.\"\n        - StaticText \"19.12.\"\n        - StaticText \"22.12.\"\n        - StaticText \"26.12.\"\n        - StaticText \"30.12.\"\n        - StaticText \"10.4\"\n        - StaticText \"11.1\"\n        - StaticText \"11.7\"\n        - StaticText \"12.3\"\n        - StaticText \"13.0\"\n    - generic\n      - heading \"HRV – Ø RMSSD\" [level=3, ref=e564]\n      - paragraph\n        - StaticText \"höher = besser · letzte 28 Tage\"\n      - SvgRoot\n        - StaticText \"03.12.\"\n        - StaticText \"07.12.\"\n        - StaticText \"10.12.\"\n        - StaticText \"13.12.\"\n        - StaticText \"16.12.\"\n        - StaticText \"19.12.\"\n        - StaticText \"22.12.\"\n        - StaticText \"26.12.\"\n        - StaticText \"30.12.\"\n        - StaticText \"66\"\n        - StaticText \"68\"\n        - StaticText \"70\"\n        - StaticText \"72\"\n        - StaticText \"74\"\n    - generic\n      - heading \"CMJ – Ø Sprunghöhe (cm)\" [level=3, ref=e565]\n      - paragraph\n        - StaticText \"höher = besser · je Testtag\"\n      - SvgRoot\n        - StaticText \"02.11.\"\n        - StaticText \"09.11.\"\n        - StaticText \"16.11.\"\n        - StaticText \"23.11.\"\n        - StaticText \"30.11.\"\n        - StaticText \"07.12.\"\n        - StaticText \"14.12.\"\n        - StaticText \"28.12.\"\n        - StaticText \"36.4\"\n        - StaticText \"36.8\"\n        - StaticText \"37.2\"\n        - StaticText \"37.6\"\n        - StaticText \"38.0\"\n    - generic\n      - heading \"Submax – Ø HRex (bpm)\" [level=3, ref=e566]\n      - paragraph\n        - StaticText \"niedriger = besser · je Testtag\"\n      - SvgRoot\n        - StaticText \"02.11.\"\n        - StaticText \"16.11.\"\n        - StaticText \"30.11.\"\n        - StaticText \"14.12.\"\n        - StaticText \"28.12.\"\n        - StaticText \"155\"\n        - StaticText \"156\"\n        - StaticText \"157\"\n        - StaticText \"158\"\n        - StaticText \"158\"\n    - generic\n      - heading \"Intensität über die Wochen\" [level=2, ref=e567]\n      - button \"Raster\" [ref=e568]\n      - button \"Woche\" [ref=e569]\n      - paragraph\n        - StaticText \"Mannschafts-Ø der Session-RPE je Tag (Mannschaftstraining und Spiele).\"\n      - table\n        - rowgroup\n          - row\n            - columnheader \"WOCHE\" [ref=e633]\n            - columnheader \"MO\" [ref=e634]\n            - columnheader \"DI\" [ref=e635]\n            - columnheader \"MI\" [ref=e636]\n            - columnheader \"DO\" [ref=e637]\n            - columnheader \"FR\" [ref=e638]\n            - columnheader \"SA\" [ref=e639]\n            - columnheader \"SO\" [ref=e640]\n            - columnheader \"Ø\" [ref=e641]\n        - row\n          - cell \"28.12.\" [ref=e570]\n          - cell \"·\" [ref=e571]\n          - cell \"·\" [ref=e572]\n          - cell \"·\" [ref=e573]\n          - cell \"·\" [ref=e574]\n          - cell \"·\" [ref=e575]\n          - cell \"·\" [ref=e576]\n          - cell \"·\" [ref=e577]\n          - cell \"·\" [ref=e578]\n        - row\n          - cell \"21.12.\" [ref=e579]\n          - cell \"·\" [ref=e580]\n          - cell \"·\" [ref=e581]\n          - cell \"·\" [ref=e582]\n          - cell \"·\" [ref=e583]\n          - cell \"·\" [ref=e584]\n          - cell \"·\" [ref=e585]\n          - cell \"·\" [ref=e586]\n          - cell \"·\" [ref=e587]\n        - row\n          - cell \"14.12.\" [ref=e588]\n          - cell \"·\" [ref=e589]\n          - cell \"·\" [ref=e590]\n          - cell \"·\" [ref=e591]\n          - cell \"·\" [ref=e592]\n          - cell \"7.2\" [ref=e593]\n          - cell \"·\" [ref=e594]\n          - cell \"·\" [ref=e595]\n          - cell \"7.2\" [ref=e596]\n        - row\n          - cell \"07.12.\" [ref=e597]\n          - cell \"·\" [ref=e598]\n          - cell \"·\" [ref=e599]\n          - cell \"·\" [ref=e600]\n          - cell \"·\" [ref=e601]\n          - cell \"7.4\" [ref=e602]\n          - cell \"·\" [ref=e603]\n          - cell \"·\" [ref=e604]\n          - cell \"7.4\" [ref=e605]\n        - row\n          - cell \"30.11.\" [ref=e606]\n          - cell \"·\" [ref=e607]\n          - cell \"·\" [ref=e608]\n          - cell \"·\" [ref=e609]\n          - cell \"·\" [ref=e610]\n          - cell \"7.2\" [ref=e611]\n          - cell \"·\" [ref=e612]\n          - cell \"·\" [ref=e613]\n          - cell \"7.2\" [ref=e614]\n        - row\n          - cell \"23.11.\" [ref=e615]\n          - cell \"·\" [ref=e616]\n          - cell \"·\" [ref=e617]\n          - cell \"·\" [ref=e618]\n          - cell \"·\" [ref=e619]\n          - cell \"6.8\" [ref=e620]\n          - cell \"·\" [ref=e621]\n          - cell \"·\" [ref=e622]\n          - cell \"6.8\" [ref=e623]\n        - row\n          - cell \"16.11.\" [ref=e624]\n          - cell \"·\" [ref=e625]\n          - cell \"·\" [ref=e626]\n          - cell \"·\" [ref=e627]\n          - cell \"·\" [ref=e628]\n          - cell \"6.7\" [ref=e629]\n          - cell \"·\" [ref=e630]\n          - cell \"·\" [ref=e631]\n          - cell \"6.7\" [ref=e632]\n      - paragraph\n        - StaticText \"Farbskala fest von 0 bis 10, damit sich Wochen vergleichen lassen. Umrandet = Spieltag.\"\n  - alert\n  - generic [ref=e642] clickable [onclick]\n    - dialog \"Kurzakte\" [ref=e643] clickable [onclick]\n      - StaticText \"FO\"\n      - heading \"Finn Ott\" [level=2, ref=e645]\n      - paragraph\n        - StaticText \"Torwart · 18 J. · 190 cm / 87.6 kg · Mannschaft\"\n      - button \"↑\" [ref=e646]\n      - button \"↓\" [ref=e647]\n      - button \"Schließen\" [ref=e648]\n        - StaticText \"✕\"\n      - StaticText \"Beobachten\"\n      - StaticText \"Einzelne Werte außerhalb des gewohnten Bereichs.\"\n      - StaticText \"WARUM\"\n      - paragraph\n        - StaticText \"Belastungsabfall: ACWR 0.55 – die akute Woche liegt deutlich unter dem chronischen Mittel.\"\n      - StaticText \"gestern\"\n      - paragraph\n        - StaticText \"Kein Training erfasst: 3 Einheiten geplant, bisher keine ausgefüllt.\"\n      - StaticText \"diese Woche\"\n      - button \"Wellness – heute offen\" [ref=e649]\n        - StaticText \"Wellness\"\n        - StaticText \"–\"\n        - StaticText \"heute offen\"\n      - button \"HRV 79 ms · -3 %\" [ref=e650]\n        - StaticText \"HRV\"\n        - StaticText \"79\"\n        - StaticText \"ms · -3 %\"\n      - button \"CMJ 39,5 cm · Mo, 28.12.26\" [ref=e651]\n        - StaticText \"CMJ\"\n        - StaticText \"39,5\"\n        - StaticText \"cm · Mo, 28.12.26\"\n      - button \"Submax 153 bpm\" [ref=e652]\n        - StaticText \"Submax\"\n        - StaticText \"153\"\n        - StaticText \"bpm\"\n      - button \"ACWR 0.55 niedrig\" [ref=e653]\n        - StaticText \"ACWR\"\n        - StaticText \"0.55\"\n        - StaticText \"niedrig\"\n      - button \"Einheiten 0/3 diese Woche\" [ref=e654]\n        - StaticText \"Einheiten\"\n        - StaticText \"0/3\"\n        - StaticText \"diese Woche\"\n      - button \"Diagnostik 1,88 vor 1 Wo.\" [ref=e655]\n        - StaticText \"Diagnostik\"\n        - StaticText \"1,88\"\n        - StaticText \"vor 1 Wo.\"\n      - StaticText \"LETZTE \"\n      - StaticText \"14\"\n      - StaticText \" TAGE\"\n      - StaticText \"Do, 17.12.26\"\n      - StaticText \" → heute\"\n      - StaticText \"Ereignis\"\n      - StaticText \"T\"\n      - StaticText \"Wellness\"\n      - StaticText \"–\"\n      - StaticText \"Last\"\n      - StaticText \"0.55\"\n      - StaticText \"Schmerz\"\n      - StaticText \"–\"\n      - StaticText \"Training\"\n      - StaticText \"0/3\"\n      - StaticText \"unauffällig\"\n      - StaticText \"beobachten\"\n      - StaticText \"auffällig\"\n      - StaticText \"kein Wert\"\n      - StaticText \"V Verletzung · P Behandlung · Ziffer Phase · T Test\"\n      - StaticText \"VBG erteilt Mi, 30.12.26\"\n      - link \"Volle Akte\" [ref=e656]\n      - link \"Analyse\" [ref=e657]\n      - link \"Plan\" [ref=e658]"
+    },
+    "browserPageId": "264eaa32-4dcc-4f8d-a16a-3fa7d72852d3",
+    "url": "http://localhost:3121/admin/monitoring/uebersicht?team=4a49bc55-4c05-4582-a1b5-7d5ce57d9d12",
+    "title": "Athlenergy Performance Hub"
+  },
+  "_meta": {
+    "runtimeId": "bfa7f3fc-2aed-4746-9fc6-f5abaa09b147"
+  }
+}

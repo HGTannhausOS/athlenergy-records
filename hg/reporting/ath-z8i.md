@@ -13,7 +13,7 @@ Plan: hg/implementation_plan/ath-z8i.md — VBG-Einwilligung: Alter am Tag der U
 - critical: Diff, Runde 2 (0dbb4fc..630e8a5) · dispatch ctx_2e2116ea29ca · worktree /Users/lukaslue/orca/workspaces/athlenergy/ath-z8i-diff-r1 → concerns (1× a und 2× h im Diff, 1× h im Bericht, 1× a vorbestehend). Bericht: evidence/ath-z8i/critical-diff-2.md
 - backend: Durchgang 3: Befunde 1 bis 3 der Runde 2 · dispatch ctx_0782d637c308 · worktree ath-z8i-vbg-alter-unterschrift → fertig, check.mjs grün (161 Testskripte), next build grün
 - critical: Diff, Runde 3 (630e8a5..349aa85, nur der Fix) · dispatch ctx_7e1f6c866b51 · worktree ath-z8i-diff-r1 → pass (2× h). Bericht: evidence/ath-z8i/critical-diff-3.md
-- device: Runde 1 an 349aa85, Port 3121 · dispatch ctx_dd06caff9c56 · worktree ath-z8i-device-r1 → läuft (parallel zu Runde 3)
+- device: Runde 1 an 349aa85, Port 3121 · dispatch ctx_dd06caff9c56 · worktree ath-z8i-device-r1 → fertig, alle neun Schritte wie erwartet; Startdaten zurückgesetzt (Reste 0)
 - docs: Durchgang 1 · dispatch ctx_d81e766d45fa · worktree ath-z8i-vbg-alter-unterschrift → fertig; Zählabfragen b, c, d vom Lead lokal nur lesend gelaufen (1, 0, 1, wie erwartet)
 
 ### Cross-agent adjustments
@@ -45,7 +45,11 @@ Runde 2 an 630e8a5 (nur die Korrekturen): **concerns**. Bericht: evidence/ath-z8
 
 Runde 3 an 349aa85 (nur der Fix): **pass**. Zwei Befunde h zum Wortlaut → ath-sbua, ath-jt9a.
 
+Device Runde 1 an 349aa85: **match**. Die Kurzakte sagt „VBG erteilt <Datum>“, die VBG-Seite „Einwilligung liegt vor“: dieselbe Aussage, kein Befund (Lead). Schritt 9: Zahlen unbewertet im Bericht.
+Endstand ce10b2e: `entwicklung` 696c7ce eingemischt, Konflikt nur in `docs/aenderungen.md` (beide Zeilen behalten); daran `check.mjs -q` grün (161 Testskripte, 515,8 s) und `next build` grün. Kein GitHub-Lauf.
+
 ### Findings routed
+- ath-61ik (h): Hinweis „Elternabend“ auch bei Links für Volljährige; Hygiene-Ledger.
 - ath-sbua (h), ath-jt9a (h): Wortlaut alter Links in seltenen Fällen; Hygiene-Ledger.
 - ath-57s3 (h): Verbindungsabbruch beim Lesen in `requestConsent` meldet „Ergebnis unbekannt“; Hygiene-Ledger.
 - ath-lv1b (a, vorgeschlagen): Widerruf der Eltern beendet auch die eigene Einwilligung der Volljährigen; Rechtsfrage an HG, an Gate B.
@@ -628,3 +632,68 @@ Questions raised:
 - Nicht angefasst und nicht durchsucht: `docs/befunde.md`. Ob eine alte `B-…`-Zeile durch diesen Task erledigt ist, habe ich nicht geprüft.
 
 Blocked tool calls: none
+
+## Device check — ath-z8i
+Checking: 349aa85 (Commit in der Worktree, `git log -1`), round 1, lanes web on headless Chromium (eigenes Profil ath-z8i-device, Port 3121, Dev-Server aus der Worktree) at 1440×900 (Athletiktrainer, Desktop), 1180×820 (Trainer, iPad quer), 390×844 (öffentliche Seiten, ausgeloggt)
+Verdict: match (ein Wortlaut-Unterschied in Schritt 2 und 3, siehe unten, zur Entscheidung durch den Lead)
+
+Steps:
+  - web 1. Athletiktrainer, VBG-Seite (team U19) → Finn Ott „vor dem 18. Geburtstag selbst erteilt – neu einholen“; Jost Böhm „Einwilligung liegt vor“; Til Beck „Einwilligung liegt vor“; Noah Vogel „widerrufen“; Tim Kern „Eltern ab dem 18. Geburtstag – neu einholen“ · saw genau diese fünf Texte, wörtlich, ohne Abschneiden; Bild zeigt alle fünf (Tim nach Scrollen) · match · device-web-1-admin-vbg.ax.json (Bild device-web-1-admin-vbg.png und device-web-1-admin-vbg-unten.png, nur scratch)
+  - web 2. Athletiktrainer, Kurzakte jedes der fünf Spieler (Gesamtübersicht, Overlay) → Finn „VBG: vor dem 18. Geburtstag selbst erteilt – neu einholen“ · match · device-web-2-admin-finn-briefing.ax.json. Jost „VBG erteilt Fr, 02.10.26“ · match in der Aussage, Wortlaut weicht ab (VBG-Seite: „Einwilligung liegt vor“) · device-web-2-admin-jost-briefing.ax.json. Til „VBG erteilt So, 06.12.26“ · match in der Aussage, Wortlaut weicht ab · device-web-2-admin-til-briefing.ax.json. Noah „VBG: widerrufen“ · match · device-web-2-admin-noah-briefing.ax.json. Tim „VBG: Eltern ab dem 18. Geburtstag – neu einholen“ · match · device-web-2-admin-tim-briefing.ax.json. Bilder je Schritt: device-web-2-admin-*.png (nur scratch)
+  - web 3. Trainer, iPad quer 1180×820, Kurzakte Finn, Jost, Noah, Tim (über Monitoring → Gesamtübersicht, weil die Startseite nur drei Spieler zeigt) → Finn „VBG: vor dem 18. Geburtstag selbst erteilt – neu einholen“ · match · device-web-3-trainer-finn-briefing.ax.json; Jost „VBG erteilt Fr, 02.10.26“ · match in der Aussage, Wortlaut abweichend · device-web-3-trainer-jost-briefing.ax.json; Noah „VBG: widerrufen“ · match · device-web-3-trainer-noah-briefing.ax.json; Tim „VBG: Eltern ab dem 18. Geburtstag – neu einholen“ · match · device-web-3-trainer-tim-briefing.ax.json. VBG-Seite als Trainer: Im Trainer-Menü (Heute, Monitoring, Entwicklung) fehlt der VBG-Export; ich habe die Adresse nicht direkt aufgerufen. Nicht geprüft.
+  - web 4a. Phone 390×844, ausgeloggt, Schlüssel til_alt → „Die Einwilligung wurde widerrufen. Falls du danach eine neue erteilt hast, gilt die neue. Sonst schickt dir der Verein auf Nachfrage einen neuen Link.“ wörtlich, kein Formular · match · device-web-4-til_alt.ax.json (Bild device-web-4-til_alt.png, nur scratch; Bild nicht angesehen, Text und Baum geprüft)
+  - web 4b. noah_offen → derselbe Satz, kein Formular · match · device-web-4-noah_offen.ax.json (Bild device-web-4-noah_offen.png, nur scratch; Bild nicht angesehen)
+  - web 4c. noah_erteilt → „Diese Einwilligung wurde widerrufen. Falls du danach eine neue erteilt hast, gilt die neue. Widerrufen kannst du sie jederzeit über den Link in deren Bestätigung oder formlos beim Verein.“ wörtlich, kein Formular, kein Widerrufs-Button; zusätzlich ein Link „Beleg herunterladen“ (Download, kein Widerruf) · match · device-web-4-noah_erteilt.ax.json (Bild device-web-4-noah_erteilt.png: Text vollständig, ohne Abschneiden, kein seitliches Scrollen)
+  - web 5. Athletiktrainer, VBG-Seite, Finn Ott „Anfordern“ → „Link für Finn Ott“ mit QR-Code, Adresse, „Link kopieren“, „30 Tage gültig“. Hinweistext: „Per Messenger verschicken oder den QR-Code beim Elternabend zeigen.“ Der Link führt zu einem Formular für die Person selbst (Schritt 6) · match · device-web-5-admin-finn-anfordern.ax.json (Bild device-web-5-admin-finn-anfordern.png, nur scratch)
+  - web 6. Phone ausgeloggt, Finn-Link öffnen → Formular mit „Du gibst diese Einwilligung als volljährige Spielerin bzw. volljähriger Spieler selbst ab.“; Name „Finn Ott“ eingetragen, Häkchen gesetzt, „Einwilligung erteilen“ · saw Bestätigung „Vielen Dank – die Einwilligung ist vollständig.“ mit Widerrufslink und „Beleg herunterladen“ · match · device-web-6-finn-link-bestaetigt.ax.json (Bild device-web-6-finn-link-bestaetigt.png, nur scratch). Neu geladen → „Die Einwilligung wurde bereits vollständig erteilt.“ · match · device-web-6-finn-link-neu-geladen.ax.json (Bild device-web-6-finn-link-neu-geladen.png, nur scratch)
+  - web 7. Athletiktrainer, VBG-Seite nach Finn-Einwilligung → Finn „Spieler:in selbst · Finn Ott · Mi, 30.12.26“, „Einwilligung liegt vor“, „Widerrufen“; Übersicht „3 von 16 liegen vor“ · match · device-web-7-admin-finn-vbg.ax.json (Bild device-web-7-admin-finn-vbg.png, nur scratch). Kurzakte Finn → „VBG erteilt Mi, 30.12.26“ · match · device-web-7-trainer-finn-briefing.ax.json (Bild device-web-7-trainer-finn-briefing.png, nur scratch)
+  - web 8. Athletiktrainer, VBG-Seite, Noah Vogel „Anfordern“ → neuer Link mit neuer Adresse (nicht die von noah_offen). Auf dem Phone, ausgeloggt, zeigt er das Formular für Noah Vogel (Name, Häkchen, „Einwilligung erteilen“ deaktiviert bis Häkchen gesetzt). Nicht abgeschickt · match · device-web-8-admin-noah-anfordern.ax.json, device-web-8-noah-neuer-link.ax.json (Bilder device-web-8-*.png, nur scratch)
+  - web 9. `node scripts/ui/pruefe.mjs --basis http://localhost:3121 --seite /admin/progress/vbg` (Ausgabe verbatim, nicht bewertet):
+    ```
+    ## admin (Start /admin, 1 Seiten)
+    seite | geraet | ueberlauf | ausserhalb | abgeschnitten | ueberlappung | tippflaeche | kleinschrift | axe | js-fehler
+    /admin/progress/vbg (-> /admin) | desktop | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0
+    /admin/progress/vbg (-> /admin) | ipad-quer | 0 | 0 | 0 | 0 | 9 | 0 | – | 0
+
+    ## athletic_trainer (Start /hub, 1 Seiten)
+    /admin/progress/vbg | ipad-quer | 0 | 0 | 0 | 0 | 3 | 1 | 1 | 0
+    /admin/progress/vbg | desktop | 0 | 0 | 0 | 0 | 0 | 1 | – | 0
+    /admin/progress/vbg | iphone-15 | 0 | 0 | 0 | 0 | 7 | 1 | – | 0
+    /admin/progress/vbg | ipad-hoch | 0 | 0 | 0 | 0 | 3 | 1 | – | 0
+
+    ## trainer (Start /trainer, 1 Seiten)
+    /admin/progress/vbg | ipad-quer | 0 | 0 | 0 | 0 | 1 | 1 | 1 | 0
+    /admin/progress/vbg | desktop | 0 | 0 | 0 | 0 | 0 | 1 | – | 0
+    /admin/progress/vbg | iphone-15 | 0 | 0 | 0 | 0 | 8 | 1 | – | 0
+    /admin/progress/vbg | ipad-hoch | 0 | 0 | 0 | 0 | 1 | 1 | – | 0
+
+    ## physio (Start /physio, 1 Seiten)
+    /admin/progress/vbg (-> /training) | ipad-quer | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0
+    /admin/progress/vbg (-> /training) | desktop | 0 | 0 | 0 | 0 | 0 | 0 | – | 0
+    /admin/progress/vbg (-> /training) | iphone-15 | 0 | 0 | 0 | 0 | 0 | 0 | – | 0
+    /admin/progress/vbg (-> /training) | ipad-hoch | 0 | 0 | 0 | 0 | 0 | 0 | – | 0
+
+    ## athlet (Start /training, 1 Seiten)
+    /admin/progress/vbg (-> /training) | iphone-15 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0
+    /admin/progress/vbg (-> /training) | iphone-se | 0 | 0 | 0 | 0 | 0 | 0 | – | 0
+    /admin/progress/vbg (-> /training) | pixel | 0 | 0 | 0 | 0 | 0 | 0 | – | 0
+
+    ## athletin (Start /training, 1 Seiten)
+    /admin/progress/vbg (-> /training) | iphone-15 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0
+    /admin/progress/vbg (-> /training) | iphone-se | 0 | 0 | 0 | 0 | 0 | 0 | – | 0
+    /admin/progress/vbg (-> /training) | pixel | 0 | 0 | 0 | 0 | 0 | 0 | – | 0
+
+    Bericht: .lokal/ui/bericht.json
+    ```
+    Das Skript hat sich für jede Rolle selbst angemeldet und alle Rollen gemessen, nicht nur die Athletik-Rollen. Die Tippflächen-Spalte zeigt 9, 3, 7, 3, 1, 8, 1 als Treffer; die Kleinschrift-Spalte zeigt 1 an mehreren Stellen; axe zeigt 1 in sieben Zeilen, verteilt auf sechs Rollen. Nicht bewertet.
+
+Pending lanes: none
+
+Notes for the lead (nicht Teil der Schritte):
+  - Wortlaut: Die Kurzakte zeigt bei Jost und Til „VBG erteilt <Datum>“, die VBG-Seite „Einwilligung liegt vor“. Die Aussage stimmt, die Wörter nicht; der Plan nennt keinen Wortlaut für die Kurzakte.
+  - Der Link-Hinweis in Schritt 5 nennt den Elternabend („QR-Code beim Elternabend zeigen“). Der Link selbst führt zur Person (Schritt 6). Ob der Hinweis zur Regel passt, ist Sache des Lead.
+  - Die Bilder in scratch zeigen Adressen der neuen Links und Finns Widerrufslink (device-web-5-*, device-web-6-*, device-web-8-*). In allen Baumdateien ist jede Adresse durch `<token>` ersetzt. Die Bilder bleiben in scratch.
+  - Zum Fund Trainer-Ansicht: Im Trainer-Menü fehlt der VBG-Export; nicht geprüft, ob das so gewollt ist.
+  - Die Tests liefen auf einem geteilten Rechner; keine Zeitangaben aus dieser Runde sind belastbar.
+
+Blocked tool calls: none. Zwei Aufrufe schlugen wegen falscher Argumente fehl (ein Artefakt-Lesen ohne `slug`, ein Docs-Guide-Aufruf ohne Nutzen); beide ohne Ablehnung durch eine Regel, ohne Folgen.

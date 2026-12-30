@@ -11,7 +11,9 @@ Plan: hg/implementation_plan/ath-pz7.12.md — Gruppen-Seite nach dem abgenommen
 - frontend: Durchgang 2: Live – Tageswechsel, Brett immer sichtbar, Lesefehler · dispatch ctx_c8eae5af0d41 · derselbe Worktree → fertig; nur das Ladezeit-Budget noch rot
 - storage: Durchgang 1: Migration 0175, zuerst ohne Datenbank · dispatch ctx_8a344cb6fced · derselbe Worktree → fertig; angriffe.mjs grün (1324 Proben), 11 Mutanten rot, 0175 lokal eingespielt; Fahrplan-Teile für docs in evidence/ath-pz7.12/storage-1/
 - backend: Durchgang 2: Server-Aktion, Lader, Warteschlange, Budget · dispatch ctx_422b3be639a8 · derselbe Worktree → fertig; check.mjs rot nur test-migrations (Fahrplanzeile 0175, docs)
-- frontend: Durchgang 3: die neue Seite Gruppen · dispatch ctx_75fa82941044 · derselbe Worktree → läuft
+- frontend: Durchgang 3: die neue Seite Gruppen · dispatch ctx_75fa82941044 · derselbe Worktree → fertig (99241da), Build grün; U21-Gruppen zurückgesetzt, gleich der Sicherung (15 Gruppen, 246 Mitglieder)
+- critical: Diff, Runde 1, an 99241da · dispatch ctx_32ff80e295fc · worktree ath-pz7-12-diff-r1 → **concerns** (1× a, 5× h)
+- backend: Durchgang 3: Befunde 2, 3, 5 · dispatch ctx_6c4f135e9447 · worktree ath-pz7-12-gruppen → läuft
 
 ### Cross-agent adjustments
 - Gate A am 30.12.2026 durch HG (Dialog); Antworten stehen im Plan. Die überarbeitete Fassung wurde nicht erneut geprüft.
@@ -26,6 +28,7 @@ Plan: hg/implementation_plan/ath-pz7.12.md — Gruppen-Seite nach dem abgenommen
 ### Review
 
 ### Findings routed
+- critical Diff r1: alle sechs im Diff, werden in der Aufgabe behoben: 2, 3, 5 → backend 3; danach 1 (a), 4, 6 und die Oberfläche zu 2 → frontend 4. Entscheidung Lead zu 6: Der Satz zur leeren Dauer kommt zurück („Live rechnet mit 45 Minuten“, aus `DEFAULT_DURATION_MIN`), weil die alte Seite ihn hatte. Satz für Gruppen ohne Wochentag wie von frontend vorgeschlagen.
 - ath-8hsg (h): zweite Wochentag-Regel in `startseiteBetreuer.ts`; Hygiene-Ledger.
 - ath-2gpp (h), ath-lp6u (h): veraltete Abfragenzahlen im Budget; `staffTeamIds` verwirft den Lesefehler; Hygiene-Ledger.
 - ath-mly3 (h): leere Gruppen zählen auf der Betreuer-Startseite als Mannschaftstraining; Hygiene-Ledger.
@@ -572,3 +575,189 @@ Leftovers:
   - `scripts/ladezeit/budget.json` (eine Zeile)
 - Im Scratch: `zaehle-gruppen.mjs` (Zählung der Runden, nur lesend) und dieser Bericht.
 - Nichts läuft mehr. Nichts committet.
+
+## Frontend report — ath-pz7.12 (Durchgang 3: die neue Seite Gruppen)
+
+Did:
+1. **`GroupsManager` ersetzt** durch drei Client-Bauteile und eine neue Server-Seite:
+   - `src/components/groups/GruppenSeite.tsx` (neu): Zustand, Warteschlange, Kopf, Tage, Gruppen, Meldungen. Keine Regel steht darin; alles kommt aus `lib/gruppen/{regeln,schreiben,warteschlange}`. Aufbau wie in der „Schnittstelle für frontend“: `startZustand` → `aendere`/`rueckgaengig` → `starte` (Effekt, ein Schreiben zur Zeit) → `beantwortet`; `neuGeladen` bei neuen Props; `neuLesen` ruft `router.refresh()`.
+   - `src/components/groups/GruppeBearbeiten.tsx` (neu): Name, Uhrzeit, Dauer, Löschen.
+   - `src/components/groups/SpielerRaster.tsx` (neu): Kacheln nach Mannschaftsteil, „Sonstige“ als eigener Teil.
+   - `src/app/admin/groups/page.tsx`: `ladeGruppenSeite(createClient(), me, searchParams.team)`; `key={teamId}` an der Komponente. Nur die Felder, die die Komponente liest, gehen hin.
+   - `src/app/admin/groups/loading.tsx` (neu): Platzhalter in der Form der Seite.
+   - `tailwind.config.ts` + `src/app/globals.css`: eine Animation `wuerfel` (opacity/transform, 240 ms, die eine Kurve, `backwards`), im `prefers-reduced-motion`-Block ausgeschaltet. Keine neue Schriftgröße (nur `stufe-12/15/22`, `text-sm`), kein `transition-all`.
+2. **Alte Aktionen entfernt** (`src/app/admin/groups/actions.ts`): `createGroup`, `updateGroup`, `deleteGroup`, `setMembership`, danach `grep` auf die vier Namen und `GroupsManager` in `src scripts`: 0 Treffer. Übrig ist `setzeGruppenTage`. `setMembership` schrieb mit dem Dienstschlüssel an 0175 vorbei; diesen Weg gibt es nicht mehr.
+3. **Budget** `scripts/ladezeit/budget.json`: nur der Eintrag `/admin/groups` (5/7/6 → 2/6/1 Runden/Abfragen/ohne Riegel). Das Werkzeug schrieb dazu `abfragen` von vier anderen Seiten und die Summe um; mit Edit zurückgenommen (`git diff --stat`: 3 Zeilen).
+4. **Sichtbar anders (vorher/nachher):**
+   - Seite öffnet am **heutigen Tag** (Server, Berlin), nicht mehr am Montag. Gesehen: Mittwoch, 30.12.2026.
+   - Ein Tipp auf einen Spieler teilt ihn zu, ein Tipp in derselben Gruppe nimmt ihn heraus; „<Tag> zufällig“, „Woche zufällig“ (Satz „Neu verteilt: Montag und Mittwoch“), „Wie Dienstag“ (nur an einem Tag ohne Gruppe), Rückgängig, „+ Gruppe“.
+   - Verletzte stehen mit dem **Wort** „verletzt“ (und „eingeschränkt“) in der Kachel, zusätzlich zum Punkt.
+   - Löschen ohne Rückfrage, dafür Rückgängig.
+   - Meldungen als feste Leiste unten (vorhandene `FesteMeldung`), Satz bleibt bis „×“.
+   - Zahlen, gemessen mit `next build`, Vorher-Stand per `git archive HEAD` in den Scratch gebaut (dasselbe Werkzeug):
+
+     | `/admin/groups` | vorher | nachher |
+     |---|---|---|
+     | Seite | 4.77 kB | 7.82 kB (+3.05 kB) |
+     | First Load JS | 103 kB | 110 kB (+7 kB) |
+     | Runden / Abfragen / ohne Riegel (`analysiereSeite`, laut backend und Budget) | 5 / 7 / 6 | 2 / 6 / 1 |
+
+     Das JS wird **größer**: Verteilregel, Warteschlange und Regeln laufen im Browser. Die Seite ist dafür zwei statt fünf Runden entfernt. Geteiltes JS: 87.9 → 87.8 kB.
+
+Abweichungen vom Entwurf (Fassung a) und Gründe:
+- **Verletzt als Wort**, nicht nur als Punkt (design-system: Farbe trägt nie allein).
+- **„+ Gruppe“ ohne Grenze von 6** (Plan: mehr als 6 Gruppen bleiben möglich); die Kacheln umbrechen. Gesehen mit 8 Gruppen an einem Tag.
+- **Kein „‹ Zur Planung“**: Der Bereichsreiter `BereichReiter` (Planung · Gruppen · Conditioning) steht wie auf der alten Seite darüber.
+- **Handy:** Tage heißen „Mo“, „Di“ … mit der Zahl der Gruppen; Kacheln zwei je Zeile; keine eigene Gestaltung.
+- **Mannschaftswahl:** Auswahlfeld in der Kopfzeile, wenn mehr als eine Mannschaft planbar ist (wie die alte Seite); gesperrt, solange etwas aussteht. Sonst nur der Name.
+- **Gruppe ohne Uhrzeit / Dauer „offen“** hat ein Feld (Entwurf: nur −/+).
+- **Rückgängig wechselt den Tag**, wenn der zurückgenommene Schritt auf einem anderen liegt (sonst sähe man nichts geschehen).
+- Gruppen sind nach Uhrzeit sortiert (ohne Uhrzeit zuletzt), nicht in Anlegereihenfolge.
+- Gewählter Reiter und Fläche darunter sind eins (Entwurf), mit der Fläche `bg-bg-card`; die Farbe der gewählten Gruppe ist `accent` mit `text-bg` (eine Signalfarbe, ein Element). Hauptknopf neutral (`bg-white text-bg`).
+
+Was die alte Seite erlaubte und wo es jetzt ist (Plan verlangt die Liste):
+| Alt | Neu |
+|---|---|
+| Mannschaft wählen (`?team=`, Auswahl bei > 1) | Auswahl in der Kopfzeile, `?team=` bleibt; fremde Mannschaft → erste (Lader) |
+| Wochentag wählen mit Zahl der Gruppen | sieben Reiter mit Zahl/Zeiten; öffnet am heutigen Tag |
+| Neue Gruppe: Name und Uhrzeit **vor** dem Anlegen eintippen | „+ Gruppe“ legt „Gruppe k“ mit der Startzeit nach der letzten Gruppe an (`neueGruppe`); Name und Zeit danach im Feld. **Das Vorab-Eintippen entfällt** (Entwurf) |
+| Name ändern | Feld „Name“ (≤ 100 Zeichen; leerer Name wird vor dem Senden abgefangen) |
+| Uhrzeit ändern, auch leer | `type=time`-Feld und −/+ (15 min); leer = keine feste Zeit |
+| Dauer 15–480 min oder leer | Zahlenfeld und −/+; leer = „offen“; außerhalb 15–480 wird vor dem Senden abgewiesen. **Der Hinweis „leer = 45 Minuten angenommen“ (Tooltip) ist weg**, die Seite sagt nur „offen“ — Lücke, s. Fragen |
+| Löschen mit Browser-Rückfrage | Löschen ohne Rückfrage, Rückgängig |
+| Zuordnung je Athlet je Tag per Auswahl, auch mehrere Tage nebeneinander | **entfällt** (Gate A 2); ersetzt durch Antippen je Tag, „Wie Montag“ und Zufall |
+| Inaktive Spieler zuteilbar | **entfällt** (Kader = aktiv, wie 0175; sonst `spieler_fremd`) |
+| Spieler ohne Position („—“) | Teil „Sonstige“ |
+| Keine Mannschaft: Satz | derselbe Satz |
+| Misserfolg als feste Meldung, Erfolg still | Misserfolg, Konflikt, unbekannt, fremder Stand als feste Meldung; Erfolg still, außer dem Hinweis zu mitgelöschten Zuteilungen |
+| Gruppen ohne Wochentag: unsichtbar | Satz über den Reitern (siehe unten) |
+| Schreiben mit Dienstschlüssel, zwei Aufrufe ohne Transaktion | eine Aktion, 0175 |
+
+Zu Punkt 3 und 4 des Auftrags:
+- **Warteschlange:** Jedes Tippen schreibt die Anzeige sofort um; ein Schreiben läuft zur Zeit (`gesendet`-Merker gegen doppeltes Senden im Effekt). Antworten gehen über `gruppenAntwort`; ein Wurf (Netz weg) heißt `undefined` → „Ergebnis unbekannt“. Der Satz steht in `FesteMeldung` bis „×“; solange etwas aussteht: „Speichert …“ in der Zeile, `beforeunload` fragt nach, Mannschaftsauswahl gesperrt.
+- **Leerer Name** wird im Feld abgefangen, ebenso Dauer außerhalb 15–480 und eine halb getippte Uhrzeit (`validity.badInput`; Safari liefert dafür „“, das wäre „Uhrzeit gelöscht“). In allen drei Fällen steht der gespeicherte Wert wieder im Feld und ein Satz darunter; nichts wird gesendet, der Verlauf bleibt.
+- **Drei Zustände sehen verschieden aus:** nicht geladen (Karte mit dem Satz des Laders, je Teil, „Neu laden“), keine Mannschaft (alter Satz), keine Gruppen an einem Tag („Noch keine Gruppen am Montag. Lege eine an oder übernimm einen anderen Tag.“), keine Spieler („Keine aktiven Spieler in dieser Mannschaft.“).
+- **Satz für `ohneWochentag` > 0 (Vorschlag):** „Eine Gruppe dieser Mannschaft hat keinen Wochentag. Sie gilt an keinem Tag und wird hier nicht gezeigt. Lege die Gruppe an dem Tag, an dem sie trainiert, neu an.“ (Mehrzahl: „n Gruppen … haben … Sie gelten …“). Als `role=status` über den Reitern. Wortlaut zur Entscheidung des Lead.
+
+Why:
+- Entwurf nachgebaut aus den Bauteilen der App (`card`-Farben, `stufe-*`, `FesteMeldung`, `BereichReiter`), nicht als kopiertes HTML. Wo der Entwurf `design-system` bricht, gilt `design-system` (siehe Abweichungen).
+- `aendere` nimmt den fertigen Sollstand der Tage; die Seite berechnet nichts, was ein Test prüfen müsste. Ausnahmen, die in der Komponente stehen und nur zählen oder anzeigen: „n ohne Gruppe, davon k verletzt“, die Zeitzeile der Kachel („17:30 bis 19:00“, „Dauer offen“, „bis nach Mitternacht“), Sortierung nach Uhrzeit. Verletzt/„eingeschränkt“ liest `s.verletzt` und `s.status === "limited"` (der zweite Vergleich ist die einzige Statusregel in der Komponente).
+
+Gefunden und behoben beim eigenen Durchlauf (alle drei am Gerät gesehen, nicht nur gelesen):
+1. **Veraltete Gruppe überschrieb Mitglieder.** Erste Fassung: Name/Zeit/Dauer änderten die Gruppe aus dem letzten Zeichnen. Fünf Zuteilungen und vier „später“ in einem Zug (ohne Zeichnen dazwischen) ließen die Gruppe mit 0 Mitgliedern in die Datenbank gehen, die fünf Spieler standen in keiner Gruppe. Jetzt bekommt die Änderung die Gruppe, wie sie im Zustand **jetzt** steht (`aendern(teil: (jetzt) => …)`), auch die −/+-Schritte rechnen von der aktuellen Uhrzeit/Dauer. Danach dieselbe Folge: 5 Mitglieder, Zeit +60 min, kein Satz.
+2. **Netz aus: die Seite wurde durch die Fehlerseite des Browsers ersetzt.** Nach „unbekannt“ ruft die Warteschlange `neuLesen` → `router.refresh()`; scheitert das ohne Netz, fällt Next auf eine Browser-Navigation zurück. Jetzt wird nur bei `navigator.onLine` neu gelesen, sonst beim Ereignis `online`. Danach: Netz aus, Tipp → Anzeige springt auf den gespeicherten Stand, Satz „Ergebnis unbekannt. Bitte prüfen.“ steht; Netz an → Seite bleibt, kein Fehler.
+3. **Der Editor sprang zu einer anderen Gruppe**, nachdem die Uhrzeit geleert war (die Gruppe rückte nach hinten, „die erste“ war eine andere). Die Standardwahl wird jetzt zur Wahl (`wahl`).
+(4. Zwischen Reiter und Fläche lag ein Abstand von 16 px, `space-y-4` hatte `-mb-4` überstimmt; eigene Hülle.)
+
+Evidence:
+- `npx tsc --noEmit`: keine Ausgabe (nach der letzten Änderung).
+- `node scripts/check.mjs gruppen`: `GRUEN – tsc und 2 Testskripte` (Endstand; einmal 12.9 s, der letzte Lauf brauchte wegen der belasteten Maschine über 300 s und endete mit Exit 0).
+- `node scripts/check.mjs ladezeit`: `GRUEN – tsc und 1 Testskripte (8.2 s)`.
+- `node scripts/check.mjs design`: **ROT, nur** `FAIL text-[…] Vorkommen: 490, Basis 491 – besser geworden. Basis nachziehen: node scripts/test-design.mjs --basis`. Die alte Seite hatte ein `text-[11px]`. `scripts/design-ratsche.json` gehört nicht zu meinen Pfaden: **der Lead zieht sie nach** (491 → 490).
+- `scripts/stack-env.sh npx next build`: Exit 0, `✓ Compiled successfully`, 72 Seiten, `/admin/groups` 7.82 kB, First Load 110 kB (Endstand, nach den Fehlerbehebungen; der erste Build nach dem Umbau hatte 7.67 kB / 109 kB).
+- **Gegen die echte Funktion 0175** (lokale Datenbank, Mannschaft **U21 nur**, Konto `lokal.at`, eigener Browser, Port 3112; eigenes Profil `frontend-gruppen-3112`). Was die Funktion antwortete, gelesen an dem, was die Seite zeigte:
+  - **gespeichert**, ohne Satz, bei: neue Gruppe; Tippen von fünf Spielern in einem Zug; „Mittwoch zufällig“ (13 Nicht-Verletzte → 7/6 plus der verletzte Linus Winter blieb in seiner Gruppe → 7/7 in der Anzeige); Rückgängig; „Woche zufällig“ (Satz „Neu verteilt: Montag und Mittwoch“, Dienstag und Donnerstag mit einer Gruppe blieben); „Wie Mittwoch“ am leeren Montag (mit Quelltag); Umbenennen (auch ein Name mit 58 Zeichen, bricht um, kein Überlauf); Uhrzeit −/+ viermal in einem Zug (+60 min); Uhrzeit und Dauer leeren (Kachel „ohne Uhrzeit“); Löschen; zweimal Rückgängig; sieben Gruppen an einem Tag.
+  - **konflikt** (Plan-Schritt 8): zweiter Tab (gleiches Profil) teilt Tim Gruber der Gruppe 2 zu und speichert. Erster Tab teilt danach Theo Lang zu → Satz „Nicht gespeichert: Diese Gruppen wurden inzwischen woanders geändert. Hier steht jetzt der gespeicherte Stand.“ (`role=alert`), Anzeige zeigt Tim in Gruppe 2 und Theo unverändert, **Rückgängig ist deaktiviert**.
+  - **Überstehen ein Neuladen:** nach „Rückgängig“ (Montag/Mittwoch), nach Umbenennen + Löschen + zweimal Rückgängig (alter Name „Gruppe 2“ mit 6 Mitgliedern wieder da), nach „Wie Mittwoch“ + Umbenennen auf Montag (Mittwoch blieb „Mannschaft“), nach „Woche zufällig“.
+  - **Nicht gesehen:** eine **Ablehnung** (`abgelehnt` mit einem Code der Funktion); sie ließ sich über die Seite nicht auslösen (die Seite fängt leeren Namen, falsche Dauer und halbe Uhrzeit vorher ab). Ebenso **nie `unbekannt` aus der Funktion**: das „unbekannt“ unten kam vom Netz, nicht von einer Antwort der Funktion.
+  - **Netz aus** (Plan nennt es nicht, aber „nichts verschwindet stumm“): Satz „Ergebnis unbekannt. Bitte prüfen.“ (`ERGEBNIS_UNBEKANNT` aus `lib/aktionsAntwort`, weil das Versprechen als `undefined` ankommt; **nicht** `UNBEKANNT_SATZ` aus `lib/gruppen/schreiben`). Zwei verschiedene Wortlaute für denselben Fall — siehe Fragen.
+- Browser-Zustände am Gerät gesehen: iPad Pro (Hochformat 1024 × 1366, **nicht quer**), iPhone 16 (393 px: `scrollWidth` 393 = `clientWidth` 393, auch mit acht Gruppen), dunkel und hell. Screenshots liegen im Scratch (`entwurf-ipad.png` ist der Entwurf; eigene Aufnahmen im Orca-Temp, nicht abgelegt).
+- Mutation / Gegenprobe: **keine** für die Bauteile (JSX, kein Testskript kompiliert sie). Eine Fassung mit `return null` in `GruppenSeite` würde keines der Testskripte rot machen; belegt ist die Verdrahtung nur durch den Durchlauf oben und später durch device. Die Regeln dahinter (`test-gruppen*.mjs`) sind unverändert grün. Die Fehler 1 bis 3 habe ich nicht als Test festgehalten.
+
+Questions raised:
+- **Dauer „offen“:** Die alte Seite sagte im Tooltip „leer = 45 Minuten angenommen“ (die Aktion nannte 90, `DEFAULT_DURATION_MIN` ist 45). Die neue zeigt nur „offen“ und „Dauer offen“. Soll ein Satz dazu („Live rechnet dann mit 45 Minuten“), den die Seite aus `DEFAULT_DURATION_MIN` bildet? Von mir nicht gebaut (neuer sichtbarer Text, nicht im Auftrag).
+- **Zwei Wortlaute für „unbekannt“** (`UNBEKANNT_SATZ` aus der Funktion/Aktion, `ERGEBNIS_UNBEKANNT` bei einem Wurf im Browser). Gleiche Lage, verschiedene Sätze; vereinheitlichen? (backend)
+- `ausserhalbKader` (Zuteilungen Gewechselter/Inaktiver, nicht gezeigt) zeigt die Seite **nicht**; Auftrag nannte nur `ohneWochentag`. Satz-Vorschlag, falls gewünscht: „n Zuteilungen von Spielern, die nicht mehr im Kader sind, werden hier nicht gezeigt.“
+- Datenschutz: Die Komponente erhält `position` und `status` (verletzt/fit/eingeschränkt) des Kaders; keine weiteren Gesundheitsdaten. Das steht schon im Bericht von backend 2; critical bitte gegenlesen.
+- Befund (Klasse h, Größe S, Vorschlag für den Lead): Überall, wo eine Seite nach einem Fehlschlag `router.refresh()` ohne Netz ruft, ersetzt Next die Seite durch die Fehlerseite des Browsers (hier gesehen, nicht an anderen Stellen). Grund: Kein Nutzer verliert Daten, nur die Seite ist weg.
+
+Blockers: none.
+
+Blocked tool calls: none. Hinweise ohne Sperre: `scripts/device-sign-in.sh` ging beim ersten Versuch durch; ein direktes `goto` direkt nach „Anmelden“ landete auf `/hub` (Anmeldung noch nicht fertig), ein zweites ging durch. `orca eval` mit einem Netz-aus-Aufruf lief über die 60-s-Grenze und wurde vom Werkzeug in den Hintergrund gelegt (kein zweiter Start). Mehrere meiner Befehle verbanden zwei Aufrufe mit `&&` oder `;` (statt je ein Befehl je Aufruf); keiner wurde abgewiesen.
+
+Leftovers / was niemand gesehen hat:
+- **Gesehen von niemandem:** echtes iPad (ath-pz7.22), iPad **quer** (1180 × 820), Android; das Verhalten der Uhrzeit-Eingabe in iOS-Safari (`badInput` ist aus dem Code, am Gerät nur in Chromium geprüft); `prefers-reduced-motion`; die Karten „nicht geladen“ (Lesefehler ließ sich lokal nicht erzeugen); der Satz für Gruppen ohne Wochentag (keine solche Gruppe in U21); Spieler ohne Position und im Teil „Angriff“ (U21 hat keine; der Teil „Sonstige“ ist nur aus dem Code); die zweite Mannschaft über die Leiste (Plan-Schritt 12; nur das Auswahlfeld steht, nicht durchlaufen); `scripts/ui/pruefe.mjs`/`messe-browser.mjs` (device).
+- **Daten, die ich in U21 geändert habe** (nur U21, `2c4fe0ba-0c39-42bd-aeda-8cbdc3146182`; Lead stellt aus dem Backup wieder her): Montag hat jetzt sieben Gruppen („Gruppe 2“ bis „Gruppe 7“ und „Mo Früh“ ohne Uhrzeit und Dauer), Mittwoch zwei Gruppen („Mannschaft“ und „Gruppe 2“) mit zufälliger 7/7-Verteilung; Dienstag und Donnerstag unberührt. Die Probe „Netz aus“ hat nichts geschrieben.
+- **Aufgeräumt:** Tabs geschlossen, mein Browserprofil gelöscht, der Server (Port 3112) gestoppt. Nichts läuft mehr.
+- **Im Scratch geblieben** (nicht gelöscht): `vorher.tar` und `vorher/` (Kopie von HEAD für die Vorher-Zahlen, darin ein `node_modules`-Link auf den Worktree und ein `.next`), `shot-entwurf.mjs`, `entwurf-ipad.png`, `entwurf-phone.png`.
+- **Im Worktree geändert / neu**, nichts committet: `scripts/ladezeit/budget.json` (eine Seite), `src/app/admin/groups/{actions.ts,page.tsx}`, `src/app/globals.css`, `tailwind.config.ts`, gelöscht `src/components/groups/GroupsManager.tsx`, neu `src/app/admin/groups/loading.tsx` und `src/components/groups/{GruppenSeite,GruppeBearbeiten,SpielerRaster}.tsx`. `.next/` im Worktree vom Build (nicht in git).
+- **Für den Lead zu tun:** `scripts/design-ratsche.json` auf 490 ziehen (`node scripts/test-design.mjs --basis`), sonst bleibt `check.mjs design` rot; die Zeile `/admin/groups` in `ARCHITEKTUR.md` und `docs/aenderungen.md` (docs); der Satz für `ohneWochentag` und „Dauer offen“ vor HG (sichtbarer Text).
+
+## Critical review — ath-pz7.12
+Reviewing: diff a7ac00d..99241da (6 Commits) at 99241da, depth standard, round 1
+Verdict: concerns
+
+Findings:
+  - src/components/groups/GruppenSeite.tsx:160-167 (dazu der Kopfkommentar Z. 46-50) — Problem: Wechselt der Trainer innerhalb der App die Seite, solange noch Schreiben in der Warteschlange stehen, gehen die noch nicht gesendeten Schreiben still verloren. `beforeunload` greift nur beim Verlassen des Browser-Dokuments (Neuladen, Tab schließen), nicht bei einer Navigation von Next (Link in der Seitenleiste, `BereichReiter`, die Mannschaft über die Leiste, Plan-Schritt 12). Die Komponente hängt sich aus (bei gleicher Route über `key={teamId}`), `ausstehend` verschwindet mit ihrem Zustand. Das eine Schreiben, das schon unterwegs ist, landet noch; seine Antwort trifft ins Leere. Der Kopfkommentar verspricht „das Verlassen der Seite fragt nach“, gesperrt ist aber nur das Auswahlfeld der Mannschaft. · Trigger: Vier Spieler zügig antippen (jedes Schreiben kostet Aufruf plus Neuzeichnen der Seite durch `revalidatePath`), dann sofort „Live“ oder eine andere Mannschaft in der Seitenleiste. Der Trainer hat vier Zuteilungen gesehen, gespeichert ist eine, und kein Satz sagt es. · Fix: Solange `ausstehend` nicht leer ist, In-App-Navigation abfangen. Die kleinste Form: ein Klick-Lauscher in der Capture-Phase auf `a[href]`, der die Navigation anhält und „Speichert noch …“ sagt (oder nachfragt) und sie nach dem Abarbeiten freigibt. Den Kopfkommentar auf das richtigstellen, was wirklich gilt. · Owner: frontend · Class: a — Ein Trainer erreicht es mit ein paar schnellen Tippern und einem Tipp in die Seitenleiste: angezeigte Zuteilungen werden nie gespeichert, ohne Satz (Daten verloren). Nur device kann es zeigen, am besten mit gedrosseltem Netz. · In diff: yes
+  - src/components/groups/GruppenSeite.tsx:258-263 — Problem: „Woche zufällig“ lost auf `z.anzeige` aus dem letzten Zeichnen und setzt das Ergebnis mit `aendere(cur, …)` auf den aktuellen Zustand. Das ist dieselbe Form, die frontend für Name, Zeit und Dauer behoben hat. Ein Schritt, der noch nicht gezeichnet ist, wird für die gelosten Tage überschrieben. Das gilt etwa für eine gerade angelegte Gruppe (sie wird mitgelöscht) oder einen gerade per Blur übernommenen Namen (der alte Name geht in die Datenbank). Alle anderen Handlungen bauen auf `cur` auf. `tippe` und `loesche` nehmen aus dem Zeichnen nur die Kennung der Gruppe, das ist harmlos. `zurueck` nimmt `z.verlauf` nur für den Tageswechsel, das ist nur kosmetisch. · Trigger: zwei Ereignisse ohne Zeichnen dazwischen, wie in frontends eigenem Durchlauf (dort per Skript ausgelöst). Bei einzelnen menschlichen Tippern zeichnet React zwischen zwei Ereignissen (Mikroaufgabe nach einem diskreten Ereignis); erreichbar ist es dann nur noch in diesem Grenzfall. · Fix: Im Updater losen, mit einem Zufall, der außerhalb gesät wird, damit der doppelte Aufruf im StrictMode dasselbe Ergebnis gibt. Etwa `const samen = Math.random()` außerhalb und darin ein gesäter Generator. Den Satz „Neu verteilt: …“ bildet man aus den Tagen von `cur` mit mindestens zwei Gruppen. · Owner: frontend · Class: h — Mit Tippern von Hand zeichnet React vorher; die Form gehört aber zur selben Klasse wie der behobene Fehler und liegt im Diff. · In diff: yes
+  - src/lib/gruppen/schreiben.ts:372 und :378 (gegen :241) — Problem: Dieselbe Lage bekommt zwei Sätze. „Ergebnis unbekannt“ aus Server oder Funktion heißt `UNBEKANNT_SATZ` („Ergebnis unbekannt: Ob gespeichert wurde, ließ sich nicht feststellen. Bitte nach dem Neuladen prüfen.“). Ein Wurf im Browser (Netz weg, `.catch(() => undefined)` in GruppenSeite.tsx:130) heißt über `gruppenAntwort` dagegen `ERGEBNIS_UNBEKANNT` („Ergebnis unbekannt. Bitte prüfen.“). frontend hat das unter Fragen gemeldet, offen ist es noch. · Trigger: einmal Netz aus beim Tippen, einmal eine Antwort ohne Form vom Server. · Fix: `gruppenAntwort` gibt in beiden Rückfallzweigen `UNBEKANNT` (bzw. `UNBEKANNT_SATZ`) zurück. Die Prüfung „A Antwort der Aktion undefined → unbekannt“ in `scripts/test-gruppen-schreiben.mjs` dann auf den Satz mit festhalten. · Owner: backend · Class: h — Beide Sätze sagen „unbekannt“, keiner sagt „nicht gespeichert“; nur der Wortlaut ist doppelt. · In diff: yes
+  - src/components/groups/GruppeBearbeiten.tsx:43-47, 161-169 (ebenso Uhrzeit und Dauer) — Problem: Eine Antwort, die eintrifft, während jemand tippt, wird im Feld nicht sichtbar. Ein Feld mit Fokus behält den getippten Text, auch wenn ein Konflikt die Gruppe auf den gespeicherten Stand eines anderen Trainers gesetzt hat. Beim Verlassen vergleicht `nameUebernehmen` mit dem neuen gespeicherten Namen und schreibt den getippten darüber. Der bekannte Stand ist da schon der übernommene, also meldet 0175 keinen zweiten Konflikt. Die Umbenennung des anderen Trainers an derselben Gruppe ist damit weg, und das Feld hat sie nie gezeigt. · Trigger: Tab A tippt im Namensfeld, dabei läuft ein Schreiben von A in einen Konflikt, weil Tab B dieselbe Gruppe umbenannt hat. Danach verlässt A das Feld. · Fix: `Feld` merkt sich den gespeicherten Wert beim Fokus. Hat er sich bis zum Blur geändert, wird nicht geschrieben: der gespeicherte Wert kommt ins Feld und dazu ein Satz („inzwischen woanders geändert“). · Owner: frontend · Class: h — Betroffen ist nur dasselbe Feld derselben Gruppe, und kurz vorher stand der Konfliktsatz sichtbar da; der Rest des Tages bleibt geschützt. · In diff: yes
+  - src/lib/gruppen/warteschlange.ts:128 und :160 (Kommentar GruppenSeite.tsx:46-48) — Problem: `aendere` und `rueckgaengig` setzen `satz: null`. Damit schließt jeder nächste Tipper die feste Meldung (`meldungOffen && z.satz`). Der Kommentar sagt, sie „bleibt … stehen, bis sie geschlossen wird“. · Trigger: Nach einem Konfliktsatz tippt der Trainer sofort weiter, und der Satz ist weg, bevor er gelesen ist. · Fix: Entweder den Kommentar richtigstellen (der Satz weicht dem nächsten Tipper) oder den letzten Satz in der Komponente bis „×“ halten. · Owner: frontend · Class: h — Der Satz wurde gezeigt; es geht um Wortlaut und Verweildauer. · In diff: yes
+  - src/components/groups/GruppeBearbeiten.tsx:231-243 — Problem: Mit dem Tooltip „leer = 45 Minuten angenommen“ ist auch die einzige Stelle weg, an der die Planungsseite sagte, womit Live bei leerer Dauer rechnet (`DEFAULT_DURATION_MIN` = 45). Die neue Seite sagt nur „offen“ bzw. „Dauer offen“. Live selbst weist die Annahme aus (`NowTrainingBoard.tsx:240`, `durationAssumed`), ein falscher Wert entsteht also nicht. In frontends Liste steht der Punkt als offene Frage. · Trigger: Gruppe mit leerer Dauer. · Fix: HG entscheidet über einen Satz, der aus `DEFAULT_DURATION_MIN` gebildet wird (etwa „Live rechnet mit 45 Minuten“), oder streicht den Punkt bewusst. · Owner: frontend · Class: h — Live kennzeichnet die Annahme selbst; der Planungsseite fehlt nur der Hinweis. · In diff: yes
+
+Class closed: n/a
+
+Evidence:
+- **0175** (`supabase/migrations/0175_gruppen_tage_setzen.sql`, ganz gelesen):
+  - Rechte: `can_plan_team(p_team)` mit `auth.uid()` als erste Prüfung (Z. 196). `security definer` mit `search_path = public`. `revoke … from public, anon, service_role`, `grant … to authenticated` (Z. 425f). Die Selbstprüfung prüft alle drei Rechte und PUBLIC über `aclexplode`.
+  - Die Sperre `pg_advisory_xact_lock(175, hashtext(team))` (Z. 268) kommt vor dem ersten Lesen des Ist-Stands. Davor stehen nur `can_plan_team`, die Existenz der Mannschaft und Prüfungen der Eingabe ohne Tabelle. Den Kader liest die Funktion erst danach (Z. 271).
+  - Fremde Gruppe: Im bekannten Stand führt sie zum Konflikt, der nur den Stand der eigenen Mannschaft liefert, also kein Leck. Im Sollstand endet sie in `gruppe_fremd` (Z. 325), und `update`/`insert` sind zusätzlich auf `team_id = p_team` bzw. „gibt es nirgends“ beschränkt. Kein Upsert über `id`.
+  - Fremder Spieler: Eingefügt werden nur Mitglieder aus `v_kader` (aktive Spieler dieser Mannschaft). Ein Mitglied außerhalb des Kaders ohne bestehende Zeile endet in `spieler_fremd`. Gelöscht wird nur, wer im Kader ist. gm_write verlangt im WITH CHECK zusätzlich einen aktiven Spieler der Mannschaft der Gruppe, USING bleibt wörtlich, die Selbstprüfung vergleicht es.
+  - Alles oder nichts: eine plpgsql-Funktion in einer PostgREST-Transaktion; jede Ausnahme rollt alles zurück. Die Probe F in `angriffe.mjs` (Z. 2582-2591) bricht beim letzten Mitglied bzw. bei der neuen Gruppe ab, nachdem Löschen und Umbenennen schon gelaufen sind, und prüft den Stand danach.
+  - Eine Gruppe je Spieler und Tag: Das Ergebnis ist genau der Sollstand der genannten Tage (Gruppen, die nicht im Soll stehen, werden gelöscht; Mitglieder des Kaders werden ersetzt). `spieler_doppelt` prüft je Wochentag.
+- **Abgleich, zwei Trainer:**
+  - Verglichen wird EXCEPT in beide Richtungen über id, name, time, duration_min und weekday, dazu die Mitglieder des Kaders, auf den genannten Tagen und dem Quelltag. Gelesen wird nach der Sperre, und als `volatile` unter READ COMMITTED sieht jede Anweisung, was festgeschrieben ist.
+  - Die Probe G (Z. 2593-2653) hält Sitzung A mit `pg_sleep(2)` nach dem Schreiben offen. Sitzung B mit demselben bekannten Stand muss danach „konflikt“ mit dem Stand von A melden. Ohne Sperre läse B vor dem Festschreiben von A und meldete „gespeichert“. Die Probe hat damit Zähne gegen eine fehlende Sperre; laut Bericht storage war die Mutante dazu rot.
+  - In der Warteschlange gilt: bekannt = Anzeige (Regel 1), Rückgängig schickt `nachher` als bekannt, nach einem Konflikt wird der Verlauf geleert. `test-gruppen-schreiben.mjs` hält das mit den Gegenproben „Regel 1/3/4/5“ und der Simulation über 300 Läufe gegen die Nachbildung von 0175 fest; die Gegenproben habe ich gelesen.
+  - Nicht als Befund geführt: `groups_write` (0158, `for all`) lässt einen Athletiktrainer weiter direkt über PostgREST in `training_groups` seiner Mannschaft schreiben, an Sperre und Abgleich vorbei. Die App tut das nicht mehr (`grep` unten). Erreichbar wäre es nur mit einem eigenen Client gegen die eigene Mannschaft, also „könnte“, nicht „kann“.
+- **Warteschlange in GruppenSeite.tsx:**
+  - Ganz gelesen. Jede Handlung außer `zufallWoche` baut im Updater auf `cur` auf (Befund 2).
+  - Mannschaftswechsel: `key={teamId}` (page.tsx), das Auswahlfeld ist gesperrt, solange etwas aussteht. Die Seitenleiste ist nicht gesperrt (Befund 1).
+  - Gesendet wird ein Schreiben zur Zeit (`starte`, `gesendet`-Merker); eine veraltete Antwort ändert nichts (`beantwortet` prüft `nr`).
+  - Neue Props vom Server werden ignoriert, solange etwas aussteht; das gilt in beiden möglichen Reihenfolgen von Props und Antwort.
+  - Rückgängig eines Schritts, der noch unterwegs ist, und Scheitern davor verlaufen richtig: `verfallen` wirft auch das ausstehende Rückgängig weg.
+  - Antwort, während jemand tippt: Befund 4.
+- **Verteilregel** (`lib/gruppen/regeln.ts`, ganz gelesen):
+  - „Sonstige“ steht in `POSITION_GROUPS`, und `positionGroup` gibt für leer, null und unbekannten Freitext „Sonstige“ zurück. Kein Topf geht verloren.
+  - Verletzte und unbekannte Kennungen (`bleibt`) bleiben, wo sie sind; der Ausgleich zählt nur die neu Verteilten. Tage mit weniger als zwei Gruppen bleiben unverändert.
+  - `scripts/test-gruppen.mjs` (gelesen): 3 000 gesäte Läufe mit ungleich vorverteilten Verletzten (Z. 188), Gewechselten, doppeltem Kadereintrag und Grenzquellen des Zufalls. Die Mutationen M1 bis M7 im Bericht backend zeigen, dass die gemeinten Prüfungen rot werden; M5 hatte zuerst keine Zähne und ist ersetzt.
+- **Leser, mechanisch:** `grep -rn "training_groups\|group_members\|group_id" src` ergab `training/page.tsx`, `admin/live/page.tsx`, `startseiteBetreuerLaden.ts`, `briefing/load.ts`, `gruppen/laden.ts` und `types.ts` (das Feld `group_id`, ohne Leser).
+  - Die alten Aktionen haben keinen Aufrufer mehr, `actions.ts` hat nur noch `setzeGruppenTage`.
+  - Athleten-Startseite: Sie liest `group_members → training_groups(time, weekday)` ohne Filter auf die Mannschaft. Eine Gruppe der alten Mannschaft nach einem Wechsel sperrt aber die Leseregel `groups_select` (0020: `team_id = current_team()`); die eingebettete Zeile kommt als null an und fällt heraus. Zwei Gruppen am selben Tag (Altbestand) bei gleicher Uhrzeit fasst `tagesTermine` zusammen.
+  - Briefing: über `gruppeVonHeute` (Mannschaft und Tag).
+  - Live: nur der heutige Wochentag, Mitglieder über `selectIn`.
+  - Betreuer-Startseite: irgendeine Gruppe heute, schon als ath-mly3 geführt.
+  - Nichts verlässt sich noch auf mehr als eine Gruppe je Tag oder auf die alten Aktionen.
+- **Daten an den Browser:** Die Seite verlangt `requireManagerWriteNonAdmin`, also nur den Athletiktrainer. Der Lader verwirft eine nicht planbare Mannschaft auf dem Server (`erlaubt`); nur die Daten der erlaubten `teamId` gehen an die Komponente.
+  - Je Spieler gehen hin: `id`, `name`, `position`, `status` (`injury_status` roh) und `verletzt`. `status` braucht die Kachel für „eingeschränkt“ (`limited`), sichtbar ist also beides. Mehr als die Seite zeigt geht nicht hin, bis auf den Wert „fit“, den keine Kachel zeigt.
+  - Aus `?team=` vorab gelesene Daten einer fremden Mannschaft liest die Sitzung des Nutzers unter seinen Zeilenrechten. Sie werden verworfen und nicht ausgeliefert.
+- **Liste „was die alte Seite erlaubte“:** gegen `git show a7ac00d:src/components/groups/GroupsManager.tsx` gelesen. Vollständig, bis auf Kleinigkeiten ohne Funktion (die Zählzeile „Zuordnung (n Athleten)“, Schrittweite 5 im Dauerfeld; die freie Eingabe deckt das ab). Der Tooltip ist Befund 6.
+- **Ladezeit aus dem Quelltext:**
+  - `node scripts/check.mjs ladezeit`: `GRUEN – tsc und 1 Testskripte (6.2 s)`. Die Ratsche vergleicht mit `budget.json` (`/admin/groups` 5/7/6 → 2/6/1, `/admin/live` ohne Riegel 10 → 9).
+  - Die zwei Runden sind die Zählweise des Werkzeugs: Runden in einem Lader gehen in die Abfragen ein. Ohne `?team=` wartet `ladeGruppenSeite` intern zweimal nacheinander. Vorher und nachher zählt dasselbe Werkzeug, der Vergleich hält also.
+  - +7 kB First Load ist angesagt; die Browserzahl misst device.
+  - Hinweis für device: Jede Antwort der Aktion zeichnet `/admin/groups` neu (`revalidatePath` in `actions.ts`, mit Anmeldung, `staff_teams`, Gruppen und Kader). Wie lange „Speichert …“ bei mehreren Tippern steht, ist nicht gemessen; davon hängt das Fenster von Befund 1 ab.
+- **Prüfungen:**
+  - `node scripts/check.mjs gruppen`: `GRUEN – tsc und 2 Testskripte (31.1 s)`.
+  - `node scripts/check.mjs design`: `GRUEN – tsc und 2 Testskripte (6.3 s)`; die Ratsche steht im Diff auf 490.
+  - Die Gegenproben in `test-gruppen-schreiben.mjs` (23, je eine Ersetzung im echten Quelltext; eine Ersetzung, die nicht genau einmal vorkommt, ist selbst rot) habe ich gelesen, nicht einzeln neu gelaufen; ihr Lauf steckt im grünen `check.mjs gruppen`.
+- **Was nur device zeigen kann** (keine Komponentenprüfung; eine `GruppenSeite` mit `return null` bliebe in allen Skripten grün):
+  - die Verdrahtung der Warteschlange: ein Schreiben zur Zeit, `gesendet`, Neuladen während etwas aussteht;
+  - Befund 1 mit gedrosseltem Netz;
+  - `beforeunload` beim Neuladen;
+  - Netz aus mit dem Lauscher `online`;
+  - die Übernahme beim Blur und `badInput` in iOS-Safari;
+  - die Verdrahtung von `AbsageZeile` (Plan-Schritt 11);
+  - `NowTrainingBoard`: „veraltet“ und `router.refresh` nach Mitternacht, und das Brett steht immer;
+  - die Animation `wuerfel` bei `prefers-reduced-motion`;
+  - iPad quer 1180×820.
+- Repo unberührt (keine Mutation, nur gefilterte Prüfungen): `git status --short --untracked-files=all` ohne Ausgabe.
+
+Not checked:
+- `scripts/sicherheit/angriffe.mjs` Abschnitt 16 nicht laufen lassen (lokale Datenbank laut Brief tabu). Die Ergebnisse je Rolle und die 11 Mutanten von storage sind gelesen, nicht nachgeprüft.
+- Die Zählabfrage von 0175 nicht gegen eine Datenbank laufen lassen.
+- `test-live-schedule.mjs` und `NowTrainingBoard` nur im Diff gelesen, nicht gegen den Plan vertieft (nicht in der Liste).
+- `GruppeBearbeiten` und `SpielerRaster` auf Gestaltung nicht geprüft (device und design-kritiker).
+- Keine vollständige `check.mjs`-Runde (laut Brief).
+
+Blocked tool calls: none

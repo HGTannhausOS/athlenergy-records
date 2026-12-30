@@ -1,0 +1,28 @@
+{
+  "id": "3a288424-33ac-4dc6-9417-15ce31ae2033",
+  "ok": true,
+  "result": {
+    "origin": "http://localhost:3121/einwilligung/<token>",
+    "snapshot": {
+      "kind": "full",
+      "refs": {
+        "e396": {
+          "name": "Einwilligung zur Datenweitergabe",
+          "role": "heading"
+        },
+        "e397": {
+          "name": "Beleg herunterladen",
+          "role": "link"
+        }
+      },
+      "revision": 68,
+      "tree": "- main\n  - paragraph\n    - StaticText \"ATHLENERGY PERFORMANCE HUB\"\n  - heading \"Einwilligung zur Datenweitergabe\" [level=1, ref=e396]\n  - generic\n    - paragraph\n      - StaticText \"Diese Einwilligung wurde widerrufen. Falls du danach eine neue erteilt hast, gilt die neue. Widerrufen kannst du sie jederzeit über den Link in deren Bestätigung oder formlos beim Verein.\"\n    - link \"Beleg herunterladen\" [ref=e397]\n- alert"
+    },
+    "browserPageId": "264eaa32-4dcc-4f8d-a16a-3fa7d72852d3",
+    "url": "http://localhost:3121/einwilligung/<token>",
+    "title": "Athlenergy Performance Hub"
+  },
+  "_meta": {
+    "runtimeId": "bfa7f3fc-2aed-4746-9fc6-f5abaa09b147"
+  }
+}
