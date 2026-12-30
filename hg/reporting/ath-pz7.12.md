@@ -16,7 +16,7 @@ Plan: hg/implementation_plan/ath-pz7.12.md — Gruppen-Seite nach dem abgenommen
 - backend: Durchgang 3: Befunde 2, 3, 5 · dispatch ctx_6c4f135e9447 · worktree ath-pz7-12-gruppen → fertig (4cb18fa)
 - frontend: Durchgang 4: Befunde 1 (a), 2, 4, 5, 6 · dispatch ctx_3bfb9226dd38 · derselbe Worktree, Port 3112 → fertig (0038cb9), Build grün; U21 zurückgesetzt
 - frontend: Durchgang 5: Rest von Befund 1 („Zurück“, ⌘K) · dispatch ctx_88d0a7474c70 · derselbe Worktree → läuft
-- backend: Durchgang 4: `leereRest` mit Test (Frage von frontend 5) · dispatch ctx_25ec79157a51 · derselbe Worktree → läuft
+- backend: Durchgang 4: `leereRest` mit Test (Frage von frontend 5) · dispatch ctx_25ec79157a51 · derselbe Worktree → fertig (bb84251), check gruppen grün
 
 ### Cross-agent adjustments
 - Gate A am 30.12.2026 durch HG (Dialog); Antworten stehen im Plan. Die überarbeitete Fassung wurde nicht erneut geprüft.
@@ -929,3 +929,46 @@ Leftovers / was niemand gesehen hat:
   - Ein Befund (Klasse h, Größe S, Vorschlag): „Zurück“ des Browsers verwirft ausstehende Schreiben still (belegt, s. o.). Dateien: `src/components/groups/GruppenSeite.tsx`.
   - Ein Befund (Klasse h, Größe S, Vorschlag): „min“ im Dauer-Block überdeckt bei Hover die Pfeile des Zahlenfeldes. Datei: `src/components/groups/GruppeBearbeiten.tsx`.
   - `ARCHITEKTUR.md` (docs): keine neue Zeile in `lib/` von mir; die Seite braucht keinen Eintrag.
+
+## Backend report — ath-pz7.12 (Durchgang 4: leereRest)
+
+Did:
+- `src/lib/gruppen/warteschlange.ts`: neu `leereRest({ zustand, laufend, senden }): Promise<{ gesendet; fehler }>` und der Typ `Laufendes { nr; antwort: Promise<GruppenErgebnis> }` (dieselbe Form wie im Entwurf des Frontends). Kopfkommentar der Datei um einen Absatz ergänzt. Benutzt nur `starte`, `alsEingabe`, `beantwortet`, `gruppenAntwort` und `UNBEKANNT`; keine eigene Regel daneben.
+  - `laufend` wird zuerst abgewartet (Wurf → `gruppenAntwort(undefined)` = „Ergebnis unbekannt“) und mit `beantwortet` eingetragen; es wird nie gesendet.
+  - Steht danach noch ein Schreiben als `unterwegs`, oder nennt `laufend` ein Schreiben, das noch aussteht (nicht vorn): Die Antwort ist hier nicht zu haben, also wird nichts gesendet; `fehler` = Satz der Warteschlange nach `beantwortet(z, kopf.nr, UNBEKANNT)` (= „Ergebnis unbekannt …“). Das deckt `laufend = null` bei `unterwegs` und eine falsche Nummer.
+  - Eine veraltete Nummer (schon beantwortet) bei nichts unterwegs ändert nichts; dann geht der Rest normal.
+  - Schleife: `starte` → `alsEingabe` → `senden` (Wurf = unbekannt) → `beantwortet`. Schluss, sobald `beantwortet` verfallen lässt (`neuLesen`): Konflikt, abgelehnt, unbekannt, Wurf, Antwort ohne Form und „gespeichert“ mit vom Soll abweichendem Stand (Regel 5, Satz `STAND_ABWEICHEND`). `fehler` = `z.satz`. Ein Satz/`neuLesen` von vor dem Leeren zählt nicht.
+  - Wirft nie: äußerer Fang für einen kaputten Zustand → `UNBEKANNT_SATZ`.
+- `scripts/test-gruppen-schreiben.mjs`: Teil F (19 Prüfungen) und 8 neue Gegenproben; die Gegenprobe „Regel 1“ muss jetzt auch an F (e) rot werden.
+
+Why:
+- Frontend-4 belegt den stillen Verlust über „Zurück“. Die Funktion liegt in `lib/`, damit sie ein Testskript hat; die Seite übergibt Zustand, laufendes Schreiben und die Aktion.
+- Fall `unterwegs` ohne Antwort: Das nächste Schreiben trägt das Soll des laufenden als bekannten Stand. Kam das laufende nicht an, gibt es einen Konflikt (nichts kaputt, aber unnötig); kam es an, wäre alles gut. Niemand weiß es. Deshalb nichts senden und „Ergebnis unbekannt“ sagen, statt still nichts zu tun oder das laufende erneut zu senden.
+
+Evidence:
+- `npx tsc --noEmit`: keine Ausgabe, Exit 0.
+- `node scripts/test-gruppen-schreiben.mjs`: `OK – 321 Pruefungen gruen (42 Gegenproben rot wie erwartet)` (vorher 34 Gegenproben).
+- `node scripts/check.mjs gruppen`: `GRUEN – tsc und 2 Testskripte (36.4 s)`.
+- Die Tests aus dem Auftrag und die Gegenprobe, an der jeder rot wird (mit `ZEIGE=1` gelesen):
+  - (a) vier in Reihenfolge, höchstens eines zur Zeit: „alle auf einmal gesendet“ (`Promise.all`) → rot an „F (a) hoechstens eines zur Zeit“.
+  - (b) laufendes nicht erneut gesendet, sein Konflikt hält den Rest (0 Aufrufe): „Antwort des laufenden nicht abgewartet“ → rot an F (b) Konflikt, F (b) gespeichert (3 übrige), F (b) ohne unterwegs, F (e). „unterwegs ohne Antwort still verworfen“ → rot an den F-(b)-Fällen mit `laufend` null bzw. falscher Nummer. „laufend für ein späteres Schreiben wird gesendet“ → rot an seinem Fall. Laufendes wirft: F (b) prüft 0 Aufrufe und Satz „unbekannt“.
+  - (c) konflikt, abgelehnt, unbekannt, Wurf (dazu Antwort ohne Form, fremder Stand) beim zweiten: 2 Aufrufe, Satz. „Fehlschlag nur übersprungen“ → rot an konflikt/abgelehnt/unbekannt/Wurf (4 Aufrufe). „Satz nicht weitergegeben“ → rot an allen sechs.
+  - (d) nichts aussteht: 0 Aufrufe, `fehler` null, auch nach einem alten Konflikt mit Satz und `neuLesen`: „alter Satz als Fehler dieses Leerens“ → rot.
+  - (e) `bekannt` jedes Schreibens = `stand` der vorigen Antwort (Attrappe gibt `stand` in anderer Reihenfolge zurück; dazu ein Lauf über die echte Aktion gegen die Nachbildung von 0175: 4 Aufrufe insgesamt, kein Konflikt, Datenbank = Anzeige): Gegenprobe „Regel 1: bekannt = gespeichert statt Anzeige“ in `aendere` → rot an beiden F-(e)-Prüfungen.
+  - Wirft nie: „wirft an kaputtem Zustand“ → rot.
+- **Bewusst nicht abgedeckt:** Entfernt man nur den inneren Fang in `antwortVon`, bleibt alles grün (vorübergehend als Gegenprobe eingetragen, Ergebnis „rot: “ leer, danach wieder entfernt). Der äußere Fang liefert dann dasselbe Ergebnis (`gesendet` wie gehabt, `UNBEKANNT_SATZ`); die beiden Wege sind von außen nicht zu unterscheiden. Die Reihenfolge (a) wird geprüft, aber keine Gegenprobe vertauscht sie (`starte` nimmt immer das vordere).
+- Nicht geprüft: ob die Seite `leereRest` richtig anschließt (frontend, device). `leereRest` arbeitet auf einer eigenen Kopie des Zustands; verarbeitet die Seite die Antwort des laufenden Schreibens zusätzlich selbst, ändert das an der Datenbank nichts, aber die Seite darf danach aus ihrem Zustand nichts mehr senden.
+
+Aufrufer (grep `leereRest` in `src`):
+- `src/components/groups/GruppenSeite.tsx:8` importiert noch aus `@/components/groups/leereRest` (unversionierter Entwurf des Frontends, nicht von mir). Der Entwurf weicht in zwei Punkten ab: (1) `await opt.laufend.antwort` ohne Fang – wirft die Antwort, wirft `leereRest`; (2) wenn `laufend` null ist oder eine andere Nummer hat, der Zustand aber `unterwegs` sagt, liefert `starte` null und der Entwurf gibt `{ gesendet: 0, fehler: null }` zurück: Der Rest geht still verloren, ohne Satz. Vorschlag an frontend: Import auf `@/lib/gruppen/warteschlange` umstellen (Signatur und `Laufendes` gleich) und den Entwurf löschen.
+
+Zeile für `ARCHITEKTUR.md` (docs-Durchgang; bisher hat `lib/gruppen` dort keine Zeile, sie sollte in die Zeile der Warteschlange, sobald es sie gibt):
+| Was geschieht mit ausstehenden Gruppen-Schreiben, wenn die Seite verlassen wird? | `lib/gruppen/warteschlange.leereRest` (ohne React; Aktion als Parameter) — sendet den Rest nacheinander mit `starte`/`alsEingabe`/`beantwortet`/`gruppenAntwort`; das laufende Schreiben geht nie erneut hinaus, seine Antwort entscheidet über das nächste; ist es laut Zustand unterwegs, aber seine Antwort nicht zu haben, wird nichts gesendet („Ergebnis unbekannt“); Schluss beim ersten Ergebnis, das die Warteschlange verfallen lässt (Konflikt, abgelehnt, unbekannt, Wurf, fremder Stand), `fehler` ist ihr Satz; wirft nie. Keine eigene Frist: hängt die Aktion, hängt das Leeren. Test `test-gruppen-schreiben.mjs` Teil F |
+
+Questions raised: none
+
+Blockers: none
+
+Blocked tool calls: none. (Einmal eine Pipe `… 2>&1 | grep …` benutzt, entgegen dem Hinweis „ein Befehl je Aufruf“; sie lief ohne Rückfrage.)
+
+Leftovers: keine Dateien angelegt außer diesem Bericht; geändert nur `src/lib/gruppen/warteschlange.ts` und `scripts/test-gruppen-schreiben.mjs`. Der vorübergehende Gegenprobe-Eintrag „TEMP“ ist wieder entfernt (letzter Lauf ohne ihn: GRUEN). Nichts läuft.

@@ -19,11 +19,13 @@ Endstand aaadad7: `check.mjs -q` grün (160 Testskripte, 466,0 s); `next build` 
 - backend 1 fragte zum Wortlaut. Entscheidung Lead: „beim Betreiber melden“ für alle statt „beim Admin“ (auch der Admin selbst kann der Bediener sein); der Hinweis auf den Knopf „entfernen“ entfällt, der Knopf trägt den Namen nicht sichtbar.
 
 ### Gate B
-HG 30.12.2026: „3x ja“ (Frage: „Konto deaktivieren“ mit ath-76ta nach `entwicklung` übernehmen und hochladen). Vor dem Merge `entwicklung` d082222 eingemischt (d5c3b3d; Konflikte nur in drei Dokumenten, beide Seiten behalten), Prüflauf und Build daran.
+HG 30.12.2026: „3x ja“ (Frage: „Konto deaktivieren“ mit ath-76ta nach `entwicklung` übernehmen und hochladen). Vor dem Merge `entwicklung` d082222 eingemischt (d5c3b3d; Konflikte nur in drei Dokumenten, beide Seiten behalten), Prüflauf und Build daran: `check.mjs -q` grün (161 Testskripte, 727,4 s), `next build` grün. Gemergt als dbba1cd, Baum gleich d5c3b3d, auf GitHub per ls-remote bestätigt. ath-t4kx und ath-76ta geschlossen.
 
 ### Blocked tool calls
+Siehe die Berichte der Arbeiter unten.
 
 ### Review
+Plan r1 concerns (eingearbeitet), Diff r1 und r2 pass. Kein Gerätetest (laut Plan); die Meldung hat niemand im Browser gesehen.
 
 ### Findings routed
 - critical Diff r2: Gatewayseite ungekürzt in der Meldung (h) → Notiz an ath-ksuk.

@@ -16,8 +16,9 @@ Plan: hg/implementation_plan/ath-pz7.7.md — Zeichen je Vorlage und Einheit. Re
 - docs: Durchgang 1 (parallel zu Runde 2) · dispatch ctx_fe5f04a7e87c · worktree ath-pz7-7-zeichen-je-einheit → fertig (8a5a466; Regeln im Skill `design-system` vom Lead)
 - device: Runde 1, an 8a5a466, Port 3107 · dispatch ctx_3fc1d371532d · worktree ath-pz7-7-device-r1 → mismatch in Schritt 4 (Ursache nicht die Zeichen, sondern Demo-Startdatum: ath-up2a, ath-r3nh), Schritt 5 offen, sonst match (Startdaten: evidence/ath-pz7.7/device-startdaten.mjs)
 - frontend: Durchgang 3: ath-6m0u mitgenommen (HG 30.12.: „ja“) · dispatch ctx_9fc93f10aa47 · worktree ath-pz7-7-zeichen-je-einheit → fertig (4920655), Build grün
-- critical: ath-6m0u, 8a5a466..4920655 · dispatch ctx_5bf80d11d722 · worktree ath-pz7-7-diff-r2 → läuft
-- device: Runde 2, an 4920655, Port 3107 · dispatch ctx_0344f688b78e · worktree ath-pz7-7-device-r1 → läuft (Startdaten neu gesetzt, Plan-Start Finn Ott und Jost Böhm lokal auf Montag 23.11.2026)
+- critical: ath-6m0u, 8a5a466..4920655 · dispatch ctx_5bf80d11d722 · worktree ath-pz7-7-diff-r2 → **concerns**: 1× a im Diff → frontend 4, 3× h (ath-q7hp; Name getrimmt → frontend 4). Bericht: evidence/ath-pz7.7/critical-diff-3.md
+- device: Runde 2, an 4920655, Port 3107 · dispatch ctx_0344f688b78e · worktree ath-pz7-7-device-r1 → A1 bis C9 wie erwartet, auch B7: Der Name „Vormittag“ ist gespeichert (vom Lead in der lokalen Datenbank gelesen), nur die Überschrift zeigt ihn nicht → ath-ad35 (h) (Startdaten neu gesetzt, Plan-Start Finn Ott und Jost Böhm lokal auf Montag 23.11.2026)
+- frontend: Durchgang 4: Befund a der Prüfung, Name getrimmt, Fokus beim Wochenwechsel · dispatch ctx_c83130fa5327 · worktree ath-pz7-7-zeichen-je-einheit → läuft
 
 ### Cross-agent adjustments
 - Gate A am 30.12.2026 durch HG (Dialog); Antworten stehen im Plan. Die überarbeitete Fassung wurde nicht erneut geprüft.
@@ -787,3 +788,29 @@ Anmerkungen für den Lead:
 - Nicht gespeicherte Baumdateien: Schritt 8, 9 und 10 liegen nur als Tool-Ausgabe vor (Screenshots sind in scratch). Schritt 7 ist ein Auszug, kein Vollbaum.
 - Zustand am Ende: Probe Tag hat keine Übungen mehr (Kniebeuge und Hip Thrust entfernt, Symbol Neutral). Probe Zeichen: Woche 1 Montag Mobility, Woche 1 Mittwoch Mobility. Finn Ott Woche 1 Montag Mobility. Zurückgesetzt wird vom Lead.
 - Server (Task bc4gzf8fb) gestoppt, Tab geschlossen, Profil ath-pz7.7-device gelöscht.
+
+## Device check — ath-pz7.7
+Checking: 4920655, round 2, lanes web on Chrome headless (Orca, Profil ath-pz7.7-device2, Viewport 1180×820, Skalierung 2), Rolle athletic_trainer (Konto lokal.at, Anmeldung über device-sign-in.sh)
+Verdict: mismatch
+Steps:
+  - web A1. Vorlage „Probe Tag“: Einheit-Zeichen auf „Sprint“ setzen, auf Athleten anwenden (Woche 1, Dienstag, Finn Ott) → erwartet Dienstag zeigt Sprint · sah „Zeichen von Dienstag: Sprint, gewählt. Ändern“, Dialog „1 Athlet aktualisiert.“ · match · device-r2-a1-plan-tuesday.ax.json, device-r2-a1-applied.ax.json (Screenshot device-r2-a1-applied.png, device-r2-a1-plan-tuesday.png, scratch only)
+  - web A2. Plan Finn Ott, Woche 1, Dienstag ⋯ → Tag kopieren nach Donnerstag → erwartet Donnerstag zeigt Sprint · sah „Zeichen von Donnerstag: Sprint, gewählt. Ändern“, Inhalt kopiert · match · device-r2-a2-thursday.ax.json (device-r2-a2-thursday.png, scratch only)
+  - web B3. Jost Böhm, Woche 1 Montag ⋯ Notiz „Probe W1“, Uhrzeit 07:30; Woche 2 Montag ⋯ → Notiz leer, Uhrzeit 17:30; zurück Woche 1 → „Probe W1“, 07:30; nach Neuladen gleich · match · device-r2-b3-week2-monday.ax.json (device-r2-b3-week2-monday.png, scratch only)
+  - web B4. Woche 1 Montag Notiz auf „Probe Wechsel“ ändern, zu Woche 2 wechseln → Woche 2 Montag ohne Notiz · sah Woche 2 ohne Notiz; nach Neuladen Woche 1 „Probe Wechsel“, Woche 2 ohne Notiz · match · kein eigener Baum gespeichert (Ergebnis aus den Trees b3 und b5/b6; Lücke: kein eigener Baum-Datei für B4)
+  - web B5. Woche 3 Montag: Notiz und Uhrzeit nur fokussieren und verlassen → keine Speicherung; Notiz ein „x“ tippen, verlassen → eine Speicherung; „x“ löschen, verlassen → eine weitere Speicherung · sah 0, dann 1, dann 2 Speicherungen (Zähler über window.fetch mit Next-Action) · match · device-r2-b5-week3-note.ax.json
+  - web B6. Woche 4 Montag Notiz „Kopier-Probe“; Dienstag (Ruhetag) mit „+ Training“ angelegt, Notiz leer; Montag ⋯ → Tag kopieren nach W4 Di → Dienstag ⋯ ohne Neuladen zeigt „Kopier-Probe“ · match · device-r2-b6-week4-scratch.ax.json, device-r2-b6-week4-after-copy.ax.json (Screenshot device-r2-b6-tuesday-note.png, scratch only)
+  - web B7. Woche 5 Montag: „+ weitere Einheit am Montag“ → „Montag · Einheit 2“; Name „Vormittag“ eintragen, Woche 6 prüfen, zurück zu Woche 5 → Name „Vormittag“ sichtbar · sah: Woche 6 ohne „Vormittag“ (match); in Woche 5 stand „Vormittag“ im Feld vor dem Neuladen, aber die Überschrift blieb „Montag · Einheit 2“ und nach Neuladen fehlt der Name im Baum (Feld leer bzw. nicht vorhanden) · mismatch · device-r2-b7-week5.ax.json, device-r2-b7-week5-added.ax.json, device-r2-b7-week6.ax.json, device-r2-b7-week5-back.ax.json, device-r2-b7-week5-reloaded.ax.json. Ursache nicht untersucht; ob das Feld im ⋯-Menü nach dem Neuladen „Vormittag“ zeigt, habe ich nicht nachgeprüft
+  - web C8. Blockvorlage „Probe Zeichen“, Woche 1 Montag: zweite Einheit hinzufügen, Name „Probe Einheit“ eintragen, Woche 2 antippen → Woche 2 ohne „Probe Einheit“ · sah Woche 2 Montag Einheit 2 Name leer; zurück zu Woche 1: „Probe Einheit“ · match · device-r2-c8-block-week1.ax.json, device-r2-c8-week2.ax.json (Screenshot device-r2-c8-block-week1.png, scratch only; gesehen)
+  - web C9. Woche 1 Montag Einheit 1 Zeichen auf Mobility setzen, Woche 2 Montag unverändert, zurück zu Woche 1 → Mobility · sah Woche 1 „Mobility, gewählt“; Woche 2 Montag Einheit 1 weiter „Unterkörper, Vorschlag der App“; zurück Woche 1 „Mobility, gewählt“ · match · device-r2-c9 Zustand im Baum device-r2-c8-block-week1.ax.json (nach C9 nicht neu gespeichert, siehe Lücke unten)
+
+Pending lanes: none
+Blocked tool calls: none (policy). Tool-Fehler, keine Sperren: `orca set device --name "iPad landscape"` abgelehnt (Gerät unbekannt) → `orca viewport` mit 1180×820 benutzt; `orca click` auf Woche/Menü abgelehnt („covered by div.fixed.inset-0“, während ein ⋯-Menü offen war) → Hintergrund angetippt (`orca mouse click`), dann erneut; `orca fill` auf das Uhrzeit-Feld abgelehnt (nicht editierbar) → `orca focus` + `orca type`; ein Selektor-Snapshot ohne Treffer abgelehnt → volle Momentaufnahme.
+
+Zustand, den der Lead zurücksetzen muss (Testdaten):
+  - Finn Ott, Woche 1: Dienstag Sprint-Zeichen durch Vorlage „Probe Tag“ gesetzt; Donnerstag durch Tag kopieren belegt.
+  - Jost Böhm, Woche 4 Dienstag: leerer Tageskarte „+ Training“ angelegt.
+  - Jost Böhm, Woche 5 Montag: „Montag · Einheit 2“ angelegt (Name „Vormittag“ im Feld gesetzt, nach Neuladen nicht mehr sichtbar).
+  - Block-Vorlage „Probe Zeichen“: Woche 1 Montag Einheit 2 mit Name „Probe Einheit“, Woche 2 Montag Einheit 2 angelegt, Woche 1 Montag Einheit 1 auf Mobility.
+  - Jost Böhm, Woche 1 und 2, Woche 1 Montag Notiz „Probe Wechsel“, Uhrzeit 07:30 (Woche 1) bzw. 17:30 (Woche 2); Woche 3 Montag Notiz „x“ entfernt, Woche 4 Montag Notiz „Kopier-Probe“.
+
+Lücken: B4 hat keine eigene Baum-Datei; C9 ist nicht als eigener Baum nach der Änderung gespeichert (Screenshot fehlt). Der Server (Task bgwfpbrmh) ist gestoppt, der Tab geschlossen, das Profil ath-pz7.7-device2 gelöscht. Scratch ist unberührt außer den device-r2-Dateien dieser Runde.
