@@ -907,3 +907,9 @@ Left for the lead: nichts als Status markiert. Falls die Zahlen der Prüfungen n
 Task summary (draft for the user): Jede Einheit in Plan und Vorlage trägt ein Zeichen (Vorschlag aus den Übungen, von Hand änderbar). Mit behoben: Notiz, Uhrzeit und Name wandern nicht mehr in die nächste Woche, ein schnell zurückgenommener Eintrag bleibt zurückgenommen. Zum Anklicken: Athletiktrainer, iPad quer, Plan- und Vorlagen-Editor, Wochenreiter wechseln mit offenem Feld. Gesehen nur in Chromium, nicht auf einem echten iPad mit Safari.
 Questions raised: none
 Blocked tool calls: none (Grep-Tool nicht vorhanden, mit `grep` per Bash ersetzt; die Bearbeitungen liefen als Python-Aufruf per Bash, ein Befehl je Datei-Gruppe)
+
+### Endstand vor Gate B
+- `node scripts/check.mjs -q` an decd7b2: GRÜN, tsc und 163 Testskripte (691,3 s).
+- `next build` an 25c3030: Exit 0; danach nur Dokumentation geändert (decd7b2).
+- `entwicklung` dbba1cd ist eingemischt; der Merge ergibt genau den geprüften Baum (cc0a393).
+- Kein GitHub-Lauf (Kontingent, ath-ruq). Nur Chromium, kein echtes iPad mit Safari.

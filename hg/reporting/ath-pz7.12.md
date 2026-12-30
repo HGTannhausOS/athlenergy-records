@@ -19,7 +19,8 @@ Plan: hg/implementation_plan/ath-pz7.12.md — Gruppen-Seite nach dem abgenommen
 - backend: Durchgang 4: `leereRest` mit Test (Frage von frontend 5) · dispatch ctx_25ec79157a51 · derselbe Worktree → fertig (bb84251), check gruppen grün
 - critical: Diff, Runde 2, 99241da..4720d33 · dispatch ctx_bd3e4708aeae · worktree ath-pz7-12-diff-r1 → **pass**, 6× h → kleiner Durchgang frontend 6 nach dem Gerätetest. Bericht: evidence/ath-pz7.12/critical-diff-2.md
 - docs: Durchgang 1 (parallel zu Runde 2) · dispatch ctx_4b897723b380 · worktree ath-pz7-12-gruppen → fertig (a4db94e)
-- device: Runde 1, an a4db94e, Port 3112 · dispatch ctx_b8e4810eeacd · worktree ath-pz7-12-gruppen → läuft (Mats Busch ohne Position, danach zurück)
+- device: Runde 1, an a4db94e, Port 3112 · dispatch ctx_b8e4810eeacd · worktree ath-pz7-12-gruppen → 16 von 17 wie erwartet, 14b **mismatch** (Lead, siehe unten); Daten zurückgesetzt (Mats Busch ohne Position, danach zurück)
+- backend: Durchgang 5, Art des Endes von `leereRest`, Kommentare · dispatch ctx_de69c54e6a8d · worktree ath-pz7-12-gruppen → läuft
 
 ### Cross-agent adjustments
 - Gate A am 30.12.2026 durch HG (Dialog); Antworten stehen im Plan. Die überarbeitete Fassung wurde nicht erneut geprüft.
@@ -1088,3 +1089,47 @@ Questions raised:
 - Die Verdrahtung der Seite (Halten beim Verlassen, `leereRest` angeschlossen) hat keinen Test; im Fehlerarchiv als offen genannt. Vorschlag: Befund in Beads, falls nicht schon vorhanden.
 
 Blocked tool calls: Zwei `cd`-Wechsel in andere Verzeichnisse blieben zwischen Aufrufen bestehen; ich habe danach mit absoluten Pfaden und `cd` zurück gearbeitet. Sonst keine. Die Python-Skripte für Einfügungen liefen ohne Rückfrage.
+
+## Device check — ath-pz7.12
+Checking: a4db94e, round 1, lanes web on browser (headless, profiles ath-pz7.12-device and ath-pz7.12-athlet; Chromium via Orca) on desktop 1440×900, iPad landscape, iPhone 390×844
+Verdict: mismatch
+
+Steps:
+  - web 1. Trainer signs in (Testverein – U21), Wednesday selected, one group "Mannschaft" 19:00–20:30 with 14 → expected U21 Mittwoch with the Mannschaft group and 14 · saw exactly that · match · device-r1-01.ax.json (screenshot device-r1-01.png, scratch only)
+  - web 2. Monday: two groups "Gruppe 1" 17:00 and "Gruppe 2" 18:00; tap Felix Kern into Gruppe 1 → Gruppe 1 count 1 · saw Gruppe 1 = 1 with Felix (screenshot checked) · match · device-r1-02.ax.json (device-r1-02.png)
+  - web 3. Tap Felix again into Gruppe 2 → Gruppe 1 = 0, Gruppe 2 = 1 · saw the same · match · device-r1-03.ax.json
+  - web 4. "Montag zufällig" → Gruppe 1 = 7, Gruppe 2 = 6, Linus Winter without group · saw Gruppe 1 = 7, Gruppe 2 = 6, "1 ohne Gruppe, davon 1 verletzt" (screenshot checked; Linus Winter marked verletzt, no group) · match · device-r1-04.ax.json (device-r1-04.png; device-r1-04-before.ax.json is the tree before the click)
+  - web 5. Rückgängig → back to the state before step 4 · saw Gruppe 1 = 0, Gruppe 2 = 1, Felix in Gruppe 2 · match · device-r1-05.ax.json
+  - web 6. Tuesday: delete group, "Wie Montag", then tap Jonas Jung on Tuesday · saw Tuesday = Monday after the copy, Jonas then in Tuesday Gruppe 1 = 1; Monday unchanged · match · device-r1-06.ax.json (device-r1-06.png)
+  - web 7. Reload; Monday and Tuesday unchanged · saw the same values · match · device-r1-07.ax.json (device-r1-07.png)
+  - web 8. Two tabs on the same device: tab 2 renames Gruppe 1 to "Tab2 Gruppe"; stale tab 1 taps Jonas Jung → expected the conflict sentence and the server state kept · saw after about 4 s "Nicht gespeichert: Diese Gruppen wurden inzwischen woanders geändert. Hier steht jetzt der gespeicherte Stand.", name "Tab2 Gruppe" kept, Rückgängig disabled in tab 1 · match · device-r1-08-tab1.ax.json, device-r1-08.png (screenshot checked). Note: the sentence came about 4 s after the tap, not at once. After reload, Monday shows Tab2 Gruppe 0 and Gruppe 2 1, Jonas without group.
+  - web 9. Four quick taps on "später" for "Tab2 Gruppe" → 17:00, 17:15, 17:30, 17:45, 18:00 · saw the steps, no conflict sentence; after reload "18:00 · 18:00" · match · tree not saved to scratch (checked in tool output only)
+  - web 10. Rename Gruppe 2 to "Umbenannt", Löschen, Rückgängig twice → "Gruppe 2" 18:00–19:00 with Felix · saw "Gruppe 2 18:00 bis 19:00 1" with Felix after reload · match · tree not saved to scratch (checked in tool output only)
+  - web 11. Athlete (demo_aaron.mayer48, iPhone 390×844) on /training: sees "19:00 Mannschaftstraining", "Du bist dabei", button Absage; taps Absage → "Du hast abgesagt" with "Doch dabei"; trainer deletes the Wednesday group; athlete reload still shows "Du hast abgesagt" and "Heute ist kein Mannschaftstraining mehr für dich eingetragen."; tap "Doch beim Mannschaftstraining dabei" → cancellation gone, card shows Jetzt / Morgen-Check without a training line · reported as observed; I have no expected text for the state after the group is deleted, so this is not judged · not run as a match check · device-r1-11-athlet-start.ax.json, device-r1-11-athlet-after.ax.json (screenshot of the after-state taken but not copied to scratch)
+  - web 12. Team switch to U19: Wednesday "Mannschaft 19:00–20:30", 16 players · saw that · match · device-r1-12.ax.json (screenshot taken, not copied to scratch)
+  - web 13. Phone 390×844, trainer: no horizontal overflow (scrollWidth = clientWidth = 390); tap Colin Kern → out of group (count 15, "1 ohne Gruppe"), tap again → 16 · saw the same · match · device-r1-13.ax.json, device-r1-13.png (screenshot checked)
+  - web 14. Pending saves and leaving the page. (a) Four taps into Gruppe 2 (Bruno Schuster, Joel Kraus, Jost Schuster, Samuel Kraus), side-rail "Heute" click → the sentence "Speichert noch. Danach geht es weiter." appeared, navigation after the saves; exactly 4 Next-Action POSTs (counted via window wrapper); reopen after full load: Gruppe 2 = 5, all four stored · match · no tree saved for (a). (b) Second try with four taps into Gruppe 2 (Theo Lang, Theo Vogel, Tim Gruber, Aaron Ott), then browser back → navigation to /hub/mannschaft/… happened; network log shows 4 POSTs to the Gruppen page with status 200; after goto and Monday click, Gruppe 2 = 8 with Felix, Bruno, Joel, Jost, Samuel, Theo Lang, Theo Vogel, Tim Gruber stored, and **Aaron Ott "keine Gruppe"**; status "6 ohne Gruppe, davon 1 verletzt" · mismatch (expected 9 in Gruppe 2 with all four stored). I did not see the "Speichert noch" sentence after the back press; I did not check the screen during the wait. · device-r1-14b-* not saved to scratch (checked in tool output and network log only)
+  - web 15. Live page /admin/live: U21 (group Mittwoch 19:00–20:30 today) shows "Mannschaft in 1 Std. 25 Min. 19:00–20:30 · 16 eingeteilt" with the player list; 1. Mannschaft (no group today after step 11) shows the same Mittwoch group with 16 eingeteilt, because the group it counts is still the Wednesday one · saw the two boards · match with the screenshots · device-r1-15-u21.ax.json, device-r1-15-1mannschaft.ax.json (screenshots: U21 and 1. Mannschaft, scratch only in Orca temp, one viewed)
+    Note: the step 15 expectation for "no group today" was not written in my brief; I report the observed board as it is. The 1. Mannschaft board still lists a 19:00 group for Wednesday, while the Gruppen page for that team showed "Noch keine Gruppen am Mittwoch" after the deletion in step 11. That is a difference between the two pages that the owner should look at; I have not judged it.
+  - web 16. Desktop 1440×900, light colour scheme, Gruppen U21 Monday · saw the page complete: day tabs, group cards, athlete grid, status line "Alle verteilt"; nothing cut off or overlapping in the screenshot (checked) · match · device-r1-16.ax.json (screenshot Orca temp, one viewed; not copied to scratch)
+  - web 17. `node scripts/ui/pruefe.mjs --basis http://localhost:3112 --seite /admin/groups` → numbers verbatim below · ran, see the table · recorded (report at .lokal/ui/bericht.json in the worktree)
+
+    Output (verbatim, columns seite | geraet | ueberlauf | ausserhalb | abgeschnitten | ueberlappung | tippflaeche | kleinschrift | axe | js-fehler):
+    admin: /admin/groups desktop 0|0|0|0|0|0|1|0 · ipad-quer 0|0|0|0|9|0|–|0
+    athletic_trainer: ipad-quer 0|0|0|0|1|1|1|0 · desktop 0|0|0|0|0|1|–|0 · iphone-15 0|0|0|0|12|1|–|0 · ipad-hoch 0|0|0|0|1|1|–|0
+    trainer: ipad-quer 0|0|0|0|23|58|2|0 · desktop 0|0|0|0|0|62|–|0 · iphone-15 0|0|0|0|30|47|–|0 · ipad-hoch 0|0|0|0|23|65|–|0
+    physio: ipad-quer 0|0|0|0|0|0|1|0 · desktop 0|0|0|0|0|0|–|0 · iphone-15 0|0|0|0|0|0|–|0 · ipad-hoch 0|0|0|0|0|0|–|0
+    athlet: iphone-15 0|0|0|0|0|0|1|0 · iphone-se 0|0|0|0|0|0|–|0 · pixel 0|0|0|0|0|0|–|0
+    athletin: iphone-15 0|0|0|0|0|0|1|0 · iphone-se 0|0|0|0|0|0|–|0 · pixel 0|0|0|0|0|0|–|0
+    (The script's "Start" column read "/admin/groups (-> …)" for some roles because of redirects; the script's own labels are kept.)
+
+Pending lanes: none for web. android, ios: none yet (epic ath-9oj).
+
+Blocked tool calls: (1) First headless tab opened in the default profile by mistake → closed with `orca tab close`, reopened in my profile. (2) `orca click` on a native `<option>` of the team select failed ("Could not compute box model") → used `orca select --value` instead. (3) `orca tab profile delete --id …` refused as an unknown flag → used `--profile <id>`; both profiles deleted. (4) Click on the disabled "Rückgängig" (tab 1 after the conflict) refused by the page ("Element is disabled"); recorded as observed, not retried. No other call was refused; no password typed, no .env or .lokal/konten.json read, no curl/wget, no database command.
+
+Leftovers: the dev server (bdvqaq593) stopped; my three tabs closed; my two browser profiles deleted. `.lokal/ui/bericht.json` in the worktree was written by pruefe.mjs (not removed; generated by the check). Scratch files in device/ kept.
+
+### Lead zu Gerät Runde 1
+- **14b:** Nachgestellt (Chromium, 1180×820, U21 Mittwoch, vier Tipps, sofort „Zurück“, danach Datenbank gelesen): 7 von 7 Läufen speichern alle vier (Verzögerung je Aufruf 1,5 s zweimal, 0,3 s zweimal, keine dreimal). Lädt man nach „Zurück“ neu, solange noch gespeichert wird (nach 3,5 s bei 1,5 s je Aufruf), sind 2 von 4 gespeichert, ohne Rückfrage. Das erklärt den Befund wahrscheinlich; der Ablauf des Durchgangs selbst ist nicht belegt. Klasse a, im Diff → frontend 6, Punkt 6.
+- **15:** Die Mittwochsgruppe der 1. Mannschaft war in der Datenbank gelöscht. Der abgelegte Baum zeigt Bretter mit 14 und 16 Eingeteilten, die 1. Mannschaft hat 22: also andere Mannschaften. Das Live-Brett ohne Gruppe ist damit **nicht gesehen** → Gerät Runde 2.
+- **17:** `pruefe.mjs` zeigt für die Rolle trainer 58 bis 65 kleine Tippflächen/Überlappungen auf der Zielseite einer Umleitung, nicht auf der Gruppenseite.
