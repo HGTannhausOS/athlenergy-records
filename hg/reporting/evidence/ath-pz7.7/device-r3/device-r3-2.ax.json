@@ -1,0 +1,816 @@
+{
+  "id": "360c99a6-68e9-4c6d-b1bf-b1740597742c",
+  "ok": true,
+  "result": {
+    "origin": "http://localhost:3107/admin/plans/8cff7b9b-1bc7-4c10-98ec-9f74227ef377",
+    "snapshot": {
+      "kind": "full",
+      "refs": {
+        "e1433": {
+          "name": "",
+          "role": "navigation"
+        },
+        "e1434": {
+          "name": "Nach oben scrollen",
+          "role": "button"
+        },
+        "e1435": {
+          "name": "Testverein",
+          "role": "link"
+        },
+        "e1436": {
+          "name": "Suche ⌘K",
+          "role": "button"
+        },
+        "e1437": {
+          "name": "Passwort",
+          "role": "link"
+        },
+        "e1438": {
+          "name": "",
+          "role": "form"
+        },
+        "e1439": {
+          "name": "Zur Planung",
+          "role": "button"
+        },
+        "e1440": {
+          "name": "Als Block-Template speichern",
+          "role": "button"
+        },
+        "e1441": {
+          "name": "Diese Woche fortlaufend übernehmen →",
+          "role": "button"
+        },
+        "e1442": {
+          "name": "Abmelden",
+          "role": "button"
+        },
+        "e1443": {
+          "name": "EN",
+          "role": "button"
+        },
+        "e1444": {
+          "name": "Diagnostik-Insight",
+          "role": "heading"
+        },
+        "e1445": {
+          "name": "Mehr Insights",
+          "role": "button"
+        },
+        "e1446": {
+          "name": "Belastung & Monitoring",
+          "role": "heading"
+        },
+        "e1447": {
+          "name": "",
+          "role": "textbox"
+        },
+        "e1448": {
+          "name": "",
+          "role": "spinbutton"
+        },
+        "e1449": {
+          "name": "Plan löschen",
+          "role": "button"
+        },
+        "e1450": {
+          "name": "1",
+          "role": "button"
+        },
+        "e1451": {
+          "name": "2",
+          "role": "button"
+        },
+        "e1452": {
+          "name": "3",
+          "role": "button"
+        },
+        "e1453": {
+          "name": "4",
+          "role": "button"
+        },
+        "e1454": {
+          "name": "5",
+          "role": "button"
+        },
+        "e1455": {
+          "name": "6•",
+          "role": "button"
+        },
+        "e1456": {
+          "name": "+ Woche",
+          "role": "button"
+        },
+        "e1457": {
+          "name": "",
+          "role": "combobox"
+        },
+        "e1458": {
+          "name": "Kopieren",
+          "role": "button"
+        },
+        "e1459": {
+          "name": "Mo 13",
+          "role": "button"
+        },
+        "e1460": {
+          "name": "Di –",
+          "role": "button"
+        },
+        "e1461": {
+          "name": "Mi 13",
+          "role": "button"
+        },
+        "e1462": {
+          "name": "Do –",
+          "role": "button"
+        },
+        "e1463": {
+          "name": "Fr 13",
+          "role": "button"
+        },
+        "e1464": {
+          "name": "Sa –",
+          "role": "button"
+        },
+        "e1465": {
+          "name": "So –",
+          "role": "button"
+        },
+        "e1466": {
+          "name": "+ weitere Einheit am Montag",
+          "role": "button"
+        },
+        "e1467": {
+          "name": "+ weitere Einheit am Dienstag",
+          "role": "button"
+        },
+        "e1468": {
+          "name": "+ weitere Einheit am Mittwoch",
+          "role": "button"
+        },
+        "e1469": {
+          "name": "+ weitere Einheit am Donnerstag",
+          "role": "button"
+        },
+        "e1470": {
+          "name": "+ weitere Einheit am Freitag",
+          "role": "button"
+        },
+        "e1471": {
+          "name": "+ weitere Einheit am Samstag",
+          "role": "button"
+        },
+        "e1472": {
+          "name": "+ weitere Einheit am Sonntag",
+          "role": "button"
+        },
+        "e1585": {
+          "name": "Woche 1",
+          "role": "option"
+        },
+        "e1586": {
+          "name": "Woche 2",
+          "role": "option"
+        },
+        "e1588": {
+          "name": "Woche 4",
+          "role": "option"
+        },
+        "e1589": {
+          "name": "Woche 5",
+          "role": "option"
+        },
+        "e1632": {
+          "name": "Montag 13",
+          "role": "heading"
+        },
+        "e1633": {
+          "name": "",
+          "role": "combobox"
+        },
+        "e1634": {
+          "name": "Alle entfernen",
+          "role": "button"
+        },
+        "e1635": {
+          "name": "Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal",
+          "role": "textbox"
+        },
+        "e1636": {
+          "name": "Details öffnen",
+          "role": "button"
+        },
+        "e1637": {
+          "name": "Aufwärmübung entfernen",
+          "role": "button"
+        },
+        "e1638": {
+          "name": "Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal",
+          "role": "textbox"
+        },
+        "e1639": {
+          "name": "Details öffnen",
+          "role": "button"
+        },
+        "e1640": {
+          "name": "Aufwärmübung entfernen",
+          "role": "button"
+        },
+        "e1641": {
+          "name": "Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal",
+          "role": "textbox"
+        },
+        "e1642": {
+          "name": "Details öffnen",
+          "role": "button"
+        },
+        "e1643": {
+          "name": "Aufwärmübung entfernen",
+          "role": "button"
+        },
+        "e1644": {
+          "name": "Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal",
+          "role": "textbox"
+        },
+        "e1645": {
+          "name": "Details öffnen",
+          "role": "button"
+        },
+        "e1646": {
+          "name": "Aufwärmübung entfernen",
+          "role": "button"
+        },
+        "e1647": {
+          "name": "Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal",
+          "role": "textbox"
+        },
+        "e1648": {
+          "name": "Details öffnen",
+          "role": "button"
+        },
+        "e1649": {
+          "name": "Aufwärmübung entfernen",
+          "role": "button"
+        },
+        "e1650": {
+          "name": "Übungen verbinden (Supersatz/Zirkel)",
+          "role": "button"
+        },
+        "e1651": {
+          "name": "Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal",
+          "role": "textbox"
+        },
+        "e1652": {
+          "name": "Details öffnen",
+          "role": "button"
+        },
+        "e1653": {
+          "name": "Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal",
+          "role": "textbox"
+        },
+        "e1654": {
+          "name": "Details öffnen",
+          "role": "button"
+        },
+        "e1655": {
+          "name": "Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal",
+          "role": "textbox"
+        },
+        "e1656": {
+          "name": "Details öffnen",
+          "role": "button"
+        },
+        "e1657": {
+          "name": "Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal",
+          "role": "textbox"
+        },
+        "e1658": {
+          "name": "Details öffnen",
+          "role": "button"
+        },
+        "e1659": {
+          "name": "5× maximal",
+          "role": "button"
+        },
+        "e1660": {
+          "name": "Details öffnen",
+          "role": "button"
+        },
+        "e1661": {
+          "name": "4× 30",
+          "role": "button"
+        },
+        "e1662": {
+          "name": "Details öffnen",
+          "role": "button"
+        },
+        "e1663": {
+          "name": "4× 4 4:30 Z3",
+          "role": "button"
+        },
+        "e1664": {
+          "name": "Details öffnen",
+          "role": "button"
+        },
+        "e1665": {
+          "name": "5× maximal",
+          "role": "button"
+        },
+        "e1666": {
+          "name": "Details öffnen",
+          "role": "button"
+        },
+        "e1667": {
+          "name": "+ Übung hinzufügen…",
+          "role": "button"
+        },
+        "e1668": {
+          "name": "+ Training",
+          "role": "button"
+        },
+        "e1669": {
+          "name": "Mittwoch 13",
+          "role": "heading"
+        },
+        "e1670": {
+          "name": "",
+          "role": "combobox"
+        },
+        "e1671": {
+          "name": "Alle entfernen",
+          "role": "button"
+        },
+        "e1672": {
+          "name": "Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal",
+          "role": "textbox"
+        },
+        "e1673": {
+          "name": "Details öffnen",
+          "role": "button"
+        },
+        "e1674": {
+          "name": "Aufwärmübung entfernen",
+          "role": "button"
+        },
+        "e1675": {
+          "name": "Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal",
+          "role": "textbox"
+        },
+        "e1676": {
+          "name": "Details öffnen",
+          "role": "button"
+        },
+        "e1677": {
+          "name": "Aufwärmübung entfernen",
+          "role": "button"
+        },
+        "e1678": {
+          "name": "Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal",
+          "role": "textbox"
+        },
+        "e1679": {
+          "name": "Details öffnen",
+          "role": "button"
+        },
+        "e1680": {
+          "name": "Aufwärmübung entfernen",
+          "role": "button"
+        },
+        "e1681": {
+          "name": "Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal",
+          "role": "textbox"
+        },
+        "e1682": {
+          "name": "Details öffnen",
+          "role": "button"
+        },
+        "e1683": {
+          "name": "Aufwärmübung entfernen",
+          "role": "button"
+        },
+        "e1684": {
+          "name": "Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal",
+          "role": "textbox"
+        },
+        "e1685": {
+          "name": "Details öffnen",
+          "role": "button"
+        },
+        "e1686": {
+          "name": "Aufwärmübung entfernen",
+          "role": "button"
+        },
+        "e1687": {
+          "name": "Übungen verbinden (Supersatz/Zirkel)",
+          "role": "button"
+        },
+        "e1688": {
+          "name": "Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal",
+          "role": "textbox"
+        },
+        "e1689": {
+          "name": "Details öffnen",
+          "role": "button"
+        },
+        "e1690": {
+          "name": "Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal",
+          "role": "textbox"
+        },
+        "e1691": {
+          "name": "Details öffnen",
+          "role": "button"
+        },
+        "e1692": {
+          "name": "Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal",
+          "role": "textbox"
+        },
+        "e1693": {
+          "name": "Details öffnen",
+          "role": "button"
+        },
+        "e1694": {
+          "name": "Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal",
+          "role": "textbox"
+        },
+        "e1695": {
+          "name": "Details öffnen",
+          "role": "button"
+        },
+        "e1696": {
+          "name": "5× maximal",
+          "role": "button"
+        },
+        "e1697": {
+          "name": "Details öffnen",
+          "role": "button"
+        },
+        "e1698": {
+          "name": "4× 30",
+          "role": "button"
+        },
+        "e1699": {
+          "name": "Details öffnen",
+          "role": "button"
+        },
+        "e1700": {
+          "name": "4× 4 4:30 Z3",
+          "role": "button"
+        },
+        "e1701": {
+          "name": "Details öffnen",
+          "role": "button"
+        },
+        "e1702": {
+          "name": "5× maximal",
+          "role": "button"
+        },
+        "e1703": {
+          "name": "Details öffnen",
+          "role": "button"
+        },
+        "e1704": {
+          "name": "+ Übung hinzufügen…",
+          "role": "button"
+        },
+        "e1705": {
+          "name": "+ Training",
+          "role": "button"
+        },
+        "e1706": {
+          "name": "Freitag 13",
+          "role": "heading"
+        },
+        "e1707": {
+          "name": "",
+          "role": "combobox"
+        },
+        "e1708": {
+          "name": "Alle entfernen",
+          "role": "button"
+        },
+        "e1709": {
+          "name": "Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal",
+          "role": "textbox"
+        },
+        "e1710": {
+          "name": "Details öffnen",
+          "role": "button"
+        },
+        "e1711": {
+          "name": "Aufwärmübung entfernen",
+          "role": "button"
+        },
+        "e1712": {
+          "name": "Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal",
+          "role": "textbox"
+        },
+        "e1713": {
+          "name": "Details öffnen",
+          "role": "button"
+        },
+        "e1714": {
+          "name": "Aufwärmübung entfernen",
+          "role": "button"
+        },
+        "e1715": {
+          "name": "Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal",
+          "role": "textbox"
+        },
+        "e1716": {
+          "name": "Details öffnen",
+          "role": "button"
+        },
+        "e1717": {
+          "name": "Aufwärmübung entfernen",
+          "role": "button"
+        },
+        "e1718": {
+          "name": "Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal",
+          "role": "textbox"
+        },
+        "e1719": {
+          "name": "Details öffnen",
+          "role": "button"
+        },
+        "e1720": {
+          "name": "Aufwärmübung entfernen",
+          "role": "button"
+        },
+        "e1721": {
+          "name": "Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal",
+          "role": "textbox"
+        },
+        "e1722": {
+          "name": "Details öffnen",
+          "role": "button"
+        },
+        "e1723": {
+          "name": "Aufwärmübung entfernen",
+          "role": "button"
+        },
+        "e1724": {
+          "name": "Übungen verbinden (Supersatz/Zirkel)",
+          "role": "button"
+        },
+        "e1725": {
+          "name": "Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal",
+          "role": "textbox"
+        },
+        "e1726": {
+          "name": "Details öffnen",
+          "role": "button"
+        },
+        "e1727": {
+          "name": "Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal",
+          "role": "textbox"
+        },
+        "e1728": {
+          "name": "Details öffnen",
+          "role": "button"
+        },
+        "e1729": {
+          "name": "Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal",
+          "role": "textbox"
+        },
+        "e1730": {
+          "name": "Details öffnen",
+          "role": "button"
+        },
+        "e1731": {
+          "name": "Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal",
+          "role": "textbox"
+        },
+        "e1732": {
+          "name": "Details öffnen",
+          "role": "button"
+        },
+        "e1733": {
+          "name": "5× maximal",
+          "role": "button"
+        },
+        "e1734": {
+          "name": "Details öffnen",
+          "role": "button"
+        },
+        "e1735": {
+          "name": "4× 30",
+          "role": "button"
+        },
+        "e1736": {
+          "name": "Details öffnen",
+          "role": "button"
+        },
+        "e1737": {
+          "name": "4× 4 4:30 Z3",
+          "role": "button"
+        },
+        "e1738": {
+          "name": "Details öffnen",
+          "role": "button"
+        },
+        "e1739": {
+          "name": "5× maximal",
+          "role": "button"
+        },
+        "e1740": {
+          "name": "Details öffnen",
+          "role": "button"
+        },
+        "e1741": {
+          "name": "+ Übung hinzufügen…",
+          "role": "button"
+        },
+        "e1742": {
+          "name": "+ Training",
+          "role": "button"
+        },
+        "e1743": {
+          "name": "+ Training",
+          "role": "button"
+        },
+        "e1744": {
+          "name": "Woche 6",
+          "role": "option"
+        },
+        "e1745": {
+          "name": "Zeichen von Montag: Unterkörper, Vorschlag der App. Ändern",
+          "role": "button"
+        },
+        "e1746": {
+          "name": "Weitere Aktionen",
+          "role": "button"
+        },
+        "e1747": {
+          "name": "Zeichen von Mittwoch: Unterkörper, Vorschlag der App. Ändern",
+          "role": "button"
+        },
+        "e1748": {
+          "name": "Weitere Aktionen",
+          "role": "button"
+        },
+        "e1749": {
+          "name": "Zeichen von Freitag: Unterkörper, Vorschlag der App. Ändern",
+          "role": "button"
+        },
+        "e1750": {
+          "name": "Weitere Aktionen",
+          "role": "button"
+        },
+        "e1751": {
+          "name": "Warm-up-Übung…",
+          "role": "option"
+        },
+        "e1752": {
+          "name": "Warm-up-Übung…",
+          "role": "option"
+        },
+        "e1753": {
+          "name": "Warm-up-Übung…",
+          "role": "option"
+        },
+        "e1754": {
+          "name": "Intervall 15-15 (Ausdauer)",
+          "role": "option"
+        },
+        "e1755": {
+          "name": "Intervall 30-15 (Ausdauer)",
+          "role": "option"
+        },
+        "e1756": {
+          "name": "Intervall 30-30 (Ausdauer)",
+          "role": "option"
+        },
+        "e1757": {
+          "name": "Intervallläufe (Ausdauer)",
+          "role": "option"
+        },
+        "e1758": {
+          "name": "Lange Intervalle 4×4 (Ausdauer)",
+          "role": "option"
+        },
+        "e1759": {
+          "name": "Tempo-Intervalle (Ausdauer)",
+          "role": "option"
+        },
+        "e1760": {
+          "name": "Glute Bridge (Aufwärmen)",
+          "role": "option"
+        },
+        "e1761": {
+          "name": "Hüftmobilisation (Aufwärmen)",
+          "role": "option"
+        },
+        "e1762": {
+          "name": "Lauf-ABC (Aufwärmen)",
+          "role": "option"
+        },
+        "e1763": {
+          "name": "Steigerungsläufe (Aufwärmen)",
+          "role": "option"
+        },
+        "e1764": {
+          "name": "Unterarmstütz · isometrisch (Rumpf)",
+          "role": "option"
+        },
+        "e1765": {
+          "name": "Intervall 15-15 (Ausdauer)",
+          "role": "option"
+        },
+        "e1766": {
+          "name": "Intervall 30-15 (Ausdauer)",
+          "role": "option"
+        },
+        "e1767": {
+          "name": "Intervall 30-30 (Ausdauer)",
+          "role": "option"
+        },
+        "e1768": {
+          "name": "Intervallläufe (Ausdauer)",
+          "role": "option"
+        },
+        "e1769": {
+          "name": "Lange Intervalle 4×4 (Ausdauer)",
+          "role": "option"
+        },
+        "e1770": {
+          "name": "Tempo-Intervalle (Ausdauer)",
+          "role": "option"
+        },
+        "e1771": {
+          "name": "Glute Bridge (Aufwärmen)",
+          "role": "option"
+        },
+        "e1772": {
+          "name": "Hüftmobilisation (Aufwärmen)",
+          "role": "option"
+        },
+        "e1773": {
+          "name": "Lauf-ABC (Aufwärmen)",
+          "role": "option"
+        },
+        "e1774": {
+          "name": "Steigerungsläufe (Aufwärmen)",
+          "role": "option"
+        },
+        "e1775": {
+          "name": "Unterarmstütz · isometrisch (Rumpf)",
+          "role": "option"
+        },
+        "e1776": {
+          "name": "Intervall 15-15 (Ausdauer)",
+          "role": "option"
+        },
+        "e1777": {
+          "name": "Intervall 30-15 (Ausdauer)",
+          "role": "option"
+        },
+        "e1778": {
+          "name": "Intervall 30-30 (Ausdauer)",
+          "role": "option"
+        },
+        "e1779": {
+          "name": "Intervallläufe (Ausdauer)",
+          "role": "option"
+        },
+        "e1780": {
+          "name": "Lange Intervalle 4×4 (Ausdauer)",
+          "role": "option"
+        },
+        "e1781": {
+          "name": "Tempo-Intervalle (Ausdauer)",
+          "role": "option"
+        },
+        "e1782": {
+          "name": "Glute Bridge (Aufwärmen)",
+          "role": "option"
+        },
+        "e1783": {
+          "name": "Hüftmobilisation (Aufwärmen)",
+          "role": "option"
+        },
+        "e1784": {
+          "name": "Lauf-ABC (Aufwärmen)",
+          "role": "option"
+        },
+        "e1785": {
+          "name": "Steigerungsläufe (Aufwärmen)",
+          "role": "option"
+        },
+        "e1786": {
+          "name": "Unterarmstütz · isometrisch (Rumpf)",
+          "role": "option"
+        }
+      },
+      "revision": 39,
+      "tree": "- navigation [ref=e1433] clickable [onclick]\n  - link \"Testverein\" [ref=e1435]\n    - StaticText \"Testverein\"\n  - button \"Suche ⌘K\" [ref=e1436]\n    - StaticText \"Suche\"\n    - StaticText \"⌘K\"\n  - link \"Passwort\" [ref=e1437]\n    - StaticText \"Passwort\"\n  - form [ref=e1438] clickable [onclick]\n    - button \"Abmelden\" [ref=e1442]\n      - StaticText \"Abmelden\"\n  - generic\n    - StaticText \"Lokal Athletiktrainer\"\n- button \"EN\" [expanded=false, ref=e1443]\n- main\n  - button \"Zur Planung\" [ref=e1439]\n  - button \"Als Block-Template speichern\" [ref=e1440]\n  - generic\n    - heading \"Diagnostik-Insight\" [level=2, ref=e1444]\n    - StaticText \"Stand \"\n    - StaticText \"Do, 24.12.26\"\n    - paragraph\n      - StaticText \"30 m\"\n    - paragraph\n      - StaticText \"4.41 s\"\n    - paragraph\n      - StaticText \"30-15 IFT\"\n    - paragraph\n      - StaticText \"18.6 km/h\"\n    - paragraph\n      - StaticText \"EUR (CMJ/SJ)\"\n    - paragraph\n      - StaticText \"1.14\"\n    - paragraph\n      - StaticText \"Pmax (FVP)\"\n    - paragraph\n      - StaticText \"23.4 W/kg\"\n    - paragraph\n      - StaticText \"F-V-Profil: F₀ 11.37 N/kg · V₀8.21 m/s · Sfv -1.385 · RFmax 60.8 %\"\n    - button \"Mehr Insights\" [ref=e1445]\n  - generic\n    - heading \"Belastung & Monitoring\" [level=2, ref=e1446]\n    - StaticText \"aktueller Stand\"\n    - paragraph\n      - StaticText \"Letztes Spiel\"\n    - paragraph\n      - StaticText \"MD+5\"\n    - paragraph\n      - StaticText \"82′ · 25.12.\"\n    - paragraph\n      - StaticText \"ACWR\"\n    - StaticText \"0.29\"\n    - paragraph\n      - StaticText \"Niedrig\"\n    - generic\n      - StaticText \"Wellness\"\n    - generic\n      - StaticText \"HRV\"\n      - StaticText \"Normal\"\n    - generic\n      - StaticText \"CMJ\"\n      - StaticText \"Erholt\"\n    - generic\n      - StaticText \"Submax\"\n      - StaticText \"Normal\"\n  - generic\n    - LabelText\n      - StaticText \"Plan-Titel\"\n    - textbox [ref=e1447]: U19 – Kraft & Athletik\n      - StaticText \"U19 – Kraft & Athletik\"\n    - LabelText\n      - StaticText \"Wochen\"\n    - spinbutton [ref=e1448]: 6\n      - StaticText \"6\"\n    - StaticText \"Athlet: \"\n    - StaticText \"Jost Böhm\"\n    - button \"Plan löschen\" [ref=e1449]\n  - generic\n    - StaticText \"Woche:\"\n    - button \"1\" [ref=e1450]\n    - button \"2\" [ref=e1451]\n    - button \"3\" [ref=e1452]\n    - button \"4\" [ref=e1453]\n    - button \"5\" [ref=e1454]\n    - button \"6•\" [ref=e1455]\n      - StaticText \"6•\"\n    - button \"+ Woche\" [ref=e1456]\n    - StaticText \"• = aktuelle Woche\"\n    - StaticText \"Woche \"\n    - StaticText \"3\"\n    - StaticText \" kopieren nach:\"\n    - combobox [expanded=false, ref=e1457]: Woche 1\n      - MenuListPopup\n        - option \"Woche 1\" [selected, ref=e1585]\n        - option \"Woche 2\" [ref=e1586]\n        - option \"Woche 4\" [ref=e1588]\n        - option \"Woche 5\" [ref=e1589]\n        - option \"Woche 6\" [ref=e1744]\n    - button \"Kopieren\" [ref=e1458]\n  - button \"Diese Woche fortlaufend übernehmen →\" [ref=e1441]\n  - button \"Mo 13\" [ref=e1459]\n    - StaticText \"Mo\"\n    - StaticText \"13\"\n  - button \"Di –\" [ref=e1460]\n    - StaticText \"Di\"\n    - StaticText \"–\"\n  - button \"Mi 13\" [ref=e1461]\n    - StaticText \"Mi\"\n    - StaticText \"13\"\n  - button \"Do –\" [ref=e1462]\n    - StaticText \"Do\"\n    - StaticText \"–\"\n  - button \"Fr 13\" [ref=e1463]\n    - StaticText \"Fr\"\n    - StaticText \"13\"\n  - button \"Sa –\" [ref=e1464]\n    - StaticText \"Sa\"\n    - StaticText \"–\"\n  - button \"So –\" [ref=e1465]\n    - StaticText \"So\"\n    - StaticText \"–\"\n  - generic\n    - generic\n      - button \"Zeichen von Montag: Unterkörper, Vorschlag der App. Ändern\" [expanded=false, ref=e1745]\n        - StaticText \"Vorschlag\"\n      - heading \"Montag 13\" [level=3, ref=e1632]\n        - StaticText \"Montag\"\n        - StaticText \"13\"\n      - button \"Weitere Aktionen\" [ref=e1746]\n        - StaticText \"⋯\"\n      - paragraph\n        - StaticText \"Probe Woche\"\n      - StaticText \"WARM-UP\"\n      - StaticText \"Übung hinzufügen:\"\n      - combobox [expanded=false, ref=e1633]: Warm-up-Übung…\n        - MenuListPopup\n          - option \"Warm-up-Übung…\" [selected, ref=e1751]\n          - group \"Conditioning\"\n            - option \"Intervall 15-15 (Ausdauer)\" [ref=e1754]\n            - option \"Intervall 30-15 (Ausdauer)\" [ref=e1755]\n            - option \"Intervall 30-30 (Ausdauer)\" [ref=e1756]\n            - option \"Intervallläufe (Ausdauer)\" [ref=e1757]\n            - option \"Lange Intervalle 4×4 (Ausdauer)\" [ref=e1758]\n            - option \"Tempo-Intervalle (Ausdauer)\" [ref=e1759]\n          - group \"Warm Up\"\n            - option \"Glute Bridge (Aufwärmen)\" [ref=e1760]\n            - option \"Hüftmobilisation (Aufwärmen)\" [ref=e1761]\n            - option \"Lauf-ABC (Aufwärmen)\" [ref=e1762]\n            - option \"Steigerungsläufe (Aufwärmen)\" [ref=e1763]\n            - option \"Unterarmstütz · isometrisch (Rumpf)\" [ref=e1764]\n      - StaticText \"WARM-UP\"\n      - StaticText \"5\"\n      - StaticText \"Übungen\"\n      - button \"Alle entfernen\" [ref=e1634]\n      - group \"Ziehen zum Sortieren\"\n        - StaticText \"⠿\"\n      - StaticText \"Lauf-ABC\"\n      - textbox \"Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal\" [ref=e1635]\n      - button \"Details öffnen\" [expanded=false, ref=e1636]\n      - button \"Aufwärmübung entfernen\" [ref=e1637]\n        - StaticText \"✕\"\n      - group \"Ziehen zum Sortieren\"\n        - StaticText \"⠿\"\n      - StaticText \"Hüftmobilisation\"\n      - textbox \"Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal\" [ref=e1638]: 2x10 je Seite\n        - StaticText \"2x10 je Seite\"\n      - button \"Details öffnen\" [expanded=false, ref=e1639]\n      - button \"Aufwärmübung entfernen\" [ref=e1640]\n        - StaticText \"✕\"\n      - group \"Ziehen zum Sortieren\"\n        - StaticText \"⠿\"\n      - StaticText \"Glute Bridge\"\n      - textbox \"Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal\" [ref=e1641]: 2x15\n        - StaticText \"2x15\"\n      - button \"Details öffnen\" [expanded=false, ref=e1642]\n      - button \"Aufwärmübung entfernen\" [ref=e1643]\n        - StaticText \"✕\"\n      - group \"Ziehen zum Sortieren\"\n        - StaticText \"⠿\"\n      - StaticText \"Unterarmstütz\"\n      - StaticText \"isometrisch\"\n      - textbox \"Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal\" [ref=e1644]: 2 Sätze\n        - StaticText \"2 Sätze\"\n      - button \"Details öffnen\" [expanded=false, ref=e1645]\n      - button \"Aufwärmübung entfernen\" [ref=e1646]\n        - StaticText \"✕\"\n      - group \"Ziehen zum Sortieren\"\n        - StaticText \"⠿\"\n      - StaticText \"Steigerungsläufe\"\n      - textbox \"Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal\" [ref=e1647]: 3x60 m\n        - StaticText \"3x60 m\"\n      - button \"Details öffnen\" [expanded=false, ref=e1648]\n      - button \"Aufwärmübung entfernen\" [ref=e1649]\n        - StaticText \"✕\"\n      - button \"Übungen verbinden (Supersatz/Zirkel)\" [ref=e1650]\n      - group \"Ziehen zum Sortieren\"\n        - StaticText \"⠿\"\n      - StaticText \"Kniebeuge\"\n      - StaticText \"Big X\"\n      - textbox \"Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal\" [ref=e1651]: 4x5 · @8 · 80% 1RM kg · P 2:00\n        - StaticText \"4x5 · @8 · 80% 1RM kg · P 2:00\"\n      - button \"Details öffnen\" [expanded=false, ref=e1652]\n      - group \"Ziehen zum Sortieren\"\n        - StaticText \"⠿\"\n      - StaticText \"Bankdrücken\"\n      - StaticText \"Big X\"\n      - textbox \"Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal\" [ref=e1653]: 4x5 · @8 · 80% 1RM kg · P 2:00\n        - StaticText \"4x5 · @8 · 80% 1RM kg · P 2:00\"\n      - button \"Details öffnen\" [expanded=false, ref=e1654]\n      - group \"Ziehen zum Sortieren\"\n        - StaticText \"⠿\"\n      - StaticText \"Wall Sit\"\n      - StaticText \"isometrisch\"\n      - textbox \"Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal\" [ref=e1655]: 3x30 · @8 · P 1:00 · 90°\n        - StaticText \"3x30 · @8 · P 1:00 · 90°\"\n      - button \"Details öffnen\" [expanded=false, ref=e1656]\n      - group \"Ziehen zum Sortieren\"\n        - StaticText \"⠿\"\n      - StaticText \"Nordic Hamstring Curl\"\n      - StaticText \"exzentrisch\"\n      - textbox \"Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal\" [ref=e1657]: 3x5 · @8 · P 2:00 · TUT 4 s\n        - StaticText \"3x5 · @8 · P 2:00 · TUT 4 s\"\n      - button \"Details öffnen\" [expanded=false, ref=e1658]\n      - group \"Ziehen zum Sortieren\"\n        - StaticText \"⠿\"\n      - StaticText \"Countermovement Jump\"\n      - button \"5× maximal\" [ref=e1659]\n      - button \"Details öffnen\" [expanded=false, ref=e1660]\n      - group \"Ziehen zum Sortieren\"\n        - StaticText \"⠿\"\n      - StaticText \"Sprint 30 m\"\n      - button \"4× 30\" [ref=e1661]\n      - button \"Details öffnen\" [expanded=false, ref=e1662]\n      - group \"Ziehen zum Sortieren\"\n        - StaticText \"⠿\"\n      - StaticText \"Intervallläufe\"\n      - button \"4× 4 4:30 Z3\" [ref=e1663]\n      - button \"Details öffnen\" [expanded=false, ref=e1664]\n      - group \"Ziehen zum Sortieren\"\n        - StaticText \"⠿\"\n      - StaticText \"Medizinball-Stoß\"\n      - button \"5× maximal\" [ref=e1665]\n      - button \"Details öffnen\" [expanded=false, ref=e1666]\n      - button \"+ Übung hinzufügen…\" [ref=e1667]\n    - button \"+ weitere Einheit am Montag\" [ref=e1466]\n      - StaticText \"+ weitere Einheit am Montag\"\n  - generic\n    - generic\n      - StaticText \"Dienstag\"\n      - StaticText \" · Ruhetag\"\n      - button \"+ Training\" [ref=e1668]\n    - button \"+ weitere Einheit am Dienstag\" [ref=e1467]\n      - StaticText \"+ weitere Einheit am Dienstag\"\n  - generic\n    - generic\n      - button \"Zeichen von Mittwoch: Unterkörper, Vorschlag der App. Ändern\" [expanded=false, ref=e1747]\n        - StaticText \"Vorschlag\"\n      - heading \"Mittwoch 13\" [level=3, ref=e1669]\n        - StaticText \"Mittwoch\"\n        - StaticText \"13\"\n      - button \"Weitere Aktionen\" [ref=e1748]\n        - StaticText \"⋯\"\n      - StaticText \"WARM-UP\"\n      - StaticText \"Übung hinzufügen:\"\n      - combobox [expanded=false, ref=e1670]: Warm-up-Übung…\n        - MenuListPopup\n          - option \"Warm-up-Übung…\" [selected, ref=e1752]\n          - group \"Conditioning\"\n            - option \"Intervall 15-15 (Ausdauer)\" [ref=e1765]\n            - option \"Intervall 30-15 (Ausdauer)\" [ref=e1766]\n            - option \"Intervall 30-30 (Ausdauer)\" [ref=e1767]\n            - option \"Intervallläufe (Ausdauer)\" [ref=e1768]\n            - option \"Lange Intervalle 4×4 (Ausdauer)\" [ref=e1769]\n            - option \"Tempo-Intervalle (Ausdauer)\" [ref=e1770]\n          - group \"Warm Up\"\n            - option \"Glute Bridge (Aufwärmen)\" [ref=e1771]\n            - option \"Hüftmobilisation (Aufwärmen)\" [ref=e1772]\n            - option \"Lauf-ABC (Aufwärmen)\" [ref=e1773]\n            - option \"Steigerungsläufe (Aufwärmen)\" [ref=e1774]\n            - option \"Unterarmstütz · isometrisch (Rumpf)\" [ref=e1775]\n      - StaticText \"WARM-UP\"\n      - StaticText \"5\"\n      - StaticText \"Übungen\"\n      - button \"Alle entfernen\" [ref=e1671]\n      - group \"Ziehen zum Sortieren\"\n        - StaticText \"⠿\"\n      - StaticText \"Lauf-ABC\"\n      - textbox \"Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal\" [ref=e1672]\n      - button \"Details öffnen\" [expanded=false, ref=e1673]\n      - button \"Aufwärmübung entfernen\" [ref=e1674]\n        - StaticText \"✕\"\n      - group \"Ziehen zum Sortieren\"\n        - StaticText \"⠿\"\n      - StaticText \"Hüftmobilisation\"\n      - textbox \"Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal\" [ref=e1675]: 2x10 je Seite\n        - StaticText \"2x10 je Seite\"\n      - button \"Details öffnen\" [expanded=false, ref=e1676]\n      - button \"Aufwärmübung entfernen\" [ref=e1677]\n        - StaticText \"✕\"\n      - group \"Ziehen zum Sortieren\"\n        - StaticText \"⠿\"\n      - StaticText \"Glute Bridge\"\n      - textbox \"Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal\" [ref=e1678]: 2x15\n        - StaticText \"2x15\"\n      - button \"Details öffnen\" [expanded=false, ref=e1679]\n      - button \"Aufwärmübung entfernen\" [ref=e1680]\n        - StaticText \"✕\"\n      - group \"Ziehen zum Sortieren\"\n        - StaticText \"⠿\"\n      - StaticText \"Unterarmstütz\"\n      - StaticText \"isometrisch\"\n      - textbox \"Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal\" [ref=e1681]: 2 Sätze\n        - StaticText \"2 Sätze\"\n      - button \"Details öffnen\" [expanded=false, ref=e1682]\n      - button \"Aufwärmübung entfernen\" [ref=e1683]\n        - StaticText \"✕\"\n      - group \"Ziehen zum Sortieren\"\n        - StaticText \"⠿\"\n      - StaticText \"Steigerungsläufe\"\n      - textbox \"Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal\" [ref=e1684]: 3x60 m\n        - StaticText \"3x60 m\"\n      - button \"Details öffnen\" [expanded=false, ref=e1685]\n      - button \"Aufwärmübung entfernen\" [ref=e1686]\n        - StaticText \"✕\"\n      - button \"Übungen verbinden (Supersatz/Zirkel)\" [ref=e1687]\n      - group \"Ziehen zum Sortieren\"\n        - StaticText \"⠿\"\n      - StaticText \"Kreuzheben\"\n      - StaticText \"Big X\"\n      - textbox \"Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal\" [ref=e1688]: 4x5 · @8 · 80% 1RM kg · P 2:00\n        - StaticText \"4x5 · @8 · 80% 1RM kg · P 2:00\"\n      - button \"Details öffnen\" [expanded=false, ref=e1689]\n      - group \"Ziehen zum Sortieren\"\n        - StaticText \"⠿\"\n      - StaticText \"Klimmzug (Zusatzlast)\"\n      - StaticText \"Big X\"\n      - textbox \"Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal\" [ref=e1690]: 4x5 · @8 · 80% 1RM kg · P 2:00\n        - StaticText \"4x5 · @8 · 80% 1RM kg · P 2:00\"\n      - button \"Details öffnen\" [expanded=false, ref=e1691]\n      - group \"Ziehen zum Sortieren\"\n        - StaticText \"⠿\"\n      - StaticText \"Wall Sit\"\n      - StaticText \"isometrisch\"\n      - textbox \"Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal\" [ref=e1692]: 3x30 · @8 · P 1:00 · 90°\n        - StaticText \"3x30 · @8 · P 1:00 · 90°\"\n      - button \"Details öffnen\" [expanded=false, ref=e1693]\n      - group \"Ziehen zum Sortieren\"\n        - StaticText \"⠿\"\n      - StaticText \"Nordic Hamstring Curl\"\n      - StaticText \"exzentrisch\"\n      - textbox \"Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal\" [ref=e1694]: 3x5 · @8 · P 2:00 · TUT 4 s\n        - StaticText \"3x5 · @8 · P 2:00 · TUT 4 s\"\n      - button \"Details öffnen\" [expanded=false, ref=e1695]\n      - group \"Ziehen zum Sortieren\"\n        - StaticText \"⠿\"\n      - StaticText \"Countermovement Jump\"\n      - button \"5× maximal\" [ref=e1696]\n      - button \"Details öffnen\" [expanded=false, ref=e1697]\n      - group \"Ziehen zum Sortieren\"\n        - StaticText \"⠿\"\n      - StaticText \"Sprint 30 m\"\n      - button \"4× 30\" [ref=e1698]\n      - button \"Details öffnen\" [expanded=false, ref=e1699]\n      - group \"Ziehen zum Sortieren\"\n        - StaticText \"⠿\"\n      - StaticText \"Intervallläufe\"\n      - button \"4× 4 4:30 Z3\" [ref=e1700]\n      - button \"Details öffnen\" [expanded=false, ref=e1701]\n      - group \"Ziehen zum Sortieren\"\n        - StaticText \"⠿\"\n      - StaticText \"Medizinball-Stoß\"\n      - button \"5× maximal\" [ref=e1702]\n      - button \"Details öffnen\" [expanded=false, ref=e1703]\n      - button \"+ Übung hinzufügen…\" [ref=e1704]\n    - button \"+ weitere Einheit am Mittwoch\" [ref=e1468]\n      - StaticText \"+ weitere Einheit am Mittwoch\"\n  - generic\n    - generic\n      - StaticText \"Donnerstag\"\n      - StaticText \" · Ruhetag\"\n      - button \"+ Training\" [ref=e1705]\n    - button \"+ weitere Einheit am Donnerstag\" [ref=e1469]\n      - StaticText \"+ weitere Einheit am Donnerstag\"\n  - generic\n    - generic\n      - button \"Zeichen von Freitag: Unterkörper, Vorschlag der App. Ändern\" [expanded=false, ref=e1749]\n        - StaticText \"Vorschlag\"\n      - heading \"Freitag 13\" [level=3, ref=e1706]\n        - StaticText \"Freitag\"\n        - StaticText \"13\"\n      - button \"Weitere Aktionen\" [ref=e1750]\n        - StaticText \"⋯\"\n      - StaticText \"WARM-UP\"\n      - StaticText \"Übung hinzufügen:\"\n      - combobox [expanded=false, ref=e1707]: Warm-up-Übung…\n        - MenuListPopup\n          - option \"Warm-up-Übung…\" [selected, ref=e1753]\n          - group \"Conditioning\"\n            - option \"Intervall 15-15 (Ausdauer)\" [ref=e1776]\n            - option \"Intervall 30-15 (Ausdauer)\" [ref=e1777]\n            - option \"Intervall 30-30 (Ausdauer)\" [ref=e1778]\n            - option \"Intervallläufe (Ausdauer)\" [ref=e1779]\n            - option \"Lange Intervalle 4×4 (Ausdauer)\" [ref=e1780]\n            - option \"Tempo-Intervalle (Ausdauer)\" [ref=e1781]\n          - group \"Warm Up\"\n            - option \"Glute Bridge (Aufwärmen)\" [ref=e1782]\n            - option \"Hüftmobilisation (Aufwärmen)\" [ref=e1783]\n            - option \"Lauf-ABC (Aufwärmen)\" [ref=e1784]\n            - option \"Steigerungsläufe (Aufwärmen)\" [ref=e1785]\n            - option \"Unterarmstütz · isometrisch (Rumpf)\" [ref=e1786]\n      - StaticText \"WARM-UP\"\n      - StaticText \"5\"\n      - StaticText \"Übungen\"\n      - button \"Alle entfernen\" [ref=e1708]\n      - group \"Ziehen zum Sortieren\"\n        - StaticText \"⠿\"\n      - StaticText \"Lauf-ABC\"\n      - textbox \"Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal\" [ref=e1709]\n      - button \"Details öffnen\" [expanded=false, ref=e1710]\n      - button \"Aufwärmübung entfernen\" [ref=e1711]\n        - StaticText \"✕\"\n      - group \"Ziehen zum Sortieren\"\n        - StaticText \"⠿\"\n      - StaticText \"Hüftmobilisation\"\n      - textbox \"Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal\" [ref=e1712]: 2x10 je Seite\n        - StaticText \"2x10 je Seite\"\n      - button \"Details öffnen\" [expanded=false, ref=e1713]\n      - button \"Aufwärmübung entfernen\" [ref=e1714]\n        - StaticText \"✕\"\n      - group \"Ziehen zum Sortieren\"\n        - StaticText \"⠿\"\n      - StaticText \"Glute Bridge\"\n      - textbox \"Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal\" [ref=e1715]: 2x15\n        - StaticText \"2x15\"\n      - button \"Details öffnen\" [expanded=false, ref=e1716]\n      - button \"Aufwärmübung entfernen\" [ref=e1717]\n        - StaticText \"✕\"\n      - group \"Ziehen zum Sortieren\"\n        - StaticText \"⠿\"\n      - StaticText \"Unterarmstütz\"\n      - StaticText \"isometrisch\"\n      - textbox \"Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal\" [ref=e1718]: 2 Sätze\n        - StaticText \"2 Sätze\"\n      - button \"Details öffnen\" [expanded=false, ref=e1719]\n      - button \"Aufwärmübung entfernen\" [ref=e1720]\n        - StaticText \"✕\"\n      - group \"Ziehen zum Sortieren\"\n        - StaticText \"⠿\"\n      - StaticText \"Steigerungsläufe\"\n      - textbox \"Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal\" [ref=e1721]: 3x60 m\n        - StaticText \"3x60 m\"\n      - button \"Details öffnen\" [expanded=false, ref=e1722]\n      - button \"Aufwärmübung entfernen\" [ref=e1723]\n        - StaticText \"✕\"\n      - button \"Übungen verbinden (Supersatz/Zirkel)\" [ref=e1724]\n      - group \"Ziehen zum Sortieren\"\n        - StaticText \"⠿\"\n      - StaticText \"Hip Thrust\"\n      - textbox \"Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal\" [ref=e1725]: 4x5 · @8 · 80% 1RM kg · P 2:00\n        - StaticText \"4x5 · @8 · 80% 1RM kg · P 2:00\"\n      - button \"Details öffnen\" [expanded=false, ref=e1726]\n      - group \"Ziehen zum Sortieren\"\n        - StaticText \"⠿\"\n      - StaticText \"Schulterdrücken\"\n      - textbox \"Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal\" [ref=e1727]: 4x5 · @8 · 80% 1RM kg · P 2:00\n        - StaticText \"4x5 · @8 · 80% 1RM kg · P 2:00\"\n      - button \"Details öffnen\" [expanded=false, ref=e1728]\n      - group \"Ziehen zum Sortieren\"\n        - StaticText \"⠿\"\n      - StaticText \"Wall Sit\"\n      - StaticText \"isometrisch\"\n      - textbox \"Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal\" [ref=e1729]: 3x30 · @8 · P 1:00 · 90°\n        - StaticText \"3x30 · @8 · P 1:00 · 90°\"\n      - button \"Details öffnen\" [expanded=false, ref=e1730]\n      - group \"Ziehen zum Sortieren\"\n        - StaticText \"⠿\"\n      - StaticText \"Nordic Hamstring Curl\"\n      - StaticText \"exzentrisch\"\n      - textbox \"Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal\" [ref=e1731]: 3x5 · @8 · P 2:00 · TUT 4 s\n        - StaticText \"3x5 · @8 · P 2:00 · TUT 4 s\"\n      - button \"Details öffnen\" [expanded=false, ref=e1732]\n      - group \"Ziehen zum Sortieren\"\n        - StaticText \"⠿\"\n      - StaticText \"Countermovement Jump\"\n      - button \"5× maximal\" [ref=e1733]\n      - button \"Details öffnen\" [expanded=false, ref=e1734]\n      - group \"Ziehen zum Sortieren\"\n        - StaticText \"⠿\"\n      - StaticText \"Sprint 30 m\"\n      - button \"4× 30\" [ref=e1735]\n      - button \"Details öffnen\" [expanded=false, ref=e1736]\n      - group \"Ziehen zum Sortieren\"\n        - StaticText \"⠿\"\n      - StaticText \"Intervallläufe\"\n      - button \"4× 4 4:30 Z3\" [ref=e1737]\n      - button \"Details öffnen\" [expanded=false, ref=e1738]\n      - group \"Ziehen zum Sortieren\"\n        - StaticText \"⠿\"\n      - StaticText \"Medizinball-Stoß\"\n      - button \"5× maximal\" [ref=e1739]\n      - button \"Details öffnen\" [expanded=false, ref=e1740]\n      - button \"+ Übung hinzufügen…\" [ref=e1741]\n    - button \"+ weitere Einheit am Freitag\" [ref=e1470]\n      - StaticText \"+ weitere Einheit am Freitag\"\n  - generic\n    - generic\n      - StaticText \"Samstag\"\n      - StaticText \" · Ruhetag\"\n      - button \"+ Training\" [ref=e1742]\n    - button \"+ weitere Einheit am Samstag\" [ref=e1471]\n      - StaticText \"+ weitere Einheit am Samstag\"\n  - generic\n    - generic\n      - StaticText \"Sonntag\"\n      - StaticText \" · Ruhetag\"\n      - button \"+ Training\" [ref=e1743]\n    - button \"+ weitere Einheit am Sonntag\" [ref=e1472]\n      - StaticText \"+ weitere Einheit am Sonntag\"\n- alert\n- button \"Nach oben scrollen\" [ref=e1434]"
+    },
+    "browserPageId": "c9f777af-ebdb-4df6-832b-10c00bfb2cb9",
+    "url": "http://localhost:3107/admin/plans/8cff7b9b-1bc7-4c10-98ec-9f74227ef377",
+    "title": "Athlenergy Performance Hub"
+  },
+  "_meta": {
+    "runtimeId": "bfa7f3fc-2aed-4746-9fc6-f5abaa09b147"
+  }
+}

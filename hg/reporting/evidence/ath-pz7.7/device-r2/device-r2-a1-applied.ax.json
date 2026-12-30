@@ -1,0 +1,509 @@
+{
+  "id": "9967affe-b3b0-44b5-93c0-489f25dc7245",
+  "ok": true,
+  "result": {
+    "origin": "http://localhost:3107/admin/templates/920ac15b-3163-4571-b67b-87a549b7e136",
+    "refs": {
+      "e10": {
+        "name": "",
+        "role": "form"
+      },
+      "e100": {
+        "name": "Marvin Wagner",
+        "role": "checkbox"
+      },
+      "e101": {
+        "name": "Mats Busch",
+        "role": "checkbox"
+      },
+      "e102": {
+        "name": "Max Scholz",
+        "role": "checkbox"
+      },
+      "e103": {
+        "name": "Max Wolf",
+        "role": "checkbox"
+      },
+      "e104": {
+        "name": "Mika Feld",
+        "role": "checkbox"
+      },
+      "e105": {
+        "name": "Mika Lorenz",
+        "role": "checkbox"
+      },
+      "e106": {
+        "name": "Milan Berger",
+        "role": "checkbox"
+      },
+      "e107": {
+        "name": "Moritz Kern",
+        "role": "checkbox"
+      },
+      "e108": {
+        "name": "Nele Hartmann",
+        "role": "checkbox"
+      },
+      "e109": {
+        "name": "Nico Sturm",
+        "role": "checkbox"
+      },
+      "e11": {
+        "name": "Zur Planung",
+        "role": "button"
+      },
+      "e110": {
+        "name": "Niklas Kern",
+        "role": "checkbox"
+      },
+      "e111": {
+        "name": "Noah Vogel",
+        "role": "checkbox"
+      },
+      "e112": {
+        "name": "Oskar Lorenz",
+        "role": "checkbox"
+      },
+      "e113": {
+        "name": "Paula Hofmann",
+        "role": "checkbox"
+      },
+      "e114": {
+        "name": "Robin Hartmann",
+        "role": "checkbox"
+      },
+      "e115": {
+        "name": "Robin Jung",
+        "role": "checkbox"
+      },
+      "e116": {
+        "name": "Robin Lang",
+        "role": "checkbox"
+      },
+      "e117": {
+        "name": "Robin Vogt",
+        "role": "checkbox"
+      },
+      "e118": {
+        "name": "Romy Bauer",
+        "role": "checkbox"
+      },
+      "e119": {
+        "name": "Samuel Kraus",
+        "role": "checkbox"
+      },
+      "e12": {
+        "name": "+ weitere Einheit",
+        "role": "button"
+      },
+      "e120": {
+        "name": "Simon Beck",
+        "role": "checkbox"
+      },
+      "e121": {
+        "name": "Simon Keller",
+        "role": "checkbox"
+      },
+      "e122": {
+        "name": "Simon Marx",
+        "role": "checkbox"
+      },
+      "e123": {
+        "name": "Sophie Ziegler",
+        "role": "checkbox"
+      },
+      "e124": {
+        "name": "Theo Lang",
+        "role": "checkbox"
+      },
+      "e125": {
+        "name": "Theo Ludwig",
+        "role": "checkbox"
+      },
+      "e126": {
+        "name": "Theo Vogel",
+        "role": "checkbox"
+      },
+      "e127": {
+        "name": "Til Beck",
+        "role": "checkbox"
+      },
+      "e128": {
+        "name": "Tim Gruber",
+        "role": "checkbox"
+      },
+      "e129": {
+        "name": "Tim Kern",
+        "role": "checkbox"
+      },
+      "e13": {
+        "name": "Abmelden",
+        "role": "button"
+      },
+      "e130": {
+        "name": "Timo Haas",
+        "role": "checkbox"
+      },
+      "e131": {
+        "name": "Tom Kraus",
+        "role": "checkbox"
+      },
+      "e132": {
+        "name": "Montag",
+        "role": "option"
+      },
+      "e133": {
+        "name": "Dienstag",
+        "role": "option"
+      },
+      "e134": {
+        "name": "Mittwoch",
+        "role": "option"
+      },
+      "e135": {
+        "name": "Donnerstag",
+        "role": "option"
+      },
+      "e136": {
+        "name": "Freitag",
+        "role": "option"
+      },
+      "e137": {
+        "name": "Samstag",
+        "role": "option"
+      },
+      "e138": {
+        "name": "Sonntag",
+        "role": "option"
+      },
+      "e14": {
+        "name": "EN",
+        "role": "button"
+      },
+      "e15": {
+        "name": "",
+        "role": "combobox"
+      },
+      "e16": {
+        "name": "",
+        "role": "textbox"
+      },
+      "e17": {
+        "name": "Auf Athleten anwenden",
+        "role": "button"
+      },
+      "e18": {
+        "name": "Duplizieren",
+        "role": "button"
+      },
+      "e19": {
+        "name": "Löschen",
+        "role": "button"
+      },
+      "e20": {
+        "name": "Workout",
+        "role": "heading"
+      },
+      "e21": {
+        "name": "Tag kopieren",
+        "role": "button"
+      },
+      "e22": {
+        "name": "Übungen verbinden (Supersatz/Zirkel)",
+        "role": "button"
+      },
+      "e23": {
+        "name": "Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal",
+        "role": "textbox"
+      },
+      "e24": {
+        "name": "Details öffnen",
+        "role": "button"
+      },
+      "e25": {
+        "name": "Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal",
+        "role": "textbox"
+      },
+      "e26": {
+        "name": "Details öffnen",
+        "role": "button"
+      },
+      "e27": {
+        "name": "+ Übung hinzufügen…",
+        "role": "button"
+      },
+      "e28": {
+        "name": "Zeichen von Workout: Sprint, gewählt. Ändern",
+        "role": "button"
+      },
+      "e29": {
+        "name": "Privat (nur ich)",
+        "role": "option"
+      },
+      "e30": {
+        "name": "Verein (alle ATs im Verein)",
+        "role": "option"
+      },
+      "e31": {
+        "name": "App-weit (alle ATs)",
+        "role": "option"
+      },
+      "e42": {
+        "name": "",
+        "role": "generic"
+      },
+      "e43": {
+        "name": "",
+        "role": "generic"
+      },
+      "e44": {
+        "name": "Template anwenden",
+        "role": "heading"
+      },
+      "e45": {
+        "name": "",
+        "role": "spinbutton"
+      },
+      "e46": {
+        "name": "",
+        "role": "combobox"
+      },
+      "e47": {
+        "name": "Alle",
+        "role": "button"
+      },
+      "e48": {
+        "name": "Anwenden",
+        "role": "button"
+      },
+      "e49": {
+        "name": "Schließen",
+        "role": "button"
+      },
+      "e50": {
+        "name": "Aaron Mayer",
+        "role": "checkbox"
+      },
+      "e51": {
+        "name": "Aaron Ott",
+        "role": "checkbox"
+      },
+      "e52": {
+        "name": "Alina Krause",
+        "role": "checkbox"
+      },
+      "e53": {
+        "name": "Alina Ott",
+        "role": "checkbox"
+      },
+      "e54": {
+        "name": "Alina Richter",
+        "role": "checkbox"
+      },
+      "e55": {
+        "name": "Anna Frei",
+        "role": "checkbox"
+      },
+      "e56": {
+        "name": "Anton Baumann",
+        "role": "checkbox"
+      },
+      "e57": {
+        "name": "Anton Frei",
+        "role": "checkbox"
+      },
+      "e58": {
+        "name": "Anton Haas",
+        "role": "checkbox"
+      },
+      "e59": {
+        "name": "Anton Scholz",
+        "role": "checkbox"
+      },
+      "e6": {
+        "name": "",
+        "role": "navigation"
+      },
+      "e60": {
+        "name": "Bela Vogel",
+        "role": "checkbox"
+      },
+      "e61": {
+        "name": "Ben Reinhardt",
+        "role": "checkbox"
+      },
+      "e62": {
+        "name": "Bruno Mayer",
+        "role": "checkbox"
+      },
+      "e63": {
+        "name": "Bruno Schuster",
+        "role": "checkbox"
+      },
+      "e64": {
+        "name": "Carl Reinhardt",
+        "role": "checkbox"
+      },
+      "e65": {
+        "name": "Charlotte Frei",
+        "role": "checkbox"
+      },
+      "e66": {
+        "name": "Colin Berger",
+        "role": "checkbox"
+      },
+      "e67": {
+        "name": "Colin Kern",
+        "role": "checkbox"
+      },
+      "e68": {
+        "name": "Colin Kühn",
+        "role": "checkbox"
+      },
+      "e69": {
+        "name": "Colin Mayer",
+        "role": "checkbox"
+      },
+      "e7": {
+        "name": "Testverein",
+        "role": "link"
+      },
+      "e70": {
+        "name": "Colin Wagner",
+        "role": "checkbox"
+      },
+      "e71": {
+        "name": "David Richter",
+        "role": "checkbox"
+      },
+      "e72": {
+        "name": "Emilia Mayer",
+        "role": "checkbox"
+      },
+      "e73": {
+        "name": "Fabian Kern",
+        "role": "checkbox"
+      },
+      "e74": {
+        "name": "Felix Kern",
+        "role": "checkbox"
+      },
+      "e75": {
+        "name": "Finn Keller",
+        "role": "checkbox"
+      },
+      "e76": {
+        "name": "Finn Ott",
+        "role": "checkbox"
+      },
+      "e77": {
+        "name": "Greta Scholz",
+        "role": "checkbox"
+      },
+      "e78": {
+        "name": "Jan Kaiser",
+        "role": "checkbox"
+      },
+      "e79": {
+        "name": "Jasper Engel",
+        "role": "checkbox"
+      },
+      "e8": {
+        "name": "Suche ⌘K",
+        "role": "button"
+      },
+      "e80": {
+        "name": "Jasper Hofmann",
+        "role": "checkbox"
+      },
+      "e81": {
+        "name": "Jasper Kaiser",
+        "role": "checkbox"
+      },
+      "e82": {
+        "name": "Joel Kraus",
+        "role": "checkbox"
+      },
+      "e83": {
+        "name": "Jonas Jung",
+        "role": "checkbox"
+      },
+      "e84": {
+        "name": "Jonas Lorenz",
+        "role": "checkbox"
+      },
+      "e85": {
+        "name": "Jost Böhm",
+        "role": "checkbox"
+      },
+      "e86": {
+        "name": "Jost Ott",
+        "role": "checkbox"
+      },
+      "e87": {
+        "name": "Jost Roth",
+        "role": "checkbox"
+      },
+      "e88": {
+        "name": "Jost Schuster",
+        "role": "checkbox"
+      },
+      "e89": {
+        "name": "Julian Jung",
+        "role": "checkbox"
+      },
+      "e9": {
+        "name": "Passwort",
+        "role": "link"
+      },
+      "e90": {
+        "name": "Julian Kaiser",
+        "role": "checkbox"
+      },
+      "e91": {
+        "name": "Katharina Gruber",
+        "role": "checkbox"
+      },
+      "e92": {
+        "name": "Kilian Frei",
+        "role": "checkbox"
+      },
+      "e93": {
+        "name": "Leon Busch",
+        "role": "checkbox"
+      },
+      "e94": {
+        "name": "Leon Sommer",
+        "role": "checkbox"
+      },
+      "e95": {
+        "name": "Lina Vogt",
+        "role": "checkbox"
+      },
+      "e96": {
+        "name": "Linus Sommer",
+        "role": "checkbox"
+      },
+      "e97": {
+        "name": "Linus Winter",
+        "role": "checkbox"
+      },
+      "e98": {
+        "name": "Luca Wolf",
+        "role": "checkbox"
+      },
+      "e99": {
+        "name": "Marie Seidel",
+        "role": "checkbox"
+      }
+    },
+    "removedRefs": [],
+    "snapshot": "- navigation [ref=e6] clickable [onclick]\n  - link \"Testverein\" [ref=e7]\n    - StaticText \"Testverein\"\n  - button \"Suche ⌘K\" [ref=e8]\n    - StaticText \"Suche\"\n    - StaticText \"⌘K\"\n  - link \"Passwort\" [ref=e9]\n    - StaticText \"Passwort\"\n  - form [ref=e10] clickable [onclick]\n    - button \"Abmelden\" [ref=e13]\n      - StaticText \"Abmelden\"\n  - generic\n    - StaticText \"Lokal Athletiktrainer\"\n- button \"EN\" [expanded=false, ref=e14]\n- main\n  - button \"Zur Planung\" [ref=e11]\n  - generic\n    - paragraph\n      - StaticText \"Sichtbarkeit\"\n    - paragraph\n      - StaticText \"Wer dieses Template sehen und anwenden darf.\"\n    - combobox [expanded=false, ref=e15]: Privat (nur ich)\n      - MenuListPopup\n        - option \"Privat (nur ich)\" [selected, ref=e29]\n        - option \"Verein (alle ATs im Verein)\" [ref=e30]\n        - option \"App-weit (alle ATs)\" [ref=e31]\n  - generic\n    - LabelText\n      - StaticText \"Template-Name\"\n    - textbox [ref=e16]: Probe Tag\n      - StaticText \"Probe Tag\"\n    - paragraph\n      - StaticText \"Tag-Template\"\n    - button \"Auf Athleten anwenden\" [ref=e17]\n    - button \"Duplizieren\" [ref=e18]\n    - button \"Löschen\" [ref=e19]\n  - generic [ref=e42] clickable [onclick]\n    - generic [ref=e43] clickable [onclick]\n      - heading \"Template anwenden\" [level=2, ref=e44]\n      - paragraph\n        - StaticText \"Wird in den bestehenden Plan der gewählten Athleten eingefügt (überschreibt den Ziel-Tag). Wer an diesem Tag schon etwas eingetragen hat, bleibt unverändert; die Meldung nennt den Namen. Das gilt auch für Tage, die der Athlet heute begonnen und noch nicht gespeichert hat.\"\n      - LabelText\n        - StaticText \"Woche\"\n      - spinbutton [ref=e45]: 1\n        - StaticText \"1\"\n      - LabelText\n        - StaticText \"Wochentag\"\n      - combobox [expanded=false, ref=e46]: Dienstag\n        - MenuListPopup\n          - option \"Montag\" [ref=e132]\n          - option \"Dienstag\" [selected, ref=e133]\n          - option \"Mittwoch\" [ref=e134]\n          - option \"Donnerstag\" [ref=e135]\n          - option \"Freitag\" [ref=e136]\n          - option \"Samstag\" [ref=e137]\n          - option \"Sonntag\" [ref=e138]\n      - LabelText\n        - StaticText \"Athleten (1)\"\n      - button \"Alle\" [ref=e47]\n      - generic\n        - checkbox \"Aaron Mayer\" [checked=false, ref=e50]\n        - checkbox \"Aaron Ott\" [checked=false, ref=e51]\n        - checkbox \"Alina Krause\" [checked=false, ref=e52]\n        - checkbox \"Alina Ott\" [checked=false, ref=e53]\n        - checkbox \"Alina Richter\" [checked=false, ref=e54]\n        - checkbox \"Anna Frei\" [checked=false, ref=e55]\n        - checkbox \"Anton Baumann\" [checked=false, ref=e56]\n        - checkbox \"Anton Frei\" [checked=false, ref=e57]\n        - checkbox \"Anton Haas\" [checked=false, ref=e58]\n        - checkbox \"Anton Scholz\" [checked=false, ref=e59]\n        - checkbox \"Bela Vogel\" [checked=false, ref=e60]\n        - checkbox \"Ben Reinhardt\" [checked=false, ref=e61]\n        - checkbox \"Bruno Mayer\" [checked=false, ref=e62]\n        - checkbox \"Bruno Schuster\" [checked=false, ref=e63]\n        - checkbox \"Carl Reinhardt\" [checked=false, ref=e64]\n        - checkbox \"Charlotte Frei\" [checked=false, ref=e65]\n        - checkbox \"Colin Berger\" [checked=false, ref=e66]\n        - checkbox \"Colin Kern\" [checked=false, ref=e67]\n        - checkbox \"Colin Kühn\" [checked=false, ref=e68]\n        - checkbox \"Colin Mayer\" [checked=false, ref=e69]\n        - checkbox \"Colin Wagner\" [checked=false, ref=e70]\n        - checkbox \"David Richter\" [checked=false, ref=e71]\n        - checkbox \"Emilia Mayer\" [checked=false, ref=e72]\n        - checkbox \"Fabian Kern\" [checked=false, ref=e73]\n        - checkbox \"Felix Kern\" [checked=false, ref=e74]\n        - checkbox \"Finn Keller\" [checked=false, ref=e75]\n        - checkbox \"Finn Ott\" [checked=true, ref=e76]\n        - checkbox \"Greta Scholz\" [checked=false, ref=e77]\n        - checkbox \"Jan Kaiser\" [checked=false, ref=e78]\n        - checkbox \"Jasper Engel\" [checked=false, ref=e79]\n        - checkbox \"Jasper Hofmann\" [checked=false, ref=e80]\n        - checkbox \"Jasper Kaiser\" [checked=false, ref=e81]\n        - checkbox \"Joel Kraus\" [checked=false, ref=e82]\n        - checkbox \"Jonas Jung\" [checked=false, ref=e83]\n        - checkbox \"Jonas Lorenz\" [checked=false, ref=e84]\n        - checkbox \"Jost Böhm\" [checked=false, ref=e85]\n        - checkbox \"Jost Ott\" [checked=false, ref=e86]\n        - checkbox \"Jost Roth\" [checked=false, ref=e87]\n        - checkbox \"Jost Schuster\" [checked=false, ref=e88]\n        - checkbox \"Julian Jung\" [checked=false, ref=e89]\n        - checkbox \"Julian Kaiser\" [checked=false, ref=e90]\n        - checkbox \"Katharina Gruber\" [checked=false, ref=e91]\n        - checkbox \"Kilian Frei\" [checked=false, ref=e92]\n        - checkbox \"Leon Busch\" [checked=false, ref=e93]\n        - checkbox \"Leon Sommer\" [checked=false, ref=e94]\n        - checkbox \"Lina Vogt\" [checked=false, ref=e95]\n        - checkbox \"Linus Sommer\" [checked=false, ref=e96]\n        - checkbox \"Linus Winter\" [checked=false, ref=e97]\n        - checkbox \"Luca Wolf\" [checked=false, ref=e98]\n        - checkbox \"Marie Seidel\" [checked=false, ref=e99]\n        - checkbox \"Marvin Wagner\" [checked=false, ref=e100]\n        - checkbox \"Mats Busch\" [checked=false, ref=e101]\n        - checkbox \"Max Scholz\" [checked=false, ref=e102]\n        - checkbox \"Max Wolf\" [checked=false, ref=e103]\n        - checkbox \"Mika Feld\" [checked=false, ref=e104]\n        - checkbox \"Mika Lorenz\" [checked=false, ref=e105]\n        - checkbox \"Milan Berger\" [checked=false, ref=e106]\n        - checkbox \"Moritz Kern\" [checked=false, ref=e107]\n        - checkbox \"Nele Hartmann\" [checked=false, ref=e108]\n        - checkbox \"Nico Sturm\" [checked=false, ref=e109]\n        - checkbox \"Niklas Kern\" [checked=false, ref=e110]\n        - checkbox \"Noah Vogel\" [checked=false, ref=e111]\n        - checkbox \"Oskar Lorenz\" [checked=false, ref=e112]\n        - checkbox \"Paula Hofmann\" [checked=false, ref=e113]\n        - checkbox \"Robin Hartmann\" [checked=false, ref=e114]\n        - checkbox \"Robin Jung\" [checked=false, ref=e115]\n        - checkbox \"Robin Lang\" [checked=false, ref=e116]\n        - checkbox \"Robin Vogt\" [checked=false, ref=e117]\n        - checkbox \"Romy Bauer\" [checked=false, ref=e118]\n        - checkbox \"Samuel Kraus\" [checked=false, ref=e119]\n        - checkbox \"Simon Beck\" [checked=false, ref=e120]\n        - checkbox \"Simon Keller\" [checked=false, ref=e121]\n        - checkbox \"Simon Marx\" [checked=false, ref=e122]\n        - checkbox \"Sophie Ziegler\" [checked=false, ref=e123]\n        - checkbox \"Theo Lang\" [checked=false, ref=e124]\n        - checkbox \"Theo Ludwig\" [checked=false, ref=e125]\n        - checkbox \"Theo Vogel\" [checked=false, ref=e126]\n        - checkbox \"Til Beck\" [checked=false, ref=e127]\n        - checkbox \"Tim Gruber\" [checked=false, ref=e128]\n        - checkbox \"Tim Kern\" [checked=false, ref=e129]\n        - checkbox \"Timo Haas\" [checked=false, ref=e130]\n        - checkbox \"Tom Kraus\" [checked=false, ref=e131]\n      - paragraph\n        - StaticText \"1 Athlet aktualisiert.\"\n      - button \"Anwenden\" [ref=e48]\n      - button \"Schließen\" [ref=e49]\n  - generic\n    - button \"Zeichen von Workout: Sprint, gewählt. Ändern\" [expanded=false, ref=e28]\n    - heading \"Workout\" [level=3, ref=e20]\n    - button \"Tag kopieren\" [ref=e21]\n    - button \"Übungen verbinden (Supersatz/Zirkel)\" [ref=e22]\n    - group \"Ziehen zum Sortieren\"\n      - StaticText \"⠿\"\n    - StaticText \"Kniebeuge\"\n    - textbox \"Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal\" [ref=e23]: 3x8\n      - StaticText \"3x8\"\n    - button \"Details öffnen\" [expanded=false, ref=e24]\n    - group \"Ziehen zum Sortieren\"\n      - StaticText \"⠿\"\n    - StaticText \"Hip Thrust\"\n    - textbox \"Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal\" [ref=e25]: 3x8\n      - StaticText \"3x8\"\n    - button \"Details öffnen\" [expanded=false, ref=e26]\n    - button \"+ Übung hinzufügen…\" [ref=e27]\n  - button \"+ weitere Einheit\" [ref=e12]\n- alert",
+    "browserPageId": "6597af34-e6d3-4587-9141-f5eecd6a4bc2",
+    "url": "http://localhost:3107/admin/templates/920ac15b-3163-4571-b67b-87a549b7e136",
+    "title": "Athlenergy Performance Hub"
+  },
+  "_meta": {
+    "runtimeId": "bfa7f3fc-2aed-4746-9fc6-f5abaa09b147"
+  }
+}

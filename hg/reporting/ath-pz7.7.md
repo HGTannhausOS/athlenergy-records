@@ -18,7 +18,10 @@ Plan: hg/implementation_plan/ath-pz7.7.md — Zeichen je Vorlage und Einheit. Re
 - frontend: Durchgang 3: ath-6m0u mitgenommen (HG 30.12.: „ja“) · dispatch ctx_9fc93f10aa47 · worktree ath-pz7-7-zeichen-je-einheit → fertig (4920655), Build grün
 - critical: ath-6m0u, 8a5a466..4920655 · dispatch ctx_5bf80d11d722 · worktree ath-pz7-7-diff-r2 → **concerns**: 1× a im Diff → frontend 4, 3× h (ath-q7hp; Name getrimmt → frontend 4). Bericht: evidence/ath-pz7.7/critical-diff-3.md
 - device: Runde 2, an 4920655, Port 3107 · dispatch ctx_0344f688b78e · worktree ath-pz7-7-device-r1 → A1 bis C9 wie erwartet, auch B7: Der Name „Vormittag“ ist gespeichert (vom Lead in der lokalen Datenbank gelesen), nur die Überschrift zeigt ihn nicht → ath-ad35 (h) (Startdaten neu gesetzt, Plan-Start Finn Ott und Jost Böhm lokal auf Montag 23.11.2026)
-- frontend: Durchgang 4: Befund a der Prüfung, Name getrimmt, Fokus beim Wochenwechsel · dispatch ctx_c83130fa5327 · worktree ath-pz7-7-zeichen-je-einheit → läuft
+- frontend: Durchgang 4: Befund a der Prüfung, Name getrimmt, Fokus beim Wochenwechsel · dispatch ctx_c83130fa5327 · worktree ath-pz7-7-zeichen-je-einheit → fertig (15f92dd), Build grün
+- critical: nur der Fix, 4920655..15f92dd · dispatch ctx_64df1ba6270f · worktree ath-pz7-7-diff-r2 → **pass**, 2× h → ath-q7hp. Bericht: evidence/ath-pz7.7/critical-diff-4.md
+- device: Runde 3, vier Schritte an 15f92dd, Port 3107 · dispatch ctx_0eaa82d1bbb3 · worktree ath-pz7-7-device-r1 → fertig, alle vier Schritte wie erwartet; Startdaten zurückgesetzt
+- docs: Durchgang 2, nach dem Einmischen von `entwicklung` dbba1cd (25c3030) · dispatch ctx_56da677843c0 · worktree ath-pz7-7-zeichen-je-einheit → fertig
 
 ### Cross-agent adjustments
 - Gate A am 30.12.2026 durch HG (Dialog); Antworten stehen im Plan. Die überarbeitete Fassung wurde nicht erneut geprüft.
@@ -814,3 +817,93 @@ Zustand, den der Lead zurücksetzen muss (Testdaten):
   - Jost Böhm, Woche 1 und 2, Woche 1 Montag Notiz „Probe Wechsel“, Uhrzeit 07:30 (Woche 1) bzw. 17:30 (Woche 2); Woche 3 Montag Notiz „x“ entfernt, Woche 4 Montag Notiz „Kopier-Probe“.
 
 Lücken: B4 hat keine eigene Baum-Datei; C9 ist nicht als eigener Baum nach der Änderung gespeichert (Screenshot fehlt). Der Server (Task bgwfpbrmh) ist gestoppt, der Tab geschlossen, das Profil ath-pz7.7-device2 gelöscht. Scratch ist unberührt außer den device-r2-Dateien dieser Runde.
+
+## Frontend report — ath-pz7.7 (Durchgang 4: Befund 1 und 2 aus critical-3, offener Punkt 2)
+
+Did:
+
+**1. Vergleich gegen den zuletzt gesendeten Wert (Klasse a), eine Stelle: `src/components/plans/useServerFeld.ts`**
+- `useServerFeld(server, normal = identisch)` liefert jetzt `[wert, setWert, verlassen]`. `verlassen(senden)` ist die ganze Regel „Speichern beim Verlassen":
+  - Referenz = zuletzt **gesendeter** Wert, sonst der Stand der Seite. Gleich (in der Form `normal`) → nichts senden.
+  - `senden(v)` liefert `true` bei Erfolg. Absage, unbekannter Ausgang (`ok:false`) und Wurf zählen als `false`. Dann gilt wieder der zuletzt **bestätigte** Wert (sonst der Stand der Seite), das nächste Verlassen versucht es erneut. Das gilt nur, wenn die Speicherung noch die letzte ist; scheitert eine ältere, während eine neuere gesendet ist, entscheidet die neuere.
+  - Ein neuer Stand der Seite, den wir nicht selbst gesendet haben (anderer Weg, z. B. „Tag kopieren"), macht den Merker ungültig, wenn nichts mehr unterwegs ist.
+- **Antwort der Seite mit A, während O noch unterwegs ist:** Das Feld folgt dem Server nur, wenn nichts unterwegs ist (`offen === 0`) und nichts Ungespeichertes darin steht. Sonst bliebe es auf A hängen.
+- Die vier Komponenten-Kopien sind weg: Notiz, Uhrzeit, Name (Plan) und Name (Vorlage) rufen nur noch `xVerlassen((v) => …)`. Kein Vergleich mehr in `PlanEditor.tsx`/`TemplateEditor.tsx`. Die Uhrzeit hatte schon vorher einen Vergleich gegen die Seite (vorbestehend), er steckt jetzt auch im Hook.
+- Gesendet wird der Wert `v` aus dem Hook (der Wert zum Zeitpunkt des Verlassens), nicht ein später gelesener Zustand.
+
+**2. Name in der Form des Servers (Befund 2).** `useServerFeld(…, (v) => v.trim())` beim Namen, Plan und Vorlage. Verglichen wird getrimmt (Senden und „unberührt"). „Vormittag " folgt dem Server dadurch wieder: der Vergleich „steht etwas Ungespeichertes im Feld?" ist ebenfalls getrimmt.
+
+**3. Fokus selbst abgeben (offener Punkt 2).** Neu `nimmFokus()` in `useServerFeld.ts`: `blur()` auf das aktive Eingabefeld (`input, textarea, select`), sonst nichts. Aufgerufen **vor** der Änderung in:
+- `PlanEditor`: beide Wochenreiter (Wochentags- und Einheiten-Plan), „+ Woche", Knopf ⋯ des `DayMenu`, Klickfläche (`fixed inset-0`) des `DayMenu`.
+- `TemplateEditor`: Wochenreiter und „+ Woche" der `BlockWeekBar`.
+- Das Feld-Handler läuft synchron mit der Woche seines Renders: das Speichern gilt der alten Woche. Hat der Browser den Fokus schon genommen, ist das aktive Element kein Feld, und es passiert nichts: kein zweites Speichern.
+- **Nicht** in „Einheit löschen" (Plan und Vorlage) und nicht in „Woche N entfernen" eingebaut. Gelöschte Einheit: kein `getOrCreateDay` mehr für sie.
+- Nicht angefasst, aber derselbe Fall: „Kopieren" einer Woche, Reiter der Einheiten-Seiten außerhalb von Plan/Vorlage. Nicht genannt im Auftrag.
+
+**4. Kommentare** im Hook (Regeln, Warum, Annahme zur Reihenfolge der Antworten) und an den Feldern angepasst.
+
+Why: critical-3 Befund 1 (Klasse a): „O zurücktippen" galt gegen den älteren Stand der Seite als Nicht-Änderung, A blieb im Feld und in der Datenbank. Die Regel gehört an die eine Stelle, die auch das Folgen regelt, weil beide Regeln dieselben Zustände (gesendet, unterwegs, gesehen) brauchen. Befund 2: der Server speichert getrimmt, der Hook verglich roh. Punkt 2: Verhalten von Safari beim Tippen auf einen Knopf bleibt unbekannt, deshalb nimmt der Handler den Fokus selbst.
+
+Evidence:
+- `npx tsc --noEmit`: ohne Ausgabe.
+- `node scripts/check.mjs zeichen`: „GRUEN – tsc und 2 Testskripte (5.1 s)"; `design`: „GRUEN – tsc und 2 Testskripte (4.5 s)"; `ladezeit`: „GRUEN – tsc und 1 Testskripte (5.4 s)".
+- `scripts/stack-env.sh npx next build`: Exit 0, 72/72 Seiten. `/admin/plans/[planId]` 9.93 kB / First Load 115 kB (Durchgang 3: 9.94 kB / 115 kB), `/admin/templates/[templateId]` 6.73 kB / 111 kB (6.71 kB / 111 kB). Zwei Einzelläufe, nicht gemittelt.
+- **Eigener Blick** (Port 3106, `athletic_trainer` über `scripts/device-sign-in.sh`, eigenes Browser-Profil, Plan Jost Böhm, nur Woche 6; Woche 5 nur angesehen, nichts dort gespeichert). `window.fetch` im Seiten-Kontext umhüllt (Verzögerung, Protokoll der Aktionen mit `Next-Action`); Werte im Feld per nativem Setter + `input`-Ereignis, Verlassen mit `blur()`:
+  - **Punkt 1, Notiz, Antwort 1,5 s verzögert:** A getippt, Verlassen, nach 200 ms Zurücktippen auf den gespeicherten Wert (leer), Verlassen. Aktionen: `[6,1,"AAA",1]` bei t=6 ms, `[6,1,"",1]` bei t=1605 ms (Next führt sie nacheinander aus, die zweite startet erst nach der Antwort der ersten). Werte im Feld alle 50 ms abgelesen: `["AAA", ""]`, das Feld springt nach der Antwort mit AAA **nicht** auf AAA zurück, Endwert leer. Nach Neuladen: Notiz leer.
+  - **Dasselbe mit der Mutation** `referenz = server` im Hook (alter Stand): nur **eine** Aktion (`AAA`), Feldwerte `["AAA","","AAA"]`, Endwert `AAA`. Das ist der gemeldete Fehler, rot genau an dieser Zeile. Mutation zurückgenommen (`grep MUTATION` → 0), Datenstand danach auf leer zurückgesetzt.
+  - **Punkt 3, `click()` auf Reiter ohne vorheriges Blur:** Notiz „BBB" getippt, Feld hat den Fokus (geprüft), `tab(5).click()`. Aktionen: genau eine, `[6,1,"BBB",1]` (Woche 6, die alte). Woche 5 aktiv; zurück auf Woche 6: Notiz „BBB" steht. Ohne `nimmFokus` habe ich das nicht laufen lassen (keine Mutation für diesen Teil).
+  - **Einmal, nicht zweimal:** „CCC" getippt, `blur()` (so wie ein Browser den Fokus von selbst nimmt) → 1 Aktion; danach `tab(5).click()` → weiter 1 Aktion insgesamt.
+  - **Klickfläche des Menüs:** Notiz auf leer, Fokus im Feld, `click()` auf die `fixed inset-0`-Fläche: 1 Aktion (`[6,1,"",1]`), Menü zu.
+  - **Name getrimmt (Befund 2), neue zweite Montag-Einheit in Woche 6 (ohne Übungen):** Feld anklicken und verlassen: 0 Aktionen. „Vormittag " (Leerzeichen am Ende) → 1 Aktion mit `"Vormittag "`; nochmal verlassen: weiter 1; auf „Vormittag" ändern (ohne Leerzeichen): weiter 1 (kein Speichern).
+  - **„Einheit löschen" speichert nichts für die gelöschte Einheit:** im Namensfeld „ZZ-ungespeichert" stehen lassen (Fokus im Feld), per `click()` löschen (`confirm` überschrieben): genau eine Aktion, die Tag-ID (`removeUnit`), kein `setUnitLabel`. Die Einheit ist weg.
+  - **Ausgangsstand wieder da** (nach Neuladen gelesen): Notiz leer, Uhrzeit 17:30 (unverändert, habe ich nicht angefasst), nur eine Montag-Einheit.
+- Aufgeräumt: Server (Port 3106) gestoppt, `lsof` zeigt nichts auf dem Port; Tab geschlossen, Browser-Profil gelöscht. Nichts läuft.
+- `git status --short`: geändert `PlanEditor.tsx`, `TemplateEditor.tsx`, `useServerFeld.ts`; nichts committet.
+
+Nicht gesehen / offen:
+- Safari auf iPad/iPhone: ob es beim Tippen den Fokus selbst nimmt, ist weiter unbekannt; jetzt aber egal (der Handler nimmt ihn selbst). Gesehen habe ich es nur mit `click()` und `blur()` in Chromium, nicht mit echtem Tippen und nicht auf Safari.
+- Antworten in falscher Reihenfolge: Next hat die Aktionen hier nacheinander ausgeführt (die zweite startete erst nach der Antwort der ersten, gemessen). Ein Fall, in dem eine ältere nach der neueren antwortet, ist nicht abgedeckt und steht so im Kommentar des Hooks.
+- Fehlschlag mit nachfolgender zweiter Speicherung („Save, das scheitert, nachdem eine zweite gesendet wurde"): aus dem Code gelesen (nur die letzte Speicherung setzt `gesendet` zurück), **nicht** am Bildschirm gesehen, weil ich keinen Fehlschlag erzeugt habe (kein Offline-Schalter benutzt).
+- Der Vorlagen-Editor: dort nur Typen, Build und Code; kein Blick (Auftrag: nur Plan Woche 6).
+- Das Testskript fehlt weiterhin: die Regel (Zustandsautomat in drei Variablen) wäre als reine Funktion nach `lib/` ziehbar. Auftrag sagt: als Befund, nicht bauen. Vorschlag unten.
+
+Device-Schritte für den Lead (höchstens vier):
+1. Plan Wochentags-Plan, `athletic_trainer`, Port 3107: ⋯ → Notiz „A" tippen, Feld verlassen, **sofort** wieder leeren, verlassen. Netzwerkliste: zwei Aktionen (`A`, dann leer); nach Neuladen Notiz leer. Dasselbe im Namensfeld der Vorlage (Block-Template, Name der Einheit).
+2. Notiz tippen, **ohne** das Feld zu verlassen, auf einen anderen Wochenreiter tippen: 1 Aktion für die alte Woche, Notiz steht dort nach Neuladen; neue Woche ohne Notiz. Dasselbe mit dem Bereich neben dem Menü. Auf iPad/iPhone-Safari möglichst am echten Gerät (HG).
+3. Name „Vormittag " mit Leerzeichen am Ende speichern, Feld erneut verlassen: 0 neue Aktionen.
+4. Zweite Einheit mit ungespeichertem Namen löschen: nur die Aktion „Einheit löschen", die Einheit bleibt weg.
+
+Questions raised:
+- Befundvorschlag (der Lead entscheidet, kein Beads von mir): **h, Größe S** — `useServerFeld`-Regel (`verlassen`, Folgen) als reine Funktion nach `lib/` mit eigenem `scripts/test-*.mjs` (Skill `neue-regel`); die Zeile in `ARCHITEKTUR.md` zu „wie folgt ein Feld dem gespeicherten Stand?" nennt `useServerFeld` noch nicht (docs-Pass, critical-3 Befund 3). Dort mit Satz, warum der Hook keine Fokusregel wie `StandInput` hat.
+- Offen aus Durchgang 3, weiter als h: Uhrzeit-Fehlschlag verschwindet mit dem Wochenwechsel (`zeitMeldung` lokal); Notiz/Name nach Fehlschlag gehen mit dem Wochenwechsel mit (Meldung bleibt, Text weg).
+- Tracker (Vorschlag): `ath-6m0u` bleibt offen bis device die Schritte 1 und 2 gesehen hat.
+
+Blockers: none.
+
+Blocked tool calls: none (ein Aufruf `orca tab profile create --name …` scheiterte an einem unbekannten Flag, nichts geschrieben; mit `--label` wiederholt).
+
+## Device check — ath-pz7.7
+Checking: 15f92dd, round 3 (pass 3), lanes web on Chromium headless tab (own profile ath-pz7.7-device3, removed at the end), viewport iPad landscape 1180×820, app http://localhost:3107 from this worktree (dev server, stopped at the end)
+Verdict: match
+Steps:
+  - web 1a. Week 3, Monday, note empty: type "Probe A", leave; empty it, leave → expected 2 calls, field empty after both answers, empty after reload · saw 2 calls (counted with a 1.5 s delay on each); after reload the note field is empty · match · tree device-r3-1a.ax.json (screenshot device-r3-1a.png, scratch only)
+  - web 1b. Block template "Probe Zeichen", week 1, Monday, second unit: "Probe B", leave, back to "Probe Einheit", leave → expected "Probe Einheit" after both and after reload · saw 2 calls; after reload the name reads "Probe Einheit" · match · tree device-r3-1b.ax.json (screenshot device-r3-1b.png, scratch only)
+  - web 2. Week 3, Monday: note "Probe Woche", without leaving the field tap week 4 → expected 1 call, after reload "Probe Woche" in week 3 Monday, not in week 4 Monday · the first tap on week 4 was covered by the open day menu (the tool refused it, no call); a tap outside closed the menu and saved the note (1 call); the second tap on week 4 switched the week and made no call; the total stayed at 1. After reload, week 3 Monday shows "Probe Woche", week 4 Monday shows "Kopier-Probe" (pre-existing text), no "Probe Woche" · match · tree device-r3-2.ax.json (screenshot device-r3-2.png, scratch only)
+  - web 3. Week 3, Monday: add a unit, name "Vormittag " (trailing space), leave → expected 1 call; click in and leave → 0 further calls; after reload the field reads "Vormittag" · the unit was added as "Montag · Einheit 2". My first leave of "Vormittag " was not counted: the call counter had been lost by the reload in step 2 and was reinstalled only later, so that leave shows 0 in the count, not 1. To get a clean count I then emptied the name and left (1 call), typed "Vormittag " and left (1 call, total 2), clicked in and left (0 further calls, total stays 2). After reload the field reads "Vormittag"; the heading keeps saying "Einheit 2" · match, with the caveat above · tree device-r3-3.ax.json (screenshot device-r3-3.png, scratch only)
+  - web 4. In that unit: type "Rest" into the name field, without leaving choose "Einheit löschen" and confirm → expected the unit gone, also after reload · I cleared the field first and typed "Rest" (the unit name was "Vormittag"). "Einheit löschen" opened a confirm dialog ("… komplett entfernen?"); I accepted it. The unit is gone, Monday has only the first unit, "Rest" is not on the page; after reload the state is the same · match · tree device-r3-4.ax.json (screenshot device-r3-4.png, scratch only)
+Pending lanes: none (android, ios not in this pass)
+Notes for the lead: the state at the end: plan Jost Böhm week 3 Monday has the note "Probe Woche" and week 1 of the block template "Probe Zeichen" has the name "Probe Einheit" (both as the brief expects); the day note and the other units are unchanged. The lead resets the stack. Ctrl+A in the note field did not select the whole text (only one character went), so I used the clear action for the rest; the save counts are unaffected. The fetch counter was reinstalled after each reload and after each page change.
+Blocked tool calls: none (the `tab profile create` and `tab profile delete` commands and the `>` redirects into scratch ran without refusal)
+
+## Dokumentationsbericht — ath-pz7.7 (Durchgang 2)
+Did:
+- `docs/aenderungen.md`, Zeile ath-pz7.7: ath-6m0u in einem Satz als behoben genannt und aus „Offen“ genommen; „Gerät: folgt“ ersetzt durch das Ergebnis (Chromium in iPad-Größe, Auswahl auch am Handy, Desktop, hell; alles wie erwartet; nicht auf einem echten iPad mit Safari gesehen). Offen: ath-xrmd, ath-f8ie, ath-q7hp. Die Zahlen (11 659 / 77 Prüfungen, 1 299 Proben) gestrichen, weil nach dem Fix nicht neu gezählt und die Zeile sonst zu lang.
+- `docs/fehlerarchiv.md`: eine Zeile am Ende, Muster „Halb umgestellt (Zustand vs. nachgeladene Daten)“ (vorhanden). Enthält den Schlüssel ohne Woche, den Falschschreib in die falsche Woche, die erste Fassung, die gegen den älteren Stand der Seite verglich und ein schnelles Zurücknehmen verlor (critical-3, in frontend-4 mit Mutante am Bildschirm gesehen), und die Behebung.
+- `ARCHITEKTUR.md`, Zeile „wie folgt ein Feld dem gespeicherten Stand?“: `components/plans/useServerFeld` samt `nimmFokus()`, wann er gilt und warum er sich von `StandInput` und `useFolgtProp` unterscheidet; fehlendes Test-Skript: ath-q7hp.
+- `docs/grosses-update.md`: neu gezählt, nichts falsch, nichts geändert. 42 Migrationsdateien 0133–0174 (ohne Rückwege), abzüglich der sieben auf `main` (0137–0141, 0143, 0144) = 35; die Übersicht 2.1 hat 35 Zeilen mit Nummer (Zählung per grep), dazu ath-3uw ohne Datei. „34 ohne 0133“ stimmt damit.
+Why: Wortlaut aus `useServerFeld.ts` (Kommentare, `verlassen`, `nimmFokus`), `PlanEditor.tsx` (Schlüssel `${week}-${unitNo}`), frontend-4, device-3 (Verdikt match, Chromium iPad quer 1180×820). Reports frontend-3, critical-3/4, device-1/2 nicht vollständig gelesen; die Zeile stützt sich auf frontend-4, device-3 und die Vorgabe der Aufgabe.
+Checks: `node scripts/check.mjs migrations` GRUEN, `node scripts/check.mjs belege` GRUEN. Der Name `useServerFeld` / `nimmFokus` steht im Code (Datei gelesen; `components/`, nicht `lib/`, daher kein `git grep src/lib`).
+Left for the lead: nichts als Status markiert. Falls die Zahlen der Prüfungen nach dem Fix gebraucht werden: `check.mjs zeichen` neu zählen.
+Task summary (draft for the user): Jede Einheit in Plan und Vorlage trägt ein Zeichen (Vorschlag aus den Übungen, von Hand änderbar). Mit behoben: Notiz, Uhrzeit und Name wandern nicht mehr in die nächste Woche, ein schnell zurückgenommener Eintrag bleibt zurückgenommen. Zum Anklicken: Athletiktrainer, iPad quer, Plan- und Vorlagen-Editor, Wochenreiter wechseln mit offenem Feld. Gesehen nur in Chromium, nicht auf einem echten iPad mit Safari.
+Questions raised: none
+Blocked tool calls: none (Grep-Tool nicht vorhanden, mit `grep` per Bash ersetzt; die Bearbeitungen liefen als Python-Aufruf per Bash, ein Befehl je Datei-Gruppe)

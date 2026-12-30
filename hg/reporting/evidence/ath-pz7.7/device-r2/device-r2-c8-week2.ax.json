@@ -1,0 +1,309 @@
+{
+  "id": "594ac269-d898-44d7-b207-0c367ce7a8bb",
+  "ok": true,
+  "result": {
+    "origin": "http://localhost:3107/admin/templates/061b2536-7566-4d8a-bdc1-473c67bdf441",
+    "refs": {
+      "e3908": {
+        "name": "",
+        "role": "navigation"
+      },
+      "e3909": {
+        "name": "Testverein",
+        "role": "link"
+      },
+      "e3910": {
+        "name": "Suche ⌘K",
+        "role": "button"
+      },
+      "e3911": {
+        "name": "Passwort",
+        "role": "link"
+      },
+      "e3912": {
+        "name": "",
+        "role": "form"
+      },
+      "e3913": {
+        "name": "Zur Planung",
+        "role": "button"
+      },
+      "e3914": {
+        "name": "+ weitere Einheit am Montag",
+        "role": "button"
+      },
+      "e3915": {
+        "name": "+ weitere Einheit am Dienstag",
+        "role": "button"
+      },
+      "e3916": {
+        "name": "+ weitere Einheit am Mittwoch",
+        "role": "button"
+      },
+      "e3917": {
+        "name": "+ weitere Einheit am Donnerstag",
+        "role": "button"
+      },
+      "e3918": {
+        "name": "+ weitere Einheit am Freitag",
+        "role": "button"
+      },
+      "e3919": {
+        "name": "+ weitere Einheit am Samstag",
+        "role": "button"
+      },
+      "e3920": {
+        "name": "+ weitere Einheit am Sonntag",
+        "role": "button"
+      },
+      "e3921": {
+        "name": "Abmelden",
+        "role": "button"
+      },
+      "e3922": {
+        "name": "EN",
+        "role": "button"
+      },
+      "e3923": {
+        "name": "",
+        "role": "combobox"
+      },
+      "e3924": {
+        "name": "",
+        "role": "textbox"
+      },
+      "e3925": {
+        "name": "Auf Athleten anwenden",
+        "role": "button"
+      },
+      "e3926": {
+        "name": "Duplizieren",
+        "role": "button"
+      },
+      "e3927": {
+        "name": "Löschen",
+        "role": "button"
+      },
+      "e3928": {
+        "name": "1",
+        "role": "button"
+      },
+      "e3929": {
+        "name": "2",
+        "role": "button"
+      },
+      "e3930": {
+        "name": "+ Woche",
+        "role": "button"
+      },
+      "e3931": {
+        "name": "Woche 2 entfernen",
+        "role": "button"
+      },
+      "e3932": {
+        "name": "",
+        "role": "combobox"
+      },
+      "e3933": {
+        "name": "Kopieren",
+        "role": "button"
+      },
+      "e3934": {
+        "name": "auf alle folgenden",
+        "role": "button"
+      },
+      "e3970": {
+        "name": "Privat (nur ich)",
+        "role": "option"
+      },
+      "e3971": {
+        "name": "Verein (alle ATs im Verein)",
+        "role": "option"
+      },
+      "e3972": {
+        "name": "App-weit (alle ATs)",
+        "role": "option"
+      },
+      "e3981": {
+        "name": "Montag · Einheit 1",
+        "role": "heading"
+      },
+      "e3982": {
+        "name": "Tag kopieren",
+        "role": "button"
+      },
+      "e3983": {
+        "name": "Übungen verbinden (Supersatz/Zirkel)",
+        "role": "button"
+      },
+      "e3984": {
+        "name": "Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal",
+        "role": "textbox"
+      },
+      "e3985": {
+        "name": "Details öffnen",
+        "role": "button"
+      },
+      "e3986": {
+        "name": "Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal",
+        "role": "textbox"
+      },
+      "e3987": {
+        "name": "Details öffnen",
+        "role": "button"
+      },
+      "e3988": {
+        "name": "Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal",
+        "role": "textbox"
+      },
+      "e3989": {
+        "name": "Details öffnen",
+        "role": "button"
+      },
+      "e3990": {
+        "name": "+ Übung hinzufügen…",
+        "role": "button"
+      },
+      "e3991": {
+        "name": "Dienstag",
+        "role": "heading"
+      },
+      "e3992": {
+        "name": "+ Übung hinzufügen…",
+        "role": "button"
+      },
+      "e3993": {
+        "name": "Mittwoch",
+        "role": "heading"
+      },
+      "e3994": {
+        "name": "Tag kopieren",
+        "role": "button"
+      },
+      "e3995": {
+        "name": "Übungen verbinden (Supersatz/Zirkel)",
+        "role": "button"
+      },
+      "e3996": {
+        "name": "Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal",
+        "role": "textbox"
+      },
+      "e3997": {
+        "name": "Details öffnen",
+        "role": "button"
+      },
+      "e3998": {
+        "name": "Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal",
+        "role": "textbox"
+      },
+      "e3999": {
+        "name": "Details öffnen",
+        "role": "button"
+      },
+      "e4000": {
+        "name": "+ Übung hinzufügen…",
+        "role": "button"
+      },
+      "e4001": {
+        "name": "Donnerstag",
+        "role": "heading"
+      },
+      "e4002": {
+        "name": "+ Übung hinzufügen…",
+        "role": "button"
+      },
+      "e4003": {
+        "name": "Freitag",
+        "role": "heading"
+      },
+      "e4004": {
+        "name": "+ Übung hinzufügen…",
+        "role": "button"
+      },
+      "e4005": {
+        "name": "Samstag",
+        "role": "heading"
+      },
+      "e4006": {
+        "name": "+ Übung hinzufügen…",
+        "role": "button"
+      },
+      "e4007": {
+        "name": "Sonntag",
+        "role": "heading"
+      },
+      "e4008": {
+        "name": "+ Übung hinzufügen…",
+        "role": "button"
+      },
+      "e4009": {
+        "name": "Zeichen von Montag · Einheit 1: Unterkörper, Vorschlag der App. Ändern",
+        "role": "button"
+      },
+      "e4010": {
+        "name": "Zeichen von Dienstag: Neutral, Vorschlag der App. Ändern",
+        "role": "button"
+      },
+      "e4011": {
+        "name": "Zeichen von Mittwoch: Oberkörper, Vorschlag der App. Ändern",
+        "role": "button"
+      },
+      "e4012": {
+        "name": "Zeichen von Donnerstag: Neutral, Vorschlag der App. Ändern",
+        "role": "button"
+      },
+      "e4013": {
+        "name": "Zeichen von Freitag: Neutral, Vorschlag der App. Ändern",
+        "role": "button"
+      },
+      "e4014": {
+        "name": "Zeichen von Samstag: Neutral, Vorschlag der App. Ändern",
+        "role": "button"
+      },
+      "e4015": {
+        "name": "Zeichen von Sonntag: Neutral, Vorschlag der App. Ändern",
+        "role": "button"
+      },
+      "e4016": {
+        "name": "Woche 1",
+        "role": "option"
+      },
+      "e4017": {
+        "name": "Nach oben scrollen",
+        "role": "button"
+      },
+      "e4018": {
+        "name": "Name der Einheit (optional, z.B. 'Vormittag')",
+        "role": "textbox"
+      },
+      "e4019": {
+        "name": "Montag · Einheit 2",
+        "role": "heading"
+      },
+      "e4020": {
+        "name": "Einheit löschen",
+        "role": "button"
+      },
+      "e4021": {
+        "name": "Name der Einheit (optional, z.B. 'Vormittag')",
+        "role": "textbox"
+      },
+      "e4022": {
+        "name": "+ Übung hinzufügen…",
+        "role": "button"
+      },
+      "e4023": {
+        "name": "Zeichen von Montag · Einheit 2: Neutral, Vorschlag der App. Ändern",
+        "role": "button"
+      }
+    },
+    "removedRefs": [],
+    "snapshot": "- navigation [ref=e3908] clickable [onclick]\n  - link \"Testverein\" [ref=e3909]\n    - StaticText \"Testverein\"\n  - button \"Suche ⌘K\" [ref=e3910]\n    - StaticText \"Suche\"\n    - StaticText \"⌘K\"\n  - link \"Passwort\" [ref=e3911]\n    - StaticText \"Passwort\"\n  - form [ref=e3912] clickable [onclick]\n    - button \"Abmelden\" [ref=e3921]\n      - StaticText \"Abmelden\"\n  - generic\n    - StaticText \"Lokal Athletiktrainer\"\n- button \"EN\" [expanded=false, ref=e3922]\n- main\n  - button \"Zur Planung\" [ref=e3913]\n  - generic\n    - paragraph\n      - StaticText \"Sichtbarkeit\"\n    - paragraph\n      - StaticText \"Wer dieses Template sehen und anwenden darf.\"\n    - combobox [expanded=false, ref=e3923]: Privat (nur ich)\n      - MenuListPopup\n        - option \"Privat (nur ich)\" [selected, ref=e3970]\n        - option \"Verein (alle ATs im Verein)\" [ref=e3971]\n        - option \"App-weit (alle ATs)\" [ref=e3972]\n  - generic\n    - LabelText\n      - StaticText \"Template-Name\"\n    - textbox [ref=e3924]: Probe Zeichen\n      - StaticText \"Probe Zeichen\"\n    - paragraph\n      - StaticText \"Block-Template · 2 Wochen\"\n    - button \"Auf Athleten anwenden\" [ref=e3925]\n    - button \"Duplizieren\" [ref=e3926]\n    - button \"Löschen\" [ref=e3927]\n  - generic\n    - StaticText \"Woche\"\n    - button \"1\" [ref=e3928]\n    - button \"2\" [ref=e3929]\n    - button \"+ Woche\" [ref=e3930]\n    - button \"Woche 2 entfernen\" [ref=e3931]\n      - StaticText \"Woche 2 entfernen\"\n    - StaticText \"Woche \"\n    - StaticText \"2\"\n    - StaticText \" kopieren →\"\n    - combobox [expanded=false, ref=e3932]: Woche 1\n      - MenuListPopup\n        - option \"Woche 1\" [selected, ref=e4016]\n    - button \"Kopieren\" [ref=e3933]\n    - button \"auf alle folgenden\" [ref=e3934]\n  - generic\n    - button \"Zeichen von Montag · Einheit 1: Unterkörper, Vorschlag der App. Ändern\" [expanded=false, ref=e4009]\n      - StaticText \"Vorschlag\"\n    - heading \"Montag · Einheit 1\" [level=3, ref=e3981]\n    - button \"Tag kopieren\" [ref=e3982]\n    - textbox \"Name der Einheit (optional, z.B. 'Vormittag')\" [ref=e4018]\n    - button \"Übungen verbinden (Supersatz/Zirkel)\" [ref=e3983]\n    - group \"Ziehen zum Sortieren\"\n      - StaticText \"⠿\"\n    - StaticText \"Kniebeuge\"\n    - textbox \"Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal\" [ref=e3984]: 3x8\n      - StaticText \"3x8\"\n    - button \"Details öffnen\" [expanded=false, ref=e3985]\n    - group \"Ziehen zum Sortieren\"\n      - StaticText \"⠿\"\n    - StaticText \"Hip Thrust\"\n    - textbox \"Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal\" [ref=e3986]: 3x8\n      - StaticText \"3x8\"\n    - button \"Details öffnen\" [expanded=false, ref=e3987]\n    - group \"Ziehen zum Sortieren\"\n      - StaticText \"⠿\"\n    - StaticText \"Nordic Hamstring Curl\"\n    - StaticText \"exzentrisch\"\n    - textbox \"Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal\" [ref=e3988]: 3x8\n      - StaticText \"3x8\"\n    - button \"Details öffnen\" [expanded=false, ref=e3989]\n    - button \"+ Übung hinzufügen…\" [ref=e3990]\n  - generic\n    - button \"Zeichen von Montag · Einheit 2: Neutral, Vorschlag der App. Ändern\" [expanded=false, ref=e4023]\n    - heading \"Montag · Einheit 2\" [level=3, ref=e4019]\n    - button \"Einheit löschen\" [ref=e4020]\n    - textbox \"Name der Einheit (optional, z.B. 'Vormittag')\" [ref=e4021]\n    - paragraph\n      - StaticText \"Keine Übungen.\"\n    - button \"+ Übung hinzufügen…\" [ref=e4022]\n  - button \"+ weitere Einheit am Montag\" [ref=e3914]\n    - StaticText \"+ weitere Einheit am Montag\"\n  - generic\n    - button \"Zeichen von Dienstag: Neutral, Vorschlag der App. Ändern\" [expanded=false, ref=e4010]\n    - heading \"Dienstag\" [level=3, ref=e3991]\n    - paragraph\n      - StaticText \"Keine Übungen.\"\n    - button \"+ Übung hinzufügen…\" [ref=e3992]\n  - button \"+ weitere Einheit am Dienstag\" [ref=e3915]\n    - StaticText \"+ weitere Einheit am Dienstag\"\n  - generic\n    - button \"Zeichen von Mittwoch: Oberkörper, Vorschlag der App. Ändern\" [expanded=false, ref=e4011]\n      - StaticText \"Vorschlag\"\n    - heading \"Mittwoch\" [level=3, ref=e3993]\n    - button \"Tag kopieren\" [ref=e3994]\n    - button \"Übungen verbinden (Supersatz/Zirkel)\" [ref=e3995]\n    - group \"Ziehen zum Sortieren\"\n      - StaticText \"⠿\"\n    - StaticText \"Bankdrücken\"\n    - textbox \"Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal\" [ref=e3996]: 3x8\n      - StaticText \"3x8\"\n    - button \"Details öffnen\" [expanded=false, ref=e3997]\n    - group \"Ziehen zum Sortieren\"\n      - StaticText \"⠿\"\n    - StaticText \"Schulterdrücken\"\n    - textbox \"Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal\" [ref=e3998]: 3x8\n      - StaticText \"3x8\"\n    - button \"Details öffnen\" [expanded=false, ref=e3999]\n    - button \"+ Übung hinzufügen…\" [ref=e4000]\n  - button \"+ weitere Einheit am Mittwoch\" [ref=e3916]\n    - StaticText \"+ weitere Einheit am Mittwoch\"\n  - generic\n    - button \"Zeichen von Donnerstag: Neutral, Vorschlag der App. Ändern\" [expanded=false, ref=e4012]\n    - heading \"Donnerstag\" [level=3, ref=e4001]\n    - paragraph\n      - StaticText \"Keine Übungen.\"\n    - button \"+ Übung hinzufügen…\" [ref=e4002]\n  - button \"+ weitere Einheit am Donnerstag\" [ref=e3917]\n    - StaticText \"+ weitere Einheit am Donnerstag\"\n  - generic\n    - button \"Zeichen von Freitag: Neutral, Vorschlag der App. Ändern\" [expanded=false, ref=e4013]\n    - heading \"Freitag\" [level=3, ref=e4003]\n    - paragraph\n      - StaticText \"Keine Übungen.\"\n    - button \"+ Übung hinzufügen…\" [ref=e4004]\n  - button \"+ weitere Einheit am Freitag\" [ref=e3918]\n    - StaticText \"+ weitere Einheit am Freitag\"\n  - generic\n    - button \"Zeichen von Samstag: Neutral, Vorschlag der App. Ändern\" [expanded=false, ref=e4014]\n    - heading \"Samstag\" [level=3, ref=e4005]\n    - paragraph\n      - StaticText \"Keine Übungen.\"\n    - button \"+ Übung hinzufügen…\" [ref=e4006]\n  - button \"+ weitere Einheit am Samstag\" [ref=e3919]\n    - StaticText \"+ weitere Einheit am Samstag\"\n  - generic\n    - button \"Zeichen von Sonntag: Neutral, Vorschlag der App. Ändern\" [expanded=false, ref=e4015]\n    - heading \"Sonntag\" [level=3, ref=e4007]\n    - paragraph\n      - StaticText \"Keine Übungen.\"\n    - button \"+ Übung hinzufügen…\" [ref=e4008]\n  - button \"+ weitere Einheit am Sonntag\" [ref=e3920]\n    - StaticText \"+ weitere Einheit am Sonntag\"\n- alert\n- button \"Nach oben scrollen\" [ref=e4017]",
+    "browserPageId": "6597af34-e6d3-4587-9141-f5eecd6a4bc2",
+    "url": "http://localhost:3107/admin/templates/061b2536-7566-4d8a-bdc1-473c67bdf441",
+    "title": "Athlenergy Performance Hub"
+  },
+  "_meta": {
+    "runtimeId": "bfa7f3fc-2aed-4746-9fc6-f5abaa09b147"
+  }
+}

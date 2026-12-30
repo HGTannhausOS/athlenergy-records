@@ -15,8 +15,11 @@ Plan: hg/implementation_plan/ath-pz7.12.md — Gruppen-Seite nach dem abgenommen
 - critical: Diff, Runde 1, an 99241da · dispatch ctx_32ff80e295fc · worktree ath-pz7-12-diff-r1 → **concerns** (1× a, 5× h)
 - backend: Durchgang 3: Befunde 2, 3, 5 · dispatch ctx_6c4f135e9447 · worktree ath-pz7-12-gruppen → fertig (4cb18fa)
 - frontend: Durchgang 4: Befunde 1 (a), 2, 4, 5, 6 · dispatch ctx_3bfb9226dd38 · derselbe Worktree, Port 3112 → fertig (0038cb9), Build grün; U21 zurückgesetzt
-- frontend: Durchgang 5: Rest von Befund 1 („Zurück“, ⌘K) · dispatch ctx_88d0a7474c70 · derselbe Worktree → läuft
+- frontend: Durchgang 5: Rest von Befund 1 („Zurück“, ⌘K) · dispatch ctx_88d0a7474c70 · derselbe Worktree → fertig (4720d33), Build grün; U21 zurückgesetzt
 - backend: Durchgang 4: `leereRest` mit Test (Frage von frontend 5) · dispatch ctx_25ec79157a51 · derselbe Worktree → fertig (bb84251), check gruppen grün
+- critical: Diff, Runde 2, 99241da..4720d33 · dispatch ctx_bd3e4708aeae · worktree ath-pz7-12-diff-r1 → **pass**, 6× h → kleiner Durchgang frontend 6 nach dem Gerätetest. Bericht: evidence/ath-pz7.12/critical-diff-2.md
+- docs: Durchgang 1 (parallel zu Runde 2) · dispatch ctx_4b897723b380 · worktree ath-pz7-12-gruppen → fertig (a4db94e)
+- device: Runde 1, an a4db94e, Port 3112 · dispatch ctx_b8e4810eeacd · worktree ath-pz7-12-gruppen → läuft (Mats Busch ohne Position, danach zurück)
 
 ### Cross-agent adjustments
 - Gate A am 30.12.2026 durch HG (Dialog); Antworten stehen im Plan. Die überarbeitete Fassung wurde nicht erneut geprüft.
@@ -972,3 +975,116 @@ Blockers: none
 Blocked tool calls: none. (Einmal eine Pipe `… 2>&1 | grep …` benutzt, entgegen dem Hinweis „ein Befehl je Aufruf“; sie lief ohne Rückfrage.)
 
 Leftovers: keine Dateien angelegt außer diesem Bericht; geändert nur `src/lib/gruppen/warteschlange.ts` und `scripts/test-gruppen-schreiben.mjs`. Der vorübergehende Gegenprobe-Eintrag „TEMP“ ist wieder entfernt (letzter Lauf ohne ihn: GRUEN). Nichts läuft.
+
+## Frontend report — ath-pz7.12 (Durchgang 5: der Rest von Befund 1)
+
+Did:
+Geändert sind nur `src/components/groups/GruppenSeite.tsx` und `src/components/groups/GruppeBearbeiten.tsx`. Nichts committet. Mein Entwurf `src/components/groups/leereRest.ts` ist gelöscht; die Seite importiert `leereRest` und `Laufendes` aus `@/lib/gruppen/warteschlange` (Commit bb84251, backend).
+
+1. **Verlassen auf einem Weg, der sich nicht halten lässt** (Zurück/Vor, ⌘K, jedes `router.push` von aussen), `GruppenSeite.tsx`:
+   - `zRef` spiegelt den Zustand sofort (jede Änderung geht über `setzeZ`, das `zRef` setzt und danach `setZ` ruft). Beim Aufräumen des Effekts steht damit der Rest genau so da, wie er ist, auch wenn noch nichts gezeichnet wurde.
+   - Der Ref `laufend` hält `{ nr, antwort }` des Schreibens, das unterwegs ist. Die Seite löscht ihn im selben Zug, in dem sie die Antwort einträgt.
+   - Beim Aufräumen: Steht etwas aus, ruft die Seite `leereRest({ zustand: zRef.current, laufend: laufend.current, senden: setzeGruppenTage })`. `abgegeben.current = true` verbietet der Seite danach jedes Senden (Sende-Effekt und Antwort-Fortsetzung prüfen es). `abgegeben` wird **nie** zurückgesetzt. Damit ist ein erneutes Einhängen derselben Komponente (StrictMode, Fast Refresh) kein zweiter Absender.
+   - StrictMode: Das Aufräumen nach dem ersten Einhängen findet nichts Ausstehendes vor und tut nichts. Eine Gegenprobe im Entwicklungsmodus lief mit (alle Läufe unten sind `next dev`, StrictMode an).
+   - **Was ich in Next 14.2.35 gelesen habe** (`node_modules/next/dist/shared/lib/router/action-queue.js`, `client/app-call-server.js`, `router-reducer/reducers/server-action-reducer.js`, `server/app-render/action-utils.js`):
+     - Eine Navigation (`ACTION_NAVIGATE`, bei Zurück/Vor `ACTION_RESTORE`) setzt die gerade laufende Server-Aktion auf `discarded` und startet sofort. Der `fetch` der Aktion wird nicht abgebrochen. `serverActionReducer` ruft weiter `resolve(actionResult)`, nur der Router-Zustand wird verworfen. Danach liest Next einmal neu (`needsRefresh`).
+     - `callServer` benutzt den globalen Dispatcher des AppRouters, und der bleibt über Seitenwechsel bestehen. Eine nach der Navigation gestartete Aktion läuft also hinter der Navigation, gegen die neue Adresse. Der Server reicht sie über `selectWorkerForForwarding` an die Seite weiter, die die Aktion kennt.
+     - Gelesen, nicht erzeugt: Scheitert der `fetch` einer verworfenen Aktion, ruft Next `runRemainingActions` trotzdem. Das ist ein Next-Fehler bei Netzausfall; mein Leeren hält dann ohnehin an.
+   - Alles Obige am Gerät bestätigt (Evidence).
+2. **Rückkehr, während das Leeren läuft.** Am Gerät gesehen (Zurück, nach 0,6 s Vor, vier Schreiben zu je 3 s): Die Seite liest einen **älteren** Stand. Die Anzeige zeigt zuerst den Stand von vor den vier Tippern, etwa 12 s lang, und springt dann auf den gespeicherten Endstand. Das stand vorher ohne jeden Hinweis da. Neu: Die Zeile sagt „Speichert noch, was du eben angetippt hast …“, solange für diese Mannschaft ein Leeren läuft (modulweiter Zähler `leert`), und wenn es zu Ende ist, liest die Seite neu (`neuLesen`). Ein Tipp in dieser Zeit geht mit dem Stand, den der Trainer sah. Am Gerät: Tipp auf Theo Lang nach 2,5 s ergab „Nicht gespeichert: Diese Gruppen wurden inzwischen woanders geändert. Hier steht jetzt der gespeicherte Stand.“ (Konflikt von 0175, Satz der Warteschlange von backend), der Tipp ist **nicht** gespeichert und die Anzeige zeigt den gespeicherten Stand. Also ein Konflikt mit Satz, kein stilles Überschreiben. Der Satz sagt „woanders“, obwohl die Änderung vom selben Trainer kam (Wortlaut liegt bei backend, nicht in meinen Pfaden).
+3. **Scheitert das Leeren nach dem Verlassen.** Es gibt im Projekt keine Stelle ausserhalb der Gruppenseite, die einen Satz zeigen kann (kein Toast, kein Bus; `grep` nach `Toast|BroadcastChannel|sessionStorage` findet nichts Brauchbares). Ich habe **keine neue Stelle gebaut**, aber der Satz wird gemerkt (modulweit je Mannschaft, `verloren`) und steht beim nächsten Öffnen der Gruppenseite dieser Mannschaft da (oder sofort, wenn sie schon wieder offen ist), als feste Meldung: „Beim Verlassen der Seite konnte nicht alles gespeichert werden. <Satz der Warteschlange>“. Am Gerät: Zurück nach drei Tippern, das zweite Schreiben mit `TypeError` abgewiesen: das dritte wurde **nicht** gesendet (2 Aufrufe); bei „Vor“ stand der Satz „… Ergebnis unbekannt: Ob gespeichert wurde, ließ sich nicht feststellen. Bitte nach dem Neuladen prüfen.“ da, die Anzeige war der gespeicherte Stand (Tipper 1 gespeichert, 2 und 3 nicht). **Die Lücke:** Kommt der Trainer nicht zur Gruppenseite zurück, sieht er den Satz nie. Und ein Neuladen des Dokuments löscht ihn (modulweit, nicht gespeichert). Wenn HG das nicht reicht, braucht es eine Stelle im Rahmen der App (ausserhalb `src/components/groups/**`).
+4. **Wortlaut Befund 4**, `GruppeBearbeiten.tsx`: „Der Name wurde inzwischen geändert. Hier steht jetzt der gespeicherte Wert; deine Eingabe wurde nicht übernommen.“ (ebenso „Die Uhrzeit“, „Die Dauer“). Die Prüfung heisst jetzt `inzwischenGeaendert`, die Eigenschaft `geaendert` (vorher `woanders…`).
+5. **Kopfkommentar** der Seite: sagt jetzt, was gehalten wird (Links der App), was beim Verlassen geleert wird (Zurück/Vor, ⌘K, jedes `router.push`), was Next dazu tut, was bei Scheitern und bei Rückkehr geschieht, und was **nicht** gilt: Neuladen, Tab schliessen, Adresse eintippen, Link nach aussen (`beforeunload` fragt; wer „Verlassen“ sagt, verliert den Rest, kein Weg zum Halten) und der Abmelde-Knopf (Formular, wird nicht gehalten; beendet er die Sitzung vor dem Leeren, scheitert dieses an der Anmeldung).
+6. **„min“ und die Pfeile des Zahlenfeldes:** Es war eine Klasse: `-ml-1` am „min“ entfernt. Gemessen bei Hover: rechte Kante des Feldes 829.4, linke Kante von „min“ 829.4 (Abstand 0), im Screenshot (Desktop, Hover) liegen Pfeile und „min“ nebeneinander ohne Überdeckung. Eng, aber lesbar; keine Gestaltungsprüfung durch device.
+7. `leereRest` in `lib/`: ja (der Lead hat backend damit beauftragt). Meine Rückfrage kam zunächst ohne Antwort (Koordinator war gestoppt); ich hatte inzwischen einen Entwurf in `src/components/groups/leereRest.ts` gebaut und Zurück/⌘K damit am Gerät geprüft. Der Entwurf ist ersetzt und gelöscht; die Läufe zu Rückkehr, Scheitern und der gehaltene Link mit der lib-Fassung sind unten.
+
+Why:
+- Der Verlust über „Zurück“ war in frontend-4 belegt, und `beforeunload` kennt nur das Verlassen des Dokuments. Zurück/Vor/⌘K lassen sich nicht abfangen, ohne in die Navigation von Next einzugreifen (frontend-4, Frage). Also wird nicht gehalten, sondern fertiggeschrieben, mit denselben reinen Funktionen wie die Seite. Next bricht die Aktion bei der Navigation nicht ab und führt eine danach gestartete Aktion aus, daher geht das ohne Eingriff in Next.
+- `zRef` statt `z` aus dem Zeichnen: Ein Schreiben, das schon beantwortet ist, deren Zustand aber noch nicht gezeichnet wurde, darf nicht noch einmal hinaus. Darum löscht die Seite `laufend` im selben Zug, in dem sie `zRef` ändert (backends Fall „unterwegs ohne Antwort“ ist deshalb im Betrieb nicht erreichbar: `unterwegs` und `laufend` werden im Sende-Effekt nacheinander ohne Pause gesetzt).
+- Die Zeile bei Rückkehr kostet 20 Zeilen und löst die einzige Lage, die ohne sie stumm verwirrend wäre (alter Stand für 12 s ohne Hinweis). Gebaut, weil Punkt 2 „sag, was der Trainer sieht“ ohne sie die Antwort „einen veralteten Stand ohne Hinweis“ gehabt hätte. Wenn der Lead sie nicht will, ist sie klar abgegrenzt (`leert`, `restLaeuft`, Zeile in `zeile`).
+
+Evidence:
+- `npx tsc --noEmit`: keine Ausgabe, Exit 0 (nach dem letzten Edit).
+- `node scripts/check.mjs gruppen`: `GRUEN – tsc und 2 Testskripte (49.4 s)`.
+- `node scripts/check.mjs design`: `GRUEN – tsc und 2 Testskripte (11.5 s)`.
+- `node scripts/check.mjs ladezeit`: `GRUEN – tsc und 1 Testskripte (7.2 s)`.
+- `scripts/stack-env.sh npx next build`: Exit 0, `✓ Compiled successfully`, 72 Seiten. `/admin/groups`: **9.22 kB, First Load 111 kB** (Durchgang 4: 8.55 kB / 110 kB; +0.67 kB Seite, +1 kB First Load).
+- **Mutationen für die Bauteile: keine.** Die Testskripte kompilieren kein JSX; `leereRest` selbst hat 19 Prüfungen und Gegenproben bei backend (`test-gruppen-schreiben.mjs` Teil F). Dass die Seite es richtig anschliesst, belegt nur der Durchlauf unten, nicht ein Test.
+- **Mein Durchlauf am Gerät** (Port 3112, Konto `lokal.at`, nur U21, eigener Browser, Desktop; das Netz wurde in der Seite verlangsamt, indem `window.fetch` für Server-Aktionen (Kopf `Next-Action`) um 2 bis 4 s verzögert bzw. mit `TypeError` abgewiesen wurde, mit Zähler je Aufruf, Aktionskennung und Adresse zum Startzeitpunkt):
+  - **Zurück** (Entwurfsfassung, vor der Umstellung): Vier Tipper, `history.back()` sofort. Die vier Aufrufe liefen nacheinander (Aufruf 1 auf der Gruppenseite, 2 bis 4 auf `/admin/planung`, jeweils nach dem Ende des vorigen gestartet), neu geladen: alle vier gespeichert (10 statt 14 in der Mannschaft, „4 ohne Gruppe“). Genau 4 Aufrufe.
+  - **⌘K** (Entwurfsfassung): Vier Tipper, ⌘K, „Planung“: Aufrufe 1 und 2 auf der Gruppenseite, 3 und 4 auf `/admin/planung`; neu geladen: alle vier gespeichert. Genau 4 Aufrufe. Ein erster ⌘K-Lauf mit Ziel „Monitoring“ zeigte 5 Aufrufe mit dem Zähler **ohne** Aktionskennung. Der Server-Log zeigte dort pro weitergeleitetem Schreiben zwei Zeilen (`POST /admin/monitoring…` und `POST /admin/groups`); ein späterer Lauf mit Kennung zählte genau 4 gleiche Kennungen. Den fünften Aufruf des ersten Laufs habe ich nicht aufgeklärt (Hypothese, ungeprüft: ein Aufruf der Monitoring-Seite; derselbe Befund wie in frontend-4, dort 6 für 5).
+  - **Gehaltener Link** (Entwurfsfassung, Link „Analyse“ angetippt): 4 Aufrufe, alle auf der Gruppenseite, alle dieselbe Kennung, danach ging die Seite zu `/admin/analyse`, neu geladen: gespeichert. Nichts doppelt.
+  - **Mit der lib-Fassung** (Import umgestellt, `next dev`):
+    - Rückkehr während des Leerens (zweimal): 4 Aufrufe, Zeile „Speichert noch, was du eben angetippt hast …“, nach 13 s der Endstand ohne Satz.
+    - Rückkehr mit Tipp dazwischen: 5 Aufrufe (4 + der Tipp), Konfliktsatz, Tipp nicht gespeichert.
+    - Scheitern nach dem Verlassen: 2 Aufrufe von 3, Satz bei „Vor“.
+    - **Ein reiner Zurück-Lauf mit der lib-Fassung und anschliessendem Neuladen zur Kontrolle habe ich nicht eigens gemacht**: Die Rückkehr-Läufe benutzen `history.back()` mit `history.forward()` nach 0,6 s, und der Scheiter-Lauf benutzt `history.back()` allein; beide Wege rufen dasselbe Aufräumen. Der Gegenlauf „Zurück, Neuladen, alle vier gespeichert“ ist damit nur mit der Entwurfsfassung belegt, nicht mit der lib-Fassung (die Rückkehr-Läufe zeigen den Endstand allerdings nach den vier Schreiben).
+  - Ein Lauf wurde durch das Stoppen des Servers abgebrochen (siehe Leftovers); ein ⌘K-Lauf mit Ziel „Monitoring“ blieb in Next stehen (URL schon `/admin/monitoring`, Seite noch Gruppen, die Gruppenseite schickte weiter selbst); das war die langsame Route, nicht das Leeren (die Seite war nie weg). Nicht weiter untersucht.
+- Alle Server und das Browserprofil sind weg: `lsof` auf 3112 ohne Ausgabe, Tab geschlossen, Profil gelöscht.
+
+Questions raised:
+- `leereRest` nach `lib` → vom Lead entschieden (backend hat es gebaut). Davor blieb meine Rückfrage ohne Antwort, ich habe den Entwurf gebaut und ersetzt.
+- Satz bei Scheitern nach dem Verlassen: gemerkt und beim nächsten Öffnen gezeigt (keine neue Stelle ausserhalb meiner Pfade). Ob das reicht oder eine App-weite Stelle gewollt ist → Entscheidung HG/Lead.
+- Der Konfliktsatz der Warteschlange sagt „woanders“, auch wenn die Änderung vom selben Trainer kommt (Leeren nach Rückkehr). → backend, falls gewollt.
+
+Blockers: none
+
+Blocked tool calls: none. Hinweise ohne Sperre:
+- Meine erste `ask` blieb unbeantwortet („Your coordinator stopped without answering“); ich habe selbst entschieden und danach die Antwort des Leads bekommen.
+- Ein Python-Aufruf mit Heredoc für Dateiänderungen (`python3 - <<'EOF'`); keiner wurde abgewiesen.
+
+Leftovers / was niemand gesehen hat:
+- **Daten, die ich in U21 geändert habe** (nur U21, `2c4fe0ba-0c39-42bd-aeda-8cbdc3146182`; Lead stellt wieder her): Mittwoch, Gruppe „Mannschaft“: mehrere Spieler wurden hin und her geschoben; der Endstand ist **nicht** der Ausgangsstand (zuletzt „1 ohne Gruppe“: Jonas Jung ohne Gruppe, 13 in der Mannschaft). Ein früherer Lauf wurde durch das Stoppen des Dev-Servers mitten im Leeren abgebrochen (zwei von vier Schreiben waren da); das war meine Handlung, kein Fehler der Seite.
+- **Gesehen von niemandem:** echtes iPad und iPad quer, Android, Safari, iOS (Zurück-Wischen auf dem iPad geht über denselben Next-Weg, aber nicht erzeugt); der Abmelde-Knopf beim Leeren; die Seite mit Fast Refresh mit ausstehenden Schreiben (die Seite sendet dann nie mehr, `abgegeben` bleibt; nur im Entwicklungsmodus erreichbar); ein Leeren, das über sehr lange hängt (keine eigene Frist, wie bei backend dokumentiert).
+- **Der Satz bleibt nicht über ein Neuladen.** Wer Tab schliesst oder neu lädt, nachdem das Leeren gescheitert ist, sieht ihn nie (modulweit, nicht gespeichert).
+- **Im Worktree:** `git status --short`: `M` auf `GruppeBearbeiten.tsx` und `GruppenSeite.tsx`, sonst nichts. `.next/` vom Build ist nicht in git. Im Scratch nur dieser Bericht.
+- **Für den Lead:**
+  - Ein Befund (Klasse h, Größe S, Vorschlag): Der Satz eines gescheiterten Leerens ist nur beim Öffnen der Gruppenseite sichtbar. Datei: `src/components/groups/GruppenSeite.tsx` (Vorschlag: App-weite Meldestelle, falls HG das will).
+  - Ein Befund (Klasse h, Größe S, Vorschlag): Der Abmelde-Knopf wird nicht gehalten und nicht geleert; Abmelden mit ausstehenden Schreiben verliert sie, wenn die Sitzung früher endet. Datei: `SignOutForm` (ausserhalb meiner Pfade).
+  - `ARCHITEKTUR.md` (docs): backends Zeile für `leereRest` (backend-4) gehört dazu; die Seite braucht keine eigene Zeile.
+
+## Documentation report — ath-pz7.12 (Durchgang 1)
+
+Did:
+- `docs/grosses-update.md`: 0175 so eingefügt, wie storage es vorbereitet hat (`evidence/ath-pz7.12/storage-1/`):
+  - Übersichtszeile 2.1 direkt nach 0158 (wörtlich aus `fahrplan-zeile-0175.txt`);
+  - Abschnitt „0175“ mit Zählabfrage 0175-A, Einspielen 0175-B, Prüfabfrage 0175-C (vor „ath-e3y“, nach „0172“);
+  - Haken in 2.5, Überschrift und Reihenfolge ergänzt („0158, 0175, 0160“), Satz „erst Rückweg 0175, dann 0158, dann 0175“;
+  - Strukturabfrage Schritt 1: Zeile 0175 angehängt, 0172 mit Komma. Erwartung 40 Zeilen, 9 true, 31 false; „alle 40 auf true“ am Schluss;
+  - Rückwege 2.6: 0175 braucht den alten Code; „Vierzehn Paare“, „neun Paaren“ mit Rückweg 0158 vor dem von 0175; neues Paar 0175/0158; Tabellenzeile 0175 und Zusatz in der Zeile 0158; Absatz „kein erneutes 0155“.
+  - Zählung im Text: 33 → 34 Migrationen, 32 → 33 „kommen nicht in Nummernfolge“, „0175 direkt nach 0158“. 0171 bis 0174 nicht angefasst.
+- `ARCHITEKTUR.md` (Abschnitt „Trainingsblock und Vorlagen“, nach der Zeile zu `copyDayExercises`): fünf Zeilen.
+  - `lib/gruppen/regeln`;
+  - 0175 samt `lib/gruppen/schreiben`, `schreibenServer.setzeTage`, Aktion `setzeGruppenTage` (die alten Aktionen und `GroupsManager` sind genannt als entfallen);
+  - `lib/gruppen/warteschlange` samt `leereRest` und dem, was beim Verlassen gilt;
+  - Seite `/admin/groups` mit Lader und Bauteilen;
+  - Leser: Live, Briefing, Athleten-Startseite (`absageZeile`, „Mannschaftstraining“), Betreuer-Startseite.
+  - Es gab keine Zeilen zu `GroupsManager` oder den alten Aktionen in `ARCHITEKTUR.md` (grep leer), also nichts zu entfernen.
+- `docs/aenderungen.md`: eine Zeile (987 Zeichen, gezählt), mit „Gerät: folgt“ als gekennzeichnete Lücke.
+- `docs/fehlerarchiv.md`: eine Zeile, Muster „Prüfwerkzeug ohne Zähne“: `beforeunload` als Schutz, der bei einem Link in der App nie auslöst.
+
+Why:
+- Fahrplan: Teile von storage, geprüft mit `node scripts/check.mjs migrations` (vorher rot, nach den Zeilen für 0175 GRÜN, 5,3 s). Die Zahlen 34/33/40 habe ich gezählt (34 Zeilen `| 01xx |` in 2.1; 40 Zeilen der Strukturabfrage = 39 + 1) und nicht übernommen. Die Gesamtabfrage mit 40 Zeilen ist nicht gelaufen (so im Text vermerkt).
+- ARCHITEKTUR: Wortlaut aus dem Code (`regeln.ts`, `schreiben.ts`, `schreibenServer.ts`, `warteschlange.ts`, `laden.ts`, `startseite.ts`, `GruppenSeite.tsx`, Live, Briefing). Alle genannten Namen mit `git grep` gefunden. Meine erste Fassung der Zeile „beim Verlassen“ war falsch (ich hatte geschrieben, ein Link in der App halte nichts). Der Code hält ihn über einen Klick-Lauscher; ich habe sie nach `GruppenSeite.tsx` umgeschrieben.
+- Fehlerarchiv: critical Runde 1 (Befund 1, Klasse a) und die Probe von frontend 4/5, aus dem Bericht des Leads. Die Zahlen darin (zwei Tipper, 1 Schreib-Aufruf; vier Tipper alle gespeichert) stehen so im Bericht von frontend, nicht von mir nachgemessen.
+
+Left for the lead:
+- Das Wort „Gerät: folgt“ in `docs/aenderungen.md` ersetzen, wenn der Gerätedurchgang da ist. Dort steht kein Ergebnis zu CI, Review oder Freigabe.
+- Zweite Runde von critical: Ändert sie etwas an `leereRest`, am Halten beim Verlassen oder an 0175, brauchen die ARCHITEKTUR-Zeile „Wie tippt man schnell …“ und das Fehlerarchiv eine Nachführung. Ich habe sie nicht abgewartet.
+- Gesamt-Zählung „40 auf true“ in `grosses-update.md` Schritt 4: gilt nur, wenn 0173 und 0174 (ath-pz7.7) und 0176 (ath-3ir3) ihre eigenen Zeilen in der Abfrage nicht schon hinzugefügt haben. Beim Merge die Zahl dort neu zählen (die Zahlen 34/33 ebenso).
+
+Task summary (draft for the user):
+- Die Seite Gruppen ist neu: Tag wählen (heute), Spieler antippen, Tag oder Woche zufällig, „Wie Montag“, Rückgängig. Ein Spieler steht je Tag in höchstens einer Gruppe.
+- Verletzte bleiben beim Zufall, wo sie sind; wer keine Position hat, wird mitverteilt.
+- Ändert ein zweiter Trainer gleichzeitig, steht ein Satz, und nichts wird still überschrieben. Jede Ablehnung hat einen Satz.
+- Weg ist die Wochenübersicht je Spieler (so entschieden); statt der Rückfrage beim Löschen gibt es Rückgängig.
+- Live zeigt das Brett immer, an einem Tag ohne Gruppe „Heute kein Training“. Athleten lesen immer „Mannschaftstraining“; eine Absage lässt sich auch nach dem Löschen der Gruppe zurücknehmen.
+- Zum Durchklicken: Gruppen als Athletiktrainer auf iPad quer und Desktop; Live; Startseite als Athlet am Handy. Gerät: folgt. GitHub-Lauf: keiner (Kontingent bis Januar 2027).
+- Migration 0175 kommt in Schritt 4 direkt nach 0158 (Zählabfrage und Rückweg im Fahrplan). Bis dahin speichert die neue Seite nicht, sie sagt es.
+
+Questions raised:
+- `docs/grosses-update.md` nennt oben „Seit v2.0.0 sind 33 Migrationen“ und „Die 32 kommen …“: schon vor diesem Durchgang zwei verschiedene Zahlen, die Zählung deckt auch nicht 0173/0174/0176. Ich habe beide um 1 erhöht; ob die Bezugsmenge stimmt, entscheidet der Lead beim Zusammenführen.
+- Der Plan („Sequencing“) sagt „Migration vor dem Code“, der Fahrplan von storage setzt 0175 in Schritt 4 nach dem Code. Ich habe dem Fahrplan geschrieben, was storage gemessen hat. Der Widerspruch liegt im Plan; der Fahrplan nennt ihn offen („zwischen Schritt 3 und hier speichert die Seite nicht“).
+- Die Verdrahtung der Seite (Halten beim Verlassen, `leereRest` angeschlossen) hat keinen Test; im Fehlerarchiv als offen genannt. Vorschlag: Befund in Beads, falls nicht schon vorhanden.
+
+Blocked tool calls: Zwei `cd`-Wechsel in andere Verzeichnisse blieben zwischen Aufrufen bestehen; ich habe danach mit absoluten Pfaden und `cd` zurück gearbeitet. Sonst keine. Die Python-Skripte für Einfügungen liefen ohne Rückfrage.
