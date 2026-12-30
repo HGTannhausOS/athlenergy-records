@@ -39,5 +39,21 @@ Start 30.12.2026, 21:05, Abschluss 30.12.2026, 22:47 (Ziel war 31.12.2026, 01:00
 | ath-8hvr | Monitoring-Leiste sagt „nicht lesbar“ statt „kein Verfahren aktiv“ | fertig |
 | ath-jplk | Mannschaftsseite am Handy nicht mehr seitlich verschiebbar | fertig |
 
-## Sprint 4: Neue Seiten, und großes Update vorbereiten (`sprint-4`), in Planung
-Start erst nach HGs Freigabe. ath-pz7.5 Planungs-Hub (es zählt nur der Block der Mannschaft, HG 30.12.), ath-pz7.11 Übungen, ath-pz7.9 Vorlagen, ath-pz7.8 Blockansicht, ath-pz7.10 Einzelpläne, ath-257h ACWR über alle Mannschaften (Entwurf nötig), ath-xudz und ath-othp Fahrplan. Vorschlag des Leads: dazu die Klasse-a-Befunde aus Sprint 2 und 3: ath-1cxe übrige Lesefehler, ath-rvze und ath-hsda Lesefehler bei Plan und Reha, ath-aq21 falscher Wochentag, ath-u1r2 ACWR-Knopf am Handy. Vor dem Update: GitHub-Tests (ath-ruq), Test auf echtem iPad (ath-pz7.22).
+## Sprint 4: Neue Planung (`sprint-4`), in Planung
+Umfang von HG gewählt am 30.12.2026 („Alle 5 Seiten“, „Alle 7“ Fehler). Start mit der Freigabe der ersten Pläne; Gate A und Gate B je Aufgabe.
+
+| Welle | Aufgabe | Inhalt | Stand |
+|---|---|---|---|
+| 1 | ath-srtz | Kopieren behält Warm-up, Haltezeit, Winkel, Gruppen und Alternativen; vor den Vorlagen, dieselben Dateien | Plan offen |
+| 1 | ath-pz7.11 | Seite Übungen | Plan offen |
+| 1 | ath-pz7.5 | Planungs-Hub (es zählt nur der Block der Mannschaft) | Plan offen |
+| 1 | ath-aq21, ath-u1r2, ath-rvze, ath-hsda, ath-1cxe | Wochentag, ACWR-Knopf am Handy, Lesefehler (ath-1cxe hier ohne Vorlagen, Plan-Editor und Blockansicht, die lösen die neuen Seiten) | Plan offen |
+| 2 | ath-pz7.9, ath-f8ie | Vorlagen mit Tageseditor; lange Pläne vollständig lesen | Plan offen |
+| 3 | ath-pz7.8 | Blockansicht, braucht ath-pz7.9 | Plan offen |
+| 3 | ath-pz7.10 | Einzelpläne, braucht ath-pz7.9 (Plan-Teil von ath-f8ie) | Plan offen |
+
+## Sprint 5, Vormerkung
+ath-257h ACWR über alle Mannschaften (Entwurf nötig).
+
+## Vor dem großen Update, Vormerkung
+Fahrplan ath-xudz und ath-othp (erst wenn alle Migrationen feststehen), GitHub-Tests (ath-ruq), echtes iPad und iPhone (ath-pz7.22).
