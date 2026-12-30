@@ -913,3 +913,6 @@ Blocked tool calls: none (Grep-Tool nicht vorhanden, mit `grep` per Bash ersetzt
 - `next build` an 25c3030: Exit 0; danach nur Dokumentation geändert (decd7b2).
 - `entwicklung` dbba1cd ist eingemischt; der Merge ergibt genau den geprüften Baum (cc0a393).
 - Kein GitHub-Lauf (Kontingent, ath-ruq). Nur Chromium, kein echtes iPad mit Safari.
+
+### Gate B
+HG 30.12.2026: „Ja“ zu „Zeichen (ath-pz7.7) nach `entwicklung` übernehmen und hochladen“. Merge 63ee8ab (Baum cc0a393, gleich dem geprüften), auf GitHub bestätigt.

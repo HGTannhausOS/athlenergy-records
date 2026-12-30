@@ -20,7 +20,8 @@ Plan: hg/implementation_plan/ath-pz7.12.md — Gruppen-Seite nach dem abgenommen
 - critical: Diff, Runde 2, 99241da..4720d33 · dispatch ctx_bd3e4708aeae · worktree ath-pz7-12-diff-r1 → **pass**, 6× h → kleiner Durchgang frontend 6 nach dem Gerätetest. Bericht: evidence/ath-pz7.12/critical-diff-2.md
 - docs: Durchgang 1 (parallel zu Runde 2) · dispatch ctx_4b897723b380 · worktree ath-pz7-12-gruppen → fertig (a4db94e)
 - device: Runde 1, an a4db94e, Port 3112 · dispatch ctx_b8e4810eeacd · worktree ath-pz7-12-gruppen → 16 von 17 wie erwartet, 14b **mismatch** (Lead, siehe unten); Daten zurückgesetzt (Mats Busch ohne Position, danach zurück)
-- backend: Durchgang 5, Art des Endes von `leereRest`, Kommentare · dispatch ctx_de69c54e6a8d · worktree ath-pz7-12-gruppen → läuft
+- backend: Durchgang 5, Art des Endes von `leereRest`, Kommentare · dispatch ctx_de69c54e6a8d · worktree ath-pz7-12-gruppen → fertig, vom Lead am Diff geprüft
+- frontend: Durchgang 6, fünf h-Befunde und die Rückfrage beim Neuladen nach „Zurück“ · dispatch ctx_bfce23436502 · worktree ath-pz7-12-gruppen → läuft
 
 ### Cross-agent adjustments
 - Gate A am 30.12.2026 durch HG (Dialog); Antworten stehen im Plan. Die überarbeitete Fassung wurde nicht erneut geprüft.
@@ -1133,3 +1134,44 @@ Leftovers: the dev server (bdvqaq593) stopped; my three tabs closed; my two brow
 - **14b:** Nachgestellt (Chromium, 1180×820, U21 Mittwoch, vier Tipps, sofort „Zurück“, danach Datenbank gelesen): 7 von 7 Läufen speichern alle vier (Verzögerung je Aufruf 1,5 s zweimal, 0,3 s zweimal, keine dreimal). Lädt man nach „Zurück“ neu, solange noch gespeichert wird (nach 3,5 s bei 1,5 s je Aufruf), sind 2 von 4 gespeichert, ohne Rückfrage. Das erklärt den Befund wahrscheinlich; der Ablauf des Durchgangs selbst ist nicht belegt. Klasse a, im Diff → frontend 6, Punkt 6.
 - **15:** Die Mittwochsgruppe der 1. Mannschaft war in der Datenbank gelöscht. Der abgelegte Baum zeigt Bretter mit 14 und 16 Eingeteilten, die 1. Mannschaft hat 22: also andere Mannschaften. Das Live-Brett ohne Gruppe ist damit **nicht gesehen** → Gerät Runde 2.
 - **17:** `pruefe.mjs` zeigt für die Rolle trainer 58 bis 65 kleine Tippflächen/Überlappungen auf der Zielseite einer Umleitung, nicht auf der Gruppenseite.
+
+## Backend report — ath-pz7.12 (Durchgang 5, critical-diff-2 Befunde 1 und 2, lib-Teil)
+
+Did:
+- `src/lib/gruppen/warteschlange.ts`:
+  - Neuer exportierter Typ `LeerenEnde`. `leereRest` gibt jetzt `{ gesendet, fehler, ende }` zurück. Das Feld kommt nur dazu, `gesendet` und `fehler` sind unverändert.
+    - `{ art: "fertig" }`: Nichts stand aus, oder alles ist wie gewollt gespeichert. Genau dann ist `fehler` null.
+    - `{ art: "nicht_gespeichert" }`: Konflikt oder abgelehnt. Sicher nicht alles gespeichert.
+    - `{ art: "unbekannt" }`: Wurf, Antwort ohne Form, „unbekannt“ vom Server, unterwegs ohne verfügbare Antwort, kaputter Zustand.
+    - `{ art: "abweichend", nichtGesendet: n }`: Regel 5. Gespeichert, aber der Stand weicht ab.
+  - Die Art kommt aus `endeVon(ergebnis, rest)`, also aus dem Ergebnis, das `beantwortet` übergeben wurde, als `neuLesen` gesetzt wurde. Ob der Rest verfällt, entscheidet weiter allein `beantwortet`. „gespeichert“ mit Verfallen heißt Regel 5, ohne zweiten Vergleich mit `gleicherStand`. Der Pfad „unterwegs ohne Antwort“ läuft über denselben Helfer mit `UNBEKANNT`.
+  - Ein früheres unbekanntes Schreiben macht das ganze Ende unbekannt. Das gilt durch den Aufbau: Ein unbekanntes Schreiben beendet das Leeren selbst (Regel 3), danach kommt kein Ergebnis mehr, das die Art überschreiben könnte. So steht es im Kommentar der Funktion.
+  - Kommentar zu `losWoche` und im Kopf: Das Beispiel lautet jetzt `setzeZ((cur) => losWoche(…))`. Der Kommentar sagt, dass `setzeZ` die Funktion genau einmal auf `zRef` ruft. Der Samen hält sie rein, er ist kein Schutz gegen einen Doppelaufruf.
+- `src/lib/gruppen/regeln.ts`: nur der Kommentar zu `gesaeterZufall` geändert, im selben Sinn.
+- `scripts/test-gruppen-schreiben.mjs`, Teil F:
+  - Alle `leereRest`-Erwartungen enthalten jetzt `ende`.
+  - (c) prüft je Fall die Art; „fremder Stand beim zweiten von vier“ erwartet `ABW(2)`.
+  - Neu (f): abweichend am letzten Schreiben (`ABW(0)`), laufendes abweichend (`ABW(3)`, kein Aufruf), laufendes abgelehnt (`nicht_gespeichert`).
+  - Teil G: 9 neue Gegenproben, je Art mindestens eine.
+    - fertig: Ein alter `neuLesen` gilt als unbekannt.
+    - nicht_gespeichert: Konflikt und abgelehnt gelten als unbekannt; abgelehnt wird nicht erkannt.
+    - unbekannt: gilt als nicht gespeichert, im Helfer und im catch; ohne verfügbare Antwort wird die Art nicht von `UNBEKANNT` genommen.
+    - abweichend: gilt als nicht gespeichert; `nichtGesendet` wird nach dem Verfallen gezählt (immer 0); `nichtGesendet` zählt das beantwortete Schreiben mit.
+  - Fünf vorhandene Gegenproben auf den neuen Quelltext umgestellt: alle auf einmal gesendet, laufendes nicht abgewartet, Satz nicht weitergegeben, alter Satz als Fehler, wirft an kaputtem Zustand. Ihre Pflicht-Rot-Listen sind unverändert.
+
+Why:
+- Regel 5 und die Schreiben dahinter: `nichtGesendet` steht nur an `abweichend`. Bei 0 kann die Seite schlicht „gespeichert, der Stand weicht ab“ sagen. Bei > 0 kann sie zusätzlich und wahrheitsgemäß sagen, dass n weitere Änderungen nicht gesendet wurden. Bei `nicht_gespeichert` braucht es keine Zahl, „nicht alles gespeichert“ stimmt immer.
+- Für frontend: Auch bei `unbekannt` mit Schreiben dahinter ist sicher nicht alles gespeichert, denn die dahinter gingen nicht hinaus. Der Auftrag wollte dafür nur „unbekannt“. Die Seite sollte dort also nicht „nicht alles gespeichert“ behaupten, sondern „nicht sicher, ob alles gespeichert wurde“. Das ist wahr, auch wenn es weniger sagt. Soll die Seite genauer werden, ließe sich `nichtGesendet` auch an `unbekannt` hängen (im catch nicht bestimmbar). Nicht gebaut.
+- `GruppenSeite.tsx` liest nur `r.fehler`. Dass `tsc` grün bleibt, zeigt `check.mjs gruppen`.
+
+Evidence:
+- `node scripts/check.mjs gruppen`: `GRUEN – tsc und 2 Testskripte (27.0 s)`.
+- `node scripts/test-gruppen-schreiben.mjs` einzeln: `OK – 356 Pruefungen gruen (51 Gegenproben rot wie erwartet)`. Das Skript prüft jede Gegenprobe gegen ihre Liste der Prüfungen, die rot werden müssen. Die neuen (f)-Prüfungen stehen in diesen Listen, laufen also nachweislich.
+- `node scripts/check.mjs belege`: `GRUEN – tsc und 1 Testskripte (1.9 s)`.
+- `git status`: nur die drei eigenen Dateien geändert, nichts unter `src/components/**`.
+- Nicht gelaufen: `next build`, Gerät, Datenbank (laut Auftrag).
+- Leser und Aufrufer von `leereRest`: einzig `src/components/groups/GruppenSeite.tsx:217` (dazu der Import in Z. 27). frontend muss `r.ende` in `leerenEnde` noch verdrahten (Befund 1, Teil der Seite).
+
+Questions raised: none
+Blockers: none
+Blocked tool calls: none
