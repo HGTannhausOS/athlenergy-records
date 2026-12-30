@@ -53,5 +53,19 @@ Validierung, HRV: Ausfälle ohne Messung in den 7 Tagen davor fallen aus dem Nen
 - [ ] Der Beleg einer widerrufenen Einwilligung nennt den Widerruf.
 - [ ] Die Mannschaftsseite lässt sich bei 393 px nicht seitlich verschieben.
 
+## Festlegungen nach critical Plan-Runde 1 (gehen den Abschnitten oben vor)
+1. **zwpc, Form:** `darfTeam`, `darfAthlet`, `darfAthleten` bleiben `Promise<boolean>`, wahr nur nach einem gelesenen Ja. Den Grund liefern neue Funktionen `pruefe…Zugang(): Promise<{ok:true}|{ok:false; message}>`, nur in der Form `const z = await pruefe…(…); if (!z.ok) return …`. Ein Testskript wird rot, sobald ein Aufruf anders dasteht; Gegenprobe `if (!(await pruefeTeamZugang(me, t)))`. Wer über die eigene `team_id` passt, behält sein Ja auch bei Lesefehler von `staff_teams`. Gelesen wird mit dem Admin-Client.
+2. **zwpc, Aufrufer:** 22 in 14 Dateien (Liste im Review). Schreibende Wege: `ZUGANG_LESEFEHLER`; lesende bekommen einen Satz ohne „Nicht gespeichert“. Quelltext-Anker und Attrappen der genannten Tests anpassen, keine Gegenprobe streichen.
+3. **x0i9:** reine Funktion in `lib/vbgConsent` für den **beendenden** Widerruf: eigene Zeile `revoked` → deren Zeitpunkt, sonst der früheste Widerruf nach `created_at` dieser Zeile; Datum nur, wenn lesbar. Gilt für Widerruf durch Familie und Verein und für Links von vor dem Widerruf. Sätze aus `WIDERRUFEN_ERTEILT` und `WIDERRUFEN_LINK`; nie „noch nicht vollständig“, kein Link; `revoked_note`/`revoked_by` nie in die Datei. Alle sieben Zustände aus dem Review als Testfälle.
+4. **x0i9, Lesen:** `widerrufeLesen` wandert in ein Modul **ohne** `"use server"` (ein Export dort wäre ein öffentlicher Endpunkt). `getActiveConsentText` meldet Lesefehler, zweiter Aufrufer `einwilligung/[token]/page.tsx` geht mit. Nie ein anderer Wortlaut als der zugestimmte: Text, Name oder Widerruf nicht lesbar → 503.
+5. **8hvr:** `null` nur, wenn Schalter oder Tracker-Schalter nicht lesbar sind, nicht wegen `acwr_model`; Name aus derselben Zeile, eine Runde. `MonitoringNav`: `null` → `loadFailed`, und solange das gilt, kein „aus“ an den Reitern; der `catch`-Zweig ebenso. In `ErfassenKopf` und auf der Mannschaftsseite kein stilles `?.`.
+6. **50zw:** `nodata` nur, wenn kein Tag im Rückblick eine Messung hat. Die HRV-Abfrage blättert wie Wellness (`selectInBetween`); Lesefehler heißt „unbekannt“ wie bei ACWR. Nenner 0 → „–“. Modulkopf: Rückschau der Validierung, nicht `hrvStatus`, Abweichung B-15 offen.
+
+Sichtbare Zahlen, ergänzt: Auch „Mindestens ein Marker vorab auffällig x/y“ verliert Ausfälle ohne Datenbasis. Bei Mannschaften mit mehr als 1 000 HRV-Zeilen im Fenster waren die Zahlen bisher abgeschnitten; dort können sie sich in beide Richtungen ändern.
+
+Reihenfolge: zwei backend-Durchgänge gleichzeitig (A: zwpc; B: x0i9, 8hvr, 50zw), dann frontend.
+
 ## Gate A decisions
 HG 30.12.2026 (Dialog): Sprint 3 mit diesen Fehlern; „Ja, bis 01:00“ zu Bau und Übernahme nach geprüftem Plan ohne weitere Rückfrage.
+
+critical Plan-Runde 1 (30.12.2026): concerns, 6 a, 1 b, 2 h, alle übernommen.

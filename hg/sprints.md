@@ -28,14 +28,14 @@ Start 30.12.2026, Abschluss 30.12.2026, 20:55. 11 von 11 Aufgaben fertig, alle i
 ## Sprint 3: Athleten-Startseite und Fehler (`sprint-3`), läuft
 Start 30.12.2026, 21:05, **Ziel: fertig bis 31.12.2026, 01:00**. Umfang von HG gewählt („1 Seite + 6 Fehler“).
 
-| Aufgabe | Inhalt | Stand 30.12., 21:05 |
+| Aufgabe | Inhalt | Stand 30.12., 21:19 |
 |---|---|---|
-| ath-pz7.6, ath-1aam | Neue Athleten-Startseite; Wellness und HRV verschwinden nicht mehr bei Lesefehler | Plan |
-| ath-50zw | Validierung: HRV ohne Messung heißt „keine Daten“ | Plan |
-| ath-x0i9 | VBG-Beleg nennt den Widerruf durch den Verein | Plan |
-| ath-zwpc | Lesefehler heißt nicht mehr „fremde Mannschaft“ | Plan |
-| ath-8hvr | Monitoring-Leiste sagt „nicht lesbar“ statt „kein Verfahren aktiv“ | Plan |
-| ath-jplk | Mannschaftsseite am Handy nicht mehr seitlich verschiebbar | Plan |
+| ath-pz7.6, ath-1aam | Neue Athleten-Startseite; Wellness und HRV verschwinden nicht mehr bei Lesefehler | im Bau |
+| ath-50zw | Validierung: HRV ohne Messung heißt „keine Daten“ | im Bau |
+| ath-x0i9 | VBG-Beleg nennt den Widerruf durch den Verein | im Bau |
+| ath-zwpc | Lesefehler heißt nicht mehr „fremde Mannschaft“ | im Bau |
+| ath-8hvr | Monitoring-Leiste sagt „nicht lesbar“ statt „kein Verfahren aktiv“ | im Bau |
+| ath-jplk | Mannschaftsseite am Handy nicht mehr seitlich verschiebbar | Plan geprüft, folgt nach den Regeln |
 
 ## Sprint 4: Neue Seiten, und großes Update vorbereiten (`sprint-4`), in Planung
 Start erst nach HGs Freigabe. ath-pz7.5 Planungs-Hub (es zählt nur der Block der Mannschaft, HG 30.12.), ath-pz7.11 Übungen, ath-pz7.9 Vorlagen, ath-pz7.8 Blockansicht, ath-pz7.10 Einzelpläne, ath-257h ACWR über alle Mannschaften (Entwurf nötig), ath-xudz und ath-othp Fahrplan. Vorschlag des Leads: dazu ath-1cxe übrige Lesefehler. Vor dem Update: GitHub-Tests (ath-ruq), Test auf echtem iPad (ath-pz7.22).
