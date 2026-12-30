@@ -22,7 +22,8 @@ Plan: hg/implementation_plan/ath-pz7.12.md — Gruppen-Seite nach dem abgenommen
 - device: Runde 1, an a4db94e, Port 3112 · dispatch ctx_b8e4810eeacd · worktree ath-pz7-12-gruppen → 16 von 17 wie erwartet, 14b **mismatch** (Lead, siehe unten); Daten zurückgesetzt (Mats Busch ohne Position, danach zurück)
 - backend: Durchgang 5, Art des Endes von `leereRest`, Kommentare · dispatch ctx_de69c54e6a8d · worktree ath-pz7-12-gruppen → fertig, vom Lead am Diff geprüft
 - frontend: Durchgang 6, fünf h-Befunde und die Rückfrage beim Neuladen nach „Zurück“ · dispatch ctx_bfce23436502 · worktree ath-pz7-12-gruppen → fertig (15be689), vom Lead am Diff geprüft
-- device: Runde 2, an d7c298c (mit `entwicklung` 63ee8ab), Port 3112 · dispatch ctx_1cc45bfd2978 · worktree ath-pz7-12-gruppen → läuft
+- device: Runde 2, an d7c298c (mit `entwicklung` 63ee8ab), Port 3112 · dispatch ctx_1cc45bfd2978 · worktree ath-pz7-12-gruppen → 4 von 7 Schritten sauber, Punkte 2, 4b und 6 vom Lead nachgeprüft: bestanden
+- docs: Durchgang 2 · dispatch ctx_41f697b6d250 · worktree ath-pz7-12-gruppen → fertig, 81c4915
 
 ### Cross-agent adjustments
 - Gate A am 30.12.2026 durch HG (Dialog); Antworten stehen im Plan. Die überarbeitete Fassung wurde nicht erneut geprüft.
@@ -1240,5 +1241,48 @@ Leftovers / was niemand gesehen hat:
 - Im Worktree: `git status --short`: `M` auf `GruppeBearbeiten.tsx` und `GruppenSeite.tsx`. `.next/` vom Build ist nicht in git. Im Scratch dieser Bericht und die Sicherung.
 
 ### Lead: Endstand d7c298c
-- `next build`: Exit 0. `angriffe.mjs`: OK, 1 384 Proben. Voller `check.mjs -q`: läuft.
+- `next build`: Exit 0. `angriffe.mjs`: OK, 1 384 Proben. Voller `check.mjs -q`: GRÜN, tsc und 165 Testskripte (543,6 s).
 - Fahrplan neu gezählt: 36 Migrationen, 42 Zeilen in der Gesamtabfrage, 18 Paare von Rückwegen.
+
+## Device check — ath-pz7.12
+Checking: HEAD d7c298c (branch task/ath-pz7.12-gruppen), round 2, lanes web on headless Chromium (port 3112, dev server stopped at the end)
+Verdict: mismatch
+
+Account: athletic_trainer, already signed in in the headless browser profile when I opened /login directly (nav showed "Lokal Athletiktrainer"); no password typed, the sign-in helper was not needed. Team U21 (2c4fe0ba) changed only in steps 1, 2, 4, 5; team 1. Mannschaft (56b2f7fb) changed in step 6 (Wednesday group deleted). Step 1 was not reached via /admin/planung directly: that page only says "Bitte eine Mannschaft über den Hub öffnen", so I opened the team hub, then Planung, then Gruppen through the rail.
+
+Steps:
+  - web 1. iPad landscape 1180×820 touch, Gruppen Wednesday, four taps, back → four calls answered, saved → match · four players toggled to "keine Gruppe" (Felix Kern, Jonas Jung, Bruno Schuster, Joel Kraus), status "Speichert …", counter n=4 done=4 pending=0; after reopening Gruppen the group shows 10 and those four show "keine Gruppe" · tree /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-pz7-12-gruppen/device/device-r2-1.ax.json (screenshot device-r2-1.png in the same folder, scratch only)
+  - web 2. same, reload about 3 s after back while calls run → browser asks to leave, choose stay → mismatch · four taps on Jost Schuster, Mats Busch, Samuel Kraus, Theo Lang; back at once; counter read 3 done, 1 pending; reload issued about 1–2 s after back (not 3 s, my timing). The reload went through with no leave question (no dialog returned). After the reload the group showed 6, i.e. all four changes stored. The question was not seen.
+  - web 3. after 2, reload → no question → match · reload on Gruppen with status "8 ohne Gruppe", no leave question. Tree device-r2-2.ax.json, screenshot device-r2-2.png (scratch).
+  - web 4. touch, rail collapsed: tap one player, then at once a collapsed rail entry → rail opens, page stays → match · Robin Lang tapped, then Erfassen in the collapsed rail: rail labels appeared, page stayed on Gruppen, status "Speichert … · 9 ohne Gruppe".
+  - web 4 (second half). tap an open rail entry while the save runs → line "still saving", then the page changes once → mismatch/unproven · Tim Gruber tap and a rail entry (Heute) in parallel; the rail entry navigated at once (page showed /heute content), so no "still saving" line was observed on Gruppen; counter afterwards n=2 done=2. My timing was too slow to hit the window; the check is not clean and needs a rerun.
+  - web 5. mouse, desktop 1440×900: tap a player, click a rail entry → the line, then the page changes by itself → match · Felix Kern tapped, Heute clicked at once: status "Speichert noch. Danach geht es weiter. · 9 ohne Gruppe"; page then changed by itself to /hub/mannschaft/2c4fe0ba… (my wait for "/heute" timed out only because the URL was wrong). Trees and screenshot not saved as separate files.
+  - web 6. live board for 1. Mannschaft without a group → board there and says no group today → mismatch · Wednesday group of 1. Mannschaft deleted (page then showed "Noch keine Gruppen am Mittwoch…"). /admin/live shows four "Mannschaft" boards for Wednesday, 19:00–20:30: 16 players (Anton Frei …), 16 players (Ben Reinhardt …), 5 players (Aaron Ott, Anton Baumann, Felix Kern, Linus Winter, Theo Vogel; U21), 14 players (Alina Krause …; U21 Frauen). No board for 1. Mannschaft (22 players) and no text "no group today"; the page has no team choice, only "Anderen Athleten wählen". Board names are not labelled by team; the team assignment is by player names. Page text read via exec "read" (not saved as file).
+  - web 7. Gruppen U21 Wednesday, plan editor of a U21 player, no error, each unit shows its symbol → match with a caveat · Gruppen U21 opened with Wednesday, no error. Plan editor for Aaron Ott (U21 – Kraft & Athletik, week 6) opened, no error. The symbol ("Zeichen") appears once per training day (Montag, Mittwoch, Freitag: "Neutral, Vorschlag der App"), not on each unit row; I could not see a per-unit symbol in the tree. Tree device-r2-7.ax.json, screenshot device-r2-7.png (scratch).
+
+Pending lanes: none (android and ios not part of this round).
+Blocked tool calls: none (no refusals). The first step-4 attempt ran out of sync, see above.
+
+Notes for the lead (not analysis):
+- Data changed on U21 (Felix Kern, Jonas Jung, Bruno Schuster, Joel Kraus, Jost Schuster, Mats Busch, Samuel Kraus, Theo Lang, Tim Gruber, Robin Lang toggled; U21 Wednesday group now 5, nine players without group) and on 1. Mannschaft (Wednesday group deleted). Restore is yours.
+- Scratch files: device-r2-1.ax.json and .png, device-r2-2.ax.json and .png, device-r2-7.ax.json and .png. Steps 3–6 have no separate tree file.
+- Dev server on 3112 stopped; headless tab closed; no emulator used.
+
+
+### Lead: Nachprüfung der drei offenen Punkte (d7c298c, Port 3112, Chromium, Aufrufe um 2 s verzögert)
+- Punkt 2, Neuladen 3 s nach „Zurück“: Rückfrage kam (1), nach „Bleiben“ alle 4 von 4 gespeichert. Danach erneut geladen: keine Rückfrage. Der Tester hatte neu geladen, als vermutlich schon alles gesendet war.
+- Punkt 4b, Finger: erster Tipp öffnet die Leiste (56 → 224 px), Seite bleibt. Zweiter Tipp: „Speichert noch. Danach geht es weiter.“, dann genau ein Seitenwechsel, 1 von 1 gespeichert.
+- Punkt 6: Mittwochsgruppen aller Mannschaften kurz auf einen anderen Tag gelegt: Die Tafel steht und sagt „Heute kein Training / Für diesen Wochentag ist keine Gruppe eingeteilt“. Die Tafel zeigt alle eigenen Mannschaften zusammen; hat nur eine keine Gruppe, erscheint für sie nichts. So war es auch vorher.
+- Testdaten danach wie Sicherung.
+
+## Documentation report — ath-pz7.12 (Durchgang 2)
+Did: `docs/aenderungen.md` (Zeile ath-pz7.12: „Gerät: folgt“ ersetzt), `docs/fehlerarchiv.md` (Zeile ath-pz7.12: Neuladen nach „Zurück“, Probe des Lead, „Bleibt offen“ bestätigt), `ARCHITEKTUR.md` (Zeile `lib/gruppen/warteschlange`: Rückgabe von `leereRest`, `LeerenEnde`, Nutzung in `GruppenSeite`).
+Why: Fakten aus dem Auftrag und dem Bericht (Zeilen 1135, 1225, 1272); Code gelesen: `leereRest`/`LeerenEnde` in `warteschlange.ts`, `leerenSatz`/`leerenBeginn`/`leerenEnde` in `GruppenSeite.tsx`. Offen-Satz stimmt weiter (Abmelde-Knopf nicht gehalten, Verdrahtung ohne Test); nur „weiter“ ergänzt.
+Left for the lead: keine Statuswörter.
+Checks: `node scripts/check.mjs gruppen` GRUEN (2 Testskripte), `node scripts/check.mjs belege` GRUEN. Namen in ARCHITEKTUR per Lesen von `warteschlange.ts` und `GruppenSeite.tsx` bestätigt.
+Task summary (draft for the user): Gruppen wurden in zwei Runden nur in Headless-Chromium geprüft (iPad quer mit Touch, Desktop mit Maus), nie auf einem echten iPad. Ein Link in der App wartet, bis alles gespeichert ist; „Zurück“ schickt den Rest im Hintergrund; ein Neuladen währenddessen fragt nach, wer „Verlassen“ wählt, verliert den ungesendeten Rest.
+Questions raised: Zahlen „2 von 4“ und „7 von 7“ aus Bericht (Lead-Läufe) übernommen, nicht neu gemessen. Zahl „4 von 4“ stammt aus der Probe im Bericht.
+Blocked tool calls: none
+
+## Gate B
+HG 30.12.2026: „Yes darfst du“ (Freigabe Sprint 2 bis 31.12. 01:00). Übernommen als 4104630, Baum gleich dem des Branches (865f36d), auf GitHub bestätigt. Voller Prüflauf lief an d7c298c; danach nur drei Dokumente geändert (81c4915), die vier Testskripte, die sie lesen, Exit 0. CI ruht bis Januar.

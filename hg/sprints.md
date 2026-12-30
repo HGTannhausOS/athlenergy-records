@@ -19,7 +19,7 @@ Start 30.12.2026, **Ziel: fertig bis 31.12.2026, 01:00** (HG 30.12., 18:31: „e
 | ath-z8i | VBG-Einwilligung: Alter am Tag der Unterschrift | fertig |
 | ath-t4kx | Konto deaktivieren sperrt sicher | fertig |
 | ath-pz7.7 | Zeichen je Einheit | fertig |
-| ath-pz7.12 | Seite Gruppen | letzte Prüfungen |
+| ath-pz7.12 | Seite Gruppen | fertig |
 | ath-b1qr, ath-1648, ath-8vw2 | Ladefehler sehen nicht mehr leer aus | Plan frei, Bau nach den Gruppen |
 | ath-r3nh | Vorlage auf neu angelegten Tag | Plan folgt |
 | ath-xmzl | Validierung: Tabelle am Handy | Plan folgt |
