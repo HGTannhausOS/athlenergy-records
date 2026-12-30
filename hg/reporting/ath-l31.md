@@ -34,6 +34,12 @@ concerns, 5 h, kein a. Befund 1 → backend 2; Befunde 2 bis 4 → storage 2; Be
 ### Review, Stand Diff r2 (703b5f6)
 concerns, 4 h, kein a. Die Korrekturen aus Runde 1 treffen ihre Fälle. Die Reste sind Hygiene und gehen in die Mängelliste, statt eine weitere Runde auszulösen: ath-cxum (Test der Seite, Mutanten N1 und N2), ath-fhxu (Wache in test-migrations, V2, V3, V5, V10).
 
+### Gate B und Merge
+- HG 30.12.2026, Antwort auf die Frage nach Merge, Push und Aufräumen beider Aufgaben: „Ja und schneller“.
+- `8c53e10` auf `entwicklung`. Konflikte nur in Doku; je Datei so viele Zeilen mehr und weniger wie im Zweig. In `gesundheitsdaten.md` hat der Lead beide Fassungen zu einem Absatz verbunden.
+- Beide Merges zusammen geprüft an `8a8d01a`: tsc und 150 von 150 Testskripten grün (vier nebeneinander, 261,4 s), `next build` exit 0. Nur mit der jeweils anderen Aufgabe zusammen getestet, nicht einzeln. Danach gepusht und mit `git ls-remote` geprüft.
+- Ersatz für CI an dec06ec: `check.mjs` 147 grün (514,6 s), `next build` exit 0.
+
 ### critical 2 (Plan)
 
 ## Critical review — ath-l31

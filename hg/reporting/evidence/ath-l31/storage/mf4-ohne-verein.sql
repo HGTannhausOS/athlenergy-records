@@ -1,0 +1,1 @@
+create or replace function public.konto_gesperrt(p_konto uuid) returns boolean language sql stable set search_path = public as $$ select coalesce((select p.active is false or public.zugang_abgelaufen(p.role::text, p.access_until, t.access_until, null, now()) from public.profiles p left join public.teams t on t.id = p.team_id where p.id = p_konto), false) $$;

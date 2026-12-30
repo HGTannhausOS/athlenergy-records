@@ -1,0 +1,80 @@
+  Gegenprobe „R1 Formular am Bauteil vorbei“ rot wie gewollt: R1 src/components/Umgehung.tsx: schickt /auth/signout am Bauteil vorbei
+  Gegenprobe „R1 fetch am Bauteil vorbei“ rot wie gewollt: R1 src/app/umgehung/page.tsx: schickt /auth/signout am Bauteil vorbei
+  Gegenprobe „R1 signOut im Client“ rot wie gewollt: R1 src/components/Umgehung2.tsx: ruft auth.signOut( am Bauteil vorbei
+  Gegenprobe „R1 signOut ueber mehrere Zeilen“ rot wie gewollt: R1 src/components/Umgehung2b.tsx: ruft auth.signOut( am Bauteil vorbei
+  Gegenprobe „R1 signOut aus auth herausgeloest“ rot wie gewollt: R1 src/components/Umgehung2c.tsx: ruft auth.signOut( am Bauteil vorbei
+  Gegenprobe „R1 Middleware schickt selbst an die Route“ rot wie gewollt: R1 src/lib/supabase/middleware.ts: schickt /auth/signout am Bauteil vorbei
+  Gegenprobe „R1 Middleware ruft auth.signOut(“ rot wie gewollt: R1 src/lib/supabase/middleware.ts: ruft auth.signOut( am Bauteil vorbei
+  Gegenprobe „R1 Umgehung hinter accept="image/*"“ rot wie gewollt: R1 src/components/Umgehung6.tsx: schickt /auth/signout am Bauteil vorbei
+  Gegenprobe „R5 setItem hinter accept="image/*"“ rot wie gewollt: R5 src/components/Umgehung7.tsx: setItem ausserhalb der erlaubten Stellen
+  Gegenprobe „R1 SideRail schreibt wieder ein eigenes Formular“ rot wie gewollt: R1 src/components/SideRail.tsx: schickt /auth/signout am Bauteil vorbei
+  Gegenprobe „R2 Seite „Kein Zugang“ ohne Bauteil“ rot wie gewollt: R2 src/app/expired/page.tsx: rendert das Bauteil nicht
+  Gegenprobe „R2 Einwilligung ohne Bauteil“ rot wie gewollt: R2 src/app/consent/page.tsx: rendert das Bauteil nicht
+  Gegenprobe „R3 Bauteil importiert den Ablauf statisch“ rot wie gewollt: R3 src/components/SignOutForm.tsx: importiert den Ablauf statisch (Bundle)
+  Gegenprobe „R3 submit trotz Entwurf (Bedingung umgedreht)“ rot wie gewollt: R3 src/components/SignOutForm.tsx: Ohne Entwurf auf dem Geraet geht das Formular bei einem fehlenden Chunk nicht nativ ab
+  Gegenprobe „R3 submit immer, ohne Blick auf die Entwuerfe“ rot wie gewollt: R3 src/components/SignOutForm.tsx: Ohne Entwurf auf dem Geraet geht das Formular bei einem fehlenden Chunk nicht nativ ab
+  Gegenprobe „R3 submit auch im Zweig MIT Entwurf“ rot wie gewollt: R3 src/components/SignOutForm.tsx: Mit Entwuerfen auf dem Geraet meldet ein fehlender Chunk doch ab (Umgehung der Frage)
+  Gegenprobe „R3 ein fehlender Chunk meldet mit Entwurf nichts“ rot wie gewollt: R3 src/components/SignOutForm.tsx: Mit Entwuerfen auf dem Geraet endet ein fehlender Chunk nicht mit dem Satz zum Neuladen
+  Gegenprobe „R3 submit auf e.currentTarget statt dem festgehaltenen Formular“ rot wie gewollt: R3 src/components/SignOutForm.tsx: .submit( kommt nicht genau einmal und nur auf dem festgehaltenen Formular vor
+  Gegenprobe „R3 zweites submit“ rot wie gewollt: R3 src/components/SignOutForm.tsx: .submit( kommt nicht genau einmal und nur auf dem festgehaltenen Formular vor
+  Gegenprobe „R3 Formular erst nach dem await festgehalten“ rot wie gewollt: R3 src/components/SignOutForm.tsx: Das Formular wird nicht vor dem ersten await festgehalten
+  Gegenprobe „R3 kein Knopf zum Neuladen“ rot wie gewollt: R3 src/components/SignOutForm.tsx: Der Satz zum fehlenden Teil oder der Knopf zum Neuladen fehlt
+  Gegenprobe „R3 gescheitertes Abmelden meldet den falschen Satz“ rot wie gewollt: R3 src/components/SignOutForm.tsx: Ein gescheitertes Abmelden meldet nicht „abmelden“
+  Gegenprobe „R3 Knopf waehrend des Abmeldens nicht gesperrt“ rot wie gewollt: R3 src/components/SignOutForm.tsx: Der Knopf ist waehrend des Abmeldens nicht gesperrt oder nicht als beschaeftigt gekennzeichnet
+  Gegenprobe „R3 Zweig „Teil fehlt“: beide Zeilen fehlen“ rot wie gewollt: R3 src/components/SignOutForm.tsx: Der Zweig „Teil fehlt“ gibt den Knopf nicht wieder frei (setLaeuft(false) und belegt.current = false)
+  Gegenprobe „R3 Zweig „Teil fehlt“: setLaeuft(false) fehlt“ rot wie gewollt: R3 src/components/SignOutForm.tsx: Der Zweig „Teil fehlt“ gibt den Knopf nicht wieder frei (setLaeuft(false) und belegt.current = false)
+  Gegenprobe „R3 Zweig „Teil fehlt“: belegt.current = false fehlt“ rot wie gewollt: R3 src/components/SignOutForm.tsx: Der Zweig „Teil fehlt“ gibt den Knopf nicht wieder frei (setLaeuft(false) und belegt.current = false)
+  Gegenprobe „R3 Zweig „Frage“: beide Zeilen fehlen“ rot wie gewollt: R3 src/components/SignOutForm.tsx: Der Zweig „Frage“ gibt den Knopf nicht wieder frei (setLaeuft(false) und belegt.current = false)
+  Gegenprobe „R3 Zweig „Frage“: setLaeuft(false) fehlt“ rot wie gewollt: R3 src/components/SignOutForm.tsx: Der Zweig „Frage“ gibt den Knopf nicht wieder frei (setLaeuft(false) und belegt.current = false)
+  Gegenprobe „R3 Zweig „Frage“: belegt.current = false fehlt“ rot wie gewollt: R3 src/components/SignOutForm.tsx: Der Zweig „Frage“ gibt den Knopf nicht wieder frei (setLaeuft(false) und belegt.current = false)
+  Gegenprobe „R3 Zweig „Abmelden gescheitert“: beide Zeilen fehlen“ rot wie gewollt: R3 src/components/SignOutForm.tsx: Der Zweig „Abmelden gescheitert“ gibt den Knopf nicht wieder frei (setLaeuft(false) und belegt.current = false)
+  Gegenprobe „R3 Zweig „Abmelden gescheitert“: setLaeuft(false) fehlt“ rot wie gewollt: R3 src/components/SignOutForm.tsx: Der Zweig „Abmelden gescheitert“ gibt den Knopf nicht wieder frei (setLaeuft(false) und belegt.current = false)
+  Gegenprobe „R3 Zweig „Abmelden gescheitert“: belegt.current = false fehlt“ rot wie gewollt: R3 src/components/SignOutForm.tsx: Der Zweig „Abmelden gescheitert“ gibt den Knopf nicht wieder frei (setLaeuft(false) und belegt.current = false)
+  Gegenprobe „R3 nativ: ohne Merker vor dem Abschicken“ rot wie gewollt: R3 src/components/SignOutForm.tsx: Der native Weg ruft nativAbmeldenVorbereiten() nicht VOR form.submit()
+  Gegenprobe „R3 nativ: Merker erst nach dem Abschicken“ rot wie gewollt: R3 src/components/SignOutForm.tsx: Der native Weg ruft nativAbmeldenVorbereiten() nicht VOR form.submit()
+  Gegenprobe „R3 nativ: Vorbereitung nicht aus ./speicher importiert“ rot wie gewollt: R3 src/components/SignOutForm.tsx: nativAbmeldenVorbereiten kommt nicht per statischem Import aus ./speicher
+  Gegenprobe „R3 Vorabfrage per dynamischem Import (haengt an einem Chunk)“ rot wie gewollt: R3 src/components/SignOutForm.tsx: src/components/entwuerfe/speicher.ts liegt nicht im statischen Importgraphen des Bauteils (die Vorabfrage haenge an einem Chunk)
+  Gegenprobe „R3 Vorabfrage ohne statischen Import aus ./speicher“ rot wie gewollt: R3 src/components/SignOutForm.tsx: liegenEntwuerfe kommt nicht per statischem Import aus ./speicher
+  Gegenprobe „R3 Frage nach dem Abmelden“ rot wie gewollt: R3 src/components/SignOutForm.tsx: Die Frage (ungespeicherteAnzahl) steht nicht VOR dem Abmelden
+  Gegenprobe „R3 Absenden wird nicht angehalten“ rot wie gewollt: R3 src/components/SignOutForm.tsx: haelt das Absenden nicht an
+  Gegenprobe „R3 Formular ohne JavaScript fehlt“ rot wie gewollt: R3 src/components/SignOutForm.tsx: Formular ohne JavaScript fehlt
+  Gegenprobe „R3 Bauteil zieht die Regel statisch“ rot wie gewollt: R3 src/components/SignOutForm.tsx: zieht die Regel statisch in das Bauteil
+  Gegenprobe „R4 GET meldet auch ab“ rot wie gewollt: R4 src/app/auth/signout/route.ts: weitere Methode als POST
+  Gegenprobe „R4 Route kennt Accept nicht“ rot wie gewollt: R4 src/app/auth/signout/route.ts: unterscheidet die Aufrufer nicht an Accept
+  Gegenprobe „R4 Fehlerstatus fuer den unbekannten Schluessel fehlt“ rot wie gewollt: R4 src/app/auth/signout/route.ts: meldet den unbekannten Anmelde-Schluessel nicht als Fehlerstatus
+  Gegenprobe „R4 eigene Namensregel statt lib/auth/geraetAbmelden“ rot wie gewollt: R4 src/app/auth/signout/route.ts: loescht die Anmelde-Cookies nicht nach der Regel aus lib/auth/geraetAbmelden (zweite Antwort auf „welche Cookies?“)
+  Gegenprobe „R4 Ausfall wird nicht als nurGeraet gemeldet“ rot wie gewollt: R4 src/app/auth/signout/route.ts: meldet den Ausfall des Anmeldedienstes nicht als nurGeraet
+  Gegenprobe „R4 kein Hinweis fuer das Formular“ rot wie gewollt: R4 src/app/auth/signout/route.ts: das Formular bekommt nach einem Ausfall keinen Hinweis
+  Gegenprobe „R4 signOut() ohne Frist“ rot wie gewollt: R4 src/app/auth/signout/route.ts: signOut() hat keine Frist
+  Gegenprobe „R5 setItem am Schreiber vorbei“ rot wie gewollt: R5 src/components/Umgehung3.tsx: setItem ausserhalb der erlaubten Stellen
+  Gegenprobe „R5 removeItem am Speicher vorbei“ rot wie gewollt: R5 src/components/Umgehung4.tsx: removeItem ausserhalb des Speichers
+  Gegenprobe „R5 zweiter Anfang atapp:draft:“ rot wie gewollt: R5 src/lib/Zweitschluessel.ts: der Anfang atapp:draft: steht ausserhalb von lib/training/entwuerfe
+  Gegenprobe „R5 localStorage.clear()“ rot wie gewollt: R5 src/components/Umgehung5.tsx: localStorage.clear()
+  Gegenprobe „R5 Trainingsseite schreibt selbst“ rot wie gewollt: R5 src/components/training/TrainingDayView.tsx: setItem ausserhalb der erlaubten Stellen
+  Gegenprobe „R5 Trainingsseite entfernt selbst“ rot wie gewollt: R5 src/components/training/TrainingDayView.tsx: removeItem ausserhalb des Speichers
+  Gegenprobe „R5 Schluessel als Literal“ rot wie gewollt: R5 src/components/training/TrainingDayView.tsx: der Anfang atapp:draft: steht ausserhalb von lib/training/entwuerfe
+  Gegenprobe „R5 Schreiber ignoriert „abgemeldet““ rot wie gewollt: R5 src/components/entwuerfe/speicher.ts: der Schreiber kennt „abgemeldet“ nicht
+  Gegenprobe „R6 beforeunload fragt ein zweites Mal“ rot wie gewollt: R6 src/components/training/TrainingDayView.tsx: beforeunload fragt nicht nach „abgemeldet“ (zweite Frage)
+  Gegenprobe „R6 Waechter reagiert auf das Vorhandensein“ rot wie gewollt: R6 src/components/entwuerfe/Waechter.tsx: reagiert nicht nur auf das Ereignis mit neuem Wert
+  Gegenprobe „R6 Waechter hoert nicht auf pageshow“ rot wie gewollt: R6 src/components/entwuerfe/Waechter.tsx: hoert nicht auf pageshow
+  Gegenprobe „R6 Waechter laedt nicht neu“ rot wie gewollt: R6 src/components/entwuerfe/Waechter.tsx: laedt nach dem Abmelden eines anderen Tabs nicht neu
+  Gegenprobe „R6 Waechter loescht nicht noch einmal“ rot wie gewollt: R6 src/components/entwuerfe/Waechter.tsx: reagieren() loescht die Entwuerfe nicht ueber fremdAbgemeldet() aus ./speicher
+  Gegenprobe „R6 Waechter loescht ueber den nachgeladenen Ablauf“ rot wie gewollt: R6 src/components/entwuerfe/Waechter.tsx: reagieren() haengt an einem nachgeladenen Teil (fehlt der Chunk, bleibt der Entwurf liegen)
+  Gegenprobe „R6 zweites fremdAbgemeldet im Ablauf“ rot wie gewollt: R6 src/components/entwuerfe/ablauf.ts: ein zweites fremdAbgemeldet im nachgeladenen Ablauf (zweite Antwort auf dieselbe Frage)
+  Gegenprobe „R6 fremdAbgemeldet fehlt im leichten Speicher“ rot wie gewollt: R6 src/components/entwuerfe/speicher.ts: fremdAbgemeldet steht nicht im leichten Speicher
+  Gegenprobe „R6 Entwurfs-Effekt prueft „geschrieben“ nicht“ rot wie gewollt: R6 src/components/training/TrainingDayView.tsx: Der Entwurfs-Effekt schreibt nicht ueber den Schreiber mit Pruefung von „geschrieben“
+  Gegenprobe „R6 Entwurfs-Effekt geht am Schreiber vorbei“ rot wie gewollt: R5 src/components/training/TrainingDayView.tsx: schreibt nicht ueber den Schreiber
+  Gegenprobe „R7 Layout ohne Serverzeit“ rot wie gewollt: R7 src/app/layout.tsx: das Wurzel-Layout gibt die Serverzeit nicht mit
+  Gegenprobe „R7 Waechter hinter den Seiten“ rot wie gewollt: R7 src/app/layout.tsx: Der Waechter steht nicht VOR den Seiten (Messung vor dem ersten Schreiben)
+  Gegenprobe „R8 Aufraeumen sofort statt verzoegert“ rot wie gewollt: R8 src/components/entwuerfe/Waechter.tsx: das Aufraeumen ist nicht verzoegert
+  Gegenprobe „R8 offener Tag meldet sich nicht an“ rot wie gewollt: R8 src/components/training/TrainingDayView.tsx: der offene Tag traegt sich nicht ein
+  Gegenprobe „R8 Ablauf wird auf jeder Seite nachgeladen“ rot wie gewollt: R8 src/components/entwuerfe/Waechter.tsx: laedt den Ablauf auch ohne Entwurf auf dem Geraet nach
+  Gegenprobe „R8 requestIdleCallback“ rot wie gewollt: R8 src/components/entwuerfe/Waechter.tsx: requestIdleCallback fehlt in iOS-Safari
+  Gegenprobe „R9 Waechter importiert den Ablauf statisch“ rot wie gewollt: R9 src/components/entwuerfe/Waechter.tsx: zieht src/components/entwuerfe/ablauf.ts statisch mit
+  Gegenprobe „R9 Speicher zieht slotStand ueber die Hintertuer“ rot wie gewollt: R9 src/components/entwuerfe/speicher.ts: zieht src/components/training/slotStand.ts statisch mit
+  Gegenprobe „R9 Bauteil zieht den Schreiber mit“ rot wie gewollt: R9 src/components/SignOutForm.tsx: zieht src/components/entwuerfe/schreiber.ts statisch mit
+  Gegenprobe „R10 „gesichert“ nach dem Speichern bleibt“ rot wie gewollt: R10 src/components/training/TrainingDayView.tsx: clearDraft nimmt „gesichert“ und den Stempel nicht mit
+  Gegenprobe „R10 „gesichert“ fuer jede Position“ rot wie gewollt: R10 src/components/training/TrainingDayView.tsx: „gesichert“ haengt nicht an der echten Eingabe
+  Gegenprobe „R10 Hinweis wieder nur an Saetzen“ rot wie gewollt: R10 src/components/training/TrainingDayView.tsx: „wiederhergestellt“ haengt nicht allein an der echten Eingabe
+  Gegenprobe „R10 Stempel des Oeffnens nicht uebernommen“ rot wie gewollt: R10 src/components/training/TrainingDayView.tsx: der Stempel des Entwurfs wird nicht uebernommen
+GRUEN test-entwurf-verdrahtung: 102/102

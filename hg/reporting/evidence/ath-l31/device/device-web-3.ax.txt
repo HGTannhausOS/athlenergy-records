@@ -1,0 +1,19 @@
+Seite: http://localhost:3114/training/freunde (Freunde-Liste, A gesperrt)
+Quelle: orca snapshot --json, Feld "snapshot", vollstaendig
+- main
+  - heading "Freunde" [level=1, ref=e2]
+  - StaticText "Dein Nickname:"
+  - StaticText "—"
+  - generic
+    - heading "Freund hinzufügen" [level=2, ref=e3]
+    - textbox "Nickname" [ref=e4]
+    - button "Anfragen" [disabled, ref=e5]
+  - generic
+    - heading "Freunde 1" [level=2, ref=e6]
+      - StaticText "Freunde" / "1"
+    - StaticText "Anton Frei"
+    - link "Vergleichen" [ref=e7]
+    - button "Entfernen" [ref=e8]   (nicht gedrueckt, kein Klick in diesem Schritt)
+- navigation "Bereiche" [ref=e1]
+  - list: Start [ref=e9], Leistung [ref=e10], Freunde [ref=e11], Profil [ref=e12]
+- alert

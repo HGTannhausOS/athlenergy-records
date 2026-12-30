@@ -59,6 +59,11 @@ Plan: hg/implementation_plan/ath-6h2.md — Gerät meldet auch ohne Anmeldediens
 ### Autopilot decisions
 not under autopilot
 
+### Gate B und Merge
+- HG 30.12.2026, Antwort auf die Frage nach Merge, Push und Aufräumen beider Aufgaben: „Ja und schneller“.
+- `8a8d01a` auf `entwicklung`. Konflikte nur in `docs/aenderungen.md` und `docs/fehlerarchiv.md`.
+- Beide Merges zusammen geprüft an `8a8d01a`: tsc und 150 von 150 Testskripten grün (vier nebeneinander, 261,4 s), `next build` exit 0. Nur mit der jeweils anderen Aufgabe zusammen getestet, nicht einzeln. Danach gepusht und mit `git ls-remote` geprüft.
+
 ### CI
 - Ersatz lokal an 6237c2a: 147 von 147 Testskripten grün (drei nebeneinander, 333,5 s), `next build` exit 0. `tsc` war zuerst rot (TS6053, `.next/types` fehlte), weil der Lead Build und tsc gleichzeitig laufen ließ; allein wiederholt: exit 0.
 

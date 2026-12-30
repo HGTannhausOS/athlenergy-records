@@ -1,0 +1,11 @@
+1 js=true mit Cookie, /login?abgemeldet=geraet: URL=http://localhost:3112/login?abgemeldet=geraet Hinweis=false (3147 ms)
+2 js=true ohne Cookie, /login?abgemeldet=geraet: Hinweis=true
+2 js=true ohne Cookie, /login: Hinweis=false
+3 js=true JSON: {"status":200,"body":{"ok":true,"nurGeraet":true}}; Cookies danach: ["fremd"]
+3 js=true danach: URL=http://localhost:3112/login?abgemeldet=geraet Hinweis=true
+1 js=false mit Cookie, /login?abgemeldet=geraet: URL=http://localhost:3112/login?abgemeldet=geraet Hinweis=false (86 ms)
+2 js=false ohne Cookie, /login?abgemeldet=geraet: Hinweis=true
+2 js=false ohne Cookie, /login: Hinweis=false
+3 js=false Formular: 303 Location=http://localhost:3112/login?abgemeldet=geraet; Cookies danach: ["fremd"]
+3 js=false danach: URL=http://localhost:3112/login?abgemeldet=geraet Hinweis=true
+4 natives Formular: URL=http://localhost:3112/login?abgemeldet=geraet Hinweis=true; Cookies: []

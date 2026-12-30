@@ -1,0 +1,9 @@
+page: a03cf110-ac94-468c-82b4-d847791ee00a
+Athlenergy Performance Hub — http://localhost:3112/training/profil
+revision 25 (whole tree)
+- alertdialog "Nicht gespeicherte Eingaben" [ref=e97] clickable [onclick]
+  - heading "Nicht gespeicherte Eingaben" [level=2, ref=e98]
+  - paragraph
+    - StaticText "Auf diesem Gerät ist 1 Training nicht gespeichert. Beim Abmelden wird es gelöscht."
+  - button "Abmelden und löschen" [ref=e99]
+  - button "Abbrechen" [ref=e100]

@@ -1,0 +1,58 @@
+Seite: http://localhost:3114/training/freunde/01c584a0-4bef-4008-961e-76764614ddb0 (Titel: Athlenergy Performance Hub)
+Quelle: orca snapshot --json, Feld "snapshot", vollstaendig
+- main
+  - button "Freunde" [ref=e13]
+  - heading "Du und Anton Frei" [level=1, ref=e14]
+    - StaticText "Du und Anton Frei"
+  - paragraph
+    - StaticText "Eure besten Tests und eure aktuelle Kraft"
+  - StaticText "Du"
+  - StaticText "Anton Frei"
+  - group "Netz der gemeinsamen Tests"
+    - button "5 m: gleichauf" [ref=e15]
+      - StaticText "5 m"
+    - button "10 m: Anton Frei vorne" [ref=e16]
+      - StaticText "10 m"
+    - button "20 m: Anton Frei vorne" [ref=e17]
+      - StaticText "20 m"
+    - button "30 m: Anton Frei vorne" [ref=e18]
+      - StaticText "30 m"
+    - button "L-Lauf: Anton Frei vorne" [ref=e19]
+      - StaticText "L-Lauf"
+    - button "CMJ: Anton Frei vorne" [ref=e20]
+      - StaticText "CMJ"
+    - button "SJ: Anton Frei vorne" [ref=e21]
+      - StaticText "SJ"
+    - button "30-15-Test: Anton Frei vorne" [ref=e22]
+      - StaticText "30-15-Test"
+  - paragraph
+    - StaticText "Weiter außen ist besser."
+  - generic
+    - heading "Sprint" [level=2, ref=e23]
+    - button "5 m 1,08 s 1,07 s gleichauf" [expanded=false, ref=e24]
+      - StaticText "5 m" / "1,08 s" / "1,07 s" / "gleichauf"
+    - button "10 m 1,83 s 1,76 s Anton Frei vorne" [expanded=false, ref=e25]
+      - StaticText "10 m" / "1,83 s" / "1,76 s" / "Anton Frei vorne"
+    - button "20 m 3,10 s 2,97 s Anton Frei vorne" [expanded=false, ref=e26]
+    - button "30 m 4,24 s 4,10 s Anton Frei vorne" [expanded=false, ref=e27]
+    - button "L-Lauf 5,36 s 5,12 s Anton Frei vorne" [expanded=false, ref=e28]
+  - generic
+    - heading "Sprung" [level=2, ref=e29]
+    - button "CMJ 38,0 cm 40,0 cm Anton Frei vorne" [expanded=false, ref=e30]
+    - button "SJ 34,0 cm 37,0 cm Anton Frei vorne" [expanded=false, ref=e31]
+  - generic
+    - heading "Ausdauer" [level=2, ref=e32]
+    - button "30-15-Test 19,5 km/h 20,5 km/h Anton Frei vorne" [expanded=false, ref=e33]
+  - generic
+    - heading "Kraft" [level=2, ref=e34]
+    - button "Bankdrücken 86,6 kg 81,8 kg gleichauf" [expanded=false, ref=e35]
+    - button "Hip Thrust 148,1 kg 156,5 kg gleichauf" [expanded=false, ref=e36]
+    - button "Klimmzug (Zusatzlast) 86,1 kg 92,5 kg gleichauf" [expanded=false, ref=e37]
+    - button "Kniebeuge 111,6 kg 122,2 kg gleichauf" [expanded=false, ref=e38]
+    - button "Kreuzheben 151,3 kg 135,8 kg du vorne" [expanded=false, ref=e39]
+    - button "Schulterdrücken 51,6 kg 49,6 kg gleichauf" [expanded=false, ref=e40]
+  - paragraph
+    - StaticText "Gleichauf heißt: zu knapp, um es zu sagen – kein Test misst ganz genau."
+- navigation "Bereiche" [ref=e1]
+  - list: Start [ref=e9], Leistung [ref=e10], Freunde [ref=e11], Profil [ref=e12]
+- alert

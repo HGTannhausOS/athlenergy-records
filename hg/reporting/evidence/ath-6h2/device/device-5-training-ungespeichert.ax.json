@@ -1,0 +1,81 @@
+{
+  "id": "720eb920-4aed-4c2c-8687-f201479dc5da",
+  "ok": true,
+  "result": {
+    "origin": "http://localhost:3112/training/ad370a12-381b-4ebd-8f72-c55a34ed072c",
+    "refs": {
+      "e22": {
+        "name": "Schließen ohne Änderung",
+        "role": "button"
+      },
+      "e23": {
+        "name": "Gewicht",
+        "role": "heading"
+      },
+      "e24": {
+        "name": "Gewicht",
+        "role": "button"
+      },
+      "e25": {
+        "name": "1",
+        "role": "button"
+      },
+      "e26": {
+        "name": "2",
+        "role": "button"
+      },
+      "e27": {
+        "name": "3",
+        "role": "button"
+      },
+      "e28": {
+        "name": "4",
+        "role": "button"
+      },
+      "e29": {
+        "name": "5",
+        "role": "button"
+      },
+      "e30": {
+        "name": "6",
+        "role": "button"
+      },
+      "e31": {
+        "name": "7",
+        "role": "button"
+      },
+      "e32": {
+        "name": "8",
+        "role": "button"
+      },
+      "e33": {
+        "name": "9",
+        "role": "button"
+      },
+      "e34": {
+        "name": "Komma",
+        "role": "button"
+      },
+      "e35": {
+        "name": "0",
+        "role": "button"
+      },
+      "e36": {
+        "name": "Löschen",
+        "role": "button"
+      },
+      "e37": {
+        "name": "Fertig",
+        "role": "button"
+      }
+    },
+    "removedRefs": [],
+    "snapshot": "- dialog \"Gewicht eintragen\"\n  - button \"Schließen ohne Änderung\" [ref=e22]\n  - generic\n    - heading \"Gewicht\" [level=2, ref=e23]\n    - StaticText \"bisher 122,5 kg\"\n    - button \"Gewicht\" [ref=e24]\n      - StaticText \"5\"\n      - StaticText \"kg\"\n    - button \"1\" [ref=e25]\n    - button \"2\" [ref=e26]\n    - button \"3\" [ref=e27]\n    - button \"4\" [ref=e28]\n    - button \"5\" [ref=e29]\n    - button \"6\" [ref=e30]\n    - button \"7\" [ref=e31]\n    - button \"8\" [ref=e32]\n    - button \"9\" [ref=e33]\n    - button \"Komma\" [ref=e34]\n      - StaticText \",\"\n    - button \"0\" [ref=e35]\n    - button \"Löschen\" [ref=e36]\n      - StaticText \"⌫\"\n    - button \"Fertig\" [ref=e37]",
+    "browserPageId": "02c2d3b7-838f-4e14-bf0f-aff19332c6c3",
+    "url": "http://localhost:3112/training/ad370a12-381b-4ebd-8f72-c55a34ed072c",
+    "title": "Athlenergy Performance Hub"
+  },
+  "_meta": {
+    "runtimeId": "bfa7f3fc-2aed-4746-9fc6-f5abaa09b147"
+  }
+}

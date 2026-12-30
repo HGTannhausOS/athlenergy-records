@@ -1,0 +1,87 @@
+{
+  "id": "0cae4b98-b70d-4df9-8f2b-24fbd81ac31f",
+  "ok": true,
+  "result": {
+    "origin": "http://localhost:3112/hub",
+    "refs": {
+      "e11": {
+        "name": "",
+        "role": "navigation"
+      },
+      "e12": {
+        "name": "Testverein",
+        "role": "link"
+      },
+      "e13": {
+        "name": "Suche ⌘K",
+        "role": "button"
+      },
+      "e14": {
+        "name": "Passwort",
+        "role": "link"
+      },
+      "e15": {
+        "name": "",
+        "role": "form"
+      },
+      "e16": {
+        "name": "EN",
+        "role": "button"
+      },
+      "e17": {
+        "name": "Abmelden",
+        "role": "button"
+      },
+      "e18": {
+        "name": "Meine Mannschaften",
+        "role": "heading"
+      },
+      "e19": {
+        "name": "1. Mannschaft 22 Athleten",
+        "role": "link"
+      },
+      "e20": {
+        "name": "U17 16 Athleten",
+        "role": "link"
+      },
+      "e21": {
+        "name": "U19 16 Athleten",
+        "role": "link"
+      },
+      "e22": {
+        "name": "U21 14 Athleten",
+        "role": "link"
+      },
+      "e23": {
+        "name": "U21 Frauen 14 Athleten",
+        "role": "link"
+      },
+      "e24": {
+        "name": "VERWALTUNG & PLANUNG",
+        "role": "heading"
+      },
+      "e25": {
+        "name": "Mannschaften & Athleten Anlegen, bearbeiten, deaktivieren.",
+        "role": "link"
+      },
+      "e26": {
+        "name": "Physios Accounts anlegen, Mannschaften zuordnen.",
+        "role": "link"
+      }
+    },
+    "removedRefs": [
+      "@e6",
+      "@e7",
+      "@e8",
+      "@e9",
+      "@e10"
+    ],
+    "snapshot": "- button \"EN\" [expanded=false, ref=e16]\n- navigation [ref=e11] clickable [onclick]\n  - link \"Testverein\" [ref=e12]\n    - StaticText \"Testverein\"\n  - button \"Suche ⌘K\" [ref=e13]\n    - StaticText \"Suche\"\n    - StaticText \"⌘K\"\n  - link \"Passwort\" [ref=e14]\n    - StaticText \"Passwort\"\n  - form [ref=e15] clickable [onclick]\n    - button \"Abmelden\" [ref=e17]\n      - StaticText \"Abmelden\"\n  - generic\n    - StaticText \"Lokal Athletiktrainer\"\n- main\n  - generic\n    - heading \"Meine Mannschaften\" [level=1, ref=e18]\n    - StaticText \"5\"\n    - StaticText \"/\"\n    - StaticText \"10\"\n    - StaticText \" Plätze\"\n    - link \"1. Mannschaft 22 Athleten\" [ref=e19]\n      - paragraph\n        - StaticText \"1. Mannschaft\"\n      - paragraph\n        - StaticText \"22 Athleten\"\n    - link \"U17 16 Athleten\" [ref=e20]\n      - paragraph\n        - StaticText \"U17\"\n      - paragraph\n        - StaticText \"16 Athleten\"\n    - link \"U19 16 Athleten\" [ref=e21]\n      - paragraph\n        - StaticText \"U19\"\n      - paragraph\n        - StaticText \"16 Athleten\"\n    - link \"U21 14 Athleten\" [ref=e22]\n      - paragraph\n        - StaticText \"U21\"\n      - paragraph\n        - StaticText \"14 Athleten\"\n    - link \"U21 Frauen 14 Athleten\" [ref=e23]\n      - paragraph\n        - StaticText \"U21 Frauen\"\n      - paragraph\n        - StaticText \"14 Athleten\"\n  - generic\n    - heading \"VERWALTUNG & PLANUNG\" [level=2, ref=e24]\n    - link \"Mannschaften & Athleten Anlegen, bearbeiten, deaktivieren.\" [ref=e25]\n      - paragraph\n        - StaticText \"Mannschaften & Athleten\"\n      - paragraph\n        - StaticText \"Anlegen, bearbeiten, deaktivieren.\"\n    - link \"Physios Accounts anlegen, Mannschaften zuordnen.\" [ref=e26]\n      - paragraph\n        - StaticText \"Physios\"\n      - paragraph\n        - StaticText \"Accounts anlegen, Mannschaften zuordnen.\"\n- alert",
+    "browserPageId": "b6609169-60a2-445f-a9b7-b792f06bf916",
+    "url": "http://localhost:3112/hub",
+    "title": "Athlenergy Performance Hub"
+  },
+  "_meta": {
+    "runtimeId": "bfa7f3fc-2aed-4746-9fc6-f5abaa09b147"
+  }
+}

@@ -1,0 +1,20 @@
+// Quick check (step 7 follow-up): does the profile page without JavaScript contain the sign-out button?
+import { createRequire } from "node:module";
+const worktree = "/Users/lukaslue/orca/workspaces/athlenergy/ath-6h2-r1";
+const require = createRequire(worktree + "/package.json");
+const { chromium } = require("playwright");
+const { konten, anmelden } = await import(worktree + "/scripts/ui/sitzung.mjs");
+const basis = "http://localhost:3112";
+const browser = await chromium.launch();
+const { zustand } = await anmelden(browser, konten(), basis, "athlet");
+const ctx = await browser.newContext({ storageState: zustand, javaScriptEnabled: false, viewport: { width: 393, height: 852 } });
+const page = await ctx.newPage();
+await page.goto(basis + "/training/profil", { waitUntil: "load", timeout: 120000 });
+const html = await page.content();
+console.log("URL:", new URL(page.url()).pathname);
+console.log("enthaelt 'Abmelden':", html.includes("Abmelden"));
+console.log("Formular mit action /auth/signout:", /action="\/auth\/signout"/.test(html));
+console.log("Laenge HTML:", html.length);
+console.log("Text (ohne JS):", (await page.locator("body").innerText()).replace(/\s+/g, " ").slice(0, 300));
+await ctx.close();
+await browser.close();

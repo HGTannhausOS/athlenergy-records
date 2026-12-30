@@ -1,0 +1,55 @@
+{
+  "id": "e215154d-6a36-44b7-8cec-05ddeea865db",
+  "ok": true,
+  "result": {
+    "origin": "http://localhost:3112/login?abgemeldet=geraet",
+    "refs": {
+      "e328": {
+        "name": "Performance Hub",
+        "role": "heading"
+      },
+      "e329": {
+        "name": "Benutzername",
+        "role": "textbox"
+      },
+      "e330": {
+        "name": "Anmelden",
+        "role": "button"
+      },
+      "e331": {
+        "name": "",
+        "role": "textbox"
+      },
+      "e332": {
+        "name": "Anzeigen",
+        "role": "button"
+      }
+    },
+    "removedRefs": [
+      "@e304",
+      "@e312",
+      "@e313",
+      "@e314",
+      "@e315",
+      "@e316",
+      "@e317",
+      "@e318",
+      "@e319",
+      "@e320",
+      "@e321",
+      "@e322",
+      "@e323",
+      "@e324",
+      "@e325",
+      "@e326",
+      "@e327"
+    ],
+    "snapshot": "- main\n  - image \"Performance Hub\"\n  - heading \"Performance Hub\" [level=1, ref=e328]\n  - paragraph\n    - StaticText \"Melde dich an, um zu starten.\"\n  - status\n    - StaticText \"Auf diesem Gerät bist du abgemeldet. Der Anmeldedienst hat es nicht bestätigt: Auf anderen Geräten kannst du noch angemeldet sein.\"\n  - form\n    - LabelText\n      - StaticText \"Benutzername\"\n    - textbox \"Benutzername\" [required, ref=e329]\n    - LabelText\n      - StaticText \"Passwort\"\n    - generic\n      - textbox [required, ref=e331]\n      - button \"Anzeigen\" [ref=e332]\n    - button \"Anmelden\" [ref=e330]\n  - paragraph\n    - StaticText \"powered by Athlenergy\"\n  - paragraph\n    - StaticText \"© 2026 Athlenergy. Alle Rechte vorbehalten.\"\n- alert",
+    "browserPageId": "a1aa1461-e5a3-4386-bfed-bf6d860ac998",
+    "url": "http://localhost:3112/login?abgemeldet=geraet",
+    "title": "Athlenergy Performance Hub"
+  },
+  "_meta": {
+    "runtimeId": "bfa7f3fc-2aed-4746-9fc6-f5abaa09b147"
+  }
+}

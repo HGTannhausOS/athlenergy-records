@@ -1,0 +1,25 @@
+page: a03cf110-ac94-468c-82b4-d847791ee00a
+Athlenergy Performance Hub — http://localhost:3112/login?abgemeldet=geraet
+revision 41 (whole tree)
+- main
+  - image "Performance Hub"
+  - heading "Performance Hub" [level=1, ref=e161]
+  - paragraph
+    - StaticText "Melde dich an, um zu starten."
+  - status
+    - StaticText "Auf diesem Gerät bist du abgemeldet. Der Anmeldedienst hat es nicht bestätigt: Auf anderen Geräten kannst du noch angemeldet sein."
+  - form
+    - LabelText
+      - StaticText "Benutzername"
+    - textbox "Benutzername" [required, ref=e162]
+    - LabelText
+      - StaticText "Passwort"
+    - generic
+      - textbox [required, ref=e164]
+      - button "Anzeigen" [ref=e165]
+    - button "Anmelden" [ref=e163]
+  - paragraph
+    - StaticText "powered by Athlenergy"
+  - paragraph
+    - StaticText "© 2026 Athlenergy. Alle Rechte vorbehalten."
+- alert

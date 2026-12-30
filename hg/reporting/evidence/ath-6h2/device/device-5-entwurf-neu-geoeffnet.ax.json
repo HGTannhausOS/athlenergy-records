@@ -1,0 +1,61 @@
+{
+  "id": "e83c8e40-4e80-4c21-b88a-745ecf04acbf",
+  "ok": true,
+  "result": {
+    "origin": "http://localhost:3112/training/ad370a12-381b-4ebd-8f72-c55a34ed072c",
+    "refs": {
+      "e1": {
+        "name": "Übersicht",
+        "role": "button"
+      },
+      "e10": {
+        "name": "Training",
+        "role": "heading"
+      },
+      "e11": {
+        "name": "Übungen im Training",
+        "role": "region"
+      },
+      "e2": {
+        "name": "Mittwoch",
+        "role": "heading"
+      },
+      "e3": {
+        "name": "Training verlassen, zur Übersicht",
+        "role": "link"
+      },
+      "e4": {
+        "name": "Übersicht öffnen",
+        "role": "button"
+      },
+      "e5": {
+        "name": "Das steht heute an",
+        "role": "heading"
+      },
+      "e6": {
+        "name": "Los geht’s",
+        "role": "button"
+      },
+      "e7": {
+        "name": "Warm-up",
+        "role": "heading"
+      },
+      "e8": {
+        "name": "Warm-up-Übungen",
+        "role": "region"
+      },
+      "e9": {
+        "name": "Warm-up erledigt ✓",
+        "role": "button"
+      }
+    },
+    "removedRefs": [],
+    "snapshot": "- main\n  - button \"Übersicht\" [ref=e1]\n  - heading \"Mittwoch\" [level=1, ref=e2]\n  - paragraph\n    - StaticText \"Di, 29.12.26\"\n  - dialog \"Training\"\n    - link \"Training verlassen, zur Übersicht\" [ref=e3]\n    - progressbar \"Sätze erledigt\": 0\n    - button \"Übersicht öffnen\" [expanded=false, ref=e4]\n    - paragraph\n      - StaticText \"Di, 29.12.26\"\n    - heading \"Das steht heute an\" [level=1, ref=e5]\n    - generic\n      - heading \"Warm-up\" [level=2, ref=e7]\n      - region \"Warm-up-Übungen\" [ref=e8]\n        - list\n          - listitem [level=1]\n            - StaticText \"Lauf-ABC\"\n            - StaticText \"8 min\"\n          - listitem [level=1]\n            - StaticText \"Hüftmobilisation\"\n            - StaticText \"2 × 10 je Seite\"\n          - listitem [level=1]\n            - StaticText \"Glute Bridge\"\n            - StaticText \"2 × 15\"\n          - listitem [level=1]\n            - StaticText \"Unterarmstütz\"\n            - StaticText \"2 × 30 s\"\n          - listitem [level=1]\n            - StaticText \"Steigerungsläufe\"\n            - StaticText \"3 × 60 m\"\n      - button \"Warm-up erledigt ✓\" [ref=e9]\n    - generic\n      - heading \"Training\" [level=2, ref=e10]\n      - region \"Übungen im Training\" [ref=e11]\n        - list\n          - listitem [level=1]\n            - StaticText \"Kreuzheben\"\n            - StaticText \"4 × 5\"\n          - listitem [level=1]\n            - StaticText \"Klimmzug (Zusatzlast)\"\n            - StaticText \"4 × 5\"\n          - listitem [level=1]\n            - StaticText \"Wall Sit\"\n            - StaticText \"3 × 30 s\"\n          - listitem [level=1]\n            - StaticText \"Nordic Hamstring Curl\"\n            - StaticText \"3 × 5\"\n          - listitem [level=1]\n            - StaticText \"Countermovement Jump\"\n            - StaticText \"5 Sprünge\"\n          - listitem [level=1]\n            - StaticText \"Sprint 30 m\"\n            - StaticText \"4 Sprints · 30 m\"\n          - listitem [level=1]\n            - StaticText \"Intervallläufe\"\n            - StaticText \"4 Läufe · 4 min\"\n          - listitem [level=1]\n            - StaticText \"Medizinball-Stoß\"\n            - StaticText \"5 Würfe\"\n    - button \"Los geht’s\" [ref=e6]\n- alert",
+    "browserPageId": "0e6390f9-7678-43f6-9a94-7393c4f836cf",
+    "url": "http://localhost:3112/training/ad370a12-381b-4ebd-8f72-c55a34ed072c",
+    "title": "Athlenergy Performance Hub"
+  },
+  "_meta": {
+    "runtimeId": "bfa7f3fc-2aed-4746-9fc6-f5abaa09b147"
+  }
+}

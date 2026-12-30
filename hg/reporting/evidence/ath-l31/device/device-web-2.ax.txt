@@ -1,0 +1,13 @@
+Seite: http://localhost:3114/training/freunde/01c584a0-4bef-4008-961e-76764614ddb0 (nach Neuladen, A gesperrt)
+Quelle: orca snapshot --json, Feld "snapshot", vollstaendig
+- main
+  - button "Freunde" [ref=e42]
+  - generic
+    - StaticText "Mit Anton Frei ist gerade kein Vergleich möglich."
+- navigation "Bereiche" [ref=e41]
+  - list
+    - listitem: link "Start" [ref=e43]
+    - listitem: link "Leistung" [ref=e44]
+    - listitem: link "Freunde" [ref=e45]
+    - listitem: link "Profil" [ref=e46]
+- alert

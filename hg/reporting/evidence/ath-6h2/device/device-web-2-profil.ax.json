@@ -1,0 +1,85 @@
+{
+  "id": "132e0147-9fd6-4ac9-be80-8cb772ec3520",
+  "ok": true,
+  "result": {
+    "origin": "http://localhost:3112/training/profil",
+    "refs": {
+      "e1": {
+        "name": "Bereiche",
+        "role": "navigation"
+      },
+      "e10": {
+        "name": "English",
+        "role": "radio"
+      },
+      "e11": {
+        "name": "Abmelden",
+        "role": "button"
+      },
+      "e12": {
+        "name": "Start",
+        "role": "link"
+      },
+      "e13": {
+        "name": "Leistung",
+        "role": "link"
+      },
+      "e14": {
+        "name": "Freunde",
+        "role": "link"
+      },
+      "e15": {
+        "name": "Profil",
+        "role": "link"
+      },
+      "e16": {
+        "name": "Größe (cm)",
+        "role": "textbox"
+      },
+      "e17": {
+        "name": "Gewicht (kg)",
+        "role": "textbox"
+      },
+      "e2": {
+        "name": "Aaron Mayer",
+        "role": "heading"
+      },
+      "e3": {
+        "name": "Ändern",
+        "role": "button"
+      },
+      "e4": {
+        "name": "Password",
+        "role": "link"
+      },
+      "e5": {
+        "name": "Speichern",
+        "role": "button"
+      },
+      "e6": {
+        "name": "Light",
+        "role": "radio"
+      },
+      "e7": {
+        "name": "Dark",
+        "role": "radio"
+      },
+      "e8": {
+        "name": "System",
+        "role": "radio"
+      },
+      "e9": {
+        "name": "Deutsch",
+        "role": "radio"
+      }
+    },
+    "removedRefs": [],
+    "snapshot": "- main\n  - heading \"Aaron Mayer\" [level=1, ref=e2]\n  - paragraph\n    - StaticText \"1. Mannschaft · Innenverteidiger\"\n  - paragraph\n    - StaticText \"Nickname\"\n  - paragraph\n    - StaticText \"Noch keiner\"\n  - button \"Ändern\" [ref=e3]\n  - form\n    - LabelText\n      - StaticText \"Größe (cm)\"\n      - textbox \"Größe (cm)\" [ref=e16]: 176\n        - StaticText \"176\"\n    - LabelText\n      - StaticText \"Gewicht (kg)\"\n      - textbox \"Gewicht (kg)\" [ref=e17]: 70,5\n        - StaticText \"70,5\"\n    - paragraph\n      - StaticText \"Braucht die App für deinen Platz im Team.\"\n    - button \"Speichern\" [ref=e5]\n  - paragraph\n    - StaticText \"Appearance\"\n  - radiogroup \"Appearance\"\n    - radio \"Light\" [checked=false, ref=e6]\n    - radio \"Dark\" [checked=false, ref=e7]\n    - radio \"System\" [checked=true, ref=e8]\n  - paragraph\n    - StaticText \"Language\"\n  - radiogroup \"Language\"\n    - radio \"Deutsch\" [checked=false, ref=e9]\n    - radio \"English\" [checked=true, ref=e10]\n  - generic\n    - link \"Password\" [ref=e4]\n    - form\n      - button \"Abmelden\" [ref=e11]\n- navigation \"Bereiche\" [ref=e1]\n  - list\n    - listitem [level=1]\n      - link \"Start\" [ref=e12]\n    - listitem [level=1]\n      - link \"Leistung\" [ref=e13]\n    - listitem [level=1]\n      - link \"Freunde\" [ref=e14]\n    - listitem [level=1]\n      - link \"Profil\" [ref=e15]\n- alert",
+    "browserPageId": "67978938-027e-4898-83fe-1142a2feaa17",
+    "url": "http://localhost:3112/training/profil",
+    "title": "Athlenergy Performance Hub"
+  },
+  "_meta": {
+    "runtimeId": "bfa7f3fc-2aed-4746-9fc6-f5abaa09b147"
+  }
+}

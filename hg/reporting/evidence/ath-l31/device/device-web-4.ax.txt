@@ -1,0 +1,16 @@
+Seite: http://localhost:3114/training/freunde/01c584a0-4bef-4008-961e-76764614ddb0 (nach Entsperren)
+Quelle: orca snapshot --json, Feld "snapshot", vollstaendig
+- main
+  - button "Freunde" [ref=e13]
+  - heading "Du und Anton Frei" [level=1, ref=e14]
+  - paragraph: "Eure besten Tests und eure aktuelle Kraft"
+  - StaticText "Du", "Anton Frei"
+  - group "Netz der gemeinsamen Tests": 8 Buttons (5 m, 10 m, 20 m, 30 m, L-Lauf, CMJ, SJ, 30-15-Test)
+  - paragraph: "Weiter außen ist besser."
+  - Sprint: 5 m 1,08 s / 1,07 s gleichauf; 10 m 1,83 s / 1,76 s Anton Frei vorne; 20 m 3,10 s / 2,97 s Anton Frei vorne; 30 m 4,24 s / 4,10 s Anton Frei vorne; L-Lauf 5,36 s / 5,12 s Anton Frei vorne
+  - Sprung: CMJ 38,0 cm / 40,0 cm Anton Frei vorne; SJ 34,0 cm / 37,0 cm Anton Frei vorne
+  - Ausdauer: 30-15-Test 19,5 km/h / 20,5 km/h Anton Frei vorne
+  - Kraft: Bankdruecken 86,6 kg / 81,8 kg gleichauf; Hip Thrust 148,1 kg / 156,5 kg gleichauf; Klimmzug (Zusatzlast) 86,1 kg / 92,5 kg gleichauf; Kniebeuge 111,6 kg / 122,2 kg gleichauf; Kreuzheben 151,3 kg / 135,8 kg du vorne; Schulterdruecken 51,6 kg / 49,6 kg gleichauf
+  - paragraph: "Gleichauf heißt: zu knapp, um es zu sagen – kein Test misst ganz genau."
+- navigation "Bereiche": Start, Leistung, Freunde, Profil
+- alert

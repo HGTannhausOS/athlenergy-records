@@ -1,0 +1,94 @@
+  Gegenprobe „speicher: Schreiber ignoriert „abgemeldet““ rot wie gewollt: schreibt NACH dem Abmelden nicht
+  Gegenprobe „speicher: Ereignis mit unveraendertem Wert zaehlt“ rot wie gewollt: Merker mit dem Wert vom Laden: nein
+  Gegenprobe „speicher: Ereignis „Merker entfernt“ zaehlt“ rot wie gewollt: Merker entfernt (newValue null): nein
+  Gegenprobe „speicher: pageshow ohne Zurueck-Cache zaehlt“ rot wie gewollt: ohne Zurueck-Cache trotz neuem Merker: nein
+  Gegenprobe „speicher: pageshow reagiert auf das blosse Vorhandensein“ rot wie gewollt: Zurueck-Cache, Merker unveraendert (Marker nur da): nein
+  Gegenprobe „speicher: zweite Messung ersetzt die erste“ rot wie gewollt: die erste Messung gilt, die zweite aendert nichts
+  Gegenprobe „speicher: Abmelden einer Anmeldung raeumt alles ab“ rot wie gewollt: a bleibt offen, solange eine zweite Anmeldung steht (Strict Mode)
+  Gegenprobe „speicher: Vorabfrage fragt einen anderen Anfang“ rot wie gewollt: Vorabfrage-Anfang = Anfang der Regel (zwei Stellen, ein Wert)
+  Gegenprobe „speicher: Vorabfrage sieht nichts“ rot wie gewollt: Vorabfrage: ein Entwurf (auch ein unlesbarer) -> ja
+  Gegenprobe „speicher: Merker nur beim ersten Mal neu (gleicher Wert)“ rot wie gewollt: der Merker hat bei jedem Abmelden einen neuen Wert (auch zur selben Millisekunde)
+  Gegenprobe „speicher: fremdAbgemeldet loescht nichts“ rot wie gewollt: fremdAbgemeldet: alle Entwuerfe weg (auch der unlesbare), Fremdes und der Merker bleiben
+  Gegenprobe „speicher: fremdAbgemeldet loescht auch Fremdes“ rot wie gewollt: fremdAbgemeldet: alle Entwuerfe weg (auch der unlesbare), Fremdes und der Merker bleiben
+  Gegenprobe „speicher: ungesichert wird nicht gemerkt“ rot wie gewollt: ein Tag steht einmal da, auch bei zwei Meldungen
+  Gegenprobe „speicher: ungesichert wird auch nach dem Abmelden gemerkt“ rot wie gewollt: nach dem Abmelden wird nichts mehr gemerkt
+  Gegenprobe „speicher: `false` nimmt nichts heraus“ rot wie gewollt: `false` nimmt genau diesen Tag heraus
+  Gegenprobe „speicher: die weggegangene Seite nimmt ihr Ungesichertes nicht mit“ rot wie gewollt: die Seite des Tages ist weg: sein Ungesichertes auch
+  Gegenprobe „speicher: nativ: markiert nicht“ rot wie gewollt: …die Seite gilt als abgemeldet (beforeunload schweigt, der Schreiber auch)
+  Gegenprobe „speicher: nativ: markiert auch mit ungesichertem Tag (beforeunload schwiege)“ rot wie gewollt: nativ mit ungesichertem Tag: nicht markiert
+  Gegenprobe „speicher: nativ: Rueckgabe sagt nicht, ob markiert wurde“ rot wie gewollt: nativ mit ungesichertem Tag: nicht markiert
+  Gegenprobe „schreiber: jede Schreibung stempelt neu“ rot wie gewollt: derselbe Inhalt noch einmal: Stempel bleibt
+  Gegenprobe „schreiber: Stempel des Oeffnens wird nicht uebernommen“ rot wie gewollt: Oeffnen ohne Aenderung: Stempel bleibt (nicht neu)
+  Gegenprobe „schreiber: der Vorgaenger wird nicht nachgezogen“ rot wie gewollt: derselbe Inhalt noch einmal: Stempel bleibt
+  Gegenprobe „schreiber: der geschriebene Stempel wird nicht gemerkt“ rot wie gewollt: derselbe Inhalt noch einmal: Stempel bleibt
+  Gegenprobe „schreiber: jeder Entwurf gilt als echte Eingabe“ rot wie gewollt: …aber keine echte Eingabe: kein „gesichert“
+  Gegenprobe „schreiber: auch ein gesperrter Schreiber meldet geschrieben“ rot wie gewollt: gesperrt: nichts geschrieben
+  Gegenprobe „schreiber: Speicher voll wird nicht gemeldet“ rot wie gewollt: Speicher voll, echte Eingabe (Dauer 99): als ungesichert gemeldet
+  Gegenprobe „schreiber: jedes gescheiterte Schreiben gilt als ungesichert (auch ohne echte Eingabe)“ rot wie gewollt: Speicher voll, aber keine echte Eingabe: nicht ungesichert
+  Gegenprobe „schreiber: ein gelungenes Schreiben nimmt die Meldung nicht heraus“ rot wie gewollt: …und die Meldung ist weg
+  Gegenprobe „schreiber: vergessen nimmt die Meldung nicht heraus“ rot wie gewollt: vergessen() (nach Speichern oder Verwerfen): die Meldung ist weg
+  Gegenprobe „schreiber: ein Schreiben ohne echte Eingabe laesst die alte Meldung stehen“ rot wie gewollt: Speicher voll, aber keine echte Eingabe: nicht ungesichert
+  Gegenprobe „schreiber: der Hinweis liest den rohen Entwurf statt des Wiederhergestellten“ rot wie gewollt: wiederhergestellt ohne die geloeschte Uebung: kein Hinweis
+  Gegenprobe „schreiber: Dauer und Anstrengung bleiben aussen vor“ rot wie gewollt: wiederhergestellt gilt der gespeicherte Stand: kein Hinweis
+  Gegenprobe „ablauf: loescht auch bei Fehler“ rot wie gewollt: 200 { ok: false, nurGeraet: true }: fehler
+  Gegenprobe „ablauf: setzt „abgemeldet“ nicht“ rot wie gewollt: nur Fremdes bleibt (Theme, zuletzt benutzte Uebungen, Hersteller) plus der Merker
+  Gegenprobe „ablauf: loescht nichts nach dem Abmelden“ rot wie gewollt: nur Fremdes bleibt (Theme, zuletzt benutzte Uebungen, Hersteller) plus der Merker
+  Gegenprobe „ablauf: eine Weiterleitung gilt als abgemeldet“ rot wie gewollt: Weiterleitung (opaqueredirect, status 0): fehler
+  Gegenprobe „ablauf: ohne die Pruefung auf opaqueredirect“ rot wie gewollt: Weiterleitung, auch wenn `ok` gesetzt waere: fehler
+  Gegenprobe „ablauf: ohne die Pruefung auf opaque“ rot wie gewollt: undurchsichtige Antwort, auch wenn `ok` gesetzt waere: fehler
+  Gegenprobe „ablauf: keine Frist: die Seite wartet ewig“ rot wie gewollt: Antwort kommt nie (die Anfrage ignoriert den Abbruch): fehler
+  Gegenprobe „ablauf: die Frist zaehlt als Erfolg“ rot wie gewollt: Antwort kommt nie (die Anfrage ignoriert den Abbruch): fehler
+  Gegenprobe „ablauf: die Frist bricht die Anfrage nicht ab“ rot wie gewollt: …die Anfrage bekam ein Abbruchzeichen und es ist ausgeloest
+  Gegenprobe „ablauf: die Anfrage bekommt kein Abbruchzeichen“ rot wie gewollt: …die Anfrage bekam ein Abbruchzeichen und es ist ausgeloest
+  Gegenprobe „ablauf: der Zeitgeber der Frist laeuft nach dem Ende weiter“ rot wie gewollt: …der Zeitgeber der Frist ist beendet: kein Abbruch nach dem Erfolg
+  Gegenprobe „ablauf: ungesicherte Eingabe zaehlt nicht mit“ rot wie gewollt: …die Frage zaehlt die Eingabe trotzdem: 1
+  Gegenprobe „ablauf: derselbe Tag zaehlt doppelt“ rot wie gewollt: derselbe Tag steht auch (alt, echt) im Speicher: zaehlt einmal, nicht zweimal
+  Gegenprobe „ablauf: jedes 200 gilt als abgemeldet (ohne { ok: true })“ rot wie gewollt: 200 { ok: false, nurGeraet: true }: fehler
+  Gegenprobe „ablauf: ein leeres Objekt gilt als abgemeldet“ rot wie gewollt: 200 mit nurGeraet ohne ok: fehler
+  Gegenprobe „ablauf: ein Fehlerstatus gilt nicht als Fehler“ rot wie gewollt: Fehlerstatus 502, dessen Koerper { ok: true, nurGeraet: true } behauptet: fehler
+  Gegenprobe „ablauf: nurGeraet fuehrt auf die Anmeldeseite OHNE Hinweis“ rot wie gewollt: nurGeraet: zur Anmeldung MIT Hinweis
+  Gegenprobe „ablauf: jeder Erfolg fuehrt auf die Anmeldeseite MIT Hinweis“ rot wie gewollt: zur Anmeldung
+  Gegenprobe „ablauf: nurGeraet gilt als Fehler (nichts geloescht)“ rot wie gewollt: nurGeraet: weg
+  Gegenprobe „ablauf: jedes nurGeraet ausser genau true zaehlt (auch der Text „true“)“ rot wie gewollt: nurGeraet "true": gewoehnlicher Erfolg, ohne Hinweis
+  Gegenprobe „ablauf: nurGeraet zaehlt auch ohne ok: true“ rot wie gewollt: 200 { ok: false, nurGeraet: true }: fehler
+  Gegenprobe „ablauf: ein Wurf des Netzes gilt als abgemeldet“ rot wie gewollt: kein Netz (fetch wirft): fehler
+  Gegenprobe „ablauf: Aufraeumen kennt die offenen Tage nicht“ rot wie gewollt: alte Entwuerfe weg (10 und 8 Tage), 6 Tage bleibt, offener Tag bleibt, Fremdes bleibt
+  Gegenprobe „ablauf: Aufraeumen laeuft auch nach dem Abmelden“ rot wie gewollt: abgemeldet: Aufraeumen tut nichts
+  Gegenprobe „ablauf: Aufraeumen rechnet mit der Geraetezeit“ rot wie gewollt: alte Entwuerfe weg (10 und 8 Tage), 6 Tage bleibt, offener Tag bleibt, Fremdes bleibt
+  Gegenprobe „ablauf: Warnung zaehlt alle Entwuerfe“ rot wie gewollt: Warnung zaehlt nur echte Eingaben: 1 (Dauer), nicht den gespeicherten, nicht den unlesbaren, nicht Fremdes
+  Gegenprobe „route: immer JSON, auch fuer das Formular“ rot wie gewollt: Erfolg (kein Fehler von signOut()), Formular: 303 auf /login ohne Hinweis
+  Gegenprobe „route: nie JSON“ rot wie gewollt: Erfolg (kein Fehler von signOut()), JSON: 200 { ok: true }, ohne nurGeraet
+  Gegenprobe „route: das Formular bekommt 307 statt 303“ rot wie gewollt: Erfolg (kein Fehler von signOut()), Formular: 303 auf /login ohne Hinweis
+  Gegenprobe „route: auch GET meldet ab“ rot wie gewollt: nur POST (kein GET, kein PUT …)
+  Gegenprobe „route: ein Fehler von signOut() gilt als Erfolg“ rot wie gewollt: Fehler von signOut(), JSON: 200 { ok: true, nurGeraet: true }
+  Gegenprobe „route: ein Wurf von signOut() gilt als Erfolg“ rot wie gewollt: signOut() wirft, JSON: 200 { ok: true, nurGeraet: true }
+  Gegenprobe „route: ein Wurf von signOut() wird nicht gefangen (auch nicht nach der Frist)“ rot wie gewollt: Ausnahme
+  Gegenprobe „route: ein spaetes Ende von signOut() wirft ungefangen weiter“ rot wie gewollt: …das spaete Ende wirft nichts Ungefangenes
+  Gegenprobe „route: keine Frist: die Route wartet auf signOut()“ rot wie gewollt: signOut() antwortet nie (Frist), JSON: 200 { ok: true, nurGeraet: true }
+  Gegenprobe „route: die Frist zaehlt als Erfolg“ rot wie gewollt: signOut() antwortet nie (Frist), JSON: 200 { ok: true, nurGeraet: true }
+  Gegenprobe „route: die Frist ist zu lang (60 s)“ rot wie gewollt: signOut() antwortet nie (Frist), JSON: 200 { ok: true, nurGeraet: true }
+  Gegenprobe „route: nurGeraet gemeldet, ohne zu loeschen“ rot wie gewollt: Fehler von signOut(): genau das Anmelde-Cookie wird geloescht, das Theme-Cookie bleibt
+  Gegenprobe „route: nur der erste Teil wird geloescht“ rot wie gewollt: mehrere Teile: alle vier Anmelde-Cookies weg, in der Reihenfolge der Anfrage
+  Gegenprobe „route: Loeschen ohne die Angaben der Regel (Pfad fehlt)“ rot wie gewollt: Fehler von signOut(): mit den Angaben der Regel (Path=/, keine Domain, Max-Age=0) und leerem Wert
+  Gegenprobe „route: die Namen stehen nur im Kopf der Anfrage“ rot wie gewollt: Fehler von signOut(): genau das Anmelde-Cookie wird geloescht, das Theme-Cookie bleibt
+  Gegenprobe „route: die Namen werden vor signOut() gelesen (Middleware ja, signOut() nicht)“ rot wie gewollt: Middleware- und signOut()-Namen: auch `.0` (Middleware) und `.1` (signOut) werden geloescht
+  Gegenprobe „route: JSON ohne nurGeraet“ rot wie gewollt: Fehler von signOut(), JSON: 200 { ok: true, nurGeraet: true }
+  Gegenprobe „route: Formular ohne Hinweis“ rot wie gewollt: Fehler von signOut(), Formular: 303 auf /login?abgemeldet=geraet
+  Gegenprobe „route: Formular nach normalem Abmelden mit Hinweis“ rot wie gewollt: Erfolg (kein Fehler von signOut()), Formular: 303 auf /login ohne Hinweis
+  Gegenprobe „route: unbekannter Schluessel: die Route meldet trotzdem ab“ rot wie gewollt: Adresse null, JSON: 502 { ok: false }, wie vor ath-6h2
+  Gegenprobe „route: unbekannter Schluessel: ohne Fehlerstatus“ rot wie gewollt: Adresse null, JSON: 502 { ok: false }, wie vor ath-6h2
+  Gegenprobe „route: kein Cache-Verbot“ rot wie gewollt: Erfolg (kein Fehler von signOut()), JSON: nicht zwischenspeichern
+  Gegenprobe „Satz zum Abmelden: der alte Satz („fehlgeschlagen“)“ rot wie gewollt: der Fehler sagt „nicht bestaetigt“, nicht „fehlgeschlagen“
+  Gegenprobe „Satz zum Abmelden: ohne den Rat, noch einmal abzumelden“ rot wie gewollt: der Fehler raet, noch einmal abzumelden, und sagt, dass nichts geloescht wurde
+  Gegenprobe „Satz zum Abmelden: behauptet den Zustand der Sitzung“ rot wie gewollt: der Fehler sagt nichts ueber die Sitzung auf dem Server
+  Gegenprobe „Hinweis: ein anderer Satz“ rot wie gewollt: der Hinweis nach `nurGeraet`, Wort fuer Wort (HG 29.12.2026)
+  Gegenprobe „Hinweis: behauptet mehr („auf allen Geräten“)“ rot wie gewollt: der Hinweis nach `nurGeraet`, Wort fuer Wort (HG 29.12.2026)
+  Gegenprobe „Hinweis: anderer Wert im Adressteil“ rot wie gewollt: Name und Wert des Adressteils
+  Gegenprobe „anmeldeseite: der Hinweis steht immer“ rot wie gewollt: keine Adresse (searchParams fehlt): kein Hinweis
+  Gegenprobe „anmeldeseite: der Hinweis steht nie“ rot wie gewollt: abgemeldet=geraet: der Hinweis steht im HTML
+  Gegenprobe „anmeldeseite: jeder Wert loest ihn aus“ rot wie gewollt: anderer Wert „ja“: kein Hinweis
+  Gegenprobe „anmeldeseite: ein Text aus der Adresse statt des festen Satzes“ rot wie gewollt: abgemeldet=geraet: der Hinweis steht im HTML
+  Gegenprobe „anmeldeseite: der Hinweis steht unter dem Formular“ rot wie gewollt: …ueber dem Formular
+  Gegenprobe „anmeldeseite: useSearchParams im Quelltext“ rot wie gewollt: die Seite ist eine Server-Seite: kein „use client“, kein useSearchParams (c1-4)
+  Gegenprobe „anmeldeseite: „use client“ im Quelltext“ rot wie gewollt: die Seite ist eine Server-Seite: kein „use client“, kein useSearchParams (c1-4)
+GRUEN test-entwurf-ablauf: 441/441

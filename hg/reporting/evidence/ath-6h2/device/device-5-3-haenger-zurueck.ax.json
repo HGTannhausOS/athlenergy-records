@@ -1,0 +1,37 @@
+{
+  "id": "3d720e84-5fc0-4e58-b1ce-921c3b131ba7",
+  "ok": true,
+  "result": {
+    "origin": "http://localhost:3112/login",
+    "refs": {
+      "e10": {
+        "name": "Anzeigen",
+        "role": "button"
+      },
+      "e6": {
+        "name": "Performance Hub",
+        "role": "heading"
+      },
+      "e7": {
+        "name": "Benutzername",
+        "role": "textbox"
+      },
+      "e8": {
+        "name": "Anmelden",
+        "role": "button"
+      },
+      "e9": {
+        "name": "",
+        "role": "textbox"
+      }
+    },
+    "removedRefs": [],
+    "snapshot": "- main\n  - image \"Performance Hub\"\n  - heading \"Performance Hub\" [level=1, ref=e6]\n  - paragraph\n    - StaticText \"Melde dich an, um zu starten.\"\n  - form\n    - LabelText\n      - StaticText \"Benutzername\"\n    - textbox \"Benutzername\" [required, ref=e7]\n    - LabelText\n      - StaticText \"Passwort\"\n    - generic\n      - textbox [required, ref=e9]\n      - button \"Anzeigen\" [ref=e10]\n    - button \"Anmelden\" [ref=e8]\n  - paragraph\n    - StaticText \"powered by Athlenergy\"\n  - paragraph\n    - StaticText \"© 2026 Athlenergy. Alle Rechte vorbehalten.\"\n- alert",
+    "browserPageId": "b6609169-60a2-445f-a9b7-b792f06bf916",
+    "url": "http://localhost:3112/login",
+    "title": "Athlenergy Performance Hub"
+  },
+  "_meta": {
+    "runtimeId": "bfa7f3fc-2aed-4746-9fc6-f5abaa09b147"
+  }
+}

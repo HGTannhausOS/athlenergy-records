@@ -1,0 +1,123 @@
+  ▲ Next.js 14.2.35
+
+   Creating an optimized production build ...
+Browserslist: browsers data (caniuse-lite) is 6 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+ ✓ Compiled successfully
+   Skipping linting
+   Checking validity of types ...
+   Collecting page data ...
+   Generating static pages (0/72) ...
+   Generating static pages (18/72) 
+   Generating static pages (36/72) 
+   Generating static pages (54/72) 
+ ✓ Generating static pages (72/72)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                                        Size     First Load JS
+┌ ƒ /                                              224 B            88 kB
+├ ƒ /_not-found                                    881 B          88.7 kB
+├ ƒ /admin                                         188 B          96.7 kB
+├ ƒ /admin/akte/[playerId]                         166 B           219 kB
+├ ƒ /admin/akte/[playerId]/neu                     152 B           108 kB
+├ ƒ /admin/akte/[playerId]/verletzung/[injuryId]   162 B           214 kB
+├ ƒ /admin/analyse                                 22.6 kB         120 kB
+├ ƒ /admin/analyse/einrichtung                     5.28 kB         103 kB
+├ ƒ /admin/blocks                                  224 B            88 kB
+├ ƒ /admin/blocks/[blockId]                        17.5 kB         119 kB
+├ ƒ /admin/exercises                               6.27 kB        95.6 kB
+├ ƒ /admin/groups                                  4.72 kB         103 kB
+├ ƒ /admin/live                                    5.59 kB         102 kB
+├ ƒ /admin/live/[dayId]                            2.47 kB         148 kB
+├ ƒ /admin/monitoring                              224 B            88 kB
+├ ƒ /admin/monitoring/acwr                         5.52 kB         201 kB
+├ ƒ /admin/monitoring/cmj                          188 B          96.7 kB
+├ ƒ /admin/monitoring/cmj/entry                    4.57 kB         109 kB
+├ ƒ /admin/monitoring/datenpunkte                  3.34 kB        91.1 kB
+├ ƒ /admin/monitoring/einstellungen                5.1 kB          103 kB
+├ ƒ /admin/monitoring/entry                        7.59 kB         112 kB
+├ ƒ /admin/monitoring/hrv                          224 B            88 kB
+├ ƒ /admin/monitoring/import                       28 kB           126 kB
+├ ƒ /admin/monitoring/matchday                     2.42 kB          99 kB
+├ ƒ /admin/monitoring/submax                       188 B          96.7 kB
+├ ƒ /admin/monitoring/submax/entry                 5.42 kB         110 kB
+├ ƒ /admin/monitoring/team-wochen                  713 B          97.3 kB
+├ ƒ /admin/monitoring/tracker                      224 B            88 kB
+├ ƒ /admin/monitoring/tracker/daten                4.08 kB         101 kB
+├ ƒ /admin/monitoring/tracker/einrichtung          7.76 kB         108 kB
+├ ƒ /admin/monitoring/tracker/import               224 B            88 kB
+├ ƒ /admin/monitoring/tracker/wochen               9.85 kB         110 kB
+├ ƒ /admin/monitoring/tracker/zuordnung            2.79 kB        99.3 kB
+├ ƒ /admin/monitoring/uebersicht                   3.54 kB         215 kB
+├ ƒ /admin/monitoring/upload                       224 B            88 kB
+├ ƒ /admin/monitoring/validierung                  224 B            88 kB
+├ ƒ /admin/monitoring/wellness                     2.34 kB         109 kB
+├ ƒ /admin/plans                                   224 B            88 kB
+├ ƒ /admin/plans/[planId]                          9.67 kB         111 kB
+├ ƒ /admin/planung                                 13.1 kB         114 kB
+├ ƒ /admin/players                                 6.77 kB         105 kB
+├ ƒ /admin/players/import                          3.26 kB        91.1 kB
+├ ƒ /admin/progress                                10.9 kB         224 kB
+├ ƒ /admin/progress/compare                        4.46 kB         206 kB
+├ ƒ /admin/progress/diagnostics                    11.5 kB         110 kB
+├ ƒ /admin/progress/diagnostik                     224 B            88 kB
+├ ƒ /admin/progress/vbg                            17.2 kB         114 kB
+├ ƒ /admin/teams                                   5.39 kB        94.7 kB
+├ ƒ /admin/templates                               224 B            88 kB
+├ ƒ /admin/templates/[templateId]                  6.5 kB          107 kB
+├ ƒ /auth/signout                                  0 B                0 B
+├ ƒ /change-password                               3.4 kB          156 kB
+├ ƒ /consent                                       4.32 kB         159 kB
+├ ƒ /consent/physio                                3.93 kB         159 kB
+├ ƒ /einwilligung/[token]                          4.08 kB        91.9 kB
+├ ƒ /einwilligung/[token]/beleg                    0 B                0 B
+├ ƒ /expired                                       2.63 kB        94.4 kB
+├ ƒ /hub                                           188 B          96.7 kB
+├ ƒ /hub/kadersetting                              5.93 kB        95.2 kB
+├ ƒ /hub/mannschaft/[teamId]                       149 B           109 kB
+├ ƒ /hub/mannschaft/[teamId]/conditioning          8.04 kB         105 kB
+├ ƒ /hub/mannschaft/[teamId]/erfassen              224 B            88 kB
+├ ƒ /hub/mannschaft/[teamId]/kader                 3 kB           93.2 kB
+├ ƒ /hub/mannschaft/[teamId]/matchday              5.36 kB         103 kB
+├ ƒ /hub/physios                                   3.54 kB        92.8 kB
+├ ƒ /hub/verein-waehlen                            224 B            88 kB
+├ ƒ /login                                         1.11 kB         153 kB
+├ ○ /manifest.webmanifest                          0 B                0 B
+├ ƒ /nickname                                      1.17 kB          89 kB
+├ ƒ /physio                                        149 B           109 kB
+├ ƒ /physio/akte/[playerId]                        166 B           219 kB
+├ ƒ /physio/akte/[playerId]/neu                    152 B           108 kB
+├ ƒ /physio/akte/[playerId]/verletzung/[injuryId]  163 B           214 kB
+├ ƒ /physio/anamnese-vorlagen                      3.81 kB        93.1 kB
+├ ƒ /physio/termine                                4.8 kB          101 kB
+├ ƒ /physio/tests                                  5.34 kB        94.6 kB
+├ ƒ /trainer                                       149 B           109 kB
+├ ƒ /training                                      6.27 kB         104 kB
+├ ƒ /training/(.)acwr                              1.41 kB          95 kB
+├ ƒ /training/(.)wellness                          1.4 kB         98.1 kB
+├ ƒ /training/[...rest]                            224 B            88 kB
+├ ƒ /training/[dayId]                              204 B           146 kB
+├ ƒ /training/acwr                                 2.41 kB          96 kB
+├ ƒ /training/beginn                               0 B                0 B
+├ ƒ /training/fortschritt                          15.7 kB         113 kB
+├ ƒ /training/freunde                              2.34 kB        98.9 kB
+├ ƒ /training/freunde/[friendId]                   3.9 kB         99.1 kB
+├ ƒ /training/hrv                                  224 B            88 kB
+├ ƒ /training/physio                               2.87 kB        90.7 kB
+├ ƒ /training/profil                               2.07 kB         105 kB
+├ ƒ /training/wellness                             177 B          96.9 kB
+├ ƒ /training/zyklus                               4.83 kB         103 kB
+└ ƒ /widerruf/[token]                              2.09 kB        89.9 kB
++ First Load JS shared by all                      87.8 kB
+  ├ chunks/51d5265c-511132c2f5c1261e.js            53.6 kB
+  ├ chunks/7054-9944c1318c4c215d.js                31.9 kB
+  └ other shared chunks (total)                    2.28 kB
+
+
+ƒ Middleware                                       82.1 kB
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+

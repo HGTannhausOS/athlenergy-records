@@ -1,0 +1,64 @@
+page: a03cf110-ac94-468c-82b4-d847791ee00a
+Athlenergy Performance Hub — http://localhost:3112/training/ad370a12-381b-4ebd-8f72-c55a34ed072c
+- main
+  - button "Übersicht" [ref=e171]
+  - heading "Mittwoch" [level=1, ref=e172]
+  - paragraph
+    - StaticText "Di, 29.12.26"
+  - dialog "Training"
+    - link "Training verlassen, zur Übersicht" [ref=e173]
+    - progressbar "Sätze erledigt": 0
+    - button "Übersicht öffnen" [expanded=false, ref=e174]
+    - paragraph
+      - StaticText "Di, 29.12.26"
+    - heading "Das steht heute an" [level=1, ref=e175]
+    - generic
+      - heading "Warm-up" [level=2, ref=e177]
+      - region "Warm-up-Übungen" [ref=e178]
+        - list
+          - listitem [level=1]
+            - StaticText "Lauf-ABC"
+            - StaticText "8 min"
+          - listitem [level=1]
+            - StaticText "Hüftmobilisation"
+            - StaticText "2 × 10 je Seite"
+          - listitem [level=1]
+            - StaticText "Glute Bridge"
+            - StaticText "2 × 15"
+          - listitem [level=1]
+            - StaticText "Unterarmstütz"
+            - StaticText "2 × 30 s"
+          - listitem [level=1]
+            - StaticText "Steigerungsläufe"
+            - StaticText "3 × 60 m"
+      - button "Warm-up erledigt ✓" [ref=e179]
+    - generic
+      - heading "Training" [level=2, ref=e180]
+      - region "Übungen im Training" [ref=e181]
+        - list
+          - listitem [level=1]
+            - StaticText "Kreuzheben"
+            - StaticText "4 × 5"
+          - listitem [level=1]
+            - StaticText "Klimmzug (Zusatzlast)"
+            - StaticText "4 × 5"
+          - listitem [level=1]
+            - StaticText "Wall Sit"
+            - StaticText "3 × 30 s"
+          - listitem [level=1]
+            - StaticText "Nordic Hamstring Curl"
+            - StaticText "3 × 5"
+          - listitem [level=1]
+            - StaticText "Countermovement Jump"
+            - StaticText "5 Sprünge"
+          - listitem [level=1]
+            - StaticText "Sprint 30 m"
+            - StaticText "4 Sprints · 30 m"
+          - listitem [level=1]
+            - StaticText "Intervallläufe"
+            - StaticText "4 Läufe · 4 min"
+          - listitem [level=1]
+            - StaticText "Medizinball-Stoß"
+            - StaticText "5 Würfe"
+    - button "Los geht’s" [ref=e176]
+- alert

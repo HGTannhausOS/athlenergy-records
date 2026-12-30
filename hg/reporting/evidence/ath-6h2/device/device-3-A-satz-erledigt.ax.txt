@@ -1,0 +1,44 @@
+page: a03cf110-ac94-468c-82b4-d847791ee00a
+Athlenergy Performance Hub — http://localhost:3112/training/ad370a12-381b-4ebd-8f72-c55a34ed072c
+revision 16 (whole tree)
+- dialog "Training"
+  - link "Training verlassen, zur Übersicht" [ref=e25]
+  - progressbar "Sätze erledigt": 1
+  - button "Übersicht öffnen" [expanded=false, ref=e26]
+  - generic
+    - generic
+      - heading "Kreuzheben" [level=1, ref=e42]
+      - button "Hinweise zur Übung" [ref=e43]
+    - button "Satz 2 von 4, 1 erledigt. Antippen: Sätze, Notiz und Übungswahl" [ref=e34]
+      - StaticText "Satz"
+      - generic
+        - StaticText "2/4"
+    - button "Wiederholungen ändern" [ref=e60]
+      - StaticText "5"
+      - StaticText "Wdh."
+    - button "Gewicht ändern" [ref=e61]
+      - StaticText "5"
+      - StaticText "kg"
+    - StaticText "RIR · halten für ,5"
+    - button "RIR 0. Gedrückt halten für 0,5" [ref=e62]
+      - StaticText "0"
+    - button "RIR 1. Gedrückt halten für 1,5" [ref=e63]
+      - StaticText "1"
+    - button "RIR 2, Ziel. Gedrückt halten für 2,5" [ref=e64]
+      - StaticText "2"
+      - StaticText "Ziel"
+    - button "RIR 3. Gedrückt halten für 3,5" [ref=e65]
+      - StaticText "3"
+    - button "RIR 4+" [ref=e66]
+      - StaticText "4+"
+  - dialog "Pause"
+    - paragraph
+      - StaticText "Kreuzheben · Satz 1 gespeichert"
+    - image "Pause, noch 1:47"
+      - StaticText "Pause · noch"
+      - StaticText "1:47"
+    - button "Als Nächstes Satz 2 von 4 Kreuzheben Pause beenden und weiter" [ref=e67]
+      - StaticText "Als Nächstes"
+      - StaticText "Satz 2 von 4"
+      - StaticText "Kreuzheben"
+      - StaticText "Pause beenden und weiter"

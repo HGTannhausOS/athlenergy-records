@@ -16,6 +16,8 @@ Plan: hg/implementation_plan/ath-9t7.md — Akte sagt „nicht freigegeben“ st
 - docs 1 · dispatch ctx_05445b5ff07d → fertig; fand `test-migrations` rot (Ausführrecht für `cycle_can_see`)
 - storage 1 (nicht im Plan, HG 29.12.): Migration 0171 · dispatch ctx_36022ede78f0 → fertig, lokal geprobt, Commit d3b0d9e
 - critical 3 (nur Migration 0171 und Fahrplan, bbf64c2...d3b0d9e; neuer Teil, noch nie geprüft) · Worktree ath-9t7-r1 · dispatch ctx_f2910a68e2c1 → pass, fünf h-Befunde
+- `entwicklung` (8a8d01a) hineingeholt: c1ab078; Fahrplan auf 32 Migrationen, Übersicht nachgezählt (32 Zeilen, keine doppelt)
+- device 1 (c1ab078, Port 3113) · Worktree ath-9t7-d1 · ctx_a5d3ff9f0468 → gestartet
 - device 1 (Port 3113) → wartet, prüft auch die Tabelle „Zyklus × Wellness“ am iPad quer (ath-dvy, HG 29.12.), mit einem Zusatzschritt für Befund 3: Athletin mit Zeile in den Zyklus-Einstellungen ohne Verhütungsangabe → „Kontrazeptiva: keine Angabe“
 
 ### Cross-agent adjustments

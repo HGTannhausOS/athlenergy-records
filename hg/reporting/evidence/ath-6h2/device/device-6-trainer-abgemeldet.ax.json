@@ -1,0 +1,54 @@
+{
+  "id": "50a47a7f-4638-4d49-8368-9f560580859e",
+  "ok": true,
+  "result": {
+    "origin": "http://localhost:3112/login",
+    "refs": {
+      "e27": {
+        "name": "Performance Hub",
+        "role": "heading"
+      },
+      "e28": {
+        "name": "Benutzername",
+        "role": "textbox"
+      },
+      "e29": {
+        "name": "Anmelden",
+        "role": "button"
+      },
+      "e30": {
+        "name": "",
+        "role": "textbox"
+      },
+      "e31": {
+        "name": "Anzeigen",
+        "role": "button"
+      }
+    },
+    "removedRefs": [
+      "@e11",
+      "@e12",
+      "@e13",
+      "@e14",
+      "@e15",
+      "@e16",
+      "@e17",
+      "@e18",
+      "@e19",
+      "@e20",
+      "@e21",
+      "@e22",
+      "@e23",
+      "@e24",
+      "@e25",
+      "@e26"
+    ],
+    "snapshot": "- main\n  - image \"Performance Hub\"\n  - heading \"Performance Hub\" [level=1, ref=e27]\n  - paragraph\n    - StaticText \"Melde dich an, um zu starten.\"\n  - form\n    - LabelText\n      - StaticText \"Benutzername\"\n    - textbox \"Benutzername\" [required, ref=e28]\n    - LabelText\n      - StaticText \"Passwort\"\n    - generic\n      - textbox [required, ref=e30]\n      - button \"Anzeigen\" [ref=e31]\n    - button \"Anmelden\" [ref=e29]\n  - paragraph\n    - StaticText \"powered by Athlenergy\"\n  - paragraph\n    - StaticText \"© 2026 Athlenergy. Alle Rechte vorbehalten.\"\n- alert",
+    "browserPageId": "b6609169-60a2-445f-a9b7-b792f06bf916",
+    "url": "http://localhost:3112/login",
+    "title": "Athlenergy Performance Hub"
+  },
+  "_meta": {
+    "runtimeId": "bfa7f3fc-2aed-4746-9fc6-f5abaa09b147"
+  }
+}

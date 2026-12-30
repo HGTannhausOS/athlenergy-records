@@ -1,0 +1,73 @@
+{
+  "id": "19b0c2d6-ddd9-48cc-a3fe-7f671e80d66c",
+  "ok": true,
+  "result": {
+    "origin": "http://localhost:3112/training/ad370a12-381b-4ebd-8f72-c55a34ed072c",
+    "refs": {
+      "e18": {
+        "name": "Übersicht",
+        "role": "button"
+      },
+      "e19": {
+        "name": "Mittwoch",
+        "role": "heading"
+      },
+      "e20": {
+        "name": "Training verlassen, zur Übersicht",
+        "role": "link"
+      },
+      "e21": {
+        "name": "Übersicht öffnen",
+        "role": "button"
+      },
+      "e29": {
+        "name": "Satz 1 von 4, 0 erledigt. Antippen: Sätze, Notiz und Übungswahl",
+        "role": "button"
+      },
+      "e30": {
+        "name": "Wiederholungen ändern",
+        "role": "button"
+      },
+      "e31": {
+        "name": "Gewicht ändern",
+        "role": "button"
+      },
+      "e32": {
+        "name": "RIR 0. Gedrückt halten für 0,5",
+        "role": "button"
+      },
+      "e33": {
+        "name": "RIR 1. Gedrückt halten für 1,5",
+        "role": "button"
+      },
+      "e34": {
+        "name": "RIR 2, Ziel. Gedrückt halten für 2,5",
+        "role": "button"
+      },
+      "e35": {
+        "name": "RIR 3. Gedrückt halten für 3,5",
+        "role": "button"
+      },
+      "e36": {
+        "name": "RIR 4+",
+        "role": "button"
+      },
+      "e37": {
+        "name": "Kreuzheben",
+        "role": "heading"
+      },
+      "e38": {
+        "name": "Hinweise zur Übung",
+        "role": "button"
+      }
+    },
+    "removedRefs": [],
+    "snapshot": "- alert\n- main\n  - button \"Übersicht\" [ref=e18]\n  - heading \"Mittwoch\" [level=1, ref=e19]\n  - paragraph\n    - StaticText \"Di, 29.12.26\"\n  - dialog \"Training\"\n    - link \"Training verlassen, zur Übersicht\" [ref=e20]\n    - progressbar \"Sätze erledigt\": 0\n    - button \"Übersicht öffnen\" [expanded=false, ref=e21]\n    - generic\n      - generic\n        - heading \"Kreuzheben\" [level=1, ref=e37]\n        - button \"Hinweise zur Übung\" [ref=e38]\n      - button \"Satz 1 von 4, 0 erledigt. Antippen: Sätze, Notiz und Übungswahl\" [ref=e29]\n        - StaticText \"Satz\"\n        - generic\n          - StaticText \"1/4\"\n      - button \"Wiederholungen ändern\" [ref=e30]\n        - StaticText \"5\"\n        - StaticText \"Wdh.\"\n      - button \"Gewicht ändern\" [ref=e31]\n        - StaticText \"5\"\n        - StaticText \"kg\"\n      - StaticText \"RIR · halten für ,5\"\n      - button \"RIR 0. Gedrückt halten für 0,5\" [ref=e32]\n        - StaticText \"0\"\n      - button \"RIR 1. Gedrückt halten für 1,5\" [ref=e33]\n        - StaticText \"1\"\n      - button \"RIR 2, Ziel. Gedrückt halten für 2,5\" [ref=e34]\n        - StaticText \"2\"\n        - StaticText \"Ziel\"\n      - button \"RIR 3. Gedrückt halten für 3,5\" [ref=e35]\n        - StaticText \"3\"\n      - button \"RIR 4+\" [ref=e36]\n        - StaticText \"4+\"",
+    "browserPageId": "a1aa1461-e5a3-4386-bfed-bf6d860ac998",
+    "url": "http://localhost:3112/training/ad370a12-381b-4ebd-8f72-c55a34ed072c",
+    "title": "Athlenergy Performance Hub"
+  },
+  "_meta": {
+    "runtimeId": "bfa7f3fc-2aed-4746-9fc6-f5abaa09b147"
+  }
+}

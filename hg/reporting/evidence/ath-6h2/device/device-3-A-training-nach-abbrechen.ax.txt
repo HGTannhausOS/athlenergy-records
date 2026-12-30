@@ -1,0 +1,39 @@
+page: a03cf110-ac94-468c-82b4-d847791ee00a
+Athlenergy Performance Hub — http://localhost:3112/training/ad370a12-381b-4ebd-8f72-c55a34ed072c
+revision 29 (whole tree)
+- main
+  - button "Übersicht" [ref=e101]
+  - heading "Mittwoch" [level=1, ref=e102]
+  - paragraph
+    - StaticText "Di, 29.12.26"
+  - dialog "Training"
+    - link "Training verlassen, zur Übersicht" [ref=e103]
+    - progressbar "Sätze erledigt": 1
+    - button "Übersicht öffnen" [expanded=false, ref=e104]
+    - generic
+      - generic
+        - heading "Kreuzheben" [level=1, ref=e113]
+        - button "Hinweise zur Übung" [ref=e114]
+      - button "Satz 2 von 4, 1 erledigt. Antippen: Sätze, Notiz und Übungswahl" [ref=e105]
+        - StaticText "Satz"
+        - generic
+          - StaticText "2/4"
+      - button "Wiederholungen ändern" [ref=e106]
+        - StaticText "5"
+        - StaticText "Wdh."
+      - button "Gewicht ändern" [ref=e107]
+        - StaticText "5"
+        - StaticText "kg"
+      - StaticText "RIR · halten für ,5"
+      - button "RIR 0. Gedrückt halten für 0,5" [ref=e108]
+        - StaticText "0"
+      - button "RIR 1. Gedrückt halten für 1,5" [ref=e109]
+        - StaticText "1"
+      - button "RIR 2, Ziel. Gedrückt halten für 2,5" [ref=e110]
+        - StaticText "2"
+        - StaticText "Ziel"
+      - button "RIR 3. Gedrückt halten für 3,5" [ref=e111]
+        - StaticText "3"
+      - button "RIR 4+" [ref=e112]
+        - StaticText "4+"
+- alert

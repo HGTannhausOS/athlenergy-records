@@ -1,0 +1,9 @@
+page: a03cf110-ac94-468c-82b4-d847791ee00a
+Athlenergy Performance Hub — http://localhost:3112/training/profil
+revision 33 (whole tree)
+- alertdialog "Nicht abgemeldet" [ref=e132] clickable [onclick]
+  - heading "Nicht abgemeldet" [level=2, ref=e133]
+  - paragraph
+    - StaticText "Ein Teil der Seite ließ sich nicht laden: Bitte die Seite neu laden und noch einmal abmelden, es wurde nichts gelöscht."
+  - button "Seite neu laden" [ref=e134]
+  - button "Schließen" [ref=e135]

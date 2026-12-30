@@ -1,0 +1,4 @@
+Typen … ok
+Tests (2) … ··
+GRUEN – tsc und 2 Testskripte (57.2 s)
+exit 0
