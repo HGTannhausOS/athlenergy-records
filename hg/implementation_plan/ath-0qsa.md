@@ -59,4 +59,5 @@ Nach dem Merge von ath-0ntu. backend → frontend → critical (Diff) → device
 - [ ] `check.mjs`, `tsc`, `next build` grün.
 
 ## Gate A decisions
-- offen
+- HG 30.12.2026, Antwort „Ja“ auf „Gibst du die drei Pläne … mit meinen beiden Vorschlägen zum Bau frei?“: freigegeben, samt ath-i01o.
+- CI: GitHub-Läufe gesperrt (ath-ruq); stattdessen lokal voller Test und `next build`, dazu die Prüfungen im Plan.

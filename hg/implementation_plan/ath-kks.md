@@ -61,4 +61,5 @@ Nach dem Merge von ath-9t7 und ath-dc3 (dieselben Dateien). backend → frontend
 - [ ] `check.mjs`, `tsc`, `next build` grün.
 
 ## Gate A decisions
-- offen: Welche Freigabe zeigt die Ampel? Vorschlag: jede der drei, wie im Hub.
+- HG 30.12.2026, Antwort „Ja“ auf „Gibst du die drei Pläne … mit meinen beiden Vorschlägen zum Bau frei?“: freigegeben. Jede der drei Freigaben zeigt die Ampel, wie im Hub; Admins nie.
+- CI: GitHub-Läufe gesperrt (ath-ruq); stattdessen lokal voller Test und `next build`, dazu die Prüfungen im Plan.

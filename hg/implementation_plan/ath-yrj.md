@@ -56,4 +56,5 @@ Sofort möglich. storage → backend und frontend → critical (Diff) → device
 - [ ] `check.mjs`, `tsc`, `next build`, `angriffe.mjs` grün.
 
 ## Gate A decisions
-- offen: Gilt es auch für schon deaktivierte Athletinnen? Vorschlag: ja, einmalig mit der Migration.
+- HG 30.12.2026, Antwort „Ja“ auf „Gibst du die drei Pläne … mit meinen beiden Vorschlägen zum Bau frei?“: freigegeben. Gilt einmalig auch für schon deaktivierte Athletinnen, mit Zählabfrage davor.
+- CI: GitHub-Läufe gesperrt (ath-ruq); stattdessen lokal voller Test und `next build`, dazu die Prüfungen im Plan.
