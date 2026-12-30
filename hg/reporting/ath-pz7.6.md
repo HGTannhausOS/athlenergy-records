@@ -8,10 +8,16 @@
 - backend: Durchgang 2 (Review-Befunde) · dispatch ctx_1382c837397f, Folgeauftrag · worktree ath-pz7-6-backend → fertig, 56b8fd8 (zusammengeführt d9407ef)
 - frontend: Durchgang 2 (Verdrahtung), Port 3121 · dispatch ctx_8870e70f2cbf · worktree ath-pz7-6-startseite → fertig, 0dd63f0
 - critical: Diff Teil B und Runde 2 zu Teil A · dispatch ctx_2fd4a18daf12 · worktree ath-pz7-7-diff-r2 → Teil A geschlossen; Teil B concerns, 0 a, 8 h → backend 3, frontend 3, Lead (Skill-Text)
-- device: Runde 1 an 0dd63f0, Port 3121 · dispatch ctx_0830b7ab4a3f · worktree ath-z8i-device-r1 → läuft (Startdaten: Skript start-pz76.mjs im Scratch des Leads, danach zurück)
-- backend: Durchgang 3 · dispatch ctx_3e783c793f91 · worktree ath-pz7-6-backend → läuft
+- device: Runde 1 an 0dd63f0, Port 3121 · dispatch ctx_0830b7ab4a3f · worktree ath-z8i-device-r1 → Schritte 1 bis 6 match; „drei Einheiten“ am Donnerstag war eine falsche Erwartung des Leads (zwei Einheiten plus Mannschaftstraining, richtig); Reha nicht gesehen, weil den Startdaten die Physio-Empfehlung fehlte → Runde 2 (Startdaten: Skript start-pz76.mjs im Scratch des Leads, danach zurück)
+- backend: Durchgang 3 · dispatch ctx_3e783c793f91 · worktree ath-pz7-6-backend → fertig, 8d120ca (zusammengeführt 6ed976d)
+- frontend: Durchgang 3 · dispatch ctx_5a502607d1da · worktree ath-pz7-6-startseite → fertig, e544626
+- device: Runde 2 an e544626 · dispatch ctx_bec8e2d33b49 · worktree ath-z8i-device-r1 → match (Reha, Absage, Freitag); Punkt bei reduzierter Bewegung nicht prüfbar, kein offener Check mehr (frontend 1 hat ihn gemessen); Startdaten zurück
+- critical: Diff Runde 2 zur Ansicht an e544626 · dispatch ctx_549e78a2fea3 · worktree ath-pz7-7-diff-r2 → pass
+- docs: Durchgang 1 · dispatch ctx_5be552c48dbb · worktree ath-pz7-6-startseite → fertig; mit entwicklung zusammengeführt f1efafb
+- Lead: nicht gestaltete Zustände an e544626 angesehen (kein Plan, Einheiten-Plan, drei Einheiten, abgesagt, Spieltag mit Einheit), 393×852 und 375×667, nichts breiter als der Bildschirm
 
 ## Findings routed
+- device 1: Trainingsseite nennt als Überschrift „Donnerstag“ für Mi 30.12., wenn der Plan nicht am Montag beginnt (`training/[dayId]/page.tsx:40`, vorbestehend) → Befund-Bead beim Abschluss
 - critical 1b: Ladezeit richtig benennen: auf dem gewöhnlichen Weg 3 statt 5 Wartezeiten nacheinander (aus dem Quelltext gezählt), nicht „2 statt 7“; `zaehle.mjs` sieht Runden in Ladern nicht (h); `ensureRollingWeeks` liest Wochen ohne Riegel (h) → Befund-Beads beim Abschluss
 - frontend 1: zweite Einheit eines anderen Tages nicht erreichbar (wie bisher) → HG im Abschlussbericht; MONATE fünffach (h) beim Abschluss
 - backend 1: Aufrufer von loadActivePlan (a) → ath-rvze; Reha-Ansicht (a) → ath-hsda; alte Exporte → frontend 2; Physio-Schalter und ferner Plan (h) beim Abschluss
@@ -405,3 +411,184 @@ Evidence:
 Not checked: Aussehen, Maße, Tippflächen, hell/dunkel und Rollen (Device); `next build`, `next lint`; First-Load-JS; die Reha-Ansicht im Browser; ob `useTransition` mit `async` unter dem React von Next 14.2 `laeuft` bis zum Ende hält (unverändert gegenüber der alten `AbsageZeile`, nicht neu bewertet); `ZeichenBild.tsx` und das CSS außer Punkt, Batterie und reduzierter Bewegung; die Löschungen gegen das Audit-Log (frontend-2 bittet darum: Sache des Leads).
 Blocked tool calls: none
 Leftovers (Scratch): `/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-pz7-7-diff-r2/critical/stichprobe.mjs` (neu erzeugt für K21, K23, K25), `probe-knopf.mjs` und `mache-stichprobe.mjs` aus 1a. Das Testskript legt je Lauf einen Ordner `startseite-laden-*` im System-Temp an (zwei Läufe).
+
+## Backend report — ath-pz7.6 (mit ath-1aam), Durchgang 3
+
+Did (Basis 0dd63f0, nicht committet). Die drei Befunde für backend aus `critical/ath-pz7.6-diff-1b.md`:
+1. **`StartKnopf.neuLaden: boolean`** (`src/lib/training/startTag.ts`). `startKnopf` (`src/lib/training/startseite.ts`) setzt das Feld nur im Zweig „Training nicht lesbar“ auf `true`, in allen anderen Zweigen auf `false`. `href` bleibt `/training`. Für frontend: `StartHauptknopf.tsx:57` kann jetzt `knopf.neuLaden` lesen statt `art === "unlesbar" && href === "/training"`. Die Datei habe ich nicht angefasst.
+2. **Absage-Aktion** (`src/app/training/actions.ts`, `setAbsage`): Scheitert das Schreiben, kommt jetzt `{ ok: false, message: "Bitte noch einmal versuchen." }` zurück. Ins Serverprotokoll geht nur `console.error("Absage nicht gespeichert:", "training_absences", "Fehler")`, ohne Meldung der Datenbank und ohne Kennung. In `useAbsage.ts` steht daraus „Nicht gespeichert – Bitte noch einmal versuchen.“ (nur gelesen, nicht geändert).
+3. **`trainingSatz` gelöscht**: Feld und Kommentar in `StartseitenDaten` sowie der Import `TRAINING_NICHT_GELADEN` in `startseiteLaden.ts` sind entfernt. Die Prüfungen, die das Feld lasen, prüfen jetzt `tage[1].satz`, also den Satz, den die Ansicht zeigt. B10 prüft, dass das Feld fehlt.
+
+Tests:
+- `scripts/test-startseite-laden.mjs`: Die Knopf-Erwartungen haben `neuLaden`. Neue Prüfung `F-<quelle>-<art>[-erledigt] neuLaden nur beim unlesbaren Training`, je Quelle und Art, mit und ohne erledigte Fragebögen. Nur bei training_plans und training_days mit erledigten Bögen ist das Feld wahr. Zwei neue kaputte Fassungen:
+  - `neuLaden: false` im Zweig → rot an „F-training_plans-fehler-erledigt neuLaden nur beim unlesbaren Training“.
+  - `neuLaden: true` beim Training → rot an „F-group_members-fehler-erledigt neuLaden nur beim unlesbaren Training“.
+- `scripts/test-startseite.mjs`: Die drei Knopf-Erwartungen haben `neuLaden`.
+- `scripts/test-konto-der-seite.mjs` (darin stehen die Absage-Fälle; ein Skript namens „absage“ gibt es nicht):
+  - Neuer Abschnitt H2: Upsert und Delete scheitern je mit der Meldung `geheim-Meldung <Kennung>`. Erwartet werden der feste Satz, ein Protokoll von genau einer Zeile, nirgends „geheim“ und kein Neuladen.
+  - Neue Gegenprobe „H2 setAbsage: Meldung der Datenbank an den Browser“ (alter Code `message: error.message`): rot an beiden H2-Prüfungen.
+  - Der Anker `UPSERT_GEPRUEFT` für die zwei vorhandenen Gegenproben „Absage/Wieder dabei: nach dem Schreiben“ ist auf den neuen Text umgestellt (`ABSAGE_GEPRUEFT`). Sonst hätten sie die Stelle nicht mehr gefunden.
+
+Why: Befund 1: Die Ansicht soll den Knopf an einer Zusage aus lib erkennen, nicht an einem Ziel, das sich ändern kann. Befund 2: keine Meldung der Datenbank im Browser. Der Satz „Bitte noch einmal versuchen.“ ist meine Wahl; der Auftrag gibt keinen Wortlaut vor.
+
+Evidence:
+- `npx tsc --noEmit` → keine Ausgabe, Exit 0.
+- `node scripts/check.mjs start` → `GRUEN – tsc und 3 Testskripte (7.0 s)`.
+- `node scripts/check.mjs absage` → Exit 2, `Kein Testskript enthaelt "absage".` Ersatz:
+  - `node scripts/check.mjs konto` → `GRUEN – tsc und 1 Testskripte (58.6 s)`.
+  - `node scripts/test-konto-der-seite.mjs` → `OK – 2654 Pruefungen gruen`. Darin hält die neue H2-Gegenprobe „Stelle genau einmal“ und „rot an …“ für beide Zweige.
+- `node scripts/test-startseite-laden.mjs` → `OK – 326 Pruefungen gruen (davon 28 kaputte Fassungen rot an der benannten Pruefung)`.
+- `node scripts/check.mjs gruppen` → `GRUEN – tsc und 2 Testskripte (28.2 s)`. `test-gruppen` liest den Rumpf von `setAbsage`.
+- Aufrufer von `trainingSatz` per grep über src und scripts: danach keiner mehr. Neue Pflichtfelder in `StartKnopf` baut außerhalb von `startKnopf` niemand; tsc ist grün.
+
+Questions raised: none
+
+Blockers: none
+
+Blocked tool calls: none
+
+Leftovers: Je Lauf ein Ordner `startseite-laden-*` im System-Temp (wie bisher). Nichts committet.
+
+## Device check — ath-pz7.6
+Checking: 0dd63f0, round 1, lanes web on macOS headless (Port 3121, Next dev), Konten athlet (demo_aaron.mayer48) und athletin (Helper-Name demo_alina.krause81)
+Verdict: mismatch
+
+Steps:
+  - web 1. athlet, /training, 393×852 dark → expected Wochenleiste, Feld „Heute“ mit 17:30 Oberkörper / 19:00 Mannschaftstraining und „Absagen“, zwei Kacheln, Hauptknopf „Noch offen · Morgen-Check“ mit violettem Punkt · saw genau das; Hauptknopf „Noch offen Morgen-Check“ mit Punkt; kein Überlauf (scrollWidth 393), keine Bedienfläche unter 44 px · match · Baum: main › region „Woche“ / Hauptknopf link „Noch offen Morgen-Check“ (screenshot scratch: device-web-1.png)
+  - web 2. Wochentage antippen → Feld wechselt, Tab hervorgehoben, Heute-Rahmen bleibt, „Zurück zu heute“ führt zurück · Mo „Ruhetag“; Di „Athletiktraining 17:30 / Mannschaftstraining 19:00“; Mi „Oberkörper / Mannschaftstraining“ (heute); Sa „Ruhetag“; Fr „Spiel · SC Union · Auswärts“; So nur „Sonntag, 3.1.“ ohne Inhalt; „Zurück zu heute“ → Heute · match für Wechsel und Rückkehr
+  - web 2b. Donnerstag → erwartet zwei Einheiten mit Doppelsymbol (Sprint 10:00, Unterkörper 17:30) · saw drei Einheiten: Sprint 10:00, Unterkörper 17:30, Mannschaftstraining 19:00; danach Hauptknopf „Heutiges Training starten“ · mismatch · Baum: list unter heading „Unterkörper / Sprint / Mannschaftstraining“
+  - web 3. „Absagen“ → „Du hast abgesagt“ mit „Doch dabei“; anderer Tag und zurück: noch abgesagt; reload: noch abgesagt; „Doch dabei“ → Absagen; reload: wie zuvor · match · Baum: StaticText „Du hast abgesagt“ / button „Doch beim Mannschaftstraining dabei“
+  - web 4. Hauptknopf → Fragebogen; ausfüllen, speichern → Hauptknopf nennt nächsten Schritt · Fragebogen „Morgen-Check“ mit vier Fragen und „Speichern, weiter zu HRV“; danach HRV (Schritt 2 von 2, RMSSD 60 eingetragen) gespeichert → Hauptknopf „Athletiktraining starten“ · match
+  - web 4b. Hauptknopf „Athletiktraining starten“ tippen → Training von heute öffnet · Seite öffnet, Baum-Überschrift „Donnerstag“, Bild und Zeile „Mi, 30.12.26 · Das steht heute an“ · mismatch (Tag im Baum falsch, Bild richtig); zurück über „Training verlassen, zur Übersicht“ ohne Eintrag · Baum: heading „Donnerstag“ / Bild: „Mi, 30.12.26“
+  - web 5. Nichts offen außer Training: violetter Punkt weg? · Punkt weg (Hauptknopf ohne Punkt, Bild) · match
+  - web 6a. 375×667 dark · kein Überlauf (sw 375), Hauptknopf-Unterkante 593 px, Bottom-Bar-Oberkante 604 px, kein Überlappen · match · screenshot scratch-nah (Orca-Temp, nicht kopiert)
+  - web 6b. 393×852 light · kein Überlauf (sw 393), keine Bedienfläche unter 44 px · match (Light-Schema wirkt erst nach reload; der erste Versuch ohne reload blieb dunkel) · Screenshot Orca-Temp
+  - web 6c. 375×667 light · kein Überlauf (sw 375), Hauptknopf und Bottom-Bar getrennt · match · Screenshot Orca-Temp
+  - web 7. Reduced motion → Tab-Wechsel und Punkt still · nur teilweise: `set media reduced-motion` hat `prefers-reduced-motion: reduce` gesetzt (true); Tab-Wechsel zu Donnerstag ging durch; Stillstand des Punkts und Tab-Übergangs nicht gemessen · not run (teilweise)
+  - web 8. athletin, /training, 393×852 dark → erwartet Reha-Ansicht ohne Wochenleiste, Überschriften und Knöpfe kopieren, eine Fragebogenkarte öffnen, ohne Speichern zurück · saw normale Wochenansicht mit Wochenleiste, „Heute: 19:00 Mannschaftstraining“, „Absagen“, „Nächstes: Do, 31.12. Athletiktraining“, Hauptknopf „Noch offen Morgen-Check“; keine Reha-Karte, keine offene Verletzung · mismatch · Baum: main › region „Woche“, heading „Mannschaftstraining“ (screenshot scratch: device-web-8-athletin.png)
+
+Pending lanes: none
+Blocked tool calls: Helper-Anmeldung athletin auf dem Tab, der noch als athlet angemeldet war → Helper verweigert mit browser_expected_url_mismatch (URL /training statt /login) → Abmelden über Profil, dann Anmeldung neu; keine Berechtigungssperre. Ein Tippfehler im Benutzernamen (demo_athletin statt des vom Helper genannten Namens) wurde vor dem Absenden korrigiert. Kein frisches Browserprofil je Konto: beide Konten liefen im selben Profil.
+
+Hinweise an den Lead:
+- Daten geändert (nur über die App, synthetische Demo-Konten): athlet/demo_aaron.mayer48: Morgen-Check (vier Antworten) und HRV (RMSSD 60) gespeichert; Mittwoch-Training 19:00 zweimal abgesagt/wieder dabei, Endzustand „dabei“. athletin: nur angemeldet und abgemeldet.
+- Start-Daten passen nicht ganz: athletin zeigt keine Reha-Ansicht; Donnerstag zeigt drei Einheiten, nicht zwei; So ohne Inhalt.
+- Server auf Port 3121 gestoppt; Tabs geschlossen; Emulator nicht betroffen (Lane web).
+- Screenshots: nur device-web-1.png und device-web-8-athletin.png in scratch kopiert; übrige liegen im Orca-Temp-Ordner und laufen am 31.12. ab. Bäume stehen oben in diesem Bericht, nicht als Dateien.
+
+## Frontend report — ath-pz7.6, Durchgang 3 (Review diff-1b, vier Befunde)
+
+Did:
+1. `einmalJeZeit` und sein Aufruf gelöscht (`StartTagesfeld.tsx`, `StartWoche.tsx`; `useMemo`-Import und `uhrzeit`-Import entfallen). `tage` kommt direkt aus den Props; die Zusammenfassung macht `startWoche`.
+2. Reiter-Beschriftung: neue Funktion `reiterName(tag)` in `StartTagesfeld.tsx`, nur für den Reiter (`tagName` bleibt für die Überschrift). Spiel mit Gegner („Spiel gegen SC Union“), Lesefehler als Kurzform aus `tag.satz` („Training nicht geladen“, „Mannschaftstraining nicht geladen“, „Spiele nicht geladen“, sonst „nicht alles geladen“), Ruhetag unverändert, ohne Inhalt und ohne Satz bei `unbekannt` „nicht geladen“. Heute mit eingetragener Absage und Mannschaftstraining: „…, abgesagt, heute“ (`StartWoche.tsx`).
+3. Absage:
+   - Der Fehlersatz steht an einer Stelle in `StartWoche.tsx` (`<p role="status">` im Feld, unter dem Inhalt und über dem Feldknopf), unabhängig vom gewählten Tag. Aus `AbsageUnten` in `StartTagesfeld.tsx` ist er entfernt, also nicht doppelt im Feld von heute.
+   - `useAbsage.ts`: Ein neuer Seitenstand (`o.abgesagt` ändert sich) wird übernommen, sobald nichts läuft (`!laeuft`); dabei wird der alte Fehlersatz gelöscht. Läuft ein Speichern, bleibt der Abgleich stehen und kommt danach.
+4. `StartHauptknopf.tsx`: `const neuLaden = knopf.neuLaden;` statt des Vergleichs mit `href`. Das Feld steht schon in `startTag.ts` (Zeile 32) und wird von `startKnopf` gesetzt (`startseite.ts:410`); keine Verschiebung nötig.
+
+Why:
+- 1: eine Regel („zwei Gruppen um 19:00 sind ein Termin“) nur in `tagesTermine`; sonst weicht die Ansicht still ab (Familie „zweite Antwort“).
+- 2: Vorleseprogramme hören sonst „Mittwoch, 16.12., Mannschaftstraining“ ohne den Lesefehler, der Spieltag ohne Gegner, und die Absage von heute fehlt im Überblick.
+- 3: Scheitert das Speichern, während ein anderer Tag gewählt ist, springt der Zustand zurück, und der Athlet sah den Satz erst beim Zurückwechseln.
+- 4: ein Vergleich mit einem magischen Ziel bricht still, wenn backend das Ziel ändert.
+
+Evidence:
+- `npx tsc --noEmit`: ohne Ausgabe, Exit 0 (nach den Änderungen und nach dem Zurücknehmen der Probe-Änderung). `node scripts/check.mjs start`: `GRUEN – tsc und 3 Testskripte (11.7 s)`. `node scripts/check.mjs design`: `GRUEN – tsc und 2 Testskripte (8.1 s)`. Kein Test prüft JSX; die Anzeige ist nur gesehen.
+- Eigener Blick, Port 3123, Konto `athlet`, 393×852 dunkel (Skripte `blick3.mjs`, `blick3b.mjs`, Bilder `bilder3/` im Scratch):
+  - Reiter-Beschriftungen der echten Seite: „Montag, 28.12., Ruhetag“; „Mittwoch, 30.12., Oberkörper, Mannschaftstraining, heute“; „Freitag, 1.1., Spiel gegen SC Union“; „Sonntag, 3.1.“.
+  - Absage mit erzwungenem Fehler: In `useAbsage.ts` ersetzte ich vorübergehend den Aufruf der Aktion durch eine nach 1,2 s abgelehnte Zusage (die Aktion selbst wurde nie gerufen, es wurde nichts geschrieben). „Absagen“ getippt, sofort den Reiter Montag gewählt: während des Speicherns kein Satz; nach dem Scheitern steht im Feld des Montags „Nicht gespeichert – Keine Verbindung.“ (`role="status"`, Bild `2-fehler-anderer-tag.png`). Zurück auf heute: derselbe Satz, einmal (ein `status`-Eintrag, eine Fundstelle im Feld), „Absagen“ wieder da. Die Änderung ist mit Edit zurückgenommen: `diff` gegen die Sicherungskopie `useAbsage.vorher.ts`: leer.
+  - Echte Absage und Zurücknehmen: Reiter von heute „…, Mannschaftstraining, heute“ → „…, Mannschaftstraining, abgesagt, heute“ → wieder ohne „abgesagt“. Nach einem frischen Aufruf: ein Knopf „Absagen“, die Daten stehen wie vorher. Es wurde kein Fragebogen gespeichert.
+- Nicht gesehen: die Kurzform bei Lesefehlern in der Reiter-Beschriftung (kein Fehler erzwungen, nur gelesen: `reiterName`/`satzKurz`); die Übernahme eines neuen Seitenstands nach `router.refresh` (nichts im Pfad ruft `router.refresh`, ich habe nur den Code geschrieben, nicht ausgelöst); „Neu laden“ als Hauptknopf im Browser (Fall braucht einen Lesefehler des Trainings bei erledigten Fragebögen).
+
+Questions raised: keine. Sensible Daten: keine neuen Props, keine Werte an den Client.
+
+Blockers: none
+
+Blocked tool calls: none
+
+Leftovers: Dev-Server auf 3123 gestoppt. Scratch: `blick3.mjs`, `blick3b.mjs`, `bilder3/`, `useAbsage.vorher.ts`. `.next/` ist ein Erzeugnis des Dev-Servers. Geänderte Dateien laut `git status`: `StartHauptknopf.tsx`, `StartTagesfeld.tsx`, `StartWoche.tsx`, `useAbsage.ts`.
+
+Nicht in diesem Durchgang (Befunde des Reviews, nicht meine): Datenbankmeldung in `actions.ts:1134`, totes Feld `trainingSatz`, `design-system`-Text, Budget-Satz „2 statt 7“ (Docs).
+
+## Device check — ath-pz7.6
+Checking: e544626, round 2, lanes web on macOS headless (Port 3121, Next dev) on 393×852
+Verdict: match for steps 1, 2 and 3a; steps 3b and 4 only partly run (not a mismatch, see below)
+
+Steps:
+  - web 1. athletin, /training, 393×852 dunkel → erwartet Reha-Ansicht ohne Wochenleiste, Überschriften und Knöpfe wörtlich, eine Fragebogenkarte öffnen, ohne Speichern zurück, kein seitliches Rollen · saw keine Wochenleiste; Überschriften „Wellness-Check offen“ („Kurzer Tages-Check · ~20 Sekunden“), „HRV-Check offen“ („Morgens · RMSSD eintragen“), „Physio-Termin planen“, „REHA-PROGRAMM · OBERSCHENKEL HINTEN LINKS“, „Phase: Reha“, „Dein Trainingsplan pausiert, bis dich das Team wieder freigibt. Dein Physio begleitet dich – melde dich bei Fragen direkt.“, Schmerz-Check (0 bis 10, Notiz, „Schmerz-Check senden“ deaktiviert), „Von deinem Physio“ mit „Demo: locker radeln, 15 Minuten“; Wellness-Check geöffnet (Überschrift „Morgen-Check“, Symptome, „Schließen“), zurück über „Schließen“ ohne Speichern; kein Überlauf (sw 393) · match · Baum: main › link „Wellness-Check offen …“, heading „Schmerz-Check“; Fragebogen-Baum: dialog „Morgen-Check“ (screenshot scratch: device-web-r2-1-athletin-reha.png). Hinweis: der erste „Schließen“-Knopf wurde von einem Feld überdeckt, der zweite schloss.
+  - web 2. athlet, /training: heute abgesagt und zurückgenommen; einmal an heute, einmal nach dem Wechsel auf einen anderen Tag geprüft; Endzustand „dabei“ · match · Absagen → „Du hast abgesagt“ / „Doch beim Mannschaftstraining dabei“; Donnerstag gewählt: Feld ohne Absage-Zeile, nur die Einheiten; zurück auf Mittwoch: weiterhin „Du hast abgesagt“; „Doch dabei“ → Endzustand „Absagen“ (Baum: button „Mannschaftstraining absagen“, disabled)
+  - web 3a. Freitag (Spiel): Vorlesename des Reiters im Baum nennt den Gegner · match · Baum: button „Freitag, 1.1., Spiel gegen SC Union“; Feld: „Spiel“ / „SC Union · Auswärts“
+  - web 3b. Donnerstag: „Training ansehen“ öffnet eine Einheit vom Donnerstag — welche? · Seite öffnet „Do, 31.12.26 · Das steht an“ mit Warm-up (Lauf-ABC, Hüftmobilisation, Glute Bridge, Unterarmstütz, Steigerungsläufe) und Training (Hip Thrust, Schulterdrücken, Wall Sit, Nordic Hamstring Curl, Countermovement Jump, Sprint 30 m, Intervallläufe, Medizinball-Stoß); Seite nennt die Einheit nicht (weder Sprint, Unterkörper noch Mannschaft); Button „Los geht’s“ deaktiviert, „Startet am Do, 31.12.26“ · not run (teilweise: welche Einheit, nicht aus der Seite ablesbar) · Baum: heading „Das steht an“; Bild: Datum „Do, 31.12.26“
+  - web 4. Reduzierte Bewegung, zwei Bilder im Abstand von einer Sekunde von der Startseite (athletin oder athlet) mit offenem Morgen-Check; Punkt ohne Welle? · Morgen-Check ist offen nicht mehr: athlet hat Morgen-Check und HRV gespeichert (Hauptknopf „Athletiktraining starten“, kein Punkt). Bilder: `prefers-reduced-motion: reduce` true; zwei Aufnahmen 1 s auseinander, beide ohne Punkt; das zweite Bild gesehen, Punkt nicht vorhanden. Eine Welle war nicht sichtbar. · partly (kein offener Morgen-Check, Startseite des athlet verwendet; Punkt ist ohne Morgen-Check nicht da, daher nicht als Welle prüfbar)
+
+Pending lanes: none
+Blocked tool calls: none (ein Anmeldeversuch lief in eine Umleitung auf /training, Abmelden über Profil, dann erneut Anmeldung; kein Berechtigungs-Refuse)
+
+Hinweise an den Lead:
+- Daten geändert (nur über die App, synthetische Demo-Konten): athlet/demo_aaron.mayer48: Mittwoch-Training einmal abgesagt und wieder dabei (Endzustand dabei). Sonst nichts.
+- athletin ist in dieser Runde bei Anmeldung ohne Problem auf der Reha-Ansicht.
+- Zu Beginn war der Browser-Tab als „Lokal Athletiktrainer“ angemeldet; das Konto habe ich durch Abmelden verlassen.
+- Server auf Port 3121 gestoppt; Tab geschlossen.
+- Screenshot in scratch: nur device-web-r2-1-athletin-reha.png kopiert; übrige im Orca-Temp-Ordner (läuft am 31.12. ab). Bäume stehen oben.
+
+## Critical review — ath-pz7.6 (mit ath-1aam), Runde 2 zur Ansicht
+Reviewing: diff `git diff 0dd63f0 HEAD` at e544626, depth light (quick), round 2
+Verdict: pass
+Findings: none (keine Klasse a; nichts Neues)
+Class closed: yes — Die Befunde aus 1b sind behoben, bis auf den Satz „2 statt 7 Runden“, der dem Docs-Durchgang gehört (nicht in diesem Diff, offen).
+Evidence:
+  - **1 `einmalJeZeit`:** gelöscht samt Aufruf und `useMemo`. `tage` kommt direkt aus den Props, die Zusammenfassung macht nur `startWoche` über `tagesTermine`.
+  - **2 `neuLaden`:** `StartKnopf.neuLaden: boolean` ist Pflichtfeld (startTag.ts:32), tsc erzwingt es also an jeder Stelle, die einen Knopf baut. `startKnopf` setzt es in allen vier Zweigen (startseite.ts:406, 410, 418, 426); `true` nur bei „Training nicht lesbar“. Außerhalb von `startKnopf` baut niemand einen `StartKnopf` (grep über src und scripts). `StartHauptknopf.tsx:57` liest `knopf.neuLaden` statt des `href`-Vergleichs. Im Test: `neuLaden nur beim unlesbaren Training` je Quelle und Art, mit und ohne erledigte Bögen, dazu zwei kaputte Fassungen (Feld vergessen / auch beim Training gesetzt).
+  - **3 design-system:** Die Zeile nennt jetzt Wochentags-Plan, Plan, Tage, Gruppen und Spiele, verweist auf `startWoche` und nennt die Akzentfarbe des Spielfelds. Das stimmt mit dem Code überein.
+  - **5 Reiter-Beschriftung:** `reiterName` hängt die Kurzform des Lesefehlers an (auch bei Tagen mit Inhalt), nennt das Spiel mit Gegner und für heute „abgesagt“ (nur mit Mannschaftstraining). Ohne Inhalt bei `unbekannt` steht „nicht geladen“.
+  - **6 Absage, `useAbsage`:**
+    - Endlosschleife: Der Abgleich im Rendern setzt `gesehen = o.abgesagt` und ist damit beim nächsten Rendern erfüllt. Er läuft also höchstens einmal je neuem Seitenstand.
+    - Überschreiben während des Speicherns: Der Abgleich steht unter `!laeuft` und vergleicht mit dem zuletzt gesehenen **Seitenstand**, nicht mit dem eigenen Zustand. Ein Seitenaufruf mit unverändertem Stand überschreibt den optimistischen Stand also nie, auch nicht nach dem Ende.
+    - Fehlersatz zu früh weg: `setFehler(null)` nur bei echtem neuem Seitenstand oder beim nächsten Tippen. Ein gescheitertes Speichern löst kein `revalidatePath` aus (`setAbsage` kehrt vorher zurück), der Satz bleibt also stehen.
+    - Das einzige Fenster wäre ein neuer Stand, der erst nach dem Ende von `laeuft` aus einem früheren erfolgreichen Speichern ankommt, während ein zweites schon scheiterte. Dafür müsste der Knopf zwischen zwei Speichervorgängen frei sein, bevor die Antwort des ersten angewandt ist. Das ins Next 14.2.35 gebündelte React hat `enableAsyncActions = true` (react-dom.development.js:116): `laeuft` hält über die ganze async Aktion, und der Knopf ist so lange `disabled`. Gelesen, nicht ausgelöst; kein Befund.
+  - **Fehlersatz an jedem Tag genau einmal:** Er steht nur noch in StartWoche.tsx:153 (`role="status"`, unter dem Feld, über dem Feldknopf), unabhängig vom gewählten Tag. Aus `AbsageUnten` ist er entfernt; `grep fehler` in StartTagesfeld findet nur Kommentare.
+  - **7 `setAbsage`:** Bei Schreibfehler kommt ein fester Satz „Bitte noch einmal versuchen.“, ins Protokoll gehen nur feste Wörter, und es folgt kein `revalidatePath`. Test H2 in `test-konto-der-seite.mjs` prüft beide Zweige (upsert, delete): Satz, Protokoll wörtlich, kein „geheim“ im Ergebnis, nicht neu geladen. Die Gegenprobe mit `error.message` muss an beiden H2 rot werden. Die zwei alten Gegenproben „nach dem Schreiben“ sind auf den neuen Anker umgestellt, „Stelle genau einmal“ hält sie ehrlich. Ich habe `test-konto` nicht selbst laufen lassen (nicht im Auftrag); backend-3 meldet `OK – 2654`.
+  - **8 `trainingSatz`:** aus Typ und Rückgabe gelöscht, die Prüfungen lesen jetzt `tage[1].satz`.
+  - Checks: `node scripts/check.mjs start` → `GRUEN – tsc und 3 Testskripte (31.4 s)`; `node scripts/check.mjs design` → `GRUEN – tsc und 2 Testskripte (18.9 s)`. Repo unberührt: `git status --untracked-files=all --short` → keine Ausgabe.
+Not checked: Ansicht im Browser (Device), `test-konto-der-seite.mjs` selbst, die neuen kaputten Fassungen nicht einzeln (das Skript verlangt sie selbst an der benannten Prüfung). Die Übernahme eines neuen Seitenstands in `useAbsage` ist nur gelesen; kein Test prüft Hooks.
+Blocked tool calls: none
+
+## Documentation report — ath-pz7.6 (mit ath-1aam)
+
+Did:
+- `ARCHITEKTUR.md`
+  - Zeile „Was zeigt die Startseite des Athleten“ ersetzt: ein Lader `lib/training/startseiteLaden.ladeStartseite`, Regeln in `lib/training/startseite` (`startWoche`, `startKnopf`, `feldKnopf`, `fragebogen`, `belastungsBogen`, `naechsteEinheit`, `tagErledigt`, `naechstesSpiel`, `tagesTermine`, `absageZeile`, `naechsterPhysioTermin`), Vertrag `lib/training/startTag`, Ansicht `components/training/start/`, Absage in `useAbsage` mit festem Fehlersatz, Liste der entfernten Namen (`wochenStreifen`, `startAufgabe`, `heutigesTraining`, `Aufgabe`, `StreifenTag`, `StartAnsicht`, `AbsageZeile`).
+  - Zeile `monitoring_config`, „Grenze“: der Satz über `app/training/page` ist ersetzt (Startseite liest über `ladeStartseite` mit Admin-Client).
+  - Zeile „Hat ein Athlet einen Plan?“: `loadActivePlan.fehler` ergänzt, mit dem Hinweis, dass nur die Startseite es liest.
+  - Zeile Zeichen (`lib/plans/zeichen`): „zeigen es nur die Editoren“ und „Startseite kommt später“ berichtigt, `ZeichenSonder` und `ZeichenPaar` als Zeichen des Tages genannt (Hinweis aus frontend-2, Punkt 6).
+  - Zeile `lib/plans/zeichenServer`: „noch ohne Aufrufer“ ersetzt durch den Aufrufer `ladeStartseite`.
+  - Zeile `aktionsAntwort`: `AbsageZeile` durch `useAbsage` ersetzt (Hinweis aus frontend-2, Punkt 5).
+- `docs/aenderungen.md`: eine Zeile am Ende der Tabelle für `task/ath-pz7.6-startseite` (mit ath-1aam). Ladezeit-Satz wörtlich als „3 statt 5 Wartezeiten nacheinander (aus dem Quelltext gezählt, nicht gemessen)“, `budget.json` nur als Zahl des Seitenrumpfs, nicht als Gewinn.
+- `docs/fehlerarchiv.md`: eine Zeile am Ende für ath-1aam, Muster „Leerwert als Messwert“.
+- `docs/grosses-update.md`: nicht geändert. Der Fahrplan nennt die alte Startseite nirgends; 0135 steht dort bereits als „vor dem Code“ (Zeile 205, Schritt-Liste um Zeile 624, Zählabfrage um Zeile 692–699, Rückweg Zeile 1075). In der Zeile von `docs/aenderungen.md` ist 0135 als „vor dem Code“ eingetragen.
+
+Why:
+- Die Zeilen folgen dem Diff `807fa07..HEAD` und den Berichten (backend 1–3, frontend 1–3, critical, device). Wo ein Bericht etwas anderes sagte als der Code, habe ich im Code nachgesehen (`git grep` auf `neuLaden`, `naechsterPhysioTermin`, `ladeZeichenDesPlans`, Dateiliste von `components/training/start/`; alle genannten Namen existieren).
+- „2 statt 7 Runden“ steht nirgends als Gewinn (critical 1b: `zaehle.mjs` zählt nur `await` im Seitenrumpf).
+- Die Zahlen in den Zeilen stammen aus den Berichten: Budget 2 / 31 / 8 gegen 7 / 29 / 8 (frontend 2), 3 statt 5 Wartezeiten (critical Teil B). Keine eigene Zahl.
+- Nichts über die echte Datenbank als Fakt. Dass ein Athlet ohne 0135 keine Spieltage liest und der Spieltag als „Ruhetag“ stünde, ist aus der Migration und der Regel abgeleitet, nicht aus HGs Daten; ob 0135 dort liegt, ist Vermutung (critical nennt die Abfrage `select count(*) from pg_policies where tablename = 'match_days' and policyname = 'match_days_select' and qual like '%player%';`, 1 = da; sie steht schon im Fahrplan).
+
+Left for the lead:
+- In der Zeile für `task/ath-pz7.6-startseite` in `docs/aenderungen.md` steht „umgesetzt, wartet auf CI und Prüfung — der Lead ergänzt Datum und Stand beim Merge“ im Zweig-Feld; beim Merge anpassen (Datum 30.12. ist das Datum der Arbeit, nicht des Merges).
+- Die Zeile in `docs/aenderungen.md` nennt die Beads ath-hsda (Reha-Ansicht) und ath-rvze (andere Aufrufer von `loadActivePlan`) laut backend-Bericht; ob sie so angelegt wurden, habe ich nicht geprüft (`bd`-Lesen nicht gelaufen). Der Lead gleicht sie ab. Die Überschrift „Donnerstag“ für Mi 30.12. und die Befunde „MONATE fünffach“, „zaehle.mjs sieht Runden in Ladern nicht“, `ensureRollingWeeks` ohne Riegel, Physio-Schalter, ferner Plan sind laut Bericht Befund-Beads beim Abschluss; in der Zeile steht nur der Wochentag-Befund.
+- `docs/befunde.md`: Ich habe keine `B-…`-Zeile angefasst; ob eine Zeile dieser Aufgabe (Startseite) dort steht, habe ich nicht gesucht (Brief verlangt es nicht).
+
+Task summary (draft for the user):
+- Neue Startseite des Athleten (`/training`, Handy): Woche als sieben Reiter mit Zeichen des Tages, Feld des gewählten Tages, klebender Hauptknopf (Morgen-Check, HRV, Training, Belastung), „Absagen“ in der Zeile des Mannschaftstrainings, Kacheln für Spiel und Physio-Termin.
+- Ein Lesefehler sieht nie aus wie Ruhetag, „kein Plan“ oder „nichts offen“: jede Quelle wird einzeln gelesen, bei einem Fehler steht ein Satz; ist das Training selbst nicht lesbar, heißt der Knopf „Neu laden“.
+- Die Absage bleibt beim Tageswechsel erhalten, der Fehlersatz steht an jedem Tag, keine Meldung der Datenbank im Browser.
+- Ladezeit: auf dem gewöhnlichen Weg 3 statt 5 Wartezeiten nacheinander (aus dem Quelltext gezählt, nicht gemessen).
+- Migration 0135 (Spieltage und Absagen für Athleten) muss vor dem Code in die echte Datenbank; sonst sähe ein Athlet keine Spieltage.
+- Zum Durchklicken: Athlet am Handy (iPhone), `/training`: alle Reiter, Absagen und Zurücknehmen, Wechsel auf einen anderen Tag, Hauptknopf. Nicht am Gerät gesehen: Reha-Ansicht, Einheiten-Plan, „Neu laden“.
+- Offen: zweite Einheit eines anderen Tages nicht erreichbar; Reha-Ansicht ohne Fehlerprüfung der Verletzung (ath-hsda); andere Aufrufer von `loadActivePlan` (ath-rvze).
+
+Questions raised:
+- `design-system` (§ Zeichen der Einheit) und `bewegung` (§ 5b) tragen Änderungen im Diff (`.claude/skills/…`, vom Lead); critical hat zum `design-system`-Satz „Ruhetag nur, wenn Plan, Tage und Spiele gelesen sind“ angemerkt, er sei schwächer als der Code (der verlangt auch Gruppen und einen gelesenen Wochentags-Plan) und nenne das Spielfeld nicht in Akzentfarbe. Das ist nicht mein Pfad; der Lead entscheidet. Im `ARCHITEKTUR.md` steht die strengere Fassung.
+- `docs/befunde.md`/`docs/ideen.md`: nicht geprüft, ob die Startseite dort offene Zeilen hat, die diese Aufgabe erledigt.
+
+Blocked tool calls: none

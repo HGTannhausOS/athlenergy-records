@@ -7,12 +7,16 @@
 - critical: Diff Runde 1 zu zwpc (deep) · dispatch ctx_ccbb0260d5c3 · worktree ath-pz7-12-diff-r1 → concerns, 0 a, 6 h → Folgeauftrag backend
 - frontend: Durchgang 1, Port 3122 · dispatch ctx_2188c2829a27 · worktree ath-8hvr-kleine-fehler → fertig, 9183262
 - critical: Diff Runde 1, Teil B (x0i9, 8hvr, 50zw) · dispatch ctx_fe8f4430a4d1 · worktree ath-pz7-12-diff-r1 → concerns, 2 a (eine nur, falls es Zeilen ohne text_id gibt), 1 b, 3 h → backend C
-- backend: Durchgang C (Review-Befunde, Widerrufsdatum) · dispatch ctx_2fe822734a3d · worktree ath-8hvr-regeln → läuft
+- backend: Durchgang C (Review-Befunde, Widerrufsdatum) · dispatch ctx_2fe822734a3d · worktree ath-8hvr-regeln → fertig, 14898a6 (zusammengeführt cd4ddf0)
 - device: Runde 1 an 9183262, Port 3122 · dispatch ctx_2360ced1da7b · worktree ath-pz7-7-device-r1 → mismatch nur an einer nicht berührten Seite (ACWR als Trainer am Handy, 19 px zu breit); alles Beauftragte match. HRV-Zeilen zurück; Einwilligungen bleiben für Runde 2 (Startdaten: `.lokal/sich-vbg.json`, `.lokal/sich-hrv.json` dort, danach zurück)
 - critical: Diff Runde 1, Teil C (Anzeige) · dispatch ctx_0694ab7d4b70 · worktree ath-pz7-12-diff-r1 → concerns, 0 a, 4 h → frontend 2; 28 statt 29 Abfragen: `getEnabledMethods` liest eine Zeile statt zwei (Teil B)
-- frontend: Durchgang 2 (drei kleine Review-Befunde) · dispatch ctx_a520327e2d48 · worktree ath-8hvr-kleine-fehler → läuft
+- frontend: Durchgang 2 (drei kleine Review-Befunde) · dispatch ctx_a520327e2d48 · worktree ath-8hvr-kleine-fehler → fertig, deba78a
+- critical: Diff Runde 2 an cd4ddf0 · dispatch ctx_83a9d9cee1e9 · worktree ath-pz7-12-diff-r1 → pass, 0 a; Rest h
+- device: Runde 2 an cd4ddf0 (Belege, Mannschaftswechsel) · dispatch ctx_e8329eed24fd · worktree ath-pz7-7-device-r1 → match; Startdaten zurück
+- docs: Durchgang 1 · dispatch ctx_479dc312fadc · worktree ath-8hvr-kleine-fehler → fertig, e969e78
 
 ## Findings routed
+- backend C: Abgrenzung „erteilt“ ohne text_id (granted oder granted_at gesetzt) vom Lead bestätigt; Wurf beim Lesen in der Beleg-Route gibt 500 ohne Protokollwort (h) → Befund-Bead beim Abschluss
 - device 1: ACWR-Seite, Knopfzeile ragt für Trainer bei 393 px 19 px hinaus („Tageswerte erfassen“ abgeschnitten) → Befund-Bead beim Abschluss
 - critical Teil B: Stand der Pflichtangaben bei der Zustimmung ist nirgends gespeichert (b, storage) und Fassungswechsel zwischen zwei Unterschriften (h) → Befund-Beads beim Abschluss; Abfrage an HG: `select count(*) from public.vbg_consents where status = 'granted' and text_id is null;`
 - critical zwpc: Quelltext-Test strenger, Kommentare, `teamAbsage`, Lesefehler in `setTageswert` → Folgeauftrag backend; rohe Datenbankmeldungen einiger Aktionen (h) beim Abschluss
@@ -408,3 +412,193 @@ Blocked tool calls: none refused. Notes on how the steps ran:
   - No separate accessibility-tree files were saved: the trees were read in-session and only the lines the steps check are cited here; the screenshots are in scratch.
   - Dev server on port 3122 stopped (background task stopped), tab closed. No project file was touched.
   - Tracker suggestion for the lead: step 3 trainer ACWR at 393×852 overflows by 19 px (action row); the owner is frontend (the monitoring ACWR page).
+
+## Backend report — ath-8hvr (Folgeauftrag C, mit Nachtrag 6–10)
+
+Did:
+1. **Teil C strenger** (`scripts/test-zugang-grund.mjs`, `pruefeQuelle`). Zwei neue Prüfungen:
+   - „C: nach !x.ok endet die Bedingung, sofort return/throw“. Nach `if (!x.ok` muss `)` stehen, danach `return`/`throw`. In der Block-Form muss das die erste Anweisung im Block sein; davor ist nur `if (x.lesefehler) throw …;` erlaubt (report-actions).
+   - „C: vor der Prüfung kein Lesen oder Schreiben der Datenbank (Ausnahme setTageswert)“. Im Rumpf ab der letzten Funktionsdeklaration bis zum Aufruf darf kein `.from(`/`.rpc(`/`.insert(`/`.upsert(`/`.update(`/`.delete(` stehen. Einzige Ausnahme ist `rpe-actions.ts#setTageswert`. Wird die Ausnahme nicht mehr gebraucht, wird die Prüfung rot.
+   - Neue Gegenproben: Q6 (cmj `&& zugang.lesefehler`), Q7 (`if (!zugang.ok) console.error`), Q8 (tageswerte `setzeEinheitFuerAlle`, Prüfung hinter das update geschoben) und Q9 (Ausnahme veraltet). `QUELLE_PROBEN` kann jetzt mehrere Ersetzungen je Probe.
+2. **Kommentare** auf `scripts/test-zugang-grund.mjs` umgestellt: `teamZugang.ts` verweist auf Teil A, `teamZugangServer.ts` auf Teil C (Form jetzt mit return/throw und „vor jedem Lesen“).
+3. **`teamAbsage` und `ZugangsErgebnis` entfernt** (`teamZugang.ts`). Laut grep in src und scripts gab es keine Aufrufer. Der Block in `test-team-zugang.mjs` ist gestrichen. Dass die Absage nicht verrät, ob die Mannschaft existiert, prüft schon test-zugang-grund Teil B („Team fremd“, „Athlet unbekannt“).
+4. **`rpe-actions.setTageswert`**: Ein Lesefehler der Zeile gibt jetzt `ZUGANG_LESEFEHLER` zurück statt „Eintrag nicht gefunden.“; danach wird nichts mehr abgefragt. Test: test-zugang-grund Teil E prüft die echte Aktion gegen die Attrappe. Fälle: Fehler → Lesefehler-Satz, nur `daily_loads` abgefragt; keine Zeile → „Eintrag nicht gefunden.“; fremder Athlet → Nein-Satz. Gegenprobe E1 nimmt die neue Zeile heraus.
+5. und 6. **`beendenderWiderruf`** (`lib/vbgConsent.ts`): Es zählt das Minimum aus dem eigenen `revoked_at` (unlesbar → Infinity) und jedem fremden Widerruf ab der Anforderung.
+   - Die eigene Zeile wird über die `id` aus der Liste genommen, nur wenn `link.id` gesetzt ist (sonst gilt `undefined === undefined`).
+   - Ein unlesbarer fremder Widerruf verdrängt nie ein lesbares Datum. Der Satz bleibt `WIDERRUFEN_LINK`.
+   - Kopfkommentar angepasst. `widerrufZeilenLesen` liest jetzt `id` mit (Typ `WiderrufZeile`).
+   - Die Route liest die Widerrufe jetzt immer, auch bei widerrufener Zeile. Ein Lesefehler gibt dort 503.
+7. **Pflichtangaben**: nicht mehr im Wortlaut, sondern als eigener Abschnitt dahinter: „## Pflichtangaben nach Art. 13 DSGVO (Stand TT.MM.JJJJ)“ plus „Diese Angaben sind von heute. Sie können sich seit der Zustimmung geändert haben.“
+8. **Ohne `text_id`, erteilt oder nach der Erteilung widerrufen** (`status === "granted" || granted_at != null`): Der Beleg schreibt „**Welche Fassung zugestimmt wurde, ist nicht gespeichert.**“, darunter „## Heute gültige Fassung (Stand …)“ und die Pflichtangaben getrennt; Fassung „nicht gespeichert“. Offene Zeilen bleiben wie bisher. Dafür liefert `getActiveConsentText` zusätzlich `wortlaut` (die Fassung ohne Pflichtangaben).
+9. **Neues Testskript `scripts/test-vbg-beleg.mjs`**: Die echte Route läuft mit dem echten `getActiveConsentText` gegen eine Attrappe; abgefangen wird nur `consentTextDocx`. Geprüft:
+   - 503 je Lesefehler (10 Schritte, Widerrufe auch als Wurf);
+   - Verein, Familie und beide Reihenfolgen; „Widerrufen.“ ohne Datum;
+   - kein Link und kein „noch nicht vollständig“ nach dem Ende;
+   - `revoked_note`/`revoked_by` nicht in der Datei;
+   - Punkte 7 und 8, offene Zeilen.
+   10 Gegenproben G1–G10.
+10. **Protokoll**: `nichtLesbar(schritt)` schreibt `console.error("Beleg nicht lesbar:", <Wort>)`. Mögliche Wörter: Link, Name, Widerrufe, Wortlaut, sowie die festen Schritte aus `getActiveConsentText` („Fassung lesen“, „Link lesen“, „Mannschaft lesen“, „Verein lesen“, „Einstellungen lesen“). Kein Token, keine Kennung, keine DB-Meldung (geprüft, Gegenprobe G8).
+
+Why: Die Formprüfung liess beide Fassungen aus der Review grün; jetzt wird jede an ihrer benannten Prüfung rot. Der Beleg darf nie einen Wortlaut oder Angaben als zugestimmt ausgeben, die nicht gespeichert sind (Festlegung 4). Ein Widerruf, der die Einwilligung früher beendet hat, bestimmt das Datum, auch wenn der tote Link danach noch einmal widerrufen wurde.
+
+Evidence:
+- `npx tsc --noEmit` → ohne Ausgabe.
+- `node scripts/check.mjs zugang` → GRUEN, tsc und 6 Testskripte (14.2 s). test-zugang-grund einzeln mit ZEIGE=1: „OK – 1557 Pruefungen gruen (18 Gegenproben rot wie erwartet)“. Q6/Q7 sind rot an „…sofort return/throw“, Q8/Q9 an „…kein Lesen oder Schreiben der Datenbank…“, E1 an „E: setTageswert, Zeile fehler → …“.
+- `node scripts/check.mjs vbg` → GRUEN, tsc und 7 Testskripte (18.3 s).
+  - test-vbg-consent: 162 OK. Rot wie erwartet: GB7 (Stand davor, eigene Zeile allein) an E1/E4, GB8 (eigene Zeile nicht aus der Liste) an B9L, GB9 (ohne id-Schutz) an B4/B7/T/U, GB10 (unlesbar fremd verdrängt) an E5, GB11 an E4, GB2 (neuer Anker) an B3, GB6 an B6/E3. Neu ist B12R: Raster für die eigene widerrufene Zeile, 144 Fälle mit ausgeschriebener Erwartung.
+  - test-vbg-consent-aktionen: 575 OK. Die Erwartung zum Spaltentext ist auf „id, status, revoked_at, created_at“ nachgezogen (3 Stellen), weil die Attrappe die Abfrage am Spaltentext erkennt.
+  - test-vbg-beleg: „echter Stand grün, 10 Gegenproben rot wie erwartet“.
+- `node scripts/check.mjs tageswert` → GRUEN, 1 Skript.
+- Zusätzlich gelaufen, weil sie die geänderten Dateien lesen, alle GRUEN: `ladezeit`, `lesefehler` (2), `kopierwege`, `actionguard`, `belege`, `schreib` (3), `konto`.
+- Nicht gelaufen: volle `check.mjs`, `next build`, Device (Aussehen der Word-Datei), Datenbank.
+
+Questions raised:
+- Die Review schlug als Gegenprobe vor, nur `!ende &&` zu streichen. Das ist eine gleichwertige Mutante: Der Link steht ohnehin nur im Zweig ohne Ende, die Datei ändert sich also nicht. G2 nimmt stattdessen den `else`-Zweig weg und wird rot. `!ende &&` bleibt als zweite Sicherung stehen.
+- Abgrenzung „erteilt“ ohne `text_id`: Ich nehme `status = 'granted'` oder `granted_at` gesetzt. Eine offene Zeile, die halb unterschrieben und dann widerrufen wurde, zeigt die heutige Fassung wie bisher. Bitte bestätigen oder anders festlegen.
+- Ein Wurf (keine Fehlerantwort) beim Lesen von Link, Name, Fassung oder Wortlaut wird in der Route nicht gefangen: Next antwortet dann 500, ohne Datei und ohne festes Protokollwort. Vorschlag: Befund h.
+- ARCHITEKTUR.md (docs-Durchgang):
+  - Es fehlt eine Zeile „Welcher Widerruf hat diesen Link beendet (Beleg)?“ → `lib/vbgConsent.beendenderWiderruf`: frühester beendender Widerruf, eigene Zeile über id und revoked_at, fremde ab Anforderung; Lesen über `lib/vbg/widerrufeServer.widerrufZeilenLesen`; Test `test-vbg-consent` B/E, Route `test-vbg-beleg`.
+  - Die Plan-Zeile (Zeile 32) nennt `teamAbsageFuer` als Lader-Funktion. In `src` gibt es sie nicht mehr; bitte dort auf `pruefeTeamZugang` umstellen.
+  - Die Zeile, die mein Bericht B vorgeschlagen hatte („eigene Zeile → ihr revoked_at“), ist überholt.
+- Nicht gebaut (laut Nachtrag Befunde): den Stand der Pflichtangaben speichern (Migration, storage) und den Fassungswechsel zwischen zwei Unterschriften.
+- Zählabfrage aus der Review, ob Punkt 8 erreichbar ist (Vermutung, ich kann sie nicht prüfen): `select count(*) from public.vbg_consents where status = 'granted' and text_id is null;`
+
+Blockers: none
+
+Blocked tool calls: none
+
+Geänderte Dateien: scripts/test-team-zugang.mjs, scripts/test-vbg-consent-aktionen.mjs, scripts/test-vbg-consent.mjs, scripts/test-zugang-grund.mjs, scripts/test-vbg-beleg.mjs (neu), src/app/admin/monitoring/rpe-actions.ts, src/app/admin/progress/vbg/text-actions.ts, src/app/einwilligung/[token]/beleg/route.ts, src/lib/auth/teamZugang.ts, src/lib/auth/teamZugangServer.ts, src/lib/vbg/widerrufeServer.ts, src/lib/vbgConsent.ts. Nicht im Repo: eine Hilfsdatei im Scratchpad (route-mitte.ts).
+
+## Frontend report — ath-8hvr, Folgeauftrag (Review 1c, Befunde 1–3)
+
+Did:
+- **Befund 2, MonitoringNav** (`src/components/monitoring/MonitoringNav.tsx`, Effekt): Am Anfang stehen jetzt `setEnabled(null)` und `setLoadFailed(false)` für beide Zweige; der `else`-Zweig ist weg. Beim Wechsel der Mannschaft zeigt die Leiste bis zur Antwort nicht mehr das „aus“ der vorigen. Fällt `team` weg, bleibt `loadFailed` nicht stehen.
+- **Befund 3** (`src/app/hub/mannschaft/[teamId]/page.tsx:231`): Leerzeichen zwischen `verfahren !== null}` und `acwrModellLesbar=`.
+- **Befund 1, ErfassenKopf** (`src/components/start/ErfassenKopf.tsx`): Der Code ist nicht geändert, nur ein Kommentar ergänzt. Die Prüfung steht schon in Zeile 19: `if (rolle !== "athletic_trainer" || !teamId) return null;`. Sie kommt vor `getEnabledMethods` und vor dem Satz. Der Satz erscheint also nur beim Athletiktrainer mit Mannschaft, genau dort, wo `BereichReiter` die Reiter auch zeigt (`BereichReiter.tsx:38-40`: gleiche Bedingung). Trainer und Admin sehen von `ErfassenKopf` nichts, auch keinen zweiten Satz neben `MonitoringNav`. Beim Athletiktrainer blendet sich `MonitoringNav` auf Erfassen-Pfaden aus (`istErfassenPfad`), also steht der Satz dort einmal. Gelesen am Code, nicht im Browser geprüft (kein Server, wie im Brief).
+
+Why: Befund 1 beschreibt einen Fall (Satz für jede Rolle), den die Zeile 19 schon ausschließt. Ich habe keinen zweiten, gleichlautenden Schutz um den Satz gebaut, damit es keine zweite Bedingung für dieselbe Frage gibt (Satz 1). Der Kommentar hält fest, warum die Bedingung genügt. Wenn critical das anders sieht (etwa ein Aufrufer mit anderer Rolle), bitte mit dem Aufrufer benennen.
+
+Evidence:
+- `npx tsc --noEmit` → keine Ausgabe (grün).
+- `node scripts/check.mjs lesefehler` → GRUEN – tsc und 2 Testskripte (9.4 s).
+- `node scripts/check.mjs design` → GRUEN – tsc und 2 Testskripte (7.6 s).
+- Nicht gelaufen: `ladezeit`, volle `check.mjs`, `next build`, Browser (kein Server). Der Effekt ist nur gelesen, nicht gesehen: das Zurücksetzen bei Mannschaftswechsel und beim Wegfall von `team` ist am Code nachvollzogen, nicht gemessen. Nicht committet.
+
+Questions raised: none
+
+Blockers: none
+
+Blocked tool calls: none
+
+## Critical review — ath-8hvr (mit ath-zwpc, ath-x0i9, ath-50zw, ath-jplk)
+Reviewing: diff 9183262..cd4ddf0, depth standard, Beleg deep, round 2
+Verdict: pass (kein Klasse-a-Befund; offene Achsen nur h)
+
+Findings:
+  - Rücknahme, 1c Befund 1 (ErfassenKopf): **frontend hat recht.** `ErfassenKopf.tsx:19` gibt mit `if (rolle !== "athletic_trainer" || !teamId) return null;` schon vor `getEnabledMethods` und vor dem Satz zurück. Der Satz erscheint also nur beim Athletiktrainer mit Mannschaft. Dort blendet sich `MonitoringNav` auf Erfassen-Pfaden aus, der Satz steht einmal. Ich hatte die Bedingung aus `BereichReiter` abgeleitet und Zeile 19 nicht gelesen. Kein Befund.
+  - src/app/einwilligung/[token]/beleg/route.ts:93-98 — Problem: Sind die Pflichtangaben **heute** unvollständig (`active.pflichtangaben === null`), enthält der Beleg weder sie noch einen Satz dazu. Ein erteilter Beleg steht dann still ohne Art.-13-Angaben da. · Fix: In diesem Fall ein Satz statt des Abschnitts („Die Pflichtangaben des Vereins sind derzeit unvollständig.“). · Owner: backend · Class: h — selten (die Einwilligung setzte vollständige Angaben voraus); gezeigt wird nichts Falsches, nur weniger · In diff: yes
+  - src/app/einwilligung/[token]/beleg/route.ts:120-122 (offene Zeile) — Problem: Für `pending` gilt weiter `active.body`, also heutige Fassung mit eingemischten Pflichtangaben ohne „Stand“. Auch ein halb unterschriebener Link bekommt die heutige Fassung, obwohl die erste Person womöglich eine frühere sah. `text_id` wird erst bei der letzten Unterschrift gesetzt; das stand in 1b schon als h. · Owner: backend/storage · Class: h — nichts ist erteilt; vorbestehend · In diff: no (Zweig unverändert)
+  - scripts/zugang (Kontrolle `test-zugang-grund` Teil C), offene Achsen: (1) eine Prüfung, die **bedingt** läuft (`if (opts.x) { const zugang = …; if (!zugang.ok) return … }`), besteht Form, `sofort` und `vorher`; (2) ein Helfer, der vor der Prüfung selbst liest (im Testkopf als „Grenze“ benannt). · Owner: backend · Class: h — heute steht keine der 22 Stellen so (Runde 1 von Hand gelesen) · In diff: yes
+  - Aus 1c Befund 4 offen: Die Ursache für 28 statt 29 Abfragen der Mannschaftsseite (`getEnabledMethods`, eine Abfrage statt zwei, Teil B) steht weiter in keinem Bericht. · Owner: Lead/docs (`docs/aenderungen.md`) · Class: h · In diff: no
+  - Aus Runde 1 weiter offen, Ledger: `ARCHITEKTUR.md:30/32` (docs-Durchgang, nicht in diesem Diff); rohe Datenbankmeldungen an den Browser in einigen der 22 Aktionen (vorbestehend). · Class: h · In diff: no
+
+Class closed:
+- **Zugangskontrolle Teil C:** Form, sofortiges `return`/`throw` und „vor jedem Datenbankzugriff“ sind geschlossen; Q6, Q7 und Q8 sind genau meine zwei Fassungen aus Runde 1 plus Varianten, und die veraltete Ausnahme fängt Q9. Offen bleiben die Achsen „bedingte Ausführung“ und „lesender Helfer“ (h, oben).
+- **Beleg-Route:** geschlossen für Lesefehler je Schritt (Fehlerantwort; bei den Widerrufen auch Wurf), Protokoll ohne Kennung, kein Link und kein „noch nicht vollständig“ nach dem Ende, Notiz und Urheber draußen, eigene Zeile per `id`, ohne `text_id`. Die Gegenproben G1–G10 (`test-vbg-beleg`) treffen je eine dieser Achsen. Offen und benannt: Ein Wurf im Link- oder Namensschritt ergibt Next 500 statt 503. Das verrät nichts, ist aber nicht derselbe Satz (h, im Test so festgehalten).
+- **Regel `beendenderWiderruf`:** geschlossen. E1–E5, B9L, das Raster B12R mit 4 × 6 × 6 = 144 Fällen (nachgerechnet) und die Gegenproben GB7–GB11.
+
+Evidence:
+- **Befunde 1 (zwpc):**
+  - B1: Teil C prüft jetzt `sofort` (Regex: Bedingung endet nach `!x.ok`, dann `return`/`throw`, im Block nur `if (x.lesefehler) throw` davor) und `vorher` (kein `.from/.rpc/.insert/.upsert/.update/.delete` im Rumpf vor dem Aufruf, eine benannte Ausnahme, die rot wird, wenn sie nicht mehr gebraucht wird). Behoben.
+  - B2: Beide Kommentare verweisen auf `test-zugang-grund`. Behoben.
+  - B3: `teamAbsage` und `ZugangsErgebnis` sind entfernt. Ihre Prüfung „gleiche Absage für gibt es nicht / gehört dir nicht“ ist nicht verloren, Teil B prüft dasselbe am Lader („Team fremd“, „Athlet unbekannt“). Behoben.
+  - B5: `setTageswert` meldet bei einem Lesefehler der Zeile `ZUGANG_LESEFEHLER`; Teil E mit Gegenprobe E1. Behoben.
+- **Befunde 1b:**
+  - a1 Pflichtangaben: eigener Abschnitt „Pflichtangaben nach Art. 13 DSGVO (Stand <heute Berlin>)“ mit dem Satz, dass sie sich geändert haben können, hinter dem Wortlaut. Behoben.
+  - a2 ohne `text_id`: Abgrenzung `status === "granted" || granted_at != null`, also auch eine nach der Erteilung widerrufene Zeile. Das ist richtig: `revokeByToken` überschreibt `status`, nicht `granted_at`. Für diese Zeilen: „Welche Fassung zugestimmt wurde, ist nicht gespeichert.“, darunter „Heute gültige Fassung (Stand …)“, Fassung „nicht gespeichert“. Eine offene Zeile bleibt wie bisher (G10 prüft die Abgrenzung). Ein ungespeicherter Wortlaut erscheint nirgends als zugestimmt: Mit `text_id` kommt die gespeicherte Fassung oder 503; erteilt ohne `text_id` steht der Satz; offen ist nichts zugestimmt. Behoben.
+  - b MonitoringNav: in 9183262 behoben, siehe 1c.
+  - h Route ohne Test: neu `test-vbg-beleg.mjs`, lädt die echte Route gegen eine Attrappe. Behoben.
+  - h Protokoll: `console.error("Beleg nicht lesbar:", schritt)`, fester Schritt; der Test prüft, dass weder Token, Kennung noch Datenbankmeldung darin stehen (G8). Behoben.
+- **Früheres Datum:**
+  - Die eigene Zeile zählt mit ihrem `revoked_at` oder, wenn es unlesbar ist, als Infinity, nie mit `created_at`.
+  - In der Liste wird sie über `id` übersprungen, nur bei gesetzter `link.id` (GB9 schützt vor `undefined === undefined`). `widerrufZeilenLesen` liest `id` mit.
+  - Fremde Widerrufe vor der Anforderung zählen nicht (E3). Ein unlesbarer fremder Widerruf verdrängt kein lesbares Datum (E5).
+  - Die Route liest jetzt immer und gibt auch bei einer widerrufenen Zeile 503 (Testschritt „Widerrufe (eigene Zeile widerrufen)“, Fehler und Wurf). Die Nachweiszeile von `revokeByToken` ändert das Minimum nicht (E1 enthält sie).
+  - Alle acht Punkte aus meiner Liste in 1b sind umgesetzt; Kommentar und Regel stimmen überein.
+- **Öffentlicher Endpunkt `getActiveConsentText`:** `wortlaut` ist `base`, und `body` war schon `base` + `\n\n` + Pflichtangaben (beides lieferte die Funktion schon vorher). Ohne Token ist `body === base`. Er verrät also nichts, was vorher nicht schon in `body` stand.
+- **MonitoringNav:** `setEnabled(null)` und `setLoadFailed(false)` stehen am Anfang des Effekts mit den Abhängigkeiten `[team]`. Die Leiste sitzt in `admin/monitoring/layout.tsx` und bleibt beim Seitenwechsel innerhalb des Monitorings stehen. Der Effekt läuft also nur, wenn sich `team` ändert, und beim ersten Einhängen, wo `enabled` ohnehin `null` ist. Kein Flackern bei jedem Seitenwechsel; beim Wechsel der Mannschaft einmal „Verfahren werden geladen …“, so gewollt. Ändert ein Link ohne `?team=` den Wert auf `fallbackTeam`, lädt sie neu, und das ist richtig. Ohne Mannschaft bleibt kein `loadFailed` stehen.
+- **Mannschaftsseite:** Das Leerzeichen zwischen den Props ist da.
+- Läufe: `node scripts/check.mjs zugang` → GRUEN, tsc und 6 Testskripte (32,1 s). `node scripts/check.mjs vbg` → GRUEN, tsc und 7 Testskripte (22,1 s; neu `test-vbg-beleg`).
+- Beide Berichte (backend-c, frontend-2) haben `Blocked tool calls`.
+- Worktree unberührt; keine Datei im Repo geschrieben.
+
+Not checked: volle `check.mjs`, `next build`; App, device und Datenbank (laut Brief nicht erlaubt); wie die Word-Datei aussieht.
+
+Blocked tool calls: none
+
+## Device check — ath-8hvr
+Checking: cd4ddf0, round 2, lanes web on headless browser tab (macOS host, dev server port 3122)
+Verdict: match
+
+Steps:
+  - web 1a. Receipt jost, signed out → Zustand: "Betrifft: Jost Böhm · Fassung: nicht gespeichert"; "Welche Fassung zugestimmt wurde, ist nicht gespeichert."; "Heute gültige Fassung (Stand 30.12.2026)"; Unterschrift: "Jost Böhm (Spieler:in selbst), erfasst am 2.10.2026, 12:00:00"; no revocation line · match · (read in the page, not saved as a file)
+  - web 1a. Pflichtangaben section, jost → Überschrift "Pflichtangaben nach Art. 13 DSGVO (Stand 30.12.2026)"; erster Satz "Diese Angaben sind von heute. Sie können sich seit der Zustimmung geändert haben." · match
+  - web 1b. Receipt til_alt, signed out → Zustand: "Betrifft: Til Beck · Fassung: nicht gespeichert"; "Welche Fassung zugestimmt wurde, ist nicht gespeichert."; "Heute gültige Fassung (Stand 30.12.2026)"; Unterschrift "Til Beck (Spieler:in selbst), erfasst am 17.11.2026, 11:00:00"; "Widerrufen am 1.12.2026." and "Die Einwilligung wurde widerrufen." · match
+  - web 1b. Pflichtangaben section, til_alt → Überschrift "Pflichtangaben nach Art. 13 DSGVO (Stand 30.12.2026)"; erster Satz "Diese Angaben sind von heute. Sie können sich seit der Zustimmung geändert haben." · match
+  - web 1c. Receipt noah_erteilt, signed out → Zustand: "Betrifft: Noah Vogel · Fassung: nicht gespeichert"; "Welche Fassung zugestimmt wurde, ist nicht gespeichert."; "Heute gültige Fassung (Stand 30.12.2026)"; Unterschrift "Noah Vogel (Spieler:in selbst), erfasst am 2.10.2026, 12:00:00"; "Widerrufen am 1.12.2026." and "Diese Einwilligung wurde widerrufen." (no reason, no revoking person) · match
+  - web 1c. Pflichtangaben section, noah_erteilt → Überschrift "Pflichtangaben nach Art. 13 DSGVO (Stand 30.12.2026)"; erster Satz "Diese Angaben sind von heute. Sie können sich seit der Zustimmung geändert haben." · match
+  - web 2. athletic_trainer, 1180×820, Monitoring team U17 (8fb80c20…): Überblick → Readiness → Überblick; tab bar top 24 px in each state, second row (Gesamt / Team-Wochen, or Wellness / HRV / CMJ / Submax) at 66 px; no "nicht lesbar"; scrollWidth 1170 = clientWidth 1170 · match · (device-web-r2-2-readiness-1180.png, device-web-r2-2-uebersicht-u17-1180.png, scratch only)
+  - web 2. Team switch to U19 (4a49bc55…): Überblick → Readiness → Überblick; tab bar top 24 px in each state, second row at 66 px; no "nicht lesbar"; scrollWidth 1170 = clientWidth 1170 · match · (device-web-r2-2-uebersicht-u19-1180.png, scratch only)
+  - web 2. Observation (not a mismatch): on U17 the Überblick second row reads "Team-Wochen" followed by a small "aus" in the picture; on U19 the same row has no "aus". Its meaning is not checked here; owner to say whether it belongs there.
+
+Pending lanes: none
+Blocked tool calls: none refused. Notes on how the steps ran:
+  - The tab opened with a leftover athlete session from another pass; it was signed out through the app's "Abmelden" on the profile page before the receipts, and the login page was confirmed afterwards.
+  - Receipts were read in the signed-out page by fetching the same address and reading the document text (a /beleg navigation downloads a docx and fails with ERR_FAILED); the three receipts show the expected states; no token in this report.
+  - The team switch was done by changing the team parameter of the monitoring URL, since no team selector control was found in the page's controls.
+  - Dev server on port 3122 stopped (background task stopped), tab closed. No project file touched; HEAD cd4ddf0 confirmed before start.
+
+## Documentation report — ath-8hvr (mit ath-zwpc, ath-x0i9, ath-50zw, ath-jplk)
+
+Did:
+- `ARCHITEKTUR.md`
+  - Zeile „Darf er auf **diese** Mannschaft?“: die „Grenze“ zu `betreuteTeamIds` ersetzt durch den Zugang der Aktionen (`staffTeamIds`, `darfTeam`/`darfAthlet`/`darfAthleten` → boolean, `pruefe…Zugang` → `{ ok } | { ok: false, message, lesefehler }`, Regel `teamZugangsgrund`/`athletenZugangsgrund`, 22 Aufrufe in 14 Dateien, `test-zugang-grund`).
+  - Zeile „Wer darf an diesem Plan … schreiben“: `teamAbsageFuer` → `pruefe…Zugang`, Hinweis, dass es `teamAbsageFuer` nicht mehr gibt.
+  - Zeile „Wann zählt die VBG-Einwilligung …“: „offen: der Beleg nennt einen Widerruf durch den Verein nicht“ ersetzt durch den Beleg-Absatz (`beendenderWiderruf` nach der **Endfassung** aus Durchgang C: Minimum aus eigenem `revoked_at` über `id` und fremden Widerrufen ab Anforderung; Pflichtangaben als eigener Abschnitt mit Stand; ohne `text_id` „nicht gespeichert“; 503; `widerrufeServer`; `getActiveConsentText` → `{ ok: false }`; Tests). Offene Punkte aus den Berichten stehen dort.
+  - Zeile `monitoring_config`: `ladeAktiveVerfahren`/`aktiveVerfahrenAus` → `AktiveVerfahren | null`, `getEnabledMethods` und seine drei Leser.
+  - Neue Zeile „War vor einem Ausfall ein HRV-Marker aktiv (Rückschau der Validierung)?“ für `lib/validierungHrv.hrvRueckschau`, mit Kennzeichnung „alte Seitenregel, nicht `hrvStatus`, B-15 offen“ (critical-Forderung).
+- `docs/aenderungen.md`: fünf Zeilen am Ende, je Aufgabe (ath-8hvr, ath-zwpc, ath-x0i9, ath-50zw, ath-jplk), mit Wirkung für HG: HRV-Anteil kann sich ändern (Ausfälle ohne Messung verlassen den Nenner, Mannschaften mit mehr als 1 000 HRV-Zeilen waren abgeschnitten); Beleg zeigt den zugestimmten Wortlaut, Pflichtangaben mit Stand, sagt „nicht gespeichert“; Budget 29 → 28 und 3 → 2 mit Ursache (critical Teil C, Befund 4).
+- `docs/fehlerarchiv.md`: drei Zeilen, alle mit dem vorhandenen Muster „Leerwert als Messwert“: Beleg zeigte aktive statt zugestimmter Fassung (ath-x0i9), Lesefehler als „aus“ in den Reitern (ath-8hvr), Ausfall ohne HRV als „unauffällig“ (ath-50zw). Ohne Versionsnummer, Schreibweise „(30.12., lokal)“ wie die letzten Zeilen.
+- `docs/grosses-update.md`: ein Satz im Abschnitt „ath-z8i“, Grenzen („Offen: ath-x0i9 (Beleg nennt den Widerruf durch den Verein nicht)“) war durch diese Aufgabe überholt; jetzt Verweis auf `docs/aenderungen.md`. Kein neuer Abschnitt, keine Migration.
+
+Why:
+- Diff `807fa07..HEAD` (39 Dateien) und die Berichte backend A/B/C, frontend, critical, device. Wo B und C sich unterscheiden (Beleg-Regel „eigene Zeile → ihr Datum“ gegen „Minimum“; Pflichtangaben im Wortlaut gegen eigener Abschnitt), gilt Bericht C, wie vom Lead verlangt. Die Zeile aus Bericht B für ARCHITEKTUR ist damit nicht übernommen.
+- Alle Zahlen stammen aus den Berichten (22 Aufrufe in 14 Dateien, 29 → 28, 3 → 2, 393/393 statt 531, 1000/208 = 4,8, 1000/(208·3/7) = 11,2, 3 000 Verläufe, 10 Gegenproben). Nichts über die echte Datenbank als Tatsache; die Abfrage zu `text_id is null` steht als Vermutung mit Abfrage in aenderungen und fehlerarchiv.
+- Grep nach dem Schreiben: alle genannten Funktionen und Sätze existieren in `src/lib` (`ladeAktiveVerfahren`, `beendenderWiderruf`, `widerrufZeilenLesen`, `hrvRueckschau`, `teamZugangsgrund`, `pruefeAthletenZugang`, `ZUGANG_NICHT_PRUEFBAR`, `VERFAHREN_NICHT_LESBAR`, `TRACKER_NAME_STANDARD`). `teamAbsageFuer` und `betreuteTeamIds` stehen in ARCHITEKTUR.md nur noch als „gibt es nicht mehr“; ein Kommentar in `src/lib/auth/teamZugangServer.ts:37` nennt `betreuteTeamIds` als Vorgeschichte (Code, nicht meiner).
+- Nicht per grep geprüft: `getActiveConsentText`, `pruefe…Zugang` und `aktiveVerfahrenAus` stehen in `src/app` bzw. in den Treffern oben; `getEnabledMethods` in `src/app/admin/monitoring/actions.ts` (Bericht B, nicht erneut gegrept).
+
+Left for the lead:
+- In den fünf Zeilen von `docs/aenderungen.md` steht kein Ergebnis zu CI, Review oder Merge, nur „kein GitHub-Lauf (ath-ruq)“ bei ath-x0i9, wie bei den Nachbarzeilen. Der Lead ergänzt Branch-Stand (`Stand <SHA>`) nach dem Gate, wie bei anderen Zeilen üblich.
+- Der Zeilenverweis „Befund h“ in der Zeile ath-50zw (Wellness-Lesefehler) und die „Offen (Befund)“-Punkte in ath-x0i9 und ath-jplk nennen noch keine Bead-Nummern; der Lead trägt sie ein, sobald die Befund-Beads stehen.
+
+Task summary (draft for the user):
+- Reiter des Monitorings (Leiste, Kopf der Erfassen-Seiten, Mannschaftsseite des Hubs) sagen bei einem Lesefehler „nicht lesbar“ statt „aus“ oder „lädt“. Lesefehler bei der Berechtigung für eine Mannschaft heißen jetzt „Berechtigung ließ sich nicht prüfen“ statt „keine Berechtigung“ (22 Aufrufe in 14 Dateien).
+- Beleg der VBG-Einwilligung: nennt den Widerruf mit Datum (den beendenden), zeigt den Wortlaut, dem zugestimmt wurde, die Pflichtangaben mit Stand dahinter, sagt „nicht gespeichert“, wenn die Fassung fehlt, und bei jedem Lesefehler gibt es keine Datei, sondern einen Satz (503).
+- Validierung: HRV-Anteil kann sich ändern. Ausfälle ohne HRV-Messung verlassen den Nenner, Mannschaften mit mehr als 1 000 HRV-Zeilen wurden vorher abgeschnitten, jetzt wird geblättert; Nenner 0 steht als „–“.
+- Mannschaftsseite am Handy rollt nicht mehr seitlich (393/393 statt 531/393).
+- Zu klicken: Athletiktrainer iPad/Desktop: Monitoring-Leiste, Validierung (U17: HRV 2/2), Mannschaftsseite am Handy; Beleg einer widerrufenen und einer offenen Einwilligung herunterladen. Die erzwungenen Fehlerzustände sah nur frontend, nicht device.
+- Offen: ACWR-Seite des Trainers 19 px zu breit bei 393 px; Wellness-Lesefehler reißt die Validierung mit; Stand der Pflichtangaben bei der Zustimmung nicht gespeichert; Fassungswechsel zwischen Unterschriften; Zählabfrage `select count(*) from public.vbg_consents where status = 'granted' and text_id is null;` (Vermutung, nur HG kann sie laufen lassen).
+
+Questions raised:
+- `docs/befunde.md` und `docs/ideen.md` enthalten keine Zeile zu ath-8hvr, ath-zwpc, ath-x0i9, ath-50zw oder ath-jplk (grep), also nichts zu vermerken.
+- Die Zeile in ARCHITEKTUR.md über `lib/validierungHrv` sagt „Aufrufer: validierung/page“: Der frontend-Bericht verdrahtet sie, im Diff geprüft habe ich die Seite nicht Zeile für Zeile (`git diff --stat`: 78 Zeilen in `validierung/page.tsx`).
+- Beschreibungen „Stand des Beleg-Lesefehlers bei einem Wurf: 500 statt 503“ stammen aus Bericht C („Questions raised“) und sind dort als Vorschlag für einen Befund h genannt, nicht entschieden. Ebenso steht die Abgrenzung „erteilt = `status = granted` oder `granted_at` gesetzt“ bei der Zeile ohne `text_id` als Vorschlag von backend (Bestätigung vom Lead/HG offen); in ARCHITEKTUR steht sie so, wie gebaut.
+
+Blocked tool calls: none
+
+## Abschluss (Lead)
+- Merge nach `entwicklung`: a31beca (30.12.2026), auf GitHub. Grundlage: HGs Freigabe für Sprint 3 („Ja, bis 01:00“, 30.12.).
+- Lokal an cd4ddf0: 170 Testskripte und tsc grün, `next build` Exit 0, `angriffe.mjs` OK 1420 Proben. Danach nur Dokumente (die Skripte, die Dokumente lesen, erneut grün). Kein GitHub-Lauf (Kontingent, bis Januar).
+- Geschlossen: ath-8hvr, ath-zwpc, ath-x0i9, ath-50zw, ath-jplk.
+- Neue Befunde (deferred): ath-u1r2 (a, ACWR-Knopf am Handy), ath-lcpu (b, Stand der Pflichtangaben), ath-23gw, ath-kk72, ath-0y4z, ath-r9b9 (h).
+- Blocked tool calls: keine gemeldet. Nicht gesehen: Word-Datei in Word selbst (nur der Text gelesen).
