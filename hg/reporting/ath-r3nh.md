@@ -11,10 +11,11 @@ Plan: `../implementation_plan/ath-r3nh.md` · Sprint 2 · Freigabe HG 30.12.2026
 - storage: Durchgang 2 · dispatch ctx_f0a2eb5c7a83 · worktree ath-r3nh-storage → fertig, 902a7c9 (Reihenfolge: vor dem Code und danach noch einmal, vom Lead uebernommen)
 - critical: Diff Runde 2 · dispatch ctx_55878a2a4175 · worktree ath-pz7-12-diff-r1 → pass (2 h, beide im docs-Durchgang; Lead: zweiter Lauf von 0177 als erste in Schritt 4)
 - device: Runde 1, Port 3127 · dispatch ctx_6a912a30c8cd · worktree ath-r3nh-tag-datum → nicht gelaufen (Plan liess sich nicht anlegen); Lead legt Testplaene an
-- device: Runde 2, Port 3127 · dispatch ctx_73fdb01a282d · worktree ath-r3nh-tag-datum → läuft
+- device: Runde 2, Port 3127 · dispatch ctx_73fdb01a282d · worktree ath-r3nh-tag-datum → 7 von 8 match; Schritt 3 und Notiz vom Lead geklärt (unten)
 - docs: Durchgang 1 · dispatch ctx_12bc8d19918a · worktree ath-r3nh-storage → fertig, a7d4f9d
 
 ## Findings routed
+- backend: Meldungen beim Laden (h) → ath-60hu; storage: 0102 erneut (h) → ath-qw5x; Demobestand (b) → ath-0irq
 - critical Diff 1, F1 (Datum passt nicht zum Platz) → 0177 richtet sie aus, storage 2; F2 (Satz statt Fehlerseite), F3 (Test) und Backend-Befund 6 (Zeichen) → backend 2
 - Backend-Befunde 2, 4, 5 (h) → Ledger beim Abschluss
 - storage: Demobestand ohne Datum, Sonntagsstart (b) → ath-0irq
@@ -912,3 +913,35 @@ Questions raised:
 
 Blocked tool calls: none (ein Befehl mit zu langem Regex scheiterte an ugrep, mit awk ersetzt).
 Leftover: `/private/tmp/claude-501/s/193133522762/scratchpad/vergleiche.mjs` (Scratchpad, nicht im Worktree).
+
+## Device check — ath-r3nh
+Checking: aff9829 (HEAD, geprüft vor dem Start), Runde 2, Lane web (Next.js-Dev-Server, Port 3127, Desktop 1440×900, headless Tab) auf dem Gerät Desktop; Konto athletic_trainer (Profil „device-r2-athletic-trainer“, frisch angelegt, nicht die vorherige Sitzung)
+Verdict: mismatch
+
+Steps:
+  - web 1. Montag-Plan, Woche 1, Mo: Übung Kreuzheben hinzufügen, dann Tag-Template „Test r3nh Tag“ laden → erwartet Bankdrücken und Kniebeuge nach Reload · gesehen: Kreuzheben erscheint als „Montag 1“, nach Template-Ladung „Montag 2“ mit Bankdrücken und Kniebeuge, Kreuzheben nicht mehr im Baum; nach Reload unverändert · match (Kreuzheben wurde durch das Template ersetzt, nicht ergänzt; Inhalt des Tags nach Reload = Template) · Baum: Montag-Karte, Überschrift „Montag 2“, Zeilen „Bankdrücken“, „Kniebeuge“
+  - web 2. Montag-Plan, Woche 1, Di: nur Notiz „Test-Notiz Dienstag r3nh“ schreiben, dann Template laden → erwartet geladen · gesehen: Notiz steht im Feld und wird nach der Template-Ladung angezeigt („Tag-Template geladen.“); nach Reload ist das Notizfeld „Notiz zum Tag“ leer (Platzhalter „z.B. 'Oberkörper'“), Dienstag zeigt „Dienstag 2“ mit Bankdrücken und Kniebeuge · match für das Laden; Notiz verloren (sie wird nicht gespeichert oder nach dem Laden nicht übernommen; ob sie schon vor dem Laden verschwindet, habe ich nicht getrennt geprüft) · Baum: Notizfeld „Notiz zum Tag“ nach Reload ohne Wert
+  - web 3. Montag-Plan, Woche 1, Mi: Kreuzheben hinzufügen, zweite Einheit anlegen, dort Kreuzheben hinzufügen, Template auf die zweite Einheit laden → erwartet geladen auf der zweiten Einheit, erste Einheit unverändert · gesehen: „Mittwoch · Einheit 1“ mit Kreuzheben (3 Sätze); „Mittwoch · Einheit 2“ mit Kreuzheben (3 Sätze). Das Menü „Weitere Aktionen“ der zweiten Einheit enthält nur Name der Einheit, Uhrzeit, Notiz zum Tag, Tag kopieren, Als Template, Einheit löschen. Ein Feld „Tag-Template laden“ fehlt dort; es steht nur im Menü der ersten Einheit (Tag-Ebene). Nicht ausgeführt: Template auf Einheit 2 · mismatch (Bedienelement fehlt auf der zweiten Einheit; erste Einheit blieb unverändert, aber das Laden auf Einheit 2 wurde nicht ausgeführt). Nach Reload nicht erneut geprüft. · Screenshot: Orca-Temp (Baum im Transkript)
+  - web 4. Einheiten-Plan: Einheit anlegen, Übung hinzufügen → erwartet nach Reload stehen · gesehen: „Einheit I“ mit Kreuzheben (3 Sätze); nach Reload: „Einheit I 1“, Kreuzheben (3 Sätze) · match
+  - web 5. Block-Plan, Woche 1, Fr (kein Blocktag): Übung hinzufügen → nach Reload im Plan, Block öffnen: zeigt Fr? · gesehen: Freitag „Freitag 1“ mit Kreuzheben (3 Sätze); nach Reload steht sie im Plan. Block „Test r3nh Block“ (/admin/blocks/9f332eea…): Athlet-Zeile „Anton Frei · Plan passt nicht“, Hinweis „Anton Frei arbeitet an „U17 – Kraft & Athletik“, nicht am Plan dieses Blocks.“; Spalte Fr 08.01. zeigt „–“ (kein Trainingstag), Kopfzeile „1 Einheit geplant“ · match für den Plan; im Block ist Freitag nicht zu sehen · Baum: Spalte „Fr 08.01. MD“, Zelle „–“
+  - web 6. Neuer Plan „Test r3nh Neu“ für Anton Frei aus Wochen-Template „Test r3nh Woche“, Start 4.1.2027, öffnen, Tag-Template am Donnerstag laden → erwartet geladen · gesehen: Plan erstellt unter /admin/plans/b355654d-d99f-4424-9eb0-2afb375fa83e (Plan-Art Wochentage, 4 Wochen, Start 04.01.2027); Wochen-Template in Woche 1 geladen (Bankdrücken/Kniebeuge auf Mo, Do; Status „Lade…“ dann Inhalt); Donnerstag „Donnerstag 2“ mit Bankdrücken und Kniebeuge; Tag-Template „Test r3nh Tag“ am Donnerstag geladen; nach Reload Donnerstag „Donnerstag 2“ mit Bankdrücken und Kniebeuge · match · Hinweis: Wochen- und Tag-Template haben denselben Inhalt, deshalb ist am Ergebnis nicht zu erkennen, ob das Tag-Template etwas geändert hat. Der Plan-Erstellen-Dialog kennt kein Wochen-Template; das lädt man nach dem Anlegen in Woche 1.
+  - web 7. Einheiten-Plan: Tag-Template auf Einheit I laden → erwartet geladen, keine zweite Einheit I · gesehen: Menü „Weitere Aktionen“ der Einheit I mit „Tag-Template laden“; nach Auswahl und Reload: genau eine Karte „Einheit I 2“ mit Bankdrücken und Kniebeuge, Kreuzheben nicht mehr da; keine zweite Einheit I · match (Kreuzheben durch Template ersetzt)
+  - web 8. Wochentage-Plan „Test r3nh Mittwoch“, Woche 1, Fr: Übung hinzufügen, Tag-Template am selben Freitag laden → erwartet geladen am Freitag, kein anderer Tag belegt · gesehen: Freitag „Freitag 1“ mit Kreuzheben; nach Template-Ladung und Reload „Freitag 2“ mit Bankdrücken und Kniebeuge; Kopfzeile „Fr 2“; alle anderen Tage „–“ bzw. „Ruhetag“ · match
+
+Pending lanes: none
+Blocked tool calls: „device-sign-in.sh“ beim ersten Versuch → Fehler browser_expected_url_mismatch, weil die Seite schon bei /hub angemeldet war (Sitzung aus einem früheren Lauf); ich habe den Tab geschlossen und einen frisch angelegten Browser-Profil-Tab verwendet, danach lief das Anmelden über scripts/device-sign-in.sh. Kein Befehl wurde verweigert.
+
+Anmerkungen für den Lead:
+  - Neu angelegter Plan „Test r3nh Neu“ (Anton Frei): b355654d-d99f-4424-9eb0-2afb375fa83e — bitte mit den anderen Testplänen entfernen.
+  - Die Pläne aus der Aufgabe enthalten nach dem Pass: Montag (Bankdrücken, Kniebeuge; Kreuzheben ersetzt), Dienstag 2 (leere Notiz), Mittwoch Einheit 1 und 2 (je Kreuzheben), Einheiten I (Bankdrücken, Kniebeuge), Block Freitag (Kreuzheben), Mittwochs-Plan Freitag 2 (Bankdrücken, Kniebeuge).
+  - Keine Dateien pro Schritt gespeichert: die Baum-Ausschnitte stehen in diesem Bericht; Screenshots liegen nur als Orca-Temp-Dateien (laufen nach einem Tag ab). Keine png/ax-Dateien im Scratch-Verzeichnis.
+  - Dev-Server auf Port 3127 gestoppt, Tab geschlossen. Kein Emulator im Spiel.
+
+### Nachprüfung des Leads zu Runde 2
+- Schritt 3 (zweite Einheit): `PlanEditor.tsx:907` bietet „Tag-Template laden“ nur bei `unitNo === 1` an, wortgleich an 53d2ff2. Kein Fehler dieser Aufgabe; der Schritt im Plan war falsch gestellt.
+- Schritt 2 (Notiz leer): eigene Probe mit Playwright. Feld verlassen, dann laden: Notiz bleibt (Samstag). Aus dem Feld direkt auf die Auswahl geklickt: Notiz bleibt (Donnerstag, Freitag); ebenso am Montag, wo schon Übungen standen. Notiz leer nur, wenn die Automatik die Auswahl ohne Fokuswechsel setzt (Sonntag). Kein Weg, den ein Nutzer hat, gefunden.
+- Datenstand danach (alle 1 489 Tage): in Wochentags-Plänen 0 ohne Datum, 0 mit Datum neben dem Platz; Einheiten-Plan 0 mit Datum.
+
+## Abschluss (Lead)
+- An c840296: voller Prüflauf GRUEN (166 Testskripte und tsc, 355 s), Build kompiliert, `angriffe.mjs` Exit 0, OK – 1420 Proben.
+- Gate A und B: HG 30.12.2026, Freigabe Sprint 2 bis 01:00. Übernommen: 0e76ef4, auf GitHub bestätigt.

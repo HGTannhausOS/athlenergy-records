@@ -8,9 +8,14 @@ Plan: `../implementation_plan/ath-b1qr.md` · Sprint 2 · Freigabe HG 30.12.2026
 - frontend: Durchgang 1, Port 3125 · dispatch ctx_f8162415508a · worktree ath-b1qr-lesefehler → fertig, 1c95cc4
 - critical: Diff backend, Runde 1 · dispatch ctx_ac074d91816a · worktree ath-pz7-7-diff-r2 → concerns (2 a in den Dateien der Aufgabe: Befund 1 → backend 2, Befund 2 → frontend 1 als Zusatz)
 - backend: Durchgang 2 · dispatch ctx_9f2b8fe989dc · worktree ath-pz7-12-gruppen, Branch task/ath-b1qr-backend → fertig, c322269
-- frontend: Durchgang 2, Port 3125 · dispatch ctx_58819fb66658 · worktree ath-b1qr-lesefehler → läuft
+- frontend: Durchgang 2, Port 3125 · dispatch ctx_58819fb66658 · worktree ath-b1qr-lesefehler → fertig, 4261477
+- docs: Durchgang 1 · dispatch ctx_c10cd678d6be · worktree ath-pz7-12-gruppen → fertig, 2e6b76a
+- critical: Diff Runde 2 · dispatch ctx_148a33a7cbb1 · worktree ath-pz7-7-diff-r2 → concerns (1 a in der Aufgabe → frontend 3; Rest a → ath-1cxe)
+- frontend: Durchgang 3, Port 3126 · dispatch ctx_f14d7f004a3d · worktree ath-pz7-12-gruppen → läuft
+- device: Runde 1, Port 3125 · dispatch ctx_2dd76186611e · worktree ath-b1qr-lesefehler → match (3b und Hub vom Lead nachgesehen)
 
 ## Findings routed
+- critical Runde 2: übrige stille Lesungen auf acht Seiten → ath-1cxe (a); Sätze ohne Server-Import (h) und Gesamtpunkt der Übersicht (h) beim Abschluss
 - frontend 1: Monitoring-Leiste → ath-8hvr (a); Überlauf Mannschaftsseite → ath-jplk (h)
 - backend 1, Befund 2 (betreuteTeamIds) → ath-zwpc (a); ath-1aam nach critical auf training/page.tsx eingegrenzt
 - backend 1: Athletenseiten lesen `monitoring_config` ohne Fehlerprüfung (a) → ath-1aam; Befunde 5 und 6 → frontend 1; übrige beim Abschluss
@@ -560,3 +565,179 @@ none
 ### Leftovers
 - Die Testskripte legen wie bisher Temp-Ordner `lesefehler-b1qr-*` unter dem System-`tmpdir` an.
 - Im Worktree nur die 7 geänderten Dateien, nichts Neues, nichts Ungetracktes.
+
+## Frontend report — ath-b1qr, Durchgang 2 (Anzeige für Backend-Durchgang 2)
+
+Nicht committet. 9 Dateien, 76 Zeilen hinzu, 38 weg (`git diff --stat`). Kein neuer Zustand, kein neues Design: dieselbe Karte, das Zeichen „nicht geladen“ bleibt in Form von „leer“.
+
+### Did
+1. **`components/hub/TeamCockpit.tsx`**: neues Pflicht-Prop `vollstaendig: boolean`; die leere Liste zeigt `heuteNiemandSatz(vollstaendig)`. Übergeben von Mannschaftsseite (`hub/mannschaft/[teamId]/page.tsx`), Trainer (`trainer/page.tsx`) und Physio (`physio/page.tsx`) aus `data.vollstaendig`. Gegenprobe: `vollstaendig` auf der Trainerseite weggelassen → `tsc` rot (`TS2741: Property 'vollstaendig' is missing`); zurückgenommen.
+2. **`components/start/Bloecke.tsx`, `CockpitNichtGeladen`**: bleibt **eine** Karte. Neues Pflicht-Prop `testsNichtLesbar` (wer es vergisst, kompiliert nicht), dazu `spieltagNichtLesbar` und `minutenNichtLesbar` (optional, nur die Blockseite). Die Karte sammelt Teile (Verfahren, ACWR-Modell, CMJ, Submax, Spieltag, Spielminuten) mit den Sätzen aus `lib/` (`TEST_NICHT_LESBAR`, `SPIELTAG_NICHT_LESBAR`, `MINUTEN_NICHT_LESBAR`) und setzt den Titel daraus („CMJ und Submax“, „Verfahren und ACWR-Modell“, „Spieltag und Spielminuten“). Aufgerufen von Team, Trainer, Physio (`mitVerfahren={false}`), Übersicht, Blockseite; überall mit `testsNichtLesbar`.
+3. **`admin/monitoring/uebersicht/page.tsx`**: das Trenddiagramm von CMJ bzw. Submax steht nicht mehr, wenn `snap.testsNichtLesbar.<art>`; die Karte oben sagt es.
+4. **Blockmatrix** (`components/blocks/BlockMatrix.tsx`): Kopf „MD ′“ und Minutenzelle zeigen bei nicht lesbarem Spieltag bzw. Minuten den Satz aus `lib/` (als `title`), nie „Kein Spieltag erfasst“ / „Keine Spielbelastung erfasst“. `NO_MONITORING` um die drei Felder ergänzt. Die Marker-Punkte C und S tragen schon „nicht geladen“ aus dem Marker (keine Änderung nötig).
+   - Die Sätze kommen als Pflicht-Prop `saetze` von der Seite, nicht per Import: ein Wert-Import aus `lib/blocks/blockMonitoring` zöge `supabase/server` in das Client-Bundle der Matrix. Ein zweiter Wortlaut in der Matrix entfällt so.
+5. **`lib/blocks/blockMonitoring.ts`** (die eine Zeile, die der Auftrag mir gibt): `testsNichtLesbar`, `spieltagNichtLesbar`, `minutenNichtLesbar` sind Pflichtfelder (Kommentar angepasst). `tsc` grün, also setzt `loadBlockMonitoring` sie überall.
+6. Das Zeichen „nicht geladen“ sieht aus wie „leer“ (gestrichelt, „kein Wert (nicht geladen)“ im Text für Bildschirmleser und `title`); kein neuer Zustand.
+
+### Why
+- Satz 2: „CMJ nicht lesbar“ darf weder wie „kein Test“ noch wie ein leeres Diagramm aussehen. Eine Karte statt mehrerer (Pass 1: zwei gleiche Karten schoben „Heute“ um 300 px).
+- „Heute niemand.“ stimmt nur, wenn alles gelesen wurde; sonst „Soweit geladen: niemand.“ (Lead-Nachtrag). Pflichtfeld, damit eine vierte Seite es nicht vergisst (Familie „halb umgestellt“).
+
+### Evidence
+Fehler **erzwungen** wie in Pass 1: temporärer Rahmen in `src/lib/supabase/server.ts` (Tabelle antwortet mit Fehler, Liste in `…/frontend/fault.txt`), Dev-Server Port 3125 über `scripts/stack-env.sh`. Zurückgenommen: `git diff --exit-code --stat -- src/lib/supabase/server.ts` → Exit 0, keine Ausgabe. Dev-Server gestoppt (`lsof -i :3125` leer). Nur lesende Seitenaufrufe, keine Daten geändert, keine Hilfsdateien im Worktree. Anmeldung nur über `scripts/ui/sitzung.mjs`. Bilder: `/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-b1qr-lesefehler/frontend/bilder/p2-*.png`.
+
+| Seite | erzwungen | gesehen |
+|---|---|---|
+| Mannschaft 1180×820 | `cmj_tests`; `cmj_tests`+`submax_hr_tests` | Karte „CMJ nicht geladen“ bzw. „CMJ und Submax nicht geladen“ mit beiden Sätzen; Zeichen C/S gestrichelt; Liste „6 von 22“ (statt 8) — Bild `p2-team-beide` angesehen |
+| Mannschaft 393 px | `cmj_tests`; beide; `monitoring_config`+beide | Text gelesen, Bild `p2-team-niemand-393` angesehen: Karte „Verfahren und ACWR-Modell“, dann „Braucht Aufmerksamkeit 0 von 22 – **Soweit geladen: niemand.**“ |
+| Mannschaft 1180 | `monitoring_config`+beide | `Soweit geladen: niemand.` (Text); Normalzustand: 8 Auffällige, kein Satz „niemand“ |
+| Trainer | beide Tests; `monitoring_config`+beide | Karte „CMJ und Submax“ unter der Berichtskarte, vor „Heute“; „Soweit geladen: niemand.“ (Text, Bild nicht einzeln angesehen) |
+| Physio (Mannschaft gewählt) | beide Tests | Karte „CMJ und Submax nicht geladen“ (Text; Bild nicht einzeln angesehen) |
+| Übersicht | normal; beide; nur CMJ | Normal: Diagramme Wellness, HRV, **CMJ, Submax** (Bild). Beide ausgefallen: Karte oben, Chips C/S grau, **kein** CMJ- und kein Submax-Diagramm, Wellness/HRV bleiben (Bild `p2-uebersicht-tests`). Nur CMJ: Karte „CMJ nicht geladen“ (Text) |
+| Block `/admin/blocks/9f332eea-…` | `match_days`; beide Tests; `daily_loads` | Spieltag: Karte „Spieltag und Spielminuten“ mit beiden Sätzen, Kopf „MD ′“, Minutenzelle „—“ (Bild `p2-block-spieltag`; die Sätze stehen als `title`, ohne Hover nicht sichtbar). Tests: Karte „CMJ und Submax“ (Text). `daily_loads` allein: die Seite wirft (Fehlerseite „daily_loads: erzwungen“), weil `getLoadMaps` in `monitoringTeam` laut Backend-Bericht wirft — **die Minuten-Abfrage allein war damit nicht erzwingbar**; sie ist nur in `test-lesefehler-b1qr` B3 geprüft, auf der Seite nicht gesehen |
+
+Normalzustand je einmal geladen (Mannschaft, Trainer, Übersicht, Block): Status 200, keine neue Karte.
+
+**Checks**, einzeln, nach dem Stoppen des Servers und der Rücknahme:
+- `node scripts/check.mjs lesefehler` → `GRUEN – tsc und 2 Testskripte (4.3 s)`
+- `node scripts/check.mjs design` → `GRUEN – tsc und 2 Testskripte (3.5 s)`
+- `node scripts/check.mjs ladezeit` → `GRUEN – tsc und 1 Testskripte (4.5 s)`
+- `npx tsc --noEmit` → ohne Ausgabe
+- `scripts/stack-env.sh npx next build` → Exit 0, 72 Seiten. First Load JS: `/hub/mannschaft/[teamId]` 110 kB, `/trainer` 110 kB, `/physio` 110 kB, `/admin/monitoring/uebersicht` 219 kB, `/admin/blocks/[blockId]` 131 kB (wie Pass 1: 131 kB; Matrix hat keinen neuen Import). Keine Vorher-Zahlen für Übersicht gemessen.
+- Kein voller `check.mjs`-Lauf. Keine neue Abfrage, keine neue Runde, keine neue `text-[…]`-Größe.
+
+### Nicht gesehen
+- Block: Minuten-Abfrage allein (s. o.); die `title`-Sätze in Kopf und Zelle der Matrix (Hover) nicht angesehen, nur der Text der Seite und die Karte.
+- Physio, Trainer: Bilder nur als Text/Kurzblick; 393 px für Trainer, Physio, Übersicht und Block nicht.
+- Auf 393 px hat die Mannschaftsseite weiter waagerechten Überlauf (`ueberlauf: true`), auch im Pass-1-Normalzustand; nicht von dieser Änderung (Befund 4 aus Pass 1).
+
+### Questions raised
+- Soll die Matrix ihre Sätze weiter als Prop bekommen? Besser wäre, backend zieht `SPIELTAG_NICHT_LESBAR`/`MINUTEN_NICHT_LESBAR` in ein Modul ohne Server-Import; dann entfällt das Prop. Folgenlos für das Bild.
+- Datenschutz: keine neue Lesung; nur Anzeige von Zuständen. Kein Bedenken.
+
+### Befunde außerhalb meines Bereichs (nicht gebaut; für Beads)
+1. **class h, Size S**, `Files: src/lib/blocks/blockMonitoring.ts, src/components/blocks/BlockMatrix.tsx`: Sätze `SPIELTAG_NICHT_LESBAR`/`MINUTEN_NICHT_LESBAR` in ein Client-taugliches Modul verschieben, Prop `saetze` entfällt. (Backend-Befund 2 „Felder Pflicht“ ist damit erledigt.)
+2. Der Befund aus Pass 1 zu `getEnabledMethods` (class a) bleibt offen; nicht angefasst.
+
+### Blockers
+none
+
+### Blocked tool calls
+- `Read` von `server.ts` und Edit nach Änderung: keine Ablehnung diesmal. Beim Zurücknehmen habe ich zuerst nur die schließende Klammer geändert (kurz kaputte Datei, nie gebaut), dann den Rahmen oben entfernt; Endzustand per `git diff --exit-code` bestätigt.
+- Sonst keine.
+
+### Leftovers
+- `src/app/hub/verein-waehlen/page.tsx.bak` liegt weiter, unberührt (Pass 1; Lead nimmt sie nicht mit).
+- `.next/` vom `next build` (vom Projekt erzeugt, nicht entfernt).
+- Scratch: `frontend/jobs6.json`, `jobs7.json`, `bilder/p2-*.png`, `fault.txt` (zuletzt von mir nicht geleert; keine Wirkung ohne den Rahmen, der nicht mehr im Code steht).
+- Worktree sonst: nur die 9 Dateien oben.
+
+## Documentation report — ath-b1qr (mit ath-1648, ath-8vw2), Durchgang 1
+
+Did:
+- `ARCHITEKTUR.md`
+  - Geändert: „Darf er auf diese Mannschaft?“ (`staffTeamIds`/`teamLink`/`betreutTeam`, 11 Aufrufe, Grenze `betreuteTeamIds`), „Welcher Verein ist aktiv …“ (`vereinWahl`), Hub-Kachel (Satz zu archivierten Plänen ersetzt), „Wie steht die Belastung?“ (Grenze zu `loadTeamMonitoring`/`briefing/load` ersetzt).
+  - Neue Zeilen direkt unter „Wie steht die Belastung?“: `monitoring_config` (`lib/monitoringConfig`), CMJ/Submax nicht lesbar (`monitoringTeam`), Spieltag und Minuten (`letztesSpielDatum`, `blockMonitoring`), „Heute“ vollständig (`heuteVollstaendig`), „Hat ein Athlet einen Plan?“ (`activePlan`), Kader/Plan/„heute erfasst“ (`kaderLaden`).
+- `docs/aenderungen.md`: eine Zeile `task/ath-b1qr-lesefehler`, mit ath-1648 und ath-8vw2, „Gerät: folgt; kein GitHub-Lauf (ath-ruq)“.
+- `docs/fehlerarchiv.md`: eine Zeile, Familie „Leerwert als Messwert“, mit „Heute niemand.“ als Fund erst durch den Blick aufs Bild; offen ath-1aam, ath-zwpc, ath-8hvr.
+- `docs/grosses-update.md`: ein Satz im Abschnitt „ath-9i8e“ (Grenzen) war nicht mehr wahr („weitere Lader verwerfen ihren Fehler: `loadTeamMonitoring`, `briefing/load`, `staffTeamIds`, `teamLink`“) und ist berichtigt. Keine Migration, kein neuer Abschnitt.
+
+Why:
+- Zeilen aus backend-1/-2 übernommen und gegen den Code geprüft: `git grep` bzw. `grep` fand alle genannten Funktionen und Konstanten in `src/lib` (u. a. `werteMonitoringConfigAus`, `ladeMonitoringConfig`, `vereinLage`, `vereinUmleitung`, `ladeAktivenKader`, `ladeKaderStatus`, `zaehltAlsPlan`, `athletenMitPlan`, `letztesSpielDatum`, `modellAusZeile`, `heuteVollstaendig`, `heuteNiemandSatz`, `MARKER_NICHT_LESBAR`, `TEST_NICHT_LESBAR`, `SPIELTAG_NICHT_LESBAR`, `MINUTEN_NICHT_LESBAR`, `ZUGANG_LESEFEHLER` in `lib/auth/planZugang`) und in `hub/actions.ts` (`betreutTeam`, `setActiveClubForm`).
+- `betreutTeam`: 11 Aufrufe gezählt (Zeilen 222, 245, 273, 319, 391, 442, 624, 709, 847, 885, 932), wie critical; nicht 12.
+- Zahlen (280 Prüfungen, 53 Gegenproben, 1 203 Athleten, 300 Zufallsfälle) stehen so in backend-2 bzw. backend-1; nicht neu gerechnet, kein Testlauf in diesem Durchgang.
+- Die Grenze „`betreuteTeamIds` liest `staff_teams` selbst“ (critical, Befund 4) und „`training/page.tsx` liest `monitoring_config` selbst“ stehen als Grenze in den Zeilen. Die frühere Behauptung „`training/wellness/daten.ts` bestätigt“ habe ich laut critical weggelassen.
+- Die Zeile für `lib/heute` „Heute niemand“ steht als eigene Zeile, nicht als Anhang, damit es eine Frage mit einer Antwort ist.
+
+Checks: `node scripts/check.mjs belege` → GRUEN (tsc und 1 Testskript, 13.7 s); `node scripts/check.mjs migrations` → GRUEN (tsc und 1 Testskript, 3.2 s). Kein voller Lauf, keine App, keine Datenbank.
+
+Left for the lead:
+- Keine Statuswörter für CI oder Freigabe geschrieben. Die Zeile in `docs/aenderungen.md` nennt: „Gerät: folgt; kein GitHub-Lauf (ath-ruq)“. Der Lead ergänzt das Gerät nach dem Durchgang von device.
+- `docs/aenderungen.md` nennt „Frage an HG: Zählt ein abgelaufener oder erst kommender Plan als ‚hat einen Plan‘ (heute ja)“. Fällt die Entscheidung, ändert sie nur `zaehltAlsPlan`; Zeile dann anpassen.
+- Die Zeilen für ath-3ir3 und ath-r3nh sind unberührt.
+
+Task summary (draft for the user):
+Ein Lesefehler wird in der Web-App nicht mehr als „leer“, „aus“, 404 oder „kein Verein“ gezeigt; die Seite oder Aktion sagt, was nicht geladen wurde.
+- Betrifft Verfahren, ACWR-Modell und GPS (Monitoring-Übersicht, Mannschaftsseite, Start von Trainer und Physio, Blockseite, Einzelplan, Briefing), CMJ/Submax, Spieltag und Spielminuten, Kader, Pläne, „heute erfasst“ und Vereine.
+- Vereine nicht lesbar: nie „alle Vereine“, keine Umleitung im Kreis zwischen Hub und Vereinswahl.
+- Mannschaftszugang: kein 404, Hub-Aktionen lehnen bei einem Lesefehler mit Satz ab, ohne ein Recht zu erweitern.
+- ACWR-Export gibt bei nicht lesbarem Kader einen Satz statt einer leeren Datei (ath-1648).
+- Gewollte Änderung ohne Fehler: Wer in einer Mannschaft nur archivierte Pläne hat, gilt im Hub als „ohne Plan“, wie auf Mannschafts- und Kaderseite (ath-8vw2).
+- „Heute“ zeigt „Soweit geladen: niemand.“, wenn eine Quelle fehlte.
+- Durchklicken (iPad quer/Desktop, Betreuer): Hub, Mannschaft, Kaderstatus, Monitoring, ACWR, Briefing, Einzelplan, Blockseite, Planliste, Vorlage; Vereinswechsel. Spieler mit nur archiviertem Plan auf Hub, Mannschaft, Kader prüfen.
+- Keine Migration. Offen: ath-1aam, ath-zwpc, ath-8hvr; kein GitHub-Lauf (ath-ruq).
+
+Questions raised:
+- Für `docs/grosses-update.md` schlägt backend-1 vor: „nichts an der Datenbank; die Hub-Aktionen antworten bei einem Lesefehler mit einem anderen Satz; `setActiveClub` gibt jetzt eine Antwort statt still umzuleiten; ein Tab mit alter Vereinswahl: Umleitung bei Erfolg gleich, eine Absage kommt als Antwort.“ Laut Brief habe ich keinen neuen Abschnitt geschrieben. Soll der Lead ihn wollen, ist der Text fertig.
+- `docs/befunde.md` nicht angefasst; der Brief nennt keine Zeile. Falls ein `B-…`-Eintrag zu den Lesefehlern gehört, nennt ihn der Lead.
+- Bead-Vorschläge (nur Lead, aus backend-1/-2 und critical, hier nicht angelegt): training/page.tsx liest `monitoring_config` selbst (class a); `betreuteTeamIds` verwirft Fehler von `staff_teams` (class a); `cmj_tests`/`submax_hr_tests` ohne Blättern; `BlockMonitoring`-Felder optional machen; `getDailyDetails` im Export wirft. In der Zeile „Belastung“ steht „Rest-Leser lesen `monitoring_config` selbst“ ohne Bead-ID; der Lead trägt die ID nach, wenn der Bead angelegt ist.
+
+Blocked tool calls: Ein `node -e`-Aufruf mit Backticks im Text wurde von der Shell zerlegt und schrieb nichts (Syntaxfehler); danach mit dem Edit-Werkzeug eingetragen. Sonst keine.
+
+## Critical review — ath-b1qr (mit ath-1648, ath-8vw2)
+Reviewing: diff at 4261477 (`git diff c04f829 HEAD`, 23 Dateien), depth standard, round 2
+Verdict: concerns
+
+Kurz: Befund 1 aus Runde 1 ist geschlossen. CMJ und Submax haben je einen eigenen Zustand, und kein Leser zählt, sortiert oder zeigt ihn als gut, schlecht oder 0. „Heute niemand.“ steht nur, wenn alle Quellen gelesen sind. Befund 2 ist für die benannten Abfragen geschlossen, die Achse aber nicht: Auf den Seiten der Aufgabe verwerfen weiter 44 Abfragen ihren Fehler. In Runde 1 habe ich nur vier Seiten durchsucht und diese Stellen übersehen. Ohne Lesefehler ändert sich am Bild nichts, keine Rechteprüfung fehlt. Die Ladezahlen sind gleich, und kein Servercode kommt in ein Client-Bundle.
+
+Findings:
+  - src/app/admin/monitoring/uebersicht/page.tsx:80, src/app/hub/mannschaft/[teamId]/matchday/page.tsx:80, src/app/hub/mannschaft/[teamId]/conditioning/page.tsx:42, src/app/admin/progress/compare/page.tsx:100 — Problem: Der Kader (`profiles`) wird nur als `data` gelesen, der Fehler fällt weg. Dann steht `?? []` da. Die Übersicht zeigt „Keine aktiven Athleten.“, Spieltag, Conditioning und Vergleich zeigen leere Listen. Das ist genau die Familie dieser Aufgabe. `KADER_NICHT_LESBAR` gibt es schon. · Trigger: Die Kaderabfrage auf einer dieser Seiten scheitert. · Fix: `error` prüfen, dann Protokoll (Tabelle, festes Wort) und `NichtGeladenKarte` mit `KADER_NICHT_LESBAR`. Das sind vier Stellen. · Owner: frontend · Class: a — ein Betreuer sieht heute bei einem Lesefehler eine leere Mannschaft als Ergebnis · In diff: ja (alle vier Dateien sind in der Aufgabe geändert, diese Zeilen nicht; Größe S)
+  - Weitere stille Lesungen auf den Seiten der Aufgabe: Vorlage `[templateId]/page.tsx:93-97,160` (`template`, `days`, `library`, `myTemplates`, `warmupTpls`, `alts`), Einzelplan `plans/[planId]/page.tsx:122,170,217,327` (10), Blockseite `blocks/[blockId]/page.tsx:65,91,118,150,163` (Vorlagenlisten und Vorschau), PlansTab `:30` (`tpls`), Live `:135,239,248,283` (5), Vergleich `:72,125,185,191,197` (7), Spieltag `:98,131,145`, Conditioning `:68`, Übersicht `:106` (`wtoday`) — Problem: Fehler verworfen, `?? []`. Belegt: Ist die Vorlage nicht lesbar, ergibt `if (!template) notFound()` eine 404-Seite. Sind die Tage nicht lesbar, steht der Editor ohne Tage da. Ist `tpls` nicht lesbar, fehlen in der Planliste still alle Tagesvorlagen. Die Wirkung der übrigen Stellen habe ich nicht einzeln geprüft. · Trigger: Eine dieser Abfragen scheitert. · Fix: dieselbe Form wie oben, Stelle für Stelle. Zusammen ist das zu groß für diese Aufgabe (Editoren-Bereich von ath-pz7.7). · Owner: frontend · Class: a — belegt ist mindestens die 404 im Vorlageneditor bei einem Lesefehler, also wörtlich der Zustand, den das Ziel des Plans verbietet; die anderen Stellen sind zu sichten · In diff: ja (Dateien), nein (Zeilen); Vorschlag: ein Sammel-Befund-Bead, das zuerst läuft
+  - src/components/start/Bloecke.tsx:7-10 — Problem: Für vier feste Sätze importiert `Bloecke` jetzt Werte aus `lib/monitoringTeam` und `lib/blocks/blockMonitoring`. Damit hängt der Baustein an `@/lib/supabase/server`. Heute ist das folgenlos: `Bloecke` hat kein „use client“, und keiner der 24 Importeure ist ein Client-Modul. Bindet aber eine Client-Komponente `Bloecke` ein, scheitert der Build. Das wäre laut. · Fix: die Sätze in ein Modul ohne Server-Import legen, wie frontend-2 als Befund 1 vorschlägt. Dann entfällt auch das Prop `saetze` der Matrix. · Owner: backend · Class: h — keine Folge heute, nur eine engere Kopplung · In diff: ja
+  - src/app/admin/monitoring/uebersicht/page.tsx:33-41 — Problem: Sind CMJ-Tests nicht lesbar, gilt der Marker als „leer“ (0). Der Gesamtpunkt „schlechtester zählt“ kann dann grün sein, obwohl CMJ unbekannt ist. Bei „kein Test“ war das schon immer so, und die Karte oben nennt den Lesefehler. · Fix: keiner nötig. Höchstens den Gesamtpunkt grau, solange ein Verfahren nicht lesbar ist (Entscheidung für frontend/HG). · Owner: frontend · Class: h — der unbekannte Wert selbst wird nicht als gut gezeigt, nur nicht als schlecht gezählt; beim fehlenden Test ist das dieselbe Bedeutung · In diff: ja
+
+Class closed: Lader-Achse ja: CMJ/Submax (L5–L9), Block (B1–B6), Cockpit (C7–C9) und `heuteVollstaendig` (S2/S3), jeweils mit Gegenproben, die an der benannten Prüfung rot werden. Offen bleiben zwei Achsen. (1) Seiten: Kein Test prüft JSX. Die 44 stillen Lesungen oben zeigen, dass „jede Abfrage geprüft“ für die Seiten nicht gilt. (2) Die Klausel `schalterLesbar` lässt sich über den Lader nicht allein auslösen. Das ist benannt, und nur S2 prüft sie, ohne Lader.
+
+Evidence:
+- Punkt 1, Befund 1: `monitoringTeam.ladeTests` gibt bei Fehlerantwort, Wurf und „keine Liste“ `null` zurück. Das Feld `testsNichtLesbar.<art>` ist nur `true`, wenn das Verfahren an ist. Der Marker ist dann `nicht_lesbar` mit „nicht geladen“, `counts.<art>` ist `null` und der Trend `[]`. Ist ein Verfahren aus, ist alles wie vorher (`emptyCounts`). Leser per `grep`: `counts.cmj/.submax` liest niemand außerhalb des Moduls. `trends.cmj/.submax` liest nur die Übersicht, und die blendet das Diagramm jetzt aus. `testsNichtLesbar` lesen alle fünf Seiten, an `CockpitNichtGeladen` als Pflicht-Prop. Befund 2: Kadersetting (`profiles`), Physios (`profiles`, `staff_teams`), PlansTab (`training_plans`, `teams`, `profiles`, `training_days`) und Vorlage (`profiles`, `teams`) prüfen `error` und zeigen eine Karte. Die Protokolle nennen nur Tabelle und festes Wort. Was offen bleibt, steht oben (`grep` nach `{ data: x }` ohne `error` über die 20 Seitendateien der Tabelle).
+- Punkt 2: `heuteVollstaendig` = Schalter && Modell && keine Tests nicht lesbar. Wellness, HRV, Lasten und `training_plans` werfen; keiner der fünf Aufrufer fängt das ab (`grep catch`, nur `blockMonitoring.lies`). In die Aufmerksamkeit kommen nur rote Zeichen (`auffaelligZahl`), und `vollstaendig` ändert die Listen nicht. Verletzte stehen weiter in „Alle“/„Alle anderen“ (`andere`, Etikett „verletzt“). „Ohne Plan“ geht als Aufgabe an die Mannschaftsseite (`page.tsx:102`). `TeamCockpit` hat drei Einbaustellen, alle geben `vollstaendig` mit, und es ist ein Pflicht-Prop.
+- Punkt 3: Das Cockpit fängt `MARKER_NICHT_LESBAR` vor der Altersregel ab und macht daraus „leer“ mit „nicht geladen“. C7 wird rot, wenn die Weiche fehlt („älter als 14 Tage“). `zustandMarker` macht aus jedem unbekannten Schlüssel „leer“, nie „ok“. Die Übersicht sortiert ihn als 0, wie „kein Wert“. Blockmatrix: Die Marker-Punkte nehmen Farbe und Etikett aus dem Marker (grau, „CMJ: nicht geladen“). Sind die Minuten nicht lesbar, ist `minutes` `null`. Daraus werden „—“, Ton `none` und kein Streifensegment (`stripeSegments`). Kopf und Zelle zeigen den Satz statt „Kein Spieltag/Keine Spielbelastung erfasst“. Ist der Spieltag nicht lesbar, werden die Minuten nicht abgefragt. Einzelplan-Chip: „CMJ nicht geladen“.
+- Punkt 4: Ohne Fehler ändert sich nichts. `CockpitNichtGeladen` gibt dann `null` zurück. `vollstaendig` ist `true`, also steht „Heute niemand.“. Die Trend-Bedingungen sind unverändert wahr. Physio zeigt wie vorher `WellnessHrvKarte`. Die neuen Zweige in Briefing, KaderStatusTable und PlayerMonitoringInsight greifen nur bei `null`. In der Vereinswahl wird nur der Stil der Absage anders, sie kommt aus `lesen|fremd` und festen Sätzen. Rechte: Jede frühe Rückgabe (Kadersetting, Physios, PlansTab) steht hinter `requireAthleticTrainer` bzw. `requireManagerWriteNonAdmin`. Keine Prüfung ist entfernt oder verschoben, und es gibt keinen neuen Endpunkt.
+- Punkt 5: Client-Grenze: `TeamCockpit` („use client“) importiert neu `heuteNiemandSatz` aus `lib/heute`, das selbst nichts importiert. `BlockMatrix` („use client“) importiert aus `blockMonitoring` nur Typen, die Sätze kommen als Prop. `Bloecke` ist kein Client-Modul, siehe Befund 3. Zählung mit `analysiereSeite` aus `scripts/ladezeit/zaehle.mjs` über ein lesendes Skript im Scratch (`zaehle-vergleich-r2.mjs`), alter Stand nur über `git cat-file`/`git show`. Ergebnis: 89 Seiten, Summe HEAD 266/745/308, geändert gegen c04f829: 0, Abweichung von `budget.json`: 0.
+- Lauf: `node scripts/check.mjs lesefehler` → `GRUEN – tsc und 2 Testskripte (18.4 s)`.
+- `node scripts/ladezeit/zaehle.mjs` direkt aufgerufen: keine Ausgabe. Es ist eine Bibliothek ohne Kommandozeile, deshalb das Skript oben.
+- Arbeitsbaum danach: `git status --porcelain --untracked-files=all` → leer.
+
+Not checked:
+- Die Wirkung jeder einzelnen der 44 Stellen (nur Vorlage `template`/`days` und PlansTab `tpls` gelesen). Ob die Absage in der Vereinswahl (`Feedback`) von selbst verschwindet.
+- Briefing (`lib/briefing/load.ts`): ob es CMJ/Submax selbst liest und Fehler verwirft. Nicht in diesem Diff.
+- Die offenen Befunde aus Runde 1 außerhalb dieses Diffs (`training/page.tsx`, `betreuteTeamIds`) und `getEnabledMethods` (frontend-1, Klasse a). Sie sind nicht angefasst und liegen beim Lead.
+- Das Aussehen: Die `title`-Sätze in der Matrix sind nur beim Darüberfahren sichtbar. Bleibt das so, ist das eine Frage für device bzw. Gestaltung. Die Karte über der Matrix sagt es ohnehin.
+- Mutationen selbst ausgeführt: keine (Stufe standard). Die Gegenproben der Berichte habe ich an den Namen der `muss`-Prüfungen im Testskript nachgesehen, nicht laufen lassen.
+
+Blocked tool calls: none
+
+Files left: `/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-pz7-7-diff-r2/critical/zaehle-vergleich-r2.mjs` (lesendes Zählskript, Beleg zu Punkt 5).
+
+## Device check — ath-b1qr
+Checking: 4261477, round 1, lanes web on headless browser tab (Chromium host, port 3125)
+Verdict: match (one sub-step not run, see below)
+Steps:
+  - web 1. athletic_trainer, 1180×820 → expected club choice, then hub after the first club · saw club choice with „Test b1qr Verein“ (first in list) and „Testverein“; chose „Testverein“ (the non-test club) → hub „Testverein“ with Meine Mannschaften 5/10 (1. Mannschaft 22, U17 16, U19 16, U21 14, U21 Frauen 14) · match · tree in this report only (not saved to a file) (screenshot scratch: device/device-web-1-*.png not saved)
+  - web 2. Hub → U21 team page → Kaderstatus: who has no plan? · team page „Offen“ block: „1 ohne Plan — Aaron Ott“; Kaderstatus (/kader): one row „✗ Plan“ = Aaron Ott, all other 13 „✓ Plan“; hub shows no plan count · match (numbers and names agree on team page and Kaderstatus; hub has no count to compare) · the first click on „Kader verwalten ›“ left the page on the team URL, the URL reached /hub/mannschaft/…/kader on a later check
+  - web 3a. Monitoring overview (/admin/monitoring/uebersicht) · loads normally, 14 player rows with ACWR/Well/HRV/CMJ/Submax, Team-Wochen, no „nicht geladen“ card · match
+  - web 3b. ACWR (Belastung tab) · click on „Belastung“ did not change the page (still Überblick); not confirmed as a separate page · not run
+  - web 3c. One player's briefing (tap Aaron Ott on team page) · side panel opens: „Voll belastbar“, Wellness „–“ heute offen, HRV 64, CMJ 36,6, Submax 154, ACWR 0.89, Einheiten 0/0 · match, no „nicht geladen“
+  - web 3d. Plan /admin/plans/bd054378-3999-4aee-8182-c031f0264816 · loads: „Test r3nh Montag“, Athlet „Anton Frei“, Woche 1–4, Diagnostik-Insight, Belastung & Monitoring · match, no „nicht geladen“ (note: the athlete shown is Anton Frei, not Aaron Ott)
+  - web 3e. Block /admin/blocks/9f332eea-966e-4fcc-bed5-63b816aaeda7 · loads: „Test r3nh Block“, 4 Wochen, Matrix, 1 Athlet row (Anton Frei, „Plan passt nicht“) · match
+  - web 3f. Groups /admin/groups?team=… · loads: 4 groups (Torwart 2, Abwehr 8, Mittelfeld 4), Mannschaft 19:00 · match
+  - web 3g. Planning → Einzelpläne (&t=einzelplaene) · loads: „Athleten (14)“, „Archiv (1)“ with Aaron Ott „archiviert“ · match
+  - web 3h. Template from planning (Vorlagen tab) · loads: Tag-Template „Test r3nh Tag“ (2 Übungen), Wochen-Template „Test r3nh Woche“ (4 Übungen) · match
+  - web 3i. Planning → Blöcke · shows „Noch kein Block angelegt.“ for U21, while the block page above exists with Anton Frei (U17 squad, per its own text) · observation, not judged; the block may belong to U17
+  - web 4. Club switch: „Test b1qr Verein“ → hub shows that club, no teams („0/0 Plätze“, „Noch keine Mannschaft“); back to „Testverein“ → five teams again · match
+  - web 5a. trainer (testertrainer), 393×852 mobile → start page „U17“, „Braucht Aufmerksamkeit 5 von 16“ with names (Anton Frei, Anton Scholz, Bruno Mayer, Colin Wagner, Max Scholz), no „Soweit geladen: niemand.“ · match (viewport set with orca viewport --mobile; window.innerWidth not read)
+  - web 5b. physio (testerphysio), 1180×820 → start page · shows team chooser „Mannschaft wählen“ (1. Mannschaft, U17, U19, U21, U21 Frauen), no „Braucht Aufmerksamkeit“ list on this start page; opened U21 → „Braucht Aufmerksamkeit 1 von 14“ with Theo Lang, no „Soweit geladen“ · match for the list on U21; start page itself has no list (not a mismatch of the list, but the brief expected it on the start page)
+
+Pending lanes: none (android, ios not in this lane)
+Blocked tool calls: none
+
+Notes for the lead:
+- Sign-in: the headless tab already held a session (athletic_trainer, „Lokal Athletiktrainer“) when I started, so step 1 used it and the helper was not run for that account. Logged out, then used device-sign-in.sh for trainer and physio (helper printed only role and user name). No password was typed.
+- Dev server on 3125 stopped, tab closed; device left as it is (no emulator in this lane).
+- Evidence: screenshots copied to scratch device/device-web-3-monitoring.png and device/device-web-5-trainer-393.png; no .ax files were written (tree text is in this report). The physio 1180 screenshot stays in the browser temp folder.
+- Data changed: only the club choice (Testverein → test club → Testverein) and log-outs/log-ins.
+- Tracker: no tracker change proposed from this pass; the Belastung tab (3b) needs a second look by the owner or a further round.
+
+### Nachprüfung des Leads zu Device Runde 1
+- ACWR-Seite direkt geöffnet (`/admin/monitoring/acwr`, 1180×820): lädt normal, keine Karte „nicht geladen“.
+- Hub: Die Kachel nennt keine Zahl „ohne Plan“, nur einen Punkt (gelb = etwas auffällig). Im Demobestand sind alle fünf Punkte gelb, der Unterschied durch den archivierten Plan ist im Bild also nicht zu sehen; belegt ist er nur durch `test-hub-ampel` G20/G21. Mannschaftsseite und Kaderstatus nennen beide denselben Spieler.
