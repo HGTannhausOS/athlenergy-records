@@ -1,0 +1,14 @@
+ok   13 Jahre, Verein 12: erste Unterschrift erfasst, nicht erteilt – ATHLENERGY PERFORMANCE HUB Einwilligung zur Datenweitergabe Unterschrift erfasst. Damit die Einwilligung wirksam wird, fehlt noch: zweite erziehungsberechtigte Person Mit
+ok   zweite Unterschrift: Mitzeichnung fehlt noch, nicht erteilt – ATHLENERGY PERFORMANCE HUB Einwilligung zur Datenweitergabe Unterschrift erfasst. Damit die Einwilligung wirksam wird, fehlt noch: Mitzeichnung der Spielerin / des Spiele
+ok   Mitzeichnung: vollstaendig, erteilt mit Fassung – ATHLENERGY PERFORMANCE HUB Einwilligung zur Datenweitergabe Vielen Dank – die Einwilligung ist vollständig. Du kannst dieses Fenster schließen. Widerruf jederzeit möglich
+ok   Erwachsen: mit einer Unterschrift erteilt – ATHLENERGY PERFORMANCE HUB Einwilligung zur Datenweitergabe Vielen Dank – die Einwilligung ist vollständig. Du kannst dieses Fenster schließen. Widerruf jederzeit möglich
+ROT  Widerruf ueber den Link – ATHLENERGY PERFORMANCE HUB Einwilligung widerrufen Die Einwilligung ist bereits widerrufen. Es werden keine Daten mehr an die VBG übermittelt.
+ok   Antwort verloren: Ergebnis unbekannt, Knopf frei – Ergebnis unbekannt. Bitte prüfen.
+ROT  Uebergabe sichtbar – /admin/akte/<id>
+ok   Konto ohne Profil: Kein Zugang mit Abmelden, keine Schleife – /expired, 6 Seitenwechsel: Kein Zugang Dein Zugang ist abgelaufen oder gesperrt. Bitte wende dich an deinen Trainer oder Administrator. Abmelden
+ok   Start admin: /admin
+ok   Start trainer: /trainer
+ok   Start physio: /physio
+ok   Start athletin: /training
+ok   Start athletic_trainer: /hub
+ROT 2

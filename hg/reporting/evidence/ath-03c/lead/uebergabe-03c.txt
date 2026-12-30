@@ -1,0 +1,3 @@
+ok   Uebergabe sichtbar – /admin/akte/<id>/verletzung/<id>
+ok   Uebergabe gelesen: Datenbank und Bild
+GRUEN

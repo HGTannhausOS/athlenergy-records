@@ -1,0 +1,3 @@
+tsc ok
+langsamste: test-konto-der-seite.mjs 101s, test-device-sign-in.mjs 81s, test-tote-namen.mjs 80s, test-plausibel.mjs 80s, test-entwurf-ablauf.mjs 52s
+GRUEN – tsc und 157 von 157 Testskripten (368.4 s, 3 nebeneinander)
