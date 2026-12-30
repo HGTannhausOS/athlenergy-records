@@ -36,7 +36,7 @@ Diff r1: concerns, 1 a (Passwortregel gegen den alten Namen) → behoben, r2 ges
 not under autopilot
 
 ### CI
-- GitHub gesperrt (ath-ruq). Lokal an c94f6b4: tsc, 155 von 155 Testskripten. `next build`: siehe Nachtrag. Danach nur eine Zeile in docs/aenderungen.md (e02fba5), `migrations` und `belege` grün. Belege: evidence/ath-0qsa/lead.
+- GitHub gesperrt (ath-ruq). Lokal an c94f6b4: tsc, 155 von 155 Testskripten. `next build` an c94f6b4: exit 0. Danach nur eine Zeile in docs/aenderungen.md (e02fba5), `migrations` und `belege` grün. Belege: evidence/ath-0qsa/lead.
 - Gate B: offen, wartet auf HG.
 
 ### Documentation
