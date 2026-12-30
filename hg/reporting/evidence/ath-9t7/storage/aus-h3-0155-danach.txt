@@ -1,0 +1,61 @@
+Pager usage is off.
+BEGIN
+INSERT 0 2
+===== Rechteliste wie vor 0155 hergestellt =====
+GRANT
+===== 0171 =====
+SET
+psql:<stdin>:188: NOTICE:  schema "pg_temp" does not exist, skipping
+psql:<stdin>:188: NOTICE:  table "vor_0171_rollen" does not exist, skipping
+psql:<stdin>:188: NOTICE:  0171: Rechteliste vorher {postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres,=X/postgres,anon=X/postgres}; Rumpf wie 0141
+DO
+REVOKE
+GRANT
+psql:<stdin>:272: NOTICE:  0171: Ausnahme: authenticator fuehrt cycle_can_see nicht mehr aus (hatte es nur ueber PUBLIC oder anon; liest Zyklustabellen unter RLS: f).
+psql:<stdin>:272: NOTICE:  0171: Ausnahme: dashboard_user fuehrt cycle_can_see nicht mehr aus (hatte es nur ueber PUBLIC oder anon; liest Zyklustabellen unter RLS: f).
+psql:<stdin>:272: NOTICE:  0171: Ausnahme: pg_checkpoint fuehrt cycle_can_see nicht mehr aus (hatte es nur ueber PUBLIC oder anon; liest Zyklustabellen unter RLS: f).
+psql:<stdin>:272: NOTICE:  0171: Ausnahme: pg_create_subscription fuehrt cycle_can_see nicht mehr aus (hatte es nur ueber PUBLIC oder anon; liest Zyklustabellen unter RLS: f).
+psql:<stdin>:272: NOTICE:  0171: Ausnahme: pg_database_owner fuehrt cycle_can_see nicht mehr aus (hatte es nur ueber PUBLIC oder anon; liest Zyklustabellen unter RLS: f).
+psql:<stdin>:272: NOTICE:  0171: Ausnahme: pg_execute_server_program fuehrt cycle_can_see nicht mehr aus (hatte es nur ueber PUBLIC oder anon; liest Zyklustabellen unter RLS: f).
+psql:<stdin>:272: NOTICE:  0171: Ausnahme: pg_maintain fuehrt cycle_can_see nicht mehr aus (hatte es nur ueber PUBLIC oder anon; liest Zyklustabellen unter RLS: f).
+psql:<stdin>:272: NOTICE:  0171: Ausnahme: pg_monitor fuehrt cycle_can_see nicht mehr aus (hatte es nur ueber PUBLIC oder anon; liest Zyklustabellen unter RLS: f).
+psql:<stdin>:272: NOTICE:  0171: Ausnahme: pg_read_all_data fuehrt cycle_can_see nicht mehr aus (hatte es nur ueber PUBLIC oder anon; liest Zyklustabellen unter RLS: t).
+psql:<stdin>:272: NOTICE:  0171: Ausnahme: pg_read_all_settings fuehrt cycle_can_see nicht mehr aus (hatte es nur ueber PUBLIC oder anon; liest Zyklustabellen unter RLS: f).
+psql:<stdin>:272: NOTICE:  0171: Ausnahme: pg_read_all_stats fuehrt cycle_can_see nicht mehr aus (hatte es nur ueber PUBLIC oder anon; liest Zyklustabellen unter RLS: f).
+psql:<stdin>:272: NOTICE:  0171: Ausnahme: pg_read_server_files fuehrt cycle_can_see nicht mehr aus (hatte es nur ueber PUBLIC oder anon; liest Zyklustabellen unter RLS: f).
+psql:<stdin>:272: NOTICE:  0171: Ausnahme: pg_signal_backend fuehrt cycle_can_see nicht mehr aus (hatte es nur ueber PUBLIC oder anon; liest Zyklustabellen unter RLS: f).
+psql:<stdin>:272: NOTICE:  0171: Ausnahme: pg_stat_scan_tables fuehrt cycle_can_see nicht mehr aus (hatte es nur ueber PUBLIC oder anon; liest Zyklustabellen unter RLS: f).
+psql:<stdin>:272: NOTICE:  0171: Ausnahme: pg_use_reserved_connections fuehrt cycle_can_see nicht mehr aus (hatte es nur ueber PUBLIC oder anon; liest Zyklustabellen unter RLS: f).
+psql:<stdin>:272: NOTICE:  0171: Ausnahme: pg_write_all_data fuehrt cycle_can_see nicht mehr aus (hatte es nur ueber PUBLIC oder anon; liest Zyklustabellen unter RLS: f).
+psql:<stdin>:272: NOTICE:  0171: Ausnahme: pg_write_server_files fuehrt cycle_can_see nicht mehr aus (hatte es nur ueber PUBLIC oder anon; liest Zyklustabellen unter RLS: f).
+psql:<stdin>:272: NOTICE:  0171: Ausnahme: pgbouncer fuehrt cycle_can_see nicht mehr aus (hatte es nur ueber PUBLIC oder anon; liest Zyklustabellen unter RLS: f).
+psql:<stdin>:272: NOTICE:  0171: Ausnahme: supabase_auth_admin fuehrt cycle_can_see nicht mehr aus (hatte es nur ueber PUBLIC oder anon; liest Zyklustabellen unter RLS: f).
+psql:<stdin>:272: NOTICE:  0171: Ausnahme: supabase_etl_admin fuehrt cycle_can_see nicht mehr aus (hatte es nur ueber PUBLIC oder anon; liest Zyklustabellen unter RLS: f).
+psql:<stdin>:272: NOTICE:  0171: Ausnahme: supabase_functions_admin fuehrt cycle_can_see nicht mehr aus (hatte es nur ueber PUBLIC oder anon; liest Zyklustabellen unter RLS: f).
+psql:<stdin>:272: NOTICE:  0171: Ausnahme: supabase_privileged_role fuehrt cycle_can_see nicht mehr aus (hatte es nur ueber PUBLIC oder anon; liest Zyklustabellen unter RLS: f).
+psql:<stdin>:272: NOTICE:  0171: Ausnahme: supabase_read_only_user fuehrt cycle_can_see nicht mehr aus (hatte es nur ueber PUBLIC oder anon; liest Zyklustabellen unter RLS: f).
+psql:<stdin>:272: NOTICE:  0171: Ausnahme: supabase_replication_admin fuehrt cycle_can_see nicht mehr aus (hatte es nur ueber PUBLIC oder anon; liest Zyklustabellen unter RLS: f).
+psql:<stdin>:272: NOTICE:  0171: Ausnahme: supabase_storage_admin fuehrt cycle_can_see nicht mehr aus (hatte es nur ueber PUBLIC oder anon; liest Zyklustabellen unter RLS: f).
+psql:<stdin>:272: NOTICE:  0171: cycle_can_see ausfuehren: authenticated, service_role (dazu der Eigentuemer); anon und PUBLIC nicht. Selbstpruefung ohne Abweichung.
+DO
+===== 0155 danach =====
+SET
+SET
+psql:<stdin>:892: NOTICE:  0155: spielt ein als postgres (superuser f)
+psql:<stdin>:892: NOTICE:  schema "rechte_sicherung" already exists, skipping
+psql:<stdin>:892: NOTICE:  relation "vor_0155" already exists, skipping
+psql:<stdin>:892: NOTICE:  relation "gegeben_0155" already exists, skipping
+psql:<stdin>:892: NOTICE:  table "eff_vorher" does not exist, skipping
+psql:<stdin>:892: NOTICE:  table "genannt_vorher" does not exist, skipping
+psql:<stdin>:892: NOTICE:  0155: 0 Rechte ausdruecklich gegeben, die bisher nur ueber PUBLIC bestanden.
+psql:<stdin>:892: NOTICE:  table "eff_nachher" does not exist, skipping
+psql:<stdin>:892: NOTICE:  0155: nicht geaendert (ausserhalb): Standardrecht von postgres in storage, Arten f,r,S, gibt anon oder PUBLIC Rechte.
+psql:<stdin>:892: NOTICE:  0155: nicht geaendert (ausserhalb): Standardrecht von supabase_admin in public, Arten f,r,S, gibt anon oder PUBLIC Rechte.
+psql:<stdin>:892: NOTICE:  0155: anon und PUBLIC ohne Rechte in public; Selbstpruefung ohne Abweichung.
+DO
+===== Rechte nach 0171 und 0155 (VORHER-Abfrage aus dem Kopf von 0171, unveraendert) =====
+            funktion             | rueckgabe | definer | eigentuemer |                              rechteliste                               | anon_darf | authenticated_darf | service_role_darf | ohne_eigenen_eintrag 
+---------------------------------+-----------+---------+-------------+------------------------------------------------------------------------+-----------+--------------------+-------------------+----------------------
+ public.cycle_can_see(uuid,text) | boolean   | t       | postgres    | {postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres} | f         | t                  | t                 | 
+
+ROLLBACK

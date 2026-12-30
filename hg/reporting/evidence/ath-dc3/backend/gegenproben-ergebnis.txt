@@ -1,0 +1,101 @@
+ok  00 unverändert: Ausgang 0, rot 0 – OK – 298 Pruefungen gruen (Fassung aus TAGES_AKTIONEN_DATEI)
+ok  01 Zyklusprüfung nach dem Schreiben der Wellness: Ausgang 1, rot 93 – 93 von 298 Pruefungen fehlgeschlagen
+      rot    A Posten Anzahl 0: kein Schreibzugriff, gelesen höchstens der Schalter
+      rot    A Posten Anzahl 0: Welt unverändert
+      rot    A Posten Anzahl 0: nichts neu geladen
+      rot    A Blutung ohne Menge und Stärke: kein Schreibzugriff, gelesen höchstens der Schalter
+      rot    A Blutung ohne Menge und Stärke: Welt unverändert
+      rot    A Blutung ohne Menge und Stärke: nichts neu geladen
+      rot    A Symptomstärke 5: kein Schreibzugriff, gelesen höchstens der Schalter
+      rot    A Symptomstärke 5: Welt unverändert
+      rot    A Symptomstärke 5: nichts neu geladen
+      rot    A Dauer unbekannt: kein Schreibzugriff, gelesen höchstens der Schalter
+      rot    A Dauer unbekannt: Welt unverändert
+      rot    A Dauer unbekannt: nichts neu geladen
+      ausserdem rot (81): A Posten Produkt unbekannt: kein Schreibzugriff, gelesen höchstens der Schalter | A Posten Produkt unbekannt: Welt unverändert | A Posten Produkt unbekannt: nichts neu geladen | A Posten Größe unbekannt: kein Schreibzugriff, gelesen höchstens der Schalter | A Posten Größe unbekannt: Welt unverändert | A Posten Größe unbekannt: nichts neu geladen | A Posten Größe des anderen Produkts: kein Schreibzugriff, gelesen höchstens der Schalter | A Posten Größe des anderen Produkts: Welt unverändert | A Posten Größe des anderen Produkts: nichts neu geladen | A Posten Sättigung 4: kein Schreibzugriff, gelesen höchstens der Schalter | A Posten Sättigung 4: Welt unverändert | A Posten Sättigung 4: nichts neu geladen | A Posten Anzahl 1.5: kein Schreibzugriff, gelesen höchstens der Schalter | A Posten Anzahl 1.5: Welt unverändert | A Posten Anzahl 1.5: nichts neu geladen | A Posten Anzahl 51: kein Schreibzugriff, gelesen höchstens der Schalter | A Posten Anzahl 51: Welt unverändert | A Posten Anzahl 51: nichts neu geladen | A Posten Anzahl 50 neben ungültigem: kein Schreibzugriff, gelesen höchstens der Schalter | A Posten Anzahl 50 neben ungültigem: Welt unverändert | A Posten Anzahl 50 neben ungültigem: nichts neu geladen | A zwei ungültige Posten: Meldung des ersten: kein Schreibzugriff, gelesen höchstens der Schalter | A zwei ungültige Posten: Meldung des ersten: Welt unverändert | A zwei ungültige Posten: Meldung des ersten: nichts neu geladen | A ungültiger Posten ohne Blutung: kein Schreibzugriff, gelesen höchstens der Schalter | A ungültiger Posten ohne Blutung: Welt unverändert | A ungültiger Posten ohne Blutung: nichts neu geladen | A ungültiger Posten und Blutung ohne Angabe: kein Schreibzugriff, gelesen höchstens der Schalter | A ungültiger Posten und Blutung ohne Angabe: Welt unverändert | A ungültiger Posten und Blutung ohne Angabe: nichts neu geladen | A ungültiger Posten und ungültiges Symptom: kein Schreibzugriff, gelesen höchstens der Schalter | A ungültiger Posten und ungültiges Symptom: Welt unverändert | A ungültiger Posten und ungültiges Symptom: nichts neu geladen | A Blutung, Stärke 0: kein Schreibzugriff, gelesen höchstens der Schalter | A Blutung, Stärke 0: Welt unverändert | A Blutung, Stärke 0: nichts neu geladen | A Blutung, Stärke 5: kein Schreibzugriff, gelesen höchstens der Schalter | A Blutung, Stärke 5: Welt unverändert | A Blutung, Stärke 5: nichts neu geladen | A Blutung, Stärke 2.5: kein Schreibzugriff, gelesen höchstens der Schalter | A Blutung, Stärke 2.5: Welt unverändert | A Blutung, Stärke 2.5: nichts neu geladen | A Blutung ohne Angabe und ungültiges Symptom: kein Schreibzugriff, gelesen höchstens der Schalter | A Blutung ohne Angabe und ungültiges Symptom: Welt unverändert | A Blutung ohne Angabe und ungültiges Symptom: nichts neu geladen | A Symptom mit Schlüssel und eigenem: kein Schreibzugriff, gelesen höchstens der Schalter | A Symptom mit Schlüssel und eigenem: Welt unverändert | A Symptom mit Schlüssel und eigenem: nichts neu geladen | A Symptom ohne beides: kein Schreibzugriff, gelesen höchstens der Schalter | A Symptom ohne beides: Welt unverändert | A Symptom ohne beides: nichts neu geladen | A Symptom mit zwei leeren Texten: kein Schreibzugriff, gelesen höchstens der Schalter | A Symptom mit zwei leeren Texten: Welt unverändert | A Symptom mit zwei leeren Texten: nichts neu geladen | A Standard-Symptom unbekannt: kein Schreibzugriff, gelesen höchstens der Schalter | A Standard-Symptom unbekannt: Welt unverändert | A Standard-Symptom unbekannt: nichts neu geladen | A Symptomstärke 0: kein Schreibzugriff, gelesen höchstens der Schalter | A Symptomstärke 0: Welt unverändert | A Symptomstärke 0: nichts neu geladen | A Symptomstärke 2.5: kein Schreibzugriff, gelesen höchstens der Schalter | A Symptomstärke 2.5: Welt unverändert | A Symptomstärke 2.5: nichts neu geladen | A Symptomstärke null: kein Schreibzugriff, gelesen höchstens der Schalter | A Symptomstärke null: Welt unverändert | A Symptomstärke null: nichts neu geladen | A Dauer leerer Text: kein Schreibzugriff, gelesen höchstens der Schalter | A Dauer leerer Text: Welt unverändert | A Dauer leerer Text: nichts neu geladen | A Symptom: beide Quellen und Stärke ungültig: kein Schreibzugriff, gelesen höchstens der Schalter | A Symptom: beide Quellen und Stärke ungültig: Welt unverändert | A Symptom: beide Quellen und Stärke ungültig: nichts neu geladen | A Symptom: unbekannt und Stärke ungültig: kein Schreibzugriff, gelesen höchstens der Schalter | A Symptom: unbekannt und Stärke ungültig: Welt unverändert | A Symptom: unbekannt und Stärke ungültig: nichts neu geladen | A Symptom: Stärke und Dauer ungültig: kein Schreibzugriff, gelesen höchstens der Schalter | A Symptom: Stärke und Dauer ungültig: Welt unverändert | A Symptom: Stärke und Dauer ungültig: nichts neu geladen | A erstes Symptom Dauer ungültig, zweites Quelle ungültig: kein Schreibzugriff, gelesen höchstens der Schalter | A erstes Symptom Dauer ungültig, zweites Quelle ungültig: Welt unverändert | A erstes Symptom Dauer ungültig, zweites Quelle ungültig: nichts neu geladen
+ok  02 Tag aus der UTC-Uhr: Ausgang 1, rot 6 – 6 von 298 Pruefungen fehlgeschlagen
+      rot    C Winter 23:30 UTC (00:30 MEZ): Wellness und Zyklustag am Berliner Tag 2026-12-30
+      rot    C Sommer 22:30 UTC (00:30 MESZ): Wellness und Zyklustag am Berliner Tag 2026-07-16
+      rot    C Jahreswechsel 23:30 UTC: Wellness und Zyklustag am Berliner Tag 2027-01-01
+      ausserdem rot (3): C Winter 23:30 UTC (00:30 MEZ): updated_at ist der Zeitpunkt | C Sommer 22:30 UTC (00:30 MESZ): updated_at ist der Zeitpunkt | C Jahreswechsel 23:30 UTC: updated_at ist der Zeitpunkt
+ok  03 Zyklus vor Wellness geprüft: Ausgang 1, rot 2 – 2 von 298 Pruefungen fehlgeschlagen
+      rot    A Wellness ungültig und Zyklus ungültig: Absage wörtlich
+      rot    A Stimmung ungültig und Zyklus ungültig: Absage wörtlich
+ok  04 Schalter nach der Prüfung der Eingabe: Ausgang 1, rot 45 – 45 von 298 Pruefungen fehlgeschlagen
+      rot    A Schalter aus, Wellness und Zyklus ungültig: Absage wörtlich
+      rot    A Schalter aus, Wellness und Zyklus ungültig: kein Schreibzugriff, gelesen höchstens der Schalter
+      rot    A Schlaf 0: kein Schreibzugriff, gelesen höchstens der Schalter
+      ausserdem rot (42): A Schlaf 8: kein Schreibzugriff, gelesen höchstens der Schalter | A Müdigkeit 3.5: kein Schreibzugriff, gelesen höchstens der Schalter | A Muskelkater fehlt: kein Schreibzugriff, gelesen höchstens der Schalter | A Stress null: kein Schreibzugriff, gelesen höchstens der Schalter | A Stress als Text: kein Schreibzugriff, gelesen höchstens der Schalter | A Stimmung 0: kein Schreibzugriff, gelesen höchstens der Schalter | A Stimmung 8: kein Schreibzugriff, gelesen höchstens der Schalter | A Stimmung 2.5: kein Schreibzugriff, gelesen höchstens der Schalter | A Pflicht und Stimmung ungültig: kein Schreibzugriff, gelesen höchstens der Schalter | A Wellness ungültig und Zyklus ungültig: kein Schreibzugriff, gelesen höchstens der Schalter | A Stimmung ungültig und Zyklus ungültig: kein Schreibzugriff, gelesen höchstens der Schalter | A Posten Produkt unbekannt: kein Schreibzugriff, gelesen höchstens der Schalter | A Posten Größe unbekannt: kein Schreibzugriff, gelesen höchstens der Schalter | A Posten Größe des anderen Produkts: kein Schreibzugriff, gelesen höchstens der Schalter | A Posten Sättigung 4: kein Schreibzugriff, gelesen höchstens der Schalter | A Posten Anzahl 1.5: kein Schreibzugriff, gelesen höchstens der Schalter | A Posten Anzahl 0: kein Schreibzugriff, gelesen höchstens der Schalter | A Posten Anzahl 51: kein Schreibzugriff, gelesen höchstens der Schalter | A Posten Anzahl 50 neben ungültigem: kein Schreibzugriff, gelesen höchstens der Schalter | A zwei ungültige Posten: Meldung des ersten: kein Schreibzugriff, gelesen höchstens der Schalter | A ungültiger Posten ohne Blutung: kein Schreibzugriff, gelesen höchstens der Schalter | A ungültiger Posten und Blutung ohne Angabe: kein Schreibzugriff, gelesen höchstens der Schalter | A ungültiger Posten und ungültiges Symptom: kein Schreibzugriff, gelesen höchstens der Schalter | A Blutung ohne Menge und Stärke: kein Schreibzugriff, gelesen höchstens der Schalter | A Blutung, Stärke 0: kein Schreibzugriff, gelesen höchstens der Schalter | A Blutung, Stärke 5: kein Schreibzugriff, gelesen höchstens der Schalter | A Blutung, Stärke 2.5: kein Schreibzugriff, gelesen höchstens der Schalter | A Blutung ohne Angabe und ungültiges Symptom: kein Schreibzugriff, gelesen höchstens der Schalter | A Symptom mit Schlüssel und eigenem: kein Schreibzugriff, gelesen höchstens der Schalter | A Symptom ohne beides: kein Schreibzugriff, gelesen höchstens der Schalter | A Symptom mit zwei leeren Texten: kein Schreibzugriff, gelesen höchstens der Schalter | A Standard-Symptom unbekannt: kein Schreibzugriff, gelesen höchstens der Schalter | A Symptomstärke 0: kein Schreibzugriff, gelesen höchstens der Schalter | A Symptomstärke 5: kein Schreibzugriff, gelesen höchstens der Schalter | A Symptomstärke 2.5: kein Schreibzugriff, gelesen höchstens der Schalter | A Symptomstärke null: kein Schreibzugriff, gelesen höchstens der Schalter | A Dauer unbekannt: kein Schreibzugriff, gelesen höchstens der Schalter | A Dauer leerer Text: kein Schreibzugriff, gelesen höchstens der Schalter | A Symptom: beide Quellen und Stärke ungültig: kein Schreibzugriff, gelesen höchstens der Schalter | A Symptom: unbekannt und Stärke ungültig: kein Schreibzugriff, gelesen höchstens der Schalter | A Symptom: Stärke und Dauer ungültig: kein Schreibzugriff, gelesen höchstens der Schalter | A erstes Symptom Dauer ungültig, zweites Quelle ungültig: kein Schreibzugriff, gelesen höchstens der Schalter
+ok  05 Rolle nach dem Schalter: Ausgang 1, rot 3 – 3 von 298 Pruefungen fehlgeschlagen
+      rot    A Betreuerin mit ungültiger Wellness, Schalter aus: Absage wörtlich
+      rot    A Betreuerin: kein Schreibzugriff, gelesen höchstens der Schalter
+      ausserdem rot (1): A Betreuerin mit ungültiger Wellness, Schalter aus: kein Schreibzugriff, gelesen höchstens der Schalter
+ok  06 Blutungsangabe vor den Posten geprüft: Ausgang 1, rot 11 – 11 von 298 Pruefungen fehlgeschlagen
+      rot    A ungültiger Posten und Blutung ohne Angabe: Absage wörtlich
+      ausserdem rot (10): A Posten Produkt unbekannt: Absage wörtlich | A Posten Größe unbekannt: Absage wörtlich | A Posten Größe des anderen Produkts: Absage wörtlich | A Posten Sättigung 4: Absage wörtlich | A Posten Anzahl 1.5: Absage wörtlich | A Posten Anzahl 0: Absage wörtlich | A Posten Anzahl 51: Absage wörtlich | A Posten Anzahl 50 neben ungültigem: Absage wörtlich | A zwei ungültige Posten: Meldung des ersten: Absage wörtlich | A ungültiger Posten und ungültiges Symptom: Absage wörtlich
+ok  07 Posten nur bei Blutung geprüft: Ausgang 1, rot 4 – 4 von 298 Pruefungen fehlgeschlagen
+      rot    A ungültiger Posten ohne Blutung: Absage wörtlich
+      rot    A ungültiger Posten ohne Blutung: kein Schreibzugriff, gelesen höchstens der Schalter
+      rot    A ungültiger Posten ohne Blutung: Welt unverändert
+      rot    A ungültiger Posten ohne Blutung: nichts neu geladen
+ok  08 Dauer vor Symptomstärke geprüft: Ausgang 1, rot 1 – 1 von 298 Pruefungen fehlgeschlagen
+      rot    A Symptom: Stärke und Dauer ungültig: Absage wörtlich
+ok  09 Symptome nach allen anderen Symptomen geprüft (Quelle zuletzt): Ausgang 1, rot 1 – 1 von 298 Pruefungen fehlgeschlagen
+      rot    A Symptom: beide Quellen und Stärke ungültig: Absage wörtlich
+ok  10 ohne Zyklusteil ein Tag „keine Blutung“ erfunden: Ausgang 1, rot 5 – 5 von 298 Pruefungen fehlgeschlagen
+      rot    D zyklus null: keine Zyklustabelle angefasst, auch nicht gelesen
+      rot    D zyklus null: Zyklustabellen unverändert
+      rot    D zyklus fehlt: keine Zyklustabelle angefasst, auch nicht gelesen
+      rot    F Speichern ohne Zyklusteil nach einem Zyklustag: Zyklustabellen bleiben, Wellness neu
+      ausserdem rot (1): D zyklus fehlt: Zyklustabellen unverändert
+ok  11 Stärke auch ohne Blutung geschrieben: Ausgang 1, rot 2 – 2 von 298 Pruefungen fehlgeschlagen
+      rot    E ohne Blutung: Zyklustag mit menstruation false und Stärke null
+      rot    F drittes Speichern ohne Blutung: dieselbe Zeile, Stärke null, keine Symptome, keine Posten
+ok  12 Posten auch ohne Blutung geschrieben: Ausgang 1, rot 2 – 2 von 298 Pruefungen fehlgeschlagen
+      rot    E ohne Blutung: keine Mengenposten, Symptome geschrieben
+      ausserdem rot (1): F drittes Speichern ohne Blutung: dieselbe Zeile, Stärke null, keine Symptome, keine Posten
+ok  13 Symptome angehängt statt ersetzt: Ausgang 1, rot 8 – 8 von 298 Pruefungen fehlgeschlagen
+      rot    F zweites Speichern: nur die neuen Symptome
+      rot    G alte Symptome entfernen scheitert: Meldung
+      ausserdem rot (6): F drittes Speichern ohne Blutung: dieselbe Zeile, Stärke null, keine Symptome, keine Posten | G alte Symptome entfernen scheitert: Stand danach | G alte Symptome entfernen scheitert: Server-Protokoll nur Vorgang und Code | G Symptome schreiben scheitert: Meldung | G alte Mengenangaben entfernen scheitert: Meldung | G Mengenangaben schreiben scheitert: Meldung
+ok  14 Mengenposten angehängt statt ersetzt: Ausgang 1, rot 6 – 6 von 298 Pruefungen fehlgeschlagen
+      rot    F zweites Speichern: nur die neuen Mengenposten
+      rot    F drittes Speichern ohne Blutung: dieselbe Zeile, Stärke null, keine Symptome, keine Posten
+      rot    G alte Mengenangaben entfernen scheitert: Meldung
+      ausserdem rot (3): G alte Mengenangaben entfernen scheitert: Stand danach | G alte Mengenangaben entfernen scheitert: Server-Protokoll nur Vorgang und Code | G Mengenangaben schreiben scheitert: Meldung
+ok  15 Symptome ungeprüft geschrieben: Ausgang 1, rot 5 – 5 von 298 Pruefungen fehlgeschlagen
+      rot    G Symptome schreiben scheitert: Meldung
+      rot    G alte Mengenangaben entfernen scheitert: Meldung
+      ausserdem rot (3): G Symptome schreiben scheitert: Stand danach | G Symptome schreiben scheitert: Server-Protokoll nur Vorgang und Code | G Mengenangaben schreiben scheitert: Meldung
+ok  16 Wellness nicht im Teilprotokoll: Ausgang 1, rot 7 – 7 von 298 Pruefungen fehlgeschlagen
+      rot    G Zyklus-Check-in schreiben scheitert: Meldung
+      rot    G Zyklustag ohne Antwort: teilweise, Schritt unbekannt
+      ausserdem rot (5): G alte Symptome entfernen scheitert: Meldung | G Symptome schreiben scheitert: Meldung | G alte Mengenangaben entfernen scheitert: Meldung | G Mengenangaben schreiben scheitert: Meldung | G Wellness ohne Antwort: Ergebnis unbekannt
+ok  17 ein Pfad nicht neu geladen: Ausgang 1, rot 10 – 10 von 298 Pruefungen fehlgeschlagen
+      rot    B neu geladen: die drei Pfade
+      rot    D zyklus null: neu geladen: die drei Pfade
+      rot    G Wellness schreiben scheitert: trotzdem neu geladen
+      ausserdem rot (7): D zyklus fehlt: neu geladen: die drei Pfade | G Zyklus-Check-in schreiben scheitert: trotzdem neu geladen | G alte Symptome entfernen scheitert: trotzdem neu geladen | G Symptome schreiben scheitert: trotzdem neu geladen | G alte Mengenangaben entfernen scheitert: trotzdem neu geladen | G Mengenangaben schreiben scheitert: trotzdem neu geladen | G ohne Zyklusteil, Wellness scheitert: Welt unverändert, neu geladen
+ok  18 Neuladen nur nach Erfolg: Ausgang 1, rot 7 – 7 von 298 Pruefungen fehlgeschlagen
+      rot    G Wellness schreiben scheitert: trotzdem neu geladen
+      rot    G Mengenangaben schreiben scheitert: trotzdem neu geladen
+      rot    G ohne Zyklusteil, Wellness scheitert: Welt unverändert, neu geladen
+      ausserdem rot (4): G Zyklus-Check-in schreiben scheitert: trotzdem neu geladen | G alte Symptome entfernen scheitert: trotzdem neu geladen | G Symptome schreiben scheitert: trotzdem neu geladen | G alte Mengenangaben entfernen scheitert: trotzdem neu geladen
+ok  19 updated_at nicht gesetzt: Ausgang 1, rot 7 – 7 von 298 Pruefungen fehlgeschlagen
+      rot    B Zyklustag: genau eine Zeile für heute, Stärke null ohne Angabe, Notiz getrimmt, updated_at aus der Uhr
+      rot    C Winter 22:30 UTC (23:30 MEZ): updated_at ist der Zeitpunkt
+      ausserdem rot (5): C Winter 23:30 UTC (00:30 MEZ): updated_at ist der Zeitpunkt | C Sommer 21:30 UTC (23:30 MESZ): updated_at ist der Zeitpunkt | C Sommer 22:30 UTC (00:30 MESZ): updated_at ist der Zeitpunkt | C Jahreswechsel 23:30 UTC: updated_at ist der Zeitpunkt | F zweites Speichern: ein Zyklustag, dieselbe Zeile, neue Werte
+ok  20 Wellness-Notiz ungetrimmt: Ausgang 1, rot 4 – 4 von 298 Pruefungen fehlgeschlagen
+      rot    B Wellness: genau eine Zeile für heute, Summe, Notiz getrimmt
+      rot    B Stärke statt Posten: Wellness mit Stimmung null und Notiz null
+      ausserdem rot (2): D zyklus null: Wellness für heute geschrieben | D zyklus fehlt: Wellness für heute geschrieben
+ok  21 Zyklusnotiz ungetrimmt: Ausgang 1, rot 3 – 3 von 298 Pruefungen fehlgeschlagen
+      rot    B Zyklustag: genau eine Zeile für heute, Stärke null ohne Angabe, Notiz getrimmt, updated_at aus der Uhr
+      rot    B Stärke statt Posten: Zyklustag mit Stärke 3, Notiz null
+      ausserdem rot (1): E ohne Blutung: Zyklustag mit menstruation false und Stärke null
+ok  22 Summe mit Stimmung: Ausgang 1, rot 3 – 3 von 298 Pruefungen fehlgeschlagen
+      rot    B Wellness: genau eine Zeile für heute, Summe, Notiz getrimmt
+      ausserdem rot (2): D zyklus null: Wellness für heute geschrieben | D zyklus fehlt: Wellness für heute geschrieben
+ok  23 Zyklusteil nur für Weibliche angenommen (H gilt: heute angenommen): Ausgang 1, rot 1 – 1 von 298 Pruefungen fehlgeschlagen
+      rot    H Spieler mit Zyklusteil: angenommen und geschrieben
+ALLE 23 Gegenproben rot an den genannten Prüfungen, unveränderte Kopie grün

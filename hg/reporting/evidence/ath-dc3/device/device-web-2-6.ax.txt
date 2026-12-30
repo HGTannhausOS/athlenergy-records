@@ -1,0 +1,32 @@
+Baum-Auszuege (Zeilen mit Befund), nicht der volle orca-snapshot --json. Vollstaendige Baeume: nicht gespeichert (siehe Bericht device-1.md, Abschnitt Hinweise).
+Geraet: iPhone 12 (390 px) fuer Schritte 1-5; iPad (820 x 1180 Hochformat, naechste Voreinstellung) fuer Schritt 6.
+
+== Schritt 2 (nach Speichern, Stand 30.12.2026) ==
+StaticText "Eintrag für 22.12. gespeichert."
+StaticText "Unauffällig"  (Ampel)  StaticText "11" ZYKLUSTAG  StaticText "28" LETZTE LÄNGE
+Hinweis "Hast du am 22.12. geblutet?..." nicht mehr im Baum
+listitem button "Di, 22.12.26 Blutung" [ref=e106]
+
+== Schritt 3 (22.12. erneut geöffnet, dann nur Notiz geändert und gespeichert) ==
+button "Di, 22.12.26 Blutung" [expanded=true]
+  StaticText "6 ml"; StaticText "1 Stück heute"; button "mittel 1"
+  button "Unterleibskrämpfe spürbar"
+textbox Notiz: value "Notiz Device-Pruefung" (per eval gelesen)
+Hinweis: Menge und Symptom unverändert im Baum nach dem Speichern.
+
+== Schritt 4 (19.12. direkt danach geöffnet) ==
+button "Sa, 19.12.26 keine Blutung" [expanded=true]
+  Menge: keine Zeile; Symptom: "Stimmungsschwankungen spürbar" (eigener Wert des 19.12.)
+  Unterleibskrämpfe: nicht gewählt; keine Notiz-Zeile; textbox Notiz leer.
+
+== Schritt 5 (Morgen-Check, Schritt 1 von 2) ==
+StaticText "Heute schon erfasst – du kannst ändern." (danach HRV)
+button "Testsymptom spürbar" (gewählt)
+textbox "Eigenes Symptom hinzufügen …" leer nach Hinzufügen
+button "Speichern, weiter zu HRV" -> Schritt 2 "HRV", "Es fehlt: RMSSD"
+button "← Tageswerte" -> Morgen-Check Schritt 1, Testsymptom spürbar weiterhin gewählt
+
+== Schritt 6 (physio, Akte Alina Krause, Pfad /physio/akte/7568b216-cc92-4776-8e00-aa4b78b51369) ==
+StaticText "Zyklus: Unauffällig"
+Zyklus – Detaildaten: "Di, 22.12.26" "Menstruation" " · 6 ml" "Unterleibskrämpfe" "„Notiz Device-Pruefung“"
+Kein rotes Ampelzeichen im Baum (Zyklus: Unauffällig).

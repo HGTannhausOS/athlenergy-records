@@ -1,0 +1,137 @@
+Pager usage is off.
+BEGIN
+INSERT 0 2
+===== Rechte vorher (VORHER-Abfrage aus dem Kopf von 0171, unveraendert) =====
+         funktion         | rueckgabe | definer | eigentuemer |                              rechteliste                               | anon_darf | authenticated_darf | service_role_darf | ohne_eigenen_eintrag 
+--------------------------+-----------+---------+-------------+------------------------------------------------------------------------+-----------+--------------------+-------------------+----------------------
+ cycle_can_see(uuid,text) | boolean   | t       | postgres    | {postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres} | f         | t                  | t                 | 
+
+===== Rollen vorher =====
+SET
+ stand  |         wer         | detail | verhuetung | tage | symptome | blutung | eigene | einstellung 
+--------+---------------------+--------+------------+------+----------+---------+--------+-------------
+ vorher | physio mit Freigabe | t      | t          |   36 |       31 |       0 |      0 |           1
+
+SET
+SET
+ stand  |              wer              | detail | verhuetung | tage | symptome | blutung | eigene | einstellung 
+--------+-------------------------------+--------+------------+------+----------+---------+--------+-------------
+ vorher | athletiktrainer ohne Freigabe | f      | f          |    0 |        0 |       0 |      0 |           0
+
+SET
+SET
+ stand  |  wer  | detail | verhuetung | tage | symptome | blutung | eigene | einstellung 
+--------+-------+--------+------------+------+----------+---------+--------+-------------
+ vorher | admin | f      | f          |    0 |        0 |       0 |      0 |           0
+
+SET
+SET
+ stand  |   wer   | detail | verhuetung | tage | symptome | blutung | eigene | einstellung 
+--------+---------+--------+------------+------+----------+---------+--------+-------------
+ vorher | trainer | f      | f          |    0 |        0 |       0 |      0 |           0
+
+SET
+SET
+ stand  |       wer       | detail | verhuetung | tage | symptome | blutung | eigene | einstellung 
+--------+-----------------+--------+------------+------+----------+---------+--------+-------------
+ vorher | athletin selbst | t      | t          |   36 |       31 |       0 |      0 |           1
+
+SET
+SET
+ stand  |       wer       | detail | verhuetung | tage | symptome | blutung | eigene | einstellung 
+--------+-----------------+--------+------------+------+----------+---------+--------+-------------
+ vorher | andere athletin | f      | f          |    0 |        0 |       0 |      0 |           0
+
+SET
+SET
+ stand  |     wer      | detail | verhuetung | tage | symptome | blutung | eigene | einstellung 
+--------+--------------+--------+------------+------+----------+---------+--------+-------------
+ vorher | service_role |        |            |   36 |       31 |       0 |      0 |           1
+
+SET
+SET
+anon ruft die Regel:
+psql:<stdin>:95: ERROR:  permission denied for function cycle_can_see
+anon liest cycle_checkins:
+psql:<stdin>:97: ERROR:  permission denied for table cycle_checkins
+HINT:  Grant the required privileges to the current role with: GRANT SELECT ON public.cycle_checkins TO anon;
+SET
+===== 0171 =====
+SET
+psql:<stdin>:271: NOTICE:  schema "pg_temp" does not exist, skipping
+DO
+REVOKE
+GRANT
+psql:<stdin>:271: NOTICE:  table "vor_0171_rollen" does not exist, skipping
+psql:<stdin>:271: NOTICE:  0171: Rechteliste vorher {postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}; Rumpf wie 0141
+DO
+psql:<stdin>:355: NOTICE:  0171: cycle_can_see ausfuehren: authenticated, service_role (dazu der Eigentuemer); anon und PUBLIC nicht. Selbstpruefung ohne Abweichung.
+===== Rechte nach 0171 (VORHER-Abfrage aus dem Kopf von 0171, unveraendert) =====
+         funktion         | rueckgabe | definer | eigentuemer |                              rechteliste                               | anon_darf | authenticated_darf | service_role_darf | ohne_eigenen_eintrag 
+--------------------------+-----------+---------+-------------+------------------------------------------------------------------------+-----------+--------------------+-------------------+----------------------
+ cycle_can_see(uuid,text) | boolean   | t       | postgres    | {postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres} | f         | t                  | t                 | 
+
+===== Rollen nach 0171 =====
+SET
+   stand   |         wer         | detail | verhuetung | tage | symptome | blutung | eigene | einstellung 
+-----------+---------------------+--------+------------+------+----------+---------+--------+-------------
+ nach 0171 | physio mit Freigabe | t      | t          |   36 |       31 |       0 |      0 |           1
+
+SET
+SET
+   stand   |              wer              | detail | verhuetung | tage | symptome | blutung | eigene | einstellung 
+-----------+-------------------------------+--------+------------+------+----------+---------+--------+-------------
+ nach 0171 | athletiktrainer ohne Freigabe | f      | f          |    0 |        0 |       0 |      0 |           0
+
+SET
+SET
+   stand   |  wer  | detail | verhuetung | tage | symptome | blutung | eigene | einstellung 
+-----------+-------+--------+------------+------+----------+---------+--------+-------------
+ nach 0171 | admin | f      | f          |    0 |        0 |       0 |      0 |           0
+
+SET
+SET
+   stand   |   wer   | detail | verhuetung | tage | symptome | blutung | eigene | einstellung 
+-----------+---------+--------+------------+------+----------+---------+--------+-------------
+ nach 0171 | trainer | f      | f          |    0 |        0 |       0 |      0 |           0
+
+SET
+SET
+   stand   |       wer       | detail | verhuetung | tage | symptome | blutung | eigene | einstellung 
+-----------+-----------------+--------+------------+------+----------+---------+--------+-------------
+ nach 0171 | athletin selbst | t      | t          |   36 |       31 |       0 |      0 |           1
+
+SET
+SET
+   stand   |       wer       | detail | verhuetung | tage | symptome | blutung | eigene | einstellung 
+-----------+-----------------+--------+------------+------+----------+---------+--------+-------------
+ nach 0171 | andere athletin | f      | f          |    0 |        0 |       0 |      0 |           0
+
+SET
+SET
+psql:<stdin>:440: ERROR:  permission denied for function cycle_can_see
+psql:<stdin>:442: ERROR:  permission denied for table cycle_checkins
+HINT:  Grant the required privileges to the current role with: GRANT SELECT ON public.cycle_checkins TO anon;
+   stand   |     wer      | detail | verhuetung | tage | symptome | blutung | eigene | einstellung 
+-----------+--------------+--------+------------+------+----------+---------+--------+-------------
+ nach 0171 | service_role |        |            |   36 |       31 |       0 |      0 |           1
+
+SET
+SET
+anon ruft die Regel:
+anon liest cycle_checkins:
+SET
+===== 0171 zweiter Lauf =====
+SET
+psql:<stdin>:616: NOTICE:  0171: Rechteliste vorher {postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}; Rumpf wie 0141
+DO
+REVOKE
+GRANT
+psql:<stdin>:700: NOTICE:  0171: cycle_can_see ausfuehren: authenticated, service_role (dazu der Eigentuemer); anon und PUBLIC nicht. Selbstpruefung ohne Abweichung.
+DO
+===== Rechte nach zweitem Lauf (VORHER-Abfrage aus dem Kopf von 0171, unveraendert) =====
+         funktion         | rueckgabe | definer | eigentuemer |                              rechteliste                               | anon_darf | authenticated_darf | service_role_darf | ohne_eigenen_eintrag 
+--------------------------+-----------+---------+-------------+------------------------------------------------------------------------+-----------+--------------------+-------------------+----------------------
+ cycle_can_see(uuid,text) | boolean   | t       | postgres    | {postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres} | f         | t                  | t                 | 
+
+ROLLBACK

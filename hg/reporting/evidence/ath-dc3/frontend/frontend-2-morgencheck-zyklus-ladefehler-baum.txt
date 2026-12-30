@@ -1,0 +1,96 @@
+page: 6b1ae6be-1959-4eeb-a38e-6df3232f73c1
+Athlenergy Performance Hub — http://localhost:3117/training/wellness
+- main
+  - heading "Morgen-Check" [level=1, ref=e7]
+  - generic "0 von 4 beantwortet"
+    - StaticText "0"
+    - StaticText "von 4"
+  - paragraph
+    - StaticText "Schritt 1 von 2 · danach HRV"
+  - group "Schlafqualität"
+    - Legend
+      - StaticText "Schlafqualität"
+    - radiogroup "Schlafqualität, 1 sehr gut bis 7 sehr schlecht"
+      - radio "1, sehr gut" [checked=false, ref=e10]
+        - StaticText "1"
+      - radio "2" [checked=false, ref=e11]
+      - radio "3" [checked=false, ref=e12]
+      - radio "4" [checked=false, ref=e13]
+      - radio "5" [checked=false, ref=e14]
+      - radio "6" [checked=false, ref=e15]
+      - radio "7, sehr schlecht" [checked=false, ref=e16]
+        - StaticText "7"
+    - StaticText "1 · "
+    - StaticText "sehr gut"
+    - StaticText "7 · "
+    - StaticText "sehr schlecht"
+  - group "Ermüdung"
+    - Legend
+      - StaticText "Ermüdung"
+    - radiogroup "Ermüdung, 1 topfit bis 7 sehr erschöpft"
+      - radio "1, topfit" [checked=false, ref=e17]
+        - StaticText "1"
+      - radio "2" [checked=false, ref=e18]
+      - radio "3" [checked=false, ref=e19]
+      - radio "4" [checked=false, ref=e20]
+      - radio "5" [checked=false, ref=e21]
+      - radio "6" [checked=false, ref=e22]
+      - radio "7, sehr erschöpft" [checked=false, ref=e23]
+        - StaticText "7"
+    - StaticText "1 · "
+    - StaticText "topfit"
+    - StaticText "7 · "
+    - StaticText "sehr erschöpft"
+  - group "Muskelkater"
+    - Legend
+      - StaticText "Muskelkater"
+    - radiogroup "Muskelkater, 1 keiner bis 7 sehr stark"
+      - radio "1, keiner" [checked=false, ref=e24]
+        - StaticText "1"
+      - radio "2" [checked=false, ref=e25]
+      - radio "3" [checked=false, ref=e26]
+      - radio "4" [checked=false, ref=e27]
+      - radio "5" [checked=false, ref=e28]
+      - radio "6" [checked=false, ref=e29]
+      - radio "7, sehr stark" [checked=false, ref=e30]
+        - StaticText "7"
+    - StaticText "1 · "
+    - StaticText "keiner"
+    - StaticText "7 · "
+    - StaticText "sehr stark"
+  - group "Stress"
+    - Legend
+      - StaticText "Stress"
+    - radiogroup "Stress, 1 sehr entspannt bis 7 sehr gestresst"
+      - radio "1, sehr entspannt" [checked=false, ref=e31]
+        - StaticText "1"
+      - radio "2" [checked=false, ref=e32]
+      - radio "3" [checked=false, ref=e33]
+      - radio "4" [checked=false, ref=e34]
+      - radio "5" [checked=false, ref=e35]
+      - radio "6" [checked=false, ref=e36]
+      - radio "7, sehr gestresst" [checked=false, ref=e37]
+        - StaticText "7"
+    - StaticText "1 · "
+    - StaticText "sehr entspannt"
+    - StaticText "7 · "
+    - StaticText "sehr gestresst"
+  - status
+    - StaticText "Zyklus konnte nicht geladen werden. Der Rest lässt sich speichern, am Zyklus ändert sich nichts."
+  - button "Stimmung, Notiz optional ＋" [expanded=false, ref=e8]
+    - StaticText "Stimmung, Notiz"
+    - StaticText "optional ＋"
+  - button "Es fehlt: 4 von 4 Fragen" [disabled, ref=e9]
+- navigation "Bereiche" [ref=e6]
+  - list
+    - listitem [level=1]
+      - link "Start" [ref=e38]
+    - listitem [level=1]
+      - link "Leistung" [ref=e39]
+    - listitem [level=1]
+      - link "Zyklus" [ref=e40]
+    - listitem [level=1]
+      - link "Freunde" [ref=e41]
+    - listitem [level=1]
+      - link "Profil" [ref=e42]
+- alert

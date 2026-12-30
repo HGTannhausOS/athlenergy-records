@@ -1,0 +1,629 @@
+page: 6b1ae6be-1959-4eeb-a38e-6df3232f73c1
+Athlenergy Performance Hub — http://localhost:3117/training/zyklus
+- main
+  - heading "Zyklus" [level=1, ref=e44]
+  - paragraph
+    - StaticText "Mi, 30.12.26 · Übersicht und Freigaben. Vertraulich – es sieht nur, wen du unten ausdrücklich freigibst."
+  - generic
+    - paragraph
+      - StaticText "Kontrazeptiva"
+    - paragraph
+      - StaticText "Nein"
+    - button "Ändern" [ref=e45]
+  - generic
+    - paragraph
+      - StaticText "Dein tägliches Check-in steht jetzt direkt unter dem Wellness-Check."
+    - link "Zum Check-in" [ref=e46]
+  - generic
+    - paragraph
+      - StaticText "Dein Zyklus"
+    - StaticText "Unauffällig"
+    - StaticText "11"
+    - StaticText "ZYKLUSTAG"
+    - StaticText "28"
+    - StaticText "LETZTE LÄNGE"
+    - StaticText "28"
+    - generic
+      - StaticText "Ø (3)"
+    - paragraph
+      - StaticText "Regel 1 (Länge):Unauffällig· Normbereich 21–35 Tage"
+    - paragraph
+      - StaticText "Regel 2 (Variabilität):im individuellen Rahmen"
+    - paragraph
+      - StaticText "Hinweis: Steuerungsgröße, kein medizinischer Befund. Bei anhaltenden Auffälligkeiten ärztlichen Rat einholen."
+  - generic
+    - heading "Deine Einträge" [level=2, ref=e47]
+    - paragraph
+      - StaticText "Tippe auf einen Tag, um ihn nachzutragen oder zu ändern."
+    - StaticText "TEMP Hast du am 10.12. geblutet?"
+    - list
+      - listitem [level=1]
+        - link "Heute kein Eintrag Morgen-Check" [ref=e63]
+          - StaticText "Heute"
+          - StaticText "kein Eintrag"
+          - StaticText "Morgen-Check"
+      - listitem [level=1]
+        - button "Di, 29.12.26 kein Eintrag" [expanded=false, ref=e64]
+          - StaticText "Di, 29.12.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Mo, 28.12.26 kein Eintrag" [expanded=false, ref=e65]
+          - StaticText "Mo, 28.12.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "So, 27.12.26 keine Blutung" [expanded=false, ref=e66]
+          - StaticText "So, 27.12.26"
+          - StaticText "keine Blutung"
+      - listitem [level=1]
+        - button "Sa, 26.12.26 kein Eintrag" [expanded=false, ref=e67]
+          - StaticText "Sa, 26.12.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Fr, 25.12.26 kein Eintrag" [expanded=false, ref=e68]
+          - StaticText "Fr, 25.12.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Do, 24.12.26 Blutung" [expanded=false, ref=e69]
+          - StaticText "Do, 24.12.26"
+          - StaticText "Blutung"
+      - listitem [level=1]
+        - button "Mi, 23.12.26 Blutung" [expanded=false, ref=e70]
+          - StaticText "Mi, 23.12.26"
+          - StaticText "Blutung"
+      - listitem [level=1]
+        - button "Di, 22.12.26 Blutung" [expanded=false, ref=e71]
+          - StaticText "Di, 22.12.26"
+          - StaticText "Blutung"
+      - listitem [level=1]
+        - button "Mo, 21.12.26 Blutung" [expanded=false, ref=e72]
+          - StaticText "Mo, 21.12.26"
+          - StaticText "Blutung"
+      - listitem [level=1]
+        - button "So, 20.12.26 Blutung" [expanded=false, ref=e73]
+          - StaticText "So, 20.12.26"
+          - StaticText "Blutung"
+      - listitem [level=1]
+        - button "Sa, 19.12.26 keine Blutung" [expanded=false, ref=e74]
+          - StaticText "Sa, 19.12.26"
+          - StaticText "keine Blutung"
+      - listitem [level=1]
+        - button "Fr, 18.12.26 kein Eintrag" [expanded=false, ref=e75]
+          - StaticText "Fr, 18.12.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Do, 17.12.26 keine Blutung" [expanded=false, ref=e76]
+          - StaticText "Do, 17.12.26"
+          - StaticText "keine Blutung"
+      - listitem [level=1]
+        - button "Mi, 16.12.26 keine Blutung" [expanded=false, ref=e77]
+          - StaticText "Mi, 16.12.26"
+          - StaticText "keine Blutung"
+      - listitem [level=1]
+        - button "Di, 15.12.26 keine Blutung" [expanded=false, ref=e78]
+          - StaticText "Di, 15.12.26"
+          - StaticText "keine Blutung"
+      - listitem [level=1]
+        - button "Mo, 14.12.26 keine Blutung" [expanded=false, ref=e79]
+          - StaticText "Mo, 14.12.26"
+          - StaticText "keine Blutung"
+      - listitem [level=1]
+        - button "So, 13.12.26 keine Blutung" [expanded=false, ref=e80]
+          - StaticText "So, 13.12.26"
+          - StaticText "keine Blutung"
+      - listitem [level=1]
+        - button "Sa, 12.12.26 kein Eintrag" [expanded=false, ref=e81]
+          - StaticText "Sa, 12.12.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Fr, 11.12.26 kein Eintrag" [expanded=false, ref=e82]
+          - StaticText "Fr, 11.12.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Do, 10.12.26 kein Eintrag" [expanded=false, ref=e83]
+          - StaticText "Do, 10.12.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Mi, 09.12.26 kein Eintrag" [expanded=false, ref=e84]
+          - StaticText "Mi, 09.12.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Di, 08.12.26 kein Eintrag" [expanded=false, ref=e85]
+          - StaticText "Di, 08.12.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Mo, 07.12.26 kein Eintrag" [expanded=false, ref=e86]
+          - StaticText "Mo, 07.12.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "So, 06.12.26 kein Eintrag" [expanded=false, ref=e87]
+          - StaticText "So, 06.12.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Sa, 05.12.26 kein Eintrag" [expanded=false, ref=e88]
+          - StaticText "Sa, 05.12.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Fr, 04.12.26 kein Eintrag" [expanded=false, ref=e89]
+          - StaticText "Fr, 04.12.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Do, 03.12.26 kein Eintrag" [expanded=false, ref=e90]
+          - StaticText "Do, 03.12.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Mi, 02.12.26 kein Eintrag" [expanded=false, ref=e91]
+          - StaticText "Mi, 02.12.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Di, 01.12.26 kein Eintrag" [expanded=false, ref=e92]
+          - StaticText "Di, 01.12.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Mo, 30.11.26 kein Eintrag" [expanded=false, ref=e93]
+          - StaticText "Mo, 30.11.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "So, 29.11.26 kein Eintrag" [expanded=false, ref=e94]
+          - StaticText "So, 29.11.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Sa, 28.11.26 kein Eintrag" [expanded=false, ref=e95]
+          - StaticText "Sa, 28.11.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Fr, 27.11.26 kein Eintrag" [expanded=false, ref=e96]
+          - StaticText "Fr, 27.11.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Do, 26.11.26 Blutung" [expanded=false, ref=e97]
+          - StaticText "Do, 26.11.26"
+          - StaticText "Blutung"
+      - listitem [level=1]
+        - button "Mi, 25.11.26 Blutung" [expanded=false, ref=e98]
+          - StaticText "Mi, 25.11.26"
+          - StaticText "Blutung"
+      - listitem [level=1]
+        - button "Di, 24.11.26 Blutung" [expanded=false, ref=e99]
+          - StaticText "Di, 24.11.26"
+          - StaticText "Blutung"
+      - listitem [level=1]
+        - button "Mo, 23.11.26 Blutung" [expanded=false, ref=e100]
+          - StaticText "Mo, 23.11.26"
+          - StaticText "Blutung"
+      - listitem [level=1]
+        - button "So, 22.11.26 Blutung" [expanded=false, ref=e101]
+          - StaticText "So, 22.11.26"
+          - StaticText "Blutung"
+      - listitem [level=1]
+        - button "Sa, 21.11.26 keine Blutung" [expanded=false, ref=e102]
+          - StaticText "Sa, 21.11.26"
+          - StaticText "keine Blutung"
+      - listitem [level=1]
+        - button "Fr, 20.11.26 keine Blutung" [expanded=false, ref=e103]
+          - StaticText "Fr, 20.11.26"
+          - StaticText "keine Blutung"
+      - listitem [level=1]
+        - button "Do, 19.11.26 kein Eintrag" [expanded=false, ref=e104]
+          - StaticText "Do, 19.11.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Mi, 18.11.26 keine Blutung" [expanded=false, ref=e105]
+          - StaticText "Mi, 18.11.26"
+          - StaticText "keine Blutung"
+      - listitem [level=1]
+        - button "Di, 17.11.26 keine Blutung" [expanded=false, ref=e106]
+          - StaticText "Di, 17.11.26"
+          - StaticText "keine Blutung"
+      - listitem [level=1]
+        - button "Mo, 16.11.26 keine Blutung" [expanded=false, ref=e107]
+          - StaticText "Mo, 16.11.26"
+          - StaticText "keine Blutung"
+      - listitem [level=1]
+        - button "So, 15.11.26 keine Blutung" [expanded=false, ref=e108]
+          - StaticText "So, 15.11.26"
+          - StaticText "keine Blutung"
+      - listitem [level=1]
+        - button "Sa, 14.11.26 kein Eintrag" [expanded=false, ref=e109]
+          - StaticText "Sa, 14.11.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Fr, 13.11.26 kein Eintrag" [expanded=false, ref=e110]
+          - StaticText "Fr, 13.11.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Do, 12.11.26 kein Eintrag" [expanded=false, ref=e111]
+          - StaticText "Do, 12.11.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Mi, 11.11.26 kein Eintrag" [expanded=false, ref=e112]
+          - StaticText "Mi, 11.11.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Di, 10.11.26 kein Eintrag" [expanded=false, ref=e113]
+          - StaticText "Di, 10.11.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Mo, 09.11.26 kein Eintrag" [expanded=false, ref=e114]
+          - StaticText "Mo, 09.11.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "So, 08.11.26 kein Eintrag" [expanded=false, ref=e115]
+          - StaticText "So, 08.11.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Sa, 07.11.26 kein Eintrag" [expanded=false, ref=e116]
+          - StaticText "Sa, 07.11.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Fr, 06.11.26 kein Eintrag" [expanded=false, ref=e117]
+          - StaticText "Fr, 06.11.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Do, 05.11.26 kein Eintrag" [expanded=false, ref=e118]
+          - StaticText "Do, 05.11.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Mi, 04.11.26 kein Eintrag" [expanded=false, ref=e119]
+          - StaticText "Mi, 04.11.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Di, 03.11.26 kein Eintrag" [expanded=false, ref=e120]
+          - StaticText "Di, 03.11.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Mo, 02.11.26 kein Eintrag" [expanded=false, ref=e121]
+          - StaticText "Mo, 02.11.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "So, 01.11.26 kein Eintrag" [expanded=false, ref=e122]
+          - StaticText "So, 01.11.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Sa, 31.10.26 kein Eintrag" [expanded=false, ref=e123]
+          - StaticText "Sa, 31.10.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Fr, 30.10.26 Blutung" [expanded=false, ref=e124]
+          - StaticText "Fr, 30.10.26"
+          - StaticText "Blutung"
+      - listitem [level=1]
+        - button "Do, 29.10.26 Blutung" [expanded=false, ref=e125]
+          - StaticText "Do, 29.10.26"
+          - StaticText "Blutung"
+      - listitem [level=1]
+        - button "Mi, 28.10.26 Blutung" [expanded=false, ref=e126]
+          - StaticText "Mi, 28.10.26"
+          - StaticText "Blutung"
+      - listitem [level=1]
+        - button "Di, 27.10.26 Blutung" [expanded=false, ref=e127]
+          - StaticText "Di, 27.10.26"
+          - StaticText "Blutung"
+      - listitem [level=1]
+        - button "Mo, 26.10.26 Blutung" [expanded=false, ref=e128]
+          - StaticText "Mo, 26.10.26"
+          - StaticText "Blutung"
+      - listitem [level=1]
+        - button "So, 25.10.26 keine Blutung" [expanded=false, ref=e129]
+          - StaticText "So, 25.10.26"
+          - StaticText "keine Blutung"
+      - listitem [level=1]
+        - button "Sa, 24.10.26 kein Eintrag" [expanded=false, ref=e130]
+          - StaticText "Sa, 24.10.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Fr, 23.10.26 keine Blutung" [expanded=false, ref=e131]
+          - StaticText "Fr, 23.10.26"
+          - StaticText "keine Blutung"
+      - listitem [level=1]
+        - button "Do, 22.10.26 keine Blutung" [expanded=false, ref=e132]
+          - StaticText "Do, 22.10.26"
+          - StaticText "keine Blutung"
+      - listitem [level=1]
+        - button "Mi, 21.10.26 kein Eintrag" [expanded=false, ref=e133]
+          - StaticText "Mi, 21.10.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Di, 20.10.26 keine Blutung" [expanded=false, ref=e134]
+          - StaticText "Di, 20.10.26"
+          - StaticText "keine Blutung"
+      - listitem [level=1]
+        - button "Mo, 19.10.26 kein Eintrag" [expanded=false, ref=e135]
+          - StaticText "Mo, 19.10.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "So, 18.10.26 kein Eintrag" [expanded=false, ref=e136]
+          - StaticText "So, 18.10.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Sa, 17.10.26 kein Eintrag" [expanded=false, ref=e137]
+          - StaticText "Sa, 17.10.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Fr, 16.10.26 kein Eintrag" [expanded=false, ref=e138]
+          - StaticText "Fr, 16.10.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Do, 15.10.26 kein Eintrag" [expanded=false, ref=e139]
+          - StaticText "Do, 15.10.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Mi, 14.10.26 kein Eintrag" [expanded=false, ref=e140]
+          - StaticText "Mi, 14.10.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Di, 13.10.26 kein Eintrag" [expanded=false, ref=e141]
+          - StaticText "Di, 13.10.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Mo, 12.10.26 kein Eintrag" [expanded=false, ref=e142]
+          - StaticText "Mo, 12.10.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "So, 11.10.26 kein Eintrag" [expanded=false, ref=e143]
+          - StaticText "So, 11.10.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Sa, 10.10.26 kein Eintrag" [expanded=false, ref=e144]
+          - StaticText "Sa, 10.10.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Fr, 09.10.26 kein Eintrag" [expanded=false, ref=e145]
+          - StaticText "Fr, 09.10.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Do, 08.10.26 kein Eintrag" [expanded=false, ref=e146]
+          - StaticText "Do, 08.10.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Mi, 07.10.26 kein Eintrag" [expanded=false, ref=e147]
+          - StaticText "Mi, 07.10.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Di, 06.10.26 kein Eintrag" [expanded=false, ref=e148]
+          - StaticText "Di, 06.10.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Mo, 05.10.26 kein Eintrag" [expanded=false, ref=e149]
+          - StaticText "Mo, 05.10.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "So, 04.10.26 kein Eintrag" [expanded=false, ref=e150]
+          - StaticText "So, 04.10.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Sa, 03.10.26 kein Eintrag" [expanded=false, ref=e151]
+          - StaticText "Sa, 03.10.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Fr, 02.10.26 kein Eintrag" [expanded=false, ref=e152]
+          - StaticText "Fr, 02.10.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Do, 01.10.26 Blutung" [expanded=false, ref=e153]
+          - StaticText "Do, 01.10.26"
+          - StaticText "Blutung"
+      - listitem [level=1]
+        - button "Mi, 30.09.26 Blutung" [expanded=false, ref=e154]
+          - StaticText "Mi, 30.09.26"
+          - StaticText "Blutung"
+      - listitem [level=1]
+        - button "Di, 29.09.26 Blutung" [expanded=false, ref=e155]
+          - StaticText "Di, 29.09.26"
+          - StaticText "Blutung"
+      - listitem [level=1]
+        - button "Mo, 28.09.26 Blutung" [expanded=false, ref=e156]
+          - StaticText "Mo, 28.09.26"
+          - StaticText "Blutung"
+      - listitem [level=1]
+        - button "So, 27.09.26 Blutung" [expanded=false, ref=e157]
+          - StaticText "So, 27.09.26"
+          - StaticText "Blutung"
+      - listitem [level=1]
+        - button "Sa, 26.09.26 kein Eintrag" [expanded=false, ref=e158]
+          - StaticText "Sa, 26.09.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Fr, 25.09.26 kein Eintrag" [expanded=false, ref=e159]
+          - StaticText "Fr, 25.09.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Do, 24.09.26 kein Eintrag" [expanded=false, ref=e160]
+          - StaticText "Do, 24.09.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Mi, 23.09.26 kein Eintrag" [expanded=false, ref=e161]
+          - StaticText "Mi, 23.09.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Di, 22.09.26 kein Eintrag" [expanded=false, ref=e162]
+          - StaticText "Di, 22.09.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Mo, 21.09.26 kein Eintrag" [expanded=false, ref=e163]
+          - StaticText "Mo, 21.09.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "So, 20.09.26 kein Eintrag" [expanded=false, ref=e164]
+          - StaticText "So, 20.09.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Sa, 19.09.26 kein Eintrag" [expanded=false, ref=e165]
+          - StaticText "Sa, 19.09.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Fr, 18.09.26 kein Eintrag" [expanded=false, ref=e166]
+          - StaticText "Fr, 18.09.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Do, 17.09.26 kein Eintrag" [expanded=false, ref=e167]
+          - StaticText "Do, 17.09.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Mi, 16.09.26 kein Eintrag" [expanded=false, ref=e168]
+          - StaticText "Mi, 16.09.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Di, 15.09.26 kein Eintrag" [expanded=false, ref=e169]
+          - StaticText "Di, 15.09.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Mo, 14.09.26 kein Eintrag" [expanded=false, ref=e170]
+          - StaticText "Mo, 14.09.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "So, 13.09.26 kein Eintrag" [expanded=false, ref=e171]
+          - StaticText "So, 13.09.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Sa, 12.09.26 kein Eintrag" [expanded=false, ref=e172]
+          - StaticText "Sa, 12.09.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Fr, 11.09.26 kein Eintrag" [expanded=false, ref=e173]
+          - StaticText "Fr, 11.09.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Do, 10.09.26 kein Eintrag" [expanded=false, ref=e174]
+          - StaticText "Do, 10.09.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Mi, 09.09.26 kein Eintrag" [expanded=false, ref=e175]
+          - StaticText "Mi, 09.09.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Di, 08.09.26 kein Eintrag" [expanded=false, ref=e176]
+          - StaticText "Di, 08.09.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Mo, 07.09.26 kein Eintrag" [expanded=false, ref=e177]
+          - StaticText "Mo, 07.09.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "So, 06.09.26 kein Eintrag" [expanded=false, ref=e178]
+          - StaticText "So, 06.09.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Sa, 05.09.26 kein Eintrag" [expanded=false, ref=e179]
+          - StaticText "Sa, 05.09.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Fr, 04.09.26 kein Eintrag" [expanded=false, ref=e180]
+          - StaticText "Fr, 04.09.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Do, 03.09.26 kein Eintrag" [expanded=false, ref=e181]
+          - StaticText "Do, 03.09.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Mi, 02.09.26 kein Eintrag" [expanded=false, ref=e182]
+          - StaticText "Mi, 02.09.26"
+          - StaticText "kein Eintrag"
+      - listitem [level=1]
+        - button "Di, 01.09.26 kein Eintrag" [expanded=false, ref=e183]
+          - StaticText "Di, 01.09.26"
+          - StaticText "kein Eintrag"
+  - generic
+    - heading "Zyklus-Insights" [level=2, ref=e48]
+    - paragraph
+      - StaticText "Wiederkehrende Muster über die letzten ~3 Monate, je Zyklusphase gegen deinen eigenen Durchschnitt. Hinweise zur Einordnung – keine medizinische Bewertung."
+    - list
+      - listitem [level=1]
+        - StaticText "„Unterleibskrämpfe\" tritt gehäuft in der Frühe Follikelphase auf (16 von 16 Einträgen, in 4 Zyklen)."
+      - listitem [level=1]
+        - StaticText "„Rückenschmerzen\" tritt gehäuft in der Frühe Follikelphase auf (17 von 17 Einträgen, in 4 Zyklen)."
+      - listitem [level=1]
+        - StaticText "„Ziehen im unteren Rücken\" tritt gehäuft in der Frühe Follikelphase auf (8 von 8 Einträgen, in 4 Zyklen)."
+      - listitem [level=1]
+        - StaticText "„Stimmungsschwankungen\" tritt gehäuft in der Mittlere/späte Lutealphase auf (16 von 16 Einträgen, in 3 Zyklen)."
+      - listitem [level=1]
+        - StaticText "Wellness ist in der Mittlere/späte Lutealphase tendenziell belasteter als im Zyklusmittel."
+  - generic
+    - heading "Zyklus × Wellness" [level=2, ref=e49]
+    - paragraph
+      - StaticText "Ø Wellness je Zyklusphase gegen dein Zyklusmittel. Skala 1 (bester Zustand) – 7 (belastet); rot = in dieser Phase überdurchschnittlich belastet, grün = besser."
+    - table
+      - rowgroup
+        - row
+          - columnheader "PHASE" [ref=e214]
+          - columnheader "GESAMT" [ref=e215]
+          - columnheader "SCHLAF" [ref=e216]
+          - columnheader "MÜDIGKEIT" [ref=e217]
+          - columnheader "MUSKELKATER" [ref=e218]
+          - columnheader "STRESS" [ref=e219]
+      - row
+        - cell "Frühe Follikelphasen=18" [ref=e184]
+          - StaticText "Frühe Follikelphasen=18"
+        - cell "10.6" [ref=e185]
+        - cell "2.7" [ref=e186]
+        - cell "2.7" [ref=e187]
+        - cell "2.6" [ref=e188]
+        - cell "2.6" [ref=e189]
+      - row
+        - cell "Späte Follikelphasen=29" [ref=e190]
+          - StaticText "Späte Follikelphasen=29"
+        - cell "10.0" [ref=e191]
+        - cell "2.5" [ref=e192]
+        - cell "2.6" [ref=e193]
+        - cell "2.5" [ref=e194]
+        - cell "2.4" [ref=e195]
+      - row
+        - cell "Frühe Lutealphasen=17" [ref=e196]
+          - StaticText "Frühe Lutealphasen=17"
+        - cell "16.5" [ref=e197]
+        - cell "4.2" [ref=e198]
+        - cell "4.3" [ref=e199]
+        - cell "4.2" [ref=e200]
+        - cell "3.9" [ref=e201]
+      - row
+        - cell "Mittlere/späte Lutealphasen=18" [ref=e202]
+          - StaticText "Mittlere/späte Lutealphasen=18"
+        - cell "16.9" [ref=e203]
+        - cell "4.1" [ref=e204]
+        - cell "4.4" [ref=e205]
+        - cell "4.3" [ref=e206]
+        - cell "4.1" [ref=e207]
+      - row
+        - cell "Ø ZYKLUS" [ref=e208]
+        - cell "12.9" [ref=e209]
+        - cell "3.2" [ref=e210]
+        - cell "3.4" [ref=e211]
+        - cell "3.2" [ref=e212]
+        - cell "3.1" [ref=e213]
+  - generic
+    - paragraph
+      - StaticText "Freigaben"
+    - paragraph
+      - StaticText "Du bestimmst, wer welche Daten sieht. Der Ampel-Status (Flag) ist für betreuenden Staff ohnehin sichtbar – hier gibst du zusätzlich Detaildaten bzw. deinen Kontrazeptiva-Status frei. Jederzeit widerrufbar."
+    - paragraph
+      - StaticText "Lokal Athletiktrainer"
+    - paragraph
+      - StaticText "Athletiktrainer"
+    - button "Detaildaten" [ref=e50]
+    - button "Kontrazeptiva" [ref=e51]
+    - button "Insights" [ref=e52]
+    - paragraph
+      - StaticText "Lokal Physio"
+    - paragraph
+      - StaticText "Physio"
+    - button "Detaildaten" [ref=e53]
+    - button "Kontrazeptiva" [ref=e54]
+    - button "Insights" [ref=e55]
+  - generic
+    - heading "VBG-Prämienverfahren" [level=2, ref=e56]
+    - paragraph
+      - StaticText "Für den VBG-Nachweis der Belastungssteuerung kann dein Zyklus-Ampelstatus (grün/gelb/rot) in den Export einfließen – ohne Rohdaten, Symptome oder Verhütung. Freiwillig und jederzeit widerrufbar."
+    - StaticText "nicht freigegeben"
+    - button "Für VBG-Export freigeben" [ref=e57]
+- navigation "Bereiche" [ref=e43]
+  - list
+    - listitem [level=1]
+      - link "Start" [ref=e58]
+    - listitem [level=1]
+      - link "Leistung" [ref=e59]
+    - listitem [level=1]
+      - link "Zyklus" [ref=e60]
+    - listitem [level=1]
+      - link "Freunde" [ref=e61]
+    - listitem [level=1]
+      - link "Profil" [ref=e62]
+- alert

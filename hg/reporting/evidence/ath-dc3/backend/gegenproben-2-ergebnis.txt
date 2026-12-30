@@ -1,0 +1,26 @@
+00-unveraendert: Ausgang 0, rot 0
+  
+  letzte Zeile: OK – 298 Pruefungen gruen (Fassung aus TAGES_AKTIONEN_DATEI)
+01-zykluspruefung-nach-wellness: Ausgang 1, rot 93
+  A Posten Produkt unbekannt: kein Schreibzugriff, gelesen höchstens der Schalter
+  A Posten Produkt unbekannt: Welt unverändert
+  A Posten Produkt unbekannt: nichts neu geladen
+  A Posten Größe unbekannt: kein Schreibzugriff, gelesen höchstens der Schalter
+  A Posten Größe unbekannt: Welt unverändert
+  A Posten Größe unbekannt: nichts neu geladen
+  A Posten Größe des anderen Produkts: kein Schreibzugriff, gelesen höchstens der Schalter
+  A Posten Größe des anderen Produkts: Welt unverändert
+  letzte Zeile: 93 von 298 Pruefungen fehlgeschlagen
+02-schrittname-geaendert: Ausgang 1, rot 1
+  G Symptome schreiben scheitert: Meldung
+  letzte Zeile: 1 von 298 Pruefungen fehlgeschlagen
+03-zyklus-ohne-await: Ausgang 1, rot 21
+  B Symptome des Tages
+  B Mengenposten des Tages
+  B Felder fehlen: Zyklusnotiz null, Dauer null
+  E ohne Blutung: keine Mengenposten, Symptome geschrieben
+  F zweites Speichern: nur die neuen Symptome
+  F zweites Speichern: nur die neuen Mengenposten
+  G Zyklus-Check-in schreiben scheitert: Meldung
+  G Zyklus-Check-in schreiben scheitert: Server-Protokoll nur Vorgang und Code
+  letzte Zeile: 21 von 298 Pruefungen fehlgeschlagen

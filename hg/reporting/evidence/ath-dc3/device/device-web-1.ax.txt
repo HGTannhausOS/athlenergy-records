@@ -1,0 +1,62 @@
+page: fff35170-8653-4d7e-ada7-7d88854d5be1
+url: http://localhost:3117/training/zyklus (iPhone 12, 390 px)
+snapshot (vollstaendig, aus orca snapshot --json):
+- main
+  - heading "Zyklus" [level=1, ref=e78]
+  - paragraph
+    - StaticText "Mi, 30.12.26 · Übersicht und Freigaben. Vertraulich – es sieht nur, wen du unten ausdrücklich freigibst."
+  - generic
+    - paragraph
+      - StaticText "Kontrazeptiva"
+    - paragraph
+      - StaticText "Nein"
+    - button "Ändern" [ref=e79]
+  - generic
+    - paragraph
+      - StaticText "Dein tägliches Check-in steht jetzt direkt unter dem Wellness-Check."
+    - link "Zum Check-in" [ref=e80]
+  - generic
+    - paragraph
+      - StaticText "Dein Zyklus"
+    - StaticText "Red Flag"
+    - StaticText "8"
+    - StaticText "ZYKLUSTAG"
+    - StaticText "3"
+    - StaticText "LETZTE LÄNGE"
+    - StaticText "22"
+    - generic
+      - StaticText "Ø (4)"
+    - paragraph
+      - StaticText "Regel 1 (Länge):Red Flag· Normbereich 21–35 Tage"
+    - paragraph
+      - StaticText "Regel 2 (Variabilität):auffällig – 3 Tage weichen von deinem Ø (22) ab"
+    - paragraph
+      - StaticText "Hinweis: Steuerungsgröße, kein medizinischer Befund. Bei anhaltenden Auffälligkeiten ärztlichen Rat einholen."
+  - generic
+    - heading "Deine Einträge" [level=2, ref=e81]
+    - paragraph
+      - StaticText "Tippe auf einen Tag, um ihn nachzutragen oder zu ändern."
+    - StaticText "Hast du am 22.12. geblutet? Ohne Eintrag zählt die App ab dem 23.12. einen neuen Zyklus."
+    - list
+      - listitem: link "Heute kein Eintrag Morgen-Check" [ref=e98]
+      - listitem: button "Di, 29.12.26 kein Eintrag" [ref=e99]
+      - listitem: button "Mo, 28.12.26 kein Eintrag" [ref=e100]
+      - listitem: button "So, 27.12.26 keine Blutung" [ref=e101]
+      - listitem: button "Sa, 26.12.26 kein Eintrag" [ref=e102]
+      - listitem: button "Fr, 25.12.26 kein Eintrag" [ref=e103]
+      - listitem: button "Do, 24.12.26 Blutung" [ref=e104]
+      - listitem: button "Mi, 23.12.26 Blutung" [ref=e105]
+      - listitem: button "Di, 22.12.26 kein Eintrag" [ref=e106]
+      - listitem: button "Mo, 21.12.26 Blutung" [ref=e107]
+      - listitem: button "So, 20.12.26 Blutung" [ref=e108]
+      - listitem: button "Sa, 19.12.26 keine Blutung" [ref=e109]
+      - listitem: button "Fr, 18.12.26 kein Eintrag" [ref=e110]
+      - listitem: button "Do, 17.12.26 keine Blutung" [ref=e111]
+    - button "Ältere Tage anzeigen (107)" [ref=e82]
+  - generic (Zyklus-Insights, Zyklus × Wellness: Tabelle, Werte wie in der Seite; Abschnitt unveraendert gegenueber Ausgangsstand)
+  - generic
+    - paragraph "Freigaben" (Athletiktrainer, Physio: Detaildaten / Kontrazeptiva / Insights; ref e85–e90)
+  - generic
+    - heading "VBG-Prämienverfahren" [ref=e91]; StaticText "nicht freigegeben"; button "Für VBG-Export freigeben" [ref=e92]
+- navigation "Bereiche" [ref=e77]: Start, Leistung, Zyklus, Freunde, Profil
+- alert

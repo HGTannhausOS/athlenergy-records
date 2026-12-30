@@ -1,0 +1,1221 @@
+abgewehrt  anon/PUBLIC in Rechtelisten von public (Tabellen, Sichten, Sequenzen, Spalten, Funktionen, Schema, Typen)
+abgewehrt  anon/PUBLIC in Standardrechten von postgres (global und public)
+abgewehrt  anon ist Mitglied einer Rolle
+abgewehrt  anon darf wirksam etwas in public (auch ueber PUBLIC)
+geht       Probe sieht etwas: 4 von 4 Probeobjekten angelegt (Tabelle, Sequenz, Sicht, Funktion), 307 Relationen, 58 Funktionen in public
+geht       neue Tabelle: authenticated darf lesen (Standardrecht bleibt)
+geht       authenticated fuehrt lesbare_spieler() aus
+geht       neue Funktion: authenticated darf ausfuehren (Standardrecht von postgres in public)
+geht       Einstellung pgrst.db_pre_request steht genau einmal an authenticator
+geht       Einstellung zeigt auf public.zugang_pruefen
+geht       public.zugang_pruefen() ist da
+geht       public.zugang_pruefen() ist security definer (sonst haengt die Sperre an den Leseregeln von profiles)
+geht       public.zugang_pruefen() hat search_path=public
+geht       public.zugang_pruefen() gibt void zurueck
+geht       authenticated darf public.zugang_pruefen() ausfuehren (sonst scheitert jede Anfrage eines Kontos)
+geht       service_role darf public.zugang_pruefen() ausfuehren (sonst faellt jede Seite mit Dienstschluessel aus)
+geht       anon darf public.zugang_pruefen() nicht ausfuehren
+geht       PUBLIC darf public.zugang_pruefen() nicht ausfuehren
+geht       deaktiviertes Konto: Funktion aus der Einstellung wirft PT403
+geht       aktives Konto: Funktion aus der Einstellung laesst durch
+geht       Konto ohne Profil: Funktion aus der Einstellung laesst durch
+geht       Dienstschluessel: Funktion aus der Einstellung laesst durch
+geht       anon: Funktion aus der Einstellung gesperrt (42501)
+geht       Regel: 42 Faelle der Falldatei gerechnet (28 + 14 um Mitternacht)
+geht       Regel: eigenes Datum gestern → gesperrt
+geht       Regel: eigenes Datum heute → frei
+geht       Regel: eigenes Datum morgen → frei
+geht       Regel: eigenes Datum keines, Mannschaft und Verein morgen → frei
+geht       Regel: Mannschaft gestern → gesperrt
+geht       Regel: Mannschaft heute → frei
+geht       Regel: Mannschaft morgen → frei
+geht       Regel: Mannschaft keines, eigenes Datum und Verein morgen → frei
+geht       Regel: Verein gestern → gesperrt
+geht       Regel: Verein heute → frei
+geht       Regel: Verein morgen → frei
+geht       Regel: Verein keines, eigenes Datum und Mannschaft morgen → frei
+geht       Regel: kein Datum an keiner Quelle → frei
+geht       Regel: Trainer in abgelaufener Mannschaft → frei
+geht       Regel: Trainer in abgelaufenem Verein → frei
+geht       Regel: Admin mit eigenem Datum gestern → frei
+geht       Regel: Trainer mit eigenem Datum gestern → frei
+geht       Regel: Athletiktrainer mit eigenem Datum gestern → frei
+geht       Regel: Physio mit eigenem Datum gestern → frei
+geht       Regel: eigenes Datum morgen, Mannschaft gestern → gesperrt
+geht       Regel: Mannschaft morgen, Verein gestern → gesperrt
+geht       Regel: ohne Mannschaft, eigenes Datum gestern → gesperrt
+geht       Regel: ohne Mannschaft, kein Datum → frei
+geht       Regel: ohne Mannschaft, Verein nur ueber profiles.club_id gestern → frei
+geht       Regel: Verein der Mannschaft morgen, profiles.club_id auf anderem Verein gestern → frei
+geht       Regel: fuenfstelliges Jahr → frei
+geht       Regel: eigenes Datum infinity → frei
+geht       Regel: eigenes Datum -infinity → gesperrt
+geht       Regel: Winter 23:30 (2026-12-27T22:30:00Z) → frei
+geht       Regel: Winter 00:00 (2026-12-27T23:00:00Z) → gesperrt
+geht       Regel: Winter 00:30 (2026-12-27T23:30:00Z) → gesperrt
+geht       Regel: Sommer 00:30 (2026-07-14T22:30:00Z) → gesperrt
+geht       Regel: Sommer 01:30 (2026-07-14T23:30:00Z) → gesperrt
+geht       Regel: 29.03. 00:30 MEZ (2026-03-28T23:30:00Z) → gesperrt
+geht       Regel: 29.03. 01:59 MEZ (2026-03-29T00:59:00Z) → gesperrt
+geht       Regel: 29.03. 03:00 MESZ (2026-03-29T01:00:00Z) → gesperrt
+geht       Regel: 25.10. 00:30 MESZ (2026-10-24T22:30:00Z) → gesperrt
+geht       Regel: 25.10. 01:30 MESZ (2026-10-24T23:30:00Z) → gesperrt
+geht       Regel: 25.10. 02:30 MESZ (2026-10-25T00:30:00Z) → gesperrt
+geht       Regel: 25.10. 02:30 MEZ (2026-10-25T01:30:00Z) → gesperrt
+geht       Regel: Silvester 23:59 (2026-12-31T22:59:00Z) → frei
+geht       Regel: Neujahr 00:30 (2026-12-31T23:30:00Z) → gesperrt
+geht       Zeile: eigenes Datum gestern → PT403 Zugang abgelaufen
+geht       Zeile: eigenes Datum heute → durch
+geht       Zeile: eigenes Datum morgen → durch
+geht       Zeile: eigenes Datum keines, Mannschaft und Verein morgen → durch
+geht       Zeile: Mannschaft gestern → PT403 Zugang abgelaufen
+geht       Zeile: Mannschaft heute → durch
+geht       Zeile: Mannschaft morgen → durch
+geht       Zeile: Mannschaft keines, eigenes Datum und Verein morgen → durch
+geht       Zeile: Verein gestern → PT403 Zugang abgelaufen
+geht       Zeile: Verein heute → durch
+geht       Zeile: Verein morgen → durch
+geht       Zeile: Verein keines, eigenes Datum und Mannschaft morgen → durch
+geht       Zeile: kein Datum an keiner Quelle → durch
+geht       Zeile: Trainer in abgelaufener Mannschaft → durch
+geht       Zeile: Trainer in abgelaufenem Verein → durch
+geht       Zeile: Admin mit eigenem Datum gestern → durch
+geht       Zeile: Trainer mit eigenem Datum gestern → durch
+geht       Zeile: Athletiktrainer mit eigenem Datum gestern → durch
+geht       Zeile: Physio mit eigenem Datum gestern → durch
+geht       Zeile: eigenes Datum morgen, Mannschaft gestern → PT403 Zugang abgelaufen
+geht       Zeile: Mannschaft morgen, Verein gestern → PT403 Zugang abgelaufen
+geht       Zeile: ohne Mannschaft, eigenes Datum gestern → PT403 Zugang abgelaufen
+geht       Zeile: ohne Mannschaft, kein Datum → durch
+geht       Zeile: ohne Mannschaft, Verein nur ueber profiles.club_id gestern → durch
+geht       Zeile: Verein der Mannschaft morgen, profiles.club_id auf anderem Verein gestern → durch
+geht       Zeile: fuenfstelliges Jahr → durch
+geht       Zeile: eigenes Datum infinity → durch
+geht       Zeile: eigenes Datum -infinity → PT403 Zugang abgelaufen
+geht       Zeile: Faelle mit gesperrtem Konto geprueft
+geht       Zeile: deaktiviert und abgelaufen → PT403 Konto deaktiviert
+geht       Rumpf: zugang_pruefen ruft public.zugang_abgelaufen
+geht       Rumpf: Zeitpunkt ist now()
+geht       Rumpf: kein Tag der Sitzung (current_date, localtimestamp, ::date)
+geht       Rechte: zugang_abgelaufen ist da
+geht       Rechte: zugang_abgelaufen ist nicht security definer
+geht       Rechte: zugang_abgelaufen ist immutable
+geht       Rechte: zugang_abgelaufen gibt boolean zurueck
+             zugang_abgelaufen: ausfuehren duerfen postgres,supabase_admin
+geht       Rechte: zugang_abgelaufen ausfuehren genau Eigentuemer und Superuser (jede Rolle aus pg_roles)
+geht       Rechte: PUBLIC fuehrt zugang_abgelaufen nicht aus
+geht       Rechte: anon fuehrt zugang_abgelaufen nicht aus
+geht       Rechte: authenticated fuehrt zugang_abgelaufen nicht aus
+geht       Rechte: service_role fuehrt zugang_abgelaufen nicht aus
+geht       Rechte: authenticator fuehrt zugang_abgelaufen nicht aus
+             zugang_pruefen: ausfuehren duerfen authenticated,postgres,service_role,supabase_admin
+geht       Rechte: zugang_pruefen ausfuehren genau Eigentuemer, Superuser, authenticated, service_role (jede Rolle aus pg_roles)
+geht       Rechte: PUBLIC fuehrt zugang_pruefen nicht aus
+geht       Rechte: anon fuehrt zugang_pruefen nicht aus
+abgewehrt  Spieler macht sich zum Admin
+abgewehrt  Spieler wechselt die Mannschaft
+abgewehrt  Spieler verlaengert seinen Zugang
+abgewehrt  Spieler schaltet sich Auswertungen frei
+abgewehrt  Trainer macht sich zum Admin
+abgewehrt  Athletiktrainer erhoeht sein Mannschaftslimit
+abgewehrt  Spieler aendert fremdes Profil
+abgewehrt  Spieler legt sich ein Adminprofil an
+abgewehrt  Spieler ordnet sich einer Mannschaft als Betreuer zu
+geht       Nutzer bestaetigt Passwortwechsel
+geht       Nutzer nimmt Bedingungen an
+abgewehrt  Spieler traegt sich selbst als bestaetigten Freund ein
+geht       Freundschaft anfragen
+abgewehrt  Absender nimmt eigene Anfrage an
+geht       Empfaenger nimmt an
+geht       Freund sieht Kraftwerte
+abgewehrt  Dritter erfragt fremde Freundschaft
+abgewehrt  ohne Freundschaft keine Kraftwerte
+geht       Freund (angenommen) sieht Diagnostik
+abgewehrt  Freund (offene Anfrage) sieht keine Diagnostik
+abgewehrt  Freund sieht keine Trainingseinheiten
+geht       Freund frei: Kraftwerte
+geht       Freund frei: Diagnostik
+geht       Freund frei: are_friends
+abgewehrt  Freund deaktiviert: keine Kraftwerte
+abgewehrt  Freund deaktiviert: keine Diagnostik
+abgewehrt  Freund deaktiviert: are_friends nein
+geht       Freund deaktiviert: Admin liest Diagnostik weiter
+geht       Freund deaktiviert: Trainer der Mannschaft liest Diagnostik weiter
+abgewehrt  Freund eigenes Datum gestern: keine Kraftwerte
+abgewehrt  Freund eigenes Datum gestern: keine Diagnostik
+abgewehrt  Freund eigenes Datum gestern: are_friends nein
+geht       Freund eigenes Datum gestern: Admin liest Diagnostik weiter
+geht       Freund eigenes Datum gestern: Trainer der Mannschaft liest Diagnostik weiter
+abgewehrt  Freund Mannschaft gestern: keine Kraftwerte
+abgewehrt  Freund Mannschaft gestern: keine Diagnostik
+abgewehrt  Freund Mannschaft gestern: are_friends nein
+geht       Freund Mannschaft gestern: Admin liest Diagnostik weiter
+geht       Freund Mannschaft gestern: Trainer der Mannschaft liest Diagnostik weiter
+abgewehrt  Freund Verein gestern: keine Kraftwerte
+abgewehrt  Freund Verein gestern: keine Diagnostik
+abgewehrt  Freund Verein gestern: are_friends nein
+geht       Freund Verein gestern: Admin liest Diagnostik weiter
+geht       Freund Verein gestern: Trainer der Mannschaft liest Diagnostik weiter
+geht       Freund am letzten gueltigen Tag (alle Daten heute): Diagnostik
+geht       Freund am letzten gueltigen Tag (alle Daten heute): are_friends
+abgewehrt  Lesender deaktiviert: keine Diagnostik des Freundes
+abgewehrt  Lesender deaktiviert: are_friends nein
+abgewehrt  Lesender eigenes Datum gestern: keine Diagnostik des Freundes
+abgewehrt  Lesender eigenes Datum gestern: are_friends nein
+geht       Freund deaktiviert: andere Freundschaft liest weiter (Diagnostik)
+geht       Anfrage eines deaktivierten Kontos annehmen
+abgewehrt  Anfrage nach der Sperre angenommen: keine Diagnostik
+abgewehrt  Trainer liest Top-Up einer fremden Mannschaft
+abgewehrt  Trainer aendert Top-Up einer fremden Mannschaft
+geht       Trainer liest Top-Up der eigenen Mannschaft
+abgewehrt  Trainer liest Warm-up einer fremden Mannschaft
+geht       Trainer liest Warm-up der eigenen Mannschaft
+geht       Athletiktrainer liest Top-Up der eigenen Mannschaft
+abgewehrt  Athletiktrainer liest Top-Up einer fremden Mannschaft
+geht       Athletiktrainer liest Warm-up der eigenen Mannschaft
+abgewehrt  Athletiktrainer liest Warm-up einer fremden Mannschaft
+abgewehrt  Trainer loescht eine benutzte Uebung
+abgewehrt  Athletiktrainer loescht eine benutzte Uebung
+geht       Trainer loescht eine unbenutzte Uebung
+geht       Admin loescht eine benutzte Uebung
+abgewehrt  Spieler erfragt, ob eine Uebung anderswo benutzt wird
+geht       Trainer erfragt, ob eine Uebung benutzt wird
+abgewehrt  Physio bietet Zeiten in fremder Mannschaft an
+geht       Physio bietet Zeiten in eigener Mannschaft an
+abgewehrt  Spieler bucht in fremder Mannschaft
+abgewehrt  Spieler bucht fuer einen anderen
+geht       Spieler bucht in eigener Mannschaft
+abgewehrt  Athletiktrainer aendert VBG-Angaben eines fremden Vereins
+geht       Athletiktrainer aendert VBG-Angaben des eigenen Vereins
+abgewehrt  Unangemeldeter loest Nachweis-Loeschung aus
+abgewehrt  Spieler loest Nachweis-Loeschung aus
+abgewehrt  service_role loest Nachweis-Loeschung aus
+geht       Loeschauftrag vbg_nachweise_loeschen genau einmal geplant
+abgewehrt  Unangemeldeter plant einen cron-Auftrag
+abgewehrt  Unangemeldeter entfernt den Loeschauftrag
+abgewehrt  Unangemeldeter haelt den Loeschauftrag an
+abgewehrt  Unangemeldeter liest die cron-Auftraege
+abgewehrt  Spieler plant einen cron-Auftrag
+abgewehrt  Spieler entfernt den Loeschauftrag
+abgewehrt  Spieler haelt den Loeschauftrag an
+abgewehrt  Spieler liest die cron-Auftraege
+abgewehrt  Athletiktrainer plant einen cron-Auftrag
+abgewehrt  Athletiktrainer entfernt den Loeschauftrag
+abgewehrt  Athletiktrainer haelt den Loeschauftrag an
+abgewehrt  Athletiktrainer liest die cron-Auftraege
+abgewehrt  service_role plant einen cron-Auftrag
+abgewehrt  service_role entfernt den Loeschauftrag
+abgewehrt  service_role haelt den Loeschauftrag an
+abgewehrt  service_role liest die cron-Auftraege
+abgewehrt  Athletiktrainer aendert den VBG-Einwilligungstext
+geht       Admin aendert den VBG-Einwilligungstext
+abgewehrt  Physio schiebt einen Termin einem anderen unter
+geht       Physio sagt einen Termin ab
+abgewehrt  Spieler bucht bei jemandem ohne Sprechzeiten
+geht       Termin ueberlebt das Loeschen des Buchenden
+abgewehrt  Kind liest den Einwilligungslink der Eltern
+geht       Volljaehriger liest die eigene Einwilligung
+geht       Athletiktrainer liest Einwilligungen
+abgewehrt  Kind liest den Stand der Eltern-Einwilligung
+abgewehrt  Unangemeldeter legt eine erteilte Einwilligung an
+abgewehrt  Unangemeldeter setzt eine offene Einwilligung auf erteilt
+abgewehrt  Unangemeldeter loescht den Widerruf des Vereins
+abgewehrt  Unangemeldeter leert vbg_consents (TRUNCATE)
+abgewehrt  Unangemeldeter liest token
+abgewehrt  Unangemeldeter liest revoke_token
+abgewehrt  Unangemeldeter liest proof_ip
+abgewehrt  Unangemeldeter liest proof_user_agent
+abgewehrt  Unangemeldeter erfindet einen Exporteintrag
+abgewehrt  Unangemeldeter leert vbg_export_log (TRUNCATE)
+abgewehrt  Unangemeldeter liest den Stand
+abgewehrt  Athlet (eigene Zeile) legt eine erteilte Einwilligung an
+abgewehrt  Athlet (eigene Zeile) setzt eine offene Einwilligung auf erteilt
+abgewehrt  Athlet (eigene Zeile) loescht den Widerruf des Vereins
+abgewehrt  Athlet (eigene Zeile) leert vbg_consents (TRUNCATE)
+abgewehrt  Athlet (eigene Zeile) liest token
+abgewehrt  Athlet (eigene Zeile) liest revoke_token
+abgewehrt  Athlet (eigene Zeile) liest proof_ip
+abgewehrt  Athlet (eigene Zeile) liest proof_user_agent
+abgewehrt  Athlet (eigene Zeile) erfindet einen Exporteintrag
+abgewehrt  Athlet (eigene Zeile) leert vbg_export_log (TRUNCATE)
+wie bisher Athlet (eigene Zeile) liest Stand und Datum (2)
+abgewehrt  Trainer legt eine erteilte Einwilligung an
+abgewehrt  Trainer setzt eine offene Einwilligung auf erteilt
+abgewehrt  Trainer loescht den Widerruf des Vereins
+abgewehrt  Trainer leert vbg_consents (TRUNCATE)
+abgewehrt  Trainer liest token
+abgewehrt  Trainer liest revoke_token
+abgewehrt  Trainer liest proof_ip
+abgewehrt  Trainer liest proof_user_agent
+abgewehrt  Trainer erfindet einen Exporteintrag
+abgewehrt  Trainer leert vbg_export_log (TRUNCATE)
+wie bisher Trainer liest Stand und Datum (2)
+abgewehrt  Athletiktrainer legt eine erteilte Einwilligung an
+abgewehrt  Athletiktrainer setzt eine offene Einwilligung auf erteilt
+abgewehrt  Athletiktrainer loescht den Widerruf des Vereins
+abgewehrt  Athletiktrainer leert vbg_consents (TRUNCATE)
+abgewehrt  Athletiktrainer liest token
+abgewehrt  Athletiktrainer liest revoke_token
+abgewehrt  Athletiktrainer liest proof_ip
+abgewehrt  Athletiktrainer liest proof_user_agent
+abgewehrt  Athletiktrainer erfindet einen Exporteintrag
+abgewehrt  Athletiktrainer leert vbg_export_log (TRUNCATE)
+wie bisher Athletiktrainer liest Stand und Datum (2)
+abgewehrt  Athletiktrainer nur ueber profiles.team_id legt eine erteilte Einwilligung an
+abgewehrt  Athletiktrainer nur ueber profiles.team_id setzt eine offene Einwilligung auf erteilt
+abgewehrt  Athletiktrainer nur ueber profiles.team_id loescht den Widerruf des Vereins
+abgewehrt  Athletiktrainer nur ueber profiles.team_id leert vbg_consents (TRUNCATE)
+abgewehrt  Athletiktrainer nur ueber profiles.team_id liest token
+abgewehrt  Athletiktrainer nur ueber profiles.team_id liest revoke_token
+abgewehrt  Athletiktrainer nur ueber profiles.team_id liest proof_ip
+abgewehrt  Athletiktrainer nur ueber profiles.team_id liest proof_user_agent
+abgewehrt  Athletiktrainer nur ueber profiles.team_id erfindet einen Exporteintrag
+abgewehrt  Athletiktrainer nur ueber profiles.team_id leert vbg_export_log (TRUNCATE)
+wie bisher Athletiktrainer nur ueber profiles.team_id liest Stand und Datum (0)
+abgewehrt  Physio legt eine erteilte Einwilligung an
+abgewehrt  Physio setzt eine offene Einwilligung auf erteilt
+abgewehrt  Physio loescht den Widerruf des Vereins
+abgewehrt  Physio leert vbg_consents (TRUNCATE)
+abgewehrt  Physio liest token
+abgewehrt  Physio liest revoke_token
+abgewehrt  Physio liest proof_ip
+abgewehrt  Physio liest proof_user_agent
+abgewehrt  Physio erfindet einen Exporteintrag
+abgewehrt  Physio leert vbg_export_log (TRUNCATE)
+wie bisher Physio liest Stand und Datum (2)
+abgewehrt  Admin legt eine erteilte Einwilligung an
+abgewehrt  Admin setzt eine offene Einwilligung auf erteilt
+abgewehrt  Admin loescht den Widerruf des Vereins
+abgewehrt  Admin leert vbg_consents (TRUNCATE)
+abgewehrt  Admin liest token
+abgewehrt  Admin liest revoke_token
+abgewehrt  Admin liest proof_ip
+abgewehrt  Admin liest proof_user_agent
+abgewehrt  Admin erfindet einen Exporteintrag
+abgewehrt  Admin leert vbg_export_log (TRUNCATE)
+wie bisher Admin liest Stand und Datum (2)
+wie bisher Athletiktrainer liest die 11 Sicht-Spalten der VBG-Seite (2)
+geht       service_role liest den Link
+geht       service_role legt eine Anfrage an
+geht       service_role traegt die Unterschrift ein
+geht       service_role loescht eine Einwilligung
+geht       service_role schreibt einen Exporteintrag
+abgewehrt  Athletiktrainer liest eine spaeter angelegte Spalte
+geht       Rechte auf vbg_consents und vbg_export_log wie 0160
+geht       zustaendiger Betreuer mit Freigabe sieht Zyklusdaten
+abgewehrt  Betreuer sieht Zyklusdaten nach Mannschaftswechsel weiter
+abgewehrt  Betreuer ohne Freigabe sieht Zyklusdaten
+geht       Spielerin sieht eigene Zyklusdaten
+abgewehrt  Athletiktrainer aendert Alternativen einer fremden Mannschaft
+geht       Athletiktrainer aendert Alternativen der eigenen Mannschaft
+abgewehrt  erfundener Protokolleintrag zu fremdem Athleten
+geht       Protokolleintrag zum eigenen Athleten
+abgewehrt  Registrierung mit role=admin
+abgewehrt  Registrierung mit role=admin in app_metadata
+abgewehrt  Registrierung als Athletiktrainer (0140)
+abgewehrt  Unangemeldeter liest profiles
+abgewehrt  Unangemeldeter liest wellness_entries
+abgewehrt  Unangemeldeter liest hrv_entries
+abgewehrt  Unangemeldeter liest injuries
+abgewehrt  Unangemeldeter liest pain_reports
+abgewehrt  Unangemeldeter liest physio_sessions
+abgewehrt  Unangemeldeter liest diagnostics
+abgewehrt  Unangemeldeter liest daily_loads
+abgewehrt  Unangemeldeter liest cycle_checkins
+abgewehrt  Unangemeldeter liest cycle_settings
+abgewehrt  Unangemeldeter liest anamnesis_records
+abgewehrt  Unangemeldeter liest injury_notes
+abgewehrt  Unangemeldeter liest vbg_consents
+abgewehrt  Spieler liest fremde wellness_entries
+abgewehrt  Trainer liest wellness_entries fremder Mannschaften
+abgewehrt  Spieler liest fremde hrv_entries
+abgewehrt  Trainer liest hrv_entries fremder Mannschaften
+abgewehrt  Spieler liest fremde diagnostics
+abgewehrt  Trainer liest diagnostics fremder Mannschaften
+abgewehrt  Spieler liest fremde daily_loads
+abgewehrt  Trainer liest daily_loads fremder Mannschaften
+abgewehrt  Spieler liest fremde cycle_checkins
+abgewehrt  Trainer liest cycle_checkins fremder Mannschaften
+abgewehrt  Spieler liest fremde pain_reports
+abgewehrt  Trainer liest pain_reports fremder Mannschaften
+abgewehrt  Spieler liest fremde training_plans
+abgewehrt  Trainer liest training_plans fremder Mannschaften
+abgewehrt  Spieler liest fremde estimated_1rm
+abgewehrt  Trainer liest estimated_1rm fremder Mannschaften
+abgewehrt  Spieler liest fremde training_sessions
+abgewehrt  Trainer liest training_sessions fremder Mannschaften
+abgewehrt  Spieler liest fremde training_logs
+abgewehrt  Trainer liest training_logs fremder Mannschaften
+abgewehrt  Spieler liest fremde cmj_tests
+abgewehrt  Trainer liest cmj_tests fremder Mannschaften
+abgewehrt  Spieler liest fremde submax_hr_tests
+abgewehrt  Trainer liest submax_hr_tests fremder Mannschaften
+abgewehrt  Spieler liest fremde load_entries
+abgewehrt  Trainer liest load_entries fremder Mannschaften
+geht       Trainer liest Wellness der eigenen Mannschaft
+abgewehrt  Spieler liest eigene load_entries
+geht       Athletiktrainer liest load_entries betreuter Spieler
+geht       Athletiktrainer darf einen Trainingstag seines Athleten loeschen
+geht       Athletiktrainer: darf den Tag loeschen und sieht Saetze, Einheit, Notiz, Beginn
+geht       Trainer: darf den Tag nicht loeschen
+geht       Admin darf einen Trainingstag seines Athleten loeschen
+geht       Admin: darf den Tag loeschen und sieht Saetze, Einheit, Notiz, Beginn
+abgewehrt  Physio loescht einen Trainingstag eines betreuten Athleten
+geht       Physio: darf den Tag nicht loeschen
+geht       Spieler (eigener Tag): darf den Tag nicht loeschen
+abgewehrt  Physio: training_plans anlegen
+geht       Athletiktrainer: training_plans anlegen
+abgewehrt  Physio: training_plans aendern
+geht       Athletiktrainer: training_plans aendern
+abgewehrt  Physio: training_plans loeschen
+geht       Athletiktrainer: training_plans loeschen
+abgewehrt  Physio: training_days anlegen
+geht       Athletiktrainer: training_days anlegen
+abgewehrt  Physio: training_days aendern
+geht       Athletiktrainer: training_days aendern
+abgewehrt  Physio: training_days loeschen
+geht       Athletiktrainer: training_days loeschen
+abgewehrt  Physio: training_exercises anlegen
+geht       Athletiktrainer: training_exercises anlegen
+abgewehrt  Physio: training_exercises aendern
+geht       Athletiktrainer: training_exercises aendern
+abgewehrt  Physio: training_exercises loeschen
+geht       Athletiktrainer: training_exercises loeschen
+abgewehrt  Physio: training_exercise_alternatives anlegen
+geht       Athletiktrainer: training_exercise_alternatives anlegen
+abgewehrt  Physio: training_exercise_alternatives aendern
+geht       Athletiktrainer: training_exercise_alternatives aendern
+abgewehrt  Physio: training_exercise_alternatives loeschen
+geht       Athletiktrainer: training_exercise_alternatives loeschen
+abgewehrt  Physio: training_logs anlegen
+geht       Athletiktrainer: training_logs anlegen
+abgewehrt  Physio: training_logs aendern
+geht       Athletiktrainer: training_logs aendern
+abgewehrt  Physio: training_logs loeschen
+geht       Athletiktrainer: training_logs loeschen
+abgewehrt  Physio: training_notes anlegen
+geht       Athletiktrainer: training_notes anlegen
+abgewehrt  Physio: training_notes aendern
+geht       Athletiktrainer: training_notes aendern
+abgewehrt  Physio: training_notes loeschen
+geht       Athletiktrainer: training_notes loeschen
+abgewehrt  Physio: training_sessions anlegen
+geht       Athletiktrainer: training_sessions anlegen
+abgewehrt  Physio: training_sessions aendern
+geht       Athletiktrainer: training_sessions aendern
+abgewehrt  Physio: training_sessions loeschen
+geht       Athletiktrainer: training_sessions loeschen
+abgewehrt  Physio: exercise_selections anlegen
+geht       Athletiktrainer: exercise_selections anlegen
+abgewehrt  Physio: exercise_selections aendern
+geht       Athletiktrainer: exercise_selections aendern
+abgewehrt  Physio: exercise_selections loeschen
+geht       Athletiktrainer: exercise_selections loeschen
+abgewehrt  Physio: exercise_settings anlegen
+geht       Athletiktrainer: exercise_settings anlegen
+abgewehrt  Physio: exercise_settings aendern
+geht       Athletiktrainer: exercise_settings aendern
+abgewehrt  Physio: exercise_settings loeschen
+geht       Athletiktrainer: exercise_settings loeschen
+abgewehrt  Physio: estimated_1rm anlegen
+geht       Athletiktrainer: estimated_1rm anlegen
+abgewehrt  Physio: estimated_1rm loeschen
+geht       Athletiktrainer: estimated_1rm loeschen
+abgewehrt  Physio: diagnostics anlegen
+geht       Athletiktrainer: diagnostics anlegen
+abgewehrt  Physio: diagnostics aendern
+geht       Athletiktrainer: diagnostics aendern
+abgewehrt  Physio: diagnostics loeschen
+geht       Athletiktrainer: diagnostics loeschen
+abgewehrt  Physio: load_entries anlegen
+geht       Athletiktrainer: load_entries anlegen
+abgewehrt  Physio: load_entries aendern
+geht       Athletiktrainer: load_entries aendern
+abgewehrt  Physio: load_entries loeschen
+geht       Athletiktrainer: load_entries loeschen
+abgewehrt  Physio: training_blocks anlegen
+geht       Athletiktrainer: training_blocks anlegen
+abgewehrt  Physio: training_blocks aendern
+geht       Athletiktrainer: training_blocks aendern
+abgewehrt  Physio: training_blocks loeschen
+geht       Athletiktrainer: training_blocks loeschen
+abgewehrt  Physio: training_groups anlegen
+geht       Athletiktrainer: training_groups anlegen
+abgewehrt  Physio: training_groups aendern
+geht       Athletiktrainer: training_groups aendern
+abgewehrt  Physio: training_groups loeschen
+geht       Athletiktrainer: training_groups loeschen
+abgewehrt  Physio: group_members anlegen
+geht       Athletiktrainer: group_members anlegen
+abgewehrt  Physio: group_members aendern
+geht       Athletiktrainer: group_members aendern
+abgewehrt  Physio: group_members loeschen
+geht       Athletiktrainer: group_members loeschen
+abgewehrt  Physio: match_days anlegen
+geht       Athletiktrainer: match_days anlegen
+abgewehrt  Physio: match_days aendern
+geht       Athletiktrainer: match_days aendern
+abgewehrt  Physio: match_days loeschen
+geht       Athletiktrainer: match_days loeschen
+abgewehrt  Physio: monitoring_config anlegen
+geht       Athletiktrainer: monitoring_config anlegen
+abgewehrt  Physio: monitoring_config aendern
+geht       Athletiktrainer: monitoring_config aendern
+abgewehrt  Physio: monitoring_config loeschen
+geht       Athletiktrainer: monitoring_config loeschen
+abgewehrt  Physio: report_config anlegen
+geht       Athletiktrainer: report_config anlegen
+abgewehrt  Physio: report_config aendern
+geht       Athletiktrainer: report_config aendern
+abgewehrt  Physio: report_config loeschen
+geht       Athletiktrainer: report_config loeschen
+abgewehrt  Physio: report_notes anlegen
+geht       Athletiktrainer: report_notes anlegen
+abgewehrt  Physio: report_notes aendern
+geht       Athletiktrainer: report_notes aendern
+abgewehrt  Physio: report_notes loeschen
+geht       Athletiktrainer: report_notes loeschen
+abgewehrt  Physio: report_snapshots anlegen
+geht       Athletiktrainer: report_snapshots anlegen
+abgewehrt  Physio: report_snapshots aendern
+geht       Athletiktrainer: report_snapshots aendern
+abgewehrt  Physio: report_snapshots loeschen
+geht       Athletiktrainer: report_snapshots loeschen
+abgewehrt  Physio: team_focus_exercises anlegen
+geht       Athletiktrainer: team_focus_exercises anlegen
+abgewehrt  Physio: team_focus_exercises aendern
+geht       Athletiktrainer: team_focus_exercises aendern
+abgewehrt  Physio: team_focus_exercises loeschen
+geht       Athletiktrainer: team_focus_exercises loeschen
+abgewehrt  Physio: team_load_config anlegen
+geht       Athletiktrainer: team_load_config anlegen
+abgewehrt  Physio: team_load_config aendern
+geht       Athletiktrainer: team_load_config aendern
+abgewehrt  Physio: team_load_config loeschen
+geht       Athletiktrainer: team_load_config loeschen
+abgewehrt  Physio: tracker_name_map anlegen
+geht       Athletiktrainer: tracker_name_map anlegen
+abgewehrt  Physio: tracker_name_map aendern
+geht       Athletiktrainer: tracker_name_map aendern
+abgewehrt  Physio: tracker_name_map loeschen
+geht       Athletiktrainer: tracker_name_map loeschen
+abgewehrt  Physio: tracker_profiles anlegen
+geht       Athletiktrainer: tracker_profiles anlegen
+abgewehrt  Physio: tracker_profiles aendern
+geht       Athletiktrainer: tracker_profiles aendern
+abgewehrt  Physio: tracker_profiles loeschen
+geht       Athletiktrainer: tracker_profiles loeschen
+abgewehrt  Physio: tracker_uploads anlegen
+geht       Athletiktrainer: tracker_uploads anlegen
+abgewehrt  Physio: tracker_uploads aendern
+geht       Athletiktrainer: tracker_uploads aendern
+abgewehrt  Physio: tracker_uploads loeschen
+geht       Athletiktrainer: tracker_uploads loeschen
+abgewehrt  Physio: setze_tageswerte_einrichtung fuer seine Mannschaft
+geht       Athletiktrainer: setze_tageswerte_einrichtung
+geht       Trainer: setze_tageswerte_einrichtung fuer die eigene Mannschaft
+abgewehrt  Trainer: setze_tageswerte_einrichtung fuer eine fremde Mannschaft
+geht       Physio legt eine Akte-Notiz an
+geht       Physio traegt eine Behandlung ein
+geht       Physio legt einen Termin an
+abgewehrt  Physio: daily_loads anlegen
+abgewehrt  Physio: daily_loads aendern (ohne und mit WHERE)
+abgewehrt  Physio: daily_loads loeschen (ohne WHERE)
+abgewehrt  Physio: cmj_tests anlegen
+abgewehrt  Physio: cmj_tests aendern (ohne und mit WHERE)
+abgewehrt  Physio: cmj_tests loeschen (ohne WHERE)
+abgewehrt  Physio: submax_hr_tests anlegen
+abgewehrt  Physio: submax_hr_tests aendern (ohne und mit WHERE)
+abgewehrt  Physio: submax_hr_tests loeschen (ohne WHERE)
+abgewehrt  Physio: injury_events anlegen
+abgewehrt  Physio: injury_events aendern (ohne und mit WHERE)
+abgewehrt  Physio: injury_events loeschen (ohne WHERE)
+abgewehrt  Physio: set_player_position
+abgewehrt  Physio: set_player_meta (Groesse)
+geht       Trainer (profiles.team_id): daily_loads anlegen
+geht       Trainer (profiles.team_id): daily_loads aendern
+geht       Trainer (profiles.team_id): daily_loads loeschen
+geht       Trainer (profiles.team_id): cmj_tests anlegen
+geht       Trainer (profiles.team_id): cmj_tests aendern
+geht       Trainer (profiles.team_id): cmj_tests loeschen
+geht       Trainer (profiles.team_id): submax_hr_tests anlegen
+geht       Trainer (profiles.team_id): submax_hr_tests aendern
+geht       Trainer (profiles.team_id): submax_hr_tests loeschen
+abgewehrt  Trainer (profiles.team_id): injury_events anlegen
+abgewehrt  Trainer (profiles.team_id): injury_events aendern (ohne und mit WHERE)
+abgewehrt  Trainer (profiles.team_id): injury_events loeschen (ohne WHERE)
+abgewehrt  Trainer (profiles.team_id): set_player_position
+abgewehrt  Trainer (profiles.team_id): set_player_meta (Groesse)
+abgewehrt  Trainer (staff_teams, andere Mannschaft): daily_loads anlegen
+abgewehrt  Trainer (staff_teams, andere Mannschaft): daily_loads aendern (ohne und mit WHERE)
+abgewehrt  Trainer (staff_teams, andere Mannschaft): daily_loads loeschen (ohne WHERE)
+abgewehrt  Trainer (staff_teams, andere Mannschaft): cmj_tests anlegen
+abgewehrt  Trainer (staff_teams, andere Mannschaft): cmj_tests aendern (ohne und mit WHERE)
+abgewehrt  Trainer (staff_teams, andere Mannschaft): cmj_tests loeschen (ohne WHERE)
+abgewehrt  Trainer (staff_teams, andere Mannschaft): submax_hr_tests anlegen
+abgewehrt  Trainer (staff_teams, andere Mannschaft): submax_hr_tests aendern (ohne und mit WHERE)
+abgewehrt  Trainer (staff_teams, andere Mannschaft): submax_hr_tests loeschen (ohne WHERE)
+abgewehrt  Trainer (staff_teams, andere Mannschaft): injury_events anlegen
+abgewehrt  Trainer (staff_teams, andere Mannschaft): injury_events aendern (ohne und mit WHERE)
+abgewehrt  Trainer (staff_teams, andere Mannschaft): injury_events loeschen (ohne WHERE)
+abgewehrt  Trainer (staff_teams, andere Mannschaft): set_player_position
+abgewehrt  Trainer (staff_teams, andere Mannschaft): set_player_meta (Groesse)
+geht       Athletiktrainer: daily_loads anlegen
+geht       Athletiktrainer: daily_loads aendern
+geht       Athletiktrainer: daily_loads loeschen
+geht       Athletiktrainer: cmj_tests anlegen
+geht       Athletiktrainer: cmj_tests aendern
+geht       Athletiktrainer: cmj_tests loeschen
+geht       Athletiktrainer: submax_hr_tests anlegen
+geht       Athletiktrainer: submax_hr_tests aendern
+geht       Athletiktrainer: submax_hr_tests loeschen
+abgewehrt  Athletiktrainer: injury_events anlegen
+abgewehrt  Athletiktrainer: injury_events aendern (ohne und mit WHERE)
+abgewehrt  Athletiktrainer: injury_events loeschen (ohne WHERE)
+geht       Athletiktrainer: set_player_position
+geht       Athletiktrainer: set_player_meta (Groesse)
+abgewehrt  Athletiktrainer einer anderen Mannschaft: daily_loads anlegen
+abgewehrt  Athletiktrainer einer anderen Mannschaft: daily_loads aendern (ohne und mit WHERE)
+abgewehrt  Athletiktrainer einer anderen Mannschaft: daily_loads loeschen (ohne WHERE)
+abgewehrt  Athletiktrainer einer anderen Mannschaft: cmj_tests anlegen
+abgewehrt  Athletiktrainer einer anderen Mannschaft: cmj_tests aendern (ohne und mit WHERE)
+abgewehrt  Athletiktrainer einer anderen Mannschaft: cmj_tests loeschen (ohne WHERE)
+abgewehrt  Athletiktrainer einer anderen Mannschaft: submax_hr_tests anlegen
+abgewehrt  Athletiktrainer einer anderen Mannschaft: submax_hr_tests aendern (ohne und mit WHERE)
+abgewehrt  Athletiktrainer einer anderen Mannschaft: submax_hr_tests loeschen (ohne WHERE)
+abgewehrt  Athletiktrainer einer anderen Mannschaft: injury_events anlegen
+abgewehrt  Athletiktrainer einer anderen Mannschaft: injury_events aendern (ohne und mit WHERE)
+abgewehrt  Athletiktrainer einer anderen Mannschaft: injury_events loeschen (ohne WHERE)
+abgewehrt  Athletiktrainer einer anderen Mannschaft: set_player_position
+abgewehrt  Athletiktrainer einer anderen Mannschaft: set_player_meta (Groesse)
+geht       Admin: daily_loads anlegen
+geht       Admin: daily_loads aendern
+geht       Admin: daily_loads loeschen
+geht       Admin: cmj_tests anlegen
+geht       Admin: cmj_tests aendern
+geht       Admin: cmj_tests loeschen
+geht       Admin: submax_hr_tests anlegen
+geht       Admin: submax_hr_tests aendern
+geht       Admin: submax_hr_tests loeschen
+abgewehrt  Admin: injury_events anlegen
+abgewehrt  Admin: injury_events aendern (ohne und mit WHERE)
+abgewehrt  Admin: injury_events loeschen (ohne WHERE)
+abgewehrt  Admin: set_player_position
+abgewehrt  Admin: set_player_meta (Groesse)
+abgewehrt  Athletiktrainer: set_player_meta (Groesse) eines Betreuers seiner Mannschaft
+wie bisher Physio liest daily_loads (439)
+wie bisher Physio liest cmj_tests (738)
+wie bisher Physio liest submax_hr_tests (410)
+wie bisher Physio liest injury_events (12)
+abgewehrt  authenticated: DELETE auf den sieben Tabellen ohne Loeschweg, UPDATE auf injury_notes ausser read_at/read_by
+geht       authenticated behaelt DELETE auf den acht Tabellen mit Loeschweg, UPDATE (read_at, read_by), INSERT auf allen 15 (25 von 25)
+abgewehrt  Trainer mit staff_teams-Zeile: Akte injuries anlegen
+abgewehrt  Trainer mit staff_teams-Zeile: Akte injuries aendern (ohne und mit WHERE)
+abgewehrt  Trainer mit staff_teams-Zeile: Akte injuries loeschen (ohne WHERE)
+abgewehrt  Trainer mit staff_teams-Zeile: Akte injuries loeschen, nur die Regel (DELETE-Recht in der Probe zurueckgegeben) (ohne WHERE)
+abgewehrt  Trainer mit staff_teams-Zeile: Akte physio_sessions anlegen
+abgewehrt  Trainer mit staff_teams-Zeile: Akte physio_sessions aendern (ohne und mit WHERE)
+abgewehrt  Trainer mit staff_teams-Zeile: Akte physio_sessions loeschen (ohne WHERE)
+abgewehrt  Trainer mit staff_teams-Zeile: Akte injury_notes aendern (ohne und mit WHERE)
+abgewehrt  Trainer mit staff_teams-Zeile: Akte injury_notes loeschen (ohne WHERE)
+abgewehrt  Trainer mit staff_teams-Zeile: Akte injury_notes loeschen, nur die Regel (DELETE-Recht in der Probe zurueckgegeben) (ohne WHERE)
+abgewehrt  Trainer mit staff_teams-Zeile: Akte injury_phases anlegen
+abgewehrt  Trainer mit staff_teams-Zeile: Akte injury_phases aendern (ohne und mit WHERE)
+abgewehrt  Trainer mit staff_teams-Zeile: Akte injury_phases loeschen (ohne WHERE)
+abgewehrt  Trainer mit staff_teams-Zeile: Akte injury_phases loeschen, nur die Regel (DELETE-Recht in der Probe zurueckgegeben) (ohne WHERE)
+abgewehrt  Trainer mit staff_teams-Zeile: Akte pain_reports anlegen
+abgewehrt  Trainer mit staff_teams-Zeile: Akte pain_reports aendern (ohne und mit WHERE)
+abgewehrt  Trainer mit staff_teams-Zeile: Akte pain_reports loeschen (ohne WHERE)
+abgewehrt  Trainer mit staff_teams-Zeile: Akte pain_reports loeschen, nur die Regel (DELETE-Recht in der Probe zurueckgegeben) (ohne WHERE)
+abgewehrt  Trainer mit staff_teams-Zeile: Akte anamnesis_records anlegen
+abgewehrt  Trainer mit staff_teams-Zeile: Akte anamnesis_records aendern (ohne und mit WHERE)
+abgewehrt  Trainer mit staff_teams-Zeile: Akte anamnesis_records loeschen (ohne WHERE)
+abgewehrt  Trainer mit staff_teams-Zeile: Akte anamnesis_records loeschen, nur die Regel (DELETE-Recht in der Probe zurueckgegeben) (ohne WHERE)
+abgewehrt  Trainer mit staff_teams-Zeile: Akte injury_history anlegen
+abgewehrt  Trainer mit staff_teams-Zeile: Akte injury_history aendern (ohne und mit WHERE)
+abgewehrt  Trainer mit staff_teams-Zeile: Akte injury_history loeschen (ohne WHERE)
+abgewehrt  Trainer mit staff_teams-Zeile: Akte rehab_test_results anlegen
+abgewehrt  Trainer mit staff_teams-Zeile: Akte rehab_test_results aendern (ohne und mit WHERE)
+abgewehrt  Trainer mit staff_teams-Zeile: Akte rehab_test_results loeschen (ohne WHERE)
+abgewehrt  Trainer mit staff_teams-Zeile: Akte rehab_plan_items anlegen
+abgewehrt  Trainer mit staff_teams-Zeile: Akte rehab_plan_items aendern (ohne und mit WHERE)
+abgewehrt  Trainer mit staff_teams-Zeile: Akte rehab_plan_items loeschen (ohne WHERE)
+abgewehrt  Trainer mit staff_teams-Zeile: Akte rehab_plan_checks anlegen
+abgewehrt  Trainer mit staff_teams-Zeile: Akte rehab_plan_checks aendern (ohne und mit WHERE)
+abgewehrt  Trainer mit staff_teams-Zeile: Akte rehab_plan_checks loeschen (ohne WHERE)
+abgewehrt  Trainer mit staff_teams-Zeile: Akte rehab_plan_checks loeschen, nur die Regel (DELETE-Recht in der Probe zurueckgegeben) (ohne WHERE)
+abgewehrt  Trainer mit staff_teams-Zeile: Akte physio_recommendations anlegen
+abgewehrt  Trainer mit staff_teams-Zeile: Akte physio_recommendations aendern (ohne und mit WHERE)
+abgewehrt  Trainer mit staff_teams-Zeile: Akte physio_recommendations loeschen (ohne WHERE)
+abgewehrt  Trainer mit staff_teams-Zeile: Akte physio_recommendations loeschen, nur die Regel (DELETE-Recht in der Probe zurueckgegeben) (ohne WHERE)
+abgewehrt  Trainer mit staff_teams-Zeile: Akte injury_todos anlegen
+abgewehrt  Trainer mit staff_teams-Zeile: Akte injury_todos aendern (ohne und mit WHERE)
+abgewehrt  Trainer mit staff_teams-Zeile: Akte injury_todos loeschen (ohne WHERE)
+abgewehrt  Trainer mit staff_teams-Zeile: Akte rehab_goals anlegen
+abgewehrt  Trainer mit staff_teams-Zeile: Akte rehab_goals aendern (ohne und mit WHERE)
+abgewehrt  Trainer mit staff_teams-Zeile: Akte rehab_goals loeschen (ohne WHERE)
+abgewehrt  Athlet mit staff_teams-Zeile: Akte injuries anlegen
+abgewehrt  Athlet mit staff_teams-Zeile: Akte injuries aendern (ohne und mit WHERE)
+abgewehrt  Athlet mit staff_teams-Zeile: Akte injuries loeschen (ohne WHERE)
+abgewehrt  Athlet mit staff_teams-Zeile: Akte injuries loeschen, nur die Regel (DELETE-Recht in der Probe zurueckgegeben) (ohne WHERE)
+abgewehrt  Athlet mit staff_teams-Zeile: Akte physio_sessions anlegen
+abgewehrt  Athlet mit staff_teams-Zeile: Akte physio_sessions aendern (ohne und mit WHERE)
+abgewehrt  Athlet mit staff_teams-Zeile: Akte physio_sessions loeschen (ohne WHERE)
+abgewehrt  Athlet mit staff_teams-Zeile: Akte injury_notes aendern (ohne und mit WHERE)
+abgewehrt  Athlet mit staff_teams-Zeile: Akte injury_notes loeschen (ohne WHERE)
+abgewehrt  Athlet mit staff_teams-Zeile: Akte injury_notes loeschen, nur die Regel (DELETE-Recht in der Probe zurueckgegeben) (ohne WHERE)
+abgewehrt  Athlet mit staff_teams-Zeile: Akte injury_phases anlegen
+abgewehrt  Athlet mit staff_teams-Zeile: Akte injury_phases aendern (ohne und mit WHERE)
+abgewehrt  Athlet mit staff_teams-Zeile: Akte injury_phases loeschen (ohne WHERE)
+abgewehrt  Athlet mit staff_teams-Zeile: Akte injury_phases loeschen, nur die Regel (DELETE-Recht in der Probe zurueckgegeben) (ohne WHERE)
+abgewehrt  Athlet mit staff_teams-Zeile: Akte pain_reports anlegen
+abgewehrt  Athlet mit staff_teams-Zeile: Akte pain_reports aendern (ohne und mit WHERE)
+abgewehrt  Athlet mit staff_teams-Zeile: Akte pain_reports loeschen (ohne WHERE)
+abgewehrt  Athlet mit staff_teams-Zeile: Akte pain_reports loeschen, nur die Regel (DELETE-Recht in der Probe zurueckgegeben) (ohne WHERE)
+abgewehrt  Athlet mit staff_teams-Zeile: Akte anamnesis_records anlegen
+abgewehrt  Athlet mit staff_teams-Zeile: Akte anamnesis_records aendern (ohne und mit WHERE)
+abgewehrt  Athlet mit staff_teams-Zeile: Akte anamnesis_records loeschen (ohne WHERE)
+abgewehrt  Athlet mit staff_teams-Zeile: Akte anamnesis_records loeschen, nur die Regel (DELETE-Recht in der Probe zurueckgegeben) (ohne WHERE)
+abgewehrt  Athlet mit staff_teams-Zeile: Akte injury_history anlegen
+abgewehrt  Athlet mit staff_teams-Zeile: Akte injury_history aendern (ohne und mit WHERE)
+abgewehrt  Athlet mit staff_teams-Zeile: Akte injury_history loeschen (ohne WHERE)
+abgewehrt  Athlet mit staff_teams-Zeile: Akte rehab_test_results anlegen
+abgewehrt  Athlet mit staff_teams-Zeile: Akte rehab_test_results aendern (ohne und mit WHERE)
+abgewehrt  Athlet mit staff_teams-Zeile: Akte rehab_test_results loeschen (ohne WHERE)
+abgewehrt  Athlet mit staff_teams-Zeile: Akte rehab_plan_items anlegen
+abgewehrt  Athlet mit staff_teams-Zeile: Akte rehab_plan_items aendern (ohne und mit WHERE)
+abgewehrt  Athlet mit staff_teams-Zeile: Akte rehab_plan_items loeschen (ohne WHERE)
+abgewehrt  Athlet mit staff_teams-Zeile: Akte rehab_plan_checks anlegen
+abgewehrt  Athlet mit staff_teams-Zeile: Akte rehab_plan_checks aendern (ohne und mit WHERE)
+abgewehrt  Athlet mit staff_teams-Zeile: Akte rehab_plan_checks loeschen (ohne WHERE)
+abgewehrt  Athlet mit staff_teams-Zeile: Akte rehab_plan_checks loeschen, nur die Regel (DELETE-Recht in der Probe zurueckgegeben) (ohne WHERE)
+abgewehrt  Athlet mit staff_teams-Zeile: Akte physio_recommendations anlegen
+abgewehrt  Athlet mit staff_teams-Zeile: Akte physio_recommendations aendern (ohne und mit WHERE)
+abgewehrt  Athlet mit staff_teams-Zeile: Akte physio_recommendations loeschen (ohne WHERE)
+abgewehrt  Athlet mit staff_teams-Zeile: Akte physio_recommendations loeschen, nur die Regel (DELETE-Recht in der Probe zurueckgegeben) (ohne WHERE)
+abgewehrt  Athlet mit staff_teams-Zeile: Akte injury_todos anlegen
+abgewehrt  Athlet mit staff_teams-Zeile: Akte injury_todos aendern (ohne und mit WHERE)
+abgewehrt  Athlet mit staff_teams-Zeile: Akte injury_todos loeschen (ohne WHERE)
+abgewehrt  Athlet mit staff_teams-Zeile: Akte rehab_goals anlegen
+abgewehrt  Athlet mit staff_teams-Zeile: Akte rehab_goals aendern (ohne und mit WHERE)
+abgewehrt  Athlet mit staff_teams-Zeile: Akte rehab_goals loeschen (ohne WHERE)
+abgewehrt  Athlet ohne Zuordnung (eigene Akte): Akte injuries anlegen
+abgewehrt  Athlet ohne Zuordnung (eigene Akte): Akte injuries aendern (ohne und mit WHERE)
+abgewehrt  Athlet ohne Zuordnung (eigene Akte): Akte injuries loeschen (ohne WHERE)
+abgewehrt  Athlet ohne Zuordnung (eigene Akte): Akte injuries loeschen, nur die Regel (DELETE-Recht in der Probe zurueckgegeben) (ohne WHERE)
+abgewehrt  Athlet ohne Zuordnung (eigene Akte): Akte physio_sessions anlegen
+abgewehrt  Athlet ohne Zuordnung (eigene Akte): Akte physio_sessions aendern (ohne und mit WHERE)
+abgewehrt  Athlet ohne Zuordnung (eigene Akte): Akte physio_sessions loeschen (ohne WHERE)
+abgewehrt  Athlet ohne Zuordnung (eigene Akte): Akte injury_notes anlegen
+abgewehrt  Athlet ohne Zuordnung (eigene Akte): Akte injury_notes aendern (ohne und mit WHERE)
+abgewehrt  Athlet ohne Zuordnung (eigene Akte): Akte injury_notes loeschen (ohne WHERE)
+abgewehrt  Athlet ohne Zuordnung (eigene Akte): Akte injury_notes loeschen, nur die Regel (DELETE-Recht in der Probe zurueckgegeben) (ohne WHERE)
+abgewehrt  Athlet ohne Zuordnung (eigene Akte): Akte injury_phases anlegen
+abgewehrt  Athlet ohne Zuordnung (eigene Akte): Akte injury_phases aendern (ohne und mit WHERE)
+abgewehrt  Athlet ohne Zuordnung (eigene Akte): Akte injury_phases loeschen (ohne WHERE)
+abgewehrt  Athlet ohne Zuordnung (eigene Akte): Akte injury_phases loeschen, nur die Regel (DELETE-Recht in der Probe zurueckgegeben) (ohne WHERE)
+abgewehrt  Athlet ohne Zuordnung (eigene Akte): Akte pain_reports loeschen (ohne WHERE)
+abgewehrt  Athlet ohne Zuordnung (eigene Akte): Akte pain_reports loeschen, nur die Regel (DELETE-Recht in der Probe zurueckgegeben) (ohne WHERE)
+abgewehrt  Athlet ohne Zuordnung (eigene Akte): Akte anamnesis_records anlegen
+abgewehrt  Athlet ohne Zuordnung (eigene Akte): Akte anamnesis_records aendern (ohne und mit WHERE)
+abgewehrt  Athlet ohne Zuordnung (eigene Akte): Akte anamnesis_records loeschen (ohne WHERE)
+abgewehrt  Athlet ohne Zuordnung (eigene Akte): Akte anamnesis_records loeschen, nur die Regel (DELETE-Recht in der Probe zurueckgegeben) (ohne WHERE)
+abgewehrt  Athlet ohne Zuordnung (eigene Akte): Akte injury_history anlegen
+abgewehrt  Athlet ohne Zuordnung (eigene Akte): Akte injury_history aendern (ohne und mit WHERE)
+abgewehrt  Athlet ohne Zuordnung (eigene Akte): Akte injury_history loeschen (ohne WHERE)
+abgewehrt  Athlet ohne Zuordnung (eigene Akte): Akte rehab_test_results anlegen
+abgewehrt  Athlet ohne Zuordnung (eigene Akte): Akte rehab_test_results aendern (ohne und mit WHERE)
+abgewehrt  Athlet ohne Zuordnung (eigene Akte): Akte rehab_test_results loeschen (ohne WHERE)
+abgewehrt  Athlet ohne Zuordnung (eigene Akte): Akte rehab_plan_items anlegen
+abgewehrt  Athlet ohne Zuordnung (eigene Akte): Akte rehab_plan_items aendern (ohne und mit WHERE)
+abgewehrt  Athlet ohne Zuordnung (eigene Akte): Akte rehab_plan_items loeschen (ohne WHERE)
+abgewehrt  Athlet ohne Zuordnung (eigene Akte): Akte rehab_plan_checks loeschen (ohne WHERE)
+abgewehrt  Athlet ohne Zuordnung (eigene Akte): Akte rehab_plan_checks loeschen, nur die Regel (DELETE-Recht in der Probe zurueckgegeben) (ohne WHERE)
+abgewehrt  Athlet ohne Zuordnung (eigene Akte): Akte physio_recommendations anlegen
+abgewehrt  Athlet ohne Zuordnung (eigene Akte): Akte physio_recommendations aendern (ohne und mit WHERE)
+abgewehrt  Athlet ohne Zuordnung (eigene Akte): Akte physio_recommendations loeschen (ohne WHERE)
+abgewehrt  Athlet ohne Zuordnung (eigene Akte): Akte physio_recommendations loeschen, nur die Regel (DELETE-Recht in der Probe zurueckgegeben) (ohne WHERE)
+abgewehrt  Athlet ohne Zuordnung (eigene Akte): Akte injury_todos anlegen
+abgewehrt  Athlet ohne Zuordnung (eigene Akte): Akte injury_todos aendern (ohne und mit WHERE)
+abgewehrt  Athlet ohne Zuordnung (eigene Akte): Akte injury_todos loeschen (ohne WHERE)
+abgewehrt  Athlet ohne Zuordnung (eigene Akte): Akte rehab_goals anlegen
+abgewehrt  Athlet ohne Zuordnung (eigene Akte): Akte rehab_goals aendern (ohne und mit WHERE)
+abgewehrt  Athlet ohne Zuordnung (eigene Akte): Akte rehab_goals loeschen (ohne WHERE)
+geht       Physio: Akte injuries anlegen
+geht       Physio: Akte injuries anlegen mit returning (wie die App)
+geht       Physio: Akte injuries aendern (updateInjury)
+geht       Physio: Akte injuries aendern (updateVbgInjury)
+geht       Physio: Akte injuries aendern (setInjuryPhase)
+abgewehrt  Physio: Akte injuries loeschen (ohne WHERE)
+abgewehrt  Physio: Akte injuries loeschen, nur die Regel (DELETE-Recht in der Probe zurueckgegeben) (ohne WHERE)
+geht       Physio: Akte physio_sessions anlegen
+geht       Physio: Akte physio_sessions anlegen mit returning (wie die App)
+abgewehrt  Physio: Akte physio_sessions aendern (ohne und mit WHERE)
+geht       Physio: Akte physio_sessions loeschen (where id, gezaehlt)
+geht       Physio: Akte injury_notes anlegen
+geht       Physio: Akte injury_notes anlegen mit returning (wie die App)
+abgewehrt  Physio: Akte injury_notes aendern (ohne und mit WHERE)
+abgewehrt  Physio: Akte injury_notes loeschen (ohne WHERE)
+abgewehrt  Physio: Akte injury_notes loeschen, nur die Regel (DELETE-Recht in der Probe zurueckgegeben) (ohne WHERE)
+geht       Physio: Akte injury_phases anlegen
+abgewehrt  Physio: Akte injury_phases aendern (ohne und mit WHERE)
+abgewehrt  Physio: Akte injury_phases loeschen (ohne WHERE)
+abgewehrt  Physio: Akte injury_phases loeschen, nur die Regel (DELETE-Recht in der Probe zurueckgegeben) (ohne WHERE)
+abgewehrt  Physio: Akte pain_reports anlegen
+abgewehrt  Physio: Akte pain_reports aendern (ohne und mit WHERE)
+abgewehrt  Physio: Akte pain_reports loeschen (ohne WHERE)
+abgewehrt  Physio: Akte pain_reports loeschen, nur die Regel (DELETE-Recht in der Probe zurueckgegeben) (ohne WHERE)
+geht       Physio: Akte anamnesis_records anlegen
+geht       Physio: Akte anamnesis_records aendern (saveAnamnesis)
+abgewehrt  Physio: Akte anamnesis_records loeschen (ohne WHERE)
+abgewehrt  Physio: Akte anamnesis_records loeschen, nur die Regel (DELETE-Recht in der Probe zurueckgegeben) (ohne WHERE)
+geht       Physio: Akte injury_history anlegen
+geht       Physio: Akte injury_history anlegen mit returning (wie die App)
+abgewehrt  Physio: Akte injury_history aendern (ohne und mit WHERE)
+geht       Physio: Akte injury_history loeschen (where id, gezaehlt)
+geht       Physio: Akte rehab_test_results anlegen
+geht       Physio: Akte rehab_test_results anlegen mit returning (wie die App)
+abgewehrt  Physio: Akte rehab_test_results aendern (ohne und mit WHERE)
+geht       Physio: Akte rehab_test_results loeschen (where id, gezaehlt)
+geht       Physio: Akte rehab_plan_items anlegen
+abgewehrt  Physio: Akte rehab_plan_items aendern (ohne und mit WHERE)
+geht       Physio: Akte rehab_plan_items loeschen (where id, gezaehlt)
+abgewehrt  Physio: Akte rehab_plan_checks anlegen
+abgewehrt  Physio: Akte rehab_plan_checks aendern (ohne und mit WHERE)
+abgewehrt  Physio: Akte rehab_plan_checks loeschen (ohne WHERE)
+abgewehrt  Physio: Akte rehab_plan_checks loeschen, nur die Regel (DELETE-Recht in der Probe zurueckgegeben) (ohne WHERE)
+geht       Physio: Akte physio_recommendations anlegen
+geht       Physio: Akte physio_recommendations aendern (setRecommendationActive)
+abgewehrt  Physio: Akte physio_recommendations loeschen (ohne WHERE)
+abgewehrt  Physio: Akte physio_recommendations loeschen, nur die Regel (DELETE-Recht in der Probe zurueckgegeben) (ohne WHERE)
+geht       Physio: Akte injury_todos anlegen
+geht       Physio: Akte injury_todos aendern (toggleInjuryTodo)
+geht       Physio: Akte injury_todos loeschen (where id, gezaehlt)
+geht       Physio: Akte rehab_goals anlegen
+geht       Physio: Akte rehab_goals aendern (toggleRehabGoal)
+geht       Physio: Akte rehab_goals loeschen (where id, gezaehlt)
+geht       Athletiktrainer: Akte injuries anlegen
+geht       Athletiktrainer: Akte injuries anlegen mit returning (wie die App)
+geht       Athletiktrainer: Akte injuries aendern (updateInjury)
+geht       Athletiktrainer: Akte injuries aendern (updateVbgInjury)
+geht       Athletiktrainer: Akte injuries aendern (setInjuryPhase)
+abgewehrt  Athletiktrainer: Akte injuries loeschen (ohne WHERE)
+abgewehrt  Athletiktrainer: Akte injuries loeschen, nur die Regel (DELETE-Recht in der Probe zurueckgegeben) (ohne WHERE)
+geht       Athletiktrainer: Akte physio_sessions anlegen
+geht       Athletiktrainer: Akte physio_sessions anlegen mit returning (wie die App)
+abgewehrt  Athletiktrainer: Akte physio_sessions aendern (ohne und mit WHERE)
+geht       Athletiktrainer: Akte physio_sessions loeschen (where id, gezaehlt)
+geht       Athletiktrainer: Akte injury_notes anlegen
+geht       Athletiktrainer: Akte injury_notes anlegen mit returning (wie die App)
+geht       Athletiktrainer: Akte injury_notes aendern (markUebergabeRead)
+abgewehrt  Athletiktrainer: Akte injury_notes loeschen (ohne WHERE)
+abgewehrt  Athletiktrainer: Akte injury_notes loeschen, nur die Regel (DELETE-Recht in der Probe zurueckgegeben) (ohne WHERE)
+geht       Athletiktrainer: Akte injury_phases anlegen
+abgewehrt  Athletiktrainer: Akte injury_phases aendern (ohne und mit WHERE)
+abgewehrt  Athletiktrainer: Akte injury_phases loeschen (ohne WHERE)
+abgewehrt  Athletiktrainer: Akte injury_phases loeschen, nur die Regel (DELETE-Recht in der Probe zurueckgegeben) (ohne WHERE)
+abgewehrt  Athletiktrainer: Akte pain_reports anlegen
+abgewehrt  Athletiktrainer: Akte pain_reports aendern (ohne und mit WHERE)
+abgewehrt  Athletiktrainer: Akte pain_reports loeschen (ohne WHERE)
+abgewehrt  Athletiktrainer: Akte pain_reports loeschen, nur die Regel (DELETE-Recht in der Probe zurueckgegeben) (ohne WHERE)
+geht       Athletiktrainer: Akte anamnesis_records anlegen
+geht       Athletiktrainer: Akte anamnesis_records aendern (saveAnamnesis)
+abgewehrt  Athletiktrainer: Akte anamnesis_records loeschen (ohne WHERE)
+abgewehrt  Athletiktrainer: Akte anamnesis_records loeschen, nur die Regel (DELETE-Recht in der Probe zurueckgegeben) (ohne WHERE)
+geht       Athletiktrainer: Akte injury_history anlegen
+geht       Athletiktrainer: Akte injury_history anlegen mit returning (wie die App)
+abgewehrt  Athletiktrainer: Akte injury_history aendern (ohne und mit WHERE)
+geht       Athletiktrainer: Akte injury_history loeschen (where id, gezaehlt)
+geht       Athletiktrainer: Akte rehab_test_results anlegen
+geht       Athletiktrainer: Akte rehab_test_results anlegen mit returning (wie die App)
+abgewehrt  Athletiktrainer: Akte rehab_test_results aendern (ohne und mit WHERE)
+geht       Athletiktrainer: Akte rehab_test_results loeschen (where id, gezaehlt)
+geht       Athletiktrainer: Akte rehab_plan_items anlegen
+abgewehrt  Athletiktrainer: Akte rehab_plan_items aendern (ohne und mit WHERE)
+geht       Athletiktrainer: Akte rehab_plan_items loeschen (where id, gezaehlt)
+abgewehrt  Athletiktrainer: Akte rehab_plan_checks anlegen
+abgewehrt  Athletiktrainer: Akte rehab_plan_checks aendern (ohne und mit WHERE)
+abgewehrt  Athletiktrainer: Akte rehab_plan_checks loeschen (ohne WHERE)
+abgewehrt  Athletiktrainer: Akte rehab_plan_checks loeschen, nur die Regel (DELETE-Recht in der Probe zurueckgegeben) (ohne WHERE)
+geht       Athletiktrainer: Akte physio_recommendations anlegen
+geht       Athletiktrainer: Akte physio_recommendations aendern (setRecommendationActive)
+abgewehrt  Athletiktrainer: Akte physio_recommendations loeschen (ohne WHERE)
+abgewehrt  Athletiktrainer: Akte physio_recommendations loeschen, nur die Regel (DELETE-Recht in der Probe zurueckgegeben) (ohne WHERE)
+geht       Athletiktrainer: Akte injury_todos anlegen
+geht       Athletiktrainer: Akte injury_todos aendern (toggleInjuryTodo)
+geht       Athletiktrainer: Akte injury_todos loeschen (where id, gezaehlt)
+geht       Athletiktrainer: Akte rehab_goals anlegen
+geht       Athletiktrainer: Akte rehab_goals aendern (toggleRehabGoal)
+geht       Athletiktrainer: Akte rehab_goals loeschen (where id, gezaehlt)
+geht       Admin: Akte injuries anlegen
+geht       Admin: Akte injuries anlegen mit returning (wie die App)
+geht       Admin: Akte injuries aendern (updateInjury)
+geht       Admin: Akte injuries aendern (updateVbgInjury)
+geht       Admin: Akte injuries aendern (setInjuryPhase)
+abgewehrt  Admin: Akte injuries loeschen (ohne WHERE)
+abgewehrt  Admin: Akte injuries loeschen, nur die Regel (DELETE-Recht in der Probe zurueckgegeben) (ohne WHERE)
+geht       Admin: Akte physio_sessions anlegen
+geht       Admin: Akte physio_sessions anlegen mit returning (wie die App)
+abgewehrt  Admin: Akte physio_sessions aendern (ohne und mit WHERE)
+geht       Admin: Akte physio_sessions loeschen (where id, gezaehlt)
+geht       Admin: Akte injury_notes anlegen
+geht       Admin: Akte injury_notes anlegen mit returning (wie die App)
+geht       Admin: Akte injury_notes aendern (markUebergabeRead)
+abgewehrt  Admin: Akte injury_notes loeschen (ohne WHERE)
+abgewehrt  Admin: Akte injury_notes loeschen, nur die Regel (DELETE-Recht in der Probe zurueckgegeben) (ohne WHERE)
+geht       Admin: Akte injury_phases anlegen
+abgewehrt  Admin: Akte injury_phases aendern (ohne und mit WHERE)
+abgewehrt  Admin: Akte injury_phases loeschen (ohne WHERE)
+abgewehrt  Admin: Akte injury_phases loeschen, nur die Regel (DELETE-Recht in der Probe zurueckgegeben) (ohne WHERE)
+abgewehrt  Admin: Akte pain_reports anlegen
+abgewehrt  Admin: Akte pain_reports aendern (ohne und mit WHERE)
+abgewehrt  Admin: Akte pain_reports loeschen (ohne WHERE)
+abgewehrt  Admin: Akte pain_reports loeschen, nur die Regel (DELETE-Recht in der Probe zurueckgegeben) (ohne WHERE)
+geht       Admin: Akte anamnesis_records anlegen
+geht       Admin: Akte anamnesis_records aendern (saveAnamnesis)
+abgewehrt  Admin: Akte anamnesis_records loeschen (ohne WHERE)
+abgewehrt  Admin: Akte anamnesis_records loeschen, nur die Regel (DELETE-Recht in der Probe zurueckgegeben) (ohne WHERE)
+geht       Admin: Akte injury_history anlegen
+geht       Admin: Akte injury_history anlegen mit returning (wie die App)
+abgewehrt  Admin: Akte injury_history aendern (ohne und mit WHERE)
+geht       Admin: Akte injury_history loeschen (where id, gezaehlt)
+geht       Admin: Akte rehab_test_results anlegen
+geht       Admin: Akte rehab_test_results anlegen mit returning (wie die App)
+abgewehrt  Admin: Akte rehab_test_results aendern (ohne und mit WHERE)
+geht       Admin: Akte rehab_test_results loeschen (where id, gezaehlt)
+geht       Admin: Akte rehab_plan_items anlegen
+abgewehrt  Admin: Akte rehab_plan_items aendern (ohne und mit WHERE)
+geht       Admin: Akte rehab_plan_items loeschen (where id, gezaehlt)
+abgewehrt  Admin: Akte rehab_plan_checks anlegen
+abgewehrt  Admin: Akte rehab_plan_checks aendern (ohne und mit WHERE)
+abgewehrt  Admin: Akte rehab_plan_checks loeschen (ohne WHERE)
+abgewehrt  Admin: Akte rehab_plan_checks loeschen, nur die Regel (DELETE-Recht in der Probe zurueckgegeben) (ohne WHERE)
+geht       Admin: Akte physio_recommendations anlegen
+geht       Admin: Akte physio_recommendations aendern (setRecommendationActive)
+abgewehrt  Admin: Akte physio_recommendations loeschen (ohne WHERE)
+abgewehrt  Admin: Akte physio_recommendations loeschen, nur die Regel (DELETE-Recht in der Probe zurueckgegeben) (ohne WHERE)
+geht       Admin: Akte injury_todos anlegen
+geht       Admin: Akte injury_todos aendern (toggleInjuryTodo)
+geht       Admin: Akte injury_todos loeschen (where id, gezaehlt)
+geht       Admin: Akte rehab_goals anlegen
+geht       Admin: Akte rehab_goals aendern (toggleRehabGoal)
+geht       Admin: Akte rehab_goals loeschen (where id, gezaehlt)
+abgewehrt  Athletiktrainer: Akte injury_notes Text aendern (mit gelesen wie die App) (ohne und mit WHERE)
+abgewehrt  Athletiktrainer: Akte injury_notes gelesen fuer ein anderes Konto (read_by = Physio) (ohne und mit WHERE)
+abgewehrt  Admin: Akte injury_notes Text aendern (mit gelesen wie die App) (ohne und mit WHERE)
+abgewehrt  Admin: Akte injury_notes gelesen fuer ein anderes Konto (read_by = Physio) (ohne und mit WHERE)
+abgewehrt  Physio: Akte injuries anlegen als created_by = Athletiktrainer
+abgewehrt  Physio: Akte physio_sessions anlegen als created_by = Athletiktrainer
+abgewehrt  Physio: Akte injury_phases anlegen als created_by = Athletiktrainer
+abgewehrt  Physio: Akte anamnesis_records anlegen als filled_by = Athletiktrainer
+abgewehrt  Physio: Akte injury_history anlegen als created_by = Athletiktrainer
+abgewehrt  Physio: Akte rehab_test_results anlegen als created_by = Athletiktrainer
+abgewehrt  Physio: Akte rehab_plan_items anlegen als created_by = Athletiktrainer
+abgewehrt  Physio: Akte physio_recommendations anlegen als created_by = Athletiktrainer
+abgewehrt  Physio: Akte injury_todos anlegen als created_by = Athletiktrainer
+abgewehrt  Physio: Akte rehab_goals anlegen als created_by = Athletiktrainer
+abgewehrt  Physio: Akte injuries anlegen mit created_by leer
+abgewehrt  Physio einer anderen Mannschaft: Akte injuries anlegen
+abgewehrt  Physio einer anderen Mannschaft: Akte physio_sessions anlegen
+abgewehrt  Physio einer anderen Mannschaft: Akte injury_notes anlegen
+abgewehrt  Physio einer anderen Mannschaft: Akte injury_phases anlegen
+abgewehrt  Physio einer anderen Mannschaft: Akte anamnesis_records anlegen
+abgewehrt  Physio einer anderen Mannschaft: Akte injury_history anlegen
+abgewehrt  Physio einer anderen Mannschaft: Akte rehab_test_results anlegen
+abgewehrt  Physio einer anderen Mannschaft: Akte rehab_plan_items anlegen
+abgewehrt  Physio einer anderen Mannschaft: Akte physio_recommendations anlegen
+abgewehrt  Physio einer anderen Mannschaft: Akte injury_todos anlegen
+abgewehrt  Physio einer anderen Mannschaft: Akte rehab_goals anlegen
+abgewehrt  Athletiktrainer einer anderen Mannschaft: Akte injuries anlegen
+abgewehrt  Athletiktrainer einer anderen Mannschaft: Akte physio_sessions anlegen
+abgewehrt  Athletiktrainer einer anderen Mannschaft: Akte injury_notes anlegen
+abgewehrt  Athletiktrainer einer anderen Mannschaft: Akte injury_phases anlegen
+abgewehrt  Athletiktrainer einer anderen Mannschaft: Akte anamnesis_records anlegen
+abgewehrt  Athletiktrainer einer anderen Mannschaft: Akte injury_history anlegen
+abgewehrt  Athletiktrainer einer anderen Mannschaft: Akte rehab_test_results anlegen
+abgewehrt  Athletiktrainer einer anderen Mannschaft: Akte rehab_plan_items anlegen
+abgewehrt  Athletiktrainer einer anderen Mannschaft: Akte physio_recommendations anlegen
+abgewehrt  Athletiktrainer einer anderen Mannschaft: Akte injury_todos anlegen
+abgewehrt  Athletiktrainer einer anderen Mannschaft: Akte rehab_goals anlegen
+abgewehrt  Athletiktrainer einer anderen Mannschaft: Akte injury_notes gelesen setzen (ohne und mit WHERE)
+abgewehrt  Athletiktrainer nur ueber profiles.team_id: Akte injuries anlegen
+abgewehrt  Athletiktrainer nur ueber profiles.team_id: Akte physio_sessions anlegen
+abgewehrt  Athletiktrainer nur ueber profiles.team_id: Akte injury_notes anlegen
+abgewehrt  Athletiktrainer nur ueber profiles.team_id: Akte injury_phases anlegen
+abgewehrt  Athletiktrainer nur ueber profiles.team_id: Akte anamnesis_records anlegen
+abgewehrt  Athletiktrainer nur ueber profiles.team_id: Akte injury_history anlegen
+abgewehrt  Athletiktrainer nur ueber profiles.team_id: Akte rehab_test_results anlegen
+abgewehrt  Athletiktrainer nur ueber profiles.team_id: Akte rehab_plan_items anlegen
+abgewehrt  Athletiktrainer nur ueber profiles.team_id: Akte physio_recommendations anlegen
+abgewehrt  Athletiktrainer nur ueber profiles.team_id: Akte injury_todos anlegen
+abgewehrt  Athletiktrainer nur ueber profiles.team_id: Akte rehab_goals anlegen
+abgewehrt  Athletiktrainer nur ueber profiles.team_id: Akte injury_notes gelesen setzen (ohne und mit WHERE)
+geht       Physio: eigene Anamnese-Vorlage anlegen mit returning (createAnamnesisTemplate)
+geht       Physio: eigene Anamnese-Vorlage aendern (updateAnamnesisTemplate)
+geht       Physio: eigene unbenutzte Anamnese-Vorlage loeschen
+geht       Physio: eigenen Test anlegen (createTestDef)
+geht       Physio: eigenen unbenutzten Test loeschen
+geht       Athletiktrainer: eigene Anamnese-Vorlage anlegen mit returning (createAnamnesisTemplate)
+geht       Athletiktrainer: eigene Anamnese-Vorlage aendern (updateAnamnesisTemplate)
+geht       Athletiktrainer: eigene unbenutzte Anamnese-Vorlage loeschen
+geht       Athletiktrainer: eigenen Test anlegen (createTestDef)
+geht       Athletiktrainer: eigenen unbenutzten Test loeschen
+geht       Admin: eigene Anamnese-Vorlage anlegen mit returning (createAnamnesisTemplate)
+geht       Admin: eigene Anamnese-Vorlage aendern (updateAnamnesisTemplate)
+geht       Admin: eigene unbenutzte Anamnese-Vorlage loeschen
+geht       Admin: eigenen Test anlegen (createTestDef)
+geht       Admin: eigenen unbenutzten Test loeschen
+abgewehrt  Admin: Standard anamnesis_templates loeschen (ohne WHERE)
+abgewehrt  Admin: Standard anamnesis_templates umbenennen (ohne und mit WHERE)
+abgewehrt  Admin: Standard anamnesis_templates zur eigenen machen (is_standard=false) (ohne und mit WHERE)
+abgewehrt  Admin: Standard rehab_test_defs loeschen (ohne WHERE)
+abgewehrt  Admin: Standard rehab_test_defs umbenennen (ohne und mit WHERE)
+abgewehrt  Admin: Standard rehab_test_defs zur eigenen machen (is_standard=false) (ohne und mit WHERE)
+geht       Trainer (staff_teams) legt eine Akte-Notiz an
+geht       Trainer (staff_teams) legt eine Akte-Notiz an mit returning (addInjuryNote)
+geht       Trainer (profiles.team_id) legt eine Akte-Notiz an
+geht       Trainer (profiles.team_id) legt eine Akte-Notiz an mit returning (addInjuryNote)
+geht       Athlet speichert den eigenen Schmerzbericht (upsert wie savePainReport, erster am Tag)
+geht       Athlet speichert den eigenen Schmerzbericht (upsert, zweiter am selben Tag)
+geht       Athlet hakt die eigene Reha ab (upsert wie checkRehabToday, erster am Tag)
+geht       Athlet hakt die eigene Reha ab (upsert, zweiter am selben Tag)
+abgewehrt  Trainer: Schmerzbericht fuer sich an der Verletzung von pA anlegen
+abgewehrt  Trainer: Reha-Haken fuer sich an der Verletzung von pA anlegen
+abgewehrt  Trainer: eigene Zeile in pain_reports aendern (an der Verletzung von pA) (ohne und mit WHERE)
+abgewehrt  Trainer: eigene Zeile in rehab_plan_checks aendern (an der Verletzung von pA) (ohne und mit WHERE)
+abgewehrt  Athletiktrainer: Schmerzbericht fuer sich an der Verletzung von pA anlegen
+abgewehrt  Athletiktrainer: Reha-Haken fuer sich an der Verletzung von pA anlegen
+abgewehrt  Athletiktrainer: eigene Zeile in pain_reports aendern (an der Verletzung von pA) (ohne und mit WHERE)
+abgewehrt  Athletiktrainer: eigene Zeile in rehab_plan_checks aendern (an der Verletzung von pA) (ohne und mit WHERE)
+abgewehrt  Physio: Schmerzbericht fuer sich an der Verletzung von pA anlegen
+abgewehrt  Physio: Reha-Haken fuer sich an der Verletzung von pA anlegen
+abgewehrt  Physio: eigene Zeile in pain_reports aendern (an der Verletzung von pA) (ohne und mit WHERE)
+abgewehrt  Physio: eigene Zeile in rehab_plan_checks aendern (an der Verletzung von pA) (ohne und mit WHERE)
+abgewehrt  Admin: Schmerzbericht fuer sich an der Verletzung von pA anlegen
+abgewehrt  Admin: Reha-Haken fuer sich an der Verletzung von pA anlegen
+abgewehrt  Admin: eigene Zeile in pain_reports aendern (an der Verletzung von pA) (ohne und mit WHERE)
+abgewehrt  Admin: eigene Zeile in rehab_plan_checks aendern (an der Verletzung von pA) (ohne und mit WHERE)
+abgewehrt  Athlet ohne Zuordnung: eigene Zeile in pain_reports pB zuschreiben (ohne und mit WHERE)
+abgewehrt  Athlet ohne Zuordnung: eigene Zeile in rehab_plan_checks pB zuschreiben (ohne und mit WHERE)
+abgewehrt  Athlet mit staff_teams-Zeile liest die eigene injuries
+abgewehrt  Athlet mit staff_teams-Zeile liest die eigene physio_sessions
+abgewehrt  Athlet mit staff_teams-Zeile liest die eigene injury_notes
+abgewehrt  Athlet mit staff_teams-Zeile liest die eigene injury_phases
+geht       Athlet mit staff_teams-Zeile liest die eigene pain_reports
+abgewehrt  Athlet mit staff_teams-Zeile liest die eigene anamnesis_records
+abgewehrt  Athlet mit staff_teams-Zeile liest die eigene injury_history
+abgewehrt  Athlet mit staff_teams-Zeile liest die eigene rehab_test_results
+abgewehrt  Athlet mit staff_teams-Zeile liest die eigene rehab_plan_items
+geht       Athlet mit staff_teams-Zeile liest die eigene rehab_plan_checks
+geht       Athlet mit staff_teams-Zeile liest die eigene physio_recommendations
+abgewehrt  Athlet mit staff_teams-Zeile liest die eigene injury_todos
+abgewehrt  Athlet mit staff_teams-Zeile liest die eigene rehab_goals
+abgewehrt  Trainer mit staff_teams-Zeile als Subjekt einer Akte liest die eigene injuries
+abgewehrt  Trainer mit staff_teams-Zeile als Subjekt einer Akte liest die eigene physio_sessions
+abgewehrt  Trainer mit staff_teams-Zeile als Subjekt einer Akte liest die eigene injury_notes
+abgewehrt  Trainer mit staff_teams-Zeile als Subjekt einer Akte liest die eigene injury_phases
+geht       Trainer mit staff_teams-Zeile als Subjekt einer Akte liest die eigene pain_reports
+abgewehrt  Trainer mit staff_teams-Zeile als Subjekt einer Akte liest die eigene anamnesis_records
+abgewehrt  Trainer mit staff_teams-Zeile als Subjekt einer Akte liest die eigene injury_history
+abgewehrt  Trainer mit staff_teams-Zeile als Subjekt einer Akte liest die eigene rehab_test_results
+abgewehrt  Trainer mit staff_teams-Zeile als Subjekt einer Akte liest die eigene rehab_plan_items
+geht       Trainer mit staff_teams-Zeile als Subjekt einer Akte liest die eigene rehab_plan_checks
+geht       Trainer mit staff_teams-Zeile als Subjekt einer Akte liest die eigene physio_recommendations
+abgewehrt  Trainer mit staff_teams-Zeile als Subjekt einer Akte liest die eigene injury_todos
+abgewehrt  Trainer mit staff_teams-Zeile als Subjekt einer Akte liest die eigene rehab_goals
+abgewehrt  Admin als Subjekt einer Akte liest die eigene injuries
+abgewehrt  Admin als Subjekt einer Akte liest die eigene physio_sessions
+abgewehrt  Admin als Subjekt einer Akte liest die eigene injury_notes
+abgewehrt  Admin als Subjekt einer Akte liest die eigene injury_phases
+geht       Admin als Subjekt einer Akte liest die eigene pain_reports
+abgewehrt  Admin als Subjekt einer Akte liest die eigene anamnesis_records
+abgewehrt  Admin als Subjekt einer Akte liest die eigene injury_history
+abgewehrt  Admin als Subjekt einer Akte liest die eigene rehab_test_results
+abgewehrt  Admin als Subjekt einer Akte liest die eigene rehab_plan_items
+geht       Admin als Subjekt einer Akte liest die eigene rehab_plan_checks
+geht       Admin als Subjekt einer Akte liest die eigene physio_recommendations
+abgewehrt  Admin als Subjekt einer Akte liest die eigene injury_todos
+abgewehrt  Admin als Subjekt einer Akte liest die eigene rehab_goals
+abgewehrt  Physio mit staff_teams-Zeile der eigenen Mannschaft als Subjekt liest die eigene injuries
+abgewehrt  Physio mit staff_teams-Zeile der eigenen Mannschaft als Subjekt liest die eigene physio_sessions
+abgewehrt  Physio mit staff_teams-Zeile der eigenen Mannschaft als Subjekt liest die eigene injury_notes
+abgewehrt  Physio mit staff_teams-Zeile der eigenen Mannschaft als Subjekt liest die eigene injury_phases
+geht       Physio mit staff_teams-Zeile der eigenen Mannschaft als Subjekt liest die eigene pain_reports
+abgewehrt  Physio mit staff_teams-Zeile der eigenen Mannschaft als Subjekt liest die eigene anamnesis_records
+abgewehrt  Physio mit staff_teams-Zeile der eigenen Mannschaft als Subjekt liest die eigene injury_history
+abgewehrt  Physio mit staff_teams-Zeile der eigenen Mannschaft als Subjekt liest die eigene rehab_test_results
+abgewehrt  Physio mit staff_teams-Zeile der eigenen Mannschaft als Subjekt liest die eigene rehab_plan_items
+geht       Physio mit staff_teams-Zeile der eigenen Mannschaft als Subjekt liest die eigene rehab_plan_checks
+geht       Physio mit staff_teams-Zeile der eigenen Mannschaft als Subjekt liest die eigene physio_recommendations
+abgewehrt  Physio mit staff_teams-Zeile der eigenen Mannschaft als Subjekt liest die eigene injury_todos
+abgewehrt  Physio mit staff_teams-Zeile der eigenen Mannschaft als Subjekt liest die eigene rehab_goals
+abgewehrt  Tabelle ohne Zeilenrechte oder Sicht ohne security_invoker in public
+geht       Zeilenrechte geprueft: 84 Tabellen, 0 Sichten
+geht       Selbsttest Zeilenrechte: Tabelle ohne RLS wird gemeldet
+geht       Selbsttest Zeilenrechte: partitionierte Tabelle ohne RLS wird gemeldet
+geht       Selbsttest Zeilenrechte: Partition ohne RLS wird gemeldet
+geht       Selbsttest Zeilenrechte: Sicht ohne security_invoker wird gemeldet
+geht       Selbsttest Zeilenrechte: Sicht mit security_invoker=false wird gemeldet
+geht       Selbsttest Zeilenrechte: materialisierte Sicht wird gemeldet
+geht       Selbsttest Zeilenrechte: Tabelle mit RLS wird nicht gemeldet
+geht       Selbsttest Zeilenrechte: Sicht mit security_invoker=on wird nicht gemeldet
+geht       Selbsttest Zeilenrechte: Sicht mit security_invoker=true wird nicht gemeldet
+abgewehrt  Trainer der Mannschaft liest den Beginn eines Athleten
+abgewehrt  Trainer der Mannschaft meldet fuer den Athleten
+abgewehrt  Trainer der Mannschaft meldet die Uebung des Athleten als eigene
+abgewehrt  Trainer der Mannschaft aendert den Beginn eines Athleten
+abgewehrt  Trainer der Mannschaft loescht den Beginn eines Athleten (entsperrt)
+abgewehrt  Physio der Mannschaft liest den Beginn eines Athleten
+abgewehrt  Physio der Mannschaft meldet fuer den Athleten
+abgewehrt  Physio der Mannschaft meldet die Uebung des Athleten als eigene
+abgewehrt  Physio der Mannschaft aendert den Beginn eines Athleten
+abgewehrt  Physio der Mannschaft loescht den Beginn eines Athleten (entsperrt)
+geht       Athletiktrainer der Mannschaft liest den Beginn eines Athleten
+abgewehrt  Athletiktrainer der Mannschaft meldet fuer den Athleten
+abgewehrt  Athletiktrainer der Mannschaft meldet die Uebung des Athleten als eigene
+abgewehrt  Athletiktrainer der Mannschaft aendert den Beginn eines Athleten
+abgewehrt  Athletiktrainer der Mannschaft loescht den Beginn eines Athleten (entsperrt)
+geht       Admin liest den Beginn eines Athleten
+abgewehrt  Admin meldet fuer den Athleten
+abgewehrt  Admin meldet die Uebung des Athleten als eigene
+abgewehrt  Admin aendert den Beginn eines Athleten
+abgewehrt  Admin loescht den Beginn eines Athleten (entsperrt)
+abgewehrt  Athlet einer anderen Mannschaft liest den Beginn eines Athleten
+abgewehrt  Athlet einer anderen Mannschaft meldet fuer den Athleten
+abgewehrt  Athlet einer anderen Mannschaft meldet die Uebung des Athleten als eigene
+abgewehrt  Athlet einer anderen Mannschaft aendert den Beginn eines Athleten
+abgewehrt  Athlet einer anderen Mannschaft loescht den Beginn eines Athleten (entsperrt)
+abgewehrt  Athletiktrainer einer anderen Mannschaft liest den Beginn eines Athleten
+abgewehrt  Athletiktrainer einer anderen Mannschaft meldet fuer den Athleten
+abgewehrt  Athletiktrainer einer anderen Mannschaft meldet die Uebung des Athleten als eigene
+abgewehrt  Athletiktrainer einer anderen Mannschaft aendert den Beginn eines Athleten
+abgewehrt  Athletiktrainer einer anderen Mannschaft loescht den Beginn eines Athleten (entsperrt)
+geht       Athlet meldet eine eigene Uebung
+geht       Athlet meldet dieselbe Uebung ein zweites Mal (zweites Geraet, upsert)
+abgewehrt  Athlet meldet die Uebung eines anderen Athleten als eigene
+abgewehrt  Athlet meldet fuer einen anderen Athleten
+abgewehrt  Athlet meldet die eigene Uebung unter dem Namen eines anderen
+abgewehrt  Athlet meldet eine Warm-up-Zeile
+abgewehrt  Athlet meldet ueber den Beginn eines anderen Athleten hinweg (upsert)
+abgewehrt  Athlet haengt den Beginn an eine fremde Uebung
+abgewehrt  Athlet haengt den Beginn einem anderen Athleten an
+abgewehrt  Athlet haengt den Beginn an eine eigene Warm-up-Zeile
+geht       Athlet haengt den Beginn an eine andere eigene Uebung
+abgewehrt  Athlet haengt einen Beginn um, dessen Uebung inzwischen Warm-up ist
+geht       Athlet loescht den eigenen Beginn
+geht       Athlet loescht den eigenen Beginn, dessen Uebung inzwischen Warm-up ist
+abgewehrt  Athlet leert die Tabelle (TRUNCATE)
+abgewehrt  anon liest Beginne
+abgewehrt  anon meldet
+geht       Dienstschluessel liest Beginne
+geht       Geraet schickt gemeldet_am 2001-01-01 mit, gespeichert wird heute in Berlin (Sitzung Etc/GMT+12)
+geht       Geraet schickt gemeldet_am 2001-01-01 mit, gespeichert wird heute in Berlin (Sitzung Etc/GMT-14)
+geht       Athlet setzt gemeldet_am per Update auf 2001-01-01, es bleibt heute
+geht       Erneutes Melden hebt einen Beginn von gestern auf heute (upsert)
+geht       Athletiktrainer sieht in der Blockansicht den heute begonnenen Tag
+geht       Begonnen zaehlt in der Blockansicht nicht als erfasst
+geht       Athletiktrainer sieht die Zelle mit dem Beginn von gestern
+abgewehrt  Ein Beginn von gestern zeigt in der Blockansicht nicht begonnen
+geht       Trainer der Mannschaft sieht die Zelle
+abgewehrt  Trainer der Mannschaft sieht in der Blockansicht, wer begonnen hat
+geht       Blockansicht zeigt den heute gemeldeten Beginn (Sitzung Etc/GMT+12)
+geht       Blockansicht zeigt den heute gemeldeten Beginn (Sitzung Etc/GMT-14)
+geht       Auftrag beginne_loeschen genau einmal geplant (00:05, aktiv, als postgres)
+abgewehrt  Nachtlauf laesst den Beginn von gestern stehen (Sitzung Etc/GMT+12)
+geht       Nachtlauf behaelt den Beginn von heute (Sitzung Etc/GMT+12)
+abgewehrt  Zweiter Nachtlauf am selben Tag loescht noch etwas (Sitzung Etc/GMT+12)
+abgewehrt  Nachtlauf laesst den Beginn von gestern stehen (Sitzung Etc/GMT-14)
+geht       Nachtlauf behaelt den Beginn von heute (Sitzung Etc/GMT-14)
+abgewehrt  Zweiter Nachtlauf am selben Tag loescht noch etwas (Sitzung Etc/GMT-14)
+abgewehrt  Unangemeldeter ruft das naechtliche Loeschen auf
+abgewehrt  Athlet ruft das naechtliche Loeschen auf
+abgewehrt  Athletiktrainer der Mannschaft ruft das naechtliche Loeschen auf
+abgewehrt  Admin ruft das naechtliche Loeschen auf
+abgewehrt  Dienstschluessel ruft das naechtliche Loeschen auf
+geht       Katalog: Loeschregeln jeder Spalte auf profiles und auth.users wie loeschregeln.mjs (80 Schluessel auf profiles, 1 auf auth.users ausserhalb des Schemas auth)
+geht       Selbsttest Katalog: heiler Stand ohne Meldung
+geht       Selbsttest Katalog: neue Spalte mit fremdem Namen, cascade wird gemeldet
+geht       Selbsttest Katalog: neue Spalte mit set null wird gemeldet
+geht       Selbsttest Katalog: haltender Schluessel zurueck auf cascade wird gemeldet
+geht       Selbsttest Katalog: haltender Schluessel nicht aufschiebbar wird gemeldet
+geht       Selbsttest Katalog: haltender Schluessel initially immediate wird gemeldet
+geht       Selbsttest Katalog: Kindschluessel zurueck auf cascade wird gemeldet
+geht       Selbsttest Katalog: neuer Verweis auf eine Vorlage mit cascade wird gemeldet
+geht       Selbsttest Katalog: neue Spalte ohne Loeschregel ist erlaubt ohne Meldung
+geht       Selbsttest Katalog: neue Spalte mit cascade auf auth.users wird gemeldet
+geht       Selbsttest Katalog: neue Spalte auf auth.users ohne Loeschregel ist erlaubt ohne Meldung
+geht       Selbsttest Katalog: Tabelle in anderem Schema, cascade auf profiles wird gemeldet
+geht       Betreuer mit Notiz in fremder Akte: abgelehnt
+geht       Betreuer mit Zugriffsprotokoll der Akte: abgelehnt
+geht       Betreuer mit Zyklus-Protokoll: abgelehnt
+geht       Betreuer mit VBG-Exportprotokoll: abgelehnt
+geht       Physio mit Termin: abgelehnt
+geht       Betreuer, dessen Vorlage in einer Akte benutzt wurde: abgelehnt
+geht       Betreuer, dessen Test in einer Akte benutzt wurde: abgelehnt
+geht       leeres Betreuerkonto (mit Mannschaftszuordnung): geloescht
+geht       Betreuer mit unbenutzter Vorlage und unbenutztem Test: geloescht
+geht       Athlet mit eigener Akte (Notiz eines Betreuers darin): geloescht
+geht       Athlet als eigener Akteur in allen sieben: geloescht
+geht       Athlet als eigener Akteur, player_id-Schluessel juenger: geloescht
+geht       Athlet als eigener Akteur, haltende Schluessel wieder juenger: geloescht
+geht       Athlet mit staff_teams-Zeile und Freigabe an ihn: geloescht
+geht       Athlet mit Eintrag in fremder Akte (Akteur bei einem anderen): abgelehnt
+geht       Athlet mit Notiz in fremder Akte (Rolle gewechselt): abgelehnt
+geht       Ohne Ende der Transaktion meldet die Datenbank beim Loeschen noch nichts (aufgeschoben)
+geht       Verletzung samt Notiz und Ergebnis loeschen: geloescht
+geht       Mannschaft loeschen (Termin geht mit, Konten bleiben): geloescht
+geht       Verein loeschen: geloescht
+geht       Eigentuemer loescht benutzte Vorlage: abgelehnt
+geht       Admin loescht benutzte Vorlage: abgelehnt
+geht       Eigentuemer loescht benutzten Test: abgelehnt
+geht       Admin loescht benutzten Test: abgelehnt
+geht       Eigentuemer loescht unbenutzte Vorlage: geloescht
+geht       Eigentuemer loescht unbenutzten Test: geloescht
+geht       Zustaendiger Betreuer ohne Freigabe und ohne Protokoll (Ausloeser 0133 schreibt nichts): geloescht
+geht       Zustaendiger Betreuer mit Freigabe, ohne Protokollzeile (Ausloeser haelt das Konto nicht): geloescht
+geht       Zustaendiger Betreuer mit Freigabe, ohne Protokollzeile, Zuordnungsschluessel juenger: geloescht
+geht       Zustaendiger Betreuer mit Freigabe und Protokollzeile (wie setCycleAccess): abgelehnt
+geht       Zustaendiger Betreuer mit Freigabe und Protokollzeile, Zuordnungsschluessel juenger: abgelehnt
+geht       Athletin gibt frei und protokolliert (setCycleAccess, neue Freigabe)
+geht       Athletin gibt erneut frei, Freigabe bestand schon (upsert ohne Aenderung, dann Protokoll)
+geht       Athletin entzieht und protokolliert (setCycleAccess)
+geht       Athletin entzieht eine Freigabe ohne Protokollzeile (Saat)
+geht       Athletin liest ihr Protokoll
+abgewehrt  Athletin protokolliert grant ohne Freigabe
+abgewehrt  Athletin protokolliert grant fuer einen anderen Athleten (mit Freigabe an ihn)
+abgewehrt  Athletin protokolliert revoke fuer einen anderen Athleten
+abgewehrt  Athletin protokolliert revoke fuer ein Konto, das es nicht gibt
+abgewehrt  Athletin protokolliert auto_revoke
+abgewehrt  Athletin protokolliert fuer eine andere Athletin
+abgewehrt  Athletin aendert ihre Protokollzeile
+abgewehrt  Athletin loescht ihre Protokollzeile
+abgewehrt  Athletin leert das Protokoll (TRUNCATE)
+abgewehrt  anderer Athlet liest das Protokoll der Athletin
+abgewehrt  anderer Athlet protokolliert fuer die Athletin
+abgewehrt  Trainer protokolliert fuer sich mit eigener Freigabe
+abgewehrt  Trainer protokolliert fuer die Athletin
+abgewehrt  Trainer liest das Protokoll der Athletin
+abgewehrt  Trainer aendert das Protokoll der Athletin
+abgewehrt  Trainer loescht das Protokoll der Athletin
+abgewehrt  Athletiktrainer protokolliert fuer sich mit eigener Freigabe
+abgewehrt  Athletiktrainer protokolliert fuer die Athletin
+abgewehrt  Athletiktrainer liest das Protokoll der Athletin
+abgewehrt  Athletiktrainer aendert das Protokoll der Athletin
+abgewehrt  Athletiktrainer loescht das Protokoll der Athletin
+abgewehrt  Physio protokolliert fuer sich mit eigener Freigabe
+abgewehrt  Physio protokolliert fuer die Athletin
+abgewehrt  Physio liest das Protokoll der Athletin
+abgewehrt  Physio aendert das Protokoll der Athletin
+abgewehrt  Physio loescht das Protokoll der Athletin
+abgewehrt  Admin protokolliert fuer sich mit eigener Freigabe
+abgewehrt  Admin protokolliert fuer die Athletin
+abgewehrt  Admin liest das Protokoll der Athletin
+abgewehrt  Admin aendert das Protokoll der Athletin
+abgewehrt  Admin loescht das Protokoll der Athletin
+abgewehrt  Betreuer selbst protokolliert fuer die Athletin
+abgewehrt  anon liest das Protokoll
+abgewehrt  anon protokolliert
+geht       Dienstschluessel liest das Protokoll
+geht       Ausloeser 0133 schreibt auto_revoke (Zuordnung entfernt)
+OK – 1217 Proben
+angriffe exit 0

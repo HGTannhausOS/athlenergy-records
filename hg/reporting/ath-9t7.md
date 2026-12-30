@@ -17,7 +17,8 @@ Plan: hg/implementation_plan/ath-9t7.md — Akte sagt „nicht freigegeben“ st
 - storage 1 (nicht im Plan, HG 29.12.): Migration 0171 · dispatch ctx_36022ede78f0 → fertig, lokal geprobt, Commit d3b0d9e
 - critical 3 (nur Migration 0171 und Fahrplan, bbf64c2...d3b0d9e; neuer Teil, noch nie geprüft) · Worktree ath-9t7-r1 · dispatch ctx_f2910a68e2c1 → pass, fünf h-Befunde
 - `entwicklung` (8a8d01a) hineingeholt: c1ab078; Fahrplan auf 32 Migrationen, Übersicht nachgezählt (32 Zeilen, keine doppelt)
-- device 1 (c1ab078, Port 3113) · Worktree ath-9t7-d1 · ctx_a5d3ff9f0468 → gestartet
+- device 1 (c1ab078, Port 3113) · Worktree ath-9t7-d1 · ctx_a5d3ff9f0468 → mismatch an zwei Stellen, beide geklärt: (1) Plakette „freigegeben“ bei A: Der Lead hat das Bild gelesen, sie steht in der Zeile „Kontrazeptiva“, wie geplant. (2) E ohne Karte: falsche Startdaten des Leads, Romy Bauer hatte keine Zeile in `cycle_settings`; dann ist keine Karte richtig
+- device 2 (c1ab078) · ctx_4461eb495dfe → match: „Kontrazeptiva: keine Angabe“; „Zyklus × Wellness“ mit Gesamt 2,5 bis 4,2, nichts abgeschnitten. Breite 1023 px statt 1180 (schmaler als das iPad quer)
 - device 1 (Port 3113) → wartet, prüft auch die Tabelle „Zyklus × Wellness“ am iPad quer (ath-dvy, HG 29.12.), mit einem Zusatzschritt für Befund 3: Athletin mit Zeile in den Zyklus-Einstellungen ohne Verhütungsangabe → „Kontrazeptiva: keine Angabe“
 
 ### Cross-agent adjustments
@@ -38,6 +39,7 @@ Plan: hg/implementation_plan/ath-9t7.md — Akte sagt „nicht freigegeben“ st
 - critical 1 (Diff): none → Audit-Log gelesen (6fc5da47): keine Ablehnung, kein secret_hits
 - frontend 1: none → Audit-Log gelesen (c1840967): keine Ablehnung, kein secret_hits. Eine Rückfrage (`rm` der eigenen Vorschauseite, nie committet) hat HG im Terminal erlaubt.
 - backend 1: none → Audit-Log gelesen (f6e1b0ef): keine Ablehnung, kein secret_hits
+- device 1, 2: none → Audit-Log gelesen: keine Ablehnung (c6d76aa8, cc3af811 und frühere)
 
 ### Review
 - Diff r1 (0b2eaa0): concerns, 5 h (Bericht unten). Alle werden in der Aufgabe behoben (backend 2, frontend 2).
@@ -46,11 +48,15 @@ Plan: hg/implementation_plan/ath-9t7.md — Akte sagt „nicht freigegeben“ st
 - backend 3 fragte, ob „Regel ohne Wert“ im Lader richtig protokolliert werden soll. Die Antwort des Leads kam zu spät (13 Minuten Pause zwischen zwei Aufrufen); der Worker hat nur den Test angepasst. Der Lader schreibt dort „unbekannt“ statt „ohne Wert“ (h). Die eine Zeile geht mit ath-jlga, das dieselbe Datei ändert.
 
 ### Findings routed
+- critical 3, fünf h: Zahl 31 → 32 erledigt; drei Sätze im Fahrplan (Reihenfolge „nach 0170“, Zahlen von 0155 nach 0171, `0171-vorher` und `0155-rollen` vor dem Update-Tag) und die zu strenge Spalte `ohne_eigenen_eintrag` gehen in den docs-Durchgang von ath-yrj, der dieselben Abschnitte ändert.
+- Lader schreibt „unbekannt“ statt „ohne Wert“ (h): mit ath-kks.
 
 ### Autopilot decisions
 not under autopilot
 
 ### CI
+- GitHub gesperrt (ath-ruq). Lokal an c1ab078: tsc, 151 von 151 Testskripten, `next build` exit 0, `angriffe.mjs` 1217 Proben. Belege: evidence/ath-9t7/lead.
+- Gate B: HG 30.12.2026 „Ja“. Merge 78f3286, Baum gleich c1ab078.
 
 ### Documentation
 
@@ -797,3 +803,44 @@ Not checked:
 Blocked tool calls:
 - `git branch -a --contains fca63c2` → vom Hook `git_lead_only` abgewiesen („git is reserved for the team lead“, `branch` gilt dem Namen nach als Schreibbefehl) → nicht wiederholt. Stattdessen `git merge-base --is-ancestor fca63c2 entwicklung` (Exit 1: 0170 ist noch nicht auf `entwicklung`) und `git log --all --grep=ath-l31`.
 - Übrig gebliebene Datei außerhalb des Projekts: `git show dec06ec:docs/grosses-update.md --output=…/scratchpad/l31-fahrplan.md` hat eine leere Datei im Sitzungs-Scratchpad angelegt (`/private/tmp/claude-501/s/951020762750/scratchpad/l31-fahrplan.md`). Der Inhalt kam auf stdout. Die Datei liegt nicht im Projekt und nicht im Scratch des Teams. Ich lösche sie nicht.
+
+## Device check — ath-9t7
+Checking: c1ab078, round 1, lanes web on browser (headless tab in the profile ath-9t7-device, viewport 1180×820 iPad landscape) on this machine
+Verdict: mismatch
+Steps:
+  - web 1. Physio, Akte von A (Anna Frei, /physio/akte/45c8a7fa-f3c1-488a-887f-fd360e7ff73d) → expected Verhütungsangabe und „Zyklustage sind für dich nicht freigegeben.“ · saw „Kontrazeptiva: Nein“ and „Zyklustage sind für dich nicht freigegeben.“ in the card „Zyklus – Detaildaten“, and next to the card title a chip „freigegeben“ · mismatch (the chip „freigegeben“ stands beside „nicht freigegeben“; the plan says the chip may not contradict the state, and the picture does not show whether it means the contraception release) · /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-9t7-d1/device/device-web-1.ax.json (screenshot /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-9t7-d1/device/device-web-1.png, scratch only)
+  - web 2. Physio, Akte von B (Charlotte Frei, /physio/akte/49792399-9926-4346-b55f-36345151f1b3) → expected die Tage wie heute · saw the card „Zyklus – Detaildaten“ with chip „freigegeben“ and 11 day rows (29.12.26 Menstruation · 6 ml; 25.12.26 keine Menstruation, Unterleibskrämpfe 2/4; 24.12.26 Menstruation · mittel; 23.12.26 Menstruation · mittel; 22.12.26 Menstruation · stark; 21.12.26 Menstruation · stark; 26.11.26 Menstruation · mittel; 25.11.26 Menstruation · mittel; 24.11.26 Menstruation · stark; 23.11.26 Menstruation · stark; 31.10.26 keine Menstruation). The table „Zyklus × Wellness“ is absent, so no column heads and no „Gesamt“ column can be quoted; no text overlaps and no column is cut off in the picture · match · /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-9t7-d1/device/device-web-2.ax.json (screenshot /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-9t7-d1/device/device-web-2.png, scratch only)
+  - web 3. Physio, Akte von C (Marie Seidel, /physio/akte/d416278f-8459-4703-9f2f-6254444e0bc5) → expected „Keine Einträge in den letzten 60 Tagen.“ · saw „Keine Einträge in den letzten 60 Tagen.“, chip „freigegeben“ · match · /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-9t7-d1/device/device-web-3.ax.json (screenshot /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-9t7-d1/device/device-web-3.png, scratch only)
+  - web 4. Physio, Akte von D (Alina Ott, /physio/akte/29862768-7ba6-4fdc-8081-d06fcf21fe9c) → expected keine Zyklus-Karte · saw no card „Zyklus“ in the tree or the picture (header shows no Zyklus chip either) · match · /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-9t7-d1/device/device-web-4.ax.json (screenshot /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-9t7-d1/device/device-web-4.png, scratch only)
+  - web 5. Physio, Akte von E (Romy Bauer, /physio/akte/37d6d1f7-b9a4-4157-8770-1e7fe5b0cb64) → expected Text „keine Angabe“ zur Verhütung plus „Zyklustage sind für dich nicht freigegeben.“ · saw no cycle card at all: the tree and the picture show no „Zyklus – Detaildaten“ heading, no contraception line and no days sentence; only the header chip „Zyklus: Unauffällig“ · mismatch · /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-9t7-d1/device/device-web-5.ax.json (screenshot /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-9t7-d1/device/device-web-5.png, scratch only)
+  - web 6a. Trainer (athletic_trainer, account lokal.at), /admin/akte/45c8a7fa-… (Anna Frei) → expected as step 1 · saw the same card: „Kontrazeptiva: Nein“, chip „freigegeben“, „Zyklustage sind für dich nicht freigegeben.“ · mismatch (same chip as step 1) · /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-9t7-d1/device/device-web-6-a.ax.json (screenshot /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-9t7-d1/device/device-web-6-a.png, scratch only)
+  - web 6b. Trainer, /admin/akte/49792399-… (Charlotte Frei) → expected as step 2 · saw the same 11 day rows and chip „freigegeben“; no „Zyklus × Wellness“ table · match · /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-9t7-d1/device/device-web-6-b.ax.json (screenshot /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-9t7-d1/device/device-web-6-b.png, scratch only)
+  - web 6d. Trainer, /admin/akte/29862768-… (Alina Ott) → expected keine Zyklus-Karte · saw no cycle card · match · /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-9t7-d1/device/device-web-6-d.ax.json (screenshot /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-9t7-d1/device/device-web-6-d.png, scratch only)
+Notes:
+  - Sign-in: physio via device-sign-in.sh (user name typed: testerphysio); signed out with Abmelden, then athletic_trainer via device-sign-in.sh (user name typed: lokal.at). The first physio helper call failed only because the tab did not exist yet (browser_tab_not_found); the tab was created headless in profile ath-9t7-device and the helper then ran. After the trainer sign-in a wait for /admin timed out because the app landed on /hub; the record was opened directly by URL.
+  - Athletes were reached through the squad U21 Frauen, from the "Alle anderen" list and the record links of the squad page (read only). No data was changed.
+  - Dev server: started in the worktree with scripts/stack-env.sh npm run dev -- -p 3113 (Next.js 14.2.35, ready on localhost:3113), stopped at the end.
+  - Not run: the mobile viewport and the other roles' devices are outside this brief. Light/dark not compared.
+  - Not checked: the „nicht lesbar“ state (not reachable from the steps).
+  - Cleanup: tab closed, browser profile ath-9t7-device deleted (id 1ca2ffe2-38ed-47df-b52c-18a191fa25be), dev server stopped. Scratch files kept; no file in the worktree was written.
+Pending lanes: none
+Blocked tool calls: none
+
+## Device check — ath-9t7
+Checking: c1ab078, round 2, lanes web on browser (headless tab in profile ath-9t7-device-2, Orca-Standard-Viewport 1023×917, kein iPad-Querformat 1180×820: das Preset „iPad“ war angeboten, wurde aber nicht gesetzt) on this machine
+Verdict: match
+
+Steps:
+  - web 5. Physio, Akte von E (Romy Bauer, /physio/akte/37d6d1f7-b9a4-4157-8770-1e7fe5b0cb64) → expected Text „keine Angabe“ zur Verhütung, „freigegeben“ in derselben Zeile, darunter „Zyklustage sind für dich nicht freigegeben.“ · saw Überschrift „Zyklus – Detaildaten“, Zeile „Kontrazeptiva: keine Angabe“ mit Chip „freigegeben“ rechts auf derselben Zeile (Bild), darunter „Zyklustage sind für dich nicht freigegeben.“ · match · /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-9t7-d1/device/device-2-web-5.ax.json (screenshot /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-9t7-d1/device/device-2-web-5.png, scratch only; Kopfbild /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-9t7-d1/device/device-2-web-5-karte.png)
+  - web A-recheck. Physio, Akte von A (Anna Frei, /physio/akte/45c8a7fa-f3c1-488a-887f-fd360e7ff73d) → Frage: wo steht „freigegeben“, Kopfzeile der Karte oder Zeile „Kontrazeptiva“? · saw „freigegeben“ rechts auf der Zeile „Kontrazeptiva: Nein“ (Bild); im Baum steht es als eigenes Textelement nach dem Absatz „Kontrazeptiva: Nein“, nicht in der Kopfzeile · Antwort: Zeile „Kontrazeptiva“, nicht die Kopfzeile · not run (keine Erwartung zu prüfen, Befund gemeldet) · /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-9t7-d1/device/device-2-web-A-recheck.ax.json (screenshot /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-9t7-d1/device/device-2-web-A-recheck.png, scratch only)
+  - web 7. Physio, Akte von Alina Krause (/physio/akte/7568b216-cc92-4776-8e00-aa4b78b51369) → Tabelle „Zyklus × Wellness“, Spaltenköpfe und Gesamt-Werte zwischen 1 und 7, nichts abgeschnitten, nichts überlappt · saw Tabelle vorhanden. Spalten: PHASE, GESAMT, SCHLAF, MÜDIGKEIT, MUSKELKATER, STRESS. Spalte GESAMT: Frühe Follikelphasen (n=20) 2.6 · Späte Follikelphasen (n=28) 2.5 · Frühe Lutealphasen (n=17) 4.1 · Mittlere/späte Lutealphasen (n=18) 4.2 · Ø ZYKLUS 3.2. Alle Werte liegen zwischen 1 und 7. Bild: keine abgeschnittene Spalte, keine Überlappung · match · /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-9t7-d1/device/device-2-web-7-alina-krause.ax.json (screenshot /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-9t7-d1/device/device-2-web-7-alina-krause.png, scratch only)
+
+Notes:
+  - Sign-in: physio via scripts/device-sign-in.sh (Konto testerphysio, Benutzername getippt). Die erste Passworteingabe ging durch einen Seitenreload verloren; der Helfer wurde nach dem Reload erneut aufgerufen, dann Anmelden. Kein Passwort getippt.
+  - Route: Squad U21 Frauen → Romy Bauer und Alina Krause über den Link „Wellness und HRV“ bzw. direkt per Akten-Adresse (E und A über die Adressen aus Durchgang 1). Keine Daten geändert.
+  - Konsole auf E: „Failed to fetch RSC payload … Falling back to browser navigation“. Die Seite wurde trotzdem vollständig geladen; für den Befund ohne Bedeutung, für den Eigentümer vermerkt.
+  - Nicht geprüft: Schritt 6 (Trainer-Anmeldung, /admin/akte) und Schritt B/C/D aus Durchgang 1, weil die Aufgabe nur Physio-Schritte 5, A-Nachprüfung und 7 nennt. Kein iPad-Querformat 1180×820 eingestellt (Viewport 1023×917 war der Standard der Tabs; „iPad“-Preset nicht geprüft). Hell-/Dunkelmodus nicht verglichen.
+  - Abweichung von der Form der Bäume: Der Baum von Schritt 7 (device-2-web-7-alina-krause.ax.json) kürzt die Tageszeilen der Zyklus-Detaildaten auf einen Platzhalter; die SVG-Gruppen der Körperkarte stehen in allen Bäumen nur als Anzahl. Die Tabelle „Zyklus × Wellness“ und die Kopfzeilen sind vollständig übernommen.
+  - Cleanup: Dev-Server (Task btqthe3ki, Port 3113) gestoppt. Tab geschlossen. Browser-Profil ath-9t7-device-2 (e28910ed-8e7b-463b-99fa-f38206ed1837) gelöscht. Keine Datei im Worktree geschrieben. Scratch: Bilder und Bäume dieses Durchgangs liegen in .../ath-9t7-d1/device/ (Präfix device-2-); die Kopie des Bilds aus /var/folders/... bleibt als device-2-web-5-karte.png liegen (unnötige Doppelung, nicht gelöscht). Orca-eigene Screenshot-Dateien unter /var/folders/1x/70y7fb993b1byg8mgy8k2b2r0000gn/T/orca-browser-screenshots/ liegen dort und laufen selbst ab.
+Pending lanes: none
+Blocked tool calls: none
