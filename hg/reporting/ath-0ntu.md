@@ -25,6 +25,7 @@ Plan: hg/implementation_plan/ath-0ntu.md — Alte Tabs schreiben nicht mehr in d
 - device 1: Die Anleitung des Leads war falsch (ein Tipp im Belastungsblatt speichert sofort); der Demo-Eintrag wurde zurückgesetzt.
 - device 2, Schritte 6c und 9 (Zusatz des Leads, nicht im Plan): B landet auf A's Trainingstag auf einer 404-Seite. Der Lead wertet das als erfüllt: `notFound()` ist älter als die Aufgabe, B sieht und schreibt nichts → ath-cpz9. Die Planschritte 1–6 passen. Planschritt 7 (Gegenprobe am alten Stand) lief nicht am Gerät, nur als Gegenproben im Testskript.
 - frontend 3 maß im Browser: ohne Fänger 1 POST, und in der Demo-Datenbank stand der Text danach im Konto des Betreuers (vom Lead gelesen und gelöscht); mit Fänger 0 POST.
+- **Nachtrag 30.12.: Der Merge ging über HGs Bedingung hinaus.** Die Sperrschicht „Inzwischen ist ein anderes Konto angemeldet.“ mit „Neu laden“ (91f3e39, aus critical 1) ist sichtbar und stand nicht im Plan. Nach der Bedingung „ändert sich mehr als geplant“ hätte die Aufgabe auf HG warten müssen. Der Lead hat das erst nach dem Merge 2401e29 bemerkt und legt es HG vor.
 
 ### Blocked tool calls
 - critical 1 (Plan): none → Audit-Log gelesen (a6a4989d): keine Ablehnung, kein secret_hits
