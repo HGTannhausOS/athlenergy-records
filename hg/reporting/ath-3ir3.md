@@ -6,9 +6,18 @@ Plan: `../implementation_plan/ath-3ir3.md` · Sprint 2 · Freigabe HG 30.12.2026
 - critical: Plan, Runde 1 · dispatch ctx_a19688099826 · worktree ath-3ir3-zustimmung-rolle → concerns, 5 Befunde, alle in den Plan übernommen
 - storage: Durchgang 1, 0176 · dispatch ctx_31c0613be1a5 · worktree ath-3ir3-zustimmung-rolle → fertig
 - backend: Durchgang 1 · dispatch ctx_6e40b0302e04 · worktree ath-3ir3-backend → fertig, d874baf (Zusammenführung 391b4a2)
-- frontend: Durchgang 1, Port 3128 · dispatch ctx_d86a0f762998 · worktree ath-3ir3-zustimmung-rolle → läuft
+- frontend: Durchgang 1, Port 3128 · dispatch ctx_d86a0f762998 · worktree ath-3ir3-zustimmung-rolle → fertig, a78621c
+- critical: Diff (0176, Regel, Aktionen), Runde 1 · dispatch ctx_d9f8b707ca2b · worktree ath-pz7-7-diff-r1 → concerns, 3 Befunde h, alle in der Aufgabe
+- storage: Durchgang 2 · dispatch ctx_5e43c84de90a · worktree ath-3ir3-backend → fertig
+- critical: Diff Runde 2 · dispatch ctx_c46f58aba966 · worktree ath-pz7-7-diff-r1 → pass (2 h, in der Aufgabe behoben)
+- storage: Durchgang 3 · dispatch ctx_b1776a92cb92 · worktree ath-3ir3-backend → fertig, 29f6e20
+- docs: Durchgang 1 · dispatch ctx_35a9f0b1ecd4 · worktree ath-3ir3-backend → fertig
+- Lead: ganzer angriffe.mjs an 29f6e20: Exit 0, OK – 1420 Proben, 0 FALSCH
+- device: Runde 1, Port 3128 · dispatch ctx_d40c489be427 · worktree ath-3ir3-zustimmung-rolle → match (ohne Gerätegröße; Demo-Zustimmungen danach wiederhergestellt, gleich der Sicherung)
 
 ## Findings routed
+- frontend/critical: Budget prüft `abfragen` nicht (h) → ath-ynx6
+- critical Diff 1: Token-Rolle in den Proben, Lesehilfe der Zählabfrage → storage 2
 - backend: Muster in `test-zugang-gesperrt.mjs:396` trifft die neue Weiche nicht (h) → in der Aufgabe, Durchgang frontend 1
 - storage: Rollenwechsel zu Physio ohne neue Zustimmung (h, Frage an HG) → ath-c07y
 
@@ -312,3 +321,388 @@ Blocked tool calls:
 
 ### Lead: Rechte-Proben am zusammengeführten Stand 5308e08
 `angriffe.mjs`: OK, 1 417 Proben (Abschnitte 17 und 18).
+
+## Critical review — ath-3ir3
+Reviewing: diff at 391b4a2 (ce2b4a6: 0176, Rückweg, Abschnitt 18; d874baf: Regel, Aktionen, Test), depth standard, round 1
+Verdict: concerns (keine Sperre gegen den Fortgang: kein Befund a/b/c; drei h, zwei davon im Diff, einer durch den Diff verursacht)
+
+Findings:
+  - scripts/test-zugang-gesperrt.mjs:396 — Problem: Die Prüfung „Sperre der App vor jeder anderen Weiterleitung (Passwort, Einwilligung, Nickname)“ sucht die Einwilligungs-Weiterleitung noch als `redirect\(p\.role === "physio" \? "\/consent\/physio"`. Seit d874baf steht in `src/lib/auth.ts:87` `redirect(weicheZurZustimmung(p.role))`, die Alternative trifft nichts mehr. Die Prüfung bleibt nur grün, weil `redirect("/change-password")` (Zeile 83) nach der Sperre steht. · Trigger: Jemand setzt die Zeile `if (!p.consent_accepted_at) redirect(weicheZurZustimmung(p.role));` vor `if (kontoGesperrt(...)) redirect("/expired");`. Ein gesperrtes Konto ohne Zustimmung landet auf `/consent` statt `/expired`, und `node scripts/check.mjs zugang` bleibt grün. Mutation nur beschrieben, nicht gelaufen (athlenergy-critical: ich ändere keine Dateien). Rot werden müsste „…: Sperre der App vor jeder anderen Weiterleitung …“, und das wird es nicht, solange `/change-password` danach steht. · Fix: Alternative auf `redirect\(weicheZurZustimmung\(` umstellen. Besser alle drei Weiterleitungen einzeln gegen `sperre` prüfen statt mit `pos` über eine Alternation, die nur den ersten Treffer sieht. Größe S. · Owner: backend · Class: h — Die Kontrolle ist schwächer geworden, ein erreichbarer Fehler entsteht daraus heute nicht (die Reihenfolge in auth.ts stimmt). · In diff: nein (die Datei ist nicht im Diff, der Diff hat die Prüfung entwertet). Das meldete backend schon unter Questions raised. Ich empfehle, es in dieser Aufgabe mitzunehmen (Familie „halb umgestellt“).
+  - scripts/sicherheit/angriffe.mjs:2837 (Abschnitt 18) — Problem: Keine Probe beweist für die Datenbank „Rolle nie aus dem Token“. Jede Probe setzt `request.jwt.claims` auf `{sub, role:"authenticated"}`, ohne `user_metadata`. Gegenprobe M7 (Rolle aus dem Token) wurde deshalb nur rot, weil Physios ohne Rolle im Token scheiterten. Belegt ist damit: Eine Token-Rolle ist nicht *nötig*. Nicht belegt ist: Eine Token-Rolle wird *nicht beachtet*. Eine Regel `… and (p.role = 'physio' or auth.jwt()->'user_metadata'->>'role' = 'physio')` bestünde alle 33 Proben. Echte Tokens tragen `user_metadata.role` (`hub/actions.ts:607`, `admin/players/actions.ts:90`), und jedes Konto kann es selbst ändern. · Trigger: Ein Spieler setzt sich `user_metadata.role = 'physio'` und legt einen Nachweis an, unter einer solchen Mutante. · Fix: eine Probe „Spieler mit `user_metadata.role = physio` im Token legt einen Nachweis an“ → `-|0|0|true|42501 new row violates …`. Dazu das Gegenstück „Physio mit `user_metadata.role = player` im Token: erst Nachweis, dann Zeitpunkt“ → erlaubt. Claims für diese beiden Proben mit `user_metadata`. Größe S. · Owner: storage · Class: h — Die heutige Regel liest nachweislich `profiles` (0176:133–134 gelesen). Nur die Kontrolle schützt sie nicht gegen ein Zurückfallen. · In diff: ja
+  - supabase/migrations/0176_zustimmung_je_rolle.sql:99–105 (Lesehilfe der Zählabfrage, ebenso der Runbook-Text in storage-1.md, Schritt 0176-A) — Problem: Die Lesehilfe nennt die eine Sackgasse nicht, die 0176 schafft. Betroffen ist ein Physio **ohne** Zeitpunkt mit einer Zeile `physio-v2`, deren `role_scope` nicht `'physio'` ist. `ignoreDuplicates` übergeht sie still, der Auslöser wirft PT409, und `OHNE_NACHWEIS_SATZ` schickt an den Administrator. Der hat dafür keinen Weg in der App: Er darf keinen Nachweis für andere anlegen, und es gibt keinen Knopf für den Zeitpunkt. Die Zählabfrage zeigt so eine Zeile zwar (`nachweise | physio | <null> | physio-v2`), sagt aber nicht, ob dieser Physio schon zugestimmt hat (dann harmlos) oder nicht (dann ausgesperrt). · Trigger: Die Zeile entsteht nur, wenn das Konto sie vor 0176 an der App vorbei selbst angelegt hat. Kein Code-Pfad schrieb je `physio-v2` ohne `role_scope = 'physio'` (geprüft: `consent/actions.ts:154–161`, `seed-demo.mjs:906–910`, alter Browser-Code `13555e0:src/app/consent/physio/page.tsx` schreibt `physio-v1`, `role_scope: "physio"`). · Fix: In der Lesehilfe ein Satz: „Zeile `nachweise | physio | ≠physio | physio-v2` → ist dieser Physio ohne Zeitpunkt, kommt er nach 0176 nicht hinein; dann den Zeitpunkt per SQL-Editor setzen oder mich fragen“. Oder eine vierte Zeile in der Zählabfrage: „physio ohne Zustimmung mit Zeile physio-v2 ohne role_scope physio“. Größe S. · Owner: storage (Kommentar), docs (Runbook) · Class: h — Ehrlich erreicht das niemand, und die Lage ist mit SQL lösbar. · In diff: ja
+
+Class closed: n/a
+
+Evidence:
+- **1. Niemand wird ausgesperrt.** Gelesen: `0176:148–155`, `consent/actions.ts`, `change-password/actions.ts:184`, `hub/actions.ts:603–621`, `admin/players/actions.ts:84–105`, `lokal-aufsetzen.mjs:122–136`, `seed-demo.mjs:903–910`.
+  - Alter Physio ohne Nachweis: Der Auslöser verlangt „Zeitpunkt ändert sich und wird nicht null“, ein Passwortwechsel (`must_change_password` allein) geht also durch. Das belegen Proben 1 und 2.
+  - Dienstschlüssel und SQL-Editor: `auth.uid()` ist null, also durch (Proben 3 und 4).
+  - Admin am fremden Profil: `auth.uid() ≠ new.id` (Probe 5).
+  - Zweiter Klick: Probe 8. Die WITH-CHECK-Regel greift auch bei `on conflict do nothing`, für einen Physio passt sie.
+  - Alte Zeile einer anderen Fassung: Jede Fassung mit `role_scope = 'physio'` zählt (Probe 9). Ein Physio, dessen Zustimmung ath-3uw-B geleert hat, hat `physio-v1` mit `role_scope physio`, weil der alte Code immer `role_scope: "physio"` schrieb (13555e0). Der neue Code legt `physio-v2` daneben an. Kein Fall.
+  - Rollenwechsel: Die Rolle `physio` setzen nur `hub/actions.ts:620` und `admin/players/actions.ts:104`, beide beim Anlegen eines neuen Kontos (Zeitpunkt null). Ein Wechsel nach der Zustimmung geht nur über SQL. storages Klasse h für „Dienstweg zum Physio behält alte Zustimmung“ trägt also: In der App ist das unerreichbar.
+  - Einzige Sackgasse: Befund 3.
+- **2. Reihenfolge.** Main steht laut `docs/grosses-update.md:54` auf 13555e0. `git merge-base --is-ancestor 030ede7 13555e0` gibt Exit 1, ath-3uw ist also nicht auf main. Main schreibt im Browser `physio-v1`, `role_scope: "physio"`, als upsert mit DO UPDATE und danach den Zeitpunkt.
+  - Mit 0176: Ein neuer Physio besteht die Einfügeregel und hat danach einen Nachweis, also geht es durch. Spieler auf `/consent` sind nicht betroffen.
+  - Das Scheitern von DO UPDATE an einer vorhandenen Zeile ist älter (ath-3uw) und kommt nicht von 0176.
+  - Code von entwicklung vor d874baf mit 0176: gleiches Bild. Neuer Code ohne 0176: Die App prüft die Rolle, PT409 kommt nie.
+  - Rückweg nach dem neuen Code: Die App prüft weiter.
+  - Abhängigkeit: Die Unterabfrage der Einfügeregel liest das eigene Profil unter RLS. Das erlaubt `profiles_select` schon seit 0001 (`id = auth.uid()`, 0001:168–169, 0007, 0043, 0148), also keine Abhängigkeit von einer Migration, die in der echten Datenbank fehlen könnte.
+- **3. Aktionen.** `consent/actions.ts:104–106` und `:132–135`: Erst kommt `kontoDerSeitePasst`, dann `rolleAbsage`, dann das erste Schreiben.
+  - `rolleAbsage` liest `profiles.select("role")` mit dem Nutzer-Client. `zustimmungsLage` setzt jeden Fehler auf `nicht-lesbar` und PGRST116 oder `data == null` auf `keine-zeile`. Eine unbekannte oder fehlende Rolle oder eine Nicht-Zeichenkette ergibt `rolle-unbekannt`. Jede Absage gibt `{ok:false}` zurück, bevor geschrieben wird.
+  - Test Teil Z prüft je Leseergebnis `geschrieben(x) == []` und eine unveränderte Welt (`test-konto-der-seite.mjs:1144–1148`).
+  - Rolle gegen Token: `:1135–1141`.
+  - Der Kontovergleich kommt weiterhin zuerst. Die KAPUTT-Fälle verlangen `x.log == []` (`:1271–1277`), ein Rollenlesen davor wäre also rot.
+  - Gegenproben ZA1–ZA6 und ZR1–ZR6 gelesen (`:2489–2530`). Jede bricht genau die genannte Zusage.
+- **4. Schleifen.** Die Seitenregel (`zustimmungsseite.ts:108–124`) zielt nur auf die andere Zustimmungsseite (bei gelesener bekannter Rolle) oder auf `/expired` (PT403 mit 403). Sonst kommt ein Satz, nie `/`.
+  - Die andere Seite liest dieselbe Rolle und zeigt die Bedingungen. Eine zweite Weiterleitung gibt es nur, wenn sich die Rolle zwischen zwei Anfragen ändert, und auch die endet.
+  - `/expired` liest kein Profil.
+  - `/change-password` führt nach `/`. Die Weiche dort schickt bei fehlender Zustimmung auf die Seite der Rolle, und eine unbekannte Rolle bekommt auf `/consent` einen Satz.
+  - Die Aktionen führen nur bei Erfolg nach `/`, und dann ist der Zeitpunkt gesetzt.
+  - Ergebnis: Keine Kombination aus Rolle × Zustimmung × Leseergebnis kreist. Der Test „keine Schleife“ (`:1090–1106`) prüft das für jede Rolle und jedes Leseergebnis an der Regel. Die Seiten selbst rufen die Regel erst im frontend-Durchgang, `app/page.tsx:37–38` vergleicht noch selbst (frontend, nicht diese Runde).
+- **5. Rückweg und Zählabfrage.** Der Rückweg stellt `profile_id = auth.uid()` wörtlich wie 0077:30–31 her. Keine Migration zwischen 0077 und 0176 ändert `consent_records_insert` (grep: nur 0077, 0167 als Kommentar, 0176), der Rückweg führt also genau auf den Stand vor 0176. Er prüft sich selbst (Auslöser, Funktion, `with_check`) und darf zweimal laufen. Die Zählabfrage hat keinen Platzhalter, ändert nichts und hat konsistente Typen in der union; zu ihrer Lesehilfe siehe Befund 3.
+- **6. Gegenproben in Abschnitt 18** (`angriffe.mjs:2792–2935`). Verglichen werden der Stand und SQLSTATE mit Meldung genau. Die anon-Probe nimmt bewusst „permission denied for (table …|function \w+)“ und verlangt den Stand `-|0|0`. Das ist eng genug: Eine angelegte Zeile wäre rot.
+  - Ich habe 33 `pruefE` gezählt: 13 erlaubt, 5 Physio abgelehnt, 8 Nicht-Physio, dazu Spieler-Scope, Physio null, Physio für andere, Admin für Physio, anon, Dienstweg, Katalog. Das stimmt mit dem Bericht überein (33, davon 16 rot ohne 0176).
+  - „Physio mit Nachweis eines ANDEREN Kontos“ belegt `c.profile_id = new.id`. „Zeitpunkt unverändert im SET“ belegt den Vergleich alt gegen neu.
+  - Lücke: Befund 2.
+- Gelaufen ist nichts: kein check, keine Mutation, keine Datenbank. Jeder Befund folgt aus dem Lesen, eine grüne Ausführung hätte keinen davon widerlegt. Ich habe nichts im Worktree geschrieben, nur diese Berichtsdatei im Scratch-Ordner.
+
+Not checked: Seiten `/consent` und `/consent/physio` sowie `app/page.tsx` (frontend-Durchgang). Gesperrte Konten an der Schnittstelle (0168, Vorabprüfung von PostgREST; die psql-Proben sehen sie nicht). HTTP-Status 409 und die Weitergabe von `PT409` als `error.code` (nicht gemessen, PostgREST-Regel). Ladezeit (eine zusätzliche Runde je Aktion, `zaehle.mjs` nicht gelaufen; die Seiten folgen). Alle übrigen Abschnitte von `angriffe.mjs`. Die Messwerte in den Berichten (Laufzeiten, 2649 Prüfungen) nicht nachgerechnet. Die Zeilen 1–2790 von `angriffe.mjs` absichtlich nicht gelesen (Verbindungszeile).
+
+Blocked tool calls:
+- `git tag --sort=-creatordate --list "v*"` → Hook `git_lead_only.py` (team-Plugin; `tag` gilt als Schreibverb) → nicht wiederholt. Den Stand von main habe ich aus `docs/grosses-update.md:54` genommen (13555e0) und mit `git merge-base --is-ancestor` und `git show 13555e0:<Pfad>` gelesen. Beides ist read-only und nennt keinen Branch.
+
+## Frontend report — ath-3ir3 (Durchgang 1)
+
+Did:
+- `src/app/consent/page.tsx`, `src/app/consent/physio/page.tsx`: Nach `getClaims` (nur die Kennung) liest jede Seite `profiles.select("role").eq("id", sub).single()` mit dem Nutzer-Client und fragt `zustimmungsseiteEntscheiden({ seite, antwort })` aus `lib/auth/zustimmungsseite`.
+  - `weiter` und `gesperrt` führen auf `redirect(ziel)`. Das ist immer die andere Zustimmungsseite oder `/expired`, nie `/`.
+  - `satz` zeigt den Zustand `ZustimmungSatz`.
+  - `zeigen` zeigt die Bedingungen. Kein Wort davon geändert.
+  - Beide Kopfkommentare „Kein Lesen von profiles“ sind ersetzt: Sie sagen jetzt, dass die Rolle gelesen wird, wohin geleitet wird, und dass die Rolle nie aus dem Token kommt.
+- Neu `src/app/consent/ZustimmungSatz.tsx` (Server-Komponente, von beiden Seiten gerufen):
+  - Überschrift „Zustimmung gerade nicht möglich“, darunter der Satz aus `lib/` (`role="alert"`), darunter „Abmelden“ über `SignOutForm`.
+  - Keine Bedingungen, kein Haken, kein Zustimmen-Knopf, keine Weiterleitung.
+  - Überschrift und „Abmelden“ sind neuer Text von mir; er steht nicht in den Bedingungen.
+- `src/app/page.tsx`: Zeile 38 ist jetzt `redirect(weicheZurZustimmung(profile.role))`, dazu die Importzeile.
+- `scripts/test-zugang-gesperrt.mjs:396`: Das Muster `redirect\(p\.role === "physio" \? "\/consent\/physio"` ist durch `redirect\(weicheZurZustimmung\(` ersetzt.
+- `scripts/ladezeit/budget.json`: mit `node scripts/test-ladezeit.mjs --budget` neu geschrieben (siehe Evidence).
+
+Why:
+- Die Seiten rufen die eine Regel aus `lib/`, vergleichen selbst keine Rolle (Hinweis des Backends an critical, damit erfüllt). Die Rolle kommt nur aus `profiles.role`.
+- Ohne gelesene Rolle gibt es keine Weiterleitung, nur den Satz. So pendelt ein dauerhafter Lesefehler nicht zwischen den Seiten.
+- Der Satz-Zustand hat eine einzige Handlung (Abmelden), neutral. Ein Wiederholen-Knopf fehlt bewusst: Der Satz sagt „Seite neu laden“, und die Aufgabe nennt nur das Abmelden.
+
+Evidence:
+- `node scripts/check.mjs zugang`: GRUEN – tsc und 5 Testskripte (93.2 s).
+- Muster in `test-zugang-gesperrt.mjs` rot gemacht: Ich habe kurz in `src/lib/auth.ts` die Zeile `if (!p.consent_accepted_at) redirect(weicheZurZustimmung(p.role));` vor die Sperre gesetzt und `node scripts/test-zugang-gesperrt.mjs` gelaufen.
+  - Ergebnis: „FAIL src/lib/auth.ts: Sperre der App vor jeder anderen Weiterleitung (Passwort, Einwilligung, Nickname): false != true“, 1/191 fehlgeschlagen, Exit 1.
+  - Die Zeile ist wieder entfernt; `git status` zeigt `auth.ts` unverändert.
+  - Das alte Muster hätte diese Mutante nicht gesehen (es traf nichts mehr, der erste Treffer war `change-password` hinter der Sperre). Das ist Schluss aus dem Muster, ich habe es nicht mit dem alten Muster gelaufen.
+- `node scripts/check.mjs ladezeit`:
+  - Zuerst ROT: `/consent: runden 1, Budget 0` und `/consent/physio: runden 1, Budget 0`.
+  - Gemessen mit demselben Zähler (`analysiereSeite`) auf HEAD (`git archive`) und Arbeitsbaum:
+
+    | Seite | Runden | Abfragen | ohne Riegel |
+    |---|---|---|---|
+    | `/consent` vorher | 0 | 0 | 0 |
+    | `/consent` nachher | 1 | 1 | 0 |
+    | `/consent/physio` vorher | 0 | 0 | 0 |
+    | `/consent/physio` nachher | 1 | 1 | 0 |
+
+  - Nach `--budget`: GRUEN – tsc und 1 Testskripte (8.6 s).
+- **Budget-Abweichung, bitte ansehen.** `--budget` schreibt die ganze Datei neu und hat außer meinen zwei Seiten vier Zeilen und die Summe gezogen. Die Abfragezahl prüft die Ratsche nicht, sie war schon vor mir verrutscht:
+  - `/admin/plans/[planId]` Abfragen 25 → 26
+  - `/change-password` Abfragen 5 → 0
+  - `/einwilligung/[token]` Abfragen 11 → 12
+  - eine weitere Seite (Zeile um 325) Abfragen 3 → 0
+  - `summe` 274/756/321 → 273/748/313
+  - Wer nur meine zwei Seiten will, nimmt diese Zeilen aus dem Diff. Meine Einträge sind `/consent` und `/consent/physio` mit Runden 1, Abfragen 1.
+  - Die alten Budgetwerte `/consent` Abfragen 1 und `/consent/physio` Abfragen 2 passten schon vor mir nicht zum Zähler (er maß 0).
+- `node scripts/check.mjs design`: GRUEN – tsc und 2 Testskripte (10.9 s).
+- `npx tsc --noEmit`: Exit 0, keine Ausgabe.
+- `scripts/stack-env.sh npx next build` (Dev-Server vorher gestoppt, Port 3128 frei): Exit 0. First Load JS `/consent` 93.3 kB, `/consent/physio` 93.4 kB (Seite 948 B und 1.05 kB). Einen Vorher-Wert habe ich nicht gemessen, es kam nur Servercode dazu.
+- Eigener Blick, Dev-Server Port 3128, Anmeldung nur über `scripts/ui/sitzung.mjs`, nichts gedrückt, nichts geändert, kein Konto ausgegeben:
+  - Athlet (iPhone 393 px) öffnet `/consent/physio`: 307 → `/consent`, 200. Danach die allgemeinen Bedingungen, 1 Haken, Knöpfe „Zustimmen & fortfahren“ und „Ablehnen & abmelden“.
+  - Physio (iPad quer 1180 px) öffnet `/consent`: 307 → `/consent/physio`, 200. Danach die Physio-Bedingungen, 2 Haken, dieselben zwei Knöpfe.
+  - Die eigene Seite je Rolle (`/consent` als Athlet, `/consent/physio` als Physio): je ein 200, keine Weiterleitung.
+  - Beide Demo-Konten haben schon eine Zustimmung (Start `/training` bzw. `/physio`). Die Seiten zeigen trotzdem die Bedingungen, weil sie das nicht prüfen. Der erste Zustimmungsweg bleibt für device.
+  - Lesefehler erzwungen: `select("role")` kurz auf eine nicht vorhandene Spalte in beiden Seiten gestellt. Danach bei 393 px und 1180 px je ein Bild: Überschrift, der Satz „Dein Profil konnte nicht gelesen werden. Bitte lade die Seite neu.“, „Abmelden“, 0 Haken, 1 Knopf, 200, keine Weiterleitung. Der Text bricht bei 393 px sauber um, nichts läuft über. Beide Stellen sind zurückgenommen (`grep` findet im Code keinen Rest).
+  - Bilder: `/private/tmp/claude-501/s/321729662279/scratchpad/bilder/satz-athlet-393.png` und `…/satz-athlet-1180.png`. Die Bilder der beiden Weiterleitungsfälle liegen im selben Ordner (`athlet-auf-physio-393.png`, `physio-auf-allgemein-1180.png`).
+  - Gesehen habe ich nur den Satz „Profil nicht lesbar“. Die Sätze „kein Profil“ und „Rolle unbekannt“ nutzen denselben Zustand mit anderem Text. Die Bedingung dafür prüft Teil Z des Backends.
+- Nicht gelaufen: `next lint`, kein Test des Satz-Zustands bei `PT403` im Browser (nur `lib/`-Test des Backends), kein Dunkel-Modus-Bild. Die Bilder sind im hellen Bild entstanden.
+
+Questions raised: none
+
+Blockers: none
+
+Blocked tool calls: none
+
+Offen für den Lead:
+- Eine Datei, die ich nicht besitze, habe ich kurz verändert und zurückgenommen: `src/lib/auth.ts` (Mutante für den Beweis). `git status` zeigt sie unverändert.
+- Aufräumen: Im Scratchpad liegen `head.tar`, `head/`, `messe.mjs`, `blick.mjs`, `bilder/` unter `/private/tmp/claude-501/s/321729662279/scratchpad/`. Nichts davon im Repo. `.next` ist durch den Build neu.
+- Beads-Vorschlag, ohne Bead anzulegen: Die Ratsche in `test-ladezeit.mjs` prüft nur `runden` und `ohneRiegel`, nicht `abfragen`. Dadurch war das Budget für `abfragen` schon vor diesem Durchgang an vier Seiten falsch. Klasse h, Größe S.
+
+## Storage report — ath-3ir3 (Durchgang 2: critical diff-1, Befunde 2 und 3)
+
+Did:
+- `scripts/sicherheit/angriffe.mjs`, Abschnitt 18:
+  - `schritt()` nimmt statt einer Konto-ID auch `[id, rolleImToken]` und setzt dann `user_metadata: { role }` in `request.jwt.claims`; ohne Paar bleibt alles wie vorher.
+  - zwei neue Proben vor dem Katalog, Block „Rolle nie aus dem Token (critical diff-1, Befund 2)“:
+    - „Spieler mit physio im Token (user_metadata.role) legt einen Nachweis an“ → soll `-|0|0|true|42501 new row violates row-level security policy for table "consent_records"`.
+    - „Physio mit player im Token (user_metadata.role): erst Nachweis, dann Zeitpunkt“ → soll `2026-12-30|1|1|true|` (beide Schritte mit diesem Token).
+  - Abschnitt 18 hat jetzt 35 Proben (vorher 33).
+- `supabase/migrations/0176_zustimmung_je_rolle.sql`, **nur Kommentar** (git diff -U0: nur `+--`-Zeilen):
+  - Zählabfrage um eine vierte Teilabfrage ergänzt: `physio ohne Zustimmung, Sackgasse physio-v2` (Physio, Zeitpunkt null, kein Nachweis, aber eine Zeile `physio-v2` mit `role_scope is distinct from 'physio'`).
+  - Lesehilfe: Absatz „DIE EINE SACKGASSE“ mit Ursache, Herkunft, zwei Auswegen per SQL-Editor (nach Rücksprache) und dem harmlosen Fall mit Zeitpunkt.
+  - Nicht neu eingespielt (Auftrag). Lokal steht die Fassung mit den alten Kommentaren, SQL gleich.
+
+Why:
+- Befund 2: Bisher trug keine Probe `user_metadata`. Belegt war nur, dass eine Token-Rolle nicht nötig ist, nicht, dass sie nicht beachtet wird. Die Mutante m9 (Rolle aus `profiles` ODER aus dem Token) blieb am alten Abschnitt grün (gemessen, unten). Die erste Probe fängt sie. Die zweite fängt die Gegenrichtung (Rolle NUR aus dem Token, m7). Eine ODER-Mutante kann sie nicht rot machen: ODER erweitert nur, und der Physio steht in `profiles`. Das steht so in der Erwartung, vor der Messung.
+- Befund 3: Die alte Zählabfrage zeigte die Zeile `nachweise | physio | <null> | physio-v2`, aber nicht, ob deren Physio ausgesperrt wird. Die neue Teilabfrage zählt genau die Konten, die nach 0176 nicht hineinkommen. Gelöscht oder gesetzt wird nichts; die Auswege sind HGs Entscheidung (Art. 9: „Zeile löschen“ lässt den Physio selbst zustimmen, „Zeitpunkt setzen“ lässt ihn ohne Nachweis drin).
+
+Interface:
+- Unverändert gegenüber Durchgang 1: keine Tabelle, Spalte, Regel oder Funktion geändert. 0176 ist im Verhalten gleich, nur Kommentare.
+- Für den Docs-Durchgang: Schritt 0176-A in `docs/grosses-update.md` ersetzen (einfügefertig unten).
+
+Evidence:
+Erwartungen und Mutanten standen vor der Messung fest: `erwartung-2.md`. Läufe nacheinander, lokaler Stack, nichts eingespielt, alles zurückgerollt.
+- **Lücke gemessen, vor den neuen Proben** (`nur18.mjs` = Kopf + Abschnitt 18 wörtlich aus `angriffe.mjs`):
+  - ohne Mutante: Exit 0, `OK – 33 Proben`
+  - m9-rolle-auch-aus-token: Exit 0, `OK – 33 Proben` (0 rot: die Lücke aus Befund 2)
+  - m7-rolle-aus-token: Exit 1, 3 rot (erst Nachweis dann Zeitpunkt; zweiter Klick; Dienstweg zum Physio)
+- **Nach den neuen Proben:**
+  - ohne Mutante: Exit 0, `OK – 35 Proben`
+  - m9: Exit 1, `1 von 35`, genau „Spieler mit physio im Token …“ (Stand `-|1|1|true|` statt `-|0|0|true|42501 …`). Das belegt nebenbei, dass der Token-Wert bei `auth.jwt()` ankommt.
+  - m7: Exit 1, `5 von 35` = die 3 von vorher + „Spieler mit physio im Token …“ (`-|1|1|true|`) + „Physio mit player im Token …“ (`-|0|0|true|42501 …,PT409 consent_ohne_nachweis` statt `2026-12-30|1|1|true|`).
+  - Alles wie erwartet.
+- **Ganzer `angriffe.mjs`** (`scripts/stack-env.sh node scripts/sicherheit/angriffe.mjs`, Hintergrund, ohne Zeitgrenze, mit Abschnitt 17 von ath-pz7.12): Exit 0, `OK – 1419 Proben`, 0 `!!! FALSCH`; Abschnitt 18 sind die Zeilen 1387–1421 der Ausgabe = 35 Proben, alle „geht“, die zwei neuen eingeschlossen. Ausgabe: `lauf-voll-2.txt` (grep auf Passwort/URL/Key: kein Zugangswert). Die Gesamtzahl gegen Durchgang 1 (1332, ohne Abschnitt 17) habe ich nicht aufgeschlüsselt.
+- **Zählabfrage 0176-A** (`zaehl-0176-v2.sql`; `vergleich.mjs` belegt: wörtlich gleich dem Kommentar in 0176; gegen die alte Fassung meldet es VERSCHIEDEN, Exit 1):
+  - lokal, Demo-Daten: `nachweise | physio | physio | physio-v2 | 1`; `physio mit Zustimmung ohne Nachweis | 1`; `physio ohne Zustimmung | 0`; `physio ohne Zustimmung, Sackgasse physio-v2 | physio-v2 | 0`.
+  - mit vier Probekonten (`sackgasse.sql`, zurückgerollt): S1 ohne Zeitpunkt + `physio-v2/null`; S2 wie S1, dazu `physio-v1/physio`; S3 mit Zeitpunkt + `physio-v2/null`; S4 ohne Zeitpunkt + `physio-v2/player`. Erwartet Sackgasse 2, gemessen **2** (S1, S4); `physio ohne Zustimmung` 3; `physio mit Zustimmung ohne Nachweis` 2 (Demo + S3).
+  - S1 wie die App (als authenticated: Nachweis `physio-v2`/`physio` mit `on conflict do nothing`, dann Zeitpunkt): Nachweis ohne Fehler, Zeitpunkt `PT409 consent_ohne_nachweis`; danach Zeitpunkt `-`, Zeilen nur `physio-v2/null`. Das ist die Sackgasse, gemessen.
+- `node scripts/check.mjs migrations`: Typen ok, test-migrations **1 von 546 rot**, nur „Fahrplan: jede Migration auf main oder mit Schritt — 0176 … steht weder in der Marke ‚auf main‘ noch in der Übersicht“ (bis der Docs-Durchgang die Zeilen einträgt, wie im Auftrag erwartet).
+- `node --check scripts/sicherheit/angriffe.mjs`: ok.
+- Nicht gelaufen: voller `node scripts/check.mjs`, `next build` (nicht beauftragt). Achse nicht abgedeckt: ein Auslöser, der die Rolle AUCH aus dem Token nimmt, würde einen Spieler mit `physio` im Token beim eigenen Zeitpunkt aussperren (Aussperren, keine Lücke); keine Probe dafür, der Auftrag nannte zwei Proben. Vorschlag: h-Befund, falls gewünscht.
+
+Runbook, einfügefertig — ersetzt Schritt 0176-A in Abschnitt „0176“ von `docs/grosses-update.md` (der Rest aus storage-1.md gilt unverändert):
+````
+### Schritt 0176-A – Zählabfrage vor dem Einspielen (HG, ändert nichts)
+
+<!-- abfrage: 0176-a -->
+```sql
+select 'nachweise' as was, p.role::text as rolle, c.role_scope, c.version, count(*) as anzahl
+from public.consent_records c join public.profiles p on p.id = c.profile_id
+group by p.role::text, c.role_scope, c.version
+union all
+select 'physio mit Zustimmung ohne Nachweis', 'physio', null, null, count(*)
+from public.profiles p
+where p.role::text = 'physio' and p.consent_accepted_at is not null
+  and not exists (select 1 from public.consent_records c
+                  where c.profile_id = p.id and c.role_scope = 'physio')
+union all
+select 'physio ohne Zustimmung', 'physio', null, null, count(*)
+from public.profiles p
+where p.role::text = 'physio' and p.consent_accepted_at is null
+union all
+select 'physio ohne Zustimmung, Sackgasse physio-v2', 'physio', null, 'physio-v2', count(*)
+from public.profiles p
+where p.role::text = 'physio' and p.consent_accepted_at is null
+  and not exists (select 1 from public.consent_records c
+                  where c.profile_id = p.id and c.role_scope = 'physio')
+  and exists (select 1 from public.consent_records c
+              where c.profile_id = p.id and c.version = 'physio-v2'
+                and c.role_scope is distinct from 'physio')
+order by 1, 2, 3, 4;
+```
+
+- [ ] Ergebnis an mich. Zeilen `nachweise` mit `rolle` nicht physio und
+      `role_scope` physio sind Nachweise von Konten, die heute keine Physios
+      sind; sie bleiben. `physio mit Zustimmung ohne Nachweis` sind Konten,
+      die 0176 bewusst drin lässt. Setzt so ein Konto seinen Zeitpunkt neu,
+      braucht es vorher einen Nachweis (die App schreibt ihn auf
+      `/consent/physio` zuerst).
+- [ ] **`physio ohne Zustimmung, Sackgasse physio-v2` muss 0 sein.** Diese
+      Konten (Physio ohne Zeitpunkt, ohne Nachweis, mit einer Zeile
+      `physio-v2`, deren `role_scope` nicht `physio` ist) kommen nach 0176
+      nicht hinein: Die App überspringt die vorhandene Zeile still, der
+      Zeitpunkt scheitert an `PT409`, und der Administrator hat in der App
+      keinen Weg dafür. Entstanden kann so eine Zeile nur an der App vorbei
+      sein. Ist die Zahl nicht 0: **vor dem Einspielen** an mich; lösbar per
+      SQL-Editor, entweder die Zeile löschen (sie ist kein Nachweis; der
+      Physio stimmt danach in der App selbst zu) oder den Zeitpunkt setzen
+      (dann drin ohne Nachweis, wie der Altbestand). Ein Physio **mit**
+      Zeitpunkt und so einer Zeile ist harmlos, steckt aber fest, sobald sein
+      Zeitpunkt geleert wird.
+- Lokal (30.12.2026, vor und nach 0176 gleich): nachweise | physio | physio
+  | physio-v2 | 1; physio mit Zustimmung ohne Nachweis 1; physio ohne
+  Zustimmung 0; physio ohne Zustimmung, Sackgasse physio-v2 0.
+````
+
+Questions raised: none
+
+Blockers: none
+
+Blocked tool calls:
+- `Edit` auf `scripts/sicherheit/angriffe.mjs` (Änderung an `schritt()`) → der secret-guard meldete danach: die Ausgabe hielt einen Zugangswert (Verbindungs-URL mit Passwort, die lokale Stack-Verbindung) → nicht wiederholt. Den zweiten Eingriff (die zwei Proben) habe ich mit `einfuegen.mjs` gemacht: liest die Datei, setzt den Block vor einen Anker, der genau einmal vorkommen muss, und gibt nur „eingefuegt“ aus. Danach `node --check` und `grep -A12` auf den neuen Block (ohne die Verbindungszeile).
+
+Übrig und Dateien:
+- Geändert im Worktree: `scripts/sicherheit/angriffe.mjs`, `supabase/migrations/0176_zustimmung_je_rolle.sql`. Nichts sonst.
+- Im Scratch (`/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-3ir3-backend/storage/`): `erwartung-2.md`, `m9-rolle-auch-aus-token.sql`, `m7-rolle-aus-token.sql` (Kopie aus Durchgang 1), `nur18.mjs` (Kopie von `nur17.mjs`), `einfuegen.mjs`, `zaehl-0176-v2.sql`, `sackgasse.sql`, `vergleich.mjs`, `sql.mjs` (Kopie; liest die Verbindung aus der Quelle), `lauf-voll-2.txt`. Kein Zugangswert darin.
+- Lokale Datenbank: nichts eingespielt, alle Proben zurückgerollt.
+- Nichts läuft mehr.
+
+## Critical review — ath-3ir3
+Reviewing: diff 391b4a2..f62776e (a78621c Seiten, 655c2b1 Befunde 2 und 3), depth standard, round 2
+Verdict: pass. Kein Befund a, b oder c. Eine Achse von Befund 2 bleibt offen (h), eine von Befund 1 (h). Dazu ein Fehler im frontend-Bericht.
+
+Findings:
+  - scripts/sicherheit/angriffe.mjs:2928–2935 (Abschnitt 18) — Problem: Die zwei neuen Proben decken „Rolle nie aus dem Token“ für die Einfügeregel ab, für den Auslöser an `profiles` aber nicht. Ein Auslöser mit `coalesce(auth.jwt()->'user_metadata'->>'role', new.role::text) = 'physio'` (Token vor Profil) besteht alle 35 Proben. Die Physio-Proben ohne Token-Rolle fallen auf `new.role` zurück. Die Probe „Physio mit player im Token“ legt zuerst den Nachweis an, und dann ist der Auslöser gleichgültig. Das habe ich aus dem Lesen abgeleitet (0176:172–177, angriffe.mjs:2894–2903 und 2928–2935), nicht gemessen. · Trigger: Ein Physio ohne Nachweis setzt `user_metadata.role = 'player'` und dann seinen Zeitpunkt. Unter dieser Mutante ist er drin, und die Proben bleiben grün. Die heutige Regel liest `new.role` und ist davon nicht betroffen. · Fix: eine Probe „Physio mit player im Token ohne Nachweis setzt seinen Zeitpunkt“: `lauf17(NEU, [[[NEU, "player"], setze(NEU, \`'${JETZT}'\`)]])` → `-|0|0|true|${PT409}`. Gegenprobe ist eine Kopie von 0176 mit dem coalesce im Auslöser. Größe S. · Owner: storage · Class: h — Die heutige Regel ist richtig, nur die Kontrolle schützt sie nicht gegen diese eine Rückfallform. Den Lückenvorschlag aus Runde 1 hatte ich selbst nur für die Einfügeregel formuliert. · In diff: ja
+  - scripts/test-zugang-gesperrt.mjs:396 — Problem: Der Fix trifft und hat Zähne (frontend-Mutante: genau „Sperre der App vor jeder anderen Weiterleitung …“ wurde rot). Die Form bleibt aber dieselbe. `pos` über eine Alternation prüft „Sperre vor der frühesten Weiterleitung“. Das ist gleichwertig zu „vor allen“, solange jede Alternative trifft. Trifft eine nicht mehr, wie in Runde 1, bleibt das still. · Trigger: Eine spätere Umbenennung in `lib/auth.ts` (z. B. `weicheZurZustimmung` → anderer Name) lässt die Alternative ins Leere laufen, und die Prüfung bleibt grün. · Fix: zusätzlich je Alternative `check(…, pos(f, /…/) >= 0, true)`, oder alle drei einzeln gegen `sperre` prüfen. Größe S. · Owner: backend · Class: h — Die Kontrolle ist heute richtig, die Schwäche betrifft nur einen künftigen Umbau. · In diff: ja
+
+Class closed:
+- Befund 1 (Kontrolle Reihenfolge in `requireUserMitMannschaft`): Der Defekt ist geschlossen. Offen ist die Achse „jede Alternative muss treffen“ (h, oben).
+- Befund 2 (Proben „Rolle nie aus dem Token“): Für die Einfügeregel geschlossen, sowohl für ODER als auch für NUR-Token (storage hat m9 und m7 gemessen). Offen ist die Achse „Auslöser, Token vor Profil“ (h, oben).
+- Befund 3 (Sackgasse in der Lesehilfe): Im Kommentar von 0176 geschlossen. Der Runbook-Schritt 0176-A in `docs/grosses-update.md` fehlt noch (docs-Durchgang). Bis dahin ist `test-migrations` rot, laut storage-2 genau mit „Fahrplan: … 0176“.
+
+Evidence:
+- **1. Seiten und Weiche rufen die eine Regel.**
+  - `src/app/consent/page.tsx:30–33` und `src/app/consent/physio/page.tsx:44–47` lesen `profiles.select("role").eq("id", sub).single()` und reichen `antwort` ganz weiter, mit error, status und data. `eigenesProfil` braucht davon `status` für PT403 (zugangGesperrt.ts:60–63, 92–95). `zustimmungsseiteEntscheiden` entscheidet. Die Seiten vergleichen selbst keine Rolle: `grep` nach `role`/`.role` in `src/app/consent/*.tsx` findet nur Kommentare und `role="alert"`.
+  - `src/app/page.tsx:38` ruft `weicheZurZustimmung(profile.role)`. `grep '"/consent'` in `src/` findet die Ziele nur noch in `lib/auth/zustimmungsseite.ts` und in den Seitennamen der Aufrufe.
+  - Die Middleware erwähnt `consent` nicht.
+  - Kein Weg nach `/`: Die Seiten leiten nur auf `/login` (ohne Sitzung), auf `entscheid.ziel` (die andere Zustimmungsseite, zustimmungsseite.ts:114) oder auf `/expired` (:116). Die Token-Rolle wird nicht gelesen, aus `getClaims` kommt nur `sub`.
+- **2. Bedingungen und Fehlerzustand.**
+  - `git diff 391b4a2 HEAD` ändert an beiden Seiten nur Importe, Kopfkommentar und die ersten Zeilen der Funktion. `ConsentFormular.tsx` und `PhysioFormular.tsx` stehen nicht im Diff, also hat sich kein Wort der Bedingungen geändert.
+  - `ZustimmungSatz.tsx` enthält Überschrift, Satz und `SignOutForm`, kein Formular und keine Aktion. Wer die Aktion direkt aufruft, scheitert in `rolleAbsage` vor dem ersten Schreiben (Runde 1, Teil Z).
+- **3. Befunde.**
+  - Befund 1: `node scripts/check.mjs zugang` GRUEN, tsc und 5 Testskripte. Die rote Mutante hat frontend gemessen, nicht ich. Ich habe die Semantik von `pos` an Zeile 396/400 gelesen.
+  - Befund 2: `schritt()` an angriffe.mjs:2836–2845 gelesen. Mit Paar setzt es `user_metadata.role`, `wer` wird auf die Kennung zurückgesetzt, bevor `claims` und `rolle` gebildet werden. Ohne Paar ändert sich nichts. Die Erwartungen der zwei Proben passen zum Format von `lauf17` (:2850–2854). Die Messungen m9 und m7 stammen von storage (storage-2), nicht von mir.
+  - Befund 3: Die Teilabfrage (0176:97–105) zählt Physios ohne Zeitpunkt, ohne Nachweis und mit `physio-v2`, deren `role_scope` nicht physio ist. Das passt zu `on conflict (profile_id, version) do nothing` (angriffe.mjs:2863) und zu `PHYSIO_FASSUNG = "physio-v2"` (actions.ts:66). Laut `git diff -U0` gibt es nur Kommentarzeilen.
+- **4. `budget.json`.**
+  - `node scripts/check.mjs ladezeit` ist GRUEN. Die Ratsche vergleicht nur `runden` und `ohneRiegel`, und zwar auf Gleichheit (test-ladezeit.mjs:258).
+  - Für `abfragen` habe ich selbst verglichen: Mein Skript `/private/tmp/claude-501/s/720695940453/scratchpad/vergleiche-budget.mjs` ruft `analysiereSeite` aus `zaehle.mjs` für jede `page.tsx` und vergleicht alle drei Zahlen. Gegen den Stand im Diff: 89 Seiten, 89 im Budget, **0 Abweichungen**, Exit 0.
+  - Zähne: Gegen das Budget von 391b4a2 meldet es 7 Abweichungen, Exit 1. Das sind genau die 7 Seitenänderungen des Diffs.
+  - `summe` 273/748/313 ist die Summe der Seiten (mit Node nachgerechnet). Die alte `summe` 274/756/321 passte nicht zu ihren Seiten (271/755/313).
+  - `/change-password` und `/nickname` mit 0 Abfragen stimmen: Beide Seiten rufen nur `getClaims`.
+- **Fehler im frontend-Bericht** (frontend-1.md:41): Dort steht „`/admin/plans/[planId]` Abfragen 25 → 26“. Geändert hat sich aber `/admin/blocks/[blockId]` (25 → 26). `/admin/plans/[planId]` steht unverändert bei 28 (Zähler 8/28/12). Das betrifft nur den Bericht, nicht den Code.
+- Repo unberührt: `git status --short --untracked-files=all` gibt nichts aus. Meine Dateien liegen nur im Scratchpad (`vergleiche-budget.mjs`, `budget-alt.json`).
+
+Not checked:
+- Die Seiten im Browser: Weiterleitung, Satz-Zustand, PT403 → `/expired`. Das bleibt für device, Schritte 1 bis 3 des Plans.
+- Die Proben habe ich nicht laufen lassen (keine Datenbank). Die Lücke im Auslöser ist abgeleitet, nicht gemessen.
+- Den Gleichlaut von Runbook-Text und 0176-Kommentar habe ich nicht verglichen, den Runbook-Schritt gibt es im Repo noch nicht.
+- Ausdrücklich nicht gelaufen: voller `check.mjs`, `next build`, `next lint`.
+- `angriffe.mjs` vor Zeile 2826 habe ich nicht gelesen (Verbindungszeile).
+
+Blocked tool calls:
+- Ein `git show <rev>:<datei> --output=<scratch>` hat den Inhalt ausgegeben und eine leere Datei hinterlassen. Das war keine Sperre, nur eine falsche Option. Ich habe die Datei danach mit Node aus `git show` geschrieben.
+- Gesperrt wurde nichts.
+
+## Storage report — ath-3ir3 (Durchgang 3: critical diff-2, zwei Kontrollen)
+
+Did:
+- `scripts/sicherheit/angriffe.mjs`, Abschnitt 18: neue Probe nach den zwei Token-Proben
+  „Physio mit player im Token (user_metadata.role) ohne Nachweis setzt seinen Zeitpunkt“
+  → soll `-|0|0|true|PT409 consent_ohne_nachweis`. Eingefügt mit `einfuegen-3.mjs` (Anker genau einmal, gibt nur „eingefuegt“ aus). +6 Zeilen, Abschnitt 18 hat jetzt 36 Proben (vorher 35).
+- `scripts/test-zugang-gesperrt.mjs` Abschnitt 3b (Zeilen 396–411): die Alternation `weiter` ist durch eine Liste `WEITER` ersetzt (Passwort, Einwilligung, Nickname). Je Weiterleitung zwei Prüfungen: „Weiterleitung <was> in requireUserMitMannschaft gefunden“ und „Sperre der App vor der Weiterleitung <was>“. Die alte Sammelprüfung „Sperre der App vor jeder anderen Weiterleitung …“ entfällt. Sie ist in den drei neuen enthalten. 196 Prüfungen statt 191.
+- Kein Verhalten geändert, keine Migration, nichts eingespielt.
+
+Why:
+- Befund 1: Ohne Token-Rolle fällt ein Auslöser mit `coalesce(Token, new.role)` auf das Profil zurück. Die vorhandene Probe mit player im Token legt zuerst den Nachweis an. Nur ein Physio mit player im Token **ohne** Nachweis trennt die beiden Fassungen.
+- Befund 2: `pos` über eine Alternation findet nur die früheste Weiterleitung. Läuft eine Alternative ins Leere, bleibt das still.
+
+Interface: unverändert. Keine Tabelle, Spalte, Regel oder Funktion geändert.
+
+Evidence (Erwartungen standen vor der Messung fest: `erwartung-3.md`; lokaler Stack, alles zurückgerollt):
+- Mutante `m10-ausloeser-token-vor-profil.sql`: Funktion `zustimmung_physio_nachweis()` wörtlich wie 0176, nur `new.role::text = 'physio'` → `coalesce(auth.jwt() -> 'user_metadata' ->> 'role', new.role::text) = 'physio'`.
+- **Vor** der neuen Probe (`nur18.mjs --ohne m10…`): ohne Mutante Exit 0, `OK – 35 Proben`. m10: Exit 0, `OK – 35 Proben`. Damit ist die Lücke aus diff-2 gemessen (critical hatte sie nur abgeleitet).
+- **Nach** der neuen Probe: ohne Mutante Exit 0, `OK – 36 Proben`. m10: Exit 1, `1 von 36`, genau `!!! FALSCH Physio mit player im Token (user_metadata.role) ohne Nachweis setzt seinen Zeitpunkt (Stand 2026-12-30|0|0|true| statt -|0|0|true|PT409 consent_ohne_nachweis)`. Wie erwartet.
+- Danach noch einmal ohne Mutante: `OK – 36 Proben`. m10 ist also zurückgerollt, sonst wäre die neue Probe rot.
+- `node --check scripts/sicherheit/angriffe.mjs`: ok (keine Ausgabe).
+- Zugang, Gegenprobe kurz in `src/lib/auth.ts:87`: `weicheZurZustimmung(` → `weicheZurZustimmungX(`.
+  - Neuer Test: Exit 1, `2/196 fehlgeschlagen`, genau „Weiterleitung Einwilligung in requireUserMitMannschaft gefunden“ und „Sperre der App vor der Weiterleitung Einwilligung“.
+  - Alter Test (HEAD-Fassung, als `scripts/zz-alt-zugang-storage3.mjs` neben dem echten, weil er `root` aus seinem Ordner ableitet) unter derselben Mutante: `OK – 191 Pruefungen gruen`. Die Lücke ist also belegt.
+  - Mit Edit zurückgenommen. `git diff --exit-code --stat -- src/lib/auth.ts`: leer, Exit 0.
+- `node scripts/check.mjs zugang`: `GRUEN – tsc und 5 Testskripte`.
+- Nicht gelaufen: der ganze `angriffe.mjs` (macht der Lead), der volle `check.mjs`, `next build`.
+
+Questions raised: none
+
+Blockers: none
+
+Blocked tool calls:
+- `rm scripts/zz-alt-zugang-storage3.mjs` → abgelehnt mit der Anweisung, die Datei liegen zu lassen und sie unter Übrig zu nennen → nicht gelöscht, auch nicht auf anderem Weg.
+
+Übrig und Dateien:
+- Geändert im Worktree: `scripts/sicherheit/angriffe.mjs`, `scripts/test-zugang-gesperrt.mjs`. `src/lib/auth.ts` ist unverändert (git diff leer).
+- **Übrig, nicht in den Commit:** `scripts/zz-alt-zugang-storage3.mjs` (untracked, HEAD-Fassung des Tests). `check.mjs` nimmt sie nicht auf (nur `test-*.mjs`).
+- Neu im Scratch: `erwartung-3.md`, `m10-ausloeser-token-vor-profil.sql`, `einfuegen-3.mjs`, `storage-3.md`. Kein Zugangswert darin.
+- Lokale Datenbank: nichts eingespielt, alles zurückgerollt. Nichts läuft mehr.
+
+## Documentation report — ath-3ir3 (Durchgang 1)
+
+Did:
+- `docs/grosses-update.md`, Migration 0176:
+  - 2.1 Übersicht: Zeile 0176 (nach 0170, vor 0159).
+  - 2.2 Schritt 1: Zeile 0176 in der Abfrage; Erwartung „43 Zeilen, 9 true, 34 false“, `0172–0176`, lokale Belege für 0176; Abschnitt 2.3 Tabelle „eine andere der 31 steht auf true (43 Zeilen minus …)“.
+  - 2.5 Schritt 4: Überschrift, Reihenfolge-Satz („0176 direkt nach 0170“, „dann 0176 mit 0176-C“), Checkpunkt, Schlusssatz „alle 43 auf true“.
+  - 2.6 Rückwege: 0176 in der Liste „braucht keinen bestimmten Code“ und eigene Zeile (vor 0159).
+  - Einleitung Abschnitt 2: „37 Migrationen“, „0133–0176“, „37 Zeilen“, „Die 36 (alle außer 0133 …)“, Reihenfolge „0176 direkt nach 0170“.
+  - Neuer Abschnitt „0176“ am Ende der Migrationsabschnitte (nach 0175): Text und Schritte B und C aus storage-1, Schritt 0176-A aus storage-2 (vier Teilabfragen, Prüfpunkt „Sackgasse physio-v2 muss 0 sein“). Die Grenze „Dienstweg zum Physio“ nennt ath-c07y.
+  - Die Abfrage 0176-A im Runbook ist wörtlich die im Kopf von 0176 (aus der Datei gelesen und verglichen).
+- `ARCHITEKTUR.md`: neue Zeile „Welche Rolle stimmt welcher Fassung zu …“ (aus backend-1) direkt unter der Zeile zu `lib/auth/zugangGesperrt`. Zeile „Gehört die Seite … zum Konto“ (Absatz Passwort/Einwilligung): „kein Profil gelesen“ gilt nur noch für `/change-password`, `/consent` und `/consent/physio` lesen `role`; der Satz „offene Frage an HG: keine Stelle prüft die Rolle …“ ist durch den Stand seit ath-3ir3 ersetzt (offen: ath-c07y); im Absatz „Zustimmung“ steht die Rollenprüfung vor dem Schreiben.
+- `docs/aenderungen.md`: eine Zeile `task/ath-3ir3-zustimmung-rolle`, „Gerät: folgt“.
+- `docs/fehlerarchiv.md`: eine Zeile, Muster „Oberfläche mit Sperre verwechselt“; was vorher möglich war, was jetzt gilt, offen: ath-c07y. Nichts über den Inhalt der echten Datenbank (nur Vermutung mit Verweis auf 0176-A).
+
+Why:
+- Die Zahlen aus der Datei neu gezählt (Node, Stand nach meiner Zeile): Übersicht 2.1 = 37 Zeilen, davon 36 mit Nummer (vorher 36 und 35 → plus 0176); Schritt-1-Abfrage 43 Zeilen (vorher 42); true unverändert 9 (0176 ist in der echten Datenbank nicht da, Vermutung bis zur Abfrage), also 34 false; „12 benannte“ unverändert, 43 − 12 = 31. Nicht aus dem Bericht übernommen.
+- Die Funktionsnamen der Zeile gegen `src/lib/auth/zustimmungsseite.ts` gelesen: `zustimmungsseiteFuer`, `weicheZurZustimmung`, `zustimmungsLage`, `zustimmungsseiteEntscheiden`, `zustimmungErlaubt`, `ohneNachweisAbgelehnt` stehen dort, die sechs Lagen und der Ablauf (zeigen, weiter nur auf die andere Seite, `/expired`, sonst Satz) stimmen. Aufrufer: `src/lib/auth.ts:87`, `src/app/page.tsx:38`, beide Seiten, `consent/actions.ts`.
+- 0177 ausgelassen, wie beauftragt. `scripts/zz-alt-zugang-storage3.mjs` nicht angefasst.
+
+Checks:
+- `node scripts/check.mjs migrations`: GRUEN – tsc und 1 Testskripte (3.6 s). Vorher (storage) 1 rot, „Fahrplan … 0176“; jetzt grün.
+- `node scripts/check.mjs belege`: GRUEN – tsc und 1 Testskripte (2.5 s).
+- Kein voller Lauf, keine App, keine Datenbank.
+
+Left for the lead:
+- `docs/aenderungen.md`: „Gerät: folgt“ nach dem device-Durchgang ersetzen (und die Sichtbarkeitsangabe prüfen). Kein „CI grün“ und kein „freigegeben“ geschrieben.
+- `docs/grosses-update.md`, Abschnitt „0176“: die lokalen Zahlen in 0176-A stammen aus storage-2 (Stand 30.12.2026); 0177 kommt mit der nächsten Aufgabe und zählt dann die Zeilen (44) und die Einleitung (38) neu.
+- Die Zeile 0176 in 2.1 nennt „empfohlen Schritt 4 nach 0170“; die Reihenfolge ist deine Entscheidung (storage: zum Code frei).
+
+Task summary (draft for the user):
+- Jede Rolle stimmt nur ihrer Fassung zu: Athlet, Trainer, Athletiktrainer und Admin sehen die allgemeinen Bedingungen, ein Physio die Physio-Bedingungen.
+- Wer die falsche Seite tippt, wird auf die richtige geleitet, nie in eine Schleife; ist das Profil nicht lesbar, steht ein Satz mit „Abmelden“, nichts wird gespeichert.
+- Beide Aktionen prüfen die Rolle vor dem ersten Schreiben.
+- Neue Migration 0176: Die Datenbank erzwingt es auch an der App vorbei (Physio-Nachweis nur für einen Physio für sich selbst; ein Physio setzt seinen Zeitpunkt nur mit Nachweis neu). Bestehende Zustimmungen und Passwortwechsel bleiben unverändert. Vorher läuft die Zählabfrage 0176-A; die Zeile „Sackgasse physio-v2“ muss 0 sein.
+- Zum Anklicken (nach dem Gerätedurchgang): `/consent` als Athlet am Handy, `/consent/physio` als Physio am iPad quer, jeweils die falsche Adresse getippt.
+- Offen: ath-c07y (Rollenwechsel zum Physio ohne neue Zustimmung).
+
+Questions raised:
+- ARCHITEKTUR.md, Zeile „Gehört die Seite … zum Konto“, ist sehr lang und trägt den Absatz zur Zustimmung; ich habe nur die drei betroffenen Stellen geändert, sonst nichts. Soll die Zustimmung eine eigene Zeile bekommen? (Frage, keine Änderung.)
+- Die Budget-Datei `scripts/ladezeit/budget.json` (frontend meldet vier Zeilen mit verrutschter Abfragezahl) ist nicht Teil meiner Pfade; hier nur erwähnt.
+
+Blocked tool calls: none
+
+## Device check — ath-3ir3
+Checking: 29f6e20 (HEAD at start of pass), round 1, lanes web on headless browser (Port 3128, localhost)
+Verdict: match
+Steps:
+  - web 1. athlet (demo_aaron.mayer48), Anmeldung über Helfer → /consent, Allgemeine Bedingungen; Adresse /consent/physio eingetippt → /consent; Button "Zustimmen & fortfahren" disabled bis Checkbox angehakt; Zustimmen → /training; neu geladen → /training, kein Zustimmungsformular · match · tree /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-3ir3-zustimmung-rolle/device/device-athlet-1.ax.txt (screenshots scratch only: device-athlet-1a.png, device-athlet-1b.png, device-athlet-1c.png)
+  - web 2. physio (testerphysio), Anmeldung über Helfer → /consent/physio mit zwei Checkboxen; Adresse /consent eingetippt → /consent/physio; beide Checkboxen angehakt, Zustimmen → /physio ("Mannschaft wählen"); neu geladen → /physio, kein Zustimmungsformular · match · tree /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-3ir3-zustimmung-rolle/device/device-physio-2.ax.txt (screenshot scratch only: device-physio-2b.png, taken right after the agree click, not before it)
+  - web 3. trainer (testertrainer), Anmeldung über Helfer → /trainer, kein Zustimmungsformular; Adresse /consent/physio eingetippt → /consent, nicht zugestimmt · match · tree /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-3ir3-zustimmung-rolle/device/device-trainer-3.ax.txt (screenshot scratch only: device-trainer-3.png)
+  - web 4. athletin (demo_alina.krause81), Anmeldung über Helfer → /consent; "Ablehnen & abmelden" → /login (Anmeldeseite) · match · tree /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-3ir3-zustimmung-rolle/device/device-athletin-4.ax.txt (no screenshot taken)
+  - web 5. Keine Sprünge zwischen Seiten in den Schritten; beobachtete Adressen stehen oben in den Schritten. · match
+Pending lanes: none
+Blocked tool calls: none
+Notes for the lead:
+  - Viewport: Die Geräte-Größen 393×852 (iPhone) und 1180×820 (iPad quer) wurden nicht eingestellt; die Browser-Tabs liefen mit der Standardgröße des Headless-Browsers. Die Ergebnisse gelten für die Inhalte, nicht für die Geräte-Layouts.
+  - Sitzungen: Der erste Tab war noch als Trainer angemeldet. Vor Schritt 1 habe ich dort per „Abmelden“ abgemeldet. Athlet lief im Standardprofil ohne eigenes Profil; physio, trainer und athletin liefen je in einem isolierten Browser-Profil („ath3ir3-physio“, „ath3ir3-trainer“, „ath3ir3-athletin“, angelegt über orca tab profile create). Die drei Profile liegen noch in Orca.
+  - Screenshots: Der Screenshot des Physio-Zustimmungsformulars vor dem Anhaken und der des Athletin-Formulars fehlen; die Baum-Dateien belegen den Stand.
+  - Dev-Server auf Port 3128 gestoppt, Tabs geschlossen. Keine Dateien im Projekt geändert.
+  - Nicht geprüft: Aussehen auf Handy und iPad (nur Baum und Adressen), Gerätegröße.
+
+## Abschluss (Lead)
+- Voller Prüflauf an 60511b5: 165 Testskripte grün; `tsc` darin rot (TS6053, `.next/types` vom gleichzeitigen Build ausgetauscht), danach allein am selben Stand Exit 0. Build Exit 0.
+- `angriffe.mjs` an 29f6e20: Exit 0, OK – 1420 Proben (danach nur Dokumentation).
+- Gate A und B: HG 30.12.2026, Freigabe Sprint 2 bis 01:00. Übernommen: 7ede9bf, auf GitHub bestätigt.
+- Übrig: `scripts/zz-alt-zugang-storage3.mjs` im Worktree ath-3ir3-backend, nicht im Commit.

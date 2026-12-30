@@ -63,3 +63,5 @@ backend und storage gleichzeitig → critical → device → docs. Berührt `adm
 HG 30.12.2026: „Yes darfst du“ zu „Darf ich die 7 offenen Aufgaben aus Sprint 2 bis 01:00 ohne weitere Rückfrage nach geprüftem Plan bauen, nach `entwicklung` übernehmen und hochladen?“
 
 critical Plan-Runde 1 (30.12.2026): concerns, 6 Befunde, alle übernommen; die Aufgabe ist damit größer als M.
+
+Nachtrag nach critical Diff-Runde 1 (Lead, 30.12.2026): 0177 richtet auch Tage aus, deren Datum nicht zu Woche und Wochentag passt (nur bei Plänen ohne Montagsstart möglich). Es gilt der Platz, also der Tag, den Trainer und Athlet heute sehen. Zusammenstöße bleiben unverändert und werden gemeldet; altes und neues Datum stehen in der Ausgabe.
