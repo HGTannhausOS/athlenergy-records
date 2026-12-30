@@ -11,14 +11,16 @@ Plan: `../implementation_plan/ath-b1qr.md` · Sprint 2 · Freigabe HG 30.12.2026
 - frontend: Durchgang 2, Port 3125 · dispatch ctx_58819fb66658 · worktree ath-b1qr-lesefehler → fertig, 4261477
 - docs: Durchgang 1 · dispatch ctx_c10cd678d6be · worktree ath-pz7-12-gruppen → fertig, 2e6b76a
 - critical: Diff Runde 2 · dispatch ctx_148a33a7cbb1 · worktree ath-pz7-7-diff-r2 → concerns (1 a in der Aufgabe → frontend 3; Rest a → ath-1cxe)
-- frontend: Durchgang 3, Port 3126 · dispatch ctx_f14d7f004a3d · worktree ath-pz7-12-gruppen → läuft
+- frontend: Durchgang 3, Port 3126 · dispatch ctx_f14d7f004a3d · worktree ath-pz7-12-gruppen → fertig, 1b04521
+- critical: Diff Runde 3 (nur der Befund a) · dispatch ctx_90306c0557ff · worktree ath-pz7-7-diff-r2 → pass (1 h)
 - device: Runde 1, Port 3125 · dispatch ctx_2dd76186611e · worktree ath-b1qr-lesefehler → match (3b und Hub vom Lead nachgesehen)
 
 ## Findings routed
-- critical Runde 2: übrige stille Lesungen auf acht Seiten → ath-1cxe (a); Sätze ohne Server-Import (h) und Gesamtpunkt der Übersicht (h) beim Abschluss
+- Abschluss, alle h: ohne Blättern (backend 1 Nr. 4, backend 2 Nr. 1, frontend 1 Nr. 2 und 3) → ath-656g; Sätze ohne Server-Import, alter Kommentar (critical 2, frontend 2, backend 1 Nr. 8) → ath-i9pg; Anzeige (critical 2 und 3, backend 1 Nr. 7 und 9, frontend 3) → ath-qtr7
+- critical Runde 2: übrige stille Lesungen auf acht Seiten → ath-1cxe (a)
 - frontend 1: Monitoring-Leiste → ath-8hvr (a); Überlauf Mannschaftsseite → ath-jplk (h)
 - backend 1, Befund 2 (betreuteTeamIds) → ath-zwpc (a); ath-1aam nach critical auf training/page.tsx eingegrenzt
-- backend 1: Athletenseiten lesen `monitoring_config` ohne Fehlerprüfung (a) → ath-1aam; Befunde 5 und 6 → frontend 1; übrige beim Abschluss
+- backend 1: Athletenseiten lesen `monitoring_config` ohne Fehlerprüfung (a) → ath-1aam; Befunde 5 und 6 → frontend 1
 
 ## Berichte
 
@@ -741,3 +743,90 @@ Notes for the lead:
 ### Nachprüfung des Leads zu Device Runde 1
 - ACWR-Seite direkt geöffnet (`/admin/monitoring/acwr`, 1180×820): lädt normal, keine Karte „nicht geladen“.
 - Hub: Die Kachel nennt keine Zahl „ohne Plan“, nur einen Punkt (gelb = etwas auffällig). Im Demobestand sind alle fünf Punkte gelb, der Unterschied durch den archivierten Plan ist im Bild also nicht zu sehen; belegt ist er nur durch `test-hub-ampel` G20/G21. Mannschaftsseite und Kaderstatus nennen beide denselben Spieler.
+
+## Frontend report — ath-b1qr (Pass 3: Klasse-a-Befund Runde 2)
+
+Did:
+Sieben stille Lesungen zeigen jetzt einen Lesefehler statt einer leeren Menge oder einer 404. Jede Stelle prüft `error`, schreibt eine Protokollzeile (`console.error` mit Tabelle und festem Wort `Fehler`) und zeigt `NichtGeladenKarte`.
+1. Kaderabfrage (`profiles`) mit `KADER_NICHT_LESBAR` aus `lib/kaderLaden`, in vier Dateien:
+   - `src/app/admin/monitoring/uebersicht/page.tsx`: Überschrift „Gesamtübersicht“ bleibt, Karte „Kader“. Kein „Keine aktiven Athleten.“ mehr.
+   - `src/app/hub/mannschaft/[teamId]/matchday/page.tsx`: BackLink „Hub“ plus Karte.
+   - `src/app/hub/mannschaft/[teamId]/conditioning/page.tsx`: BackLink „Hub“ plus Karte.
+   - `src/app/admin/progress/compare/page.tsx`: Reiter, Überschrift „Analyse“ und Unterreiter bleiben (wie bei den bestehenden Karten dort), dazu die Karte.
+2. `src/app/admin/templates/[templateId]/page.tsx`:
+   - `template` und `days` prüfen `error`. Dann steht BackLink „Zur Planung“ plus Karte „Vorlage“ oder „Tage der Vorlage“ da, kein Editor und keine 404.
+   - Dafür wurde `.single()` zu `.maybeSingle()`. `single` meldet eine fehlende Zeile ebenfalls als Fehler und hätte „gibt es nicht“ und „nicht lesbar“ gleich gemacht. Jetzt ist fehlend `null` ohne Fehler, also weiter 404; ein Fehler ist die Karte.
+   - Zwei neue Sätze als Konstanten in der Seite: `VORLAGE_NICHT_LESBAR` und `VORLAGE_TAGE_NICHT_LESBAR`, im Wortlaut der anderen („… konnte gerade nicht geladen werden.“).
+3. `src/app/admin/planung/PlansTab.tsx`: `tpls` prüft `error`. Die Planliste bleibt, denn die Tagesvorlagen gehören nur zu „Tag leeren / ersetzen“ in „Erweiterte Werkzeuge“. Dort steht über dem Kader-Block die Karte „Tagesvorlagen“ (neue Konstante `TAGESVORLAGEN_NICHT_LESBAR`), und die Auswahl fehlt wie bisher, wenn keine Vorlage da ist.
+
+Why:
+Befund 1 und der belegte Teil von Befund 2 aus `ath-b1qr-diff-2.md`: Ein Betreuer sah bei einem Lesefehler eine leere Mannschaft, eine 404 oder einen Editor ohne Tage als Ergebnis (Satz 2). Die übrigen stillen Lesungen aus Befund 2 sind nicht angefasst, wie im Auftrag.
+
+Entscheidung für den Lead: Beim PlansTab habe ich die Karte in das (zugeklappte) Panel „Erweiterte Werkzeuge“ gesetzt, weil dort der einzige Verbraucher der Tagesvorlagen ist. Der Satz erscheint also erst beim Aufklappen. Wenn er immer sichtbar sein soll, wäre es eine Karte über der Planliste, eine Zeile Änderung.
+
+Evidence:
+- `node scripts/check.mjs lesefehler` → GRUEN, tsc und 2 Testskripte (6.8 s).
+- `node scripts/check.mjs design` → GRUEN, tsc und 2 Testskripte (5.5 s).
+- `node scripts/check.mjs ladezeit` → GRUEN, tsc und 1 Testskript (6.2 s).
+- `npx tsc --noEmit` → keine Ausgabe, Exit 0. Auch noch einmal auf dem Endstand nach dem Zurücknehmen.
+- Kein Test prüft JSX (bekannt). Die Prüfung ist mein Blick mit erzwungenen Fehlern, Port 3126, 1180×820, Anmeldung über `scripts/ui/sitzung.mjs` als `athletic_trainer`, Verein „Testverein“ (siehe unten), Mannschaft U17.
+- Erzwungen wurde jeweils mit einer nicht vorhandenen Spalte `zzz_fehler` im `select` (echter PostgREST-Fehler), je Stelle einmal. Beobachtet über die `[role="status"]`-Karte und Bild:
+  - Übersicht: „Der Kader konnte gerade nicht geladen werden.“, Überschrift und Reiter bleiben.
+  - Spieltag: dieselbe Karte unter „‹ Hub“.
+  - Conditioning: dieselbe Karte unter „‹ Hub“.
+  - Vergleich: dieselbe Karte unter Reitern, „Analyse“ und Unterreitern.
+  - Vorlage, Tage erzwungen: „Die Tage der Vorlage konnten gerade nicht geladen werden.“ unter „‹ Zur Planung“, kein Editor.
+  - Vorlage, `templates` erzwungen: „Die Vorlage konnte gerade nicht geladen werden.“, keine 404.
+  - Einzelpläne (`?t=einzelplaene`), `templates` erzwungen: Planliste da, im aufgeklappten „Erweiterte Werkzeuge“ die Karte „Tagesvorlagen“ mit „Die Tagesvorlagen konnten gerade nicht geladen werden.“
+- Normalzustand vorher und nachher: Vorlage „Test r3nh Tag“ zeigt Editor mit Tag „Workout“, Bankdrücken und Kniebeuge, keine Karte. Übersicht, Spieltag, Conditioning, Vergleich und Einzelpläne ohne Karte.
+- Eine nicht vorhandene Vorlagen-ID (`00000000-0000-4000-8000-000000000000`) zeigt weiter „404“ (h1).
+- Zurückgenommen mit Edit, einzeln je Stelle. Beweis: `grep -rn zzz_fehler src` → keine Treffer. `git diff` zeigt nur die gewollten Änderungen, `git status --short` nur diese sechs Dateien.
+- Dev-Server auf 3126 mit TaskStop beendet, `lsof -iTCP:3126` zeigt keinen Listener mehr.
+
+Nicht geprüft: Die Protokollzeile (`console.error`) habe ich im Servertext nicht ausgelesen, nur das Bild geprüft. Keine Mutation außer den Zwängen oben, keine Datenänderung, keine Messung der Ladezeit außer `check.mjs ladezeit` (Budget-Test grün), kein Build (Sache des Leads).
+
+Questions raised:
+- Vereinswahl: In der Liste steht „Test b1qr Verein“ (0 Mannschaften) vor „Testverein“ (10 Mannschaften). Ich habe „Testverein“ genommen, weil nur er Mannschaften und die Vorlage hat; „Test b1qr Verein“ blieb unberührt. Keine Antwort nötig, nur zur Kenntnis.
+- Beobachtung am Rand, nicht angefasst: Im aufgeklappten „Erweiterte Werkzeuge“ der Einzelpläne ist das zugeklappte „Plan erstellen“ links eine leere weiße Fläche in Höhe des Nachbarn (Grid streckt das `details`). Unabhängig von dieser Änderung; wenn gewünscht, als Hygiene-Befund (Klasse h) festzuhalten.
+- Datenschutz: keine Bedenken. Die Seiten zeigen nur Demodaten, und die Protokolle nennen nur Tabelle und festes Wort.
+
+Blockers: none
+
+Blocked tool calls:
+- Ein `sed -i` auf meine Scratch-Datei `blick.mjs` mit einem Muster, das `\n` und `|` enthielt → `worker_guard.py` (PreToolUse-Hook, „file-writing command on an unresolvable path“) → ich habe die Datei stattdessen mit dem Edit-Werkzeug geändert. Die beiden `sed -i` davor (einfachere Muster) und ein `node -e` mit `fs.writeFileSync` auf dieselbe Scratch-Datei liefen ohne Blockade. Es ging nur um das Scratch-Skript, nicht um den Worktree.
+
+Files left:
+- Scratch (nicht im Worktree): `/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-pz7-12-gruppen/frontend/blick.mjs` (Blick-Skript) und die Bilder `normal-*.png`, `fehlerA-*.png`, `fehlerB-1.png`, `fehlerP-1.png`, `nachher-*.png`, `hub-1.png`. Die Bilder zeigen nur Demodaten; sie gehören nicht ins Repo (Evidence D).
+- Im Worktree: keine Hilfsdateien. Geändert (nicht committet): die sechs Dateien oben.
+
+## Critical review — ath-b1qr
+Reviewing: diff at 1b04521 (`git show 1b04521 -- src`, 6 Dateien), Merge bis HEAD 5bd5c42, depth standard, round 3
+Verdict: pass
+
+Kurz: Die sieben Stellen sind zu. Kader auf Übersicht, Spieltag, Conditioning und Vergleich, dazu Vorlage, Tage der Vorlage und Tagesvorlagen im PlansTab: Jede prüft `error`, protokolliert nur Tabelle und festes Wort und zeigt `NichtGeladenKarte`. Ohne Fehler ändert sich nichts. Jede frühe Rückgabe steht hinter der Rechteprüfung. Die 404 bleibt für eine Vorlage, die es nicht gibt, und für eine, die RLS verbirgt. Im Merge fehlt keine Zeile dieser Aufgabe. Kein Befund der Klasse a.
+
+Findings:
+  - src/app/admin/templates/[templateId]/page.tsx:106,128 — Problem: Bei einer ID, die keine UUID ist (`/admin/templates/abc`), meldet Postgres einen Fehler (22P02, `templates.id uuid`, 0003_features.sql:81). Vorher ergab `.single()` dann `null` und damit eine 404. Jetzt steht „Die Vorlage konnte gerade nicht geladen werden.“ da, als läge es am Laden. Dasselbe gilt, wenn bei einer fehlenden Vorlage nur `template_days` scheitert (Karte statt 404). · Trigger: eine von Hand getippte URL. Die App verlinkt nur UUIDs. · Fix: keiner nötig. Höchstens vor der Abfrage die ID auf UUID-Form prüfen und sonst `notFound()`. · Owner: frontend · Class: h — erreichbar nur über eine von Hand getippte URL. Die Anzeige ist dann ungenau, aber falsche Daten zeigt sie nicht. · In diff: ja
+
+Class closed: n/a (Runde 3, nur der Fix). Die übrigen stillen Lesungen stehen unter ath-1cxe und sind nicht Teil dieser Runde.
+
+Evidence:
+- Sieben Stellen: Ich habe jede Datei im Kontext gelesen.
+  - Übersicht (`uebersicht/page.tsx:81-98`): `kaderFehler` hinter `requireManagerReadNonAdmin` (:65) und der Teamwahl. „Keine aktiven Athleten.“ kommt nur noch ohne Fehler.
+  - Spieltag (`matchday/page.tsx:81-98`) und Conditioning (`conditioning/page.tsx:43-60`): hinter `requireAthleticTrainer`, `teamLink` und `notFound()` für eine fremde Mannschaft. Diese Reihenfolge ist unverändert.
+  - Vergleich (`compare/page.tsx:101-121`): hinter `requireManagerReadNonAdmin` und den beiden bestehenden Karten. Reiter und `team` sind wie bei diesen.
+  - PlansTab (`:33,86,199-201`): `vorlagenFehler` beendet die Seite nicht. Die Karte steht nur im Werkzeug-Panel, der einzige Verbraucher. `RosterDayClear` blendet die Auswahl bei `[]` aus (`RosterDayClear.tsx:110`), es gibt also keinen Widerspruch zur Karte.
+  - Vorlage (`:96-140`): Der Fehlerzweig kommt vor `notFound()`, beide hinter `requireManagerWriteNonAdmin` (:85). Die Rechte am Inhalt (`owned`) werden erst danach gerechnet, und der Fehlerzweig zeigt keinen Inhalt.
+- 404: `maybeSingle` in der installierten postgrest-js (`node_modules/@supabase/postgrest-js/dist/index.mjs:403-415`) gibt bei 0 Zeilen `data = null` ohne Fehler zurück, bei mehr als einer Zeile PGRST116 (bei einem Primärschlüssel unmöglich). Eine Vorlage eines anderen Vereins, die RLS verbirgt, liefert 0 Zeilen, also `null` und damit eine 404. Frontend-3 hat die 404 für eine nicht vorhandene UUID auch im Browser gesehen.
+- Hooks und Client-Grenze: Alle sechs Dateien sind `async`-Serverkomponenten ohne „use client“. Neu importiert werden nur `NichtGeladenKarte` (Bloecke, Serverbaustein) und `KADER_NICHT_LESBAR` (`lib/kaderLaden`). Es gibt keinen Hook und keinen neuen Client-Import.
+- Merge (`git diff 4261477 HEAD -- src/lib src/app/hub/actions.ts`): Geändert sind nur `auth.ts`, `auth/zustimmungsseite.ts`, `plans/applyTemplate.ts`, `plans/planTag.ts` und `week.ts`, laut Inhalt von ath-3ir3 und ath-r3nh. `hub/actions.ts` ist gleich. Die Dateien in `src/lib` und `hub/actions.ts`, die die Commits ohne Merge dieser Aufgabe ändern (c04f829, c322269, 4261477; `git log --no-merges --grep=ath-b1qr --name-only`), überschneiden sich mit keiner dieser fünf Dateien. Keine Zeile dieser Aufgabe ist verloren.
+- Lauf: `node scripts/check.mjs lesefehler` → `GRUEN – tsc und 2 Testskripte (33.2 s)`.
+- Arbeitsbaum danach: `git status --porcelain --untracked-files=all` → leer.
+
+Not checked: das Aussehen der Karten (frontend-3 hat sie im Browser gesehen, die device-Abnahme steht im Commit 5bd5c42). Die Protokollzeilen nicht im Serverlog gelesen. Den Merge außerhalb von `src/lib` und `hub/actions.ts` nicht angesehen. Die Stellen aus ath-1cxe nicht angesehen. Kein Build, keine App, keine Datenbank.
+
+Blocked tool calls: Ein `grep` auf `node_modules/@supabase/postgrest-js/dist/cjs/...` → Exit 2, die Datei gibt es nicht. Das war kein Hook, nur ein falscher Pfad. Ich habe `dist/index.mjs` gelesen. Sonst: keine.
+
+## Abschluss (Lead)
+- An 5bd5c42: voller Prüflauf GRUEN (167 Testskripte und tsc, 238 s), Build Exit 0, `angriffe.mjs` Exit 0, OK – 1420 Proben.
+- Gate A und B: HG 30.12.2026, Freigabe Sprint 2 bis 01:00. Übernommen: 807fa07, auf GitHub bestätigt, inhaltsgleich mit 5bd5c42. Gilt auch für ath-1648 und ath-8vw2.
