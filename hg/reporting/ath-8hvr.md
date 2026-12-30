@@ -2,10 +2,14 @@
 
 ## Dispatched
 - critical: Plan Runde 1 · dispatch ctx_f6ab75d42ebb · worktree ath-8hvr-kleine-fehler → concerns, alle im Plan
-- backend A (zwpc) · dispatch ctx_3693686725dc · worktree ath-8hvr-kleine-fehler → läuft
-- backend B (x0i9, 8hvr, 50zw) · dispatch ctx_68201be0d12b · worktree ath-8hvr-regeln → läuft
+- backend A (zwpc) · dispatch ctx_3693686725dc · worktree ath-8hvr-kleine-fehler → fertig, b57e728
+- backend B (x0i9, 8hvr, 50zw) · dispatch ctx_68201be0d12b · worktree ath-8hvr-regeln → fertig, 4f3d128 (zusammengeführt bcc34e4)
+- critical: Diff Runde 1 zu zwpc (deep) · dispatch ctx_ccbb0260d5c3 · worktree ath-pz7-12-diff-r1 → läuft
+- frontend: Durchgang 1, Port 3122 · dispatch ctx_2188c2829a27 · worktree ath-8hvr-kleine-fehler → läuft
 
 ## Findings routed
+- backend B: Beleg soll das frühere von zwei Widerrufsdaten nennen → Folgeauftrag backend; getActiveConsentText als Endpunkt (h), Wellness-Lesefehler reißt Validierung mit (h) beim Abschluss
+- backend A: Berichtsaktion wirft bei Lesefehler, `teamAbsage` ohne Aufrufer, alter Kommentar in angriffe.mjs (alle h) beim Abschluss
 
 ## Berichte
 
@@ -38,4 +42,147 @@ Findings (nur, was den Plan ändert; wichtigstes zuerst):
 Class closed: n/a
 Evidence: Gelesen: Plan; `bd show` der fünf Beads; teamZugangServer.ts und teamZugang.ts ganz; planZugang.ts:1-120 (ZUGANG_LESEFEHLER-Text); grep aller Aufrufer von darfTeam/darfAthlet/darfAthleten/teamAbsageFuer in src und scripts (22 Treffer in 14 Dateien, von Hand gezählt); einstellungen/page.tsx:20-70; import/page.tsx:15-60; lib/data/teams.staffTeamIds; tracker/schreibrecht.ts und gruppen/schreibenServer.ts (Vorbilder mit `null` und Lesefehler); test-konto-der-seite.mjs:2330-2380; test-vbg-consent-aktionen.mjs:1085-1135 und 1415-1440 (eine fehlende Stelle wird rot, nicht still); getEnabledMethods; lib/monitoringConfig.ts ganz; MonitoringNav.tsx:130-340; ErfassenKopf.tsx ganz; hub/mannschaft/[teamId]/page.tsx:70-110; validierung/page.tsx ganz; lib/vbgConsent.ts:340-420; consent-actions.ts:155-200, 355-480, 860-940 (`"use server"` in Zeile 1); beleg/route.ts ganz; text-actions.ts:21-92. Gerechnet mit node: 25·208 = 5200, 25·208·3/7 = 2228,6, 1000/(208·3/7) = 11,2, 1000/208 = 4,8. Keine Mutation (Planprüfung). Nichts geschrieben außer dieser Datei.
 Not checked: ath-jplk-Ursache (nur am Bildschirm zu klären, device); Lade-Runden mit zaehle.mjs; ob `diagnostics-actions:472` lesend oder schreibend ist; die übrigen eigenen staff_teams-Leser außerhalb von teamZugangServer (cycleFlagsServer, rail, gruppen/laden, physio/actions, hub/actions, admin-Seiten): nicht im Auftrag des Beads, nicht auf `[]`-Muster geprüft; echte Datenbank (kein Zugriff).
+Blocked tool calls: none
+
+## Backend report — ath-8hvr, Durchgang A (ath-zwpc)
+
+Did:
+- **Regel** `src/lib/auth/teamZugang.ts`: neu `Zugangsgrund = "ja" | "nein" | "lesefehler"`, `teamZugangsgrund(profil, staffTeamIds | null, teamId)`, `athletenZugangsgrund(profil, staff | null, ids, zeilen | null)` und der Satz für lesende Wege `ZUGANG_NICHT_PRUEFBAR` („Die Berechtigung ließ sich gerade nicht prüfen. Bitte erneut versuchen.“). Mit gelesener Liste ist die Antwort genau `darfTeamSehen`. Wer über die eigene `team_id` passt (Admin, Trainer, Athlet, AT/Physio mit eigener `team_id`), braucht die Liste nicht und behält sein Ja. „lesefehler“ gibt es nur, wenn die Antwort an der fehlenden Liste hängt. Ein sicheres Nein (Athlet ohne Profilzeile oder ohne Mannschaft, Trainer fremd) geht einem Lesefehler vor.
+- **Lader** `src/lib/auth/teamZugangServer.ts`: `darfTeam`/`darfAthlet`/`darfAthleten` bleiben `Promise<boolean>`, wahr nur nach gelesenem Ja. Neu sind `pruefeTeamZugang`, `pruefeAthletZugang` und `pruefeAthletenZugang(…, { art: "schreiben" | "lesen", nein })` → `{ ok: true } | { ok: false; message; lesefehler }`. Schreibende Wege bekommen bei Lesefehler `ZUGANG_LESEFEHLER`, lesende `ZUGANG_NICHT_PRUEFBAR`, ein Nein bekommt den bisherigen Satz der Aufrufstelle. `staff_teams` liest jetzt `lib/data/teams.staffTeamIds(createAdminClient())` (`null` = nicht lesbar). `betreuteTeamIds` ist entfernt (eigener zweiter Leser, verwarf den Fehler). Auch `teamAbsageFuer` ist entfernt, weil kein Aufrufer mehr übrig ist. Der Fehler beim Lesen von `profiles` wird nicht mehr verworfen. Ohne Abfrage geht es, wo die Antwort im Profil steht (leere Kennung, Admin, Trainer, eigene `team_id`). Kein Weg wirft; das Protokoll schreibt nur Tabelle und festes Wort.
+- **Alle 22 Aufrufer** in 14 Dateien stehen als `const zugang = await pruefe…Zugang(…)` mit folgendem `if (!zugang.ok)` (Seiten: erstes Element im `Promise.all`):
+
+| # | Datei:Zeile | Aktion | Art | Satz bei Nein / bei Lesefehler |
+|---|---|---|---|---|
+| 1 | src/app/physio/termine/actions.ts:387 | loadBookedSlots | lesen | „Keine Berechtigung für diese Mannschaft.“ / `ZUGANG_NICHT_PRUEFBAR` (als `{ fehler }`) |
+| 2 | src/app/admin/progress/export-actions.ts:43 | getProgressExport | lesen | wirft wie bisher mit dem Satz (Knopf zeigt seine Fehlermeldung) |
+| 3 | src/app/admin/progress/report-actions.ts:62 | getDiagnosticReport | lesen | Nein → `null` wie bisher; Lesefehler → wirft (Knopf: „Der Bericht ist fehlgeschlagen“, statt „Keine Daten gefunden“) |
+| 4 | src/app/admin/progress/vbg/consent-actions.ts:251 | requestConsent | schreiben | „Keine Berechtigung für diesen Athleten.“ / `ZUGANG_LESEFEHLER` |
+| 5 | src/app/admin/progress/vbg/consent-actions.ts:360 | revokeConsent | schreiben | wie 4 |
+| 6 | src/app/admin/progress/vbg/export-actions.ts:95 | buildVbgExport | lesen | „Keine Berechtigung für diese Mannschaft.“ / `ZUGANG_NICHT_PRUEFBAR` |
+| 7 | src/app/admin/progress/diagnostics-actions.ts:472 | saveWeighIn | schreiben | „Keine Berechtigung für diese Mannschaft.“ (saved 0) / `ZUGANG_LESEFEHLER` |
+| 8 | src/app/admin/monitoring/rpe-actions.ts:83 | setTageswert | schreiben | „Dieser Athlet gehört nicht zu einer von dir betreuten Mannschaft.“ / `ZUGANG_LESEFEHLER` |
+| 9 | src/app/admin/monitoring/actions.ts:134 | deleteDailyLoad | schreiben | „Dieser Athlet gehört nicht zu deiner Mannschaft.“ / `ZUGANG_LESEFEHLER` |
+| 10 | src/app/admin/monitoring/actions.ts:197 | saveDailyLoads | schreiben | „Mindestens ein Athlet gehört nicht zu deiner Mannschaft.“ / `ZUGANG_LESEFEHLER` |
+| 11 | src/app/admin/monitoring/import-actions.ts:61 | importiere | schreiben | „Keine Berechtigung für diese Mannschaft.“ / `ZUGANG_LESEFEHLER` |
+| 12 | src/app/admin/monitoring/import-actions.ts:204 | gespeicherteWerte | lesen | „Keine Berechtigung für diese Mannschaft.“ / `ZUGANG_NICHT_PRUEFBAR` |
+| 13 | src/app/admin/monitoring/tageswerte-actions.ts:48 | speichereKioskEintrag | schreiben | „Dieser Athlet gehört nicht zu deiner Mannschaft.“ / `ZUGANG_LESEFEHLER` |
+| 14 | src/app/admin/monitoring/tageswerte-actions.ts:103 | uebernehmeDauerFuerAlle | schreiben | „Diese Mannschaft betreust du nicht.“ / `ZUGANG_LESEFEHLER` |
+| 15 | src/app/admin/monitoring/tageswerte-actions.ts:165 | setzeTageswerteEinrichtung | schreiben | wie 14 |
+| 16 | src/app/admin/monitoring/tageswerte-actions.ts:194 | setzeEinheitFuerAlle | schreiben | wie 14 |
+| 17 | src/app/admin/monitoring/cmj/actions.ts:52 | speichereCmjTest | schreiben | „Dieser Athlet gehört nicht zu deiner Mannschaft.“ / `ZUGANG_LESEFEHLER` |
+| 18 | src/app/admin/monitoring/cmj/actions.ts:85 | loescheCmjTest | schreiben | wie 17 |
+| 19 | src/app/admin/monitoring/submax/actions.ts:45 | speichereSubmaxTest | schreiben | „Dieser Spieler gehört nicht zu deiner Mannschaft.“ / `ZUGANG_LESEFEHLER` |
+| 20 | src/app/admin/monitoring/submax/actions.ts:70 | loescheSubmaxTest | schreiben | wie 19 |
+| 21 | src/app/admin/monitoring/einstellungen/page.tsx:35 | Seite Einrichtung | lesen | „Bitte eine Mannschaft über den Hub öffnen.“ / `ZUGANG_NICHT_PRUEFBAR`, als Absatz unter „Einrichtung“ |
+| 22 | src/app/admin/monitoring/import/page.tsx:31 | Seite Import | lesen | wie 21, unter „Import“ |
+
+  In `monitoring/actions.ts` und `vbg/consent-actions.ts` habe ich nur die Importzeile und die Zugangsprüfungen geändert (B arbeitet dort parallel).
+- **Tests:** neu `scripts/test-zugang-grund.mjs`. Teil A prüft die Regel über 300 Kombinationen und feste Einzelfälle. Teil B prüft den Lader gegen eine Attrappe mit Fehler und Wurf je Tabelle, bei schreibenden und lesenden Wegen. Teil C liest jeden Aufruf im Quelltext: die Form `const`/`!x.ok`, kein `darfTeam(`/`darfAthlet(`/`darfAthleten(`/`teamAbsageFuer(` außerhalb des Laders, genau die 22 Stellen. Dazu kommen 13 Gegenproben. Angepasst, ohne eine Gegenprobe zu streichen:
+  - `test-konto-der-seite.mjs`: Attrappe `pruefeTeamZugang`; der Schalter-Anker für loadBookedSlots ist jetzt `if (!zugang.ok) return { fehler: zugang.message };`.
+  - `test-vbg-consent-aktionen.mjs`: Anker `ATHLET` auf die neue Zeile, M1, M2 und M4 unverändert.
+  - `test-vbg-export-protokoll.mjs`: Attrappe `pruefeTeamZugang`; die Gegenprobe „Absage durchgereicht“ ist auf `if (!zugang.ok) return zugang;` umgestellt.
+  - Nicht nötig waren Änderungen an den Attrappen in test-zeichen-kopierwege:639, test-einheit-datum:94, test-tag-datum:87 und test-belegung:1070: Die dort geladenen Module importieren `teamZugangServer` nicht.
+
+Why: Den Rahmen geben die Festlegungen 1 und 2 nach critical Plan-Runde 1. Mit der booleschen Form lehnt ein vergessener oder alter Aufruf weiter ab. Die Objektform ist nur zusammen mit dem Quelltext-Test erlaubt, und der wird bei `!(await pruefe…)` rot. Den Grund liefert die reine Regel in `lib/`, damit er prüfbar ist; Seiten und Aktionen rechnen nichts selbst. Für einen Lesefehler ruft der Lader die vorhandene `staffTeamIds`, statt eine zweite Antwort auf dieselbe Frage zu bauen.
+
+Evidence (einzeln nacheinander, letzter Stand):
+- `npx tsc --noEmit` → keine Ausgabe, Exit 0.
+- `node scripts/test-zugang-grund.mjs` → „OK – 1077 Pruefungen gruen (13 Gegenproben rot wie erwartet)“. Mit `ZEIGE=1` wird jede Gegenprobe rot, und zwar an der genannten Prüfung:
+  - R1 (eigene team_id trägt nicht ohne Liste) → „A: AT eigene team_id, Liste nicht lesbar → ja“
+  - R2 (Lesefehler wird nein, Stand vorher) → „A: AT fremde Mannschaft, Liste nicht lesbar → lesefehler“
+  - R3 (Lesefehler öffnet) → „A: Lesefehler öffnet nie (ja nur ohne Abhängigkeit von der Liste)“
+  - R4 (Lesefehler vor sicherem Nein) → „A: Athleten, sicheres Nein vor Lesefehler (ohne Mannschaft)“
+  - L1 (`staffTeamIds ?? []`, alter `betreuteTeamIds`) → „B: Team, staff_teams fehler, schreibend → Lesefehler-Satz“
+  - L2 (Profilfehler verworfen) → „B: Athlet, profiles fehler → Lesefehler-Satz“
+  - L3 (lesen/schreiben vertauscht) → beide Satz-Prüfungen
+  - L4 (Wurf nicht gefangen) → „B: Athleten, profiles wurf → Lesefehler-Satz“
+  - Q1 (`if (!(await pruefeAthletZugang(…)))` in cmj) → „C: jeder Aufruf in der Form const/!x.ok …“
+  - Q2 (`if (!zugang)` in rpe) → dieselbe Prüfung
+  - Q3 (Import-Seite fragt `zugang.ok` nicht ab) → dieselbe Prüfung
+  - Q4 (wieder `darfAthlet` in submax) → Form-Prüfung und „C: die 22 Aufrufstellen in 14 Dateien“
+  - Q5 (Prüfung in setzeTageswerteEinrichtung gestrichen) → „C: die 22 Aufrufstellen in 14 Dateien“
+- `node scripts/test-team-zugang.mjs` → OK – 96 · `test-konto-der-seite` → OK – 2649 · `test-vbg-consent-aktionen` → OK – 575 · `test-vbg-export-protokoll` → OK – 52 · `test-plan-zugang-aufrufe` → OK – 65 · `test-zeichen-kopierwege` → OK – 77 · `test-einheit-datum` → 563 bestanden · `test-tag-datum` → OK – 64 · `test-belegung` → 362/362 · `test-gruppen-schreiben` → OK – 356 · `test-messgeraet` → OK – 75 · `test-cod-tests` → 37 · `test-alter-zahlen` → OK – 35 · `test-schreibpruefung` → OK – 49 · `test-lesefehler-b1qr` → OK – 280.
+- `node scripts/check.mjs zugang` → „GRUEN – tsc und 6 Testskripte“.
+- Nicht gelaufen (Sache des Leads): die ganze Suite, `next build`, `angriffe.mjs`/Zugriffsproben, Gerät.
+
+**Zeilen für ARCHITEKTUR.md:**
+- Zeile „Darf er auf **diese** Mannschaft?“: Den Satz „**Grenze:** `lib/auth/teamZugangServer.betreuteTeamIds` liest … öffnet nichts)“ ersetzen durch: „`lib/auth/teamZugangServer` liest `staff_teams` über `staffTeamIds` (Admin-Client). `darfTeam`/`darfAthlet`/`darfAthleten` → `boolean`, wahr nur nach gelesenem Ja. `pruefeTeamZugang`/`pruefeAthletZugang`/`pruefeAthletenZugang(…, { art, nein })` → `{ ok: true } | { ok: false, message, lesefehler }`; Lesefehler schreibend `ZUGANG_LESEFEHLER`, lesend `ZUGANG_NICHT_PRUEFBAR`. Die Regel dazu ist `lib/auth/teamZugang.teamZugangsgrund`/`athletenZugangsgrund`: Wer über die eigene `team_id` passt, behält sein Ja auch bei Lesefehler (ath-zwpc; 22 Aufrufe). Prüfung: `test-zugang-grund` (Regel, Lader, jeder Aufruf im Quelltext).“
+- Zeile „Wer darf an diesem Plan … schreiben“: `darfAthlet`/`darfTeam`/`teamAbsageFuer` → `darfAthlet`/`darfTeam`/`pruefe…Zugang` (`teamAbsageFuer` gibt es nicht mehr).
+
+**Was frontend verdrahten muss:** nichts, damit die Lösung richtig ist; beide Seiten zeigen schon `zugang.message`. Möglich, aber nicht nötig: (a) Gestaltung des Lesefehler-Absatzes auf Einrichtung und Import, falls er anders aussehen soll als „Bitte eine Mannschaft über den Hub öffnen.“ (`zugang.lesefehler` steht bereit); (b) DiagnosticReportButton zeigt bei Lesefehler „Der Bericht ist fehlgeschlagen. Bitte noch einmal versuchen.“ (Wurf). Wer den genauen Satz will, braucht eine neue Antwortform der Aktion; das ist nicht gebaut.
+
+Questions raised: none. Sensibles: Der Lader liest weiter nur `team_id` und Kennungen mit dem Dienstzugang; ins Protokoll kommen keine Kennung und keine Datenbankmeldung (Teil B prüft das).
+
+Zweite Befunde (genannt, nicht gebaut):
+1. `report-actions.getDiagnosticReport` wirft bei Lesefehler. Das ist ein bewusster Bruch von „Server-Aktionen dürfen nicht werfen“, nach dem Muster des Wurfs von `alleDiagnostik` in derselben Aktion. Ohne neue Antwortform kommt der genaue Satz nicht an. Klasse h (der Nutzer sieht eine wahre, allgemeine Meldung).
+2. `lib/auth/teamZugang.teamAbsage` hat in `src/` keinen Aufrufer mehr (nur `test-team-zugang`). Klasse h, Größe S.
+3. `scripts/sicherheit/angriffe.mjs:992` nennt in einem Kommentar `darfAthlet/darfTeam` (storage-Datei). Klasse h.
+4. Weitere eigene `staff_teams`-Leser außerhalb von teamZugangServer (cycleFlagsServer, rail, gruppen/laden, physio/actions, hub/actions, admin-Seiten) habe ich nicht auf das `[]`-Muster geprüft (wie critical, „Not checked“).
+
+Blockers: none
+
+Blocked tool calls: none
+
+Hinterlassen: `scripts/test-zugang-grund.mjs` (neu, gehört zur Aufgabe). Hilfsskript `/private/tmp/claude-501/s/203299689732/scratchpad/umstellen.mjs` liegt außerhalb des Worktrees.
+
+## Backend report — ath-8hvr, Durchgang B (ath-x0i9, ath-8hvr, ath-50zw)
+
+Did:
+
+**ath-x0i9 (Beleg nach Widerruf)**
+- `src/lib/vbgConsent.ts`: neue reine Regel `beendenderWiderruf(link, widerrufe)` → `{ zeitpunkt: number | null; satz } | null`. Eigene Zeile `revoked` → deren `revoked_at` (nie `created_at`, das wäre die Anforderung), Satz `WIDERRUFEN_LINK`. Sonst der **früheste** Widerruf, nach dem der Link nicht streng später angefordert wurde. Erteilt → `WIDERRUFEN_ERTEILT`, offen → `WIDERRUFEN_LINK`. Ein unlesbarer Zeitpunkt beendet den Link, aber ohne Datum (bisher „Invalid Date“). Die Zeit eines Widerrufs steht jetzt einmal in `widerrufZeit()`, das auch `juengsterWiderruf` nutzt (Satz 1).
+- `src/lib/vbg/widerrufeServer.ts` (neu, **ohne** `"use server"`): `widerrufZeilenLesen` (Zeilen; Fehler, Wurf, keine Liste oder volle Seite → `fehler`) und `widerrufeLesen` (unverändert in Form und Verhalten, aus `consent-actions.ts` hierher verschoben). `consent-actions.ts` importiert sie nur noch. Die Aufrufstellen und `darfAthlet` sind unangetastet.
+- `src/app/admin/progress/vbg/text-actions.ts` `getActiveConsentText`: Rückgabe jetzt `{ ok: false; fehler } | { ok: true; …; pflichtangaben }`. Jeder der fünf Lesefehler (Fassung, Link, Mannschaft, Verein, Einstellungen) wird `ok: false`, nie mehr der Entwurf aus dem Code. `tsc` erzwingt die Prüfung bei beiden Aufrufern.
+- `src/app/einwilligung/[token]/page.tsx` (Ausnahme laut Brief): `!text.ok` → Karte „Der Text der Einwilligung lässt sich gerade nicht laden. Bitte später erneut öffnen.“, kein Formular.
+- `src/app/einwilligung/[token]/beleg/route.ts` (Ausnahme laut Brief): Lesefehler bei Link, Name, Widerrufen, aktiver Fassung/Pflichtangaben oder gespeichertem Wortlaut → 503 „Der Beleg lässt sich gerade nicht erstellen. Bitte später erneut versuchen.“ Nach Widerruf: Abschnitt „Widerruf“ mit „**Widerrufen am TT.MM.JJJJ.**“ (Berliner Tag; ohne lesbares Datum nur „**Widerrufen.**“) plus der Satz der Seite. Kein „noch nicht vollständig“, kein „kann jederzeit widerrufen werden“ für diesen Link, kein Widerrufslink. `revoked_note`/`revoked_by` kommen nicht in die Datei. Ein Beleg ohne Widerruf (auch der neue nach neuer Erteilung) bleibt wie heute.
+- **Nötig für Festlegung 4, darum mitgebaut:** Bisher ersetzte der Beleg den gespeicherten Wortlaut durch die **heute aktive** Fassung, sobald `## Verantwortlicher` darin fehlte. Diese Überschrift steht in keiner gespeicherten Fassung, nur in den angehängten Pflichtangaben (`lib/vbg/controller.ts:157`, grep). Bei vollständigen Pflichtangaben zeigte der Beleg also immer die aktuelle Fassung. Jetzt: gespeicherter Wortlaut + `pflichtangaben`. Eine Fassung, die über `text_id` nicht mehr da ist, gibt ebenfalls 503 (vorher Leertext → aktive Fassung).
+
+**ath-8hvr (`getEnabledMethods`)**
+- `src/lib/monitoringConfig.ts`: `aktiveVerfahrenAus(antwort)` (rein) und `ladeAktiveVerfahren(supabase, teamId)` (eine Runde `select("*")`, Name aus derselben Zeile, `TRACKER_NAME_STANDARD` „Tracker“, `KEINE_VERFAHREN`). `null` nur, wenn `schalter` oder `tracker` nicht lesbar sind, nicht wegen `acwr_model`. Protokoll wie `ladeMonitoringConfig`.
+- `src/app/admin/monitoring/actions.ts:10`: `getEnabledMethods` → `Promise<AktiveVerfahren | null>`. Ohne Anmeldung wie bisher `KEINE_VERFAHREN`, sonst `ladeAktiveVerfahren`. Die zweite Abfrage nur für `tracker_name` ist weg. Mein Import steht in einer eigenen neuen Zeile, damit er nicht mit Durchgang A an der Importzeile von `darfAthlet` kollidiert.
+- Die Leser kompilieren: `ErfassenKopf.tsx` und `hub/mannschaft/[teamId]/page.tsx` mit expliziter `verfahren !== null`-Prüfung, ohne `?.`. Bei `null`: in ErfassenKopf wird nichts ausgeblendet und es gibt keinen Stand für CMJ/Submax/GPS; auf der Hub-Seite gibt es keine GPS-Zeile. Die Anzeige („nicht lesbar“) ist frontend's (unten). `MonitoringNav.tsx` kompiliert unverändert, **hängt aber zur Laufzeit bei `null`** auf „Verfahren werden geladen …“ (critical-Befund). Das muss frontend verdrahten.
+
+**ath-50zw (HRV-Rückschau)**
+- `src/lib/validierungHrv.ts` (neu): `hrvRueckschau({ eintraege, ereignis, rueckblick })` → `"flag" | "clear" | "nodata" | "unbekannt"`. Wörtlich die alte Seitenregel: Einzeltag, Baseline aus den 28 Tagen vor dem Ausfall (`HRV_BASELINE_DAYS`, gleicher Wert 28), `−0,5·SD`, `HRV_SD_FLOOR`. Neu ist nur: kein Tag im Rückblick mit Messung → `nodata`. `eintraege === null` (Lesefehler) → `unbekannt`. Der Modulkopf sagt: Rückschau der Validierung, nicht `hrvStatus`, Abweichung B-15 offen. Die Seite selbst ist nicht angefasst.
+
+Why: Die Festlegungen 3–6 des Plans, Punkt für Punkt. Das Lesen der Widerrufe musste aus der `"use server"`-Datei, sonst wäre der Beleg-Import ein öffentlicher Endpunkt. `getActiveConsentText` als Union, damit ein Aufrufer den Fehler nicht übersehen kann (`tsc`). Ohne das Lesen in der Route hätte ein Lesefehler wieder den heutigen Text als „zugestimmt“ ausgegeben. `beendenderWiderruf` antwortet nachweislich genau dann „beendet“, wenn `nachWiderrufAngefordert(link, juengsterWiderruf(…))` nein sagt (Test B12). Damit gibt es keine zweite Antwort auf „ist dieser Link tot?“.
+
+Evidence (einzeln gelaufen, Ausgabe gelesen):
+- `npx tsc --noEmit` → keine Ausgabe (grün), zuletzt nach allen Änderungen.
+- `node scripts/test-vbg-consent.mjs` → `vbg-consent: 150 Tests OK`. Neu: B1–B12, darunter die sieben Zustände aus dem Review (offen, zweiter Sorgeberechtigter fehlt, Familie, Verein, alt nach neuer Erteilung, neu nach neuer Erteilung, zwei Widerrufe), dazu offener/halb unterschriebener Link vor dem Widerruf, eigene Zeile ohne `revoked_at`, unlesbare Anforderung, Gleichstand, unlesbarer Widerruf und 72 Rasterfälle gegen `nachWiderrufAngefordert`. Gegenproben, jede rot an der benannten Prüfung: GB1 jüngster statt frühester → **B7**; GB2 eigene Zeile mit `created_at` → **B3**; GB3 Gleichstand als danach → **T**; GB4 Infinity als Datum → **U**; GB5 erteilter Link mit `WIDERRUFEN_LINK` → **B4**, U; GB6 Widerrufe vor der Anforderung beenden → **B6**. Gefangen beim Bauen: U war zuerst ein Vergleich über `JSON.stringify`, und `JSON.stringify(Infinity)` ist `"null"`, GB4 blieb grün. Jetzt `=== null`, und GB4 ist rot. Die bestehenden G8/G11 zeigten auf die verschobene Zeile, nur ihr Anker ist angepasst (`widerrufZeit`), rot weiter an P4 bzw. U1.
+- `node scripts/test-vbg-consent-aktionen.mjs` → `OK – 575 Pruefungen gruen`. M45 und M56 liefen gegen Text in `consent-actions.ts`, der umgezogen ist. Sie stehen jetzt als `WIDERRUF_GEGENPROBEN` an `lib/vbg/widerrufeServer.ts` (Mutante per `Module._load`, wie `GUARD_GEGENPROBEN`). Sie sind rot an denselben Fällen wie vorher: M45 „requestConsent liest Widerrufe, volle Seite …“, M56 an allen drei „Widerruf einer anderen Person“-Fällen. Keine Gegenprobe gestrichen.
+- `node scripts/test-vbg-leser.mjs` → `OK – 8 Pruefungen gruen`; `lib/vbg/widerrufeServer.ts` steht als neuer `link`-Leser in `LESER`.
+- `node scripts/test-lesefehler-b1qr.mjs` → `OK – 298 Pruefungen gruen (davon 58 Gegenproben)`. Neu: M12–M19 (`aktiveVerfahrenAus`, `ladeAktiveVerfahren`), EM1–EM3 (`getEnabledMethods` selbst: Fehler und Wurf → `null`, eine Abfrage, ohne Anmeldung keine Abfrage). Gegenproben: „Lesefehler als alles aus“ → **M12**; „Bedingung von ladeMonitoringConfig übernommen (acwr_model)“ → **M14**; „Wurf als alles aus“ → **M17 wurf**; „Name nicht aus der Zeile“ → **M18**; „getEnabledMethods: nicht lesbar als alles aus“ → **EM1 fehler**.
+- `node scripts/test-validierung-hrv.mjs` (neu) → `OK – 18 Pruefungen gruen (5 Gegenproben)`, auch unter `TZ=UTC` und `TZ=Europe/Berlin`. Bekannte Fälle F1–F10 (inkl. Monatsrand 28.02.→03.03., Ausfalltag, Tag −8, Mindest-SD; die F9-Schwelle mit `Math.log` nachgerechnet). C1: 3 000 Zufallsverläufe gegen die alte `hrvFlag` (wörtlich aus page.tsx kopiert) zeigen keine Abweichung außer „clear ohne Messung → nodata“. C2 zeigt, dass beide Arten in der Stichprobe vorkommen. Gegenproben: GV1 alter Stand → **F3**; GV2 Lesefehler als nodata → **F1**; GV3 Ausfalltag in der Baseline → **F10**; GV4 Rückblick verschoben → **F4**; GV5 ohne Mindest-SD → **F9**. Zwei Eingabefehler in meinen eigenen Fällen (F2 hatte 10 statt 9 Baseline-Werte; F4 lag nach der Verschiebung noch im Fenster) habe ich an den Eingaben korrigiert, nicht an der Regel.
+- Mitlaufen lassen, weil meine Dateien darin vorkommen oder sie über `src/` zählen, alle grün: `test-konto-der-seite` (2649), `test-vbg-fassung` (12), `test-ladezeit` (Ratsche hält), `test-statistik` (hält), `test-belege` (0 unbelegt), `test-actionguard` (142), `test-selectall` (142), `test-heute-berlin` (49), `test-design` (hält), `test-sicherheit` (10), `test-schreibpruefung` (49).
+- **Nicht gelaufen:** die volle `check.mjs`, `next build`, Probes, Device, alles Laufzeitverhalten der Route und der Seite. Die Route ist nur über `tsc` geprüft; ein Testskript kompiliert sie nicht (NextResponse, docx).
+
+**Aufrufer (grep, vollständig):**
+- `getEnabledMethods`: `components/monitoring/MonitoringNav.tsx:153`, `components/start/ErfassenKopf.tsx:24`, `app/hub/mannschaft/[teamId]/page.tsx:88` (sonst nur ein Kommentar in `admin/monitoring/layout.tsx:14`).
+- `getActiveConsentText`: `einwilligung/[token]/page.tsx:19`, `einwilligung/[token]/beleg/route.ts` (jetzt ein Aufruf statt zwei).
+- `widerrufeLesen`: `consent-actions.ts` in `requestConsent`, `getConsentByToken` und `grantConsent` (drei Stellen, unverändert), Definition jetzt in `lib/vbg/widerrufeServer.ts`. `widerrufZeilenLesen`: nur die Route.
+- `juengsterWiderruf`: `lib/vbgConsent` (`evaluateConsent`), `lib/vbg/widerrufeServer`. `beendenderWiderruf`: nur die Route.
+- `hrvRueckschau`: noch kein Aufrufer. Frontend verdrahtet `validierung/page.tsx`.
+- `ladeAktiveVerfahren` / `aktiveVerfahrenAus`: nur `getEnabledMethods`.
+
+**Was frontend verdrahten muss:**
+1. `MonitoringNav.tsx:153-169`: in `.then` bei `e === null` → `setLoadFailed(true)` statt `setEnabled(null)` (sonst bleibt „Verfahren werden geladen …“ stehen). Im `catch` nicht alles auf `false` setzen. Solange `loadFailed` gilt, an keinem Reiter „aus“. Satz: `VERFAHREN_NICHT_LESBAR` aus `lib/monitoringConfig`.
+2. `ErfassenKopf.tsx`: Bei `verfahren === null` den Zustand zeigen (z. B. „?“ an CMJ/Submax/GPS oder `VERFAHREN_NICHT_LESBAR`). Heute ist dann still nichts ausgeblendet und es gibt keinen Stand.
+3. `hub/mannschaft/[teamId]/page.tsx:96`: Bei `verfahren === null` einen Satz statt der fehlenden GPS-Aufgabe. Heute ist dann `gpsDa = null`, also keine Zeile.
+4. `admin/monitoring/validierung/page.tsx`: `hrvFlag` durch `hrvRueckschau({ eintraege: hrvNichtLesbar ? null : (hByPlayer.get(pid) ?? []), ereignis: ev.event_date, rueckblick: LOOKBACK })` ersetzen. Die HRV-Abfrage über `selectInBetween<HrvEntry>(supabase, "hrv_entries", …, "player_id", ids, "entry_date", dateKey(dataFrom), heuteTag, undefined, ["player_id", "entry_date"])`. Achtung: `selectInBetween` **wirft** bei Fehler, also `.then(d => d, () => null)` für „unbekannt“. Nenner 0 → „–“. HRV-Karte/-Spalte bei Lesefehler „nicht geladen“. Der `FlagCell`-Titel für `unbekannt` sagt fest „ACWR-Modell nicht geladen“ und muss je Marker passen. Der Typ `Flag` der Seite deckt sich mit `RueckschauFlag` aus der lib.
+
+**Zeilen für `ARCHITEKTUR.md`** (docs/Lead):
+- Zeile 34 (Wann zählt die VBG-Einwilligung …), „offen: der Beleg nennt einen Widerruf durch den Verein nicht (ath-x0i9)“ ersetzen durch: „**Beleg** (`einwilligung/[token]/beleg`, ath-x0i9): `beendenderWiderruf(link, widerrufe)` in `lib/vbgConsent` – eigene widerrufene Zeile → ihr `revoked_at`, sonst der früheste Widerruf, nach dem der Link nicht streng später angefordert wurde (dieselbe Grenze wie `nachWiderrufAngefordert`, Zeit über `widerrufZeit`); Satz der Seite (`WIDERRUFEN_ERTEILT`/`WIDERRUFEN_LINK`), Datum nur, wenn lesbar; kein Widerrufslink, kein „noch nicht vollständig“, nie `revoked_note`/`revoked_by`. Wortlaut = gespeicherte Fassung (`text_id`) + Pflichtangaben (`getActiveConsentText().pflichtangaben`); jeder Lesefehler (Link, Name, Widerrufe, Fassung, Pflichtangaben) → 503. Prüfung `test-vbg-consent.mjs` B1–B12, GB1–GB6.“
+- Zeile 33 bzw. 34: „Widerrufe einer Person liest `lib/vbg/widerrufeServer` (`widerrufeLesen`, `widerrufZeilenLesen`; ohne `"use server"`, Dienstzugang, Aufrufer haben Link oder Person geprüft) für `consent-actions` und den Beleg.“ Dazu: „`getActiveConsentText` (`text-actions`) → `{ ok: false; fehler }` bei jedem Lesefehler, nie der Entwurf aus dem Code; die öffentliche Seite zeigt dann kein Formular.“
+- Zeile 96 (monitoring_config), ergänzen: „Die Reiter (`getEnabledMethods` in `admin/monitoring/actions`, Leser: `MonitoringNav`, `ErfassenKopf`, Mannschaftsseite des Hubs) über `ladeAktiveVerfahren`/`aktiveVerfahrenAus` → `AktiveVerfahren | null`, eine Runde, Name `tracker_name` aus derselben Zeile (fehlt → `TRACKER_NAME_STANDARD`); `null` nur bei unlesbaren Schaltern oder GPS-Schalter, nicht wegen `acwr_model` (ath-8hvr). Prüfung `test-lesefehler-b1qr` M12–M19, EM.“
+- Neue Zeile: „**War vor einem Ausfall ein HRV-Flag aktiv (Validierung)?** (ath-50zw) | `lib/validierungHrv` – `hrvRueckschau({ eintraege, ereignis, rueckblick })` → `flag`/`clear`/`nodata`/`unbekannt`. Die **alte Seitenregel** (Einzeltag gegen die 28 Tage vor dem Ausfall, −0,5·SD, `HRV_SD_FLOOR`), **nicht** `hrvStatus`; Abweichung B-15 offen. `nodata` nur, wenn die Baseline nicht bereit ist oder kein Tag im Rückblick eine Messung hat; `null` (Lesefehler) → `unbekannt`. Aufrufer: `admin/monitoring/validierung/page`. Prüfung `test-validierung-hrv.mjs` (Charakterisierung gegen die alte Regel, 3 000 Verläufe).“
+
+Questions raised: none an den Lead während der Arbeit. Datenschutz-Hinweise für critical/Lead:
+- Der Beleg enthält wie bisher Name und Unterschriften (kein Gesundheitswert); neu ist nur ein Widerrufsdatum. Notiz und Urheber des Widerrufs bleiben draußen. Die 503-Antwort verrät nichts über den Token.
+- **Zweiter Befund, genannt, nicht gebaut (h):** `getActiveConsentText` ist ein Export einer `"use server"`-Datei, also ein öffentlicher Endpunkt. Mit einem beliebigen Token liest er mit dem Dienstzugang Fassung und Pflichtangaben des Vereins zu diesem Link. Die Inhalte sind ohnehin öffentlich (Art.-13-Angaben), vorbestehend. Gleiches Muster wie `getSupersededAfter` (ath-aap): Umzug in einen Lader ohne `"use server"` wäre die Abhilfe.
+- **Zweiter Befund, genannt, nicht gebaut (h):** Festlegung 3 wörtlich umgesetzt: Bei einer eigenen widerrufenen Zeile gilt deren `revoked_at`. Widerruft der Verein im Februar und die Familie den (schon toten) erteilten Link im April über ihren Widerrufslink, nennt der Beleg April, obwohl die Einwilligung im Februar endete. Ob stattdessen das Frühere gelten soll, entscheidet der Lead/HG; ein Einzeiler in `beendenderWiderruf`.
+- **Vorbestehend, genannt:** `validierung/page.tsx` lädt Wellness über `selectInBetween`, das bei Fehler wirft. Ein Wellness-Lesefehler reißt heute `Promise.all` und damit die Seite mit, statt „unbekannt“ zu zeigen.
+
+Blockers: none
+
 Blocked tool calls: none

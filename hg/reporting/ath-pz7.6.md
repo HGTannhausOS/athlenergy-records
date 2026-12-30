@@ -3,10 +3,13 @@
 ## Dispatched
 - critical: Plan Runde 1 · dispatch ctx_4d94b44c74b0 · worktree ath-pz7-6-startseite → concerns, 9 a, 2 h, alle im Plan
 - backend: Durchgang 1 · dispatch ctx_1382c837397f · worktree ath-pz7-6-backend → fertig, 2994181
-- frontend: Durchgang 1, Port 3121 · dispatch ctx_548032886be7 · worktree ath-pz7-6-startseite → läuft
-- critical: Diff Runde 1, Teil A (Lader) · dispatch ctx_9f7600331e24 · worktree ath-pz7-7-diff-r2 → läuft
+- frontend: Durchgang 1, Port 3121 · dispatch ctx_548032886be7 · worktree ath-pz7-6-startseite → fertig, dbbd27f (mit Lader zusammengeführt 599643b)
+- critical: Diff Runde 1, Teil A (Lader) · dispatch ctx_9f7600331e24 · worktree ath-pz7-7-diff-r2 → concerns, 3 a, 2 h → backend 2
+- backend: Durchgang 2 (Review-Befunde) · dispatch ctx_1382c837397f, Folgeauftrag · worktree ath-pz7-6-backend → läuft
+- frontend: Durchgang 2 (Verdrahtung), Port 3121 · dispatch ctx_8870e70f2cbf · worktree ath-pz7-6-startseite → läuft
 
 ## Findings routed
+- frontend 1: zweite Einheit eines anderen Tages nicht erreichbar (wie bisher) → HG im Abschlussbericht; MONATE fünffach (h) beim Abschluss
 - backend 1: Aufrufer von loadActivePlan (a) → ath-rvze; Reha-Ansicht (a) → ath-hsda; alte Exporte → frontend 2; Physio-Schalter und ferner Plan (h) beim Abschluss
 
 ## Berichte
@@ -139,3 +142,122 @@ Blockers: none
 Blocked tool calls: `git worktree list` → Hook `git_lead_only.py` (team-Plugin): „git is reserved for the team lead“ → nicht wiederholt. Ich wollte nur den Ort des frontend-Worktrees wissen und habe ihn mit `ls` des Workspace-Ordners gefunden (nur lesend, für den diff der Vertragsdatei).
 
 Leftovers: `/private/tmp/claude-501/s/185168139383/scratchpad/zaehle-probe.mjs` und `vertrag.ts` (Scratchpad, nur gelesen/gezählt). Das Testskript legt bei jedem Lauf einen Ordner `startseite-laden-*` im System-Temp an (wie `test-lesefehler-b1qr`). Nichts committet.
+
+## Frontend report — ath-pz7.6, Durchgang 1 (Ansicht, noch nicht verdrahtet)
+
+Did:
+- `src/lib/training/startTag.ts`: der Vertrag, wörtlich aus dem Plan (Ausnahme von meinen Pfaden).
+- Neue Ansicht in `src/components/training/start/`, Props aus dem Vertrag:
+  - `StartSeite.tsx` (Server): Kopf „Dezember · KW 51“ ohne Legende, dann `StartWoche`, dazu die Kacheln. Exportiert `StartSeiteProps`.
+  - `StartWoche.tsx` (Client, der einzige): hält nur den gewählten Tag. Reiter, Tagesfeld, Fuß-Knopf des Feldes, Hauptknopf. `AbsageZeile` bleibt beim Tageswechsel eingehängt (nur `hidden`), `kontoId` und `datum = heute` unverändert.
+  - `StartTagesfeld.tsx`: alle Fälle des Feldes. Dazu die Texthelfer `datumKurz`, `wochentag`, `tagName`.
+  - `StartBild.tsx`: Zeichen klein im Reiter, groß im Feld. Zwei Zeichen als Paar mit Schrägstrich. Ohne Zeichen kein Bild, nie Neutral.
+  - `StartKacheln.tsx`: flache Kacheln „n Tage bis Spiel“ und Physio, mit „Spiele nicht geladen“ und „Termin nicht geladen“.
+  - `StartHauptknopf.tsx` (Client, nur wegen des Streifens): „offen“ mit Punkt, „unlesbar“ mit dem Satz und ohne Punkt, „training“ nur Text.
+- `ZeichenBild.tsx`: neu `ZeichenSonder` (Ruhetag-Batterie, Spielfeld) und `ZeichenPaar` (Schrägstrich-Paar). Die acht `Zeichen` bleiben unberührt.
+- `AbsageZeile.tsx`: neue Option `kompakt` (nur unterstrichenes „Absagen“, oder „Du hast abgesagt · Doch dabei“). Zustand, Aktion und Sätze sind dieselben, die alte Ansicht ist unverändert.
+- `globals.css`: Block „STARTSEITE DES ATHLETEN“ (`.st-*`), Maße aus `start.css`, Farben aus den App-Variablen.
+- `StartAnsicht` und `src/app/training/page.tsx` sind nicht angefasst.
+- Temporäre Vorschau: `src/app/einwilligung/vorschau-start/page.tsx` (siehe Rest).
+
+Why:
+- Die Seite sieht aus wie der abgenommene Entwurf D mit Hinweis 2. Maße, Abstände und Zeichen sind von dort, Farben und Schriftstufen aus der App (keine neue `text-[…px]`, die Ratsche hält).
+- Das Feld nimmt die Fläche des gewählten Reiters, auch hell (dort weiß).
+- Der Hauptknopf klebt mit `position: sticky` über der Leiste. Langer Inhalt rollt darunter durch, und es gibt keine Höhenrechnung für eine Platzhalterfläche. Der Streifen hinter dem Knopf (`st-deckt`) ist nur da, solange darunter noch Inhalt liegt. Ohne ihn zeichnete der Grund (Körnung) ein sichtbares Rechteck um den Knopf.
+- Abweichungen vom Entwurf, mit Grund:
+  1. Mehrere Termine (auch zwei Einheiten ohne Mannschaftstraining) zeigen die Liste, der Name steht nur für Vorleseprogramme. Sonst stünden die Uhrzeiten der zweiten Einheit nirgends.
+  2. „Absagen“ steht unter dem Inhalt, mittig, nicht in der Zeile des Termins. `AbsageZeile` muss beim Tageswechsel eingehängt bleiben (Plan 6), also außerhalb des Tauschbereichs.
+  3. Das Spiel steht in der Liste hinter den Terminen (keine Uhrzeit, Zeitspalte „–“).
+  4. Die Batterie füllt sich in 3 × 160 ms mit 50 ms Versatz, zusammen 260 ms. Der Entwurf hatte 280 ms plus 2 × 90 ms Versatz, also 460 ms. Das lag über der Grenze des Plans.
+  5. Bei Höhe ≤ 700 px sind Listenzeilen 36 px (nur Lesen, keine Tippfläche), der Kopf 28 px, „Training ansehen“ 48 px und das Paar 76×64. Sonst rollte der Fall „anderer Tag mit zwei Einheiten und Mannschaftstraining“ auf dem iPhone SE um 10 px.
+- Ohne Plan, Einheiten-Plan, Ladefehler, Zeichen nicht lesbar, Gruppen oder Absagen nicht lesbar, drei Einheiten und Einheit am Spieltag bleiben beim heutigen Inhalt im neuen Rahmen. HG bekommt diese Fälle im Abschlussbericht genannt (Plan).
+- Sätze, die ich nicht erfunden habe: „Training nicht geladen“, „Noch kein Plan“, „Leistung ansehen“, „Spiele nicht geladen“, „Termin nicht geladen“ (alle aus Plan oder Bestand). Der Satz für nicht lesbare Absagen kommt als Prop `absageSatz`. Der Satz „Bitte neu laden“ in der Spielkachel ist von mir (Bericht, Fragen).
+
+Evidence:
+- `npx tsc --noEmit`: ohne Ausgabe (grün), zweimal gelaufen, zuletzt nach der letzten Änderung.
+- `node scripts/check.mjs design`: `GRUEN – tsc und 2 Testskripte (5.7 s)`.
+- `next build` und `next lint` nicht gelaufen (nicht verlangt). Die Seite ist noch nicht verdrahtet, also gibt es keine First-Load-Zahl und keinen Ladezeit-Lauf.
+- Eigener Blick: Port 3121, Playwright, 393×852 und 375×667, hell und dunkel, durch die temporäre Seite. Bilder: `/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-pz7-6-startseite/frontend/bilder/` (`<fall>-h<heute>[-k<Reiter>]-<Größe>-<dark|light>.png`). Skripte `blick.mjs` und `messe.mjs` liegen eine Ebene darüber. Der Server ist gestoppt.
+- Fälle gesehen (alle vier Kombinationen, wo nicht anders vermerkt):
+  - Normaler Tag.
+  - Zwei Einheiten plus Mannschaftstraining (Liste, „Sprint starten“).
+  - Zwei Einheiten ohne Mannschaftstraining.
+  - Einheit plus Mannschaftstraining.
+  - Nur Mannschaftstraining, mit „Absagen“ und mit „Du hast abgesagt · Doch dabei“.
+  - Ruhetag.
+  - Spieltag, und Einheit am Spieltag (Paar mit Spielfeld in Akzentfarbe).
+  - Fragebogen offen (Punkt) und nicht lesbar (Satz, kein Punkt).
+  - Kein Plan.
+  - Einheiten-Plan, auch leer.
+  - Training nicht geladen.
+  - Gruppen nicht lesbar.
+  - Absagen nicht lesbar.
+  - Zeichen nicht lesbar.
+  - Drei Einheiten.
+  - Anderer Tag gewählt: Fr (mit Training → „Training ansehen“, Hauptknopf „Heutiges Training starten“), So (Ruhetag → „Zurück zu heute“), Do, Sa.
+  - Lange Liste, bei Anfang, Mitte und Ende des Rollens.
+  - Nicht Seite an Seite mit `d2.html` verglichen: Der Entwurf lief nicht neben meinen Bildern. Verglichen habe ich gegen `start.js`, `start.css` und `sym.js` im Quelltext.
+- Gemessen (`blick.mjs`, `messe.mjs`):
+  - Kein horizontales Rollen in allen 4 × 20 Bildern.
+  - Tippflächen: Reiter, Links und Knöpfe in `.st-seite` alle ≥ 44×44, Liste `klein` leer. Die Listenzeilen von 36 px sind kein Knopf.
+  - Hauptknopf 56 px (mit „Noch offen“ 64 px), 11 px Luft zur Leiste, im Ruhezustand wie beim Kleben.
+  - Rollen: die letzte Kachel liegt am Ende über dem Knopf. In der Mitte läuft sie unter dem Streifen durch, nie über dem Knopf.
+  - Ohne Rollen passen: normaler Tag, zwei Einheiten, Einheit plus Mannschaftstraining, anderer Tag mit Liste, jeweils auf 667 px. Nur der Fall „sechs Einheiten plus zwei Mannschaftstermine“ rollt (188 px bzw. 182 px), erwartet.
+  - Reduzierte Bewegung: Welle `animation: none`, Deckkraft 0, Batterie `none`, Tageswechsel `none`, Druckübergang 0 s. Ohne Reduzierung: Welle `st-puls`, Skalierung gemessen bis 4,4 (`matrix(4.4 …)`), Punkt 12×12.
+  - Tageswahl (Playwright-Klicks): Feld wechselt, Heute-Rahmen bleibt, die Absage-Knöpfe bleiben im DOM (nur verborgen), „Zurück zu heute“ setzt den Fokus auf den Reiter von heute.
+- Ein Gegentest mit einer kaputten Fassung gehört nicht zu diesem Durchgang: Das Testskript prüft kein JSX (Plan: „Anzeige: Blick des frontend, dann Device“).
+
+Skill `bewegung`: der Pfad ist gesperrt (siehe Blocked tool calls). Text zum Einfügen in Abschnitt 5b, direkt hinter „Ausnahme vom 300-ms-Deckel“:
+
+> **Ausnahme vom Verbot der Dauerbewegung: der pulsierende Punkt am Hauptknopf der Startseite** (HG 25.12.2026, ath-pz7.6; Anlass: „durch die gleichen Farben fällt dies nicht auf“). Ist ein Fragebogen offen, steht am Hauptknopf („Noch offen“) ein violetter Punkt, 12 px; nur seine **Welle** (`::after`) wächst endlos in 1,8 s bis auf das 4,4-fache und blendet dabei von 70 % Deckkraft aus (`transform` und `opacity`, die eine Kurve), der Punkt selbst bleibt stehen. Das ist Bewegung ohne Zustandsänderung und widerspricht Abschnitt 2; HG hat sie gewählt, weil ein offener Fragebogen sonst überlesen wird. Grenzen: **nur dieser eine Punkt**, nur solange etwas offen ist (der Punkt ist der Zustand), nie bei „nicht lesbar“ (dort steht kein Punkt), bei reduzierter Bewegung steht die Welle still und unsichtbar. Eine zweite Dauerbewegung auf einer Seite braucht eine eigene Entscheidung. Code: `.st-punkt` in `globals.css`, `StartHauptknopf`.
+
+Rest (der Lead entscheidet):
+- **Temporäre Seite `src/app/einwilligung/vorschau-start/page.tsx`**, vor dem Merge zu löschen. Sie liegt unter `/einwilligung/`, weil nur dort die Middleware ohne Anmeldung durchlässt (`.lokal/konten.json` gab es im Worktree nicht). Sie hat keine Datenbank und nur erfundene Festdaten, und sie ist nicht verlinkt. Aufruf: `?f=<Fall>&h=<Index von heute, 0 = Montag>`, Fälle siehe `fall()` in der Datei. Ich habe sie nicht gelöscht (Regel: nur eigene Dateien, und du entscheidest).
+- Die Dateien `blick.mjs` und `messe.mjs` und die Bilder liegen im Scratch.
+- Für Durchgang 2 (Verdrahtung): Props von `StartSeite`:
+  - `kontoId`, `heute`, `kw`, `tage` (7 `StartTag`, Mo–So), `plan` (`woche | einheiten | keiner`), `einheitenPlan`, `knopf`.
+  - `naechstes {datum, name, href}`, `zeigeFortschritte`, `abgesagt`, `gruppenGelesen`, `absageSatz`.
+  - `spiel`, `spielGelesen`, `physio {termin, gelesen} | null`.
+  - Der Loader muss `mannschaft` je Zeit nur einmal liefern: Ich dedupliziere nicht (die alte Regel steckte in `tagesTermine`). Er muss auch den Text „Heutiges Training starten“ nicht kennen, den setzt die Ansicht.
+
+Questions raised: keine gestellt. Annahmen, die der Lead bestätigen oder ändern kann:
+1. „Training ansehen“ an einem anderen Tag führt zur ersten Einheit dieses Tages. Hat der Tag zwei Einheiten, ist die zweite von dort nicht erreichbar (Befund, nicht gebaut).
+2. In der Spielkachel „Spiele nicht geladen“ steht darunter „Bitte neu laden“ (von mir, 12 px).
+3. Der Tag „leer“ (außerhalb des Plans) zeigt nur das Datum, ohne Satz (Plan: „nur das Datum“).
+4. Die Zeile „· Spiel gestern“ im Hauptknopf der Entwurfs-Variante (`start.js:25`, bei offener Belastung) ist nicht gebaut: `StartKnopf` hat dafür kein Feld.
+
+Befunde, nicht gebaut:
+- Zwei Einheiten an einem anderen Tag: nur die erste ist erreichbar (siehe 1).
+- Der Entwurf zeigt „Absagen“ in der Zeile des Termins. Mit Zustand in der Ansicht ginge das, wenn der Zustand der Absage eine Ebene höher liegt (Tauschbereich und `AbsageZeile` teilen ihn). Heute bewusst nicht gebaut.
+- `MONATE` gibt es jetzt in fünf Dateien (eine neue Kopie in `StartSeite.tsx`, die alte bleibt bis Durchgang 2 in `StartAnsicht.tsx`). Eine gemeinsame Stelle wäre ein eigener Befund.
+- `design-system` § Zeichen der Einheit nennt Ruhetag und Spiel nicht. Sie sind jetzt als `ZeichenSonder` ein Zeichen des Tages, nicht der Einheit. Gehört beim Docs-Durchgang hinein.
+
+Blockers: none
+
+Blocked tool calls:
+- Edit auf `.claude/skills/bewegung/SKILL.md` (Ausnahme für den pulsierenden Punkt) → `worker_guard.py` des team-Plugins: Pfad unter `.claude/` gehört dem Lead → nicht umgangen; der fertige Text steht oben im Bericht.
+- Bash mit `cat >> … <<EOF` und `python3 - <<EOF` ohne Beanstandung (Heredoc nur für Quelltext, keine Commit-Nachricht), keine weitere Blockade.
+
+## Critical review — ath-pz7.6 (mit ath-1aam), Teil A: Regeln und Lader
+Reviewing: diff at 2994181 (`git show HEAD`), depth standard, round 1
+Verdict: concerns
+Findings:
+  - src/lib/training/startseite.ts `startKnopf` (Zeilen „const offen = o.heute.find…“ bis `return null`) mit src/lib/training/startseiteLaden.ts:440 — Problem: Sind Pläne oder Trainingstage nicht lesbar und die Fragebögen erledigt (oder aus), liefert der Lader `knopf: null`, also „nichts offen“. `heuteTag.einheiten` ist bei `einheiten === null` leer, `startKnopf` weiß nichts vom Lesefehler. Genau das verbietet der Plan (Akzeptanz „nie … ‚nichts offen‘“, Backend 2/4). · Trigger: Athlet hat Morgen-Check und HRV erledigt, `training_plans` oder `training_days` antwortet mit Fehler. Probe: Q1 `knopf:null, plan:"unbekannt"`, Q2 `knopf:null, plan:"wochentage"` (siehe Evidence). · Fix: `startKnopf` bekommt „Training unklar“ (`plan === "unbekannt"` oder `einheiten === null`) und gibt dann `art: "unlesbar"` mit `TRAINING_NICHT_GELADEN` zurück, Rang wie das Training (vor Belastung). Ziel `href` entscheidet der Lead mit frontend (z. B. `/training` neu laden oder `/training/fortschritt`); `StartKnopf` erlaubt das ohne Vertragsänderung. Dazu die Prüfung aus dem nächsten Befund. · Owner: backend · Class: a — erreicht jeden Athleten mit erledigtem Morgen-Check bei einem Lesefehler, sobald `page.tsx` in Teil B dieses Tasks auf den Lader umgestellt ist; heute noch nicht verdrahtet · In diff: yes
+  - scripts/test-startseite-laden.mjs:281 (`${k} Knopf nicht „nichts offen“`) — Problem: Die Prüfung kann für die Trainingsquellen nicht rot werden. `basis()` hat Wellness und HRV offen, der Knopf ist also immer „Morgen-Check“, egal was mit Plan, Tagen, Gruppen oder Spielen passiert. Der Test ist grün, obwohl der Befund oben besteht. Die Lücke ist Festlegung 8 („nie … ‚nichts offen‘“). · Trigger: jede Fassung, in der ein Trainings-Lesefehler zu `knopf: null` führt, wie die heutige. · Fix: In der F-Schleife jede Quelle zusätzlich mit erledigten Fragebögen laufen lassen (Wellness- und HRV-Eintrag von heute), dazu eine kaputte Fassung, die den neuen Zweig in `startKnopf` entfernt und an dieser Prüfung rot werden muss. · Owner: backend · Class: a — die Kontrolle für die Klasse-a-Eigenschaft oben fehlt; ohne sie kommt der Fehler unbemerkt zurück (Familie „Prüfwerkzeug ohne Zähne“) · In diff: yes
+  - src/lib/training/startseiteLaden.ts:405 und :441 (`zeichen.get(d.id) ?? null`, `naechsteEinheit`) — Problem: „Nächstes“ kann eine Einheit außerhalb der geladenen Zeichen-Wochen sein (`planwochenZwischen(start, montag, montag+13)`). Dort fehlt die Kennung in der Map, und `?? null` macht „nicht geladen“ zu „kein Zeichen“. `startEinheit` nennt die Einheit dann „Athletiktraining“, obwohl der Trainer „Sprint“ gewählt hat. Es steht kein Satz dabei, weil `zeichenFehler` false bleibt: ein Ersatzwert, der wie ein Ergebnis aussieht (Satz 2). · Trigger: Probe Q3. Wochentags-Plan ab Mo 14.12., Einheit (1,3) erledigt, nächste Einheit (4,1) = Mo 04.01.2027 mit Wahl „sprint“, heute Mi 16.12. Ergebnis `{"datum":"2027-01-04","dayId":"d41","name":"Athletiktraining","zeichen":null}`. · Fix: Für Einheiten ohne Eintrag in der Map (`!zeichen.has(d.id)`) bei „Nächstes“ keinen Namen aus dem Zeichen ableiten (`name: null`, die Ansicht zeigt nur das Datum), oder die Wochen für Zeichen bis zur Woche von „Nächstes“ erweitern. Das Zweite kostet eine Kette, das Erste nicht. · Owner: backend · Class: a — falscher Name auf dem Knopf „Nächstes“, sobald Teil B verdrahtet ist; selten (Lücke von mehr als einer Planwoche) · In diff: yes
+  - src/lib/training/startseiteLaden.ts:308 (`archiviert = { planId, fehler: r.fehler }`) — Problem: In `RehaDaten` steht die rohe Datenbankmeldung. Geht das Objekt an eine Client-Komponente, landet sie im HTML. Der Test prüft „keine Meldung der Datenbank im Ergebnis“ nur für die Startansicht, X1 läuft ohne Fehler beim Archivieren. · Trigger: `update training_plans` scheitert in der Reha. · Fix: `fehler: boolean`, oder ein fester Satz; die Meldung höchstens ins Serverprotokoll. · Owner: backend · Class: h — kein Gesundheitswert, nur eine technische Meldung, und ob Teil B `archiviert` überhaupt anzeigt, ist offen · In diff: yes
+  - src/lib/training/startseite.ts (alte Exporte `wochenStreifen`, `startAufgabe`, `heutigesTraining`, `Aufgabe`, `StreifenTag`) und src/app/training/page.tsx:80 (eigene Physio-Regel neben `naechsterPhysioTermin`) — Problem: Bis Teil B gibt es zwei Antworten auf „was zeigt der Streifen“, „welcher Knopf“ und „nächster Physio-Termin“. Der backend-Bericht nennt das Löschen nur als Vorschlag. · Trigger: Teil B verdrahtet und lässt die alten Exporte oder die Physio-Zeile in `page.tsx` stehen. · Fix: Teil B löscht sie samt ihren Tests in `test-startseite.mjs`; der Lead nimmt das in den Auftrag von Teil B auf. · Owner: frontend (page), backend (lib, Tests) · Class: h — heute ohne Folgen, die Familie „zweite Antwort“ greift erst, wenn sie stehen bleiben · In diff: yes
+Class closed: n/a
+Evidence:
+  - Fehler, Wurf, RLS-leer je Quelle (startseiteLaden.ts:207–261, 295–300, 363–384): `group_members`, `match_days`, `training_absences`, `physio_appointments`, `wellness_entries`, `hrv_entries`, `injuries` laufen über `lies` (Fehlerantwort und Wurf → `fehler`). `training_plans` läuft über `loadActivePlan` mit `fehler` und `.catch`, `ladeBelastung` über `.catch`, `ladeMonitoringConfig` wirft nie (monitoringConfig.ts:104–112), die Tage über `lies` mit Riegelprüfung, die Zeichen über `ladeZeichenDesPlans`, die nie wirft. Was der Athlet sieht: Ruhetag nur bei gelesenem Plan, Tagen, Gruppen und Spielen (startseite.ts `unklar`); „Noch kein Plan“ nur bei `plan === "keiner"`, und das gibt es bei `planRes.fehler` nicht. Lücke nur beim Knopf (Befund 1). Ungeschützt wie vorher: die vier Reha-Abfragen (Z. 295–300, Fehler verworfen, Wurf wirft) und `physioSichtbar`, `ensureRollingWeeks`; der backend-Bericht nennt sie (Fragen 2 und 3). Ich teile seine Klassen: Reha a, bereits vor dem Diff da; physioSichtbar h. RLS-leer, gelesen in den Migrationen: `training_plans` eigene (0001), `training_groups`/`group_members` eigene Mannschaft (0020, 0030), `exercises` jeder Angemeldete (0001), `training_exercises` über sichtbare Tage (0138), `match_days` und `training_absences` für Athleten erst mit 0135. 0135 steht in `docs/grosses-update.md:205` als „vor dem Code“ mit Zählabfrage (Z. 699). Ob 0135 in der echten Datenbank ist: Vermutung, nicht prüfbar (Stand 27.12. laut Beads-Notiz: fehlte). Ohne 0135 läse der Athlet keine Spieltage, und ein Spieltag stünde als „Ruhetag“ da. Die Reihenfolge im Fahrplan deckt das; der Lead prüft sie beim großen Update. Abfrage: `select count(*) from pg_policies where tablename = 'match_days' and policyname = 'match_days_select' and qual like '%player%';` (1 = da).
+  - Was `page.tsx` heute tut und der Lader nicht: Reha mit Archivieren ist übernommen (Z. 294–322, gleiche Bedingung `plan && !archived_at`, neu mit `fehler`). Absage: `abgesagt` ist jetzt `boolean | null`, `absageZeile` verträgt beides. Der eine heutige Aufrufer (`AbsageZeile.tsx`) übergibt `boolean`, das kompiliert. Physio heute: `naechsterPhysioTermin` gleich der alten Bedingung, P10 prüft „heute vorbei“. Fortlaufender Einheiten-Plan: `ensureRollingWeeks` mit Admin wie vorher, `rawCurrentWeek(start, parseDate(heute))` jetzt mit dem Tag der Seite. Andere Rolle als player: kein Monitoring, keine Verletzung, wie vorher. Nicht im Lader, sondern Teil B: `TabKonto`/`kontoId`, `zeigeFortschritte`. Sonst fehlt nichts.
+  - Tagesregel: `heute` = `jetzt.datum` (Berlin), `loadActivePlan` und `rawCurrentWeek` bekommen `parseDate(heute)`. `mondayOf`/`addDays`/`weekdayOf` rechnen über Tagesnummern bzw. UTC (kalender.ts:49–83). `planwochenZwischen` (7-Tage-Blöcke ab Start) passt zu `dateForDay` (Versatz 7(w−1)+(wd−1)). Start Mittwoch: S1/S2. Planwechsel in der Woche: W1–W3. Einheiten-Plan mit `logged_date`: U1–U3. Zwei Einheiten: B2, T1–T3; drei Einheiten gehen denselben Weg. Spieltag mit Einheit: `lage: "spiel"`, die Einheiten bleiben im Tag, und der Knopf nimmt sie. Rest der Uhr, wie vor dem Diff: `ladeBelastung` und `ensureRollingWeeks` lesen `heuteBerlin()` selbst. Um Mitternacht können sie einen anderen Tag sehen als die Seite. Nicht im Diff, nicht aufgenommen.
+  - +2 Abfragen: Spalten `plan_id, id, week, weekday, unit_no, logged_date, start_time, training_exercises(count)` und `id, unit_symbol, training_exercises(id, is_warmup, exercises(category, body_region))`, beide `.limit(1000)` mit Prüfung auf ≥ 1000. Kein Gesundheitswert. Von Wellness und HRV nur `id` (B13), von der Belastung nur `stand`/`satz` im Ergebnis. Die Zahl „+2“ ist statisch gezählt. Zur Laufzeit sind es 1 + (1 + k) Abfragen bei k anderen Plänen im Fenster (aus dem Quelltext abgeleitet, nicht gemessen), alle in derselben Runde. k ist laut `activePlan` ein Datenproblem und selten: kein Befund. Die Seitenzahl 7/29/8 aus `check.mjs ladezeit` gilt der alten `page.tsx`; das echte Budget zählt erst Teil B.
+  - `loadActivePlan.fehler`: Aufrufer `admin/templates/actions.ts:1456`, `admin/live/page.tsx:232`, `lib/briefing/load.ts:209`, `app/training/page.tsx:55`. Vorher gab eine Fehlerantwort `pickActivePlan([])` = `{plan:null, others:[]}`, jetzt dasselbe plus `fehler`. Ein Wurf geht weiter wie vorher, keiner der Aufrufer spreizt das Ergebnis weiter: unverändert. Dass sie `fehler` nicht lesen, ist der Befund-Vorschlag 1 des backend (a, außerhalb des Diffs). Ich teile ihn.
+  - 21 kaputte Fassungen, zwei Stichproben in einer Scratch-Kopie des Testskripts, die je Fassung alle roten Prüfungen ausgibt (`mache-stichprobe.mjs 4 15` → `stichprobe.mjs`): K4 „Spielfehler verworfen“ → rot genau `F-match_days-fehler …` und `F-match_days-wurf …` (2). K15 „Ruhetag ohne Planbereich (ausserhalb)“ → rot `S1`, `S3`, `N1`, `P8` (4), alle zur Regel „außerhalb des Plans leer“. Beide werden aus dem benannten Grund rot, und nur dort. Das Skript prüft selbst per `fehlschlaege.includes(soll)`, dass die benannte Prüfung rot ist, nicht nur der Exitcode.
+  - Probe `probe-knopf.mjs` (echter Lader, Harness wie im Testskript, Wellness und HRV von heute erledigt): Q0 heil → `{"art":"training","text":"Athletiktraining starten",…}`, Q1 `training_plans` Fehler → `knopf:null`, Q2 `training_days` Fehler → `knopf:null`, Q3 siehe Befund 3.
+  - `node scripts/check.mjs start` → `GRUEN – tsc und 3 Testskripte (14.0 s)`. `node scripts/check.mjs ladezeit` → `GRUEN – tsc und 1 Testskripte (6.9 s)`.
+  - Repo unberührt: `git status --untracked-files=all --short` → keine Ausgabe. Nichts mutiert im Projekt; Probe und Stichprobe liegen nur im Scratch.
+Not checked: die Ansicht und die Verdrahtung (Teil B), `next build`/`lint`, die volle Suite, der lokale Stack und echte RLS (nur Migrationen gelesen), Browserzahlen. Die übrigen 19 kaputten Fassungen nur über den Selbstcheck des Skripts. `startseiteLaden` außerhalb der Liste nicht Zeile für Zeile.
+Blocked tool calls: none
+Leftovers (Scratch, vom Lead zu kopieren oder zu verwerfen): `/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-pz7-7-diff-r2/critical/probe-knopf.mjs`, `…/critical/mache-stichprobe.mjs`, `…/critical/stichprobe.mjs`. Das Testskript legt bei jedem Lauf einen Ordner `startseite-laden-*` im System-Temp an (zwei Läufe: `check.mjs start` und die Stichprobe).
