@@ -1,0 +1,20 @@
+1. Sitzung B, Seite von A:
+ok   Absage mit dem Satz „anderes Konto“
+ok   B meldet sich mit dem alten Passwort an, nicht mit dem versuchten
+ok   A meldet sich mit dem alten Passwort an, nicht mit dem versuchten
+ok   Merker von A und B unverändert
+ok   kein Cookie geschrieben, Passwort weder in Antwort noch Konsole
+   gemessen: 0 Konsolenzeile(n) während des Aufrufs
+2. Sitzung B, Seite von B:
+ok   Erfolg, weiter auf /
+ok   B meldet sich nur noch mit dem neuen Passwort an
+ok   Merker von B false, von A true
+ok   A meldet sich weiter mit dem alten Passwort an
+ok   Passwort weder in Antwort noch Konsole
+   gemessen: 0 Konsolenzeile(n); 1 Cookie(s) geschrieben (1 Namen); Zugangstoken in den Cookies danach: dasselbe wie vorher
+   gemessen: Erneuern danach – Sitzung B1 → 200, zweites Gerät B2 → 400
+3. Gegenprobe ohne Vergleich (Sitzung A, Seite von B):
+ok   die Fassung ohne Vergleich ändert A's Passwort (sonst sähe Schritt 1 den Fehler nicht)
+ok   B bleibt bei seinem Passwort
+GRUEN – Absage wirkt, Gegenstück wirkt, Gegenprobe wird erkannt
+Aufgeräumt: 2 Wegwerfkonten

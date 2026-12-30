@@ -1,0 +1,13 @@
+ok   Feld Benutzername da, vorbelegt
+ok   1 Passwort aus neuem Namen: Absage im Browser – ✓ Mindestens 10 Zeichen – erfüllt ○ Nicht dein Name oder Benutzername – noch offen ✓ Nichts Einfaches wie 1234567890 oder passwort – erfüllt
+ok   1 nichts gespeichert
+ok   2 anderes Konto angemeldet: Absage
+ok   2 A und B unveraendert
+ok   2 B meldet sich mit altem Passwort an
+     Teilerfolg erreicht: true; bisheriges Passwort abgelehnt: true
+ok   3 Namensfeld gesperrt, zeigt den gespeicherten Namen
+ok   3 zweites Absenden: nicht mehr 'nicht erlaubt'
+ok   4 gueltiges Passwort: weiter bis zur Startseite – /training
+ok   4 Merker aus
+wiederhergestellt: true true
+GRUEN

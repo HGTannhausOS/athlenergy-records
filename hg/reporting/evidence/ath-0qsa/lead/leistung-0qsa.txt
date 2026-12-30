@@ -1,0 +1,4 @@
+ok   A allein: Uebung zeigt den Satz
+ok   Uebung nach Wechsel: Hinweis
+ok   Tag nach Wechsel: Hinweis – Inzwischen ist ein anderes Konto angemeldet. Bitte lade die Seite neu. | 
+GRUEN
