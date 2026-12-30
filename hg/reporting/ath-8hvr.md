@@ -4,10 +4,14 @@
 - critical: Plan Runde 1 · dispatch ctx_f6ab75d42ebb · worktree ath-8hvr-kleine-fehler → concerns, alle im Plan
 - backend A (zwpc) · dispatch ctx_3693686725dc · worktree ath-8hvr-kleine-fehler → fertig, b57e728
 - backend B (x0i9, 8hvr, 50zw) · dispatch ctx_68201be0d12b · worktree ath-8hvr-regeln → fertig, 4f3d128 (zusammengeführt bcc34e4)
-- critical: Diff Runde 1 zu zwpc (deep) · dispatch ctx_ccbb0260d5c3 · worktree ath-pz7-12-diff-r1 → läuft
-- frontend: Durchgang 1, Port 3122 · dispatch ctx_2188c2829a27 · worktree ath-8hvr-kleine-fehler → läuft
+- critical: Diff Runde 1 zu zwpc (deep) · dispatch ctx_ccbb0260d5c3 · worktree ath-pz7-12-diff-r1 → concerns, 0 a, 6 h → Folgeauftrag backend
+- frontend: Durchgang 1, Port 3122 · dispatch ctx_2188c2829a27 · worktree ath-8hvr-kleine-fehler → fertig, 9183262
+- critical: Diff Runde 1, Teil B (x0i9, 8hvr, 50zw) · dispatch ctx_fe8f4430a4d1 · worktree ath-pz7-12-diff-r1 → läuft
+- backend: Durchgang C (Review-Befunde, Widerrufsdatum) · dispatch ctx_2fe822734a3d · worktree ath-8hvr-regeln → läuft
+- device: Runde 1 an 9183262, Port 3122 · dispatch ctx_2360ced1da7b · worktree ath-pz7-7-device-r1 → läuft (Startdaten: `.lokal/sich-vbg.json`, `.lokal/sich-hrv.json` dort, danach zurück)
 
 ## Findings routed
+- critical zwpc: Quelltext-Test strenger, Kommentare, `teamAbsage`, Lesefehler in `setTageswert` → Folgeauftrag backend; rohe Datenbankmeldungen einiger Aktionen (h) beim Abschluss
 - backend B: Beleg soll das frühere von zwei Widerrufsdaten nennen → Folgeauftrag backend; getActiveConsentText als Endpunkt (h), Wellness-Lesefehler reißt Validierung mit (h) beim Abschluss
 - backend A: Berichtsaktion wirft bei Lesefehler, `teamAbsage` ohne Aufrufer, alter Kommentar in angriffe.mjs (alle h) beim Abschluss
 
@@ -182,6 +186,100 @@ Questions raised: none an den Lead während der Arbeit. Datenschutz-Hinweise fü
 - **Zweiter Befund, genannt, nicht gebaut (h):** `getActiveConsentText` ist ein Export einer `"use server"`-Datei, also ein öffentlicher Endpunkt. Mit einem beliebigen Token liest er mit dem Dienstzugang Fassung und Pflichtangaben des Vereins zu diesem Link. Die Inhalte sind ohnehin öffentlich (Art.-13-Angaben), vorbestehend. Gleiches Muster wie `getSupersededAfter` (ath-aap): Umzug in einen Lader ohne `"use server"` wäre die Abhilfe.
 - **Zweiter Befund, genannt, nicht gebaut (h):** Festlegung 3 wörtlich umgesetzt: Bei einer eigenen widerrufenen Zeile gilt deren `revoked_at`. Widerruft der Verein im Februar und die Familie den (schon toten) erteilten Link im April über ihren Widerrufslink, nennt der Beleg April, obwohl die Einwilligung im Februar endete. Ob stattdessen das Frühere gelten soll, entscheidet der Lead/HG; ein Einzeiler in `beendenderWiderruf`.
 - **Vorbestehend, genannt:** `validierung/page.tsx` lädt Wellness über `selectInBetween`, das bei Fehler wirft. Ein Wellness-Lesefehler reißt heute `Promise.all` und damit die Seite mit, statt „unbekannt“ zu zeigen.
+
+Blockers: none
+
+Blocked tool calls: none
+
+## Critical review — ath-zwpc (ath-8hvr, Durchgang A)
+Reviewing: diff at b57e728f88e95545e92cf65773a6dd76360f9170, depth deep, round 1
+Verdict: concerns (kein Klasse-a-Befund; eine Lücke im Quelltext-Test, den der Plan als Sicherheitsargument nennt)
+
+Findings:
+  - scripts/test-zugang-grund.mjs:336-341 (Teil C) — Problem: Der Test prüft nur, dass der **erste Gebrauch** von `zugang` die Zeichenfolge `!zugang.ok` ist. Er prüft nicht, dass darauf sofort ein `return`/`throw` folgt, und nicht, dass die Prüfung vor dem ersten Lesen/Schreiben der Aktion steht. Festlegung 1 („Ein Testskript wird rot, sobald ein Aufruf anders dasteht“) hält damit nur für die Gegenprobe `!(await …)`. Zwei falsche Fassungen, die grün blieben (aus dem Regex abgeleitet, nicht ausgeführt, siehe Evidence):
+      (1) `src/app/admin/monitoring/cmj/actions.ts:86`: `if (!zugang.ok && zugang.lesefehler) return { ok: false, message: zugang.message };` → Ein sicheres Nein (fremder Athlet) läuft durch bis zum Löschen. Erster Gebrauch ist `!zugang.ok`, 22 Stellen, kein `darf…(`: alle C-Prüfungen bleiben grün. Dasselbe gilt für `if (!zugang.ok) console.error(…);` ohne `return`.
+      (2) `src/app/admin/monitoring/tageswerte-actions.ts:194-195`: Die beiden Zeilen `const zugang = …; if (!zugang.ok) return …` stehen hinter dem `update` von `daily_loads` (oder in einem `if (opts.spiel !== undefined) { … }`). Die Form stimmt, es bleiben 22 Stellen: grün. Geschrieben wird dann vor der Prüfung.
+    · Trigger: der nächste Umbau einer der 22 Aufrufstellen. · Fix: In Teil C nach `!x.ok` verlangen, dass die Bedingung mit `)` endet und die Anweisung mit `return`/`throw` beginnt (Block: erste Anweisung im Block, wie `report-actions` mit `if (zugang.lesefehler) throw …; return null;`). Außerdem prüfen, dass im Rumpf der Funktion vor dem Aufruf kein `.from(`/`.rpc(`/`.upsert(`/`.update(`/`.delete(` steht (Ausnahme mit Begründung: `rpe-actions.setTageswert` liest die Zeile vorher mit RLS, um die Athleten-ID zu bekommen). `test-plan-zugang-aufrufe` macht das schon für die Planaktionen: „sofortiges `return` vor dem ersten Schreiben“. Zwei neue Gegenproben: die Fassungen (1) und (2), und beide müssen an der Formprüfung rot werden. · Owner: backend · Class: h — Heute ist keine Aufrufstelle falsch (alle 22 von Hand gelesen, siehe Evidence), also kann niemand den Fehler erreichen; der Kontrolle fehlen nur Zähne · In diff: yes
+  - src/lib/auth/teamZugang.ts:96 und src/lib/auth/teamZugangServer.ts:34 — Problem: Beide Kommentare nennen `scripts/test-team-zugang.mjs` als Prüfung („prüft das über alle Fälle“, „liest jeden Aufruf im Quelltext nach“). Das Skript enthält aber weder `teamZugangsgrund` noch `pruefe…` (grep: 0 Treffer). Geprüft wird in `scripts/test-zugang-grund.mjs`. Ein Kopf, der auf den falschen Test zeigt, schickt den nächsten Prüfer an die falsche Stelle. · Trigger: lesen. · Fix: beide Kommentare auf `test-zugang-grund.mjs` (Teil A bzw. C) ändern. · Owner: backend · Class: h — nur Text · In diff: yes
+  - src/lib/auth/teamZugang.ts:255 `teamAbsage` — Problem: Seit `teamAbsageFuer` entfernt ist, ruft es in `src/` niemand mehr auf (nur noch `scripts/test-team-zugang.mjs:120-123`). Toter Code mit einem eigenen Absagesatz. Den Befund nennt backend selbst (Zweitbefund 2). · Fix: entfernen, den Test anpassen. · Owner: backend · Class: h — toter Code · In diff: yes (Datei; die Zeile nicht)
+  - ARCHITEKTUR.md:30 und :32 — Problem: Zeile 30 nennt als „Grenze“ noch `betreuteTeamIds` mit verworfenem Fehler. Zeile 32 nennt `teamAbsageFuer`. Beides gibt es nach diesem Diff nicht mehr. Die Texte zum Ersetzen stehen im backend-Bericht. · Fix: docs-Durchgang. · Owner: docs · Class: h — Dokumentation hinkt nach, im Ablauf vorgesehen · In diff: no
+  - src/app/admin/monitoring/rpe-actions.ts:75-80 (outside the list) — Problem: `setTageswert` wirft den `error` beim Lesen der Zeile weg und meldet dann „Eintrag nicht gefunden.“. Das ist genau die Familie „Leerwert als Messwert / Lesefehler als Nein“, die diese Aufgabe 6 Zeilen tiefer behebt. Es lehnt ab und öffnet nichts. · Fix: `error` lesen → `ZUGANG_LESEFEHLER` oder ein eigener Lesesatz. · Owner: backend · Class: h — Die Meldung ist falsch, ein Recht wird nicht berührt · In diff: no (Funktion im Diff, Zeilen nicht)
+  - Pre-existing, outside the list: Einige der 22 Aktionen geben Datenbankmeldungen roh an den Browser (`saveWeighIn` „Kader nicht lesbar: ${rosterErr.message}“, `tageswerte-actions` `e1.message`/`error.message`, `deleteDailyLoad` `leseFehler.message`). Fremde Mannschaftsdaten stehen darin nicht, aber sie verraten etwas über die Datenbank. Die neuen Sätze dieses Diffs tun das nicht. · Owner: backend · Class: h · In diff: no
+
+Class closed: n/a
+
+Evidence:
+- **Regel (teamZugang.ts:105-152)**: `teamZugangsgrund` gegen `darfTeamSehen` (Zeilen 46-79) Zweig für Zweig gelesen. Mit gelesener Liste gilt für jede Rolle dieselbe Antwort: leere Mannschaft nein; admin ja; trainer/player nur eigene `team_id`; AT/Physio Liste oder eigene `team_id`; eine unbekannte Rolle fällt wie bei `darfTeamSehen` in den Zweig AT/Physio. Ohne Liste ist es „lesefehler“ nur, wenn das Ja an der Liste hängt. Die eigene `team_id` trägt auch ohne Liste (Festlegung 1). `athletenZugangsgrund`: Für ein Ja muss jede Kennung eine Zeile haben, sonst nein. Ein Athlet ohne Mannschaft geht über `teamZugangsgrund(…, null)` und ist nein. Ein sicheres Nein geht einem Lesefehler vor. Leere `ids` und admin sind ja wie vorher. Teil A, 300 Fälle: 5 Rollen × 3 eigene × 5 gefragte × 4 Listen = 300 (nachgerechnet).
+- **Lader (teamZugangServer.ts)**: `staffLesen` → `lib/data/teams.staffTeamIds` mit dem Admin-Client (`error`/kein Array/Wurf → `null`, Protokoll nur Tabelle + festes Wort, teams.ts:87-89). `athletGrund`: Profilfehler oder Wurf → lesefehler. Keine Zeile → `[]` → nein, ohne `staff_teams` zu lesen. `athletenGrund`: Kennungen eindeutig, leere herausgefiltert. Mehr als 1000 Kennungen oder eine zu lange URL ergeben fehlende Zeilen bzw. einen Fehler, also nein oder lesefehler, nie ja. Kein Weg wirft (`createAdminClient` liegt jeweils im `try`). Gegenüber vorher keine zusätzliche Runde.
+- **22 Aufrufer** (grep `pruefe(Team|Athlet|Athleten)Zugang\(` → 22 in 14 Dateien, kein `darfTeam(`/`darfAthlet(`/`darfAthleten(`/`teamAbsageFuer(` mehr in `src/` außerhalb des Laders). Jede Stelle im Rumpf gelesen. Überall folgt `if (!zugang.ok)` direkt mit `return`/`throw`, und vor jedem Lesen und Schreiben der Aktion steht nur Eingabeprüfung. Einzige Ausnahme ist `setTageswert`: Dort liest die Aktion die Zeile mit RLS vorher, weil die Athleten-ID aus der Zeile kommen muss (bestehende Absicht). Die Nein-Sätze sind gleich wie vorher (`teamAbsage` sagte „Keine Berechtigung für diese Mannschaft.“, Zeile 261). Bei einem Lesefehler stehen nur `ZUGANG_LESEFEHLER` („Nicht gespeichert: Die Berechtigung ließ sich nicht prüfen …“, planZugang.ts:87) oder `ZUGANG_NICHT_PRUEFBAR`, ohne Mannschaft, Kennung oder Datenbanktext. „Gibt es nicht“ und „gehört dir nicht“ antworten gleich, also kein Orakel für die Existenz. `report-actions` gibt bei Nein `null` zurück und wirft bei Lesefehler; `export-actions` wirft bei beiden.
+- **Beide Seiten** (einstellungen/page.tsx:34-48, import/page.tsx:29-63): Die parallelen Abfragen laufen über `createClient` (RLS), auch `trackerKonfig` (konfig.ts:71). `messgeraetVorschlaege` hängt an keiner Mannschaft. Bis `!zugang.ok` wird nichts davon gezeigt; abgelehnt werden nur Überschrift und `zugang.message`. Wirft eine Nebenabfrage (z. B. `trackerKonfig`), lehnt `Promise.all` ab und es kommt die Fehlerseite. Daten gehen dabei nicht hinaus, das Verhalten ist unverändert gegenüber vorher.
+- **Angepasste Tests**: `test-konto-der-seite` zählt jetzt auch `pruefeTeamZugang` mit. Der Anker der S-Gegenprobe liegt hinter dem Aufruf, die Gegenprobe wird also weiter an „kein Zugriff“ rot (gezählt wird der Aufruf der Attrappe). Abgeschwächt ist dabei nichts. `test-vbg-consent-aktionen`: nur der Anker `ATHLET` ist neu, M1/M2/M4 sind gleich. `test-vbg-export-protokoll`: Die Absage trägt jetzt zusätzlich `lesefehler`. Die Prüfung „Schlüssel genau ok und message“ und die Gegenprobe „Absage durchgereicht“ bleiben bestehen; die Prüfung ist eher strenger geworden. Keine Prüfung ist gestrichen.
+- **Gegenproben aus Teil D**, zwei Stichproben am Quelltext nachvollzogen: Q2 (`if (!zugang)`): Der erste Gebrauch ist `!zugang)` ohne `.ok`, also rot. Q3 (Import-Seite `if (!team)`): Der nächste Treffer für `zugang` ist `{zugang.message}`, davor steht `{` statt `!`, also rot. Für beide sind Ersetzung und Ziel richtig. Die Fassungen (1) und (2) im Befund oben habe ich nicht ausgeführt; das Ergebnis ist aus dem Regex in Zeile 323-340 abgeleitet. Nach athlenergy-critical beschreibt critical die Mutation, der Lead oder backend führt sie aus.
+- `node scripts/check.mjs zugang` → „GRUEN – tsc und 6 Testskripte (20.7 s)“.
+- Worktree unberührt: `git status --short --untracked-files=all` → leer. Keine Mutation, keine Datei im Repo angelegt.
+- backend-Bericht gelesen; er hat das Feld `Blocked tool calls`. Seine Aussage „13 Gegenproben“ (8 in D, 5 Quelltext) stimmt mit dem Skript überein.
+
+Not checked:
+- Die ganze `check.mjs`, `next build`, `angriffe.mjs`, die lokale Datenbank (laut Brief nicht erlaubt). Die Attrappen in test-zeichen-kopierwege, test-einheit-datum, test-tag-datum und test-belegung nennen nur `darfAthlet`. backend sagt, die geladenen Module importieren `teamZugangServer` nicht; das habe ich nicht nachgeprüft, die volle `check.mjs` zeigt es.
+- Ob jede der 22 Stellen die richtige `art` übergibt, deckt kein Test ab. Von Hand gelesen: richtig. Ladezeit (`zaehle.mjs`) nicht gelaufen: keine zusätzliche Runde und keine neue Abfrage auf den Seiten.
+- Die anderen `staff_teams`-Leser außerhalb von `teamZugangServer` (backend Zweitbefund 4).
+- Wie die Lesefehler-Absätze auf den beiden Seiten aussehen: ein device-Schritt ist möglich, aber einen Lesefehler kann man lokal nicht erzwingen.
+
+Blocked tool calls: none
+
+## Frontend report — ath-8hvr, Durchgang 1
+
+Did:
+- **MonitoringNav** (`src/components/monitoring/MonitoringNav.tsx`): `null` von `getEnabledMethods` und der `catch`-Zweig rufen dieselbe Funktion: `setEnabled(null)` und `setLoadFailed(true)`. Kein „alles aus“ mehr. Solange `loadFailed` gilt, ist jeder Opt-in-Reiter sichtbar (`visible`), und `inactive()` kann ohne Stand nie „aus“ schreiben. Der Satz ist `VERFAHREN_NICHT_LESBAR` aus `lib/monitoringConfig`, dazu „Alle Reiter stehen, ohne zu sagen, welche Verfahren aus sind. Seite neu laden.“ (`role="status"`).
+- **ErfassenKopf** (`src/components/start/ErfassenKopf.tsx`): Bei `verfahren === null` bleiben alle Reiter, ohne Stand, und unter den Reitern steht `VERFAHREN_NICHT_LESBAR` (`role="status"`, amber). Kein `?.`, nichts ausgeblendet, kein „aus“.
+- **Mannschaftsseite** (`src/app/hub/mannschaft/[teamId]/page.tsx`): `CockpitNichtGeladen verfahrenLesbar` ist jetzt `heute.verfahren !== null && verfahren !== null`. Es gibt also **eine** Karte „Verfahren – nicht geladen“ mit demselben Satz, auch wenn nur die Reiter-Schalter unlesbar sind. Die GPS-Aufgabe fehlt dann wie bisher, die Karte sagt warum.
+- **Validierung** (`src/app/admin/monitoring/validierung/page.tsx`):
+  - `hrvFlag` ruft `hrvRueckschau` aus `lib/validierungHrv`. Der Typ `Flag` ist `RueckschauFlag`. Eigene Regel, `hrvBaseline`, `lnRmssd` und `HRV_SD_FLOOR` sind aus der Seite entfernt.
+  - Die HRV-Abfrage blättert über `selectInBetween` (`player_id`, `entry_date`, bis `heuteTag`). `.then(d => d, () => null)` macht den Wurf zu „unbekannt“.
+  - Bei unlesbarer HRV: Karte „HRV – nicht geladen“ mit Satz, Zusammenfassung „–“ / „nicht geladen“, Zellen „?“.
+  - Nenner 0 steht als „–“ (Karten Wellness, HRV, ACWR mit „keine Datenbasis“, und die Zeile „Mindestens ein Marker …“). Der Zusatz „(ohne ACWR)“ heißt jetzt „(ohne HRV)“, „(ohne ACWR)“ oder „(ohne HRV und ACWR)“.
+  - Der `title` der Zelle nennt den Marker: „HRV: nicht geladen“ statt fest „ACWR-Modell nicht geladen“.
+- **ath-jplk** (`src/components/start/Bloecke.tsx`, `KopfZeile`): `grid-cols-1` am äußeren und am inneren Raster.
+
+Why:
+- jplk, Ursache: Unterhalb von `lg` hatte das Raster keine Spaltenvorgabe, also eine `auto`-Spalte. Deren Mindestbreite ist die des breitesten unbrechbaren Inhalts. Der `truncate`-Satz einer Aufgabe in der Karte „Offen“ ist ein Inhalt ohne Umbruch. Er weitete die Spalte auf 471 px, und die Seite maß 531 px bei 393 px Fenster. `grid-cols-1` ist `minmax(0, 1fr)`, der Satz wird gekürzt statt die Seite zu verbreitern. Kein `overflow-hidden`. Die Spur: die tiefsten ragenden Elemente waren `section.relief-karte` und `div.grid.content-start` mit je 471 px.
+- Leser nur mit dem vorhandenen Satz aus `lib/`, kein zweiter Wortlaut (Satz 1). Nicht lesbar heißt nie „aus“ und nie ausgeblendet (Satz 2).
+
+Evidence:
+- **Messung ath-jplk** (Playwright als Athletiktrainer, `scripts/ui/sitzung.mjs`, `scrollWidth`/`clientWidth` von `html`, Skript `messe-breite.mjs` im Scratch):
+
+  | Breite | vorher | nachher |
+  |---|---|---|
+  | 393 px | 531/393, SEITLICH | 393/393, OK |
+  | 768 px | 768/768 | 768/768 |
+  | 1180 px | 1180/1180 | 1180/1180 |
+
+  Nur der Athletiktrainer sieht die Seite (`requireAthleticTrainer` leitet Trainer nach `/admin/monitoring` um). Andere Rollen gibt es hier nicht zu messen. Zahlen aus der Messung, nicht geschätzt.
+- **Erzwungene Lesefehler, Port 3122, je Stelle einmal** (Screenshots im Scratch: `erfassen-forciert.png`, `nav-trainer-forciert.png`, `nav-at-forciert.png`, `team-forciert.png`, `validierung-forciert.png`):
+  - `ladeAktiveVerfahren` gab vorübergehend `null` zurück:
+    - Erfassen (AT, 1180): Reiter Tageswerte, Live, Import, CMJ, Submax stehen alle, darunter der Satz, kein „aus“.
+    - MonitoringNav, Trainer (393): Readiness-Bereich und „Team-Wochen“ stehen, Satz in Amber, kein „aus“.
+    - MonitoringNav, AT (`/admin/monitoring/wellness`, 1180): Wellness, HRV, CMJ, Submax stehen, kein „aus“.
+    - Mannschaftsseite (AT, 393): Karte „Verfahren · nicht geladen“ mit dem Satz.
+  - HRV-Abfrage der Validierung gab vorübergehend `null` zurück (AT, 393):
+    - Karte „HRV nicht geladen“.
+    - Zusammenfassung HRV „–“ / „nicht geladen“.
+    - Zeile „(ohne HRV): 3/3“.
+    - HRV-Zellen „?“.
+  - **Zurückgenommen:** beide Einschübe mit Edit entfernt. `git grep FORCIERT-FRONTEND -- src` ist leer, und `git diff --stat` zeigt `src/lib/monitoringConfig.ts` nicht (nicht im Diff). Es wurden keine Daten geändert. Der Dev-Server auf 3122 ist gestoppt (`lsof -ti tcp:3122` leer).
+- Checks einzeln:
+  - `npx tsc --noEmit` → keine Ausgabe (grün), zuletzt nach allen Änderungen.
+  - `node scripts/check.mjs lesefehler` → GRUEN – tsc und 2 Testskripte.
+  - `node scripts/check.mjs design` → GRUEN – tsc und 2 Testskripte.
+  - `node scripts/check.mjs ladezeit` → **ROT**: `FAIL /admin/monitoring/validierung: ohneRiegel 2, Budget 3 – besser. Budget nachziehen: node scripts/test-ladezeit.mjs --budget`. Das ist keine Verschlechterung: Die HRV-Abfrage hat jetzt einen Riegel (`selectInBetween`), die Seite hat eine Abfrage ohne Zeilenriegel weniger (3 → 2). Das Budget in `scripts/ladezeit/budget.json` ist nicht mein Pfad und die Zahl ändert sich durch Backends Vorgabe aus dem Plan. Ich habe es nicht angefasst. Der Lead zieht es nach (Befehl oben) oder gibt es mir ausdrücklich.
+- **Nicht gelaufen:** volle `check.mjs`, `next build`, Device-Durchgang, Messung der Rollen Trainer und Physio auf ihren Startseiten (siehe Befund unten).
+
+Befunde, genannt und nicht gebaut:
+- `KopfZeile` wird auch von `src/app/trainer/page.tsx` und `src/app/physio/page.tsx` benutzt. Die `grid-cols-1`-Änderung wirkt dort mit; ich habe diese Seiten nicht gemessen. Für device: dort bei 393 px `scrollWidth <= clientWidth` mitprüfen.
+- Wellness in `validierung/page.tsx` wirft bei Lesefehler (`selectInBetween` ohne Fangen) und reißt die Seite mit. Das ist schon im Backend-Bericht genannt, nicht Teil dieses Auftrags.
+- Die Karte „HRV nicht geladen“ und die Zusammenfassung „HRV – nicht geladen“ sagen dasselbe zweimal; gleiches Muster wie beim ACWR-Modell, deshalb so gelassen.
+
+Questions raised: none
 
 Blockers: none
 

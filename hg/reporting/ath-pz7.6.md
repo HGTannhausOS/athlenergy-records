@@ -5,7 +5,7 @@
 - backend: Durchgang 1 · dispatch ctx_1382c837397f · worktree ath-pz7-6-backend → fertig, 2994181
 - frontend: Durchgang 1, Port 3121 · dispatch ctx_548032886be7 · worktree ath-pz7-6-startseite → fertig, dbbd27f (mit Lader zusammengeführt 599643b)
 - critical: Diff Runde 1, Teil A (Lader) · dispatch ctx_9f7600331e24 · worktree ath-pz7-7-diff-r2 → concerns, 3 a, 2 h → backend 2
-- backend: Durchgang 2 (Review-Befunde) · dispatch ctx_1382c837397f, Folgeauftrag · worktree ath-pz7-6-backend → läuft
+- backend: Durchgang 2 (Review-Befunde) · dispatch ctx_1382c837397f, Folgeauftrag · worktree ath-pz7-6-backend → fertig, 56b8fd8 (zusammengeführt d9407ef)
 - frontend: Durchgang 2 (Verdrahtung), Port 3121 · dispatch ctx_8870e70f2cbf · worktree ath-pz7-6-startseite → läuft
 
 ## Findings routed
@@ -261,3 +261,53 @@ Evidence:
 Not checked: die Ansicht und die Verdrahtung (Teil B), `next build`/`lint`, die volle Suite, der lokale Stack und echte RLS (nur Migrationen gelesen), Browserzahlen. Die übrigen 19 kaputten Fassungen nur über den Selbstcheck des Skripts. `startseiteLaden` außerhalb der Liste nicht Zeile für Zeile.
 Blocked tool calls: none
 Leftovers (Scratch, vom Lead zu kopieren oder zu verwerfen): `/Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-pz7-7-diff-r2/critical/probe-knopf.mjs`, `…/critical/mache-stichprobe.mjs`, `…/critical/stichprobe.mjs`. Das Testskript legt bei jedem Lauf einen Ordner `startseite-laden-*` im System-Temp an (zwei Läufe: `check.mjs start` und die Stichprobe).
+
+## Backend report — ath-pz7.6 (mit ath-1aam), Durchgang 2
+
+Did (Basis 2994181, nicht committet). Alle fünf Befunde aus `critical/ath-pz7.6-diff-1a.md` sind behoben:
+1. **Knopf bei Lesefehler des Trainings** (`src/lib/training/startseite.ts` `startKnopf`): neues Pflichtfeld `trainingUnklar: boolean`. Ist es gesetzt, kommt `{ art: "unlesbar", text: "Neu laden", href: "/training", satz: TRAINING_NICHT_GELADEN }`, und zwar auf dem Rang des Trainings: nach Morgen-Check und HRV, vor der Belastung. Der Lader übergibt `trainingUnklar: Boolean(planRes.fehler) || einheiten === null` (`startseiteLaden.ts`, return).
+2. **Testschleife** (`scripts/test-startseite-laden.mjs`): Jede der 11 Quellen läuft jetzt zusätzlich mit erledigten Fragebögen (Wellness- und HRV-Eintrag von heute), je als Fehlerantwort und als Wurf. Prüfungen `F-<quelle>-<art>-erledigt …`: kein Wurf, nie „kein Plan“, Knopf nicht null, keine DB-Meldung. Für training_plans und training_days kommt der genaue Knopf „Neu laden“ dazu.
+3. **„Nächstes“ ohne geladenes Zeichen**: `NaechsteEinheit.name` ist jetzt `string | null`. `naechsteEinheit(einheiten, heute, zeichenGeladen)` gibt `name: null, zeichen: null` zurück, wenn die Kennung nicht in der Zeichen-Map steht (außerhalb der Wochen oder Lesefehler). Die Map steht im Lader jetzt außerhalb des `if (plan)`. `FeldKnopf.naechstes.zusatz` ist `string | null`, ohne Namen also null.
+4. **Reha** (`RehaDaten.archiviert`): `fehler: boolean`. Die Meldung geht nur ins Serverprotokoll, mit festen Wörtern: `console.error("Plan nicht archiviert:", "training_plans", "Fehler")`, ohne Meldung und ohne Kennung.
+5. **Alte Exporte gelöscht**: `StreifenTag`, `wochenStreifen`, `Aufgabe`, `startAufgabe`, `heutigesTraining` sind aus `startseite.ts` raus, samt ihren Prüfungen in `scripts/test-startseite.mjs`. `naechstesTraining` und `PlanTag` bleiben (Aufrufer `naechsteEinheit`). Der Dateikopf ist angepasst.
+   - Die gelöschten Prüfungen habe ich mit den neuen Regeln verglichen. Eine Regel hätte keine Heimat mehr gehabt: „ein Tag mit zwei Einheiten ist erst erledigt, wenn beide es sind“ (stand in `wochenStreifen`). Sie ist jetzt die reine Funktion `tagErledigt(tag)`. Die übrigen Prüfungen sind auf `startWoche`/`startKnopf` übertragen: sieben Tage Mo–So, Spiel vor Training mit antippbarer Einheit, Monatswechsel, Check vor Training, Wellness zuerst, nur HRV nennt HRV, offene Belastung blockiert das Training nicht, Belastung nach dem Training, erste offene Einheit von heute, alles erledigt → kein Knopf. Die Prüfung „Absage-Feld wirkt nicht mehr“ entfällt, weil es das Feld nicht mehr gibt. Die alte Unterscheidung „kein Plan“ deckt `plan: "keiner"` mit `feldKnopf` → „Leistung ansehen“ (N1/N2 im Lader-Test).
+
+**Für frontend** (gesehen im Worktree `ath-pz7-6-startseite`, nicht geändert):
+- `components/training/start/StartWoche.tsx:113` rechnet den Haken selbst (`t.einheiten.length > 0 && t.einheiten.every(...)`). Das ist dieselbe Regel wie `tagErledigt(t)` aus `lib/training/startseite`. Bitte die Funktion rufen, damit es nur eine Antwort gibt.
+- `StartWoche.tsx:96` (`fk.zusatz && …`) verträgt `zusatz: null` schon.
+- `daten.naechstes.name` kann null sein. Dann nur das Datum zeigen.
+- `app/einwilligung/vorschau-start/page.tsx:64` sucht die offene Einheit selbst (`tage[h].einheiten.find((x) => !x.erledigt)`). Wenn die Vorschau damit einen Knopf baut, ist das eine zweite Antwort neben `startKnopf`. Ich habe das nur gesehen, nicht weiter gelesen.
+- `startKnopf` verlangt jetzt `trainingUnklar`. Im Worktree von frontend ruft es außerhalb von lib niemand auf.
+
+Why:
+- Befund 1/2 (Klasse a): Ohne Fragebogen vorn sah ein Lesefehler des Trainings aus wie „nichts offen“. Die alte Schleife konnte das nicht sehen, weil im Grundfall immer der Morgen-Check vorn stand.
+- Befund 3: Satz 2. Kein Name ist ehrlicher als ein erfundenes „Athletiktraining“. Die Zeichen-Wochen bis „Nächstes“ zu erweitern hätte eine Kette gekostet.
+- `href: "/training"` heißt Neu laden. Den Text „Neu laden“ hat der Auftrag vorgegeben.
+
+Evidence:
+- `node scripts/test-startseite-laden.mjs` → `OK – 280 Pruefungen gruen (davon 26 kaputte Fassungen rot an der benannten Pruefung)`. Neu bei den kaputten Fassungen, jede vom Skript selbst an der genannten Prüfung als rot verlangt (`fehlschlaege.includes(soll)`):
+  - Zweig `trainingUnklar` aus `startKnopf` entfernt → rot an „F-training_plans-fehler-erledigt Knopf nicht „nichts offen““ und, als zweite Fassung, an „F-training_days-wurf-erledigt Knopf nicht „nichts offen““.
+  - Lader gibt `trainingUnklar: false` → rot an „F-training_days-fehler-erledigt Knopf „Neu laden“ mit Satz“.
+  - `return zeichenGeladen(u.dayId)` → `return true` → rot an „Q1 Naechstes ohne geladenes Zeichen: nur Datum, kein erfundener Name“.
+  - `fehler: r.fehler` (Meldung statt ja/nein) → rot an „X2 Archivieren scheitert: nur ja/nein, keine Meldung im Ergebnis, Protokoll fest“.
+- Neue Fälle: Q1/Q2 sind die Probe Q3 aus dem Review (Plan ab Mo 14.12., Einheit (4,1) = Mo 04.01.2027 mit „sprint“, heute Mi 16.12.). Ergebnis: `{datum:"2027-01-04", dayId:"d41", name:null, zeichen:null}`, Feld „Nächstes: Mo, 4.1.“ mit `zusatz: null`. X2: Das Archivieren scheitert, `archiviert: {planId:"A", fehler:true}`, die Meldung steht nicht im Ergebnis, das Protokoll ist genau `[["Plan nicht archiviert:","training_plans","Fehler"]]`.
+- Am Testskript sonst: Die Attrappe kann jetzt Schreibfehler (`schreibFehlerWenn`), und `lauf` schreibt das Protokoll mit, statt es zu verschlucken. `basis()` hat `acwr_model: "coupled"` in `monitoring_config`; sonst protokollierte `ladeMonitoringConfig` „Modell nicht lesbar“, und X2 hätte zwei Zeilen gesehen. X1 erwartet jetzt `fehler: false`.
+- `node scripts/test-startseite.mjs` → `OK – 55 Pruefungen gruen`.
+- `npx tsc --noEmit` → Exit 1, genau fünf Fehler, alle in den beiden Dateien, die frontend gerade ersetzt:
+  ```
+  src/app/training/page.tsx(14,3): error TS2305: Module '"@/lib/training/startseite"' has no exported member 'startAufgabe'.
+  src/app/training/page.tsx(15,3): error TS2305: Module '"@/lib/training/startseite"' has no exported member 'heutigesTraining'.
+  src/app/training/page.tsx(20,3): error TS2305: Module '"@/lib/training/startseite"' has no exported member 'wochenStreifen'.
+  src/components/training/start/StartAnsicht.tsx(2,15): error TS2305: Module '"@/lib/training/startseite"' has no exported member 'Aufgabe'.
+  src/components/training/start/StartAnsicht.tsx(2,40): error TS2305: Module '"@/lib/training/startseite"' has no exported member 'StreifenTag'.
+  ```
+  `check.mjs start` habe ich deshalb nicht laufen lassen; es scheitert an genau diesem tsc. Die beiden Testskripte liefen einzeln.
+- Aufrufer per grep (src, scripts): Die gelöschten Exporte stehen nur noch in `app/training/page.tsx` und `components/training/start/StartAnsicht.tsx`. Andere Treffer auf `Aufgabe`/`PlanTag` sind gleichnamige, aber fremde Typen (`lib/startseiteBetreuer`, `lib/plans/applyTemplate`, `lib/blocks/belegung`).
+
+Questions raised: none
+
+Blockers: none. tsc wird erst grün, wenn die Umverdrahtung von frontend dazukommt.
+
+Blocked tool calls: none
+
+Leftovers: Das Testskript legt je Lauf einen Ordner `startseite-laden-*` im System-Temp an (wie bisher). Nichts committet.
