@@ -1,0 +1,6 @@
+-rw-r--r--@ 1 lukaslue  staff  3586 Dec 30 02:55 .next/types/app/training/layout.ts
+build exit 0
+tsc exit 0
+26754e4 [ath-kks] merge: entwicklung (a49c9bb, ath-0ntu und ath-qlq) hinein
+
+[exited with code 0]

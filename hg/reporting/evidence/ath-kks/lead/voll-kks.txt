@@ -1,0 +1,8 @@
+tsc ROT
+.next/types/app/training/layout.ts(28,13): error TS2344: Type 'OmitWithTag<{ children: ReactNode; blatt: ReactNode; konto: ReactNode; }, keyof LayoutProps, "default">' does not satisfy the constraint '{ [x: string]: never; }'.
+  Property 'konto' is incompatible with index signature.
+    Type 'ReactNode' is not assignable to type 'never'.
+      Type 'undefined' is not assignable to type 'never'.
+
+langsamste: test-konto-der-seite.mjs 137s, test-tote-namen.mjs 91s, test-plausibel.mjs 91s, test-device-sign-in.mjs 81s, test-noise.mjs 55s
+ROT – tsc und 157 von 157 Testskripten (443.0 s, 3 nebeneinander)

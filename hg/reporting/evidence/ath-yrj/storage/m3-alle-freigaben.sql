@@ -1,0 +1,15 @@
+create or replace function public.cycle_freigaben_deaktiviert()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  with weg as (
+    delete from public.cycle_access_grants g
+    returning g.player_id, g.staff_id, g.category
+  )
+  insert into public.cycle_access_log (player_id, staff_id, category, action)
+  select player_id, staff_id, category, 'auto_revoke_deactivated' from weg;
+  update public.cycle_settings
+     set vbg_export_ok = false, vbg_export_at = null, updated_at = now()
+   where vbg_export_ok = true;
+  return null;
+end;
+$$;
