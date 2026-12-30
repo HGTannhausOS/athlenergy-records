@@ -1,0 +1,488 @@
+
+== src/app/change-password/page.tsx [client]
+  84: setOwnUsername  <<setOwnUsername < await < var:r < fn:handleSubmit>>  | const r = await setOwnUsername(username);
+
+== src/app/hub/verein-waehlen/page.tsx [server]
+  33: setActiveClub  <<setActiveClub.bind < jsx:action < clubs.map < fn:ClubSelectPage>>  | <form key={c.id} action={setActiveClub.bind(null, c.id)}>
+
+== src/app/nickname/page.tsx [client]
+  17: setNickname  <<setNickname < await < var:r < fn:submit>>  | const r = await setNickname(nick);
+
+== src/app/physio/page.tsx [server]
+  51: setPhysioTeam  <<setPhysioTeam.bind < jsx:action < teams.map < fn:PhysioHome>>  | <form key={t.id} action={setPhysioTeam.bind(null, t.id)}>
+  97: setPhysioTeam  <<setPhysioTeam.bind < jsx:action < teams.map < fn:PhysioHome>>  | <form key={t.id} action={setPhysioTeam.bind(null, t.id)}>
+
+== src/components/akte/AkteView.tsx [client] [hook]
+  291: addInjuryHistory  <<addInjuryHistory < melde < await < var:r < fn:submit>>  | addInjuryHistory(data.player.id, {
+  440: deleteInjuryHistory  <<deleteInjuryHistory < melde < await < var:r < jsx:onClick < data.history.map < fn:HistorySection>>  | const r = await melde(() => deleteInjuryHistory(h.id, data.player.id));
+
+== src/components/akte/AnamnesisPanel.tsx [client]
+  137: saveAnamnesis  <<saveAnamnesis < await < var:r < fn:save>>  | const r = await saveAnamnesis(playerId, templateId, answers, injuryId);
+
+== src/components/akte/AnamnesisTemplateBuilder.tsx [client] [hook]
+  135: deleteAnamnesisTemplate  <<deleteAnamnesisTemplate < melde < await < var:r < jsx:onClick < own.map < fn:AnamnesisTemplateBuilder>>  | const r = await melde(() => deleteAnamnesisTemplate(t.id));
+  184: updateAnamnesisTemplate  <<updateAnamnesisTemplate < await < var:r < fn:save>>  | ? await updateAnamnesisTemplate(initial.id, name, clean)
+  185: createAnamnesisTemplate  <<createAnamnesisTemplate < await < var:r < fn:save>>  | : await createAnamnesisTemplate(name, clean);
+
+== src/components/akte/InjuryDetailView.tsx [client] [hook]
+  397: setInjuryPhase  <<setInjuryPhase < melde < await < jsx:onClick < PHASE_ORDER.map < fn:PhaseStepper>>  | await melde(() => setInjuryPhase(injury.id, injury.player_id, phase));
+  465: updateInjury  <<updateInjury < melde < await < var:r < jsx:onClick < fn:ExpectedReturn>>  | updateInjury(injury.id, injury.player_id, {
+  518: addPhysioSession  <<addPhysioSession < await < var:r < fn:submit>>  | const r = await addPhysioSession(injury.id, injury.player_id, {
+  647: deletePhysioSession  <<deletePhysioSession < melde < await < var:r < jsx:onClick < sorted.map < fn:SessionsCard>>  | const r = await melde(() => deletePhysioSession(s.id, injury.player_id));
+  727: addInjuryNote  <<addInjuryNote < melde < await < var:r < jsx:onClick < fn:NotesCard>>  | const r = await melde(() => addInjuryNote(injury.id, injury.player_id, kind, text));
+  776: markUebergabeRead  <<markUebergabeRead < melde < await < var:r < jsx:onClick < sorted.map < fn:NotesCard>>  | const r = await melde(() => markUebergabeRead(n.id, injury.player_id));
+  967: addTestResult  <<addTestResult < melde < await < var:r < jsx:onClick < defs.map < fn:TestsCard>>  | addTestResult(injury.id, injury.player_id, {
+  990: deleteTestResult  <<deleteTestResult < melde < await < var:r < jsx:onClick < defs.map < fn:TestsCard>>  | const r = await melde(() => deleteTestResult(latest.id, injury.player_id));
+  1058: deleteRehabPlanItem  <<deleteRehabPlanItem < melde < await < var:r < jsx:onClick < items.map < fn:RehabPlanCard>>  | const r = await melde(() => deleteRehabPlanItem(i.id, injury.player_id));
+  1104: addRehabPlanItem  <<addRehabPlanItem < melde < await < var:r < jsx:onClick < fn:RehabPlanCard>>  | addRehabPlanItem(injury.id, injury.player_id, {
+  1160: toggleInjuryTodo  <<toggleInjuryTodo < melde < await < var:r < jsx:onClick < todos.map < fn:TodosCard>>  | const r = await melde(() => toggleInjuryTodo(t.id, injury.player_id, !t.done));
+  1189: deleteInjuryTodo  <<deleteInjuryTodo < melde < await < var:r < jsx:onClick < todos.map < fn:TodosCard>>  | const r = await melde(() => deleteInjuryTodo(t.id, injury.player_id));
+  1221: addInjuryTodo  <<addInjuryTodo < melde < await < var:r < jsx:onClick < fn:TodosCard>>  | addInjuryTodo(injury.id, injury.player_id, text, due || null)
+  1307: toggleRehabGoal  <<toggleRehabGoal < melde < await < var:r < jsx:onClick < goals.map < fn:GoalsCard>>  | const r = await melde(() => toggleRehabGoal(g.id, injury.player_id, !g.achieved));
+  1335: deleteRehabGoal  <<deleteRehabGoal < melde < await < var:r < jsx:onClick < goals.map < fn:GoalsCard>>  | const r = await melde(() => deleteRehabGoal(g.id, injury.player_id));
+  1380: addRehabGoal  <<addRehabGoal < melde < await < var:r < jsx:onClick < fn:GoalsCard>>  | addRehabGoal(injury.id, injury.player_id, {
+  1448: setRecommendationActive  <<setRecommendationActive < melde < await < var:res < jsx:onClick < recommendations.map < fn:RecommendationsCard>>  | setRecommendationActive(r.id, injury.player_id, !r.active)
+  1474: addRecommendation  <<addRecommendation < melde < await < var:r < jsx:onClick < fn:RecommendationsCard>>  | const r = await melde(() => addRecommendation(injury.id, injury.player_id, text));
+
+== src/components/akte/IntakeWizard.tsx [client] [hook]
+  102: createInjury  <<createInjury < await < fn:createAndAdvance>>  | r = await createInjury(playerId, {
+  148: saveAnamnesis  <<saveAnamnesis < await < fn:createAndAdvance>>  | a = await saveAnamnesis(playerId, templateId, answers, r.id);
+  465: setInjuryPhase  <<setInjuryPhase < melde < await < jsx:onClick < phases.map < fn:MeasuresStep>>  | await melde(() => setInjuryPhase(injuryId, playerId, p));
+  491: addInjuryTodo  <<addInjuryTodo < melde < await < var:r < jsx:onAdd < fn:MeasuresStep>>  | const r = await melde(() => addInjuryTodo(injuryId, playerId, todoText, null));
+  527: addRehabPlanItem  <<addRehabPlanItem < melde < await < var:r < jsx:onClick < fn:MeasuresStep>>  | addRehabPlanItem(injuryId, playerId, {
+  593: addRehabGoal  <<addRehabGoal < melde < await < var:r < jsx:onClick < fn:MeasuresStep>>  | addRehabGoal(injuryId, playerId, {
+
+== src/components/akte/TestDefsManager.tsx [client] [hook]
+  55: createTestDef  <<createTestDef < await < var:r < fn:submit>>  | const r = await createTestDef({
+  103: deleteTestDef  <<deleteTestDef < melde < await < var:r < jsx:onClick < var:DefRow < fn:TestDefsManager>>  | const r = await melde(() => deleteTestDef(d.id));
+
+== src/components/akte/VbgInjuryPanel.tsx [client]
+  77: updateVbgInjury  <<updateVbgInjury < await < var:res < fn:save>>  | const res = await updateVbgInjury(injury.id, injury.player_id, f);
+
+== src/components/analytics/PositionForm.tsx [client]
+  89: savePlayerPositions  <<savePlayerPositions < await < var:res < start < var:save < fn:PositionForm>>  | const res = await savePlayerPositions(teamId, payload);
+
+== src/components/analytics/ReportNote.tsx [client]
+  84: saveReportNote  <<saveReportNote < await < var:r < start < jsx:onClick < fn:ReportNote>>  | const r = await saveReportNote(teamId, periodKind, periodFrom, text);
+
+== src/components/analytics/ReportPdfButton.tsx [client]
+  46: buildTeamReport  <<buildTeamReport < Promise.all < await < fn:handleExport>>  | buildTeamReport(teamId, kind, from, to, at),
+
+== src/components/analytics/ReportSetupForm.tsx [client]
+  195: saveFocusExercises  <<saveFocusExercises < await < var:r < start < var:saveFocus < fn:ReportSetupForm>>  | const r = await saveFocusExercises(teamId, chosen);
+  201: saveReportSettings  <<saveReportSettings < await < var:r < start < var:saveRules < fn:ReportSetupForm>>  | const r = await saveReportSettings(teamId, cfg);
+
+== src/components/blocks/BlockArchiveButton.tsx [client] [hook]
+  30: unarchiveBlock  <<unarchiveBlock < run < await < var:r < fn:klick>>  | archiviert ? unarchiveBlock(blockId) : archiveBlock(blockId)
+  30: archiveBlock  <<archiveBlock < run < await < var:r < fn:klick>>  | archiviert ? unarchiveBlock(blockId) : archiveBlock(blockId)
+
+== src/components/blocks/BlockCreateForm.tsx [client]
+  61: createBlock  <<createBlock < await < var:res < start < var:submit < fn:BlockCreateForm>>  | const res = await createBlock({
+
+== src/components/blocks/BlockDeleteButton.tsx [client]
+  34: deleteBlock  <<deleteBlock < await < var:res < start < var:run < fn:BlockDeleteButton>>  | const res = await deleteBlock(blockId, withPlans);
+
+== src/components/blocks/BlockMatrix.tsx [client] [hook]
+  532: warmupAnwenden  <<warmupAnwenden < run < var:warmupSetzenJetzt < fn:BlockMatrix>>  | run(() => warmupAnwenden(block.id, quelle.templateId, vorschauZellen()));
+  536: warmupLoeschen  <<warmupLoeschen < run < var:warmupWeg < fn:BlockMatrix>>  | warmupLoeschen(
+  560: vorlageAnwenden  <<vorlageAnwenden < run < var:anwenden < fn:BlockMatrix>>  | vorlageAnwenden(
+  742: copyBlockWeek  <<copyBlockWeek < run < jsx:onCopy < fn:BlockMatrix>>  | run(() => copyBlockWeek(block.id, from, to, anchor))
+  762: reactivateBlockPlans  <<reactivateBlockPlans < run < jsx:onClick < fn:BlockMatrix>>  | onClick={() => run(() => reactivateBlockPlans(block.id))}
+  781: adoptPlansIntoBlock  <<adoptPlansIntoBlock < run < jsx:onClick < fn:BlockMatrix>>  | onClick={() => run(() => adoptPlansIntoBlock(block.id))}
+  796: setBlockWeeks  <<setBlockWeeks < run < jsx:onWeeks < fn:BlockMatrix>>  | onWeeks={(w) => run(() => setBlockWeeks(block.id, w))}
+  797: setBlockWeekdays  <<setBlockWeekdays < run < jsx:onWeekdays < fn:BlockMatrix>>  | onWeekdays={(d) => run(() => setBlockWeekdays(block.id, d))}
+  798: addBlockMembers  <<addBlockMembers < run < jsx:onAdd < fn:BlockMatrix>>  | onAdd={(ids) => run(() => addBlockMembers(block.id, ids))}
+  799: removeBlockMember  <<removeBlockMember < run < jsx:onRemove < fn:BlockMatrix>>  | onRemove={(id) => run(() => removeBlockMember(block.id, id))}
+  930: toggleMatchDay  <<toggleMatchDay < run < jsx:onClick < dates.map < fn:BlockMatrix>>  | run(() => toggleMatchDay(block.teamId, date))
+  1167: vorlageAnwenden  <<vorlageAnwenden < run < jsx:onToggle < dates.map < players.map < fn:BlockMatrix>>  | vorlageAnwenden(
+  1333: clearCells  <<clearCells < run < jsx:onClick < fn:BlockMatrix>>  | onClick={() => run(() => clearCells(block.id, refs()))}
+
+== src/components/briefing/BriefingProvider.tsx [client]
+  78: getPlayerBriefing  <<getPlayerBriefing < await < var:res < useCallback < var:fetchOne < fn:BriefingProvider>>  | const res = await getPlayerBriefing(id);
+  147: getPlayerLoadDetail  <<getPlayerLoadDetail < await < var:res < useCallback < var:requestLoadDetail < fn:BriefingProvider>>  | const res = await getPlayerLoadDetail(id);
+
+== src/components/cycle/CycleAccessManager.tsx [client] [hook]
+  76: setCycleAccess  <<setCycleAccess < ausfuehren < await < var:ausgang < fn:toggle>>  | const ausgang = await ausfuehren((konto) => setCycleAccess(konto, { staffId, category, on }));
+
+== src/components/cycle/CycleVbgConsent.tsx [client] [hook]
+  43: setVbgExportConsent  <<setVbgExportConsent < ausfuehren < await < var:ausgang < fn:toggle>>  | const ausgang = await ausfuehren((konto) => setVbgExportConsent(konto, next));
+
+== src/components/cycle/FreigabenZuruecknehmen.tsx [client] [hook]
+  361: freigabeZuruecknehmen  <<freigabeZuruecknehmen < zuruecknehmen < jsx:onClick < p.kategorien.map < sichtbar.map < fn:FreigabenZuruecknehmen>>  | freigabeZuruecknehmen(konto, { staffId: p.staffId, category: c })
+  389: vbgFreigabeZuruecknehmen  <<vbgFreigabeZuruecknehmen < zuruecknehmen < jsx:onClick < fn:FreigabenZuruecknehmen>>  | onClick={() => zuruecknehmen(VBG, (konto) => vbgFreigabeZuruecknehmen(konto))}
+
+== src/components/exercises/ExerciseImport.tsx [client] [hook]
+  95: importExercises  <<importExercises < await < fn:run>>  | r = await importExercises(rows);
+
+== src/components/exercises/ExercisesManager.tsx [client]
+  225: deleteExercise  <<deleteExercise < await < var:r < jsx:onClick < visible.map < fn:ExercisesManager>>  | const r = await deleteExercise(ex.id);
+  254: saveExercise  <<useFormState < fn:ExerciseForm>>  | saveExercise,
+
+== src/components/friends/FriendsManager.tsx [client]
+  66: sendFriendRequest  <<sendFriendRequest < await < var:r < run < jsx:onClick < fn:FriendsManager>>  | const r = await sendFriendRequest(nick);
+  98: acceptFriendRequest  <<acceptFriendRequest < run < jsx:onClick < incoming.map < fn:FriendsManager>>  | onClick={() => run(() => acceptFriendRequest(f.friendshipId))}
+  106: removeFriendship  <<removeFriendship < run < jsx:onClick < incoming.map < fn:FriendsManager>>  | onClick={() => run(() => removeFriendship(f.friendshipId))}
+  148: removeFriendship  <<removeFriendship < run < jsx:onClick < friends.map < fn:FriendsManager>>  | onClick={() => run(() => removeFriendship(f.friendshipId))}
+  178: removeFriendship  <<removeFriendship < run < jsx:onClick < outgoing.map < fn:FriendsManager>>  | onClick={() => run(() => removeFriendship(f.friendshipId))}
+
+== src/components/groups/GroupsManager.tsx [client] [hook]
+  158: createGroup  <<createGroup < run < await < var:r < jsx:onClick < fn:GroupsManager>>  | const r = await run(() => createGroup(selectedTeam, day, newName, newTime));
+  190: updateGroup  <<updateGroup < run < run(
+                      () => updateG < jsx:onBlur < dayGroups.map < fn:GroupsManager>>  | () => updateGroup(g.id, { name: e.target.value }),
+  202: updateGroup  <<updateGroup < run < run(
+                    () => updateGro < jsx:onBlur < dayGroups.map < fn:GroupsManager>>  | () => updateGroup(g.id, { time: e.target.value }),
+  224: updateGroup  <<updateGroup < run < run(
+                      () =>
+        < jsx:onBlur < dayGroups.map < fn:GroupsManager>>  | updateGroup(g.id, {
+  237: deleteGroup  <<deleteGroup < run < run(() => deleteGroup(g.id)).then < jsx:onClick < dayGroups.map < fn:GroupsManager>>  | run(() => deleteGroup(g.id)).then(refresh);
+  282: setMembership  <<setMembership < run < run(() =>
+                            se < jsx:onChange < daysWithGroups.map < athletes.map < fn:GroupsManager>>  | setMembership(a.id, selectedTeam, wd, e.target.value || null)
+
+== src/components/hub/KadersettingManager.tsx [client] [hook]
+  72: createTeamAsAT  <<createTeamAsAT < await < var:r < fn:addTeam>>  | const r = await createTeamAsAT(name, sports);
+  185: renameTeamAsAT  <<renameTeamAsAT < run < run(
+                () => renameTeamAsA < jsx:onBlur < fn:TeamCard>>  | () => renameTeamAsAT(team.id, e.target.value.trim()),
+  227: setPlayerActiveAsAT  <<setPlayerActiveAsAT < run < run(() => setPlayerActiveAsAT(p.id, !p.a < jsx:onClick < team.players.map < fn:TeamCard>>  | onClick={() => run(() => setPlayerActiveAsAT(p.id, !p.active)).then(onChange)}
+  252: deletePlayerAsAT  <<deletePlayerAsAT < await < jsx:onClick < team.players.map < fn:TeamCard>>  | r = await deletePlayerAsAT(p.id);
+  320: createPlayerAsAT  <<createPlayerAsAT < await < var:r < jsx:action < fn:AddPlayerForm>>  | const r = await createPlayerAsAT(fd);
+  417: setPlayerBirthdate  <<setPlayerBirthdate < await < var:r < fn:commit>>  | const r = await setPlayerBirthdate(player.id, trimmed);
+
+== src/components/hub/KaderStatusTable.tsx [client] [hook]
+  39: setPlayerActiveAsAT  <<setPlayerActiveAsAT < run < run(() => setPlayerActiveAsAT(id, false) < var:remove < fn:KaderStatusTable>>  | run(() => setPlayerActiveAsAT(id, false)).then(() => router.refresh());
+  145: setInjuryStatus  <<setInjuryStatus < run < run(() => setInjuryStatus(r.id, e.target < jsx:onChange < rows.map < fn:KaderStatusTable>>  | run(() => setInjuryStatus(r.id, e.target.value)).then(() =>
+
+== src/components/hub/MatchReferenceForm.tsx [client] [hook]
+  30: setMatchReference  <<setMatchReference < melde < await < var:a < start < fn:save>>  | const a = await melde(() => setMatchReference(teamId, min ? parseInt(min, 10) : null));
+  34: setTopUpDistances  <<setTopUpDistances < melde < await < var:b < start < fn:save>>  | const b = await melde(() => setTopUpDistances(teamId, Number.isFinite(r) ? r : null));
+
+== src/components/hub/PhysioManager.tsx [client] [hook]
+  132: createPhysioAsAT  <<createPhysioAsAT < await < var:r < fn:submit>>  | const r = await createPhysioAsAT(fd);
+  247: setPhysioActiveAsAT  <<setPhysioActiveAsAT < tu < jsx:onClick < fn:PhysioItem>>  | onClick={() => tu(() => setPhysioActiveAsAT(physio.id, !physio.active))}
+  257: setPhysioTeams  <<setPhysioTeams < tu < jsx:onClick < fn:PhysioItem>>  | onClick={() => tu(() => setPhysioTeams(physio.id, Array.from(sel)))}
+
+== src/components/hub/TopUpGroupCard.tsx [client]
+  61: setTopupCompleted  <<setTopupCompleted < run < var:toggleOne < fn:TopUpGroupCard>>  | setTopupCompleted(
+  72: setTopupCompletedForGroup  <<setTopupCompletedForGroup < run < var:toggleAll < fn:TopUpGroupCard>>  | setTopupCompletedForGroup(
+
+== src/components/live/LiveExerciseManager.tsx [client] [hook]
+  108: loescheEintraegeDerUebung  <<loescheEintraegeDerUebung < run < await < var:r < fn:eintraegeLoeschen>>  | const r = await run(() => loescheEintraegeDerUebung(s.id));
+  145: changeExercise  <<changeExercise < run < jsx:onChange < slots.map < fn:LiveExerciseManager>>  | onChange={(e) => run(() => changeExercise(s.id, e.target.value))}
+  160: removeExerciseFromDay  <<removeExerciseFromDay < run < jsx:onClick < slots.map < fn:LiveExerciseManager>>  | run(() => removeExerciseFromDay(s.id));
+  215: addExerciseToDay  <<addExerciseToDay < run < run(() => addExerciseToDay(dayId, adding < jsx:onClick < fn:LiveExerciseManager>>  | run(() => addExerciseToDay(dayId, adding)).then((r) => {
+
+== src/components/monitoring/AcwrExportButton.tsx [client]
+  19: getAcwrExport  <<getAcwrExport < await < var:rows < fn:run>>  | const rows = await getAcwrExport();
+
+== src/components/monitoring/cmj/CmjErfassung.tsx [client]
+  144: speichereCmjTest  <<speichereCmjTest < await < var:res < fn:weiter>>  | const res = await speichereCmjTest({
+  196: loescheCmjTest  <<loescheCmjTest < await < var:res < fn:entfernen>>  | const res = await loescheCmjTest({ playerId: person.id, testDate });
+
+== src/components/monitoring/einrichtung/EinrichtungTageswerte.tsx [client]
+  70: setzeTageswerteEinrichtung  <<setzeTageswerteEinrichtung < await < var:res < start < fn:setze>>  | const res = await setzeTageswerteEinrichtung({ teamId, ...teil });
+
+== src/components/monitoring/einrichtung/EinrichtungWeitere.tsx [client] [hook]
+  126: setMonitoringMethod  <<setMonitoringMethod < tu < jsx:onClick < var:methode < fn:EinrichtungWeitere>>  | onClick={() => tu(wo, () => setMonitoringMethod(teamId, key, !verfahren[key as "wellness"]))}
+  145: setTrackerEnabled  <<setTrackerEnabled < tu < jsx:onClick < fn:EinrichtungWeitere>>  | <Zeile titel="Tracker" satz={tracker ? trackerName || "Tracker" : "CSV-Import von Catapult, Polar, STATSports"} an={tracker} disabled={pendi
+  156: setTrackerName  <<setTrackerName < tu < jsx:onBlur < fn:EinrichtungWeitere>>  | onBlur={() => name.trim() !== trackerName.trim() && tu("gps", () => setTrackerName(teamId, name))}
+  161: setAthletGps  <<setAthletGps < tu < jsx:onClick < fn:EinrichtungWeitere>>  | <Zeile titel="Spieler sehen ihre GPS-Werte" an={athletGps} disabled={pending} onClick={() => tu("gps", () => setAthletGps(teamId, !athletGps
+  174: setAcwrModel  <<setAcwrModel < tu < jsx:onClick < MODELLE.map < fn:EinrichtungWeitere>>  | onClick={() => acwrModell !== o.wert && tu("acwr", () => setAcwrModel(teamId, o.wert))}
+
+== src/components/monitoring/import/ImportSeite.tsx [client]
+  212: gespeicherteWerte  <<gespeicherteWerte < gespeicherteWerte({ teamId: team, dateiN < gespeicherteWerte({ teamId: team, dateiN < useEffect < fn:ImportSeite>>  | gespeicherteWerte({ teamId: team, dateiName: datei?.name ?? "", art: g.istGps ? "gps" : "diagnostik", paare })
+  302: setzeReferenzAb  <<setzeReferenzAb < await < var:k < fn:speichern>>  | const k = ab ? await setzeReferenzAb(team, ab) : { ok: false, message: "kein Datum in der Datei" };
+  316: importiere  <<importiere < await < var:res < fn:speichern>>  | const res = await importiere({
+
+== src/components/monitoring/import/useGpsImport.tsx [client]
+  96: getTrackerProfile  <<getTrackerProfile < getTrackerProfile(team, erg.signatur)
+   < getTrackerProfile(team, erg.signatur)
+   < useEffect < fn:useGpsImport>>  | getTrackerProfile(team, erg.signatur)
+  280: saveTeamCorridor  <<saveTeamCorridor < await < var:k < fn:speichern>>  | const k = await saveTeamCorridor(team, { low: korridor.von, high: korridor.bis });
+  283: importTrackerLoads  <<importTrackerLoads < await < var:res < fn:speichern>>  | const res = await importTrackerLoads(team, dateiName, zeilenZuSchreiben, mapping, modusWirksam ?? "sum", system);
+  290: registerTeamMetrics  <<registerTeamMetrics < registerTeamMetrics(team, neueKennzahlen < await < var:r < fn:speichern>>  | const r = await registerTeamMetrics(team, neueKennzahlen).catch((e: unknown) => ({ ok: false, message: String(e) }));
+  302: saveTrackerProfile  <<saveTrackerProfile < saveTrackerProfile({
+        teamId: tea < await < var:gemerkt < fn:speichern>>  | const gemerkt = await saveTrackerProfile({
+
+== src/components/monitoring/MonitoringNav.tsx [client]
+  153: getEnabledMethods  <<getEnabledMethods < getEnabledMethods(team)
+        .then < getEnabledMethods(team)
+        .then((e < useEffect < fn:MonitoringNav>>  | getEnabledMethods(team)
+
+== src/components/monitoring/submax/SubmaxErfassung.tsx [client]
+  204: speichereSubmaxTest  <<speichereSubmaxTest < await < var:res < fn:weiter>>  | const res = await speichereSubmaxTest({ playerId: id, testDate, protokoll, tempo: tempoZahl, hrex, hrr });
+  226: loescheSubmaxTest  <<loescheSubmaxTest < await < var:res < fn:entfernen>>  | const res = await loescheSubmaxTest({ playerId: aktiv.id, testDate });
+
+== src/components/monitoring/tageswerte/Kiosk.tsx [client]
+  85: speichereKioskEintrag  <<speichereKioskEintrag < await < var:res < fn:korrigiere>>  | const res = await speichereKioskEintrag({
+  112: speichereKioskEintrag  <<speichereKioskEintrag < await < var:res < fn:rpe>>  | const res = await speichereKioskEintrag({
+  126: uebernehmeDauerFuerAlle  <<uebernehmeDauerFuerAlle < await < var:res < fn:uebernehmen>>  | const res = await uebernehmeDauerFuerAlle({ teamId: team, logDate, sessionNo, minuten: min, occasion, spiel: spielAlle || undefined, ohne })
+  138: setzeEinheitFuerAlle  <<setzeEinheitFuerAlle < await < var:res < fn:einheit>>  | const res = await setzeEinheitFuerAlle({ teamId: team, logDate, sessionNo, ...teil });
+  144: deleteDailyLoad  <<deleteDailyLoad < await < var:res < fn:nichtDa>>  | const res = await deleteDailyLoad({ playerId: z.id, logDate, sessionNo, bestaetigt });
+
+== src/components/monitoring/tageswerte/MinutenListe.tsx [client]
+  65: saveDailyLoads  <<saveDailyLoads < await < var:res < fn:speichern>>  | const res = await saveDailyLoads(
+  80: deleteDailyLoad  <<deleteDailyLoad < await < var:res < fn:nichtDa>>  | const res = await deleteDailyLoad({ playerId: z.id, logDate, sessionNo, bestaetigt });
+
+== src/components/monitoring/TageswertModal.tsx [client]
+  95: setTageswert  <<setTageswert < await < var:res < start < fn:speichern>>  | const res = await setTageswert(e.quelle, e.id, d.min, d.rpe);
+
+== src/components/monitoring/tracker/NameMappingTable.tsx [client]
+  79: setNameMapping  <<setNameMapping < run < var:change < fn:NameMappingTable>>  | run(() => setNameMapping(teamId, r.csvName, target));
+  94: setNameMapping  <<setNameMapping < run < var:pull < fn:NameMappingTable>>  | run(() => setNameMapping(teamId, r.csvName, r.playerId));
+  206: forgetNameMapping  <<forgetNameMapping < run < jsx:onClick < rows.map < fn:NameMappingTable>>  | run(() => forgetNameMapping(teamId, r.csvName));
+
+== src/components/monitoring/tracker/RawDataView.tsx [client]
+  163: setMatchDay  <<setMatchDay < run < jsx:onClick < fn:RawDataView>>  | run(() => setMatchDay(teamId, day.date, !day.isMatch, day.einheiten > 1 ? day.sessionNo : null))
+  182: deleteDay  <<deleteDay < run < jsx:onClick < fn:RawDataView>>  | run(() => deleteDay(teamId, day.date, day.einheiten > 1 ? day.sessionNo : null));
+  270: setValue  <<setValue < run < jsx:onBlur < params.map < rows.map < fn:RawDataView>>  | setValue(r.playerId, day.date, p.key, num, day.sessionNo)
+
+== src/components/monitoring/tracker/SpielReferenzEinstellungen.tsx [client]
+  83: speichereGpsEinstellungen  <<speichereGpsEinstellungen < await < var:r < start < fn:speichern>>  | const r = await speichereGpsEinstellungen(teamId, {
+
+== src/components/monitoring/tracker/TrackerProfileList.tsx [client]
+  40: deleteTrackerProfile  <<deleteTrackerProfile < await < var:r < start < fn:forget>>  | const r = await deleteTrackerProfile(id);
+
+== src/components/monitoring/tracker/UploadHistory.tsx [client]
+  67: undoUpload  <<undoUpload < await < var:res < start < var:undo < fn:UploadHistory>>  | const res = await undoUpload(u.id);
+
+== src/components/monitoring/TrackerConfig.tsx [client]
+  155: saveTeamParamConfig  <<saveTeamParamConfig < await < var:res < fn:save>>  | const res = await saveTeamParamConfig(teamId, payload, { low, high });
+
+== src/components/monitoring/VbgExportPanel.tsx [client]
+  39: buildVbgExport  <<buildVbgExport < await < fn:run>>  | r = await buildVbgExport(teamId, half, year);
+
+== src/components/physio/AppointmentList.tsx [client]
+  76: bookSlotForPlayer  <<bookSlotForPlayer < await < var:r < fn:assign>>  | const r = await bookSlotForPlayer({
+  202: setAppointmentStatus  <<setAppointmentStatus < run < jsx:onClick < upcoming.map < fn:AppointmentList>>  | onClick={() => run(a.id, () => setAppointmentStatus(a.id, "done"))}
+  210: setAppointmentStatus  <<setAppointmentStatus < run < jsx:onClick < upcoming.map < fn:AppointmentList>>  | run(a.id, () => setAppointmentStatus(a.id, "no_show"))
+  225: setAppointmentStatus  <<setAppointmentStatus < run < jsx:onClick < upcoming.map < fn:AppointmentList>>  | setAppointmentStatus(a.id, "cancelled", note)
+
+== src/components/physio/AvailabilityManager.tsx [client]
+  60: saveAvailabilityRule  <<saveAvailabilityRule < await < var:r < fn:addRule>>  | const r = await saveAvailabilityRule({
+  79: saveException  <<saveException < await < var:r < fn:addException>>  | const r = await saveException({
+  152: toggleAvailabilityRule  <<toggleAvailabilityRule < run < jsx:onClick < rules.map < fn:AvailabilityManager>>  | onClick={() => run(() => toggleAvailabilityRule(r.id, !r.active))}
+  165: deleteAvailabilityRule  <<deleteAvailabilityRule < run < jsx:onClick < rules.map < fn:AvailabilityManager>>  | run(() => deleteAvailabilityRule(r.id));
+  383: deleteException  <<deleteException < run < jsx:onClick < exceptions.map < fn:AvailabilityManager>>  | onClick={() => run(() => deleteException(e.id))}
+
+== src/components/plans/CreatePlanForm.tsx [client]
+  23: createPlan  <<useFormState < fn:CreatePlanForm>>  | createPlan,
+
+== src/components/plans/PlanEditor.tsx [client] [hook]
+  166: addUnitWeek  <<addUnitWeek < melde < melde(() => addUnitWeek(plan.id)).then < jsx:onClick < fn:PlanEditor>>  | onClick={() => melde(() => addUnitWeek(plan.id)).then(refresh)}
+  238: addUnit  <<addUnit < melde < melde(() => addUnit(plan.id, week)).then < jsx:onClick < fn:PlanEditor>>  | onClick={() => melde(() => addUnit(plan.id, week)).then(refresh)}
+  283: addPlanWeek  <<addPlanWeek < melde < melde(() => addPlanWeek(plan.id)).then < jsx:onClick < fn:PlanEditor>>  | melde(() => addPlanWeek(plan.id)).then((r) => {
+  307: loadWeekTemplate  <<loadWeekTemplate < await < var:r < jsx:onLoad < fn:PlanEditor>>  | const r = await loadWeekTemplate(templateId, plan.id, week);
+  324: copyWeekToFollowing  <<copyWeekToFollowing < melde < melde(() => copyWeekToFollowing(plan.id, < jsx:onClick < fn:PlanEditor>>  | melde(() => copyWeekToFollowing(plan.id, week, plan.weeks_count)).then(refresh);
+  385: addWeekdayUnit  <<addWeekdayUnit < melde < melde(() => addWeekdayUnit(plan.id, week < jsx:onClick < WEEKDAYS.map < fn:PlanEditor>>  | melde(() => addWeekdayUnit(plan.id, week, weekday)).then(refresh)
+  408: updateTrainingGroup  <<updateTrainingGroup < melde < fn:planGroupActions>>  | update: (groupKey, fields) => melde(() => updateTrainingGroup(planId, groupKey, fields)),
+  409: ungroupTrainingExercises  <<ungroupTrainingExercises < melde < fn:planGroupActions>>  | ungroup: (groupKey) => melde(() => ungroupTrainingExercises(planId, groupKey)),
+  415: updateTrainingExercise  <<updateTrainingExercise < melde < fn:planRowActions>>  | update: (id, fields) => melde(() => updateTrainingExercise(planId, id, fields)),
+  417: changeTrainingExercise  <<changeTrainingExercise < fn:planRowActions>>  | change: (id, exerciseId) => changeTrainingExercise(planId, id, exerciseId),
+  418: moveTrainingExercise  <<moveTrainingExercise < melde < fn:planRowActions>>  | move: (id, direction) => melde(() => moveTrainingExercise(planId, id, direction)),
+  419: removeTrainingExercise  <<removeTrainingExercise < melde < fn:planRowActions>>  | remove: (id) => melde(() => removeTrainingExercise(planId, id)),
+  420: addAlternative  <<fn:planRowActions>>  | addAlternative: (id, exerciseId) =>
+  421: addAlternative  <<addAlternative < melde < fn:planRowActions>>  | melde(() => addAlternative(planId, id, exerciseId)),
+  422: removeAlternative  <<fn:planRowActions>>  | removeAlternative: (altId) => melde(() => removeAlternative(planId, altId)),
+  422: removeAlternative  <<removeAlternative < melde < fn:planRowActions>>  | removeAlternative: (altId) => melde(() => removeAlternative(planId, altId)),
+  423: setExerciseKey  <<setExerciseKey < melde < fn:planRowActions>>  | setKey: (id, isKey) => melde(() => setExerciseKey(planId, id, isKey)),
+  489: setUnitRest  <<setUnitRest < melde < melde(() => setUnitRest(dayId, v)).then < jsx:onBlur < fn:UnitRest>>  | onBlur={() => melde(() => setUnitRest(dayId, v)).then(onChange)}
+  522: updatePlanMeta  <<updatePlanMeta < melde < melde(() => updatePlanMeta(plan.id, titl < jsx:onBlur < fn:PlanHeader>>  | onBlur={() => melde(() => updatePlanMeta(plan.id, title, weeks)).then(onChange)}
+  535: updatePlanMeta  <<updatePlanMeta < melde < melde(() => updatePlanMeta(plan.id, titl < jsx:onBlur < fn:PlanHeader>>  | onBlur={() => melde(() => updatePlanMeta(plan.id, title, weeks)).then(onChange)}
+  550: deletePlan  <<deletePlan < melde < melde(() => deletePlan(plan.id)).then < jsx:onClick < fn:PlanHeader>>  | melde(() => deletePlan(plan.id)).then((r) => {
+  601: copyWeek  <<copyWeek < await < var:r < jsx:onClick < fn:CopyWeekControl>>  | const r = await copyWeek(planId, currentWeek, target);
+  711: groupTrainingExercises  <<groupTrainingExercises < await < var:r < fn:doGroup>>  | const r = await groupTrainingExercises(planId, [...sel], kind);
+  752: reorderTrainingExercises  <<reorderTrainingExercises < melde < melde(() => reorderTrainingExercises(pla < fn:handleDrop>>  | melde(() => reorderTrainingExercises(planId, full)).then((r) => {
+  798: setUnitLabel  <<setUnitLabel < melde < melde(() => setUnitLabel(planId, week, w < jsx:onBlur < fn:DayCard>>  | melde(() => setUnitLabel(planId, week, weekday, unitNo, unitName)).then(
+  820: setDayStartTime  <<setDayStartTime < setDayStartTime(planId, week, weekday, s < setDayStartTime(planId, week, weekday, s < jsx:onBlur < fn:DayCard>>  | setDayStartTime(planId, week, weekday, startZeit, unitNo)
+  839: setDayNote  <<setDayNote < melde < melde(() => setDayNote(planId, week, wee < jsx:onBlur < fn:DayCard>>  | melde(() => setDayNote(planId, week, weekday, note, unitNo)).then(onChange)
+  848: loadDayTemplate  <<loadDayTemplate < await < var:r < jsx:onLoad < fn:DayCard>>  | const r = await loadDayTemplate(
+  889: removeUnit  <<removeUnit < melde < melde(() => removeUnit(planId, day.id)). < jsx:onClick < fn:DayCard>>  | if (day) melde(() => removeUnit(planId, day.id)).then(onChange);
+  905: clearDay  <<clearDay < melde < melde(() => clearDay(planId, week, weekd < jsx:onClick < fn:DayCard>>  | melde(() => clearDay(planId, week, weekday, unitNo)).then(onChange);
+  944: insertWarmupIntoPlanDay  <<insertWarmupIntoPlanDay < await < var:r < jsx:onLoad < fn:DayCard>>  | const r = await insertWarmupIntoPlanDay(
+  969: addExercise  <<addExercise < melde < await < jsx:onChange < fn:DayCard>>  | await melde(() => addExercise(planId, week, weekday, id, unitNo, true));
+  992: removeWarmupFromPlanDay  <<removeWarmupFromPlanDay < melde < await < jsx:onRemoveAll < fn:DayCard>>  | await melde(() => removeWarmupFromPlanDay(planId, week, weekday, unitNo));
+  1000: removeTrainingExercise  <<removeTrainingExercise < melde < await < jsx:onRemove < warmupEx.map < fn:DayCard>>  | await melde(() => removeTrainingExercise(planId, ex.id));
+  1130: addExercise  <<addExercise < melde < await < var:r < jsx:onPick < fn:DayCard>>  | const r = await melde(() => addExercise(planId, week, weekday, id, unitNo));
+  1337: copyDay  <<copyDay < await < var:r < run < jsx:onClick < fn:CopyDayControl>>  | const r = await copyDay(
+  1405: createDayTemplateFromPlanDay  <<createDayTemplateFromPlanDay < run < jsx:onClick < fn:SaveTemplateControl>>  | createDayTemplateFromPlanDay(planId, week, weekday, unitNo, name)
+
+== src/components/plans/PlanList.tsx [client] [hook]
+  197: deletePlans  <<deletePlans < run < await < var:r < startTransition < var:runDelete < fn:PlanList>>  | const r = await run(() => deletePlans(selectedIds));
+  221: restorePlans  <<restorePlans < run < await < var:res < startTransition < var:runRestore < fn:PlanList>>  | const res = await run(() => restorePlans(restorable.map((p) => p.id), true));
+  237: archivePlans  <<archivePlans < run < await < var:r < startTransition < var:runArchive < fn:PlanList>>  | const r = await run(() => archivePlans(selectedIds));
+
+== src/components/plans/RosterDayClear.tsx [client] [hook]
+  53: applyDayTemplateForRoster  <<applyDayTemplateForRoster < await < var:r < runAction < fn:run>>  | ? await applyDayTemplateForRoster(ids, date, templateId)
+  54: clearDayForRoster  <<clearDayForRoster < await < var:r < runAction < fn:run>>  | : await clearDayForRoster(ids, date);
+
+== src/components/plans/RosterWeekCopy.tsx [client]
+  43: copyWeekForRoster  <<copyWeekForRoster < await < var:r < fn:run>>  | const r = await copyWeekForRoster(
+
+== src/components/plans/SavePlanAsBlockButton.tsx [client]
+  53: savePlanAsBlockTemplate  <<savePlanAsBlockTemplate < await < var:r < jsx:onClick < fn:SavePlanAsBlockButton>>  | const r = await savePlanAsBlockTemplate(planId, name);
+
+== src/components/players/CsvImport.tsx [client]
+  80: importKader  <<importKader < await < var:res < fn:runImport>>  | const res = await importKader(rows);
+
+== src/components/players/PlayersManager.tsx [client] [hook]
+  206: createPlayer  <<useFormState < fn:PlayersManager>>  | createPlayer,
+  232: deleteAccount  <<deleteAccount < await < fn:kontoLoeschen>>  | r = await deleteAccount(p.id);
+  460: toggleActive  <<toggleActive < schalte < jsx:onToggle < fn:PlayersManager>>  | onToggle={(p) => schalte(() => toggleActive(p.id, !p.active))}
+  468: toggleActive  <<toggleActive < schalte < jsx:onToggle < fn:PlayersManager>>  | onToggle={(p) => schalte(() => toggleActive(p.id, !p.active))}
+  612: updatePlayer  <<useFormState < fn:EditModal>>  | updatePlayer,
+  847: resetPassword  <<resetPassword < await < var:r < jsx:onClick < fn:EditModal>>  | const r = await resetPassword(player.id, newPw);
+
+== src/components/progress/DiagnosticReportButton.tsx [client]
+  230: getDiagnosticReport  <<getDiagnosticReport < Promise.allSettled < await < fn:create>>  | getDiagnosticReport(playerId, scope),
+
+== src/components/progress/DiagnosticsImport.tsx [client]
+  157: messgeraetVorschlaege  <<messgeraetVorschlaege < await < fn:onFile>>  | v = await messgeraetVorschlaege();
+  174: importDiagnostics  <<importDiagnostics < await < var:res < fn:run>>  | const res = await importDiagnostics(rows, {
+
+== src/components/progress/PdfExportButton.tsx [client]
+  31: getProgressExport  <<getProgressExport < Promise.allSettled < await < fn:handleExport>>  | getProgressExport(playerId, exerciseId),
+
+== src/components/progress/ReferenceManager.tsx [client] [hook]
+  105: createReferenceDataset  <<createReferenceDataset < await < fn:add>>  | r = await createReferenceDataset(name, sport || null);
+  136: importReferenceRows  <<importReferenceRows < await < fn:upload>>  | r = await importReferenceRows(datasetId, rows);
+  219: deleteReferenceDataset  <<deleteReferenceDataset < run < run(() => deleteReferenceDataset(d.id)). < jsx:onClick < datasets.map < fn:ReferenceManager>>  | run(() => deleteReferenceDataset(d.id)).then(() => router.refresh());
+
+== src/components/progress/WeighIn.tsx [client]
+  75: saveWeighIn  <<saveWeighIn < await < var:res < fn:submit>>  | const res = await saveWeighIn(
+
+== src/components/teams/TeamsManager.tsx [client] [hook]
+  38: setClubPhysioBooking  <<setClubPhysioBooking < run < await < var:r < jsx:onClick < fn:ModuleToggle>>  | const r = await run(() => setClubPhysioBooking(clubId, next));
+  129: setClubCrest  <<setClubCrest < await < run < await < jsx:onChange < fn:CrestUploader>>  | return await setClubCrest(clubId, await fileToCrest(file));
+  141: setClubCrest  <<setClubCrest < run < jsx:onClick < fn:CrestUploader>>  | onClick={() => run(() => setClubCrest(clubId, null))}
+  193: renameTeam  <<renameTeam < run < jsx:onBlur < fn:TeamRow>>  | run(() => renameTeam(t.id, e.target.value.trim()), `${t.id}:name`);
+  205: setTeamAccessUntil  <<setTeamAccessUntil < run < jsx:onChange < fn:TeamRow>>  | () => setTeamAccessUntil(t.id, e.target.value || null),
+  249: setTeamSports  <<setTeamSports < run < jsx:onClick < sports.map < fn:TeamRow>>  | setTeamSports(
+  266: setTeamSports  <<setTeamSports < run < jsx:onChange < fn:TeamRow>>  | run(() => setTeamSports(t.id, [...sports, e.target.value]));
+  285: setTeamReference  <<setTeamReference < run < jsx:onChange < fn:TeamRow>>  | run(() => setTeamReference(t.id, e.target.value || null), `${t.id}:ref`)
+  342: createClub  <<useFormState < fn:TeamsManager>>  | createClub,
+  346: createTeam  <<useFormState < fn:TeamsManager>>  | createTeam,
+  496: setClubAccessUntil  <<setClubAccessUntil < run < jsx:onChange < clubs.map < fn:TeamsManager>>  | () => setClubAccessUntil(club.id, e.target.value || null),
+  511: deleteClub  <<deleteClub < loesche < jsx:onClick < clubs.map < fn:TeamsManager>>  | loesche("club", club.id, () => deleteClub(club.id));
+  542: deleteTeam  <<deleteTeam < loesche < jsx:onDelete < clubTeams.map < clubs.map < fn:TeamsManager>>  | loesche("team", t.id, () => deleteTeam(t.id, alsoPlayers))
+
+== src/components/templates/CreateTemplateForm.tsx [client]
+  21: createTemplate  <<useFormState < fn:CreateTemplateForm>>  | createTemplate,
+
+== src/components/templates/TemplateEditor.tsx [client] [hook]
+  137: renameTemplate  <<renameTemplate < melde < melde(() => renameTemplate(template.id,  < jsx:onBlur < fn:TemplateEditor>>  | melde(() => renameTemplate(template.id, v), "name").then(refresh);
+  162: duplicateTemplate  <<duplicateTemplate < await < var:r < jsx:onClick < fn:TemplateEditor>>  | const r = await duplicateTemplate(template.id);
+  176: deleteTemplate  <<deleteTemplate < melde < melde(() => deleteTemplate(template.id)) < jsx:onClick < fn:TemplateEditor>>  | melde(() => deleteTemplate(template.id)).then((r) => {
+  246: addTemplateWeekdayUnit  <<addTemplateWeekdayUnit < melde < melde(() => addTemplateWeekdayUnit(templ < jsx:onClick < weekdays.map < fn:TemplateEditor>>  | melde(() => addTemplateWeekdayUnit(template.id, wd, activeWeek)).then(refresh)
+  276: updateTemplateGroup  <<updateTemplateGroup < melde < fn:templateGroupActions>>  | melde(() => updateTemplateGroup(templateId, groupKey, fields)),
+  277: ungroupTemplateExercises  <<ungroupTemplateExercises < melde < fn:templateGroupActions>>  | ungroup: (groupKey) => melde(() => ungroupTemplateExercises(templateId, groupKey)),
+  283: updateTemplateExercise  <<updateTemplateExercise < melde < fn:templateRowActions>>  | update: (id, fields) => melde(() => updateTemplateExercise(templateId, id, fields)),
+  285: changeTemplateExercise  <<changeTemplateExercise < fn:templateRowActions>>  | change: (id, exerciseId) => changeTemplateExercise(templateId, id, exerciseId),
+  286: moveTemplateExercise  <<moveTemplateExercise < melde < fn:templateRowActions>>  | move: (id, direction) => melde(() => moveTemplateExercise(templateId, id, direction)),
+  287: removeTemplateExercise  <<removeTemplateExercise < melde < fn:templateRowActions>>  | remove: (id) => melde(() => removeTemplateExercise(templateId, id)),
+  289: addTemplateAlternative  <<addTemplateAlternative < melde < fn:templateRowActions>>  | melde(() => addTemplateAlternative(templateId, id, exerciseId)),
+  291: removeTemplateAlternative  <<removeTemplateAlternative < melde < fn:templateRowActions>>  | melde(() => removeTemplateAlternative(templateId, altId)),
+  343: addTemplateWeek  <<addTemplateWeek < await < var:r < jsx:onClick < fn:BlockWeekBar>>  | const r = await addTemplateWeek(templateId);
+  362: removeTemplateWeek  <<removeTemplateWeek < await < var:r < jsx:onClick < fn:BlockWeekBar>>  | const r = await removeTemplateWeek(templateId, curWeek);
+  401: copyTemplateWeek  <<copyTemplateWeek < await < var:r < jsx:onClick < fn:BlockWeekBar>>  | const r = await copyTemplateWeek(templateId, curWeek, safeTarget);
+  420: copyTemplateWeekToFollowing  <<copyTemplateWeekToFollowing < await < var:r < jsx:onClick < fn:BlockWeekBar>>  | const r = await copyTemplateWeekToFollowing(templateId, curWeek);
+  496: createPlansFromBlockTemplate  <<createPlansFromBlockTemplate < ausfuehren < await < var:r < fn:runBlock>>  | createPlansFromBlockTemplate(template.id, selected, planTitle, startDate, archive)
+  514: createPlansFromWeekTemplate  <<createPlansFromWeekTemplate < ausfuehren < await < var:r < fn:submit>>  | ? createPlansFromWeekTemplate(template.id, selected, planTitle, startDate, weeks)
+  515: applyTemplateToAthletes  <<applyTemplateToAthletes < ausfuehren < await < var:r < fn:submit>>  | : applyTemplateToAthletes(template.id, "day", selected, week, weekday)
+  772: groupTemplateExercises  <<groupTemplateExercises < await < var:r < fn:doGroup>>  | const r = await groupTemplateExercises(templateId, [...sel], kind);
+  837: reorderTemplateExercises  <<reorderTemplateExercises < melde < melde(() => reorderTemplateExercises(tem < fn:handleDrop>>  | melde(() => reorderTemplateExercises(templateId, full)).then((r) => {
+  853: removeTemplateDay  <<removeTemplateDay < melde < melde(() => removeTemplateDay(templateId < jsx:onClick < fn:TemplateDayCard>>  | melde(() => removeTemplateDay(templateId, day.id)).then(onChange);
+  880: setTemplateUnitLabel  <<setTemplateUnitLabel < melde < melde(() =>
+              setTemplateUni < jsx:onBlur < fn:TemplateDayCard>>  | setTemplateUnitLabel(templateId, weekday, unitNo, unitName, week)
+  895: removeWarmupFromTemplateDay  <<removeWarmupFromTemplateDay < melde < await < jsx:onRemoveAll < fn:TemplateDayCard>>  | () => removeWarmupFromTemplateDay(templateId, weekday, unitNo, week));
+  903: removeTemplateExercise  <<removeTemplateExercise < melde < await < jsx:onRemove < warmupEx.map < fn:TemplateDayCard>>  | await melde(() => removeTemplateExercise(templateId, ex.id));
+  1029: insertWarmupIntoTemplateDay  <<insertWarmupIntoTemplateDay < melde < await < jsx:onChange < fn:TemplateDayCard>>  | () => insertWarmupIntoTemplateDay(id, templateId, weekday, unitNo, week));
+  1062: addTemplateExercise  <<addTemplateExercise < await < var:r < jsx:onPick < fn:TemplateDayCard>>  | const r = await addTemplateExercise(
+  1173: copyTemplateDay  <<copyTemplateDay < await < var:r < jsx:onClick < fn:CopyTemplateDayControl>>  | const r = await copyTemplateDay(
+
+== src/components/templates/TemplateList.tsx [client] [hook]
+  180: duplicateTemplate  <<duplicateTemplate < await < var:r < start < jsx:onClick < g.rows.map < groups.map < fn:TemplateList>>  | const r = await duplicateTemplate(t.id);
+
+== src/components/templates/TemplateVisibilityControl.tsx [client] [hook]
+  31: setTemplateVisibility  <<setTemplateVisibility < melde < await < var:r < start < fn:change>>  | const r = await melde(() => setTemplateVisibility(templateId, v));
+
+== src/components/training/AcwrRpeForm.tsx [client]
+  78: saveAcwrRpe  <<saveAcwrRpe < await < var:res < fn:save>>  | const res = await saveAcwrRpe(rpe, logDate, sessionNo);
+  92: saveNichtTrainiert  <<saveNichtTrainiert < await < var:res < fn:nichtTrainiertSpeichern>>  | const res = await saveNichtTrainiert(logDate, sessionNo, grundText);
+  105: zurueckNichtTrainiert  <<zurueckNichtTrainiert < await < var:res < fn:zuruecknehmen>>  | const res = await zurueckNichtTrainiert(logDate, sessionNo);
+
+== src/components/training/BodyMetricsForm.tsx [client]
+  34: saveBodyMetrics  <<useFormState < fn:BodyMetricsForm>>  | const [state, action] = useFormState<ActionResult | null, FormData>(saveBodyMetrics, null);
+
+== src/components/training/check/BelastungEintragen.tsx [client]
+  112: saveSpielUndLaeufe  <<saveSpielUndLaeufe < await < var:r < fn:tippe>>  | ? await saveSpielUndLaeufe(n, e.logDate, e.sessionNo)
+  114: saveTopupRpe  <<saveTopupRpe < await < var:r < fn:tippe>>  | ? await saveTopupRpe(n, e.logDate)
+  115: saveAcwrRpe  <<saveAcwrRpe < await < var:r < fn:tippe>>  | : await saveAcwrRpe(n, e.logDate, e.sessionNo);
+  133: saveNichtTrainiert  <<saveNichtTrainiert < await < var:r < fn:nichtVermerken>>  | const r = await saveNichtTrainiert(e.logDate, e.sessionNo, grund.trim());
+  167: zurueckNichtTrainiert  <<zurueckNichtTrainiert < await < var:r < fn:rueckgaengig>>  | ? await zurueckNichtTrainiert(e.logDate, e.sessionNo)
+  169: spielUndLaeufeZuruecknehmen  <<spielUndLaeufeZuruecknehmen < await < var:r < fn:rueckgaengig>>  | ? await spielUndLaeufeZuruecknehmen(e.logDate, e.sessionNo, war)
+  171: topupRpeZuruecknehmen  <<topupRpeZuruecknehmen < await < var:r < fn:rueckgaengig>>  | ? await topupRpeZuruecknehmen(e.logDate, war)
+  172: rpeZuruecknehmen  <<rpeZuruecknehmen < await < var:r < fn:rueckgaengig>>  | : await rpeZuruecknehmen(e.logDate, e.sessionNo, war);
+
+== src/components/training/check/MorgenCheck.tsx [client]
+  220: saveTagescheckin  <<saveTagescheckin < var:speichereTageswerte < fn:MorgenCheckInhalt>>  | saveTagescheckin(p.kontoId, {
+  249: saveHrv  <<saveHrv < await < var:r < fn:speichern>>  | const r = await saveHrv(p.kontoId, {
+
+== src/components/training/CycleFields.tsx [client]
+  115: addCustomSymptom  <<addCustomSymptom < await < var:res < fn:eigenesAnlegen>>  | const res = await addCustomSymptom(kontoId, label);
+
+== src/components/training/CycleSettings.tsx [client] [hook]
+  60: saveCycleSettings  <<saveCycleSettings < ausfuehren < await < var:ausgang < fn:save>>  | saveCycleSettings(konto, { use, type: use ? type : null })
+
+== src/components/training/fortschritt/FortschrittAnsicht.tsx [client]
+  369: ladeAeltereBelastung  <<ladeAeltereBelastung < await < var:r < var:aeltere < fn:BelastungReiter>>  | const r = await ladeAeltereBelastung(aeltester);
+  438: ladeTagDetail  <<ladeTagDetail < ladeTagDetail(tag.datum)
+      .then < ladeTagDetail(tag.datum)
+      .then((r) < useEffect < fn:TagDetail>>  | ladeTagDetail(tag.datum)
+  1038: ladeUebungEinheiten  <<ladeUebungEinheiten < ladeUebungEinheiten(h.id, h.art)
+      . < ladeUebungEinheiten(h.id, h.art)
+      . < useEffect < fn:HistorieDetail>>  | ladeUebungEinheiten(h.id, h.art)
+
+== src/components/training/modus/Start.tsx [client]
+  102: setWarmupDone  <<setWarmupDone < setWarmupDone(dayId, logDate, next).catc < await < var:r < start < fn:warmupUmschalten>>  | const r = await setWarmupDone(dayId, logDate, next).catch(() => ({ ok: false }));
+
+== src/components/training/PhysioBooking.tsx [client]
+  43: bookSlot  <<bookSlot < await < var:r < fn:confirm>>  | const r = await bookSlot({
+
+== src/components/training/profil/SpitznameFeld.tsx [client]
+  25: setNickname  <<setNickname < await < var:r < fn:speichern>>  | const r = await setNickname(wert);
+
+== src/components/training/RehaHome.tsx [client] [hook]
+  193: savePainReport  <<savePainReport < await < var:r < jsx:onClick < fn:PainReportCard>>  | const r = await savePainReport(injuryId, pain, note);
+  247: checkRehabToday  <<checkRehabToday < melde < await < var:r < jsx:onClick < fn:RehabPlanCard>>  | const r = await melde(() => checkRehabToday(injuryId));
+
+== src/components/training/start/AbsageZeile.tsx [client]
+  25: setAbsage  <<setAbsage < setAbsage(datum, neu).catch < await < var:r < starte < fn:umschalten>>  | const r = await setAbsage(datum, neu).catch(() => ({ ok: false, message: "Keine Verbindung." }));
+
+== src/components/training/TrainingDayView.tsx [client] [hook]
+  988: setWarmupDone  <<setWarmupDone < melde < await < var:r < start < fn:toggle>>  | const r = await melde(() => setWarmupDone(dayId, logDate, next, targetPlayerId));
+  2063: saveDayLogsForPlayer  <<saveDayLogsForPlayer < await < var:r < fn:handleSave>>  | ? await saveDayLogsForPlayer(targetPlayerId, dayId, logDate, entries, session)
+  2064: saveDayLogs  <<saveDayLogs < await < var:r < fn:handleSave>>  | : await saveDayLogs(dayId, logDate, entries, session);
+  2813: setExerciseSelectionForPlayer  <<setExerciseSelectionForPlayer < melde < await < jsx:onChange < var:folie < fn:TrainingDayView>>  | ? setExerciseSelectionForPlayer(
+  2818: setExerciseSelection  <<setExerciseSelection < melde < await < jsx:onChange < var:folie < fn:TrainingDayView>>  | : setExerciseSelection(ex.training_exercise_id, wahl)
+  3058: saveExerciseSetting  <<saveExerciseSetting < melde < await < var:r < jsx:onSave < var:folie < fn:TrainingDayView>>  | saveExerciseSetting(ex.exercise_id, v, targetPlayerId)
+  3614: setExerciseSelection  <<setExerciseSelection < melde < await < jsx:onUebungWahl < (() => {
+          const sl = slides.fin < fn:TrainingDayView>>  | await melde(() => setExerciseSelection(werkzeugEx.training_exercise_id, exId));
+  3687: saveExerciseSetting  <<saveExerciseSetting < melde < await < var:r < jsx:onSave < fn:TrainingDayView>>  | saveExerciseSetting(infoEx.exercise_id, v, targetPlayerId)
+
+== src/components/vbg/ConsentForm.tsx [client]
+  122: grantConsent  <<grantConsent < await < var:r < fn:submit>>  | const r = await grantConsent({
+
+== src/components/vbg/ConsentManager.tsx [client]
+  46: requestConsent  <<requestConsent < await < var:res < fn:request>>  | const res = await requestConsent(r.playerId, r.evaluation.needed);
+  62: revokeConsent  <<revokeConsent < await < var:res < fn:revoke>>  | const res = await revokeConsent(r.playerId);
+
+== src/components/vbg/ConsentTextManager.tsx [client]
+  38: downloadConsentTextDocx  <<downloadConsentTextDocx < await < var:r < fn:download>>  | const r = await downloadConsentTextDocx(id);
+  61: publishConsentText  <<publishConsentText < await < var:r < fn:publish>>  | const r = await publishConsentText({
+
+== src/components/vbg/ControllerSettingsCard.tsx [client]
+  52: saveControllerSettings  <<saveControllerSettings < await < var:r < fn:save>>  | const r = await saveControllerSettings(clubId, v);
+
+== src/components/vbg/RevokeForm.tsx [client]
+  29: revokeByToken  <<revokeByToken < await < var:r < fn:submit>>  | const r = await revokeByToken(token, note);
+
+49 Aktionsdateien, 99 Dateien mit Importen, 291 Stellen
