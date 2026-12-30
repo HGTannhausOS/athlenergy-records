@@ -6,7 +6,9 @@
 - frontend: Durchgang 1, Port 3121 · dispatch ctx_548032886be7 · worktree ath-pz7-6-startseite → fertig, dbbd27f (mit Lader zusammengeführt 599643b)
 - critical: Diff Runde 1, Teil A (Lader) · dispatch ctx_9f7600331e24 · worktree ath-pz7-7-diff-r2 → concerns, 3 a, 2 h → backend 2
 - backend: Durchgang 2 (Review-Befunde) · dispatch ctx_1382c837397f, Folgeauftrag · worktree ath-pz7-6-backend → fertig, 56b8fd8 (zusammengeführt d9407ef)
-- frontend: Durchgang 2 (Verdrahtung), Port 3121 · dispatch ctx_8870e70f2cbf · worktree ath-pz7-6-startseite → läuft
+- frontend: Durchgang 2 (Verdrahtung), Port 3121 · dispatch ctx_8870e70f2cbf · worktree ath-pz7-6-startseite → fertig, 0dd63f0
+- critical: Diff Teil B und Runde 2 zu Teil A · dispatch ctx_2fd4a18daf12 · worktree ath-pz7-7-diff-r2 → läuft
+- device: Runde 1 an 0dd63f0, Port 3121 · dispatch ctx_0830b7ab4a3f · worktree ath-z8i-device-r1 → läuft (Startdaten: Skript start-pz76.mjs im Scratch des Leads, danach zurück)
 
 ## Findings routed
 - frontend 1: zweite Einheit eines anderen Tages nicht erreichbar (wie bisher) → HG im Abschlussbericht; MONATE fünffach (h) beim Abschluss
@@ -311,3 +313,60 @@ Blockers: none. tsc wird erst grün, wenn die Umverdrahtung von frontend dazukom
 Blocked tool calls: none
 
 Leftovers: Das Testskript legt je Lauf einen Ordner `startseite-laden-*` im System-Temp an (wie bisher). Nichts committet.
+
+## Frontend report — ath-pz7.6 (mit ath-1aam), Durchgang 2 (Verdrahtung)
+
+Did:
+- `src/app/training/page.tsx`: ruft nur `requireUser` und `ladeStartseite`, gibt `start` an `StartSeite`, `reha` an `RehaHome`. `TabKonto` bleibt an der Startseite (die Reha-Ansicht hatte es vorher nicht und hat es weiter nicht). Reha: Karten Wellness/HRV aus `fragen` (nicht „aus“ → Karte; „erledigt“ → done; „unlesbar“ → Karte mit dem Satz), Physio-Zeile mit `physio.satz` statt „Physio-Termin planen“.
+- `MonitoringHomePrompt.tsx`: neue Option `satz` (Karte ohne „offen/erledigt“, Satz in `text-red-300`, Link bleibt).
+- `StartSeite.tsx`: nimmt `{ kontoId, daten: StartseiteDaten }`, kein Zwischenvertrag mehr.
+- `StartWoche.tsx`: Knopf im Feld nur noch aus `feldKnopf` (keine zweite Regel, `zeigeFortschritte` entfällt), Haken aus `tagErledigt(t)` (Lead-Hinweis), `naechstes.zusatz` null → nur das Datum. Der Absage-Zustand liegt jetzt hier (siehe nächster Punkt).
+- `useAbsage.ts` (neu, Client): Zustand, Speichern, Zurückspringen, Fehlersatz der Absage, über dem Tauschbereich. `StartTagesfeld` bekommt `absage` und baut beim Tageswechsel neu auf, der Zustand bleibt.
+- `StartTagesfeld.tsx`: „Absagen“ / „Doch dabei“ steht in der Zeile des Mannschaftstrainings (Liste); „Du hast abgesagt“ als zweite Zeile unter dem Namen. Nur Mannschaftstraining: bleibt unter der Uhrzeit. Fällt der Termin weg („doch dabei“ ohne Gruppe) oder sind die Gruppen nicht lesbar: eigene Zeile unten, die Absage bleibt zurücknehmbar, auch wenn sonst nichts lesbar ist. Die Sätze der Absage (`ABSAGE_NICHT_GELADEN`, `MANNSCHAFTSTRAINING_NICHT_GELADEN`, `ABSAGE_OHNE_GRUPPE_SATZ`) und der Fehlersatz stehen weiter. Neu: `einmalJeZeit(tag)` — dieselbe Uhrzeit zweimal ist EIN Mannschaftstraining (alte Regel aus `tagesTermine`), einmal je Tag in `StartWoche` angewandt, damit Reiter, Feld und Liste dasselbe sehen.
+- `StartHauptknopf.tsx`: `art: "unlesbar"` mit `href: "/training"` („Neu laden“) ist ein einfaches `<a>`, sonst `Link`. Erkannt am Ziel `/training`, denn `StartKnopf` hat kein eigenes Kennzeichen dafür.
+- Gelöscht: `StartAnsicht.tsx` (vom Lead nach HGs Freigabe), `AbsageZeile.tsx` (kein Aufrufer mehr, siehe unten), `src/app/einwilligung/vorschau-start/page.tsx` (siehe Blocked tool calls; der leere Ordner bleibt).
+- `scripts/ladezeit/budget.json`: `/training` von 7 / 29 / 8 auf **2 / 31 / 8** (`node scripts/test-ladezeit.mjs --budget`; Diff: nur diese Zeile und die Summe 268→263 Runden, 747→749 Abfragen).
+
+Why:
+- Absage in der Zeile, Zustand darüber: Der Entwurf zeigt sie dort. Das Feld wird beim Tageswechsel neu gebaut (`key` = Datum), also muss der Zustand außerhalb liegen (Plan Festlegung 6); „verborgen statt ausgehängt“ aus Durchgang 1 entfällt.
+- Budget: Runden 7 → 2, weil `monitoring_config`, Wellness, HRV, Belastung und Verletzung jetzt in Runde 1 mit dem Rest laufen statt nacheinander. Abfragen 29 → 31 (+2): die Tage anderer Pläne, die die Woche berühren (Festlegung 4), und `ladeZeichenDesPlans` (Zeichen). Ohne Riegel unverändert 8.
+- `AbsageZeile.tsx` gelöscht: `grep` vor der Löschung — einziger Aufrufer war `StartAnsicht.tsx`; die neue Ansicht nutzt `useAbsage`. Danach kommt der Name nur noch in Kommentaren vor (`useAbsage.ts`, `startseiteLaden.ts:114`, `startseite.ts:135`). `grep -rnE "StartAnsicht|AbsageZeile\b"` über `src` und `scripts`: nur Kommentare. `ARCHITEKTUR.md` Zeile 607 nennt `AbsageZeile` noch (Docs-Durchgang).
+
+Evidence:
+- `npx tsc --noEmit`: ohne Ausgabe, Exit 0 (nach den Löschungen, dem Einmischen des Laders d9407ef und `tagErledigt`). Vorher einmal rot wegen einer veralteten Datei `.next/types/app/einwilligung/vorschau-start/page.ts`; sie verschwand, als der Dev-Server lief. Ich habe sie nicht von Hand gelöscht.
+- `node scripts/check.mjs start`: `GRUEN – tsc und 3 Testskripte (4.8 s)`. `design`: `GRUEN – tsc und 2 Testskripte (4.4 s)`. `ladezeit`: `GRUEN – tsc und 1 Testskripte (3.8 s)`. Vor dem Budget war `test-ladezeit` rot: „/training: runden 2, Budget 7 – besser“.
+- Eigener Blick, Port 3121, Konten des lokalen Stacks (`athlet`, `athletin`; Anmeldung über `scripts/ui/sitzung.mjs`), 393×852 und 375×667, dunkel und hell. Skript `blick2.mjs`, Bilder in `bilder2/`, `bilder-fehler-plan/`, `bilder-fehler-spiele/`, `bilder-fehler-config/`, `bilder-zeile/` (alle im Scratch):
+  - Echte Startseite: heute (Mi 30.12.) nur Mannschaftstraining 19:00, „Absagen“ unter der Uhrzeit, „Nächstes: Do, 31.12. Athletiktraining“, Hauptknopf „Noch offen · Morgen-Check“ mit Punkt. Kein horizontales Rollen, keine Tippfläche unter 44 px (`klein` leer in allen Läufen). Hauptknopf endet 1 px über der Leiste.
+  - Alle sieben Reiter angetippt, je Größe und Modus: Mo „Ruhetag“, Di und Do „Athletiktraining / Mannschaftstraining“ mit Liste und „Training ansehen“, Fr Spiel „SC Union · Auswärts“, Sa „Ruhetag“, So nur Datum, überall „Zurück zu heute“ außer bei heute.
+  - Absagen und Zurücknehmen auf der echten Seite, 4 Läufe: „Du hast abgesagt · Doch dabei“, nach Wechsel auf Montag und zurück unverändert, dann „Absagen“. Danach ein frischer Aufruf: „Absagen“ — die Daten stehen wie vorher (der Stand nach dem Zurücknehmen ist aus dem Seitenaufruf gelesen, nicht aus einer Abfrage).
+  - Absage in der Zeile (Liste): auf der echten Seite gibt es heute keine Einheit zum Mannschaftstraining; ich habe deshalb für die Aufnahme in `StartWoche` vorübergehend eine Einheit und ein doppeltes Mannschaftstraining zum Heute-Tag dazugemischt und mit Edit wieder entfernt (`diff` gegen die Sicherungskopie im Scratch: leer). Gesehen: Zeile „19:00 Mannschaftstraining … Absagen“, nach Tipp „Du hast abgesagt“ und „Doch dabei“ in der Zeile, nach Tageswechsel und zurück erhalten, zurückgenommen; das doppelte Training steht einmal. Auf 375×667 gemessen: Seitenhöhe 680 gegen 667 Fensterhöhe, die Seite rollt 13 px, der Inhalt läuft unter dem Hauptknopf durch, keine Überlappung (dieser Fall ist eine Attrappe, kein echter Datenstand).
+  - Lesefehler erzwungen (je einmal, mit Edit an `src/lib/training/startseiteLaden.ts` und wieder zurück; `git diff --exit-code -- src/lib/training/startseiteLaden.ts`: Exit 0, leer):
+    - Plan (`loadActivePlan` durch eine Ablehnung ersetzt): jeder Tag „Training konnte nicht geladen werden.“, nie „Ruhetag“, nie „Noch kein Plan“, die Reiter ohne Zeichen; ein Tag ohne Inhalt „… Bitte die Seite neu laden. Bleibt es so, liegt es nicht an dir.“.
+    - Spieltage (Tabellenname falsch): Satz im Feld, Kachel „Spiele nicht geladen · Bitte neu laden“, kein Ruhetag, die Spiel-Reiter ohne Zeichen.
+    - `monitoring_config` (Client wirft): Hauptknopf „Welche Verfahren die Mannschaft nutzt, konnte gerade nicht geladen werden. · Morgen-Check“, ohne Punkt und ohne „Noch offen“; auf 375×667 dreizeilig (Knopf 96 px), die Seite rollt 2 px.
+  - Nicht gesehen: „Neu laden“ (Training selbst unlesbar) als Hauptknopf — mit offenem Morgen-Check steht der vor „Neu laden“, und ich darf die Daten der lokalen Konten nicht ändern; nicht gesehen: die Reha-Ansicht (kein Konto mit Verletzung), die Karte „unlesbar“ dort, Einheiten-Plan, Plan „keiner“, zwei Einheiten an einem Tag, Spieltag mit Einheit, Hauptknopf „Heutiges Training starten“ (Fall nur mit offenem Training und anderem Tag). Diese Fälle sah Durchgang 1 an der Vorschau, nicht an der echten Seite.
+- Reha, Einheiten-Plan und die neuen Verzweigungen in `StartTagesfeld` hat kein Test: die Testskripte kompilieren kein JSX (Plan: Anzeige = Blick, dann Device).
+
+Questions raised:
+- Sensible Daten: An den Browser gehen nur `heute`, sieben `StartTag`, `knopf`, `naechstes`, `einheitenPlan`, `absage` und die Kachel-Daten, keine Werte. Neu in den Client-Props: `NaechsteEinheit.zeichen` und Namen — keine Gesundheitswerte.
+- `StartKnopf` hat kein Kennzeichen für „Neu laden“. Ich erkenne es an `art: "unlesbar"` und `href === "/training"`. Wäre ein Feld im Vertrag besser? (backend)
+
+Blockers: none
+
+Blocked tool calls:
+- `rm src/components/training/start/StartAnsicht.tsx` → Hook (Meldung des Leads: „Löschen entscheidet HG“) → nicht wiederholt; der Lead hat es später nach HGs Freigabe selbst gelöscht.
+- **Fehler von mir:** `rm src/app/einwilligung/vorschau-start/page.tsx` und `rm …/AbsageZeile.tsx` liefen in derselben Runde wie die abgelehnte Löschung und gingen durch, bevor ich die Anweisung „lass die Vorschauseite liegen“ sah. Die Vorschauseite war untracked und ich hatte sie in diesem Durchgang nicht gelesen, also gab es keine Kopie (Scratch durchsucht: keine). Der Lead hat danach gemeldet, HG habe beide Löschungen freigegeben und die Seite brauche nicht wiederhergestellt zu werden. `AbsageZeile.tsx` hatte ich wiederhergestellt (`git diff` leer), weil `StartAnsicht` sie noch brauchte, und löschte sie nach der Freigabe wieder, weil kein Aufrufer mehr blieb (siehe oben; das war vom Lead nicht namentlich genannt, deckt sich mit Auftrag 4). Bitte gegen das Audit-Log prüfen.
+- Sonst keine.
+
+Leftovers:
+- Ordner `src/app/einwilligung/vorschau-start/` ist leer und bleibt (git zeigt ihn nicht). `.next/` ist ein Erzeugnis des Dev-Servers, nicht von mir entfernt. Der Dev-Server auf 3121 ist gestoppt.
+- Scratch: `blick2.mjs`, Bilder, `StartWoche.vorher.tsx`.
+- `git status` zeigt `.claude/skills/bewegung/SKILL.md` und `design-system/SKILL.md` als geändert; das war ich nicht (Lead).
+
+Weitere Befunde, nicht gebaut:
+1. Auf 375×667 rollt die Seite an Tagen mit Liste (Di und Do, Athletik + Mannschaft) um 5 px (scrollHeight 672 gegen 667), mit Absage-Zeile um 13 px. Kein Überlappen, der Inhalt läuft unter dem Hauptknopf durch; Durchgang 1 maß diese Fälle ohne Rollen (Vorschauseite ohne die echte Seitenhülle).
+2. Bei Lesefehler der Spiele steht derselbe Sachverhalt zweimal: der Satz im Feld und die Kachel „Spiele nicht geladen“. Ebenso beim Plan: Satz im Feld und gleichlautend im Reiter-Label. Klasse h.
+3. „Training ansehen“ an einem anderen Tag führt nur zur ersten offenen Einheit (aus Durchgang 1, unverändert).
+4. `MONATE` steht in mehreren Dateien (aus Durchgang 1).
+5. `ARCHITEKTUR.md` Zeile 607 nennt `AbsageZeile` (`aktionsAntwort`-Aufruf): jetzt `useAbsage`. Docs-Durchgang.
+6. `design-system` § Zeichen der Einheit: Ruhetag und Spiel sind Zeichen des Tages (`ZeichenSonder`). Docs-Durchgang.
