@@ -404,3 +404,7 @@ Notes:
 - Screenshots: nur ein Screenshot (nach Schritt 1, Reload) liegt im Orca-Temp-Ordner, nicht in scratch; alle anderen Schritte sind als Baumdatei in scratch (device-web-1a-vor-reload.ax.txt, device-web-5-vor-reload.ax.txt, device-web-7-coach-nachher-rpe.ax.txt, device-web-7-coach-satz2.ax.txt).
 - Nichts in scratch gelöscht.
 Blocked tool calls: keine. Die Verwerfen-Steuerung für den Coach fehlt auf der Seite (kein Versuch, sie anders auszulösen).
+
+## Nachtrag 30.12.2026: Gate B
+
+HG hat den Merge am 30.12.2026 freigegeben („Ja“), samt der genannten Zusätze. Gemergt nach `entwicklung` als b7dd3ec; Endstand a7ac00d hat denselben Baum wie die gemeinsame Probe (evidence/sprint-2912/probe-zusammen.md).

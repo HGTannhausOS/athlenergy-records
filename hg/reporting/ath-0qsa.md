@@ -524,3 +524,7 @@ Blocked tool calls: `orca tab create --profile ath-0qsa-device` → „Browser p
 Ausgeräumt: Dev-Server (Task btj77wrlc) gestoppt; beide Tabs geschlossen; das eigene Profil 4f07dace-… gelöscht. Keine Dateien im Projekt verändert, nichts in der Scratch-Ordnung gelöscht. Das Lane-Gerät (headless) ist nicht mehr belegt. Offen, nicht im Auftrag enthalten: die Tree-Dateien sind wie oben gekürzt; der Lead entscheidet, ob ein zweiter Lauf nötig ist.
 
 Befund für den Lead (Schritt 4): Tab 1 zeigte nach dem Wechsel auf Konto B keinen Satz und zeigte A-Werte. Ob das eine Server-Antwort mit der alten Sitzung oder Client-Zwischenspeicher der bereits geladenen Liste war, habe ich nicht geprüft (kein Neuladen erlaubt).
+
+## Nachtrag 30.12.2026: Gate B
+
+HG hat den Merge am 30.12.2026 freigegeben („Ja“), samt der genannten Zusätze. Gemergt nach `entwicklung` als 321498e; Endstand a7ac00d hat denselben Baum wie die gemeinsame Probe (evidence/sprint-2912/probe-zusammen.md).

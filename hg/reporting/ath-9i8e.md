@@ -489,3 +489,7 @@ Notes for the owner (no fix proposed, cause not investigated):
 - Synthetic demo data only; no password typed; no data changed.
 
 Cleanup: dev server (3123, started from this worktree) stopped; tab closed; profile ath-9i8e-device deleted; scratch files kept (no deletion in scratch). Worktree: no file of mine written in the project; .lokal and node_modules left as the lead prepared them.
+
+## Nachtrag 30.12.2026: Gate B
+
+HG hat den Merge am 30.12.2026 freigegeben („Ja“), samt der genannten Zusätze. Gemergt nach `entwicklung` als 82942cc; Endstand a7ac00d hat denselben Baum wie die gemeinsame Probe (evidence/sprint-2912/probe-zusammen.md).

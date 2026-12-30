@@ -406,3 +406,7 @@ Anmerkungen:
   - Kein Test-Passwort im Bericht; Anmeldung nur über scripts/device-sign-in.sh.
   - Stack: lokal, Demo-Daten; Dev-Server auf 3120 zweimal gestartet (vor der Nachholung von 6b neu) und beide Male per TaskStop beendet. Tabs geschlossen; Profile ath-kks-device (280391e4… und 8256bd7f…) gelöscht. Nichts in scratch gelöscht.
 Tracker: keine Änderung von mir; für den Lead: bd-Befund offen, falls die Admin-Rolle keinen Weg zum Briefing hat (3b) — Einordnung durch den Lead.
+
+## Nachtrag 30.12.2026: Gate B
+
+HG hat den Merge am 30.12.2026 freigegeben („Ja“), samt der genannten Zusätze. Gemergt nach `entwicklung` als 724e851; Endstand a7ac00d hat denselben Baum wie die gemeinsame Probe (evidence/sprint-2912/probe-zusammen.md).

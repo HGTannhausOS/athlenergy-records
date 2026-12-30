@@ -622,3 +622,7 @@ Blocked tool calls: none (kein Befehl wurde abgelehnt; sign-in-Helfer, Profil-An
 Aufräumen: Dev-Server (Task b6vp3wmxp, scripts/stack-env.sh npm run dev -- -p 3122) gestoppt; Tab geschlossen; Browser-Profil ath-yrj-device (12ef2554-c6d2-401d-906a-be2338360ad8) gelöscht. Scratch-Dateien in /Users/lukaslue/.cache/claude-team/scratch/athlenergy/ath-yrj-r1/device/ bleiben liegen.
 
 Tracker: keine Beads-Änderung durch mich; vorgeschlagen wird nichts.
+
+## Nachtrag 30.12.2026: Gate B
+
+HG hat den Merge am 30.12.2026 freigegeben („Ja“), samt der genannten Zusätze. Gemergt nach `entwicklung` als ce5ca5f; Endstand a7ac00d hat denselben Baum wie die gemeinsame Probe (evidence/sprint-2912/probe-zusammen.md).

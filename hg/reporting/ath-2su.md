@@ -439,3 +439,7 @@ Not checked:
 - `next build`, `next lint` und der volle `check.mjs` laufen laut Brief anderswo.
 
 Blocked tool calls: none. Ein erster Aufruf der Sonde ohne Pfadargument endete mit einem eigenen Fehler (`createRequire` mit `undefined`). Abgewiesen hat ihn nichts. Ich habe ihn mit dem Worktree-Pfad als Argument wiederholt.
+
+## Nachtrag 30.12.2026: Gate B
+
+HG hat den Merge am 30.12.2026 freigegeben („Ja“), samt der genannten Zusätze. Gemergt nach `entwicklung` als a7ac00d; Endstand a7ac00d hat denselben Baum wie die gemeinsame Probe (evidence/sprint-2912/probe-zusammen.md).
