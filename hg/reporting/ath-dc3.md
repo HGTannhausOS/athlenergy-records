@@ -28,11 +28,18 @@ Plan: hg/implementation_plan/ath-dc3.md — vergessene Zyklustage nachtragen. Re
 - backend 2: `git stash list` in einer Befehlskette vom Wächter `git_lead_only` abgelehnt, nicht wiederholt → Audit-Log gelesen (c5a507c9): genau diese Ablehnung, kein secret_hits
 - backend 1: none → Audit-Log gelesen (b632ffdd): keine Ablehnung, kein secret_hits
 - critical 1 (Plan): none → Audit-Log gelesen (762ba157): keine Ablehnung, kein secret_hits
+- critical 2, frontend 4, device 1, docs 1: none → Audit-Log gelesen: keine Ablehnung (997ce06e, 529e1c97, 390f2405, ae1e3fb8)
+
+### CI
+- GitHub gesperrt (ath-ruq). Lokal an 1e6a245: tsc, 152 von 152, `next build` exit 0. Nach dem Zusammenführen mit ath-9t7 (8a9f393): tsc, 153 von 153, `next build` exit 0. Belege: evidence/ath-dc3/lead.
+- Gate B: HG 30.12.2026 „Ja“ (ath-dc3 nach grünem Test). Merge 2d1aafc, Baum gleich 8a9f393.
 
 ### Findings routed
 - ath-8hpp (h): zwei Prüflücken im Zyklusteil des Morgen-Checks; bleiben in dieser Aufgabe unverändert.
 - ath-cqk6 (a): Hub-Ampel rechnet ab 1 000 Blutungstagen aus altem Stand. HG 29.12.: in den Sprint.
 - ath-w9fe (h): Datenbank prüft die Besitzerin des eigenen Symptoms nicht (schon aus ath-za8o bekannt).
+- ath-bpsx, ath-hb9t, ath-zeho (h): aus critical und frontend. ath-7pgx (h): mit ath-kks.
+- `budget.json` veraltet auf drei Seiten: nicht einzeln abgelegt, die Ratsche in `test-ladezeit` ist grün.
 
 ### critical 1 (Plan)
 

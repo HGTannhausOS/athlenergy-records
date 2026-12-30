@@ -6,12 +6,17 @@ Plan: hg/implementation_plan/ath-0ntu.md — Alte Tabs schreiben nicht mehr in d
 
 ### Dispatched
 - critical 1 (Plan): dispatch ctx_a684a7270342 · worktree ath-za8o-plan-r1 → concerns, 2 a und 7 h im Plan, 2 a außerhalb
+- backend 1 · ctx_501ab305165b · worktree ath-0ntu-tab-konto → fertig, Commit f20fc95
+- frontend 1 · ctx_1924f3b331b7 → fertig, Commit 8cc80a8; die Budgetzeile für `@konto` hat der Lead gesetzt
+- `entwicklung` (2d1aafc) hineingeholt: b1476c2, tsc 0
+- critical 1 (Diff) · worktree ath-0ntu-r1 · ctx_b4ebb75524c3 → gestartet
 
 ### Cross-agent adjustments
-- none
+- backend 1 fragte nach `bookSlot`: Der Lead hat die Zeilenregel `physio_appt_insert` lokal gelesen, sie prüft Mannschaft und Physio. Kein Befund.
 
 ### Blocked tool calls
 - critical 1 (Plan): none → Audit-Log gelesen (a6a4989d): keine Ablehnung, kein secret_hits
+- backend 1, frontend 1: none → Audit-Log gelesen: keine Ablehnung (0231b479, ddc6421c). Eine Rückfrage (`rm` einer eigenen neuen Datei) wurde im Terminal erlaubt.
 
 ### Review
 Plan r1: concerns. Geändert: `setNickname` aufgenommen (a); der Tab merkt sich sein Konto, damit ein neu gezeichnetes Blatt nicht durchgeht (a); Aufgabe geteilt, Teil 2 ist ath-at3d; Prüfung über die Importe statt über den Ordner; geteilte Aktion für Betreuer; gebundene Formularaktion; Geräteschritte ergänzt.
@@ -73,3 +78,156 @@ Evidence:
 Not checked: kein `tsc`, kein `check.mjs`, kein `next build` (Plan-Review, Auftrag). Das Verhalten des Router-Caches und der abgefangenen Route zur Laufzeit (Befund 2), Safari im Hintergrund und Speicher-Ereignisse (device). Die Leseregel von `training_exercises` nach 0154 für `setExerciseSelection` (storage oder Stack). Die Betreuerseiten: Betreuer S1 → S2 im selben Browser schreibt mit S2's Rechten für die gewählte Person, das Ziel stimmt, nur der Urheber ist falsch. Nicht Teil der Aufgabe, nicht als Befund geführt. `/auth/signout` aus dem alten Tab meldet B ab, das halte ich für gewollt. `docs/fehlerarchiv.md` nicht Zeile für Zeile, nur die Familien „halb umgestellt“ (Aufrufersuche) und „Prüfwerkzeug ohne Zähne“ (Befunde 3 und 6).
 
 Blocked tool calls: none
+
+## Backend report — ath-0ntu
+
+Did:
+- **Gefährlicher Aufrufer zuerst (Auftrag):** `src/components/training/TrainingDayView.tsx:3058` `saveExerciseSetting(ex.exercise_id, v, targetPlayerId)` hätte mit einer Signatur aus drei Texten `(kontoId, exerciseId, note)` WEITER KOMPILIERT. Grund: Die Stelle steht in `{!vollbild && …}`, `vollbild = !coachMode`, `coachMode = !!targetPlayerId`; tsc verengt `targetPlayerId` dort zu `string` (gemessen: erster tsc-Lauf, 3687 rot, 3058 nicht). Zur Laufzeit wäre die Übungskennung als `kontoId` gegangen, und jede Notiz der Live-Erfassung wäre mit „anderes Konto“ abgelehnt worden (scheitert geschlossen, aber still kaputt). Darum nimmt die Athletenaktion Übung und Notiz als Objekt: `saveExerciseSetting(kontoId, { exerciseId, note })`. Jetzt sind 3058 und 3687 tsc-Fehler. Sonst gibt es keinen Aufrufer, der mit falschem erstem Argument kompiliert: Alle übrigen alten Aufrufe haben zu wenige Argumente oder eine Zahl an der Stelle eines Texts (Liste unten). Als Wert statt als Aufruf weitergereicht wird nur `saveBodyMetrics` (`useFormState`), und das ist rot. Geprüft per grep über `src`.
+- **Aktionen mit `kontoId` als erstem Pflichtparameter.** Der Vergleich `kontoDerSeitePasst(kontoId, <Sitzung>.id)` steht jeweils direkt nach der Anmeldung, vor Rolle, Schalter, Modul-Sperre und jedem Lesen. Geschrieben wird weiter nur mit der Kennung der Sitzung.
+  - `src/app/training/acwr/actions.ts`: alle acht. `saveAcwrRpe`, `saveTopupRpe`, `saveNichtTrainiert`, `zurueckNichtTrainiert`, `rpeZuruecknehmen`, `topupRpeZuruecknehmen` vergleichen selbst. `saveSpielUndLaeufe` und `spielUndLaeufeZuruecknehmen` reichen `kontoId` an ihre Teilschritte weiter (auch an das Zurücknehmen bzw. Wiedersetzen), und deren erster vergleicht vor jedem Lesen. Ein eigenes `requireUser` in den beiden hätte eine Runde mehr gekostet (`requireUser` ist nicht zwischengespeichert, `lib/auth.ts:9`).
+  - `src/app/training/actions.ts`:
+    - `setAbsage(kontoId, datum, abgesagt)`.
+    - `setExerciseSelection(kontoId, trainingExerciseId, exerciseId)`.
+    - `saveExerciseSetting` ist geteilt: Athlet `saveExerciseSetting(kontoId, { exerciseId, note })`, Betreuer NEU `saveExerciseSettingForPlayer(playerId, exerciseId, note)` (`requireManagerWrite`, Zeilenregel wie vorher). Gemeinsamer Kern ist die nicht exportierte Funktion `uebungsNotiz`.
+    - Kleine Änderung: Ein leeres `playerId` gibt im Betreuerweg jetzt „Kein Athlet gewählt.“ zurück. Vorher führte `""` in den Athletenweg, und den gibt es dort nicht mehr.
+  - `src/app/training/profil/actions.ts`: `saveBodyMetrics(kontoId, _prev, formData)`. `kontoId` steht vor `_prev`, für `bind(null, kontoId)` (Planprüfung c1-7).
+  - `src/app/training/freunde/actions.ts`: `sendFriendRequest(kontoId, nickname)` und `removeFriendship(kontoId, id)` (vorher `await requireUser()` ohne Bindung, jetzt `const me`).
+  - `src/app/nickname/actions.ts`: `setNickname(kontoId, input)`. Es bleibt bei `getUser()` ohne `requireUser` (Schleife). Der Vergleich steht nach `if (!user)` und vor dem ersten Lesen von `profiles`.
+  - `src/app/physio/termine/actions.ts`: `bookSlot(kontoId, input)`, vor Rolle und `requireModule` (die liest `teams`).
+- **Reine Regel** in `src/lib/auth/kontoDerSeite.ts` (ohne Importe, läuft im Browser), dazu die Liste der Aufrufer im Dateikopf und die Doku zu `ANDERES_KONTO_SATZ`:
+  - `kontoDesTabs(gemerkt: string | null, gezeichnet: unknown): TabKonto` mit `{ gemerkt, neuLaden }`.
+  - Ablauf: erstes brauchbares Konto merken. Gleiches Konto → weiter. Anderes Konto → `neuLaden: true`, und der Merker bleibt beim ersten Konto. Ein unbrauchbarer gezeichneter Wert (fehlend, leer, kein Text) wird nicht gemerkt und löst kein Neuladen aus (sonst Schleife, wenn der Server immer so zeichnet). Die Aktionen lehnen ihn ohnehin ab. Ein unbrauchbarer Merker zählt wie keiner.
+  - Der Vergleich ist `kontoDerSeitePasst`, keine zweite Antwort. Die Regel steht im selben Modul, weil sie dieselbe Frage beantwortet („gehört die Seite noch zum Konto?“).
+- **`scripts/test-konto-der-seite.mjs`** (Teile im Kopf beschrieben):
+  - Neue Fälle für alle 16 Aktionen (acht Belastung, `setAbsage` ×2, `setExerciseSelection`, `saveExerciseSetting`, `saveBodyMetrics`, `sendFriendRequest`, `removeFriendship`, `setNickname`, `bookSlot`) mit den vorhandenen Fallarten: richtige Kennung, zehn kaputte Kennungen, Spieler und Betreuerin mit fremder Kennung, Rollen-Absage mit eigener Kennung, ohne Sitzung. `setNickname` gibt dort „Nicht angemeldet.“ zurück, sein Client entsteht vor dem Vergleich (für `getUser`), gelesen wird vorher nichts.
+  - Die Attrappe kann zusätzlich `in`, `neq`, `ilike`, `or(and(…))`, `range`, `delete({ count })` und `auth.getUser`. Die Welt hat Tabellen für Belastung, Läufe, Absagen, Übungswahl und -notiz, Profile, Freundschaften, Mannschaft/Verein und Termine, für beide Konten vorbelegt.
+  - **A2:** die Regel `kontoDesTabs` (das ist ihr Test, im selben Skript wie die Regel, deren Modul sie teilt), samt Ablauf „A, A, B → neu laden, danach B, B“: genau ein Neuladen.
+  - **B2:** Schalter aus für `saveAcwrRpe`.
+  - **C:** Exporte jeder Aktionsdatei = Fälle ∪ `AUSNAHMEN`, nie beides.
+  - **H:** `saveExerciseSettingForPlayer`. Die Betreuerin schreibt für die gewählte Person; eine Athletin wird nach `/training` umgeleitet, ohne Zugriff; ohne Ziel wird nichts geschrieben.
+  - **I:** Importprüfung mit dem TypeScript-Parser, transitiv über `src` ab `ATHLETEN_WURZELN` (`src/app/{training,nickname,change-password,consent,expired}`, `src/components/{training,friends,freunde,cycle}`). Sie erfasst benannte, Namensraum-, Standard- und dynamische Importe sowie Weiterexporte, aber keine Typimporte. Jede gefundene Server-Aktion vergleicht, steht in `VERGLEICHT_ANDERSWO` (`/expired`, `test-zuruecknehmen.mjs`) oder in `AUSNAHMEN` mit Grund. Jede Route unter den Wurzeln steht in `ROUTEN`.
+  - Die Ausnahmeliste nennt die Bead-IDs:
+    - **ath-at3d:** `saveDayLogs`, `setWarmupDone`, `acceptFriendRequest`, `savePainReport`, `checkRehabToday` und die Route `src/app/training/beginn/route.ts`.
+    - **ath-i01o:** `ladeUebungEinheiten`, `ladeAeltereBelastung`, `ladeTagDetail`, `loadBookedSlots`.
+    - **ath-0qsa:** `setOwnUsername`, mit dem Hinweis, dass Passwort und Einwilligung über den Browser-Client schreiben und die Prüfung sie nicht sieht.
+    - Dazu der Betreuerweg (`…ForPlayer`) und der Physio-Weg (übrige Exporte von `physio/termine/actions`).
+  - **G:** Gegenproben für jede neue Aufrufstelle („Regel nicht gerufen“, „Kennung aus der Eingabe“, „Vergleich nach dem Schalter“ bzw. „nach der Modul-Sperre“, „nach dem ersten Schreiben“, M2 für `saveAcwrRpe`), „Kennung der Sitzung weitergereicht“ für beide Spiel-und-Läufe-Aktionen und T1–T5 in `kontoDesTabs`. Dazu 13 Gegenproben für Teil I, jede genau an ihrer Prüfung rot, eine davon (Typimport) bewusst an nichts.
+- **`scripts/test-einheit-datum.mjs`** (nicht in meiner Liste, aber nötig, sonst rot): vier Aufrufe `setExerciseSelection("k1", …)` → `setExerciseSelection("A", "k1", …)`. „A“ ist dort die Kennung, die die Attrappe von `requireUser` liefert. Sonst nichts geändert.
+- **`ARCHITEKTUR.md`**, Zeile „Gehört die Seite … noch zum angemeldeten Konto?“: Aufrufer ergänzt, `kontoDesTabs`, Prüfung (Teile I und H), „noch ohne Vergleich“ ersetzt durch die Liste mit Bead-IDs.
+- Dateien von ath-dc3 (`src/lib/cycle/**`, `src/app/training/zyklus/**`, `src/app/training/wellness/**`) nicht angefasst.
+
+Why:
+- Die Objektform bei `saveExerciseSetting` weicht vom Wortlaut „nach dem Muster von `saveDayLogsForPlayer`“ nur in der Form der übrigen Parameter ab. Mit drei Texten hätte genau der im Auftrag beschriebene gefährliche Fall kompiliert. `kontoId` bleibt der erste Pflichtparameter.
+- Die Importprüfung folgt den Importen statt einem Ordner (Planprüfung c1-6): Sie fand ohne eigenen Eintrag `setNickname` aus `SpitznameFeld` und `/nickname`, `bookSlot` aus `PhysioBooking` und `savePainReport` aus `RehaHome`. Transitiv, damit ein Hilfsbauteil ausserhalb der Wurzeln nicht durchrutscht (Gegenprobe „über ein Bauteil ausserhalb der Wurzeln“).
+- „Spiel und Läufe“ vergleicht nicht selbst. Die Sitzung ist in einer Anfrage dieselbe, der erste Teilschritt vergleicht vor jedem Lesen, und eine zusätzliche Runde ist nicht nötig. Die Gegenprobe W zeigt, dass das Weiterreichen der Sitzungskennung auffiele.
+
+Evidence (je ein Lauf, in dieser Reihenfolge am Ende):
+- `node scripts/check.mjs konto` → `Typen … ROT`, `Tests (1) … ·`, `ROT – 1 von 2 Pruefungen fehlgeschlagen (49.4 s)`. Rot sind nur die erwarteten tsc-Fehler (unten). `check.mjs` zeigt den Testteil nur als „·“, darum zusätzlich direkt:
+- `node scripts/test-konto-der-seite.mjs` → `OK – 1816 Pruefungen gruen`, Exit 0. Mit `ZEIGE=1` steht die Ausgabe in `…/backend/zeige-1.txt` (Scratch, von mir angelegt, nicht gelöscht). Darin unter „I gefunden“ 36 importierte Aktionen (gezählt mit `grep -c`), alle eingeordnet, und je Gegenprobe die rot gewordenen Prüfungen.
+- `npx tsc --noEmit` → Exit 2, **24 Fehler, alle in Frontend-Dateien** (gezählt):
+  - `src/app/nickname/page.tsx(17,21)` setNickname: 1 statt 2 Argumente
+  - `src/components/friends/FriendsManager.tsx(66,33)` sendFriendRequest; `(106,46)`, `(148,46)`, `(178,44)` removeFriendship: je 1 statt 2
+  - `src/components/training/AcwrRpeForm.tsx(78,35)` saveAcwrRpe (Zahl statt Text), `(92,23)` saveNichtTrainiert, `(105,23)` zurueckNichtTrainiert
+  - `src/components/training/BodyMetricsForm.tsx(34,71)` useFormState mit ungebundener Aktion („Target signature provides too few arguments“)
+  - `src/components/training/check/BelastungEintragen.tsx` `(112,19)` saveSpielUndLaeufe, `(114,21)` saveTopupRpe, `(115,33)` saveAcwrRpe, `(133,23)` saveNichtTrainiert, `(167,19)` zurueckNichtTrainiert, `(169,21)` spielUndLaeufeZuruecknehmen, `(171,23)` topupRpeZuruecknehmen, `(172,23)` rpeZuruecknehmen
+  - `src/components/training/PhysioBooking.tsx(43,21)` bookSlot
+  - `src/components/training/profil/SpitznameFeld.tsx(25,21)` setNickname
+  - `src/components/training/start/AbsageZeile.tsx(25,23)` setAbsage
+  - `src/components/training/TrainingDayView.tsx` `(2818,29)` und `(3614,35)` setExerciseSelection; **`(3058,58)` und `(3687,64)` saveExerciseSetting, Betreuerweg: → `saveExerciseSettingForPlayer(targetPlayerId, exerciseId, note)`**
+- Einzeln gelaufen, weil sie geänderte Dateien lesen oder aufrufen, alle grün:
+  - `node scripts/test-einheit-datum.mjs` → „471 Prüfungen bestanden“
+  - `test-zugang-gesperrt.mjs` → „OK – 197“
+  - `test-zugang-frist.mjs` → „960 Pruefungen bestanden“
+  - `test-e1rm-tausch.mjs` → „OK – 179“
+  - `test-actionguard.mjs` → „OK – 109“
+  - `test-schreibpruefung.mjs` → „OK – 49 … 49 Aktionsdateien, 0 Ausnahmen“
+  - `test-plan-zugang-aufrufe.mjs` → „OK – 65 …, 112 Aktionen“
+  - `test-tote-namen.mjs` → „OK – 3“
+  - `test-loeschen.mjs` → „OK – 388“
+  - `test-staff-zuordnung.mjs` → „OK – 39“
+  - `test-zuruecknehmen.mjs` → „OK – 287“
+- Nicht gelaufen: das volle `check.mjs` (Auftrag), `next build` (rot, solange die Aufrufer fehlen), der Stack, das Gerät.
+- Satz 4: Jede neue Prüfung hat eine Gegenprobe im Skript, die genau an ihr rot wird (die Prüfung „Gegenprobe … rot an …“ ist grün). Ob Seiten und Blätter `kontoDesTabs` benutzen und neu laden, sieht kein Skript: critical und device.
+
+Interface für frontend:
+- Bei jeder dieser Aktionen ist `kontoId` die Kennung, für die die Seite oder das Blatt gelesen hat (`profile.id` aus demselben Lauf). Sie dient nur dem Vergleich.
+  - `saveAcwrRpe(kontoId, rpe, logDate, sessionNo = 1)`, `saveTopupRpe(kontoId, rpe, logDate)`
+  - `saveNichtTrainiert(kontoId, logDate, sessionNo, grund)`, `zurueckNichtTrainiert(kontoId, logDate, sessionNo)`
+  - `rpeZuruecknehmen(kontoId, logDate, sessionNo, erwartet)`, `topupRpeZuruecknehmen(kontoId, logDate, erwartet)`
+  - `saveSpielUndLaeufe(kontoId, rpe, logDate, sessionNo)`, `spielUndLaeufeZuruecknehmen(kontoId, logDate, sessionNo, erwartet)`
+  - `setAbsage(kontoId, datum, abgesagt)`, `setExerciseSelection(kontoId, trainingExerciseId, exerciseId)`
+  - `saveExerciseSetting(kontoId, { exerciseId, note })` (nur Athlet); Betreuer: `saveExerciseSettingForPlayer(playerId, exerciseId, note)`
+  - `setExerciseSelectionForPlayer`, `saveDayLogs`, `saveDayLogsForPlayer`, `setWarmupDone` unverändert
+  - `saveBodyMetrics(kontoId, prev, formData)` → `useFormState<ActionResult | null, FormData>(saveBodyMetrics.bind(null, kontoId), null)`, Formular mit `key={kontoId}`
+  - `sendFriendRequest(kontoId, nickname)`, `removeFriendship(kontoId, id)`
+  - `setNickname(kontoId, input)`: `/nickname` sehen auch Betreuer mit `must_set_nickname`. Die Seite muss die Kennung serverseitig für jede Rolle lesen und mitgeben, ebenso `/training/profil` für `SpitznameFeld`.
+  - `bookSlot(kontoId, input)`
+- Absage: `{ ok: false, message: ANDERES_KONTO_SATZ }` (aus `@/lib/auth/kontoDerSeite`), ohne `revalidatePath`. Erkennbar am Vergleich mit der Konstante, etwa für `AbsageZeile` ohne „Nicht gespeichert –“.
+- Erfolg: `setExerciseSelection` und `saveExerciseSetting` antworten bei Erfolg wie bisher mit `{ ok: true, message: "" }`.
+- Tab: `kontoDesTabs(gemerkt, gezeichnet)` → `{ gemerkt, neuLaden }`. Ein Modulwert `let gemerkt: string | null = null` im Browser, nur aus dem Ergebnis gesetzt. Bei `neuLaden` hart neu laden (`window.location.reload()`, nicht `router.refresh`): Der Modulwert verfällt damit, und die nächste Antwort ist „weiter“. Ein weicher Wechsel nach dem Anmelden (falls `/login` nach `router.push` statt hart navigiert) gibt beim ersten Blatt des neuen Kontos genau ein Neuladen, keine Schleife. Nicht gemessen.
+
+Questions raised:
+- (kein Stopp, für den Lead zum Einordnen; nicht geprüft) `bookSlot` nimmt `teamId` und `physioId` aus der Eingabe und prüft weder die Mannschaft der Athletin noch, ob der Physio zu ihr gehört. Die Modul-Sperre fragt ebenfalls die mitgegebene Mannschaft. Ob die Zeilenregel von `physio_appointments` das abfängt, habe ich nicht gelesen (storage). Unverändert durch diese Aufgabe. Wenn es offen ist, wäre es ein eigener Befund (Rolle/Zugehörigkeit, Familie „Oberfläche mit Sperre verwechselt“).
+- Gesundheitsdaten: Der Freitext von `bookSlot` und `not_trained_reason` stehen im Test nur synthetisch („Kontrolle bitte“, „Training ausgefallen“). Keine echten Werte, keine Protokollausgabe des Texts.
+
+Blockers: none (die tsc-Fehler bei den Aufrufern sind beabsichtigt und Sache von frontend).
+
+Blocked tool calls: none. Hinweis ohne Ablehnung: Die erste Änderung an `acwr/actions.ts` lief als einzelner Bash-Aufruf `cd … && python3 - <<'EOF'` (Ersetzungen mit Prüfung „genau einmal“). Er wurde nicht abgelehnt. Danach habe ich nur noch das Edit-Werkzeug und einfache Einzelbefehle benutzt. Eine weitere Ersetzung lief als einzelner `perl -pi`-Aufruf auf `scripts/test-konto-der-seite.mjs`: `MORGEN` → `MORGEN_TAG` in den Zeilen 1–600, wegen eines Namenskonflikts mit dem Pfad von `MorgenCheck.tsx`.
+
+Hinterlassen: `…/backend/zeige-1.txt` in Scratch (ZEIGE-Ausgabe des Tests). Im Worktree keine neuen Dateien, nur die oben genannten Änderungen (`git status`: zehn geänderte Dateien).
+
+Vorschläge für Beads (Lead): keiner zwingend. Möglicher Befund zu `bookSlot` (siehe Questions raised), erst nach einem Blick auf die Zeilenregel.
+
+## Frontend report — ath-0ntu (Pass 1)
+
+Did:
+- **Tab-Konto: ein Baustein, vier Einbaustellen.** `src/components/konto/TabKonto.tsx` (Client, rendert nichts): Modulwert `gemerkt`, nur aus `kontoDesTabs` (lib/auth/kontoDerSeite) gesetzt; bei `neuLaden` `window.location.reload()` (hart, nicht `router.refresh`). Eingebaut in:
+  1. `src/app/training/layout.tsx`: die erste Seite jeder Ladung (`profile.id`, kostet nichts).
+  2. **Neuer Slot** `src/app/training/@konto/[...rest]/page.tsx` (+ `default.tsx`): serverseitig nur `auth.getClaims()` → `sub` → `<TabKonto>`. Der Slot wird bei jeder Navigation zu einer Adresse mit mindestens einem Segment unter `/training` vom Server neu gezeichnet, in derselben Antwort wie Seite und Blatt.
+  3. `src/app/training/page.tsx` (Startseite): `/training` selbst deckt die Fangadresse nicht ab.
+  4. `src/components/training/check/Blatt.tsx`: neue Pflicht-Prop `kontoId` (beide Blätter übergeben `profile.id`), eingebaut im Blatt selbst.
+  - Außerhalb von `/training`: `src/app/nickname/page.tsx` ist jetzt Server-Seite (liest `sub` aus `getClaims`, kein `requireUser` wegen der Umleitungsschleife, gilt für jede Rolle) und gibt `kontoId` an das neue Formular `src/app/nickname/NicknameFormular.tsx` (Client, vorher der Inhalt der page; mountet auch TabKonto).
+- **Die 24 roten Aufrufer** (alle behoben, `tsc` grün):
+  - `AbsageZeile` (+ `StartAnsicht`, `training/page`): `kontoId`; der Satz `ANDERES_KONTO_SATZ` steht ohne „Nicht gespeichert –“ in `fehler`, der Schalter springt zurück.
+  - `BodyMetricsForm`: Wrapper mit `key={kontoId}`, innen `useFormState(saveBodyMetrics.bind(null, kontoId), null)` (der Wrapper steht im Bauteil, kein Aufrufer kann `key` vergessen). `SpitznameFeld`, `FriendsManager` (3× `removeFriendship`, `sendFriendRequest`), `PhysioBooking`, `AcwrRpeForm` (3), `BelastungEintragen` (8): je neue Pflicht-Prop `kontoId`, die Seiten geben `profile.id`/`me.id` mit (`profil`, `freunde`, `physio`, `acwr` (zwei Stellen), Blatt `(.)acwr`).
+  - `TrainingDayView`: Prop `kontoId: string | null` (Pflicht, nicht optional, damit `tsc` einen Aufrufer ohne sie sieht). Athlet: `setExerciseSelection(kontoId ?? "", …)` an beiden Stellen (2818, 3614); Geräteeinstellung über eine kleine Funktion `geraetNotizSpeichern`, die mit `targetPlayerId` `saveExerciseSettingForPlayer(targetPlayerId, exerciseId, note)` ruft, sonst `saveExerciseSetting(kontoId ?? "", { exerciseId, note })`. Beide Stellen (3058, 3687) benutzen sie. Hinweis: 3687 (Info-Blatt der Übung) ist auch im Athleten-Vollbild erreichbar, nicht nur im Betreuerweg wie im Backend-Bericht; darum verzweigt die Funktion statt nur `…ForPlayer` zu rufen. `[dayId]/page` übergibt `profile.id`, `admin/live/[dayId]` übergibt `kontoId={null}` (Betreuerweg).
+- Nicht angefasst: `useActionResult.ts`, `login/**`, `ZyklusAktionen.tsx`, `FreigabenZuruecknehmen.tsx`.
+
+Warum der Slot und warum kein Weg vorbeiführt:
+- Das Layout `training/layout.tsx` zeichnet bei einer Navigation im Client **nicht** neu (Next zeichnet nur ab dem ersten geänderten Segment), taugt also nur für die erste Seite. Ein Blatt oder eine Seite, die nach einem Kontowechsel neu gezeichnet wird, trägt die Kennung des Kontos, das JETZT angemeldet ist. Zwei Einbaustellen sehen jedes solche Zeichnen: der Slot `@konto/[...rest]` (neuer Segmentschlüssel bei jeder neuen Adresse, also immer in der Antwort der Navigation) und beim Blatt zusätzlich das Blatt selbst. Die Startseite (`/training`) deckt die Fangadresse nicht ab (sie braucht ≥ 1 Segment, `[[...rest]]` baut nicht, weil `@blatt/[...rest]` schon die Pflichtform belegt: Build-Fehler „You cannot use both an required and optional catch-all route at the same level“, gemessen), darum mountet sie selbst.
+- Gemessen im Browser (unten): Profil-Navigation über die Leiste im veralteten Tab → Slot löst Neuladen aus (Layout konnte es nicht, die Leiste zeigte danach erst die Links des neuen Kontos); Morgen-Check-Blatt → Neuladen.
+- **Seitenliste unter `/training`** (alle hängen am Slot, außer `/training` und `beginn`): `profil`, `[dayId]`, `freunde`, `freunde/[friendId]`, `wellness`, `physio`, `zyklus`, `acwr`, `hrv`, `fortschritt` + beide Blätter. `/training/beginn` ist eine Route (Redirect, kein Zeichnen). `/nickname` mountet selbst. Nicht abgedeckt: `/change-password`, `/consent`, `/consent/physio`, `/expired` (keine Aktion von ath-0ntu; `setOwnUsername`, Passwort, Einwilligung stehen in der Ausnahmeliste: ath-0qsa, ath-at3d).
+- **Offene Lücke, ehrlich benannt:** Der Beweis, dass der Server den Slot bei **jeder** Navigation zeichnet, ist für zwei Wege gemessen (Leiste → Profil, Blatt öffnen), für die übrigen aus Nexts Segmentschlüsseln gelesen, nicht gemessen. Eine Seite, deren Adresse sich beim Navigieren nicht ändert (`router.refresh()` im selben Pfad) zeichnet alles neu, auch den Slot und das Layout, ist also abgedeckt. Ein Test, der prüft, dass jede Seite unter `/training` im Baum des Slots liegt, existiert nicht (die Testskripte kompilieren kein JSX). Für critical/device: schaut auf Navigation „Freunde“, `[dayId]` und `Zyklus` im veralteten Tab.
+- **Keine Schleife:** (1) Der Modulwert verfällt beim harten Neuladen; die erste Antwort danach ist „weiter“ (`gemerkt === null`). (2) Layout, Slot, Blatt einer Antwort tragen dieselbe Kennung (ein Cookie-Satz je Anfrage), sie können sich nicht widersprechen. (3) `kontoDesTabs` meldet bei unbrauchbarem Wert (`null`: nicht angemeldet) weder Merken noch Neuladen. (4) Der Effekt hängt an `[kontoId]`: Neuladen nur bei einer Änderung. Gemessen: nach dem Neuladen auf `/training/profil` 6 s gewartet, `performance.timeOrigin` blieb gleich.
+
+Why:
+- Plan „Der Tab merkt sich das Konto der ersten Seite, Server zeichnet für ein anderes → ganz neu laden, auch Morgen-Check und Zyklus“: der Slot ist die kleinste Stelle, die jedes Zeichnen sieht, ohne 12 Seiten einzeln zu mounten (jede vergessene wäre ein Loch, und kein Skript sähe es). `getClaims` statt `requireUser`: dasselbe `sub`, das `requireUser` für das Profil benutzt, aber ohne Datenbankabfrage (Skill `ladezeit`: keine Runde mehr, die Seite wartet nicht darauf).
+- `kontoId` Pflicht in `Blatt`/`BelastungEintragen`/… statt optional: das Vergessen sieht `tsc`.
+
+Evidence:
+- `npx tsc --noEmit` → keine Ausgabe, Exit 0 (vorher 24 Fehler laut Backend-Bericht).
+- `node scripts/check.mjs konto` → `GRUEN – tsc und 1 Testskripte (140.8 s)`; `check.mjs entwurf` → `GRUEN – tsc und 2 Testskripte (63.3 s)`; `check.mjs design` → `GRUEN – tsc und 2 Testskripte (7.8 s)`.
+- `node scripts/check.mjs ladezeit` → **ROT**, genau eine Zeile: `FAIL /training/@konto/[...rest]: neue Seite ohne Budget (0 Runden, 0 ohne Riegel)`. **Das braucht einen Eintrag in `scripts/ladezeit/budget.json`, nicht mein Pfad, ich habe ihn nicht geschrieben.** Vorschlag (wie der vorhandene `@blatt/[...rest]`): `"/training/@konto/[...rest]": { "runden": 0, "abfragen": 0, "ohneRiegel": 0 }`; `node scripts/test-ladezeit.mjs --budget` schriebe stattdessen die ganze Datei neu (Datum, Summe). Die Summe ändert sich nicht (0 Runden).
+- `npx next build` → Exit 0 (nach dem ersten Fehlversuch mit `[[...rest]]`, s. o.). Routentabelle: `/training` 105 kB (First Load), `/training/[...rest]` 480 B / 88.3 kB, `/nickname` 1.44 kB / 89.3 kB, `/training/profil` 105 kB, `/training/[dayId]` 146 kB, `/training/(.)acwr` 95.3 kB, `/training/(.)wellness` 99.8 kB. Vorher-Zahlen nicht gemessen (kein Vergleichsbau), „geschätzt, ungeprüft“: TabKonto ist wenige hundert Byte JS pro Seite.
+- Browser (Port 3116, eigenes Profil, iPhone-12-Emulation, Anmeldung nur über `scripts/device-sign-in.sh`; Konten `athlet` = demo_aaron.mayer48, `athletin` = demo_alina.krause81). Aufbau-Abweichung vom Auftrag: Abmelden in Tab 2 über die Oberfläche schreibt den `atapp:abgemeldet`-Merker, und der Wächter lädt Tab 1 sofort neu (gesehen: Tab 1 stand danach auf `/login`; mein Versuch, `storage` per `eval` zu schlucken, half nicht). Das ist der bekannte Weg, nicht die Lücke. Darum meldete ich in Tab 2 serverseitig ohne Merker ab (`fetch('/auth/signout', POST, Accept: json)` aus Tab 2, wie ein schlafender Tab, der das Ereignis nie bekommt) und dann über den Helfer als Athletin an. Tab 1 blieb unberührt auf Aaron.
+  - Schritt 4 (Absage, Tab 1 = A, Sitzung = B, über 30 s alt): Tipp auf „Absagen“ → Alert „Inzwischen ist ein anderes Konto angemeldet, nichts wurde geändert.“ ohne „Nicht gespeichert –“; Zeile zeigt wieder „Du bist dabei / Absagen“.
+  - Schritte 2/3: Tab 1 (Startseite A, > 30 s), „Check starten“ (Morgen-Check-Blatt) → Navigationstyp `reload`, danach die Seite für B (`/training/wellness`, „HRV Schritt 2 von 2“). Kein Eintrag bei A.
+  - Zusatz (Slot ohne Blatt): Tab 1 auf B (Wellness-Seite), Sitzung = A, Tipp auf „Profil“ in der Leiste → Navigationstyp `reload`, Seite „Aaron Mayer“, danach 6 s stabil (kein Schleife).
+  - Schritt 5 (Teil): veralteter Tab auf `/training/profil`, Sitzung = B: „Speichern“ der Körpermaße → Satz unter dem Formular, Eingaben 176 / 70,5 bleiben; Spitzname „Ändern“ → „probe_nick_a“ → „Speichern“ → Satz im Formular, Eingabe bleibt, Editor offen.
+  - Schritt 6 (Teil): Konto passt: Absage in Tab 2 (B) → „Du hast abgesagt“; „Doch dabei“ → wieder „Du bist dabei“ (zurückgesetzt).
+  - **Nicht gemessen:** Schritt 1 (Belastung im offenen Blatt) und das Belastungsblatt überhaupt: Die Demo-Mannschaft hat die RPE-Selbsteinschätzung aus („nicht aktiviert“ auf `/training/acwr`), kein Blatt öffnet sich. Ebenso nicht gemessen: Freundschaftsanfrage, Terminbuchung, Geräteeinstellung/Übungswahl im Training, Schritt 7 (alter Stand). Safari/iPhone: nicht geprüft.
+  - Der Test lief mit einem Konto, dessen Unterschied zum Tab für die Absagen reicht; ich habe keine Tabellen gezählt (Aufgabe des Leads). Geschrieben habe ich nichts Bleibendes: die Absage wurde zurückgenommen; Körpermaße und Nickname wurden abgelehnt (die Antwort war der Satz).
+- **Gespeichert:** nichts im Repo außer dem Code; Screenshots habe ich keine gespeichert.
+
+Offen / für critical und device:
+- **Beforeunload-Frage:** Ist der Tab „dirty“ (`TrainingDayView` Zeile ~1880, `beforeunload`), fragt der Browser beim `reload()` „Seite verlassen?“ (wie beim Wächter-Reload heute). Abbrechen lässt den Tab auf dem alten Konto stehen (die Aktionen lehnen dann ab, aber er zeigt weiter A's Blatt). Entwürfe liegen dann schon im Speicher (so heute). Gemessen habe ich diesen Pfad nicht (kein Training-Tag offen). `TrainingDayView` darf ich nur an den zwei Aufrufen ändern, darum nicht angefasst. Vorschlag: critical/device prüfen, ob die Frage erscheint und was ein „Abbrechen“ zeigt.
+- **Betreuerweg:** `admin/live/[dayId]` gibt `kontoId={null}`; Betreuerwege laufen über `…ForPlayer` und prüfen nicht das Konto der Seite (Plan: „Betreuer unverändert“).
+- Der Slot ist ein neues Muster im Repo (Konto-Slot neben `@blatt`); `ARCHITEKTUR.md` (Zeile `kontoDerSeite`) sollte `TabKonto` und den Slot nennen (docs).
+
+Questions raised:
+- Budget-Eintrag für die neue Seite `/training/@konto/[...rest]` in `scripts/ladezeit/budget.json` (nicht mein Pfad) → Lead setzt den Eintrag, siehe Evidence. Antwort: offen.
+- Gesundheitsdaten: Der Freitext von `bookSlot` bleibt nach einer Absage im Feld stehen (Eingabe bleibt, Anforderung des Plans); nichts davon in Logs oder Bericht.
+
+Blockers: none (das rote `check.mjs ladezeit` wartet nur auf den Budget-Eintrag des Leads).
+
+Blocked tool calls: none. Hinweis ohne Ablehnung: Mein erster `next build` scheiterte an meinem eigenen Fehler (optionale Fangadresse neben der Pflichtform), behoben; ein Versuch, die Speicher-Merker-Ereignisse in Tab 1 per `orca eval` zu schlucken, war wirkungslos (kein Blockieren). Aufgeräumt: Dev-Server (Task btrv3xl8o) gestoppt, Port 3116 frei (`lsof` leer), beide Tabs geschlossen, mein Profil `ath0ntu-frontend` gelöscht, nichts in Scratch gelöscht. Im Worktree liegt `.next/` vom Build (vom Projekt erzeugt, nicht entfernt); neue Dateien: `src/components/konto/TabKonto.tsx`, `src/app/training/@konto/[...rest]/page.tsx`, `src/app/training/@konto/default.tsx`, `src/app/nickname/NicknameFormular.tsx`.
