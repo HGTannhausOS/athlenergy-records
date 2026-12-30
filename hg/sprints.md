@@ -6,7 +6,8 @@ Regeln (HG 30.12.2026: „immer in Sprints denken“):
 - Jeder Sprint hat Nummer, Ziel, feste Inhalte, Start und Abschluss. Der Lead sagt Start und Abschluss ausdrücklich an.
 - Neues kommt nur mit HGs Ja in den laufenden Sprint, sonst auf die Liste für einen späteren.
 - Der nächste Sprint steht hier als „in Planung“ und startet erst nach HGs Freigabe.
-- Sind die Pläne fertig, startet der Bau nicht automatisch. Der Lead prüft zuerst, ob das Fenster geschlossen werden kann: wenn ja, ruft er HG dazu auf und startet nichts; wenn nein, startet er und sagt, warum (HG 30.12.2026).
+- Fenster leeren, Punkt 1: Sind die Pläne fertig, startet der Bau nicht automatisch. Der Lead prüft zuerst, ob das Fenster geleert werden kann: wenn ja, ruft er HG dazu auf und startet nichts; wenn nein, startet er und sagt, warum. Kleine Sprints (etwa ein oder zwei kleine Fehler) baut er nach dem Plan direkt und sagt es dazu (HG 30.12.2026).
+- Fenster leeren, Punkt 2: Nach jedem abgeschlossenen Sprint ruft der Lead zum Leeren auf und nennt den Satz zum Weitermachen (HG 30.12.2026).
 
 ## Sprint 1: Fehler rund um Zyklus und geteilte Geräte (`sprint-2912`), abgeschlossen
 Start 29.12.2026, Abschluss 30.12.2026. 15 von 15 Aufgaben fertig, alle in `entwicklung`.

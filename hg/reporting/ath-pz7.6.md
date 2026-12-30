@@ -2,10 +2,12 @@
 
 ## Dispatched
 - critical: Plan Runde 1 · dispatch ctx_4d94b44c74b0 · worktree ath-pz7-6-startseite → concerns, 9 a, 2 h, alle im Plan
-- backend: Durchgang 1 · dispatch ctx_1382c837397f · worktree ath-pz7-6-backend → läuft
+- backend: Durchgang 1 · dispatch ctx_1382c837397f · worktree ath-pz7-6-backend → fertig, 2994181
 - frontend: Durchgang 1, Port 3121 · dispatch ctx_548032886be7 · worktree ath-pz7-6-startseite → läuft
+- critical: Diff Runde 1, Teil A (Lader) · dispatch ctx_9f7600331e24 · worktree ath-pz7-7-diff-r2 → läuft
 
 ## Findings routed
+- backend 1: Aufrufer von loadActivePlan (a) → ath-rvze; Reha-Ansicht (a) → ath-hsda; alte Exporte → frontend 2; Physio-Schalter und ferner Plan (h) beim Abschluss
 
 ## Berichte
 
@@ -28,3 +30,112 @@ Class closed: n/a
 Evidence: Gelesen: Plan ath-pz7.6.md; `bd show ath-pz7.6 ath-1aam`; `src/app/training/page.tsx` (ganz); `components/training/start/StartAnsicht.tsx`, `AbsageZeile.tsx`; `lib/training/startseite.ts`; `lib/plans/zeichenServer.ts:55-200`; `lib/plans/loadActivePlan.ts`; `lib/plans/activePlan.ts`; `lib/week.ts` (dateForDay, planwochenZwischen); `lib/rollingPlan.ts:24-125`; `lib/training/einheitDatum.ts:40-150`; `lib/monitoringConfig.ts:30-113`; `lib/physio/sichtbar.ts`; `app/training/actions.ts:1110-1138` (setAbsage, revalidatePath); Migrationen 0059:25-38 (monitoring_config_select, kein player), 0103 (match_days ohne Uhrzeit), 0046/0102 (unique slot), 0177:1-40, 0030; `scripts/ladezeit/budget.json` (`/training`: runden 7, abfragen 29, ohneRiegel 8); Entwurf `start.js` (BAU.d, knopf, unten). grep: Aufrufer `ladeMonitoringConfig` (monitoringTeam, briefing), Leser `monitoring_config` in wellness/acwr (Admin-Client). Keine Tests, keine Mutation, keine Datenbank, keine App.
 Not checked: `scripts/ladezeit/zaehle.mjs` gab ohne Argument nichts aus (wohl ein Modul für `test-ladezeit.mjs`); Runden nur aus dem Quelltext gelesen. Ob 0177 in der echten Datenbank steht: Vermutung, ungeprüft. `sym.js`/`start.css` (Maße), `bewegung`-Ausnahme, Leistenhöhen: Sache von device. RLS von match_days/training_absences/physio_appointments für Athleten nicht nachgelesen (Lesen geht heute, die Seite zeigt Daten). Reha-Zweig nur auf Verluste gelesen: Er bleibt laut Plan unverändert.
 Blocked tool calls: Ein `grep -o` mit Längenbereich in ARCHITEKTUR.md → ugrep „exceeds complexity limits“ (Exit 2) → mit `grep -c` und gezielten Dateien weitergemacht. Sonst keine.
+
+## Backend report — ath-pz7.6 (mit ath-1aam), Durchgang 1
+
+Did:
+- `src/lib/training/startTag.ts` (neu): Vertrag wörtlich aus dem Plan. `diff` gegen den Block im Plan und gegen die Kopie von frontend (`ath-pz7-6-startseite/src/lib/training/startTag.ts`): beide leer.
+- `src/lib/training/startseiteLaden.ts` (neu): `ladeStartseite`, der eine Lader der Seite (Festlegung 1). Clients kommen als Argument, `monitoring_config` über den **Admin-Client** (`ladeMonitoringConfig(admin, teamId)`). Jede Quelle liest ihren Fehler, Würfe werden zu „nicht lesbar“ (`lies`; `loadActivePlan(...).catch`; `ladeBelastung(...).catch`). Runden: 1 (alles am Profil, auch Monitoring und Verletzung) → nur mit Verletzung: Reha-Inhalte → nur in der Reha: Plan archivieren; sonst nur bei fortlaufendem Einheiten-Plan `ensureRollingWeeks`, dann Tage + Tage anderer Pläne + Zeichen in **einem** `Promise.all`. Andere offene Pläne, die Mo bis So der Folgewoche berühren, kommen mit (Festlegung 4). Datum nur über `datumDerEinheit`, beim Einheiten-Plan `logged_date`. Zeichen-Wochen über `planwochenZwischen(start, Montag, Montag+13)` (Festlegung 5).
+- `src/lib/training/startseite.ts` (erweitert, rein): `startWoche` (sieben `StartTag`, Ruhetag-Regel nach Festlegung 4), `startEinheit`, `fragebogen` und `belastungsBogen` (aus / offen / erledigt / unlesbar), `startKnopf` (unlesbar hat den Rang von offen, aber ohne Punkt und mit Satz; bei zwei Einheiten die erste offene mit Namen), `naechsteEinheit` (über `naechstesTraining`), `feldKnopf` (Knopf im Feld, rein, für den Browser), `naechsterPhysioTermin` (aus page.tsx umgezogen). Dazu die Sätze `TRAINING_NICHT_GELADEN`, `SPIELE_NICHT_GELADEN`, `TERMIN_NICHT_GELADEN`, `ABSAGE_NICHT_GELADEN`, `WELLNESS_NICHT_GELADEN`, `HRV_NICHT_GELADEN`, `BELASTUNG_NICHT_GELADEN`, `NAME_OHNE_ZEICHEN`. `absageZeile` nimmt jetzt additiv `abgesagt: boolean | null` an (null: kein „Absagen“ und kein „doch dabei“, Satz).
+- `src/lib/plans/loadActivePlan.ts`: additiv `fehler: string | null` bei einer Fehlerantwort. Ein Wurf geht weiter wie bisher, damit sich die anderen Aufrufer nicht ändern.
+- `scripts/test-startseite-laden.mjs` (neu).
+- Nicht angefasst: `src/app/training/page.tsx`, Komponenten. Die alten Exporte (`wochenStreifen`, `startAufgabe`, `heutigesTraining`, `Aufgabe`, `StreifenTag`) bleiben, bis frontend umverdrahtet hat. Danach haben sie keinen Aufrufer mehr und sollten gelöscht werden.
+
+**Für frontend: Aufruf und Rückgabe**
+```ts
+import { ladeStartseite, type Startseite } from "@/lib/training/startseiteLaden";
+import { feldKnopf, absageZeile, spielAbstand, spielOrt } from "@/lib/training/startseite";
+
+const profile = await requireUser();
+const daten: Startseite = await ladeStartseite(
+  { supabase: createClient(), admin: createAdminClient() },
+  profile,                 // { id, team_id, role }
+  jetztBerlin()            // { datum, uhrzeit }, ein Zeitpunkt
+);
+if (daten.ansicht === "reha") { /* RehaHome */ } else { /* StartAnsicht */ }
+```
+```ts
+type Startseite = StartseiteDaten | RehaDaten;
+
+interface StartseiteDaten {
+  ansicht: "start";
+  heute: string;                       // vom Server, im Browser kein new Date()
+  kw: number;
+  tage: StartTag[];                    // immer 7, Mo–So
+  knopf: StartKnopf | null;            // Hauptknopf; null = nichts offen
+  naechstes: { datum: string; dayId: string; name: string; zeichen: Zeichen | null } | null;
+  plan: "wochentage" | "einheiten" | "keiner" | "unbekannt";   // „Noch kein Plan“ nur bei "keiner"
+  trainingSatz: string | null;         // TRAINING_NICHT_GELADEN statt „kein Plan“
+  einheitenPlan: StartEinheit[] | null; // Einheiten-Plan: Liste im Feld von heute
+  spiel: { naechstes: NaechstesSpiel | null; satz: string | null };  // satz = SPIELE_NICHT_GELADEN
+  physio: { termin: { datum: string; zeit: string } | null; satz: string | null } | null; // null = keine Kachel; satz = TERMIN_NICHT_GELADEN statt „Kein Termin“, Link bleibt
+  absage: { abgesagt: boolean | null; gruppenGelesen: boolean };     // abgesagt null = nicht lesbar
+  fragen: { wellness: Fragebogen; hrv: Fragebogen; belastung: Fragebogen };
+}
+interface Fragebogen { stand: "aus" | "offen" | "erledigt" | "unlesbar"; satz: string | null }
+
+interface RehaDaten {
+  ansicht: "reha"; heute: string;
+  injury; recommendations: string[]; planItems; painReportedToday: boolean; planCheckedToday: boolean; // wie bisher an RehaHome
+  fragen: { wellness: Fragebogen; hrv: Fragebogen };  // Karte, wenn stand !== "aus"; done = "erledigt"; bei "unlesbar" Karte mit satz
+  physio: (wie oben) | null;
+  archiviert: { planId: string; fehler: string | null } | null;  // der Plan, den die Reha eben archiviert hat (der Lader schreibt, wie vorher die Seite)
+}
+```
+- Knopf im Feld je gewähltem Tag, im Browser: `feldKnopf({ tag, heute: daten.heute, knopf: daten.knopf, naechstes: daten.naechstes, plan: daten.plan })` → `{art:"ansehen",text,href} | {art:"zurueck",text} | {art:"naechstes",text:"Nächstes: Fr, 18.12.",zusatz:name,href} | {art:"leistung",text,href} | null`.
+- Absage: `AbsageZeile` mit `datum = daten.heute`, `abgesagt = daten.absage.abgesagt` (jetzt `boolean | null`, `absageZeile` kann das), `gruppenGelesen = daten.absage.gruppenGelesen`, Termin = `tage[heute].mannschaft[0] ?? null`.
+- Ladezeit, gezählt mit `analysiereSeite` aus `scripts/ladezeit/zaehle.mjs` an einer Probeseite nur im Speicher (Seite ruft nur `requireUser` und `ladeStartseite`): `runden 2, abfragen 31, ohneRiegel 8`, heute `7 / 29 / 8`. Das Budget von `/training` braucht `abfragen 31`. Begründung für die +2: Tage anderer Pläne (Festlegung 4) und `ladeZeichenDesPlans` (Zeichen). Die 29 enthielten noch keine Zeichen.
+
+Why:
+- Festlegung 8 verlangt, dass ein Test den Aufrufer der Regeln prüft, nicht nur die Regeln (bei ath-1aam fehlte genau das). Deshalb liest der Lader alles, und das Testskript lässt je Quelle eine Abfrage scheitern.
+- `loadActivePlan` wirft weiter: Sonst hätten die drei anderen Aufrufer bei einem Wurf still „kein Plan“ statt eines Fehlers bekommen (Familie „halb umgestellt“).
+- Monitoring und Verletzung liegen jetzt in Runde 1, denn sie hängen nur am Profil. Darum zählt die Seite 2 Runden statt 7.
+- Name einer Einheit: der Zeichen-Name, bei `null` oder „neutral“ „Athletiktraining“ („Neutral“ versteht kein Athlet). Beim Einheiten-Plan bleiben die Namen von heute („Woche n · Einheit II“, Plan: „es bleibt beim heutigen Inhalt“).
+
+Evidence:
+- `node scripts/test-startseite-laden.mjs` → `OK – 180 Pruefungen gruen (davon 21 kaputte Fassungen rot an der benannten Pruefung)`. Die kaputten Fassungen und die Prüfung, die jeweils rot werden muss (das prüft das Skript selbst, K1–K21):
+  - Gruppenfehler verworfen → „F-group_members-fehler kein Ruhetag; Di, Do, So unbekannt“
+  - `ladeMonitoringConfig(supabase, …)` → „R1 monitoring_config ueber den Admin-Client: Wellness und HRV offen“ (RLS-Attrappe: keine Zeile, kein Fehler)
+  - Planfehler verworfen → „F-training_plans-fehler nie „kein Plan““
+  - Spielfehler verworfen → „F-match_days-fehler Kachel mit Satz, kein Ruhetag, Sa unbekannt“
+  - Absagefehler verworfen → „F-training_absences-fehler Absage unbekannt“
+  - Physiofehler verworfen → „F-physio_appointments-fehler „Termin nicht geladen“ statt „Kein Termin““
+  - Wellness- bzw. HRV-Eintrag: Fehler verworfen → „F-wellness_entries-fehler …“ / „F-hrv_entries-fehler …“
+  - Tagefehler verworfen → „F-training_days-fehler Plan bekannt, Tage unbekannt: …“
+  - Wurf in `ladeBelastung` nicht gefangen → „F-belastung-wurf kein Wurf“
+  - andere Pläne nicht geladen → „W1 Do und Fr: Training aus Plan B, mit Zeichen“
+  - Wochentag als Kalendertag → „S1 Woche 1 Tag 1 ist Mittwoch; vor dem Start „leer““
+  - Zeichen nur Planwoche 1 → „S2 Naechstes (2,6) = Mo 28.12. mit Zeichen“
+  - Ruhetag ohne Planbereich → „U1 Einheiten-Plan: 0 Ruhetage …“ und (außerhalb) „S1 …“
+  - unlesbar zählt nicht als offen → „F2 monitoring_config, heute ohne Training: Knopf nicht „nichts offen““
+  - Punkt auch bei unlesbar → „F-monitoring_config-fehler Knopf fuehrt hin, ohne Punkt, mit Satz“
+  - zwei Einheiten: die erste statt der ersten offenen → „T3 erste erledigt: die zweite“
+  - Eintrag nicht lesbar als offen → „P1 Fragebogen: alle neun Faelle“
+  - Absage nicht lesbar zeigt „Absagen“ → „F-training_absences-fehler Zeile ohne „Absagen“, mit Satz“
+  - Gruppen-Lesefehler übersehen in `startWoche` → „F-group_members-wurf kein Ruhetag; …“
+  - Jede Quelle (group_members, training_plans, match_days, training_absences, physio_appointments, wellness_entries, hrv_entries, monitoring_config, Belastung, training_days, Zeichen) scheitert einzeln, als Fehlerantwort und als Wurf. Jedes Mal geprüft: kein Wurf, nie „keiner“, Knopf nie null, keine Datenbankmeldung im Ergebnis.
+- `node scripts/check.mjs start` → `GRUEN – tsc und 3 Testskripte (15.4 s)` (test-startseite, test-startseite-laden, test-startseiten-rollen).
+- `node scripts/check.mjs ladezeit` → `GRUEN – tsc und 1 Testskripte (14.5 s)` (Seite unverändert, Budget 7/29/8 gehalten).
+- `npx tsc --noEmit` → keine Ausgabe, Exit 0.
+- grep der Aufrufer: `loadActivePlan` in `app/training/page.tsx:55`, `app/admin/templates/actions.ts:1456`, `app/admin/live/page.tsx:232`, `lib/briefing/load.ts:209`; alle kompilieren mit dem additiven Feld unverändert. `absageZeile` in `components/training/start/AbsageZeile.tsx` (übergibt `boolean`, weiter gültig).
+- Nicht gelaufen: volle Suite, `next build`, `next lint` (Lead bzw. frontend). Kein Lauf gegen den lokalen Stack. Die Attrappe ist nicht RLS.
+
+ARCHITEKTUR.md, vorgeschlagene Zeilen (docs-Durchgang):
+- Zeile 69 ersetzen: „Was zeigt die Startseite des Athleten (Woche als Reiter, Tagesfeld, Hauptknopf, Knopf im Feld, Kacheln)? (ath-pz7.6) | `lib/training/startseite` — `startWoche` (sieben `StartTag`; Ruhetag nur in einem gelesenen Wochentags-Plan bei gelesenen Plänen, Tagen, Gruppen, Spielen; Einheiten-Plan nie Ruhetag; nicht lesbar → `unbekannt` mit Satz), `startKnopf`, `feldKnopf`, `fragebogen`/`belastungsBogen` (aus/offen/erledigt/unlesbar; unlesbar hat den Rang von offen, ohne Punkt), `naechsteEinheit`, `naechstesSpiel`, `tagesTermine`, `absageZeile`. Vertrag mit der Ansicht: `lib/training/startTag`. Lader: `lib/training/startseiteLaden.ladeStartseite` (einziger Leser der Seite; `monitoring_config` über den Admin-Client). Test `test-startseite`, `test-startseite-laden`“
+- Zeile 96, „Grenze“: der Satz über `app/training/page` entfällt; die Startseite liest über `ladeStartseite` → `ladeMonitoringConfig(admin, …)`.
+- Zeile 165: `ladeZeichenDesPlans` hat jetzt einen Aufrufer (`ladeStartseite`).
+
+Questions raised:
+- Sensible Daten: Der Lader liest von Wellness, HRV und Schmerz nur, ob es einen Eintrag gibt (Spalte `id`, geprüft in B13). Das Ergebnis enthält keine Werte. `RehaDaten` gibt wie bisher `injury` (body_code, Status, Daten) an die Ansicht. Das ist unverändert und gehört zu critical.
+- Zweite Befunde, nicht gebaut (Vorschläge für Befund-Beads):
+  1. Die übrigen Aufrufer von `loadActivePlan` lesen `fehler` nicht. Bei einer Fehlerantwort zeigen Live (`admin/live/page.tsx:232`) und die Kurzakte (`lib/briefing/load.ts:209`) „kein Plan“. `templates/actions.ts:1456` behandelt den Athleten als „ohne laufenden Plan“. Klasse a (Betreuer erreichen es bei einem Lesefehler), Size S je Stelle.
+  2. Reha-Zweig: Ein Fehler bei `injuries` zeigt die normale Startseite statt der Reha. Fehler bei `pain_reports`/`rehab_plan_checks` sehen aus wie „heute nicht gemeldet/abgehakt“. Ein Fehler beim Archivieren wird jetzt zurückgegeben (`archiviert.fehler`), aber nicht angezeigt. Klasse a (Satz 2), der Plan schloss die Reha bis auf den Fragebogen aus.
+  3. `physioSichtbar`: Ein Lesefehler sieht aus wie „Buchung nicht nutzbar“ (keine Kachel). Klasse h.
+  4. „Nächstes“ sieht nur Pläne, die bis Ende der Folgewoche beginnen. `pickActivePlan` zieht einen abgelaufenen Plan einem kommenden vor. Ein Plan, der in drei Wochen beginnt, erscheint deshalb nicht. Klasse h, unverändert gegenüber vorher.
+  5. Nach der Verdrahtung durch frontend: `wochenStreifen`, `startAufgabe`, `heutigesTraining`, `Aufgabe`, `StreifenTag` ohne Aufrufer → löschen (neue-regel §4). Ebenso die Tests dazu in `test-startseite.mjs`.
+
+Blockers: none
+
+Blocked tool calls: `git worktree list` → Hook `git_lead_only.py` (team-Plugin): „git is reserved for the team lead“ → nicht wiederholt. Ich wollte nur den Ort des frontend-Worktrees wissen und habe ihn mit `ls` des Workspace-Ordners gefunden (nur lesend, für den diff der Vertragsdatei).
+
+Leftovers: `/private/tmp/claude-501/s/185168139383/scratchpad/zaehle-probe.mjs` und `vertrag.ts` (Scratchpad, nur gelesen/gezählt). Das Testskript legt bei jedem Lauf einen Ordner `startseite-laden-*` im System-Temp an (wie `test-lesefehler-b1qr`). Nichts committet.
