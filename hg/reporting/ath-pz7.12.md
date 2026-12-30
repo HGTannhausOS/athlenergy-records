@@ -21,7 +21,8 @@ Plan: hg/implementation_plan/ath-pz7.12.md — Gruppen-Seite nach dem abgenommen
 - docs: Durchgang 1 (parallel zu Runde 2) · dispatch ctx_4b897723b380 · worktree ath-pz7-12-gruppen → fertig (a4db94e)
 - device: Runde 1, an a4db94e, Port 3112 · dispatch ctx_b8e4810eeacd · worktree ath-pz7-12-gruppen → 16 von 17 wie erwartet, 14b **mismatch** (Lead, siehe unten); Daten zurückgesetzt (Mats Busch ohne Position, danach zurück)
 - backend: Durchgang 5, Art des Endes von `leereRest`, Kommentare · dispatch ctx_de69c54e6a8d · worktree ath-pz7-12-gruppen → fertig, vom Lead am Diff geprüft
-- frontend: Durchgang 6, fünf h-Befunde und die Rückfrage beim Neuladen nach „Zurück“ · dispatch ctx_bfce23436502 · worktree ath-pz7-12-gruppen → läuft
+- frontend: Durchgang 6, fünf h-Befunde und die Rückfrage beim Neuladen nach „Zurück“ · dispatch ctx_bfce23436502 · worktree ath-pz7-12-gruppen → fertig (15be689), vom Lead am Diff geprüft
+- device: Runde 2, an d7c298c (mit `entwicklung` 63ee8ab), Port 3112 · dispatch ctx_1cc45bfd2978 · worktree ath-pz7-12-gruppen → läuft
 
 ### Cross-agent adjustments
 - Gate A am 30.12.2026 durch HG (Dialog); Antworten stehen im Plan. Die überarbeitete Fassung wurde nicht erneut geprüft.
@@ -1175,3 +1176,69 @@ Evidence:
 Questions raised: none
 Blockers: none
 Blocked tool calls: none
+
+## Frontend report — ath-pz7.12 (Durchgang 6: critical-diff-2 Befunde 1 bis 5, plus Datenverlust bei Zurück und Neuladen)
+
+Did:
+Geändert nur `src/components/groups/GruppenSeite.tsx` und `src/components/groups/GruppeBearbeiten.tsx`. `SideRail.tsx` unverändert, nichts committet.
+
+1. **Satz nach gescheitertem Leeren** (`leerenSatz`, `leerenEnde(team, r)`; `r.ende` von backend 5). Die Einleitung sagt nur, was für die Art sicher ist:
+   - `nicht_gespeichert` (Konflikt, abgelehnt): „Beim Verlassen der Seite konnte nicht alles gespeichert werden. <Satz>“.
+   - `unbekannt`: „Beim Verlassen der Seite waren noch Änderungen offen. Ergebnis unbekannt: …“.
+   - `abweichend` (Regel 5): „… waren noch Änderungen offen. Gespeichert. Der gespeicherte Stand weicht … ab …“. Bei `nichtGesendet` > 0 steht dahinter „Eine weitere Änderung wurde / n weitere Änderungen wurden nicht gesendet.“.
+   - „Offen“ gilt in jeder Art, sonst liefe kein Leeren. `fertig` hat keinen Satz.
+2. **Kommentar zum gesäten Zufall:** Der Samen wird vor `setzeZ` gezogen. `setzeZ` ruft die Funktion genau einmal auf `zRef.current`, React ruft sie nicht (kein Updater, kein StrictMode-Doppelaufruf). Gesät bleibt der Zufall, damit die Funktion rein bleibt, falls sie je zweimal läuft.
+3. **Halt nur bei eigenem Fehler:** Ein Zähler `eigeneFehler` zählt in der Antwort-Fortsetzung jede Antwort, die den Rest verfallen ließ (`zRef` hat sich geändert und `neuLesen` steht). Der Halt merkt sich den Zähler beim Tipp (`halt.fehler`). Das Ende des Speicherns lässt den Tipp nur fallen, wenn der Zähler gewachsen ist. `z.neuLesen` ist raus aus der Entscheidung (und aus den Abhängigkeiten des Effekts). Ein Neu-Lesen aus einem fehlerfreien Leeren (`nimm`) zählt nicht.
+4. **Touch, zugeklappte Leiste:** Der Lauscher merkt sich den Zeigertyp wie SideRail (`pointerdown` in der Leiste). Ein Tipp auf eine Zeile der zugeklappten Leiste (Touch, Leiste ohne `w-56`, Link nicht direktes Kind der Leiste, also nicht das Wappen) geht durch: `reveal` klappt auf. Gehalten wird erst der Tipp, der wechseln würde. Die Wiederholung nach dem Speichern ist für Leisten-Links `router.push` (oder `location.assign` bei fremder Adresse), nicht `el.click()`, weil `reveal` den Klick sonst wieder verschluckt. Maus und Tastatur: unverändert. Kopplung an SideRail: Leiste = `nav.fixed.left-0.top-0`, offen = Klasse `w-56` (steht als Konstante `LEISTE`, `LEISTE_OFFEN` mit Kommentar). Ändert sich SideRail, muss das mit.
+5. **„deine Eingabe wurde nicht übernommen“** nur, wenn der Text im Feld vom Wert beim Fokus (`war`) abweicht und nicht schon der neue gespeicherte Wert ist (`GruppeBearbeiten.tsx`, `Feld`).
+6. **Datenverlust beim Neuladen nach Zurück:** `leerenBeginn(team)` hängt beim ersten laufenden Leeren `beforeunload` an `window` (modulweit, unabhängig von der Komponente). `leerenEnde` nimmt es ab, wenn `leert` leer ist. Der Kopfkommentar der Seite sagt jetzt genau, wann `beforeunload` fragt: (1) Seite offen und etwas steht aus, (2) nach dem Weggehen, solange irgendein Leeren läuft. Dazu noch „oder ein neuer ihn ersetzt“ im Satz zum Satz (kleiner Hinweis aus critical-diff-2 Befund 5).
+
+Why:
+Befunde 1 bis 5 aus `critical-diff-2.md`, Punkt 6 aus device Runde 1. Die Wiederholung über `router.push` statt Klick folgt dem Fix-Vorschlag von Befund 4 in der Datei (dort als Nummer 4 geführt: Leiste). Der Zähler statt `satzArt` und „neuer Satz“: derselbe Konfliktsatz zweimal hintereinander wäre sonst nicht als neu erkannt worden.
+
+Evidence:
+- `npx tsc --noEmit`: keine Ausgabe.
+- `node scripts/check.mjs gruppen`: `GRUEN – tsc und 2 Testskripte (26.7 s)`.
+- `node scripts/check.mjs design`: `GRUEN – tsc und 2 Testskripte (3.5 s)`.
+- `node scripts/check.mjs ladezeit`: `GRUEN – tsc und 1 Testskripte (3.2 s)`.
+- `npx next lint --file …`: **nicht gelaufen.** Das Projekt hat keine ESLint-Konfiguration, der Befehl fragt interaktiv nach einer (`How would you like to configure ESLint?`) und bricht ab (Exit 1). Ich habe nichts konfiguriert; `git status` zeigt nur meine zwei Dateien. Der Build sagt `Skipping linting`.
+- `scripts/stack-env.sh npx next build` (Dev-Server vorher gestoppt): Exit 0, 72 Seiten. `/admin/groups`: **9.64 kB, First Load 111 kB** (Durchgang 5: 9.22 kB / 111 kB).
+- **Mutationen: keine.** Die Testskripte kompilieren kein JSX; diese Änderungen belegt nur der Durchlauf am Gerät (unten). Bekannte Lücke aus critical-diff-2 („Class closed“, Achse 1), nicht geschlossen.
+- **Mein Durchlauf** (Chromium, iPad quer 1180×820, Touch-Emulation (`hasTouch`, `tap()`), Dev-Server Port 3112, Konto Athletiktrainer, nur U21; Server-Aktionen über `window.fetch` verzögert oder mit `TypeError` abgewiesen, Konflikt über eine Änderung in der lokalen Datenbank; keine Änderung am Produktcode). Skripte im Scratchpad: `/private/tmp/claude-501/s/138382447070/scratchpad/` (`h.mjs`, `p1.mjs`, `p1c.mjs`, `p3.mjs`, `p4.mjs`, `p5.mjs`, `p6b.mjs`).
+  - **Punkt 1**, Zurück, wenige Sekunden warten, Vor, Satz gelesen:
+    - Unbekannt (ein einziges Schreiben, Wurf): „Beim Verlassen der Seite waren noch Änderungen offen. Ergebnis unbekannt: Ob gespeichert wurde, ließ sich nicht feststellen. Bitte nach dem Neuladen prüfen.“
+    - Konflikt (fremde Änderung in der Datenbank, solange das Schreiben verzögert war): „Beim Verlassen der Seite konnte nicht alles gespeichert werden. Nicht gespeichert: Diese Gruppen wurden inzwischen woanders geändert. Hier steht jetzt der gespeicherte Stand.“
+    - Abgelehnt (zugeteilter Spieler inzwischen inaktiv, zwei Tipps dahinter): „Beim Verlassen der Seite konnte nicht alles gespeichert werden. Nicht gespeichert: Ein zugeteilter Spieler ist kein aktiver Spieler dieser Mannschaft mehr. Bitte die Seite neu laden.“
+    - **Regel 5 (`abweichend`) am Gerät nicht erzeugt.** Mein Versuch mit einem inaktiven Spieler wird von 0175 abgelehnt, nicht als abweichend gespeichert. Den Satz („… waren noch Änderungen offen. Gespeichert. …“, mit und ohne „nicht gesendet“) habe ich nur aus dem Quelltext geprüft; backends Test A deckt die Art, nicht den Wortlaut der Seite.
+  - **Punkt 3** (Touch, zwei Tipps auf „Monitoring“ in der Leiste, Schreiben 2 bis 3 s verzögert):
+    - Eigenes Schreiben scheitert (Wurf): Zeile „Speichert noch. Danach geht es weiter.“, am Ende bleibt die Seite `/admin/groups`, Satz „Ergebnis unbekannt: …“ steht da.
+    - Eigenes Schreiben gelingt: Seite wechselt zu `/admin/monitoring/uebersicht`.
+    - Leeren (zwei Schreiben, Zurück und Vor) läuft, dahinter ein eigenes Schreiben am Donnerstag, Tipp gehalten: nach dem Speichern wechselt die Seite. Ablauf bei 4 Aufrufen insgesamt (erwartet 3 aus 2 + 1; der vierte Aufruf ist nicht aufgeklärt, wie schon in frontend-5 „5 für 4“).
+    - **Nicht erzeugt:** das schmale Fenster des alten Fehlers (Leeren-Ende und letzte eigene Antwort ohne Zeichnen dazwischen). Next führt Aktionen nacheinander aus, die Antwort der eigenen Aktion kommt dort nicht gleichzeitig mit dem Leeren-Ende. Belegt ist also: eigener Fehler hält, eigener Erfolg lässt durch, auch mit laufendem Leeren; das Fenster selbst ist nur durch Lesen geschlossen.
+  - **Punkt 4** (Touch, zugeklappte Leiste, ein Schreiben 3 s verzögert, Tipp auf „Monitoring“):
+    - Lauf A: Leiste 56 → nach dem 1. Tipp 224 px breit (offen), URL unverändert, Zeile „Speichert …“. Nach dem 2. Tipp Zeile „Speichert noch. Danach geht es weiter.“. Danach Seitenwechsel auf `/admin/monitoring…`, Verlauf +1.
+    - Lauf B (zwischen den Tipps neben die Leiste getippt, Leiste geht zu: 56 px): am Ende `/admin/monitoring/uebersicht`, Verlauf +1.
+    - Ein erster Lauf B-Versuch traf mit dem „daneben“-Tipp versehentlich eine Zeile unter der offenen Leiste; das Ziel wurde getauscht, die Seite wechselte genau einmal dorthin.
+  - **Punkt 5** (Name der Gruppe mit Fokus, Konflikt setzt den Namen): ohne Eingabe beim Verlassen kein Satz (Feld zeigt den neuen Namen); mit Eingabe („Meine Eingabe“) Satz „… deine Eingabe wurde nicht übernommen“ da (true), Feld zeigt den neuen Namen.
+  - **Punkt 6:** die Probe `zurueck-probe.mjs`, unverändert:
+    - Läufe 1 bis 5 (300 ms, 300 ms, 0, 0, 0): je 4 getippt, 4 Aufrufe (alle 200), 4 geändert, OK.
+    - Letzter Lauf (1501 ms, Neuladen nach 3,5 s): „Rueckfrage true, gespeichert 2 von 4“. Die Rückfrage kommt jetzt (das Skript nimmt sie an, daher 2 von 4, der Rest geht mit „Verlassen“ verloren, wie im Kommentar der Seite steht).
+    - Gegenprobe: Zurück, warten bis alle drei Aufrufe fertig sind, Neuladen: **keine** Rückfrage (0). Der Lauscher hängt also nur für die Dauer des Leerens.
+- **Stand der Daten:** `gr.mjs sichern` vor dem ersten Klick (`gr-sicherung-6.json` im Scratch), am Ende `gr.mjs zurueck … U21`: „wie Sicherung: true 15 246“. Den einen von mir geänderten Spieler (inaktiv gesetzt für Punkt 1) habe ich zurückgesetzt: U21, 14 Spieler, 0 inaktiv. **Der Stand entspricht der Sicherung.** Hinweis: Die Sicherung ist der Stand von frontend-5 (3 Gruppen U21, je 14), nicht der ursprüngliche Ausgangsstand.
+- Dev-Server gestoppt (`lsof -i :3112` ohne Ausgabe), Browser per Skript geschlossen.
+
+Questions raised: none
+
+Blockers: none
+
+Blocked tool calls: none. Hinweise ohne Sperre: Ein `sed -i` mit macOS-Syntax scheiterte an meiner Schreibweise (nichts geändert), ich habe es mit dem Edit-Werkzeug gemacht. `npx next lint` verlangt eine interaktive ESLint-Einrichtung (siehe Evidence), ich habe abgebrochen.
+
+Leftovers / was niemand gesehen hat:
+- Die Kopplung an SideRail (`LEISTE`, `LEISTE_OFFEN`, „Wappen ist direktes Kind“) hat keinen Test; ändert jemand die Klassen der Leiste, wird der Touch-Halt wieder zum alten Verhalten (Tipp auf die zugeklappte Leiste wird gehalten, Leiste öffnet nicht). Vorschlag (Klasse h, Größe S): in `SideRail` ein `data-`-Merkmal für „Leiste, offen/zu“, dann liest die Seite das statt Klassen. Datei außerhalb meiner Pfade.
+- Nicht gesehen: echtes iPad und iPhone (nur Touch-Emulation in Chromium), Safari (`beforeunload` mit nur `preventDefault`, ohne `returnValue`; die vorhandene Komponente macht es genauso und wurde so schon im Gerätedurchlauf geprüft, in Safari ungeprüft), Regel-5-Satz am Gerät.
+- `docs`: Der Kopfkommentar der Seite nennt jetzt beide Fälle für `beforeunload`; falls `ARCHITEKTUR.md` oder ein Fehlerarchiv-Eintrag den Schutz beschreibt („fragt beim Neuladen“), gehört dort „auch nach dem Weggehen, solange das Leeren läuft“ dazu (docs-Durchgang, nicht geprüft).
+- Im Worktree: `git status --short`: `M` auf `GruppeBearbeiten.tsx` und `GruppenSeite.tsx`. `.next/` vom Build ist nicht in git. Im Scratch dieser Bericht und die Sicherung.
+
+### Lead: Endstand d7c298c
+- `next build`: Exit 0. `angriffe.mjs`: OK, 1 384 Proben. Voller `check.mjs -q`: läuft.
+- Fahrplan neu gezählt: 36 Migrationen, 42 Zeilen in der Gesamtabfrage, 18 Paare von Rückwegen.
