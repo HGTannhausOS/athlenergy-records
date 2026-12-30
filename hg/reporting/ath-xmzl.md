@@ -5,9 +5,10 @@ Plan: `../implementation_plan/ath-xmzl.md` · Sprint 2 · Freigabe HG 30.12.2026
 ## Dispatched
 - frontend: Durchgang 1 · dispatch ctx_c7d04d3dd0d9 · worktree ath-xmzl-validierung-handy → fertig, a7f52be
 - device: Runde 1, Port 3126 · dispatch ctx_f686c729d696 · worktree ath-xmzl-validierung-handy → match
-- critical: Diff, light · dispatch ctx_7a187f055d36 · worktree ath-pz7-12-diff-r1 → läuft
+- critical: Diff, light · dispatch ctx_7a187f055d36 · worktree ath-pz7-12-diff-r1 → pass
 
 ## Findings routed
+- critical: HRV ohne Messung gilt als unauffällig (a, vorbestehend) → ath-50zw, Vorschlag Sprint 3
 
 ## Berichte
 
@@ -61,3 +62,21 @@ Hinweise für den Lead: keine .ax-Dateien gespeichert (Baum nur gelesen, nicht i
 
 ### Lead
 Schritt 2 am Bild nachgesehen: Bei 393 px steht die Art in der Datumszeile, nicht in einer eigenen Spalte (Beschreibung im Bericht falsch, Bild und Code richtig).
+
+## Critical review — ath-xmzl
+Reviewing: diff at a7f52be (gegen 63ee8ab), depth light (Plan: „light“, als quick gelesen), round 1
+Verdict: pass
+Findings:
+  - src/app/admin/monitoring/validierung/page.tsx:162-168 (outside the list, vorbestehend) — Problem: `hrvFlag` gibt „clear“ zurück, wenn die Baseline steht, aber in den 7 Tagen vor dem Ausfall **kein einziger** HRV-Eintrag liegt (`if (!e) continue;`, danach `return "clear"`). `wellnessFlag` daneben unterscheidet das mit `bewertbar` und gibt „nodata“. So zählt ein Ausfall ohne jede HRV-Messung im Rückblick als „unauffällig“ im Nenner von HRV x/y, und die Zelle zeigt „○“; seit diesem Diff sagt sie dazu auch „HRV: vorab unauffällig“. Familie „Leerwert als Messwert“. · Trigger: Athlet mit HRV-Werten in den Tagen 8–28 vor dem Ausfall, keiner in Tag 1–7. · Fix: wie bei Wellness ein `bewertbar`-Merker in der Schleife, ohne Eintrag im Rückblick „nodata“. Ändert eine sichtbare Zahl (Nenner HRV), also vorher ansagen; gehört thematisch zu B-15 (docs/befunde.md:56, „eigene Regel statt lib/hrv“, offen). · Owner: frontend (Regel steht in der Seite; nach Skill `neue-regel` eigentlich nach lib/hrv, dann backend) · Class: a — ein Trainer sieht heute auf der Validierungsseite einen zu großen HRV-Nenner und „unauffällig“ für Ausfälle ohne Messung. · In diff: no
+Class closed: n/a
+Evidence:
+  - **Kopf und Zeilen, gleiche Spalten:** Beide nutzen `grid ${SPALTEN}` (Z. 254, 268), beide `gap-2`. Unter `sm` haben Kopf und Zeile je 5 Kinder, davon eins `hidden` (Art, Z. 258 und 280); `display:none` nimmt keine Gitterzelle ein, also 4 sichtbare Kinder auf 4 Spalten. Ab `sm` werden beide Art-Zellen `sm:block`, also 5 auf 5. Die Reihenfolge der Kinder ist in Kopf und Zeile gleich (Name/Datum, Art, Well, HRV, ACWR). Die erste Spalte ist unter `sm` `minmax(0,1fr)`, die Zeilenzelle hat zusätzlich `min-w-0`, der Kopf nicht; durch `minmax(0,…)` ist das ohne Wirkung.
+  - **Ab `sm` unverändert:** `sm:grid-cols-[1fr_5rem_4rem_4rem_4rem]` ist zeichengleich mit der alten Definition. Datumzeile alt `truncate text-xs text-gray-500`, neu `text-xs text-gray-500 sm:truncate`, also ab `sm` gleich. Beide eingeschobenen „ · Art“-Spans sind `sm:hidden`. Art-Zellen alt `text-center (text-xs text-gray-400)`, neu dieselben Klassen plus `hidden sm:block`. `tailwind.config.ts` hat keine eigenen `screens` (sm = 640 px) und scannt `./src/**/*.{…tsx…}`, die Klassen in der Konstante werden also erzeugt. FlagCell: Zeichen, Farben und `title` unverändert; neu sind nur `role` und `aria-label`, nicht sichtbar. Der Frontend-Bericht misst bei 1180 dieselbe Geometrie wie vorher (Name 89–843, Art 851–931, Marker gleich); nicht von mir gemessen.
+  - **Gesprochene Texte der Marker:** Ich habe sie gegen die Rechnung der Seite gelesen. „vorab auffällig“ (flag) nimmt den Satz der Seite auf („Mindestens ein Marker vorab auffällig“, Z. 249); für ACWR heißt flag „erhöht am Tag davor“, und „vorab auffällig“ deckt das, ohne mehr zu behaupten. „nicht geladen“ (unbekannt, nur ACWR) ist dasselbe Wort wie in Karte und Kennzahl (Z. 244, `NichtGeladenKarte`). „keine Daten“ (nodata) passt zu „–“; bei Wellness heißt es genau genommen „kein bewertbarer Tag“ (Eintrag fehlt oder Baseline nicht bereit), das Zeichen sagt aber nicht mehr, also kein Befund. „vorab unauffällig“ (clear) sagt dasselbe wie „○“; für HRV ist das in einem Fall falsch, siehe Befund oben (vorbestehend, liegt in der Regel, nicht im Text). Das Etikett nennt Marker und Zustand, keine Zahl, keinen Wert, keine Gesundheitsangabe über den Zustand hinaus, den das Zeichen schon zeigt. Beim Zustand „unbekannt“ liest ein Screenreader wohl Etikett und `title` als Beschreibung („ACWR: nicht geladen“, „ACWR-Modell nicht geladen“), doppelt, aber nicht falsch; nicht am Screenreader geprüft.
+  - Zahl im Kommentar Z. 24–25 nachgerechnet (Node): 5 + 4 + 4 + 4 rem Spalten plus 4 Lücken × 0,5 rem = 19 rem = 304 px. Stimmt.
+  - `bd search validierung`, `hrvFlag`, `Einzeltag`: kein Bead zum HRV-Befund; nur `docs/befunde.md` B-15 berührt dieselbe Funktion.
+Not checked: Aussehen bei 375/393/1180 (device, nach mir); Screenreader-Ausgabe von `role="img"`; Kontrast `text-gray-700` bei „keine Daten“ (vom Frontend als Klasse-h-Kandidat genannt, von mir nicht gerechnet); Ladezeit (keine Abfrage geändert); Fehlerarchiv-Familien jenseits der drei Listenpunkte. Keine Tests, kein `check.mjs` gelaufen (nicht nötig für einen Befund an den Listenpunkten).
+Blocked tool calls: none
+
+## Gate B
+HG 30.12.2026: „Yes darfst du“ (Freigabe Sprint 2 bis 31.12. 01:00). Übernommen als 53d2ff2, Baum gleich dem des Branches (1061b12), auf GitHub bestätigt. Voller Prüflauf an 1061b12: GRÜN, tsc und 165 Testskripte (1 391,3 s neben vier Arbeitern); Build Exit 0. Die Änderungszeile schrieb der Lead.

@@ -22,7 +22,7 @@ Start 30.12.2026, **Ziel: fertig bis 31.12.2026, 01:00** (HG 30.12., 18:31: „e
 | ath-pz7.12 | Seite Gruppen | fertig |
 | ath-b1qr, ath-1648, ath-8vw2 | Ladefehler sehen nicht mehr leer aus | Plan frei, Bau nach den Gruppen |
 | ath-r3nh | Vorlage auf neu angelegten Tag | Plan folgt |
-| ath-xmzl | Validierung: Tabelle am Handy | Plan folgt |
+| ath-xmzl | Validierung: Tabelle am Handy | fertig |
 | ath-3ir3 | Zustimmung prüft die Rolle (Migration) | zuletzt; rutscht als Erstes in Sprint 3, wenn die Zeit nicht reicht |
 
 ## Sprint 3: Neue Seiten, Teil 1 (`sprint-3`), in Planung
