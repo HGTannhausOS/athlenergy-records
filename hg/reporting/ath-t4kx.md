@@ -8,17 +8,25 @@ Plan: hg/implementation_plan/ath-t4kx.md — Deaktivieren: Anmeldesperre bleibt 
 - critical (Plan, Runde 1): Entwurf gegen den Code a7ac00d → concerns, 8 Befunde, eingearbeitet. Bericht: evidence/ath-t4kx/critical-plan-1.md
 - backend: Durchgang 1 · dispatch ctx_eb8fa127986d · worktree /Users/lukaslue/orca/workspaces/athlenergy/ath-t4kx-sperre-bleibt → fertig (bb33dba), check.mjs grün (160 Testskripte), next build grün
 - critical: Diff, Runde 1, an bb33dba · dispatch ctx_e5e8a55340a4 · worktree ath-t4kx-diff-r1 → **pass**, 4× h
-- backend: Durchgang 2: Befunde 1, 2, 3 · dispatch ctx_08812e37f00a · worktree ath-t4kx-sperre-bleibt → läuft
+- backend: Durchgang 2: Befunde 1, 2, 3 · dispatch ctx_08812e37f00a · worktree ath-t4kx-sperre-bleibt → fertig (c35946e), check.mjs grün (160 Testskripte), next build grün
+- critical: Diff, Runde 2, nur bb33dba..c35946e · dispatch ctx_1d1600cacbd0 · worktree ath-t4kx-diff-r2 → **pass**, 1× h, Klasse geschlossen
+- docs: Durchgang 1 (parallel zu Runde 2) · dispatch ctx_2a033db92fc2 · worktree ath-t4kx-sperre-bleibt → fertig
+
+Endstand aaadad7: `check.mjs -q` grün (160 Testskripte, 466,0 s); `next build` grün an c35946e, seither nur Dokumente. Kein GitHub-Lauf.
 
 ### Cross-agent adjustments
 - Gate A am 30.12.2026 durch HG („Ja“); Antworten stehen im Plan. Die überarbeitete Fassung wurde nicht erneut geprüft.
 - backend 1 fragte zum Wortlaut. Entscheidung Lead: „beim Betreiber melden“ für alle statt „beim Admin“ (auch der Admin selbst kann der Bediener sein); der Hinweis auf den Knopf „entfernen“ entfällt, der Knopf trägt den Namen nicht sichtbar.
+
+### Gate B
+HG 30.12.2026: „3x ja“ (Frage: „Konto deaktivieren“ mit ath-76ta nach `entwicklung` übernehmen und hochladen). Vor dem Merge `entwicklung` d082222 eingemischt (d5c3b3d; Konflikte nur in drei Dokumenten, beide Seiten behalten), Prüflauf und Build daran.
 
 ### Blocked tool calls
 
 ### Review
 
 ### Findings routed
+- critical Diff r2: Gatewayseite ungekürzt in der Meldung (h) → Notiz an ath-ksuk.
 - critical Diff r1: 1 (nur dieser Aufrufer von ath-ksuk), 2 und 3 (nur `setPlayerActiveAsAT`) → backend 2; `deletePlayerAsAT` → ath-m2to (h); 4 → ath-w9l3 (h).
 
 ### Autopilot decisions
@@ -170,3 +178,186 @@ Not checked: das Bild der Meldung in den vier Komponenten (Länge der Meldung au
 Blocked tool calls: none. Ein `grep` mit einem Pfad in eckigen Klammern scheiterte an der Mustererweiterung von zsh („no matches found“). Das war ein Fehler im Aufruf, keine Sperre. Danach habe ich den Pfad in Anführungszeichen gesetzt. Eine Suche nach `0172_deaktivieren_*` fand die Datei nicht (falscher Name), danach habe ich sie mit `find` gesucht.
 
 Vorschlag für Beads (Lead): Befund 1 als Notiz an ath-ksuk („aktivSchalten: nach ath-t4kx sagt die Meldung bei Gatewayfehler bestimmt ‚steht noch auf aktiv, laufen weiter‘“); Befund 2, 3 und 4 als h-Funde (2, 3: `group:rechte` bzw. Meldungen; 4: frontend), Size S, S (bzw. M mit `deletePlayerAsAT`), S. ath-76ta kann als `fixed → ath-t4kx` geschlossen werden: Die Prüfung steht, G19 hat Zähne, und keine Oberfläche verliert etwas.
+
+## Backend report — ath-t4kx (Pass 2: critical-diff-1, Befunde 1–3)
+Did:
+- `src/lib/staff/aktivSchalten.ts`
+  - **Befund 1:** `Antwort` hat jetzt `status?: number`, und `versuche` ruft `ohneAntwort(a.error, status)` mit dem Status der ganzen Antwort. Eine Gatewayseite ohne JSON beim Profil kommt jetzt im bestehenden Zweig „offen“ an, nicht mehr als „abgelehnt“. Beim Deaktivieren heißt das: „Anmeldung gesperrt; ob die Anzeige „inaktiv“ zeigt, ist unbekannt. …“ statt „steht noch auf „aktiv““. Beim Aktivieren: Sperre wieder setzen, dann „Ergebnis unbekannt: Die Anmeldung ist wieder gesperrt; …“. Beide Zweige gab es schon. Geändert ist nur dieser Aufrufer; die anderen Stellen aus ath-ksuk bleiben, wie sie sind.
+  - **Befund 2:** neue Konstante `SCHON_GESPERRT = "War die Anmeldung schon gesperrt, bleibt sie es."` und `mitNachsatz(t)`. Scheitert beim Deaktivieren Schritt 1, enden beide Meldungen mit diesem Satz; die Ursache bekommt vorher einen Punkt (`satz`). Beim Aktivieren bleibt der Text Zeichen für Zeichen gleich (`aktiv ? t : …`).
+  - Kommentare nennen den Grund und den Befund.
+- `src/app/hub/actions.ts`, nur `setPlayerActiveAsAT` (**Befund 3**): Zuerst kommt die Mannschaft (`!prof?.team_id || !ownsTeam(…)` → „Keine Berechtigung.“), danach die Rolle (`prof.role !== "player"` → „Kein Athlet.“). Die Variable `teamId` fällt weg. `deletePlayerAsAT` bleibt unverändert, wie der Brief es verlangt.
+- `scripts/test-aktiv-schalten.mjs` (156 → 223 Prüfungen):
+  - **Teil A:**
+    - Die Meldungen von Schritt 1 (abgelehnt, ohne Netz, Wurf) werden für beide Richtungen wörtlich geprüft, also beim Deaktivieren mit dem Satz und beim Aktivieren ohne ihn.
+    - Profil mit Gateway 504 ohne JSON (`{ error: { message: <Seite> }, status: 504 }`): Das Protokoll und der Anfang der Meldung im Zweig „offen“ werden für beide Richtungen geprüft.
+    - Gegenfall: 503 mit `code: "PGRST002"` bleibt „abgelehnt“.
+  - **Teil B:**
+    - Die Attrappe kann jetzt eine ganze Antwort mit Status liefern (`{ antwort }`).
+    - Gateway 504 beim Profil, an allen vier Deaktivier-Fällen. Erwartet werden die Meldung „offen“ wörtlich, Protokoll `[sperre:gesperrt, profiles:update]` und ein Profil, das aktiv bleibt.
+    - Gateway 504 an den drei Aktivier-Aktionen. Erwartet werden die Meldung wörtlich und das Protokoll `[sperre:frei, profiles:update, sperre:gesperrt]`.
+    - Schritt 1 abgelehnt bzw. ohne Antwort, an allen vier Deaktivier-Fällen: Die Meldung mit dem Satz wird wörtlich geprüft, das Profil bleibt unberührt.
+    - **Der Auslöser von Befund 2 selbst**, je Fall: Der erste Versuch scheitert an 0172, beim zweiten lehnt der Anmeldedienst ab. Erwartet werden die Meldung wörtlich und das Protokoll `[gesperrt, update, gesperrt]`.
+    - Beim Aktivieren (`toggleActive` abgelehnt, `setPhysioActiveAsAT` ohne Antwort) erscheint der Satz nicht.
+    - ath-76ta/Befund 3: Neu in der Welt sind die Mannschaft `t2` mit einem fremden Trainer und einer fremden Athletin.
+      - Der Trainer der eigenen Mannschaft bekommt (sperren und freigeben) weiter „Kein Athlet.“, nichts wird geschrieben.
+      - Der fremde Trainer, die fremde Athletin, der Physio ohne `team_id` und eine Kennung ohne Profil bekommen „Keine Berechtigung.“, nichts wird geschrieben.
+      - Fremder Trainer und fremde Athletin bekommen dieselbe Antwort.
+    - **Bewusst umgestellt:** Pass 1 erwartete „ohne Profil → Kein Athlet.“ und „Physio → Kein Athlet.“. Beides heißt jetzt „Keine Berechtigung.“; der Kopf des Tests sagt das.
+  - **Teil G:**
+    - G19 sucht die Rollenzeile an ihrer neuen Stelle.
+    - Neu ist G20: `versuche` ohne Status.
+    - Neu ist G21: der Satz fehlt.
+    - Neu ist G22: der Satz kommt auch beim Aktivieren.
+    - Neu ist G23: die Rolle wird vor der Mannschaft geprüft, also der Stand von Pass 1.
+
+Why:
+- **Befund 1, an den Bibliotheken geprüft, nicht vermutet** (beide Version 2.108.1, je nur eine Kopie unter `node_modules/@supabase/`):
+  - postgrest-js, `dist/index.cjs`, `processResponse`:
+    - `:380` `let status = res.status`.
+    - Eine Antwort, die nicht ok ist und kein JSON enthält, wird zu `:432` `error = { message: body }`, also ohne `code` und ohne `status`.
+    - `:436-443` gibt `{ error, data, count, status, statusText }` zurück. Der Status steht also auf der Antwort.
+    - Netzfehler kommen mit `code: ""` und `status: 0` (`:356-367`).
+  - auth-js, `lib/fetch.js` `handleError`:
+    - `:38-40`: 502/503/504/52x/530 werden zu `AuthRetryableFetchError(…, error.status)`. Der Status steht also auf dem Fehler, und der Name reicht `ohneAntwort` schon.
+    - `GoTrueAdminApi.updateUserById` (`:698-701`) gibt `{ data: { user: null }, error }` ohne Status auf der Antwort zurück.
+  - Für den Anmeldedienst ändert der Fix darum nichts (`a.status` ist dort `undefined`). Für PostgREST greift er.
+  - `ohneAntwort` wertet den Status der Antwort nur bei einem Fehler **ohne** Code aus (`actionGuard.ts:150`). Eine Antwort von PostgREST selbst (PGRST002 bei 503) bleibt deshalb „abgelehnt“; Teil A prüft das.
+- **Befund 2:** Der Satz ist bedingt, weil die Regel den ersten Versuch nicht kennt. Er stimmt beim ersten Versuch, und er stimmt beim zweiten. Er steht am Ende, wie der Brief es verlangt; damit der Satz davor endet, bekommt die Ursache einen Punkt.
+- **Befund 3:** Außerhalb der eigenen Mannschaften antwortet der Endpunkt jetzt immer gleich. Nur wer ein Konto **seiner** Mannschaft schaltet, das kein Athletenkonto ist, liest „Kein Athlet.“. Ein Staff-Konto der eigenen Mannschaft wird weiter abgelehnt, und nichts wird geschrieben. Für die Oberfläche ändert sich nichts: Beide Listen laden nur `role = 'player'` der eigenen Mannschaft (Pass 1).
+
+Evidence:
+- `node scripts/test-aktiv-schalten.mjs`: „OK – 223 Pruefungen gruen“.
+- `node scripts/check.mjs aktiv`: „GRUEN – tsc und 1 Testskripte (7.1 s)“.
+- `node scripts/check.mjs zugang`: „GRUEN – tsc und 5 Testskripte (8.0 s)“.
+- `node scripts/check.mjs -q` (im Hintergrund, nach der letzten Änderung): „GRUEN – tsc und 160 Testskripte (340.4 s)“, Exit 0.
+- `scripts/stack-env.sh npx next build` (danach, nicht gleichzeitig): „✓ Compiled successfully“, 72/72 Seiten, Routenliste vollständig. Die Warnung zu Browserslist war schon vorher da.
+- **Kontrollen, Rot gelesen mit `ZEIGE=1` (Teil B/G, echte Aktionen):**
+  - **G20** (Befund 1, `ohneAntwort(a.error)`): rot an „toggleActive Athletin / toggleActive Physio / setPlayerActiveAsAT / setPhysioActiveAsAT Gateway 504 ohne JSON: Zweig „offen““ und an „toggleActive / setPlayerActiveAsAT / setPhysioActiveAsAT aktivieren, Gateway 504 ohne JSON: wieder gesperrt, unbekannt“.
+  - **G21** (Befund 2, Satz fehlt): rot an „… Sperre abgelehnt: Meldung mit bedingtem Satz“, „… Sperre ohne Antwort: …“ und „… zweiter Versuch, Sperre abgelehnt: …“, je an allen vier Fällen.
+  - **G22** (Satz auch beim Aktivieren): rot an „toggleActive aktivieren, Freigabe abgelehnt: ohne bedingten Satz“ und „setPhysioActiveAsAT aktivieren, Freigabe ohne Antwort: ohne bedingten Satz“.
+  - **G23** (Befund 3, Rolle vor Mannschaft): rot an „setPlayerActiveAsAT fremder Trainer sperren“, „… Physio sperren (ohne team_id)“, „… ohne Profil“ und „… fremde Mannschaft: gleiche Antwort für Trainer und Athletin“. In allen Fällen kam „Kein Athlet.“ statt „Keine Berechtigung.“.
+  - **G19** (ohne Rollenprüfung): weiter rot an „Trainer sperren / Trainer freigeben: abgelehnt, nichts geschrieben“. Hier kommt der Trainer der eigenen Mannschaft durch, und es wird geschrieben.
+  - Auch G1–G18 bleiben rot an ihren Stellen.
+- **Teil A gegen Mutanten der Regel**, Kopie in Scratch (`…/backend/pass2/lib/`, dazu `actionGuard.ts` und `db/schreiben.ts`), aufgerufen mit `node scripts/test-aktiv-schalten.mjs <Kopie>`:
+  - Die heile Kopie: 223 grün.
+  - A1, `ohneAntwort(a.error)`: 2 von 223 rot, „Aktivieren / Deaktivieren: Profil Gateway 504 ohne JSON → Zweig „offen““. Das Protokoll unterscheidet die Fälle nicht, weil das Aktivieren in beiden wieder sperrt; den Zahn hat die Meldung.
+  - A2, Satz weg: 3 rot, „Deaktivieren: Sperre abgelehnt / ohne Netz / Wurf → Meldung woertlich“.
+  - A3, Satz auch beim Aktivieren: 3 rot, „Aktivieren: Sperre abgelehnt / ohne Netz / Wurf → Meldung woertlich“.
+- **Was die Kontrollen nicht sehen:**
+  - ob ein echtes Gateway genau diese Antwort liefert: Die Form ist aus dem Quelltext von postgrest-js abgeleitet, nicht gemessen; kein Stack, keine Datenbank, wie verlangt.
+  - ob GoTrue eine zweite Sperre annimmt
+  - das Bild der Meldungen
+- **Halb umgestellt, gesucht mit `grep` über `src` und `scripts`:**
+  - Nach „sperren fehlgeschlagen“, „Ob die Anmeldung“, „Kein Athlet“ und „schon gesperrt“: Keine Komponente und kein anderes Testskript prüft diese Texte. „Kein Athlet.“ steht sonst nur in `deletePlayerAsAT` (unverändert) und in Meldungen anderer Aktionen („Kein Athlet gewählt.“ usw.).
+  - Nach `ohneAntwort(`: `aktivSchalten` reicht den Status jetzt weiter. Ohne Status sind noch `admin/monitoring/tracker/actions.ts:191`, `lib/cycle/zuruecknehmen.ts:127` und `app/training/actions.ts:330`. Die dritte steht als Notiz schon in ath-ksuk, fehlt aber in `ARCHITEKTUR.md` Zeile 578.
+- `git status --short` danach: nur die drei Dateien, die zu mir gehören.
+
+**Für `ARCHITEKTUR.md`: nur was von Pass 1 abweicht** (docs-Durchgang):
+- **Zeile 578:** „drei direkte Aufrufer ohne Status bleiben offen: `admin/monitoring/tracker/actions`, `lib/staff/aktivSchalten`, `lib/cycle/zuruecknehmen`“ ersetzen durch „direkte Aufrufer ohne Status bleiben offen: `admin/monitoring/tracker/actions`, `lib/cycle/zuruecknehmen`, `app/training/actions` (Freigabe des Datums in `coreSave`; ath-ksuk); `lib/staff/aktivSchalten` reicht seit ath-t4kx `antwort.status` weiter“.
+- **Zeile 580:** In der Antwort aus Pass 1 „`setPlayerActiveAsAT` schaltet nur Konten mit `role = 'player'` (sonst „Kein Athlet.“, wie `deletePlayerAsAT`, ath-76ta)“ ersetzen durch „`setPlayerActiveAsAT` prüft erst die Mannschaft, dann die Rolle: Alles außerhalb der eigenen Mannschaften (auch ohne Profil) bekommt „Keine Berechtigung.“, nur ein Nicht-Athletenkonto der eigenen Mannschaft bekommt „Kein Athlet.“, und nichts wird geschrieben (ath-76ta, ath-t4kx); `deletePlayerAsAT` prüft noch die Rolle zuerst (eigener Befund)“. Dazu nach „… nie „Nicht gespeichert““ einfügen: „Scheitert beim Deaktivieren schon die Sperre (abgelehnt oder ohne Antwort), endet die Meldung mit „War die Anmeldung schon gesperrt, bleibt sie es.“, beim Aktivieren nie. Eine Gatewayseite ohne JSON beim Profil (Status auf der Antwort, kein Code) zählt als „offen“, nicht als Ablehnung“.
+- **Zeile 581, Prüfung:** „Gegenproben G1–G19 (…)“ aus Pass 1 ersetzen durch „Gegenproben G1–G23 (… G19 `setPlayerActiveAsAT` ohne Rollenprüfung, G20 `versuche` ohne Status, G21 ohne Satz nach gescheiterter Sperre, G22 Satz auch beim Aktivieren, G23 Rolle vor Mannschaft)“.
+- **Zeile 605:** in der Klammer aus Pass 1 nach „`setPlayerActiveAsAT` nur für Athleten“ ergänzen: „, außerhalb der eigenen Mannschaften immer „Keine Berechtigung.“; Gateway 504 ohne JSON als „offen“; Satz „schon gesperrt“ nach gescheiterter Sperre beim Deaktivieren“.
+
+Questions raised:
+- none (keine Frage an den Lead nötig).
+- **Zur Kenntnis (Datenschutz, zur Weitergabe an critical):** Die Rolle einer fremden Kennung verrät jetzt nur noch `deletePlayerAsAT` (Rolle vor Mannschaft, `zeile` mit drei Fällen). Das bleibt der eigene Befund, wie im Brief.
+
+Blockers: none
+
+Blocked tool calls: none. Zurückgelassen in Scratch (gehört dem Lead): `…/backend/pass2/lib/{staff/aktivSchalten.ts, actionGuard.ts, db/schreiben.ts}`. `aktivSchalten.ts` ist dort die Mutante A3, nicht die heile Fassung.
+
+**Vorschlag für Beads (Lead):**
+- ath-ksuk, Notiz: „lib/staff/aktivSchalten reicht den Status seit ath-t4kx weiter (Fold, critical-diff-1 Befund 1); offen bleiben tracker/actions, cycle/zuruecknehmen, training/actions (coreSave)“, dazu `src/lib/staff/aktivSchalten.ts` aus `Files:` nehmen.
+- Befund 2 als `fixed → ath-t4kx`.
+- Befund 3, nur für `setPlayerActiveAsAT`, als `fixed → ath-t4kx`. Den Rest für `deletePlayerAsAT` als h-Fund erfassen (`group:rechte`, Size S).
+
+## Critical review — ath-t4kx
+Reviewing: diff at c35946e (`git diff bb33dba..c35946e`), depth standard, round 2
+Verdict: pass
+
+Findings:
+  - `src/lib/staff/aktivSchalten.ts:145` — Problem: **Die Gatewayseite kommt ungekürzt in die Meldung.** `versuche` gibt `messageOf(a.error.message)` weiter, und bei einem 504 ohne JSON ist `message` die ganze HTML-Seite (postgrest-js `:432`). `actionGuard` kürzt genau diesen Fall auf 200 Zeichen (`technik`, `MAX_TECHNIK`, `:153-158`: „eine Gatewayseite kommt ganz als `message`“). `aktivSchalten` kürzt nicht. Vorher stand dieselbe Seite in der Meldung „abgelehnt“, neu ist also nur der Zweig. Der Test schreibt aber jetzt die ungekürzte Seite als Erwartung fest (`GATEWAY_SEITE` in Teil B). · Trigger: 502/504 mit HTML-Seite beim Profil-UPDATE. Die Meldung zeigt dann die ganze Seite; eine Seite von Cloudflare hat einige KB (geschätzt, ungeprüft). · Fix: `technik` exportieren und in `versuche` auf den Text anwenden; die Erwartung im Test anpassen. · Owner: backend · Class: h — es geht nur um die Länge einer Fehlermeldung, kein Zustand ist falsch und keine Daten kommen zu jemandem · In diff: yes (Zeile 145 und Test), Ursache vor dem Diff
+
+Class closed: yes. Die Achsen von Befund 1 bis 3 sind abgedeckt: Status, Satz beim Deaktivieren, Satz beim Aktivieren, Reihenfolge Mannschaft/Rolle und ein Aufrufer, der den Status verliert. Offen bleibt nur eine Laufzeitfrage, die keine Kontrolle im Code klären kann: ob GoTrue eine bestehende Sperre bei einer gescheiterten erneuten Sperre stehen lässt (siehe Evidence, Satz).
+
+Evidence:
+  - **Befund 1: geschlossen.** Ich habe die installierten Bibliotheken selbst gelesen, beide in Version 2.108.1 (`package.json`).
+    - postgrest-js `dist/index.cjs`, `processResponse`:
+      - `:380`: `status = res.status`.
+      - Nicht ok und kein JSON: `:432` `error = { message: body }`, ohne `code`.
+      - `:436-443`: Status und Fehler kommen in derselben Antwort zurück.
+      - Netzfehler: `code: ""`, `status: 0` (`:356-367`).
+    - Die Aufrufer geben den Builder unverändert zurück (`admin/players/actions.ts:399`, `hub/actions.ts:766`, `:895`). `await` liefert also die ganze Antwort mit `status`.
+    - auth-js:
+      - `updateUserById` (`GoTrueAdminApi.js:689-703`) gibt `{ data, error }` ohne Status zurück. `a.status` ist dort `undefined`, für den Anmeldedienst ändert sich also nichts.
+      - 502/503/504/52x/530 werden zu `AuthRetryableFetchError` (`lib/fetch.js:38-40`), ein Netzfehler auch, mit Status 0 (`:122`).
+    - **Kann eine echte Ablehnung jetzt als „offen“ gelten?** Nur bei einem Fehler **ohne** `code` mit Status 0/502/503/504/52x/530 (`actionGuard.ts:146-151`). PostgREST und Postgres antworten immer mit Code: SQLSTATE oder PGRST, auch bei 503/504. Das bleibt „abgelehnt“, Teil A prüft es mit PGRST002. Ohne Code bleibt nur eine Seite des Gateways. Ist das Gateway selbst vor Postgres gescheitert, wurde nichts geschrieben. Die Meldung sagt dann „unbekannt“, und aus Sicht der App stimmt das. Zu einer falschen Aussage führt es nicht.
+    - **Kann ein „offen“ als Ablehnung gelten?** Nur bei Antworten ohne Code, deren Status nicht in der Liste steht. Beispiele: ein HTML-500 eines Proxys oder eine 2xx-Antwort mit einem Körper, der kein JSON ist. Ein UPDATE ohne `select` bekommt von PostgREST 204 und einen leeren Körper (`:386-387`), das ist kein Fehler. Beide Fälle verlangen einen Proxy, der sich anders verhält als der von Supabase. Ich kann das nicht prüfen und habe es nicht gemessen. Die Liste gehört `actionGuard` und liegt außerhalb dieses Diffs. Vorschlag: eine Notiz an ath-ksuk, kein eigener Befund.
+    - Was der Fix verändert: Beim Aktivieren mit 504 kommt jetzt „Ergebnis unbekannt: Die Anmeldung ist wieder gesperrt …“ statt „Nicht gespeichert … wieder wie vorher“. Das ist richtiger, und den Zweig gab es schon (`:196-200`).
+  - **Befund 2: geschlossen.** `mitNachsatz` hängt den Satz nur bei `!aktiv` an, und nur in den beiden Zweigen von Schritt 1 (`:160`, `:165`, `:170`). In keinem anderen Zweig steht er.
+    - **„War die Anmeldung schon gesperrt, bleibt sie es.“ stimmt in jedem dieser Fälle:**
+      - Abgelehnt: Die Anfrage setzt nur `ban_duration: "876000h"`. `sperre:frei` kommt beim Deaktivieren in keinem Zweig vor (Runde 1, und G16 steht).
+      - Offen: Kam die Anfrage an, ist die Person danach gesperrt. Kam sie nicht an, bleibt der alte Stand.
+      - Erster Versuch an einem aktiven Konto: Die Anmeldung war nicht gesperrt. Der Satz ist bedingt und bleibt darum wahr.
+      - Konto ohne Auth-Nutzer (GoTrue 404): Der Satz ist ebenfalls wahr, denn ohne Auth-Nutzer gibt es keine Anmeldung.
+    - Annahme, nicht geprüft (kein Stack): Eine gescheiterte PUT-Anfrage an GoTrue nimmt eine bestehende Sperre nicht zurück.
+    - Nicht abgedeckt, und das ist Absicht: Jemand anderes aktiviert dasselbe Konto gleichzeitig. Der Satz spricht nur über diese Anfrage.
+    - `satz()` setzt vor den Satz einen Punkt. Ein leerer Text wird über `messageOf` zu „Unbekannter Fehler.“ (`actionGuard.ts:53`), es entsteht also kein „: .“.
+  - **Befund 3: geschlossen für `setPlayerActiveAsAT`** (`hub/actions.ts:877-883`).
+    - Ohne Profil, ohne `team_id`, fremde Mannschaft: „Keine Berechtigung.“. „Kein Athlet.“ kommt nur bei einem Konto der eigenen Mannschaft.
+    - `ownsTeam` (`:66-78`) verwirft einen Lesefehler und gibt `false` zurück. Die Prüfung schlägt also geschlossen fehl, und das war schon vorher so.
+    - Für die Oberfläche ändert sich nichts: Die Listen laden nur Athleten der eigenen Mannschaft (Runde 1).
+    - Was übrig bleibt: Nur wenn `team_id` gesetzt ist, läuft eine zusätzliche Abfrage. „Keine Mannschaft“ und „fremde Mannschaft“ ließen sich also höchstens an der Laufzeit unterscheiden. Dafür braucht es die UUID, und `deletePlayerAsAT` verrät mehr (ath-m2to). Kein Befund.
+  - **Kontrollen G19–G23** (Test-Diff ganz gelesen). Die Gegenproben laufen bei jedem Lauf mit. Sie prüfen, ob die Stelle genau einmal vorkommt, und das Rot an der **genannten** Prüfung (`rot.includes(l)`, `:743-755`).
+    - **G20** nimmt den Status weg. Rot erwartet an den Prüfungen „Gateway 504“ in Teil B, also an den echten Aktionen. Teil B liefert über `{ antwort }` die ganze Antwort mit Status (`:337`). Ließe ein Aufrufer den Status fallen, etwa mit `({ error }) => ({ error })`, würde Teil B an allen vier Fällen beim Deaktivieren und allen drei beim Aktivieren rot. Damit ist auch „halb umgestellt“ abgedeckt.
+    - **G21 und G22** vergleichen den Wortlaut, im ersten und im zweiten Versuch und für beide Richtungen.
+    - **G23** setzt die Rolle wieder vor die Mannschaft und wird rot an „fremde Mannschaft: gleiche Antwort“.
+    - **G19** nimmt nur die Rollenzeile heraus. Dann kommt der Trainer der eigenen Mannschaft durch, und es wird geschrieben.
+    - Die Bedingung „mit Code bleibt abgelehnt“ prüft Teil A (PGRST002), nicht eine Gegenprobe. Die Logik dafür steht in `actionGuard` und hat sich nicht geändert.
+  - **Läufe:**
+    - `node scripts/check.mjs aktiv` → „GRUEN – tsc und 1 Testskripte (22.6 s)“. Weil die Gegenproben in jedem Lauf mitlaufen, sind G19–G23 damit an ihren genannten Stellen rot.
+    - `git status --untracked-files=all --short` danach: leer.
+
+Not checked:
+  - Ob Supabase-Gateways eine Seite mit `code` liefern. Gemessen habe ich nichts: kein Netz, keine Datenbank.
+  - Wie GoTrue eine erneute oder gescheiterte Sperre auf einem gesperrten Konto behandelt (kein Stack).
+  - Das Bild der längeren Meldungen.
+  - Der volle `check.mjs`-Lauf und `next build`: Laut Brief sind beide an diesem Stand grün.
+  - Ladezeit und Statistik: Keine Seite, keine Abfrage und keine Kennzahl wurden geändert.
+
+Blocked tool calls: none
+
+Vorschlag für Beads (Lead):
+  - Den Befund oben als h-Fund erfassen, Size S, oder in dieser Aufgabe als kleinen Pass beheben, weil er im Diff liegt.
+  - Eine Notiz an ath-ksuk: „Status ohne Code außerhalb der Liste (HTML-500 eines Proxys, 2xx ohne JSON) zählt als abgelehnt; nicht gemessen“.
+  - Die Befunde 1, 2 und 3 aus Runde 1 können als `fixed → ath-t4kx` gelten. Befund 1 betrifft nur `aktivSchalten`, die anderen Stellen bleiben bei ath-ksuk.
+
+## Dokumentationsbericht — ath-t4kx (mit ath-76ta), Durchgang 1
+
+Did:
+- `ARCHITEKTUR.md`: Zeile „Konto aktiv/inaktiv schalten“ (Sperre bleibt beim Deaktivieren, `deaktivierenAbgelehntMeldung`, Satz „schon gesperrt“, Gateway als „offen“, Rollenprüfung in `setPlayerActiveAsAT`, angenommener Preis); Zeile „Was endet …“ (`"weiter"`, „nie bei Misserfolg“ entfernt, Grenze „offene Frage an HG“ ersetzt, G1–G23); Prüfzeile am Ende; Zeile `ohneAntwort` (Aufrufer ohne Status nach Pass 2).
+- `docs/aenderungen.md`: neue Zeile ath-t4kx am Ende; Zeile ath-yrj (alte Meldung „Nicht gespeichert …“ entfernt, „Offen: Frage an HG“ ersetzt); Zeile B-34 um „beim Deaktivieren seit ath-t4kx nicht mehr“ ergänzt.
+- `docs/grosses-update.md`: neuer Abschnitt „ath-t4kx“ vor „3. Nach dem Update“ (nur Code, Preis, Meldung, zwei Häkchen, Grenzen); Abschnitt „0172“ (Satz zum Scheitern, Ausweg „danach die Konten noch einmal deaktivieren“); 2.5 (Hinweis bei „0133 nie erneut“).
+- `docs/fehlerarchiv.md`: eine Zeile ath-76ta, Muster „Oberfläche mit Sperre verwechselt“ (kein vorhandener Eintrag dazu).
+
+Why:
+- Alle Wortlaute aus `src/lib/staff/aktivSchalten.ts` und `src/app/hub/actions.ts` (geprüft mit `git grep`: `deaktivierenAbgelehntMeldung`, `SCHON_GESPERRT`, `freigabenBeendetSatz(…, "weiter")`, „Kein Athlet.“/„Keine Berechtigung.“); Zahl 223 Prüfungen und G1–G23 aus Backend Pass 2 (nicht selbst neu gelaufen). Pass 2 gilt, Pass 1 ist überholt (Rolle nach Mannschaft, „Betreiber“, „weiter“).
+- Der Grosse-Update-Abschnitt sagt „keine Migration“ aus dem Diff (3 Dateien: `scripts/test-aktiv-schalten.mjs`, `src/app/hub/actions.ts`, `src/lib/staff/aktivSchalten.ts`). Die Suche nach „wie vorher“, „Rücknahme“, „offene Frage“ fand in `grosses-update.md` keine Stelle, die die Rücknahme der Sperre behauptet; die „ath-yrj wartet auf HG“-Zeile (Zugangstoken) betrifft etwas anderes und bleibt.
+- Offene Beads gelesen mit `bd show`: ath-ksuk (Rest: tracker/actions, cycle/zuruecknehmen, training/actions), ath-m2to (`deletePlayerAsAT` verrät Rolle), ath-w9l3 (Kaderliste ohne Meldung beim letzten Athleten), ath-darl (alte Löschmeldung verdeckt Fehlermeldung in `PlayersManager`).
+- Prüfungen: `node scripts/check.mjs migrations` GRÜN, `node scripts/check.mjs belege` GRÜN (je 1 Testskript, 2.5 s und 1.9 s).
+
+Left for the lead:
+- Die Zeile in `aenderungen.md` ist „implementiert“ formuliert, ohne CI/Freigabe-Wort; kein Wort zum Ausgang des Tasks.
+- Die zweite Prüfrunde läuft parallel; ändert sie Wortlaut oder Testzahl (223, G1–G23), müssen die Zeilen in ARCHITEKTUR (3 Stellen), `aenderungen.md` und dem Abschnitt „ath-t4kx“ nachgezogen werden.
+- Beads-Vorschläge aus Backend Pass 2: ath-ksuk Notiz/Files (steht schon in der Notiz), ath-76ta als `fixed → ath-t4kx`, Befund 2 und 3 als fixed.
+
+Task summary (draft for HG):
+Beim Deaktivieren bleibt die Anmeldesperre jetzt immer, auch wenn die Datenbank das Profil ablehnt (z. B. weil das Beenden der Freigaben nach 0172 scheitert). Der Preis, den du angenommen hast: Das Konto steht danach in jeder Liste auf „aktiv“, die Freigaben laufen weiter, und die Sperre fällt erst, wenn ein zweiter Versuch gelingt und jemand das Konto aktiviert. Die Meldung sagt das und nennt den nächsten Schritt („beim Betreiber melden“). Eine Gatewayseite beim Profil gilt als „offen“, nicht als abgelehnt. Aktivieren ist unverändert. Mit ath-76ta schaltet der Athletiktrainer über den Endpunkt nur noch Athletenkonten der eigenen Mannschaft. Keine Migration, keine Reihenfolge. Zum Anklicken gibt es nichts: Der Fehlerfall lässt sich an der Oberfläche nicht auslösen, die Meldung hat niemand im Browser gesehen; kein GitHub-Lauf. Offen: ath-ksuk (Rest), ath-m2to, ath-w9l3, ath-darl.
+
+Questions raised:
+- Die Frage in `ARCHITEKTUR.md` (Zeile „Was endet …“) und `aenderungen.md`, ob die Sperre bleibt, ist beantwortet und aus beiden entfernt.
+- Der Satz „eine offene Sitzung läuft bis zum Ablauf des Tokens weiter (lokal 3600 s, echt ungeprüft)“ stammt aus dem Plan, nicht aus einer Messung; im Text als ungeprüft gekennzeichnet.
+- Im Abschnitt „ath-t4kx“ steht „Betreiber (HG)“; der Backend-Bericht merkt an, dass „Betreiber“ in `consent-actions.ts` nicht vorkommt (nur in anderen Dateien). Keine Auswirkung auf die Doku.
+- Die Zeile `ohneAntwort` in `ARCHITEKTUR.md` nennt `app/training/actions` (`coreSave`) als Aufrufer ohne Status; das kommt aus ath-ksuk (Notiz: nach dem Merge von ath-2su), nicht aus diesem Diff. Ob ath-2su schon auf `entwicklung` ist, habe ich nicht geprüft.
+
+Blocked tool calls: none

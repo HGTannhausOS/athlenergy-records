@@ -26,6 +26,9 @@ Plan: hg/implementation_plan/ath-z8i.md — VBG-Einwilligung: Alter am Tag der U
 - backend 3: „Die Einwilligung wurde widerrufen.“ statt „Diese …“ (Vorgabe Lead), weil ein offener Link nie erteilt wurde. Lead: übernommen, Wortlaut an Gate B.
 - Device-Schritte erweitert: alte Links nach einem Widerruf, Eltern-Unterschrift ab 18, Briefing auch als Trainer. Dafür steht `testertrainer` vorübergehend in der U19.
 
+### Gate B
+HG 30.12.2026: „3x ja“ (Frage: VBG-Einwilligung nach `entwicklung` übernehmen und hochladen). Gemergt als d082222, Baum gleich ce10b2e, auf GitHub per ls-remote bestätigt.
+
 ### Blocked tool calls
 - backend 2: ein `node -e` mit Berichtstext wurde vom Geheimnis-Wächter abgelehnt (Muster zum Stack-Zustand der CLI, Fehlalarm laut Bericht, Text ohne Zugangsdaten). Der Arbeiter trug den Text danach mit Edit ein.
 

@@ -1,0 +1,59 @@
+Schritt 3, Vorlage "Probe Tag", nach "Aus den Übungen vorschlagen" und Neuladen, iPad quer 1180x820
+Seite: http://localhost:3107/admin/templates/d40fe789-bff1-4dc0-bc16-5d7630760bb4
+- navigation [ref=e78] clickable [onclick]
+  - link "Testverein" [ref=e79]
+    - StaticText "Testverein"
+  - button "Suche ⌘K" [ref=e80]
+    - StaticText "Suche"
+    - StaticText "⌘K"
+  - link "Passwort" [ref=e81]
+    - StaticText "Passwort"
+  - form [ref=e82] clickable [onclick]
+    - button "Abmelden" [ref=e85]
+      - StaticText "Abmelden"
+  - generic
+    - StaticText "Lokal Athletiktrainer"
+- button "EN" [expanded=false, ref=e86]
+- main
+  - button "Zur Planung" [ref=e83]
+  - generic
+    - paragraph
+      - StaticText "Sichtbarkeit"
+    - paragraph
+      - StaticText "Wer dieses Template sehen und anwenden darf."
+    - combobox [expanded=false, ref=e87]: Privat (nur ich)
+      - MenuListPopup
+        - option "Privat (nur ich)" [selected, ref=e101]
+        - option "Verein (alle ATs im Verein)" [ref=e102]
+        - option "App-weit (alle ATs)" [ref=e103]
+  - generic
+    - LabelText
+      - StaticText "Template-Name"
+    - textbox [ref=e88]: Probe Tag
+      - StaticText "Probe Tag"
+    - paragraph
+      - StaticText "Tag-Template"
+    - button "Auf Athleten anwenden" [ref=e89]
+    - button "Duplizieren" [ref=e90]
+    - button "Löschen" [ref=e91]
+  - generic
+    - button "Zeichen von Workout: Unterkörper, Vorschlag der App. Ändern" [expanded=false, ref=e100]
+      - StaticText "Vorschlag"
+    - heading "Workout" [level=3, ref=e92]
+    - button "Tag kopieren" [ref=e93]
+    - button "Übungen verbinden (Supersatz/Zirkel)" [ref=e94]
+    - group "Ziehen zum Sortieren"
+      - StaticText "⠿"
+    - StaticText "Kniebeuge"
+    - textbox "Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal" [ref=e95]: 3x8
+      - StaticText "3x8"
+    - button "Details öffnen" [expanded=false, ref=e96]
+    - group "Ziehen zum Sortieren"
+      - StaticText "⠿"
+    - StaticText "Hip Thrust"
+    - textbox "Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal" [ref=e97]: 3x8
+      - StaticText "3x8"
+    - button "Details öffnen" [expanded=false, ref=e98]
+    - button "+ Übung hinzufügen…" [ref=e99]
+  - button "+ weitere Einheit" [ref=e84]
+- alert

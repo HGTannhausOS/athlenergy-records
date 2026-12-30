@@ -1,0 +1,20 @@
+Schritt 4, Plan Finn Ott (/admin/plans/3f30d5fe-e752-45ba-a945-0c7281aaa7d6), Woche 1, Dienstag nach Anwenden von "Probe Tag" (Sprint gewählt, Woche 1, Dienstag, Athlet Finn Ott)
+Stand nach zwei Versuchen und Neuladen. Auszug aus den Tool-Ausgaben (dort als truncated markiert): die Wochenleiste und die Tageskarten.
+Vorher-Stand: Dienstag war leer ("Di –").
+Woche 1 selektiert (combobox "Woche 1" kopieren nach, Woche-Knopf "1").
+- button "Di –" [ref=e855]
+    - StaticText "Di"
+    - StaticText "–"
+- button "Mo 13" [ref=e854]
+    - StaticText "Mo"
+    - StaticText "13"
+- button "Mi 13" [ref=e856]
+- button "Do –" [ref=e857]
+- button "Fr 13" [ref=e858]
+- button "Sa –" [ref=e859]
+- button "So –" [ref=e860]
+- Montag (Woche 1): button "Zeichen von Montag: Unterkörper, Vorschlag der App. Ändern" [ref=e985]
+    - StaticText "Vorschlag"
+Dienstag: kein Tageskarten-Inhalt sichtbar, nur die Schaltfläche "Di –".
+Dialog "Template anwenden" nach dem zweiten Anwenden (Anzeige im Template-Seitentext): "Ergebnis unbekannt. Bitte prüfen."
+Vollständiger Baum (full snapshot, Datei: Tool-Ausgabe 62ffd25b, Zeilen zu "Dienstag · Ruhetag"): "Dienstag · Ruhetag" mit "+ Training" ist der Stand dieser Woche.

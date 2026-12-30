@@ -11,7 +11,13 @@ Plan: hg/implementation_plan/ath-pz7.7.md — Zeichen je Vorlage und Einheit. Re
 - frontend: Durchgang 1: Zeichen, Auswahl, beide Editoren · dispatch ctx_b0b65c9dcbed · derselbe Worktree → fertig; tsc, check zeichen/ladezeit/design und next build grün, eigener Blick iPad hoch und Handy
 - critical: Diff, Runde 1, an 74de093 · dispatch ctx_205119f115d3 · worktree /Users/lukaslue/orca/workspaces/athlenergy/ath-pz7-7-diff-r1 → concerns, 7 Befunde (1× a, 1× b, 5× h). Bericht: evidence/ath-pz7.7/critical-diff-1.md
 - backend: Durchgang 2: Befunde F2, F3, F5, F6 · dispatch ctx_6feb5dd6880d · worktree ath-pz7-7-zeichen-je-einheit → fertig (d452643)
-- frontend: Durchgang 2: Befunde F1, F4, F7 · dispatch ctx_226c3fddb520 · derselbe Worktree → läuft
+- frontend: Durchgang 2: Befunde F1, F4, F7 · dispatch ctx_226c3fddb520 · derselbe Worktree → fertig (bf53287), Build grün
+- critical: Diff, Runde 2, nur 74de093..bf53287 · dispatch ctx_b68789431bd7 · worktree ath-pz7-7-diff-r2 → **pass**, 3× h
+- docs: Durchgang 1 (parallel zu Runde 2) · dispatch ctx_fe5f04a7e87c · worktree ath-pz7-7-zeichen-je-einheit → fertig (8a5a466; Regeln im Skill `design-system` vom Lead)
+- device: Runde 1, an 8a5a466, Port 3107 · dispatch ctx_3fc1d371532d · worktree ath-pz7-7-device-r1 → mismatch in Schritt 4 (Ursache nicht die Zeichen, sondern Demo-Startdatum: ath-up2a, ath-r3nh), Schritt 5 offen, sonst match (Startdaten: evidence/ath-pz7.7/device-startdaten.mjs)
+- frontend: Durchgang 3: ath-6m0u mitgenommen (HG 30.12.: „ja“) · dispatch ctx_9fc93f10aa47 · worktree ath-pz7-7-zeichen-je-einheit → fertig (4920655), Build grün
+- critical: ath-6m0u, 8a5a466..4920655 · dispatch ctx_5bf80d11d722 · worktree ath-pz7-7-diff-r2 → läuft
+- device: Runde 2, an 4920655, Port 3107 · dispatch ctx_0344f688b78e · worktree ath-pz7-7-device-r1 → läuft (Startdaten neu gesetzt, Plan-Start Finn Ott und Jost Böhm lokal auf Montag 23.11.2026)
 
 ### Cross-agent adjustments
 - Gate A am 30.12.2026 durch HG (Dialog); Antworten stehen im Plan. Die überarbeitete Fassung wurde nicht erneut geprüft.
@@ -30,6 +36,10 @@ Runde 1 an 74de093: **concerns**. Bericht: evidence/ath-pz7.7/critical-diff-1.md
 - Begonnene Einheit: Das Zeichen bleibt änderbar (berührt keinen Eintrag des Athleten), critical und Lead einig.
 
 ### Findings routed
+- device r1 Schritt 4 → ath-r3nh (a, vorbestehend, auch main: Vorlage auf Tag ohne Datum) und ath-up2a (h, Demo-Pläne beginnen sonntags).
+- critical Diff r2: N1, N2, N3 (h) → Notiz an ath-xrmd.
+- ath-6m0u (a, vorbestehend): Tageskarte behält Notiz, Uhrzeit und Namen beim Wochenwechsel; HG gefragt, ob gleich mit.
+- ath-f8ie (a, vorbestehend): Editoren lesen ab 1 000 Übungszeilen abgeschnitten.
 - ath-xrmd (h): Wahl vor den Übungen bei neuen Zeilen und in copyBlockWeek, .rpc im Scan; Hygiene-Ledger.
 
 ### Autopilot decisions
@@ -438,3 +448,342 @@ Leftovers (im Scratch, nicht gelöscht):
 - `backend/kopie-alt/`: Stand HEAD für die 6 `src`-Dateien, neue Testskripte, `supabase/` kopiert, `node_modules` als Link.
 - `backend/kopie-m2/`: neuer Stand. `plans/actions.ts` trägt m1 angehängt, die drei Setz-Aktionen sind zurück auf `geaendert`.
 - Im Worktree: nur die 8 geänderten Dateien (`git status --short`), keine neuen.
+
+## Frontend report — ath-pz7.7 (Pass 2: F1, F4, F7)
+
+Did:
+
+**F1 · Anzeige gehört zu einer Einheit und fällt weg, sobald der Server geantwortet hat** (`src/components/zeichen/ZeichenWahl.tsx`)
+- Neue Pflicht-Prop `einheitKey` (Woche-Wochentag-Einheit). Die exportierte `ZeichenWahl` ist jetzt nur noch ein Mantel, der `ZeichenWahlEinheit` mit `key={einheitKey}` mountet. Der Zustand (Getipptes, offene Auswahl, laufende Speicherungen) beginnt mit jeder Einheit neu; ein Aufrufer kann den Schlüssel nicht vergessen. Eingesetzt in `PlanEditor.tsx` (`${week}-${weekday}-${unitNo}`) und `TemplateEditor.tsx` (`${week}-${weekday}-${unitNo}`). Der Schlüssel ist die Position, nicht `day.id`: Er bleibt gleich, wenn die erste Wahl die Tageszeile erst anlegt.
+- `lokal` ist jetzt `{ wert, erwartet, fertig, zeichenBei }` statt `{ basis, wert }`. Der alte Vergleich „Stand wie vor dem Tippen“ ist weg. Das Getippte wird verworfen, wenn alle Speicherungen durch sind **und** die Seite entweder den erwarteten Stand (`stand === erwartet`) oder irgendein neues `zeichen`-Objekt geliefert hat (`useEffect`). In der Zwischenzeit gilt es im Render schon nicht mehr (`lokalGilt`), es gibt keinen Frame mit dem falschen Wert.
+- Zwei schnelle Tipps: Die Speicherungen laufen der Reihe nach (`kette`, die zweite wartet auf die Antwort der ersten). Nur die letzte ruft `onChange()`. Eine frühere Antwort liest die Seite nicht neu und bringt keinen alten Stand ins Bild; ohne die Kette hätte die erste Anfrage zuletzt am Server ankommen und gewinnen können.
+- Scheitern: Scheitert das letzte Tippen und ein früheres der Folge gelang (`bestaetigt`), zeigt die Anzeige dessen Wert (der gespeicherte Stand) und liest neu. Gelang keins, geht die Anzeige auf den Stand der Seite zurück. Die Meldung („Ergebnis unbekannt. Bitte prüfen.“) kommt von `melde`, unverändert.
+
+Wie jeder geforderte Fall jetzt läuft (und was ich dazu gesehen habe, Plan *Aaron Mayer*, Woche 1–6 haben je Montag/Mittwoch/Freitag gleiche Übungen, alle „Neutral, Vorschlag“ = derselbe Stand `neutral:v`, der F1-Trigger):
+
+| Fall | Behandlung im Code | Beobachtet |
+|---|---|---|
+| Wochenwechsel | `key` nach Woche: neue Auswahl, kein Getipptes | W1 Montag Sprint (gespeichert, neu geladen) → Reiter 2: Montag „Neutral, Vorschlag der App“; zurück auf 1: „Sprint, gewählt“. Das ist genau der Ablauf, der vorher „Sprint“ in Woche 2 zeigte. Auch während das Speichern noch lief gilt: andere Woche = andere Auswahl. |
+| Wahl auf anderem Weg zurückgenommen, Vorschlag gleich | Getipptes ist nach der Antwort weg; es kann nie wieder auftauchen | Tab A: Mittwoch → Conditioning (gespeichert). Tab B (frisch geladen): „Aus den Übungen vorschlagen“. Tab A: Freitag speichern (löst Neulesen aus) → Mittwoch in A: „Neutral, Vorschlag der App“. Vorher: „Conditioning“. |
+| Zwei schnelle Tipps | Kette + ein Neulesen | Mittwoch Sprint, 120 ms später Oberkörper: Verlauf der Anzeige Neutral → Sprint → Oberkörper, kein Zurück auf Sprint; Endstand Oberkörper. Zweite Messung (Oberkörper, nach 120 ms Unterkörper, Anfrage 1 dauerte 254 ms): Sprint → Oberkörper → Unterkörper, Endstand Unterkörper, genau ein Neulesen. |
+| Speichern scheitert | siehe oben | `fetch` für Server-Aktionen im Seitenkontext gesperrt (`Failed to fetch`). Einzeltipp: Anzeige bleibt auf dem gespeicherten Stand (Oberkörper), Meldung steht. Zwei Tipps, der zweite scheitert: Verlauf Oberkörper → Sprint → Unterkörper (Tipp 2 sofort) → Sprint, also zurück auf den gespeicherten Stand des ersten Tipps, plus Meldung. |
+
+**F4 · Satz über den Karten** (`src/components/zeichen/ZeichenHinweis.tsx` neu; eingebaut in `PlanEditor.tsx` an beiden Rückgabezweigen (Einheiten- und Wochentagsplan) und in `TemplateEditor.tsx`; gespeist in `plans/[planId]/page.tsx` und `templates/[templateId]/page.tsx`)
+- Aus der bestehenden `uebungenGelesen`-Prüfung wurde `zeichenProblem: "lesefehler" | "zu_viele" | null` (`uebungenGelesen = zeichenProblem === null` bleibt für die Rechnung). Keine neue Abfrage. Die Grenze steht einmal als `UEBUNGEN_LESEGRENZE = 1000` in `ZeichenHinweis.tsx`, beide Seiten nehmen sie dort.
+- Lesefehler: „Zeichen nicht geladen: Die Übungen wurden nicht vollständig gelesen. Bitte die Seite neu laden.“ (Wortlaut aus dem Auftrag).
+- 1 000 Zeilen: Neuladen kann nichts ändern, darum ein zweiter Satz ohne Versprechen: „Zeichen nicht geladen: Hier liegen 1 000 oder mehr Übungszeilen, so viele liest die Seite nicht auf einmal. Neu laden hilft nicht.“ Das ist eine bewusste Abweichung vom vorgeschlagenen Wortlaut.
+- Warm-up-Vorlage: kein Satz (sie bekommt kein Zeichen).
+- Gesehen (die Ursache auf dem Weg dorthin kurz erzwungen, danach zurückgenommen, `grep TEMPORAER src` leer): beide Sätze stehen zwischen Wochenleiste/„Diese Woche fortlaufend übernehmen“ und den Karten, grau 14 px, kein Zeichen-Knopf mehr auf den Karten (Zählung 0).
+
+**F7 · Auszeichnung der geöffneten Auswahl** (`ZeichenWahl.tsx`)
+- Knopf: `aria-haspopup="dialog"`, `aria-controls` mit `useId`, nur gesetzt, solange sie offen ist (ein Verweis auf ein nicht vorhandenes Element wäre ungültig). `aria-expanded` wie bisher.
+- Auswahl: `role="dialog"` (nicht modal) mit `aria-label`, `id` aus `useId`.
+- Schließen beim Fokusverlust: `onBlur` an der Wurzel, schließt **nur**, wenn `relatedTarget` ein Element außerhalb ist. Bei `null` schließt sie nicht: Safari gibt einem angetippten Knopf keinen Fokus, ein Schließen bei `null` würde die Auswahl auf dem iPad vor dem Klick auf ihren eigenen Knopf zumachen. (Das iPad-Verhalten habe ich nicht gesehen, nur aus dem Wissen über Safari geschlossen: ungeprüft.) Fenster verlassen schließt ebenfalls nicht; Escape und die Klickfläche tun es weiterhin.
+- Gesehen: `aria-haspopup=dialog`, `aria-controls` = `id` der Auswahl (`:r2:`), Fokus beim Öffnen auf dem gewählten Zeichen. Fokus auf anderen Knopf **in** der Auswahl: bleibt offen; Fokus auf Knopf außerhalb (programmgesteuert, kein echtes Tab): schließt, `aria-expanded=false`, `aria-controls` weg. Escape: schließt, Fokus zurück auf den Knopf.
+- **Portal: nicht gebaut.** Gesehen auf der untersten Karte (Freitag, Wochentagsplan) bei 1024×1366 (Zwei-Spalten-Raster, `lg`) und bei 502×1088 (schmal, mit Seitenleiste): Die Auswahl liegt vollständig im Bild, über dem Kartenrest darunter, nichts abgeschnitten, keine klebende Kopfzeile, die untere runde „nach oben“-Taste liegt daneben. Nicht gesehen: 1180×820 quer (die Emulation kennt nur „iPad“/„iPad Pro“, beides hochkant) und der rechte Rand der rechten Spalte. Dort steht die Auswahl links am Knopf (`left-0`), und der vorhandene `versatz` schiebt sie in den Bildschirm; die Klickfläche (`fixed inset-0 z-10`) lag nirgends unter etwas.
+
+Why: F1/F4/F7 aus `critical-diff-1.md`; die Wahl gehört zu einer Einheit (Plan: „Dieselbe Einheit zeigt überall dasselbe Zeichen“), eine Anzeige ohne Satz ist ein stiller Leerwert (Satz 2), ein Versprechen „neu laden“ bei der Abschneidegrenze wäre falsch.
+
+Entscheidung zu `lib/`: Ich habe nichts nach `lib/` gelegt und nicht gefragt. Die Anzeige-Logik ist Zustandsverwaltung an React-Ereignissen (Reihenfolge der Antworten, Neulesen der Seite), keine Domänenregel; ein reiner Teil davon wäre nur „zeigt `lokal` oder `zeichen`“, und ihn zu testen würde den Ablauf nicht prüfen. Die beiden Sätze sind Oberflächentext. Wenn der Lead die Kette als Regel in `lib/` sehen will, sagen.
+
+Evidence:
+- `npx tsc --noEmit`: ohne Ausgabe, Exit 0 (nach den Änderungen).
+- `node scripts/check.mjs zeichen`: „GRUEN – tsc und 2 Testskripte (4.1 s)“. `ladezeit`: „GRUEN – tsc und 1 Testskripte (3.4 s)“ (nach dem Zurücknehmen der Probe wiederholt). `design`: „GRUEN – tsc und 2 Testskripte (3.6 s)“ (wiederholt).
+- `scripts/stack-env.sh npx next build`: Exit 0, „Compiled successfully“, 72/72 Seiten. `/admin/plans/[planId]` 9.89 kB / First Load 115 kB, `/admin/templates/[templateId]` 6.68 kB / 111 kB. Einen Vorher-Wert für den Vergleich habe ich nicht gemessen.
+- Eigener Blick Port 3107, Konto `athletic_trainer`, Plan *Aaron Mayer*; Messungen oben. Alle Mess-Skripte waren Eval-Läufe im Seitenkontext (Klicks per `.click()`, Anzeige alle 10–30 ms gelesen), kein echtes Antippen und keine Tabulatortaste: **das ist nicht die Evidenz des device-Durchgangs.**
+- Geänderte Zeichen: Montag W1 Sprint, Mittwoch W1 Conditioning/Oberkörper/Unterkörper, Freitag W1 Mobility/Unterkörper, in Tab A und B. Am Ende alle Einheiten der Wochen 1–6 auf „Aus den Übungen vorschlagen“; nach `location.reload()` alle 18 Karten „Neutral, Vorschlag der App“ (gelesen, nicht nur die UI-Anzeige).
+- Server gestoppt (Task beendet), beide Browser-Tabs geschlossen, Port 3107 frei (der eine Treffer von `lsof` war Orcas eigener Netzwerkdienst). `git status`: nur meine fünf Dateien geändert, eine neu (`ZeichenHinweis.tsx`); nichts committet.
+
+**Blockvorlage mit zwei Wochen (nach Freigabe des Leads nachgeholt).** Die lokale Datenbank hatte keine Vorlage. Auf Anweisung des Leads aus dem Plan *Aaron Mayer* über „Als Block-Template speichern“ eine Vorlage „Probe Zeichen“ angelegt (6 Wochen, Montag/Mittwoch/Freitag je Woche mit Übungen, alle „Neutral, Vorschlag“ = gleicher Stand), den Gang gemacht, danach **genau diese Vorlage über die Oberfläche („Löschen“, Rückfrage bestätigt) wieder gelöscht**.
+- Woche 1 Montag → Sprint (gespeichert, neu gelesen); Reiter 2: Montag „Neutral, Vorschlag der App“, auch nach 3 s; zurück auf 1: „Sprint, gewählt“.
+- Woche 1 Mittwoch → Mobility und nur 30 ms später Reiter 2: Woche 2 Mittwoch „Neutral, Vorschlag der App“ (direkt danach und nach 3,5 s); zurück auf 1: „Mobility, gewählt“. Das ist die Wahl-Dann-sofort-Wochenwechsel-Reihenfolge.
+- Satz F4 im Vorlagen-Editor (Ursache kurz erzwungen, wieder zurückgenommen, `grep TEMPORAER src` leer): „Zeichen nicht geladen: Die Übungen wurden nicht vollständig gelesen. Bitte die Seite neu laden.“; auf den drei Karten mit Übungen kein Zeichen-Knopf, die vier Einheiten ohne Tageszeile zeigen weiter Neutral (Einheit ohne Zeile = ohne Übung, richtig).
+- **Aufräumen:** Nach dem Löschen steht auf dem Reiter „Vorlagen“ wieder „Alle 0 – Noch keine Templates erstellt.“ Die Liste ist wieder leer. Server (Task beendet) und Tab geschlossen. Die Wahl in der Vorlage verschwand mit ihr; am Plan *Aaron Mayer* habe ich in diesem Durchgang nichts verändert (Zeichen weiter alle auf Vorschlag).
+
+Nicht gesehen / offen:
+- Einheiten-Plan (`mode = unit`): nicht durchgegangen (der Demo-Plan ist ein Wochentagsplan).
+- 1180×820 quer, echtes VoiceOver, echte Tabulatortaste (device).
+
+Beobachtet, nicht angefasst (Umfang):
+1. **Auswahl, Beschriftung bricht.** Im Zwei-Spalten-Raster steht bei gewähltem „Unterkörper“ das Wort „Unterkörp/er“ in zwei Zeilen (Zelle: Bild + Text + Häkchen in ~73 px Textbreite, `break-words`). Ein Vorschlag, ohne Messung: Breite `w-80` → ca. `w-[22.5rem]`. Das ist Gestaltung, also `varianten`/HG; als Befund führen.
+2. **Wochentagsplan, `DayCard` behält bei Wochenwechsel andere Felder.** Die Karte hat den Schlüssel nur nach Wochentag und Einheit; `note`, `startZeit`, `unitName` stehen in `useState(day?.… ?? "")` und werden beim Wochenwechsel nicht neu aus `day` gelesen. Ich habe nicht nachgesehen, ob das in der Oberfläche auffällt (kein Blick auf die Notiz), nur gelesen (`PlanEditor.tsx:663-667`). Wenn es zutrifft: dieselbe Familie wie F1, Befund für frontend; Lösung wäre `key` mit der Woche an `DayCard`, was mehr als nur die Zeichen berührt.
+3. **Die 1 000-Zeilen-Grenze an den Editoren.** `training_exercises`/`template_exercises` werden mit `.in()` ohne `selectAll` gelesen; bei ≥ 1 000 Zeilen schneidet PostgREST die **Übungen selbst** (Kontext: critical F4 „war schon vorher so“). Mein Satz sagt das nicht, weil ich nicht prüfen kann, ob die Obergrenze der lokalen/echten Datenbank 1 000 ist (`tex.length < 1000` ist die Konvention der Seite). Gehört backend/storage (`selectIn`/`selectAll`).
+
+Questions raised: Blockvorlage mit zwei Wochen fehlte in der lokalen Datenbank; darf ich eine aus dem Plan anlegen? → Ja, „Probe Zeichen“, danach über die Oberfläche löschen und festhalten, dass die Liste leer ist (erledigt, siehe oben).
+
+Blockers: none.
+
+Blocked tool calls:
+- `orca set offline --state on` (Orca, nicht gesperrt): Die Seite navigierte beim Neulesen im Offline-Modus weg, die Messung brach ab (`Inspected target navigated or closed`). Nicht umgangen mit einem Skript; stattdessen `window.fetch` im Seitenkontext für Server-Aktionen kurz gesperrt und danach zurückgesetzt. Sonst: keine Aufrufe von Hooks oder Berechtigungen verweigert.
+- Verfahrenshinweis: Ein Befehl mit Heredoc (`python3 - <<EOF`) zum Ändern des Kommentarkopfs in `ZeichenWahl.tsx` lief durch, widerspricht aber der Regel „ein einfacher Befehl je Aufruf“ des Session-Hooks; danach nur noch Edit-Werkzeug.
+
+## Documentation report — ath-pz7.7 (Durchgang 1)
+
+Did:
+- `docs/grosses-update.md`: 0173 und 0174 aus den Teilen von storage eingetragen. Einleitung (35 statt 33 Migrationen, „Die 34“ statt „Die 32“, Reihenfolge, Probe-Absatz), Übersicht 2.1 (zwei neue Zeilen; Spalten „Wann“ und „Rückweg“ von 0163 und 0162 angepasst), Schritt 1 (Zeile 0163 mit beiden Rümpfen, Zeilen 0173 und 0174, „41 Zeilen, 9 true, 32 false“, „29 statt 27“, Absatz zu 0163/0173/0174, Schlusszeile „alle 41“), Schritt 2 („siebzehn“, Haken 0173 vor 0162, zwei Strukturzeilen, „22 Zeilen“ in Prüfung und Rückfall-Absatz), Schritt 4 (Überschrift, Reihenfolge, Haken 0174, Satz zum erneuten 0157), 2.6 (Satz zu den Rückwegen ohne bestimmten Code, „Die Rückwege 0162 und 0173 brauchen den alten Code“, „Siebzehn Paare“, „zwölf Paare“, drei neue Paare, zwei Tabellenzeilen), Abschnitte „0173“ und „0174“ mit Abfragen A bis C und Rückweg, ein Satz im Abschnitt „0163“. Die Nummern 0171, 0172 und 0175 sind nicht angefasst.
+- `ARCHITEKTUR.md` (Abschnitt „Trainingsblock und Vorlagen“, nach der Zeile zu `copyDayExercises`): sechs Zeilen. Welches Zeichen zeigt eine Einheit und welche Art hat eine Übung (`lib/plans/zeichen`); wer schreibt die Wahl (`setUnitSymbol`, `setTemplateUnitSymbol`, `darfVorlageSchreiben`, `Schritte.geaendert`); was wird beim Kopieren und Leeren daraus (`kopierteWahl`, `schreibeWahlen`, `nachWahl`, Scan `test-zeichen-kopierwege.mjs`, Reihenfolge bei Abbruch); Zeichen laden (`lib/plans/zeichenServer`); Blockansicht (`loadBlock`, `MatrixCell.zeichen`, `BlockDetail.katalogFehler`); `lib/week.planwochenZwischen`. Die Komponenten stehen in der ersten Zeile. Es steht dort ausdrücklich, dass nur Plan- und Vorlagen-Editor das Zeichen zeigen.
+- `docs/aenderungen.md`: eine Zeile (`task/ath-pz7.7-zeichen-je-einheit`, 30.12.), mit der Lücke „Gerät: folgt“.
+- `docs/fehlerarchiv.md`: zwei Zeilen am Ende: Scan der Kopierwege ohne Zähne (Muster „Prüfwerkzeug ohne Zähne“) und Setz-Aktionen mit eigener Zeilenzählung neben `Schritte.geaendert` (Muster „Zweite Antwort auf dieselbe Frage“). Beide Vorfälle sind aus `critical-diff-1.md` (F2, F6) und dem Backend-Bericht Durchgang 2 gelesen.
+
+Why:
+- Fahrplan: Die Teile von storage (`fahrplan-teile.md`) waren gegen eine Kopie des Fahrplans grün; ich habe sie an die Stellen gesetzt, die der Brief nennt. Der Absatz zu Zeile 0163 stand bei storage als „ersetzt“: Er steht in Schritt 1 einmal (dort geändert), nicht doppelt.
+- ARCHITEKTUR: Wörter aus dem Code (`git grep` für `zeichenDerEinheit`, `artDerUebung`, `kopierteWahl`, `schreibeWahlen`, `nachWahl`, `ladeZeichenDesPlans`, `ladeZeichenDerPlantage`, `ladeZeichenDerVorlagen`, `ladeUebungsKatalog`, `planwochenZwischen`, `darfVorlageSchreiben`, `ZEICHEN_KATALOG_FEHLT`, `UEBUNGEN_LESEGRENZE`, `setUnitSymbol`, `setTemplateUnitSymbol`, `Schritte.geaendert`: alle da). `ZEICHEN_KEIN_RECHT` gibt es nicht mehr und steht nirgends. `ladeZeichenDesPlans`, `ladeZeichenDerPlantage` und `ladeZeichenDerVorlagen` haben noch keinen Aufrufer (nur `ladeUebungsKatalog` in `loadBlock`); die Zeile sagt es.
+- Fehlerarchiv: beide Vorfälle sind in keiner vorhandenen Zeile erfasst.
+
+Checks:
+- `node scripts/check.mjs migrations`: GRUEN (davor rot an 0173 und 0174, laut storage).
+- `node scripts/check.mjs belege`: GRUEN.
+- Zahlen: 35 = 0133–0174 (42 Nummern) minus sieben von `main`; 22 Strukturzeilen und 41 Schritt-1-Zeilen aus der Datei gezählt (22 per `awk`; die 41 aus dem Teil von storage und der Arithmetik 39 + 2, nicht eigens aus der Datei gezählt); 29 = 41 − 12; 17 = 13 + 4; 12 = 8 + 4. 11 659, 77 und 1 299 stammen aus den Berichten von backend und storage, nicht neu gelaufen.
+
+Left for the lead:
+- `docs/aenderungen.md`, Zeile ath-pz7.7: **„Gerät: folgt“** nach dem Gerätedurchgang ausfüllen (Port 3107, Schritte 1 bis 6, Schritt 6 an der Vorlage). Wenn die zweite Prüfrunde etwas ändert, die Zeile und die Zeilen in `ARCHITEKTUR.md` nachziehen.
+- Die Zeile nennt „Lokal grün“ nur mit den Zahlen aus den Berichten; wenn der Lead vor dem Merge neu läuft, die Zahlen angleichen.
+
+Skill `design-system` (nicht meiner; Vorschlag, in Worten aus Plan und Frontend-Bericht, nichts davon gemessen von mir):
+- „**Zeichen je Einheit** (ath-pz7.7): sieben Zeichen für die Art der Einheit (Unterkörper, Oberkörper, Ganzkörper, Schnellkraft, Sprint, Conditioning, Mobility) und **Neutral**. Neutral ist ein Kreis mit **durchgezogener** Linie bedeutet: nicht eindeutig oder keine Übung; der **gestrichelte** Kreis bleibt für ‚leere Woche‘ (HG 30.12.2026). Zeichen tragen Farbe nur über `currentColor`, nie eine eigene Farbe.“
+- „Ein **Vorschlag** der App und eine **Wahl** des Trainers sehen im Bild gleich aus; erkennbar sind sie am **Wort ‚Vorschlag‘** neben dem Zeichen (nicht nur an Farbe) und im Vorlesen („…, Vorschlag der App“). Gewählt: Rahmen, Haken und `aria-pressed` an der Kachel.“
+- „Zwei Größen: **klein** (24 px in der Kopfzeile der Einheit, Tippfläche per `::before` auf 48 px) und **groß** (Körperfigur, hervorgehobene Teile, 22 % Deckkraft für den Rest). Auswahl: Kacheln mindestens 48 px hoch, ‚Aus den Übungen vorschlagen‘ 44 px; Escape schließt und gibt den Fokus zurück.“
+- „Fehlen die Daten, wird **kein** Zeichen gezeichnet und ein Satz sagt warum (Satz 2); nie Neutral als Ersatz.“
+- „Mobility und Ganzkörper je Übung gibt es bis ath-pz7.11 nicht: Mobility nur von Hand, Ganzkörper aus der Mischung (HG 30.12.2026).“
+
+Task summary (draft for HG):
+- Jede Einheit in Plan und Vorlage hat jetzt ein Zeichen. Die App schlägt es aus den Übungen vor („Vorschlag“ steht dabei), du kannst ein anderes der sieben oder Neutral wählen und mit „Aus den Übungen vorschlagen“ zurückgehen. Ist der Vorschlag nicht eindeutig, steht Neutral.
+- Die Wahl wandert bei jedem Kopieren mit (14 Wege); ohne Wahl wird auch das Ziel wieder auf „Vorschlag“ gesetzt, Leeren löscht sie; gesperrte Ziele bleiben unverändert.
+- Zu sehen nur im Plan-Editor und im Vorlagen-Editor (iPad quer, Desktop; Athletiktrainer). Blockansicht, Vorlagenliste und Startseite des Athleten kommen später.
+- Zwei Migrationen: 0173 **vor** dem Code (zwei leere Spalten), 0174 **nach** dem Code direkt nach 0163 (Blockansicht liefert Wahl und Übungen). Zählabfragen und Rückwege stehen im Fahrplan; der Rückweg 0173 löscht jede Wahl.
+- Lokal grün (Berichte): `check.mjs zeichen`, `angriffe.mjs` 1 299 Proben, `next build`. Gerät: folgt. Kein GitHub-Lauf bis Januar 2027.
+- Offen: ath-xrmd (Wahl vor den Übungen bei neuen Zeilen und in `copyBlockWeek`, `.rpc` im Scan), ath-6m0u (Tageskarte behält beim Wochenwechsel Notiz, Uhrzeit, Namen; Klasse a), ath-f8ie (Editoren lesen ab 1 000 Übungszeilen abgeschnitten; Klasse a).
+
+Questions raised:
+- Fahrplan, Einleitung: „Die 32 kommen nicht in Nummernfolge an“ stand neben „33 Migrationen“. Ich habe es als „alle außer 0133“ gedeutet und auf **34** gesetzt (35 − 0133). Nicht anhand der Liste nachgezählt; wenn die Deutung falsch ist, die Zahl streichen.
+- Der Rückweg 0162 meldet nach 0174 weiter „Erst Rueckweg 0163“ (storage); richtig wäre „erst 0174, dann 0163“. Im Fahrplan steht der richtige Weg. Ob die Meldung geändert wird, ist ein Befund (h), nicht meiner.
+- `budget.json` nennt für `/admin/blocks/[blockId]` weiter 25 Abfragen, der Code hat 26 (Backend-Frage), die Ratsche prüft die Abfragenzahl nicht. Ich habe die Datei nicht angefasst (nicht meine).
+- Zwei Beschriftungen aus den Berichten sind noch offen und stehen nicht in den Dokumenten: der Satz „Vorschlag“ vor dem Titel in der Kopfzeile (Frontend, Frage ans Gerät) und die Warm-up-Vorlagen ohne Zeichen (Entscheidung des Leads, Frontend bat um Bestätigung). Ich habe die Warm-up-Entscheidung als Tatsache in `aenderungen.md` und `design-system`-Vorschlag verwendet, weil sie im Code steht (`mitZeichen={template.kind !== "warmup"}`).
+- Die Plan-Zeile „Block-Ansicht, Vorlagenliste, Startseite“ habe ich nirgends als gebaut beschrieben (Punkt 4 im Brief).
+- Keine Gesundheitsdaten berührt.
+
+Blocked tool calls: none
+
+## Critical review — ath-pz7.7
+Reviewing: diff 74de093..bf53287 (d452643 backend, bf53287 frontend), depth standard, round 2
+Verdict: pass (kein Befund der Klasse a; drei h)
+
+Findings:
+
+  - N1 · `scripts/test-zeichen-kopierwege.mjs:110-118, 150-162` (Scan Teil A) — Problem: Ein Abfrage-Builder in einer Variablen ist für den Scan unsichtbar. `kette(n)` steigt nur über die Elternkette von `.from(…)` auf. Bei `const u = supabase.from("training_exercises"); await u.insert(…)` hat `.from` keine Kette, und die Einfügestelle fehlt in `uebungStellen`. Ebenso unsichtbar bleibt ein dritter Aufrufer von `copyDayExercises(…, wahl)`, der `null` übergibt: Die Wahl ist dort ein Parameter, und der Aufrufer hat selbst keine Einfügestelle. · Trigger: Mutation m3 (unten): ein neuer Kopierweg `kopiereEinheitUeberVariable` holt das Ziel über `getOrCreateDay` und fügt über eine Builder-Variable ein, ohne Wahl. Ergebnis „OK – 77 Pruefungen gruen“, und `--liste` nennt die Funktion nicht. · Fix: In `schreibstellen` auch `.from("<Übungs- oder Tagestabelle>")` ohne Schreibkette melden, wenn das Ergebnis einer Variablen zugewiesen wird (oder jede `.from(<Tabelle>)` ohne Kette in einer Liste verlangen), dazu m3 als Selbsttest. Aufrufer von `copyDayExercises` aufzählen und ihre Zahl prüfen. · Owner: backend · Class: h — heute schreibt kein Weg so (die `--liste` der Kopie zeigt alle Einfügestellen mit Kette); wird b, falls der Plan von ath-pz7.5 einen neuen Kopierweg bringt. · In diff: yes
+
+  - N2 · `src/app/admin/plans/actions.ts:1918-1923` (`kopiereTage`) — Problem: Durch die Umstellung steht die Notiz der Quelle jetzt VOR dem Leeren am Ziel (vorher danach). Scheitert „Zieltag leeren“, trägt das Ziel seine alten Übungen und die Notiz der Quelle. Die Meldung sagt das ehrlich („Teilweise gespeichert: Notiz des Zieltages schreiben. Nicht: Zieltag leeren“). Es ist trotzdem ein neuer Mischzustand. `copyTemplateDay` schrieb die Notiz schon vorher vor dem Leeren, dort ist nichts neu. · Trigger: Datenbankfehler beim Löschen in „Tag kopieren“ oder „Woche kopieren“. · Fix: Im ersten Update nur `unit_symbol: null` setzen und die Notiz mit der neuen Wahl nach den Übungen schreiben. Oder es so lassen und den Mischzustand im Kommentar nennen. · Owner: backend · Class: h — tritt nur nach einem Datenbankfehler auf, die Meldung stimmt, und keine Wahl ist falsch. · In diff: yes
+
+  - N3 · `src/app/admin/blocks/actions.ts:1079-1082` (`uebernehmenSchritte`) — Problem: Den Schutz „zwei Quelltage mit gleichem Datum und gleicher Einheit“ erreicht kein Lauf. Die Quelle ist ein einziger Plan, und `uq_training_days_plan_date_unit` (0102:41-43, `(plan_id, date, coalesce(unit_no,1)) where date is not null`) verbietet genau diese zwei Zeilen. Der Kommentar beschreibt einen Fall, den das Schema ausschließt. Ein Test dafür fehlt, aber er wäre auch nur gegen die Attrappe möglich. · Trigger: keiner im heutigen Schema. · Fix: Im Kommentar den Index nennen („vom Schema ausgeschlossen, Schutz für den Fall ohne 0102“). Die Bedingung kann stehen bleiben. · Owner: backend · Class: h — Wortlaut, nichts erreichbar. · In diff: yes
+
+Class closed:
+- F1 (Anzeige der Auswahl): **closed**.
+- F2 (Scan): **nicht geschlossen**. Offen sind diese Achsen:
+  1. `.rpc(…)`, bereits ath-xrmd;
+  2. ein Builder in einer Variablen und die Wahl als Parameter eines Helfers (N1);
+  3. ein Muster deckt nur eine von mehreren Schreibstellen eines Rumpfs. Seit diesem Pass erfüllt auch der neue `schreibeWahlen(…null…)`-Aufruf das Muster `WAHL`. Mutation m4 zeigt, dass Teil B diese Lücke für die gelisteten Wege fängt;
+  4. „14 Kopierwege und 3 Leerwege“ zählt weiter die eigene Liste.
+  Geschlossen ist die Achse aus Runde 1 (Kopierweg über einen Helfer mit Einfügestelle, m1), ebenso Kommentare im Muster und `.from(<Variable>)`.
+- F6 (Zählung der Setz-Aktionen): **closed** (die Gegenproben m2 von backend wurden je genau an der erwarteten Prüfung rot).
+
+Evidence:
+- **F1, `ZeichenWahl.tsx` ganz gelesen.**
+  - Wochenwechsel: `key={einheitKey}` (`:110`), in beiden Editoren `${week}-${weekday}-${unitNo}` (`PlanEditor.tsx:796`, `TemplateEditor.tsx:865`). Die Woche ist Komponentenzustand (`PlanEditor.tsx:98`, `TemplateEditor.tsx:456`), keine Navigation.
+  - Gleicher Stand kommt zurück: `lokal` wird nach dem letzten Speichern verworfen (`:149-151`). Danach holt ihn kein späterer gleicher Stand zurück, weil er nicht mehr existiert.
+  - Die Seite antwortet vor oder nach dem Speichern: `zeichen` kommt vom Server (`page.tsx`) und ist zwischen zwei Lieferungen dasselbe Objekt. Der Client baut es nicht neu, `grep zeichen` in beiden Editoren findet nur die Weitergabe. Jede Lieferung nach `fertig` beendet das Getippte (`:143`). Ob eine Lieferung vor dem Schreiben gestartet sein und nach der Antwort ankommen kann, habe ich in Next 14.2.35 nachgelesen (`node_modules/next/dist/shared/lib/router/action-queue.js:111-143`): Server-Aktionen und `router.refresh` laufen in einer Warteschlange, eins nach dem anderen. Ein vor der Aktion eingereihtes Neulesen endet vor ihr, ein späteres liest den geschriebenen Stand.
+  - Abbau während eines Speicherns: Das alte Exemplar ruft noch `onChange`, `setLokal` am abgebauten Exemplar tut nichts, und das neue zeigt den Stand der Seite.
+  - Eine Speicherung, die nie antwortet: Next löst eine Aktion nicht auf, die eine Navigation verworfen hat (`action-queue.js:60-63`, `:121-135`). Das passiert nur beim Verlassen der Seite, also mit Abbau, und danach folgt ein Neulesen (`needsRefresh`). Eine hängende Aktion blockiert ohnehin die ganze Warteschlange von Next; die eigene `kette` sperrt nichts zusätzlich. Bis zur Zeitgrenze des Servers steht das Getippte, das ist die gewollte optimistische Anzeige. `melde` wirft nur Next-Steuerfluss weiter (`useActionResult.ts:144-161`), sonst liefert es `ok:false`.
+  - Kein Weg zeigt dauerhaft eine nicht gespeicherte Wahl.
+- **F5, je Weg die `null`-Menge gegen die Menge verglichen, die geleert bzw. beschrieben wird:**
+  - `applyDayTemplateForRoster` (`:1614-1620` gegen die Schleife `:1622-1655`): freie Wochentage × Einheiten der Vorlage. Das ist genau die Menge, die die Schleife leert. `tage` kommt aus `tageDerPlaene`, also alle Tage, nicht nur belegte (`belegung.ts:760`).
+  - `zieleSchreibenSchritte`: `writableDayIds` für `null` und Löschen; „nur Lücken“ und gesperrte stehen nicht in `writable` (`:2264-2269`).
+  - `uebernehmenSchritte`: nur Ziele mit 0 Übungen; belegte und Ziele außerhalb des Blocks bleiben unberührt.
+  - `kopiereTage`: fehlende Quelle und Sperre mit `continue` vor jedem Schreiben (`:1902-1909`).
+  - `copyTemplateDay`: fehlende Quelle mit `return` vor `schreibAktion` (`:516`).
+  - `applyTemplateToDayId`: `null` erst nach allen Lesungen, unmittelbar vor dem Löschen.
+  - Leerwege: `null` und Löschen auf derselben Menge.
+  - Kein Ziel, das unberührt bleiben muss, verliert seine Wahl. Den Preis bei den Leerwegen (eine volle Einheit verliert die Wahl, wenn das Löschen danach scheitert) hat backend benannt; er folgt der Entscheidung des Leads.
+  - Dritte Phase in `uebernehmenSchritte`: `ziele` hat eindeutige `destId`s, also kein Ziel mit zwei Wahlen (N3).
+- **F2:**
+  - Mutation **m4** (Kopie, letzter `schreibeWahlen` in `uebernehmenSchritte` entfernt) → „ROT – 1 von 77“, und zwar genau an „FAIL uebernehmenSchritte: übertragene Einheit trägt die Wahl, erwartet [true,"full"] erhalten [true,null]“. Teil A blieb grün. Danach mit Edit zurückgesetzt.
+  - Mutation **m3** (Kopie, `kopiereEinheitUeberVariable` am Ende von `plans/actions.ts`, `grep -c` → 1) → „OK – 77 Pruefungen gruen“; `--liste` der Kopie ohne die Funktion.
+- **F3:**
+  - `loadBlock` setzt `katalogFehler = ZEICHEN_KATALOG_FEHLT` bei Fehler oder fehlendem Katalog (`blocks/actions.ts:363`), sonst `null`.
+  - 14b in `test-belegung` prüft Satz, kein Datenbanktext, `zeichen` null, Zelle bleibt „filled“. Die beiden Gegenproben hat backend gemacht.
+  - Der Wortlaut stimmt. Die Blockansicht zeigt das Feld noch nicht; das gehört zu ath-pz7.5 (backend, Questions raised).
+- **F4:**
+  - Beide Sätze nur bei `zeichenProblem`, gespeist aus derselben Lesung (`page.tsx`); die Warm-up-Vorlage bekommt keinen.
+  - `dayIds` sind alle Tage des Plans bzw. der Vorlage (`page.tsx:177`, `:119`), „Hier liegen 1 000 oder mehr Übungszeilen“ stimmt also. Bei genau 1 000 Zeilen ist „so viele liest die Seite nicht auf einmal“ streng genommen zu viel gesagt. Die Seite kann den Fall nicht unterscheiden; kein Befund.
+  - **Closed.**
+- **F6:** Alle drei Aktionen rufen `s.geaendert`. `ZEICHEN_KEIN_RECHT` hat keinen Leser mehr (`grep`). Die Wortlaute „Zeichen wurde nicht gespeichert/zurückgenommen …“ stimmen. **Closed.**
+- **F7:**
+  - `aria-haspopup="dialog"` und `aria-controls` nur bei offener Auswahl, `role="dialog"` mit `id`.
+  - `onBlur` schließt nur, wenn der Fokus auf ein Element außerhalb geht. Die feste Klickfläche ist nicht fokussierbar und liegt in der Wurzel.
+  - Das Portal ist nicht gebaut, sichtbar geprüft bei 1024×1366 und 502×1088. 1180×820 quer, die rechte Spalte und echtes VoiceOver bleiben für device.
+  - Der Satz „Safari gibt einem angetippten Knopf keinen Fokus“ ist im Bericht als ungeprüft gekennzeichnet. Code: **closed**; das Gerät steht aus.
+- `node scripts/check.mjs zeichen` → „GRUEN – tsc und 2 Testskripte (25.0 s)“; `node scripts/check.mjs belegung` → „GRUEN – tsc und 1 Testskripte (8.0 s)“.
+- **Projekt unberührt:** `git diff --exit-code` → keine Ausgabe, Exit 0; `git status --untracked-files=all` → „On branch review/ath-pz7.7-diff-r2 / nothing to commit, working tree clean“.
+- Die Berichte backend-2 und frontend-2 tragen `Blocked tool calls:`; die „Blockers: none“ halten. Gesundheitsdaten: keine berührt.
+
+Nur der device-Durchgang kann zeigen: F1 am Gerät (Wochenwechsel, zwei schnelle Tipps, Einheiten-Plan `mode = unit`, nicht gesehen); F7 bei 1180×820, rechte Spalte, VoiceOver und echte Tabulatortaste; die Sätze aus F4 sieht man nur mit erzwungener Ursache.
+
+Not checked: `copyBlockWeek` und die neuen Zeilen (ath-xrmd); `DayCard` mit Notiz, Uhrzeit und Name sowie die Editoren ohne `selectAll` (legt der Lead an); Teil B der Attrappe Fall für Fall im Wortlaut (nur die Tabelle von backend und m4); `applyTemplateToPlan` und die Aufrufer von `applyTemplateToDayId` über das Weiterwerfen hinaus; `test-migrations` (laut Brief rot bis zum docs-Durchgang); Ladezeit (keine Seite und kein Lader in diesem Diff berührt, außer `loadBlock` ohne neue Abfrage).
+
+Blocked tool calls: none. Die einzelnen `Edit`-Versuche an der Kopie mit nicht eindeutigem Text hat das Werkzeug abgelehnt (keine Sperre). Danach habe ich mit mehr Kontext wiederholt.
+
+Leftovers (Scratch, nicht gelöscht): `kopie/` (rsync des Worktrees ohne `node_modules`, `.git`, `.next`, `.lokal`; `node_modules` als Link auf den Worktree). Darin trägt `src/app/admin/plans/actions.ts` die Mutante m3; `blocks/actions.ts` ist auf den Stand des Projekts zurückgesetzt. Im Projekt nichts.
+
+Tracker-Vorschlag (ich schreibe nichts): N1 an ath-xrmd anhängen oder als eigener h-Befund (`group:` wie F2), Files `scripts/test-zeichen-kopierwege.mjs`, Size S. N2 und N3 sind Kleinigkeiten im Diff, fixierbar in einem kleinen Durchgang ohne neue Runde, sonst h mit Files `src/app/admin/plans/actions.ts` bzw. `src/app/admin/blocks/actions.ts`.
+
+## Frontend report — ath-pz7.7 (Durchgang 3: Einarbeitung von ath-6m0u)
+
+Did:
+
+**1. Die Karte gehört zu einer Einheit einer Woche** (`src/components/plans/PlanEditor.tsx`, `src/components/templates/TemplateEditor.tsx`)
+- Wochentagsplan: `DayCard` bekommt `key={`${week}-${c.unitNo}`}` (vorher `c.unitNo`).
+- Vorlagen-Editor: `TemplateDayCard` bekommt `key={`${activeWeek}-${c.unitNo}`}` (vorher `c.unitNo`). Die Warm-up-, Tag- und Wochen-Vorlage haben immer `activeWeek = 1`, dort ändert sich nichts. Der Wechsel wirkt nur beim Block.
+- Einheiten-Plan (`mode = unit`): nicht geändert. Dort steht die Karte schon in `<div key={d.id}>`, und `d.id` ist je Woche eine andere Zeile. Die Karte beginnt beim Wochenwechsel also schon heute neu; der Fehler besteht nur im Wochentagsplan. Das ist im Code gelesen, nicht am Bildschirm gesehen.
+- Weitere Stelle, die dieselbe Karte einbindet: keine. `DayCard` und `TemplateDayCard` sind nicht exportiert und werden je nur im eigenen Editor benutzt (`grep -rl DayCard src`: nur `PlanEditor.tsx`, `TemplateEditor.tsx` und ein Kommentar in `ExerciseRow.tsx:47`).
+- `ZeichenWahl` behält ihren eigenen Schlüssel (`einheitKey`), unverändert.
+
+**2. Speichern beim Verlassen nur bei Änderung**
+- Notiz (`PlanEditor`): Vergleich `note === (day?.note ?? "")`. Ohne Vergleich legte jedes Verlassen des Felds über `getOrCreateDay` einen Tag an (derselbe Grund steht schon im Kommentar der Uhrzeit).
+- Name der Einheit (`PlanEditor` und `TemplateEditor`): Vergleich getrimmt, `unitName.trim() === (day?.unit_label ?? "").trim()`, weil `setUnitLabel` und `setTemplateUnitLabel` getrimmt speichern. Ein Name aus Leerzeichen bei Tag ohne Zeile speichert nichts mehr.
+- Uhrzeit: hatte den Vergleich schon (`startZeit === (day?.start_time ?? "").slice(0, 5)`), unverändert.
+- Der Vergleich geht gegen den Stand der Seite (`day`), nicht gegen einen Merker. Folge: Scheitert das Speichern, ist der Text weiter verschieden vom Server, und das nächste Verlassen versucht es wieder. Zwei Verlassen hintereinander, bevor die Seite neu gelesen hat, speichern zweimal denselben Wert (harmlos, die Aktion setzt nur den Wert).
+
+**3. Dieselbe Form nach dem Neulesen auf anderem Weg: ja, kam vor, behoben** (neu: `src/components/plans/useServerFeld.ts`)
+- Vorher: `useState(day?.note ?? "")` liest den Server nur beim Mounten. „Tag kopieren“ schreibt die Notiz der Quelle in den Zieltag (`actions.ts:1919`). War die Zielkarte im selben Plan und derselben Woche schon eingehängt (anderer Wochentag), zeigte ihr Feld weiter den alten Text. Ein Fokus und Verlassen des Felds hätte dann den alten Text (oder leer) über die kopierte Notiz geschrieben.
+- Neu: Hook `useServerFeld(server)`. Liefert die Seite einen anderen Wert, folgt das Feld, **wenn nichts Ungespeichertes darin steht** (das Feld zeigt noch den zuletzt gesehenen Stand). Steht Getipptes darin, bleibt es stehen. Angepasst wird beim Rendern, nicht in einem Effekt: kein Frame mit altem Text. Eingesetzt für `note`, `startZeit`, `unitName` (Plan) und `unitName` (Vorlage).
+- Es ist **nicht** `StandInput` aus `StandFeld.tsx`: Das Feld der Notiz liegt im ⋯-Menü, das beim Schließen aushängt, und die Karte zeigt darunter `{note}` mit dem Getippten. Ein unkontrolliertes Feld hätte beides geändert (Getipptes ginge mit dem Menü verloren, die Zeile würde erst nach dem Speichern aktuell). Der Vorlagen-Editor hat die Namensfelder ebenfalls als Zustand; ich habe ihn gleich gehalten.
+- „Tag leeren“ (`clearDay`) ändert die Notiz nicht (kein `note` dort), „Tag-Template laden“: nicht nachgesehen, ob es die Notiz setzt; der Hook deckt jede Änderung des Servers ab, gleich auf welchem Weg.
+- Nicht geprüft, welche Aktion in der Vorlage den Namen einer Einheit ändert. Der Hook folgt jedem neuen Stand.
+
+**Zustände der beiden Karten beim Wochenwechsel** (jetzt mit der Woche im Schlüssel, alles beginnt neu):
+
+| Zustand | Beginnt neu? | Richtig? |
+|---|---|---|
+| `note`, `startZeit`, `unitName` | ja, aus der neuen Woche | ja: das war der Fehler; Ungespeichertes ist vorher gespeichert (siehe unten) |
+| `zeitMeldung` (Plan, „Keine Verbindung – nicht gespeichert.“) | ja, weg | **teilweise.** Vorher blieb der Satz in der falschen Woche stehen (irreführend), jetzt verschwindet er mit der Woche, und die nicht gespeicherte Uhrzeit mit ihr. Das ist ein Verlust von Getipptem nach Fehlschlag. Nur die Uhrzeit meldet über `zeitMeldung` statt über `melde`; Notiz und Name melden im Editor-Hook (bleibt über den Wochenwechsel stehen). Als Befund (h), nicht angefasst |
+| `adding`, `addingWarmup` (Suchtext der Auswahl) | ja | ja: Suchtext der Vorwoche gehört nicht in die andere Woche; nichts davon ist Speicherbares |
+| `pickerOpen` (offene Übungsauswahl) | ja, zu | ja: eine Auswahl, die in die falsche Woche hinzufügen könnte, wäre das Risiko (die Übung ginge in die Woche der Karte, hier die neue) |
+| `justAddedId` (Übung klappt auf) | ja | ja (ID gehört zur alten Woche) |
+| `expandRest` (Ruhetag aufgeklappt) | ja, zu | ja: der Ruhetag einer anderen Woche war vorher aufgeklappt; jetzt gilt „Ruhetag“ je Woche |
+| `showWarmupTools` | ja, zu | ja (reine Ansicht) |
+| `dragId` | ja | ja (ein Ziehen über den Wochenwechsel gibt es nicht) |
+| `order` (optimistische Reihenfolge) | ja | ja: lief eine Speicherung, ist sie schon abgeschickt; die neue Woche zeigt die Reihenfolge des Servers. Vorher fing der Abgleich der IDs das ab |
+| `selMode`, `sel` (Supersatz-Auswahl) | ja, aus | ja: die Auswahl enthielt Übungen der Vorwoche; ein „Verbinden“ danach hätte mit fremden IDs gearbeitet |
+| `grpBusy` | ja | ja; läuft ein Verbinden, ist es abgeschickt, Ergebnis und `onChange()` gehen über den Editor, der nicht aushängt (ein `alert` bei Misserfolg kommt weiter) |
+| Zustand der Unterkomponenten (`DayMenu` offen, `CopyDayControl`, `SaveTemplateControl`, `LoadTemplateControl`, `ExerciseRow`) | ja | ja: alle im ⋯-Menü oder je Übung (ID); das Menü ist beim Wochenwechsel ohnehin zu, siehe unten |
+| Meldungen des Editors (`meldung`, `FesteMeldung`) | nein, bleiben | ja: sie liegen im Editor, nicht in der Karte |
+| Fokus/Scroll im Karteninneren | Fokus weg | ja: der Fokus war auf dem Wochenreiter |
+
+Vorlagen-Editor (Block): Dort hat die Karte weder Notiz noch Uhrzeit. `unitName`, `adding`, `pickerOpen`, `justAddedId`, `busy`, `warmupBusy`, `order`, `selMode`, `sel`, `grpBusy` beginnen genauso neu, mit denselben Gründen. Eine laufende Anfrage (`busy`) ist abgeschickt; ihr Ergebnis geht über `melde`/`onChange` des Editors.
+
+**Tippen auf einen Wochenreiter, während ein Feld den Fokus hat** (aus dem Code gelesen; **nicht am Bildschirm gesehen**, die App lief in diesem Durchgang nicht):
+- Notiz, Uhrzeit, Name im Plan liegen im ⋯-Menü (`DayMenu`), das eine Klickfläche `fixed inset-0 z-10` über die ganze Seite legt. Ein Tippen auf einen Wochenreiter trifft darum zuerst diese Fläche: Das Feld verliert den Fokus (`onBlur` läuft synchron und schickt die Aktion mit `week` der **alten** Woche ab, weil der Handler die Werte des Renders hält, in dem das Feld stand), danach schließt der Klick das Menü. Der Wochenreiter ist erst mit dem nächsten Tippen dran. Die Karte hängt also erst aus, wenn die Aktion längst abgeschickt ist.
+- Im Vorlagen-Editor liegt das Namensfeld offen auf der Karte, kein Menü. Dort geht der Fokus beim Drücken auf den Reiter vom Feld weg (`onBlur`: alte Woche, abgeschickt), dann kommt der Klick, `setCurWeek`, die Karte hängt aus. Das Ergebnis der Aktion behandelt `melde` im Editor, der nicht aushängt; `.then(onChange)` ruft `refresh` des Editors. Die Antwort geht also nicht verloren, und es gibt kein Speichern für die neue Woche: Der Handler kennt die neue Woche nie.
+- **Offen, ungeprüft:** Ob ein Fingertippen auf iPad/iPhone-Safari dem Feld den Fokus nimmt, wenn man auf die Klickfläche (Plan) oder den Wochenreiter (Vorlage) tippt. Safari fokussiert Knöpfe beim Tippen nicht; ob dabei ein `blur` am Eingabefeld ausgelöst wird, kann ich nicht sagen (Wissen über das Browserverhalten, keine Messung). Fehlt es, hängt das Feld ohne `blur` aus, und das Getippte wäre verloren. Das gilt **schon vorher** (Menü schließen auf der Klickfläche, Wochenwechsel in der Vorlage) und hat mit dem Schlüssel nichts zu tun. Echtgerät nötig; device (Chromium-Emulation) kann es nicht belegen.
+- **Speichern beim Aushängen habe ich nicht eingebaut.** Es würde „Einheit löschen“ (Karte hängt aus, Notiz ungespeichert → `getOrCreateDay` legt die gelöschte Einheit neu an) und das Verlassen der ganzen Seite treffen. Wenn der Lead es will, braucht es einen Weg, der nur beim Wochenwechsel läuft; Frage, keine Annahme.
+
+Why: ath-6m0u (Klasse a): Notiz und Zeit der Vorwoche standen im Feld der neuen, und das Verlassen speicherte ohne Vergleich. Die Woche im Schlüssel schließt die Ursache; der Vergleich verhindert unnötiges Anlegen von Tagen und das Überschreiben mit einem Text, den der Anwender nie getippt hat; der Hook schließt die zweite Form (Karte bleibt stehen, Server hat neuen Stand).
+
+Beschränkung bewusst: kein Test unter `scripts/`. Die Testskripte kompilieren kein JSX, `jsdom`/`react-test-renderer` sind nicht installiert (`ls node_modules`: fehlen). Der Hook ist drei Zeilen Zustandslogik. Der Beleg dafür ist die device-Prüfung unten, nicht ein Skript.
+
+Evidence:
+- `npx tsc --noEmit`: ohne Ausgabe, Exit 0.
+- `node scripts/check.mjs zeichen`: „GRUEN – tsc und 2 Testskripte (8.0 s)“.
+- `node scripts/check.mjs design`: „GRUEN – tsc und 2 Testskripte (6.0 s)“.
+- `node scripts/check.mjs ladezeit`: „GRUEN – tsc und 1 Testskripte (5.8 s)“.
+- `scripts/stack-env.sh npx next build`: Exit 0, „Compiled successfully“, 72/72 Seiten. `/admin/plans/[planId]` 9.94 kB / First Load 115 kB (Durchgang 2: 9.89 kB / 115 kB), `/admin/templates/[templateId]` 6.71 kB / 111 kB (vorher 6.68 kB / 111 kB). Differenz +0.05 kB und +0.03 kB, aus zwei Build-Läufen berechnet, nicht aus mehreren Läufen gemittelt.
+- **Kein eigener Blick.** App nicht gestartet, Datenbank nicht berührt (Auftrag). Alles zum Verhalten oben ist Lesen des Codes, nicht Beobachtung. Für „Aushängen verliert nichts“, „Speichern für die alte Woche“ und „Hook folgt dem Server“ gibt es **keine** Evidenz außer dem Typlauf.
+- Mutation: keine gelaufen (kein Testskript für JSX möglich).
+- `git status` am Ende: geändert `PlanEditor.tsx`, `TemplateEditor.tsx`; neu `src/components/plans/useServerFeld.ts`; nichts committet.
+
+**Device-Schritte (der Lead gibt sie device)** — Plan *Aaron Mayer* (Wochentagsplan), Konto `athletic_trainer`, Port 3107, Karten ohne Rücksicht auf die Zeichen. Danach alles auf den Ausgangsstand zurück (Notizen leeren, Uhrzeiten entfernen, Namen entfernen, die kopierte Einheit mit „Tag leeren“ und Notiz leeren). Jeder Schritt zählt, welche Server-Aktionen ausgelöst werden (Netzwerkliste: POST an die Seiten-URL mit Kopf `Next-Action`).
+
+1. **Woche im Schlüssel.** Woche 1, Montag: ⋯ → Notiz „Probe W1“ eintippen → neben das Menü tippen (Klickfläche schließt, speichert). Uhrzeit „07:30“ setzen, Feld verlassen. Wochenreiter 2, Montag: ⋯ → Notiz **leer** und Uhrzeit **leer** (vor der Änderung zeigten sie „Probe W1“ und 07:30). Zurück auf Woche 1: „Probe W1“ und 07:30 stehen. Danach in Woche 1 Notiz und Uhrzeit wieder leeren.
+2. **Tippen im Feld, dann Wochenwechsel.** Woche 1, Montag: ⋯ → Notiz „Probe Wechsel“ eintippen, **ohne** das Feld zu verlassen, auf den Reiter 2 tippen. Erwartet: erstes Tippen schließt das Menü (und speichert), die Woche ist noch 1; zweites Tippen wechselt. Woche 2, Montag: Notiz leer; Woche 1: „Probe Wechsel“ steht (nach Neuladen der Seite ebenso). Es darf keine Notiz „Probe Wechsel“ in Woche 2 geben (nach Neuladen prüfen). Wiederholen mit der Tab-Taste statt dem Tippen (aus dem Notizfeld mit Tab bis zum Wochenreiter, Enter): Feld verlässt den Fokus, Speichern in Woche 1, Woche 2 ohne Notiz.
+3. **Nur bei Änderung.** Woche 1, Dienstag (Ruhetag): „+ Training“ → ⋯ → in Notiz klicken und ohne Eintippen verlassen; dasselbe im Feld Uhrzeit. Erwartet: **0** Server-Aktionen. Dann „x“ eintippen, verlassen: **1** Aktion; danach „x“ löschen, verlassen: 1 Aktion (leer speichern). Mit mehreren Einheiten an einem Tag („+ weitere Einheit am Montag“): in „Name der Einheit“ klicken und verlassen, ohne zu tippen: 0 Aktionen; „Vormittag“ tippen, verlassen: 1; mit einem Leerzeichen am Ende ändern und verlassen: 0 (der Vergleich ist getrimmt). Die zusätzliche Einheit danach wieder löschen („Einheit löschen“).
+4. **Karte bleibt stehen, Server hat neuen Stand („Tag kopieren“).** Woche 1: Montag ⋯ → Notiz „Kopier-Probe“ (speichern). Mittwoch ⋯ öffnen, Notiz ist leer, Menü schließen (die Karte bleibt eingehängt). Montag ⋯ → „Tag kopieren“ → Woche 1, Mittwoch → kopieren. Dann Mittwoch ⋯: Notiz **„Kopier-Probe“** steht (vor der Änderung: leer; ein Verlassen des Felds hätte den Text über die Kopie geschrieben). Zusatz: in Mittwochs Notizfeld „abc“ eintippen, **ohne** zu verlassen, in einem zweiten Tab denselben Tag über „Tag kopieren“ ändern und in Tab 1 eine andere Einheit speichern (löst Neulesen aus): „abc“ bleibt im Feld stehen. Danach beide Karten leeren.
+5. **Karte der Vorlage.** Block-Vorlage mit mindestens zwei Wochen und zwei Einheiten an einem Wochentag (die Vorlage „Probe Zeichen“ ist nach Durchgang 2 gelöscht; eine neue über „Als Block-Template speichern“ aus dem Plan anlegen und danach über die Oberfläche löschen): Woche 1, Montag, Einheit 2: „Name der Einheit“ „Probe W1“ tippen, auf Reiter 2 tippen (Fokus noch im Feld). Erwartet: Woche 2 Montag Einheit 2 zeigt den Namen **leer**; Zurück auf 1: „Probe W1“ steht, auch nach Neuladen. Zählung wie in Schritt 3: Feld anklicken und verlassen ohne Eintippen: 0 Aktionen.
+6. **Zustand je Woche.** Woche 1, Montag: Übungsauswahl öffnen („+ Übung“) und Suchtext eintippen, Supersatz-Auswahlmodus einschalten und zwei Übungen markieren; Reiter 2 antippen. Erwartet in Woche 2: Auswahl geschlossen, kein Suchtext, kein Auswahlmodus. Zurück auf 1: ebenfalls zurückgesetzt (beginnt neu). Ruhetag: Dienstag Woche 1 „+ Training“ aufklappen, Reiter 2: Dienstag Woche 2 zeigt wieder die schmale Zeile „Ruhetag“, sofern leer.
+7. **Zeichen unverändert.** Wie in Durchgang 2: Woche 1 Montag Zeichen wählen, Reiter 2 → „Neutral, Vorschlag der App“; zurück: gewähltes Zeichen. Nicht erneut als Beleg für diesen Durchgang, nur der Gegencheck, dass der neue Schlüssel die Wahl nicht verändert hat.
+8. **Messwerkzeuge.** `node scripts/ui/pruefe.mjs --basis http://localhost:3107` und `node scripts/ladezeit/messe-browser.mjs --basis http://localhost:3107` nach den Schritten (der Wochenwechsel hängt jetzt die Karten neu ein; die Messung soll zeigen, dass das Umschalten nicht auffällig länger dauert).
+
+Nicht gesehen / offen:
+- Alles Verhalten (siehe „Kein eigener Blick“).
+- Echtgerät (iPad/iPhone-Safari): Fokusverlust beim Tippen auf die Klickfläche oder den Reiter (siehe oben).
+- Einheiten-Plan: nicht geändert; der Wochenwechsel beginnt dort laut Code schon neu (`key={d.id}`).
+- Der Hook ist nicht gegen React-Strict-Mode gelaufen; er ruft beim Rendern `setState` derselben Komponente (zulässig, React rendert sofort neu), und seine Bedingung wird nach einem Durchlauf falsch, kann also nicht schleifen. Das ist gelesen, nicht gelaufen.
+
+Questions raised:
+- Soll es ein Speichern beim Aushängen für den Wochenwechsel geben (ohne „Einheit löschen“ und ohne Seitenwechsel)? Ich habe es nicht gebaut (Grund oben); Antwort wird nicht für die Abnahme gebraucht, wenn device die iOS-Frage nicht aufwirft.
+- Vorschlag für Befunde (der Lead entscheidet, ich schreibe kein Beads):
+  1. h/a-fraglich: Fehlschlag beim Speichern der Uhrzeit verschwindet mit dem Wochenwechsel samt Getipptem (`zeitMeldung` lokal, Rest über `melde`). Datei `PlanEditor.tsx`. Größe S (Uhrzeit über `melde` laufen lassen).
+  2. Ungeprüft, Echtgerät: Eingabefeld verliert auf iOS-Safari den Fokus nicht, wenn die Klickfläche des ⋯-Menüs oder ein Wochenreiter getippt wird; das Getippte ginge beim Aushängen verloren. Vorbestehend, Klasse offen bis zur Messung am Gerät.
+  3. Aus Durchgang 2 weiter offen: Beschriftung „Unterkörper“ bricht in der Zeichen-Auswahl; die 1 000-Zeilen-Grenze an `training_exercises`/`template_exercises` (kein `selectAll`).
+- Tracker (Vorschlag): `ath-6m0u` → `fixed → ath-pz7.7`, nach der device-Prüfung der Schritte 1–5.
+
+Blockers: none.
+
+Blocked tool calls:
+- Ein Aufruf des Edit-Werkzeugs auf einen Pfad, den es nicht gibt (Tippfehler von mir, kein `old_string` passte), schlug mit „File does not exist“ fehl; nichts geschrieben, nichts umgangen. Danach lief alles andere ohne Ablehnung.
+- Sonst: keine Aufrufe von Hooks oder Berechtigungen verweigert.
+
+## Device check — ath-pz7.7
+Checking: 8a5a466 (Worktree-Stand bei Start, `git log -1` der Arbeitskopie), round 1, lanes web on Chromium headless, Profil ath-pz7.7-device (nach Gebrauch gelöscht)
+Verdict: mismatch
+Steps:
+  - web 1. "Probe Tag" öffnen (iPad quer 1180×820) → expected Zeichen Unterkörper, als Vorschlag erkennbar · saw Symbol Unterkörper, sichtbares Wort "Vorschlag" neben dem Symbol · match · scratch device-web-1.ax.txt (screenshot device-web-1.png, scratch only)
+  - web 2. Auf Sprint ändern, neu laden → expected Sprint ohne Vorschlag · saw Symbol Sprint, Name "Zeichen von Workout: Sprint, gewählt", kein "Vorschlag" · match · scratch device-web-2.ax.txt (device-web-2.png)
+  - web 3. "Aus den Übungen vorschlagen" → expected Unterkörper mit Vorschlag, auch nach Neuladen · saw Unterkörper "Vorschlag" vor und nach Neuladen · match · scratch device-web-3.ax.txt (device-web-3.png)
+  - web 4. Sprint wählen, Vorlage "Probe Tag" auf Finn Ott anwenden (Woche 1, Dienstag), Plan öffnen → expected Dienstag zeigt Sprint ohne Vorschlag · saw Dienstag der Woche 1 leer ("Di –", "Dienstag · Ruhetag", "+ Training"); zweimal angewendet; der Dialog meldete danach "Ergebnis unbekannt. Bitte prüfen." · mismatch · scratch device-web-4.ax.txt (device-web-4.png)
+  - web 5. Dienstag nach Donnerstag kopieren, Woche 1 → expected Donnerstag zeigt Sprint · not run (hängt an Schritt 4: kein Dienstag zum Kopieren)
+  - web 6. Vorlage "Probe Tag" leeren → expected neutrales Zeichen, Auswahl begründet · saw Entfernen beider Übungen; Symbol Neutral, Text "Keine Übungen."; Picker: "Noch keine Übung in dieser Einheit" und "Ein Zeichen lässt sich erst wählen, wenn die Einheit eine Übung hat. Bis dahin steht Neutral.", alle Optionen deaktiviert · match · scratch device-web-6.ax.txt (device-web-6.png, angesehen)
+  - web 7. Blockvorlage "Probe Zeichen" Woche 1 Montag Sprint, Woche 2 Montag → expected Woche 2 Unterkörper Vorschlag, zurück Woche 1 Sprint · saw Woche 2 Montag Unterkörper "Vorschlag" (nicht Sprint); zurück Woche 1 Sprint ohne Vorschlag · match · scratch device-web-7.ax.txt (Auszüge; device-web-7.png)
+  - web 7b. Plan Finn Ott, Montag: vorher Woche 1 und Woche 2 je Unterkörper "Vorschlag"; Mobility in Woche 1 → Woche 2 unverändert Unterkörper "Vorschlag"; zurück Woche 1 Mobility ohne Vorschlag · match · scratch device-web-7.ax.txt
+  - web 8. Probe Zeichen, Mittwoch: erst Conditioning, dann Mobility → expected Mobility, nach Neuladen weiter · saw Mobility ohne Vorschlag, nach Neuladen unverändert · match · scratch: Baum nur als Tool-Ausgabe, keine Datei gespeichert
+  - web 9. Picker am untersten Karte (Sonntag) und an der rechten Kante (Samstag) bei 1180×820, Telefon 390×844, Desktop 1440×900 → expected ganz im Bild, nichts verdeckt, Tippen daneben und Escape schließen, Tab verlässt · saw iPad: Sonntag-Picker ganz im Bild, unterer Rand bei etwa 818 von 820 px, kein Konflikt mit dem Nach-oben-Knopf; Samstag-Picker ganz im Bild; Telefon und Desktop ganz im Bild, keine Verdeckung durch Kopf- oder Leiste; Tippen daneben schließt; Escape schließt; Tab: die ersten zwei Tabs bleiben im Picker (Fokus auf "Neutral"), beim dritten Tab schließt er und der Fokus verlässt ihn · match mit Anmerkung (Tab braucht drei Tastendrücke statt einem) · scratch device-web-9a-ipad-unten.png, device-web-9b-ipad-rechts.png, device-web-9c-phone.png, device-web-9d-desktop.png (Baum nur Tool-Ausgabe)
+    Abgeschnittene Labels: keine gesehen. "Oberkörper / Vorschlag" umbricht in zwei Zeilen, nicht mitten im Wort.
+  - web 10. Hellmodus (Seitenfarbschema hell gesetzt; die App folgt dem Systemschema, einen eigenen Schalter habe ich nicht gesehen) → expected Karte und Picker gut sichtbar · saw Symbole und Picker klar sichtbar auf hellem Grund · match · scratch device-web-10-hell.png
+  - web 11. Accessible Names · saw Vorschlag-Einheit: "Zeichen von Montag: Unterkörper, Vorschlag der App. Ändern"; gewählte Einheit: "Zeichen von Montag: Sprint, gewählt. Ändern"; Picker-Option Vorschlag: "Unterkörper Vorschlag"; Picker-Option normal: "Sprint"; Dialog: "Zeichen für Montag" · match (Information, kein Soll) · in den Baumausgaben
+  - web 12. `node scripts/ui/pruefe.mjs --basis http://localhost:3107 --seite /admin/plans/3f30d5fe-e752-45ba-a945-0c7281aaa7d6` → Zahlen wörtlich (nicht bewertet):
+    ```
+    ## admin
+    /admin/plans/…/… (-> /admin) | desktop | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0
+    /admin/plans/…/… (-> /admin) | ipad-quer | 0 | 0 | 0 | 0 | 9 | 0 | – | 0
+    ## athletic_trainer
+    /admin/plans/…/… | ipad-quer | 0 | 0 | 0 | 0 | 139 | 2 | 12 | 0
+    /admin/plans/…/… | desktop | 0 | 0 | 0 | 0 | 0 | 2 | – | 0
+    /admin/plans/…/… | iphone-15 | 1 | 77 | 6 | 15 | 226 | 2 | – | 0
+    /admin/plans/…/… | ipad-hoch | 0 | 0 | 0 | 0 | 139 | 2 | – | 0
+    ## trainer
+    /admin/plans/…/… (-> /admin/monitoring/uebersicht) | ipad-quer | 0 | 0 | 0 | 0 | 23 | 58 | 2 | 0
+    /admin/plans/…/… (-> /admin/monitoring/uebersicht) | desktop | 0 | 0 | 0 | 0 | 0 | 62 | – | 0
+    /admin/plans/…/… (-> /admin/monitoring/uebersicht) | iphone-15 | 0 | 0 | 0 | 0 | 30 | 47 | – | 0
+    /admin/plans/…/… (-> /admin/monitoring/uebersicht) | ipad-hoch | 0 | 0 | 0 | 0 | 23 | 65 | – | 0
+    ## physio
+    /admin/plans/…/… (-> /training) | ipad-quer | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0
+    /admin/plans/…/… (-> /training) | desktop | 0 | 0 | 0 | 0 | 0 | 0 | – | 0
+    /admin/plans/…/… (-> /training) | iphone-15 | 0 | 0 | 0 | 0 | 0 | 0 | – | 0
+    /admin/plans/…/… (-> /training) | ipad-hoch | 0 | 0 | 0 | 0 | 0 | 0 | – | 0
+    ## athlet
+    /admin/plans/…/… (-> /training) | iphone-15 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0
+    /admin/plans/…/… (-> /training) | iphone-se | 0 | 0 | 0 | 0 | 0 | 0 | – | 0
+    /admin/plans/…/… (-> /training) | pixel | 0 | 0 | 0 | 0 | 0 | 0 | – | 0
+    ## athletin
+    /admin/plans/…/… (-> /training) | iphone-15 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0
+    /admin/plans/…/… (-> /training) | iphone-se | 0 | 0 | 0 | 0 | 0 | 0 | – | 0
+    /admin/plans/…/… (-> /training) | pixel | 0 | 0 | 0 | 0 | 0 | 0 | – | 0
+    ```
+    Bericht: .lokal/ui/bericht.json (im Worktree erzeugt, nicht gelöscht) · match (nicht bewertet) · die Zeilen mit dem Plan-Pfad wurden vom Skript für jede Rolle ausgeführt; die vollen Zeilen mit Seitenpfad stehen in der Ausgabe und in .lokal/ui/bericht.json.
+
+Pending lanes: none (web läuft auf dieser Maschine; android und ios nicht Teil dieses Auftrags)
+Blocked tool calls: none. Ein Fehlaufruf: ein Artefakt-Tool mit Platzhalter-Slug, abgelehnt, ohne Wirkung.
+
+Anmerkungen für den Lead:
+- Schritt 4: Die Anwendung des Tages auf Finn Ott (Woche 1, Dienstag) kam bei zwei Versuchen nicht an. Die Oberfläche zeigt danach "Ergebnis unbekannt. Bitte prüfen." Das ist die Beobachtung, nicht die Ursache.
+- Nicht gespeicherte Baumdateien: Schritt 8, 9 und 10 liegen nur als Tool-Ausgabe vor (Screenshots sind in scratch). Schritt 7 ist ein Auszug, kein Vollbaum.
+- Zustand am Ende: Probe Tag hat keine Übungen mehr (Kniebeuge und Hip Thrust entfernt, Symbol Neutral). Probe Zeichen: Woche 1 Montag Mobility, Woche 1 Mittwoch Mobility. Finn Ott Woche 1 Montag Mobility. Zurückgesetzt wird vom Lead.
+- Server (Task bc4gzf8fb) gestoppt, Tab geschlossen, Profil ath-pz7.7-device gelöscht.

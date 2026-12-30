@@ -1,0 +1,55 @@
+Schritt 6, Vorlage "Probe Tag" nach Entfernen aller Übungen (Kniebeuge, Hip Thrust), Picker geöffnet, iPad quer 1180x820
+Seite: http://localhost:3107/admin/templates/d40fe789-bff1-4dc0-bc16-5d7630760bb4
+Ausgabe der Snapshot-Abfrage (interactive nicht genutzt; Selektor main, Tiefe 6) plus Vollbaum des Picker-Zustands.
+- main
+  - button "Zur Planung" [ref=e1032]
+  - generic
+    - paragraph
+      - StaticText "Sichtbarkeit"
+    - paragraph
+      - StaticText "Wer dieses Template sehen und anwenden darf."
+    - combobox [expanded=false, ref=e1036]: Privat (nur ich)
+  - generic
+    - LabelText
+      - StaticText "Template-Name"
+    - textbox [ref=e1037]: Probe Tag
+      - StaticText "Probe Tag"
+    - paragraph
+      - StaticText "Tag-Template"
+    - button "Auf Athleten anwenden" [ref=e1038]
+    - button "Duplizieren" [ref=e1039]
+    - button "Löschen" [ref=e1040]
+  - generic
+    - generic
+      - button "Zeichen von Workout: Neutral, Vorschlag der App. Ändern" [expanded=true, ref=e1049]
+      - generic [ref=e1115] clickable [onclick]
+      - dialog "Zeichen für Workout"
+        - paragraph
+          - StaticText "Neutral"
+        - paragraph
+          - StaticText "Noch keine Übung in dieser Einheit"
+        - paragraph
+          - StaticText "Ein Zeichen lässt sich erst wählen, wenn die Einheit eine Übung hat. Bis dahin steht Neutral."
+        - button "Unterkörper" [disabled, ref=e1116]
+          - StaticText "Unterkörper"
+        - button "Oberkörper" [disabled, ref=e1117]
+          - StaticText "Oberkörper"
+        - button "Ganzkörper" [disabled, ref=e1118]
+          - StaticText "Ganzkörper"
+        - button "Schnellkraft" [disabled, ref=e1119]
+          - StaticText "Schnellkraft"
+        - button "Sprint" [disabled, ref=e1120]
+          - StaticText "Sprint"
+        - button "Conditioning" [disabled, ref=e1121]
+          - StaticText "Conditioning"
+        - button "Mobility" [disabled, ref=e1122]
+          - StaticText "Mobility"
+        - button "Neutral" [disabled, ref=e1123]
+          - StaticText "Neutral"
+        - button "Aus den Übungen vorschlagen" [disabled, ref=e1124]
+    - heading "Workout" [level=3, ref=e1041]
+    - paragraph
+      - StaticText "Keine Übungen."
+    - button "+ Übung hinzufügen…" [ref=e1048]
+  - button "+ weitere Einheit" [ref=e1033]
+- alert

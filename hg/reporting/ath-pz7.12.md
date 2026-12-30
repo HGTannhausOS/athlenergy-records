@@ -13,7 +13,10 @@ Plan: hg/implementation_plan/ath-pz7.12.md — Gruppen-Seite nach dem abgenommen
 - backend: Durchgang 2: Server-Aktion, Lader, Warteschlange, Budget · dispatch ctx_422b3be639a8 · derselbe Worktree → fertig; check.mjs rot nur test-migrations (Fahrplanzeile 0175, docs)
 - frontend: Durchgang 3: die neue Seite Gruppen · dispatch ctx_75fa82941044 · derselbe Worktree → fertig (99241da), Build grün; U21-Gruppen zurückgesetzt, gleich der Sicherung (15 Gruppen, 246 Mitglieder)
 - critical: Diff, Runde 1, an 99241da · dispatch ctx_32ff80e295fc · worktree ath-pz7-12-diff-r1 → **concerns** (1× a, 5× h)
-- backend: Durchgang 3: Befunde 2, 3, 5 · dispatch ctx_6c4f135e9447 · worktree ath-pz7-12-gruppen → läuft
+- backend: Durchgang 3: Befunde 2, 3, 5 · dispatch ctx_6c4f135e9447 · worktree ath-pz7-12-gruppen → fertig (4cb18fa)
+- frontend: Durchgang 4: Befunde 1 (a), 2, 4, 5, 6 · dispatch ctx_3bfb9226dd38 · derselbe Worktree, Port 3112 → fertig (0038cb9), Build grün; U21 zurückgesetzt
+- frontend: Durchgang 5: Rest von Befund 1 („Zurück“, ⌘K) · dispatch ctx_88d0a7474c70 · derselbe Worktree → läuft
+- backend: Durchgang 4: `leereRest` mit Test (Frage von frontend 5) · dispatch ctx_25ec79157a51 · derselbe Worktree → läuft
 
 ### Cross-agent adjustments
 - Gate A am 30.12.2026 durch HG (Dialog); Antworten stehen im Plan. Die überarbeitete Fassung wurde nicht erneut geprüft.
@@ -761,3 +764,168 @@ Not checked:
 - Keine vollständige `check.mjs`-Runde (laut Brief).
 
 Blocked tool calls: none
+
+## Backend report — ath-pz7.12 (Durchgang 3: Befunde 2, 3 und 5 aus critical-diff-1)
+
+Did:
+- **Befund 3, ein Satz für „Ergebnis unbekannt“** — `src/lib/gruppen/schreiben.ts`, `gruppenAntwort`: Beide Rückfälle (Antwort ohne Form, also `undefined` nach einem Wurf im Browser; Antwort mit Form, aber ohne passende Art) geben jetzt `UNBEKANNT` zurück, mit demselben Satz wie der Serverweg (`UNBEKANNT_SATZ`: „Ergebnis unbekannt: Ob gespeichert wurde, ließ sich nicht feststellen. Bitte nach dem Neuladen prüfen.“). Der Import von `ERGEBNIS_UNBEKANNT` aus `lib/aktionsAntwort` ist weg, weil er keinen Leser mehr hat.
+- **Befund 5, der Satz bleibt stehen** — `src/lib/gruppen/warteschlange.ts`:
+  - `aendere` und `rueckgaengig` setzen `satz` nicht mehr auf `null`.
+  - `beantwortet` (gespeichert): `satz: ergebnis.message || z.satz`. Ein schlichtes „gespeichert“ ohne eigenen Satz schließt den vorigen also auch nicht mehr. Das war eine dritte Stelle mit derselben Wirkung, die der Befund nicht nennt: Ohne diese Änderung schlösse das stille „gespeichert“ des nächsten Tipps den Konfliktsatz eine Antwort später.
+  - Neues Feld `satzArt: "fehler" | "hinweis"` im Zustand. Konflikt, abgelehnt und unbekannt ergeben „fehler“, gespeichert mit Satz (einschließlich `STAND_ABWEICHEND`) ergibt „hinweis“, ein gespeichert ohne Satz lässt die Art stehen. Nötig, weil die Seite die Art bisher in `satzArt.current` aus dem **letzten** Ergebnis ableitet. Bleibt ein Konfliktsatz stehen und kommt danach ein stilles „gespeichert“, würde der Konflikt sonst als Hinweis gefärbt.
+  - Neu ist `schliesseSatz(z)`: `satz` wird `null`, sonst ändert sich nichts. Ohne Satz gibt es denselben Zustand zurück.
+- **Befund 2, gesät losen auf dem aktuellen Stand**:
+  - `src/lib/gruppen/regeln.ts`: `gesaeterZufall(samen): Zufall` (mulberry32). Im Repo gab es mulberry32 nur in Testskripten (`test-gruppen.mjs`, `test-gruppen-schreiben.mjs`, `test-analyse-nullkader.mjs`, erwähnt in `lib/analytics/noise.ts`), in `src/` keinen gesäten Generator; `ARCHITEKTUR.md` nennt keinen. Die Formel ist die der Testskripte. `test-gruppen.mjs` nimmt jetzt die lib-Funktion statt seiner eigenen Kopie, eine Kopie ist damit weg und keine dazugekommen.
+  - `src/lib/gruppen/warteschlange.ts`: `losWoche(z, { spieler, zufall })` ruft die vorhandene Regel `verteileWoche` (keine zweite Verteilregel) auf `z.anzeige` auf, dann `aendere` über die gelosten Tage. Danach stehen die gelosten Tage in einem neuen Zustandsfeld `neuVerteilt: number[] | null`. Gibt es keinen Tag mit mindestens zwei Gruppen, kommt derselbe Zustand (`===`) zurück. `neuVerteilt` wird `null` bei jeder nächsten Änderung (`aendere`), bei Rückgängig, beim Verfallen (Konflikt, abgelehnt, unbekannt, abweichender Stand) und beim Übernehmen eines fremden Stands durch Neuladen. Dann wäre „Neu verteilt: …“ falsch. Ein „gespeichert“ lässt es stehen.
+  - Warum die Tage im Zustand stehen: Im Updater gelost kann die Seite das Ergebnis nicht herausreichen, ein Ref im Updater wäre ein Nebeneffekt, und React ruft Updater oft erst beim nächsten Zeichnen. Aus `z.anzeige` des letzten Zeichnens gebildet, wiche der Satz im Grenzfall von Befund 2 ab, etwa bei einem neuen zweiten Gruppentag, der noch nicht gezeichnet ist.
+- **Tests:**
+  - `scripts/test-gruppen.mjs`: feste Folgen von `gesaeterZufall` für die Samen 0, 42 und 4294967295, mit Node aus der bisherigen Kopie gerechnet; zweiter Generator mit gleichem Samen gibt dieselbe Folge; NaN gilt als 0; 10 000 Werte in [0, 1).
+  - `scripts/test-gruppen-schreiben.mjs`:
+    - A, Befund 3: Satz wörtlich ausgeschrieben, nicht über die Konstante, für den Server ohne Antwort und für alle drei Rückfallprüfungen von `gruppenAntwort`;
+    - E, Befund 5: sieben Prüfungen „E Satz: …“;
+    - E, Befund 2: 14 Prüfungen „E Wochenlos: …“, dazu „E Startzustand“;
+    - eine geänderte Erwartung (siehe Why);
+    - 12 neue Gegenproben; zwei vorhandene Gegenproben auf den neuen Text umgestellt (`verfallen` hat einen Parameter mehr), ihre Zähne sind unverändert.
+
+Why:
+- Befund 3 (h): Dieselbe Lage soll denselben Satz bekommen, und der Satz des Servers ist der genauere. `UNBEKANNT` ist ein eingefrorenes Objekt. `beantwortet` und die Seite lesen es nur.
+- Befund 5 (h): Der Kopfkommentar der Seite verspricht „bleibt stehen, bis sie geschlossen wird“. Die Warteschlange ist die Stelle, die den Satz hält, also wird es dort wahr. Dass Schließen eine Funktion braucht, folgt aus der Änderung selbst: Bleibt `z.satz` nach dem Schließen nur in der Seite verborgen (`meldungOffen = false`), ändert ein zweiter Konflikt mit demselben Wortlaut `z.satz` nicht. Der Effekt `[z.satz]` feuert dann nicht, und der zweite Konflikt bliebe **stumm**. Mit `schliesseSatz` steht nach dem Schließen `null` im Zustand, und jeder neue Satz ist eine Änderung (Prüfung „E Satz: derselbe Wortlaut nach dem Schließen steht wieder da“).
+- Geänderte Erwartung „E zwei Tabs: B mit uebernommenem Stand speichert“: Bisher erwartete sie nach Konflikt, Tipp und Speichern `satz: null`, also genau das Verhalten, das Befund 5 als Fehler meldet. Sie ist auf `KONFLIKT_SATZ` umgestellt (das Kriterium widersprach der verlangten Änderung, gestrichen und hier vermerkt). Mit der alten Fassung von `aendere` wird sie rot (Gegenprobe „Befund 5: Tipp schliesst den Satz“).
+- Befund 2 (h): Losen gehört auf den Stand, auf den auch geschrieben wird (`cur`). Gesät, weil ein Updater rein sein muss. Den Samen zieht die Seite außerhalb, jeder Aufruf des Updaters baut einen frischen Generator, also gibt der doppelte Aufruf im StrictMode dieselbe Woche.
+
+Evidence:
+- `npx tsc --noEmit`: keine Ausgabe, Exitcode 0.
+- `node scripts/check.mjs gruppen`: `GRUEN – tsc und 2 Testskripte (22.3 s)`.
+- `node scripts/test-gruppen-schreiben.mjs` (mit `ZEIGE=1`): `OK – 273 Pruefungen gruen (34 Gegenproben rot wie erwartet)`. Der erste Lauf war rot an genau einer Stelle, in meiner eigenen Gegenprobe: „Befund 3: Rueckfall ohne Form“ sollte auch „A Antwort STILL ohne Art“ rot machen. `{ ok: true, message: "" }` hat aber die Form und läuft in den **zweiten** Rückfall. Die Erwartung war falsch, nicht der Code. Die Prüfung steht jetzt bei der Gegenprobe des zweiten Rückfalls und wird dort rot.
+- `node scripts/test-gruppen.mjs`: `83736/83736 gruen`.
+- Kontrollen, je Änderung die Prüfung, die ohne sie rot wird (gelesen in der `ZEIGE=1`-Ausgabe, nicht nur am Exitcode):
+
+  | Änderung | Gegenprobe (Ersetzung im echten Quelltext) | rot an |
+  |---|---|---|
+  | B3: erster Rückfall = `UNBEKANNT` | „Befund 3: Rueckfall ohne Form mit dem alten Satz“ | „A Antwort der Aktion undefined → unbekannt“ |
+  | B3: zweiter Rückfall = `UNBEKANNT` | „Befund 3: Rueckfall falsche Art mit dem alten Satz“ | „A Antwort STILL ohne Art → unbekannt“, „A Antwort ok, aber Art konflikt → unbekannt“ |
+  | B5: `aendere` ohne `satz: null` | „Befund 5: Tipp schliesst den Satz“ | „E Satz: bleibt nach dem naechsten Tipp“, „E zwei Tabs: B mit uebernommenem Stand speichert“ (und zwei weitere) |
+  | B5: `rueckgaengig` ohne `satz: null` | „Befund 5: Rueckgaengig schliesst den Satz“ | „E Satz: bleibt nach Rueckgaengig“ |
+  | B5: stilles gespeichert schließt nicht | „Befund 5: gespeichert ohne Satz schliesst den Satz“ | „E Satz: bleibt nach gespeichert ohne Satz“ |
+  | B5: `satzArt` bleibt beim stillen gespeichert | „Befund 5: Art des Satzes vom letzten Ergebnis statt vom Satz“ | „E Satz: bleibt nach gespeichert ohne Satz“ |
+  | B5: `schliesseSatz` | „Befund 5: schliesseSatz schliesst nicht“ | „E Satz: schliesseSatz raeumt nur den Satz“ |
+  | B2: `losWoche` auf `z.anzeige` | „Befund 2: Wochenlos auf dem gespeicherten statt dem aktuellen Stand“ (Form des Befunds: Los auf einem älteren Stand) | „E Wochenlos: lost auf dem aktuellen Stand, die neue Gruppe bleibt“, „… gelost Montag und der neue Dienstag“ |
+  | B2: gesät | „Befund 2: Zufall nicht gesaet“ (`Math.random` im Generator) | „E Wochenlos: zweimal mit demselben Samen auf demselben Stand = dasselbe (StrictMode)“ |
+  | B2: `neuVerteilt` geräumt | „… naechste Aenderung laesst neuVerteilt stehen“, „… Verfallen laesst neuVerteilt stehen“ | „E Wochenlos: naechste Aenderung raeumt neuVerteilt“, „… Verfallen raeumt neuVerteilt“ |
+  | Formel von `gesaeterZufall` | Mutation von Hand: `0x6d2b79f5` → `0x6d2b79f4` in `regeln.ts`, gelaufen, mit Edit zurückgesetzt | `test-gruppen.mjs`: `83763/83766 gruen, 3 ROT`, genau „gesaeterZufall(0/42/4294967295): feste Folge“; heil danach `83736/83736 gruen`. Die Gesamtzahl unterscheidet sich, weil die 3 000 Läufe ihre Kader mit dem Generator ziehen |
+
+- Leser mechanisch gesucht (`grep -rn "gruppenAntwort|verteileWoche|losWoche|schliesseSatz|gesaeterZufall|satzArt|neuVerteilt|\.satz\b|meldungOffen" src`):
+  - Die einzige Seite, die die Warteschlange und `gruppenAntwort` liest, ist `src/components/groups/GruppenSeite.tsx` (Z. 115/116/130/131/157/261–264/296/459/461).
+  - Sonst kommt `gruppenAntwort` nur in einem Kommentar in `app/admin/groups/actions.ts` vor. Alle anderen Treffer auf `.satz` gehören zu fremden Typen.
+  - `GruppenZustand` wird außer in `startZustand` nirgends als Literal gebaut; die Seite spreizt nur (`{ ...cur, unterwegs: true }`). Die neuen Pflichtfelder brechen also nichts, und tsc ist grün.
+- `git status --short --untracked-files=all`: nur die fünf eigenen Dateien geändert (`scripts/test-gruppen{,-schreiben}.mjs`, `src/lib/gruppen/{regeln,schreiben,warteschlange}.ts`), nichts Neues im Repo.
+
+**Für frontend** (`src/components/groups/GruppenSeite.tsx`). Bis dieser Durchgang da ist, bleiben die alten Zeilen in Betrieb; die Lücken stehen unter Punkt 4.
+
+1. Wochenlos, im Updater:
+   ```ts
+   import { gesaeterZufall } from "@/lib/gruppen/regeln";
+   import { losWoche, schliesseSatz } from "@/lib/gruppen/warteschlange";
+
+   const zufallWoche = () => {
+     vorTipp();
+     const samen = Math.random() * 2 ** 32;              // AUSSERHALB des Updaters
+     setZ((cur) => losWoche(cur, { spieler: verteilSpieler, zufall: gesaeterZufall(samen) }));
+     zeigeWuerfel();
+   };
+   ```
+   - Der Satz kommt aus dem Zustand, nicht aus `wocheSatz`: `z.neuVerteilt` (aufsteigend, `null` = kein Satz), Wortlaut wie bisher: `Neu verteilt: ${namen.length > 1 ? `${namen.slice(0, -1).join(", ")} und ${namen.at(-1)}` : namen[0]}` mit `namen = z.neuVerteilt.map((wd) => TAGE[wd - 1])`.
+   - `z.neuVerteilt` geht von selbst weg bei der nächsten Änderung, bei Rückgängig und beim Verfallen. Für die anderen Fälle von `vorTipp` (Tagwechsel, `aendereGruppe`) bleibt es, falls er dort weg soll: `setZ((cur) => (cur.neuVerteilt ? { ...cur, neuVerteilt: null } : cur))`. `aendereGruppe` läuft ohnehin über `aendere` und räumt es dabei.
+   - Gibt es keinen Tag mit zwei Gruppen, gibt `losWoche` denselben Zustand zurück, ohne Schreiben und ohne Satz. Die Sperre des Knopfs (`tageMitMehreren.length === 0`) bleibt, wie sie ist.
+   - `zufallTag` hat dieselbe Form (`Math.random` im Updater). Empfehlung: ebenso `const samen = Math.random() * 2 ** 32;` außerhalb, im Updater `zufall: gesaeterZufall(samen)`. Ein falsches Ergebnis entsteht dort heute nicht, weil auf `cur` gelost wird; es geht nur um die Reinheit des Updaters.
+2. Satz der Warteschlange, ohne eigenen Merker in der Seite:
+   - `meldungOffen`, `setMeldungOffen`, den Effekt `[z.satz]` und den Ref `satzArt` streichen.
+   - Zeigen, wenn `z.satz` gesetzt ist: `meldung={{ ok: z.satzArt === "hinweis", hinweis: z.satzArt === "hinweis", message: z.satz }}`, Abstand unten `z.satz ? "pb-28" : ""`.
+   - „×“ ruft `setZ(schliesseSatz)`.
+   - Die Zeile `satzArt.current = antwort.ok ? "hinweis" : "fehler";` im Schreib-Effekt fällt weg.
+3. `gruppenAntwort` ruft die Seite unverändert auf. Netz weg zeigt jetzt den Satz des Servers.
+4. **Übergang, bis frontend das umgesetzt hat** (aus dem Diff dieses Durchgangs gefolgert, nicht am Gerät gesehen):
+   - Ein Tipp schließt den Satz nicht mehr, wie gewollt.
+   - Schließt der Trainer einen Satz mit „×“ und kommt danach ein Satz mit **demselben** Wortlaut (zweiter Konflikt), bleibt die Meldung zu, weil sich `z.satz` nicht ändert.
+   - Nach einem stillen „gespeichert“ färbt der Ref `satzArt` einen stehenden Konfliktsatz als Hinweis.
+   - Beides heilt Punkt 2; bis dahin gehört dieser Stand nicht in einen Merge ohne den frontend-Durchgang.
+
+**`ARCHITEKTUR.md`, nur was von Durchgang 2 abweicht** (für docs):
+- Zeile „Wie werden die Spieler eines Tages … verteilt …“ (`lib/gruppen/regeln`): nach `verteileWoche (…)` ergänzen: `, gesaeterZufall (mulberry32; die Seite zieht den Samen außerhalb des Updaters, damit der doppelte Aufruf im StrictMode dasselbe lost)`. Bei „Prüfung“ ergänzen: `feste Folgen von gesaeterZufall`.
+- Zeile „Wie schreibt die Seite Gruppen ganze Tage …“ (`lib/gruppen/schreiben`): `gruppenAntwort (fehlende Antwort = unbekannt, wie lib/aktionsAntwort)` ersetzen durch `gruppenAntwort (fehlende oder unverständliche Antwort = UNBEKANNT, derselbe Satz wie der Server)`.
+- Zeile „In welcher Reihenfolge schickt die Seite Gruppen ihre Änderungen …“ (`lib/gruppen/warteschlange`): vor „Prüfung“ ergänzen: `; der Satz (satz, satzArt) bleibt, bis schliesseSatz oder ein neuer Satz kommt, kein Tipp, kein Rückgängig und kein stilles „gespeichert“ räumt ihn; losWoche lost über verteileWoche auf dem aktuellen Zustand, die gelosten Tage stehen in neuVerteilt, bis die nächste Änderung, Rückgängig oder ein Verfallen kommt`.
+
+Questions raised: none. Ob `neuVerteilt` beim Tagwechsel stehen bleibt, entscheidet frontend (Punkt 1). Der Befund nennt es nicht.
+
+Nebenbei gesehen, nicht gemacht (Befund für den Lead, Vorschlag class h): `GruppenSeite.tsx:184` `tageMitMehreren` beantwortet „welche Tage werden gelost“ ein zweites Mal neben `verteileWoche` (`tag.length < 2`). Heute gleich, aber eine zweite Antwort. Files: `src/components/groups/GruppenSeite.tsx`, `src/lib/gruppen/regeln.ts`. Size: S. Eine Funktion `tageZumLosen(gruppen)` in `regeln.ts`, von beiden gerufen, wäre die Form.
+
+Blockers: none
+
+Blocked tool calls: none
+
+## Frontend report — ath-pz7.12 (Durchgang 4: Befunde 1, 2, 4, 5, 6 aus critical-diff-1)
+
+Did:
+Geändert sind nur `src/components/groups/GruppenSeite.tsx` und `src/components/groups/GruppeBearbeiten.tsx`. Nichts committet.
+
+1. **Befund 1 (Klasse a): In-App-Navigation mit ausstehenden Schreiben** (`GruppenSeite.tsx`)
+   - Ein Klick-Lauscher in der Capture-Phase am `document`. Er läuft vor jedem `onClick` der Links, auch vor dem von Next, und hält den Tipp mit `preventDefault` und `stopImmediatePropagation` an, solange `z.ausstehend` nicht leer ist.
+   - Die Zeile unten sagt dann „Speichert noch. Danach geht es weiter.“ (statt „Speichert …“).
+   - Sobald nichts mehr aussteht, tippt die Seite **dasselbe Element** noch einmal an (`el.click()` mit einem Durchlass-Merker). Das ist dieselbe Wirkung wie ohne Warten: Next-Link, `replace`, Scroll und `onClick` der Seitenleiste bleiben erhalten. Ist das Element inzwischen weg, geht es mit `router.push` zum selben Ziel, bei fremdem Ursprung mit `location.assign`.
+   - Scheitert ein Schreiben (Konflikt, abgelehnt, unbekannt, fremder Stand), steht danach `z.neuLesen`. Dann wird der Halt verworfen: Die Seite bleibt, und der Satz der Warteschlange steht da.
+   - Ein zweiter Tipp tauscht das Ziel (`setHalt` überschreibt).
+   - Es geht ungehindert durch: Tipp mit Strg, Umschalt, Alt oder Befehl; Mitteltaste und alles außer linker Taste; `target` ungleich `_self`; `download`; `mailto:` und `tel:`; ein Link auf dieselbe Adresse (nur ein anderer Anker).
+   - Der Lauscher wird mit der Komponente entfernt. Ein Link außerhalb verhält sich wie vorher, sobald nichts aussteht oder die Komponente weg ist.
+   - Der Kopfkommentar sagt jetzt, was gilt und was nicht (siehe „Zurück“ unten).
+   - `beforeunload` bleibt für Neuladen und Tab schließen.
+2. **Befund 2:** `zufallWoche` ruft `losWoche(cur, { spieler, zufall: gesaeterZufall(samen) })` im Updater. `zufallTag` nimmt ebenfalls einen Samen, der außerhalb gezogen wird. Der Satz „Neu verteilt: …“ kommt aus `z.neuVerteilt`; `wocheSatz` als eigener Zustand ist weg. `vorTipp` räumt `neuVerteilt` weg (Tagwechsel, Gruppenwahl). `verteileWoche` wird in der Seite nicht mehr gerufen.
+3. **Befund 5:** `meldungOffen`, der Ref `satzArt`, der Effekt auf `z.satz` und die Zeile im Schreib-Effekt sind gestrichen. Die Meldung kommt aus `z.satz` und `z.satzArt`, „×“ ruft `setZ(schliesseSatz)`, der Abstand unten hängt an `z.satz`.
+4. **Befund 4:** `Feld` merkt sich `gespeichert` beim Fokus (`beimFokus`). Hat es sich bis zum Verlassen geändert, wird nichts übernommen. Der gespeicherte Wert kommt ins Feld, dazu der Satz „Der Name / Die Uhrzeit / Die Dauer wurde inzwischen woanders geändert. Hier steht jetzt der gespeicherte Wert; deine Eingabe wurde nicht übernommen.“ (über `melde`, also dieselbe Stelle wie die anderen Eingabesätze). Steht im Feld schon der neue gespeicherte Wert, gibt es weder Schreiben noch Satz.
+5. **Befund 6:** Bei leerer Dauer steht unter dem Dauerfeld sichtbar „Live rechnet mit 45 Minuten.“. Die Zahl kommt aus `DEFAULT_DURATION_MIN`; der Hinweis hängt am gespeicherten Wert (`dauer == null`). Die Kopfzeile des Editors ist dafür `items-start` statt `items-center`.
+6. Der Satz für Gruppen ohne Wochentag bleibt, wie in Durchgang 3 vorgeschlagen.
+7. `tageMitMehreren` bleibt (steht als Befund beim Lead).
+
+Why:
+- Befund 1: `beforeunload` kennt nur das Verlassen des Dokuments. Ein Link von Next tauscht die Seite, und die Warteschlange ginge mit der Komponente verloren. Der Lauscher am Dokument ist die einzige Stelle, die vor jedem Link-Handler liegt (Seitenleiste, Reiter, Mannschaft in der Leiste, Links in der Seite). Das Wiederholen des Klicks auf dasselbe Element hält das Verhalten gleich, ohne dass die Seite die Ziele der Leiste kennen muss.
+- Befund 4: Der Feldtext antwortet auf einen Stand, den es nicht mehr gibt. Würde er geschrieben, wäre die fremde Änderung weg, und 0175 meldete keinen zweiten Konflikt, weil der bekannte Stand schon der übernommene ist.
+- Die Wortwahl „woanders geändert“ folgt dem Fix-Vorschlag des Befunds. Im Probelauf kam die Änderung von einem eigenen, gescheiterten Schreiben (siehe Evidence); der Satz ist dann etwas zu weit gefasst, aber nicht falsch („inzwischen geändert“ allein wäre genauer. Entscheidung Lead).
+
+Evidence:
+- `npx tsc --noEmit`: keine Ausgabe, Exit 0.
+- `node scripts/check.mjs gruppen`: `GRUEN – tsc und 2 Testskripte (40.0 s)`.
+- `node scripts/check.mjs design`: `GRUEN – tsc und 2 Testskripte (11.0 s)`.
+- `node scripts/check.mjs ladezeit`: `GRUEN – tsc und 1 Testskripte (9.3 s)`.
+- `scripts/stack-env.sh npx next build`: Exit 0, `✓ Compiled successfully`, 72 Seiten. `/admin/groups`: **8.55 kB, First Load 110 kB** (Durchgang 3: 7.82 kB / 110 kB; +0.73 kB Seite, First Load gleich).
+- **Mutationen/Gegenproben für die Bauteile: keine.** Die Skripte kompilieren kein JSX; eine Seite ohne den Lauscher bliebe in allen Skripten grün. Belegt ist die Verdrahtung nur durch den Durchlauf unten. Das Verhalten ist nicht als Test festgehalten.
+- **Mein Durchlauf am Gerät** (Port 3112, Konto `lokal.at`, nur Mannschaft U21, eigener Browser, Desktop-Fenster; das Netz wurde **in der Seite** verlangsamt, indem `window.fetch` für Server-Aktionen um 1.5 bis 6 s verzögert bzw. mit `TypeError` abgewiesen wurde, kein echtes Throttling des Browsers):
+  - **Vier Tipper, dann Seitenleiste (2.5 s je Schreiben):** „+ Gruppe“, vier Spieler, dann „Monitoring“. Die Seite blieb auf `/admin/groups`, die Zeile sagte „Speichert noch. Danach geht es weiter.“, nach dem letzten Schreiben wechselte sie von selbst zu `/admin/monitoring/uebersicht`. Neu geladen: Gruppe 2 hat 4 Spieler, Mannschaft 10 (vorher 14): **alle vier gespeichert**. Zahl der Schreib-Aufrufe in der Seite: 6 für fünf Schreiben; den sechsten habe ich nicht aufgeklärt (vermutlich ein Aufruf der Monitoring-Seite; in einem späteren Lauf gab es 2 Aufrufe für 2 Tipper).
+  - **Zweiter Tipp tauscht das Ziel:** zwei Spieler, „Monitoring“, dann „Analyse“: Ziel `/admin/analyse`, 2 Schreib-Aufrufe für 2 Tipper, beide gespeichert.
+  - **Scheiterndes Schreiben:** Netz-Ausfall in der Probe (`TypeError`), ein Tipper, dann „Monitoring“. Die Seite blieb auf `/admin/groups`, Satz „Ergebnis unbekannt: Ob gespeichert wurde, ließ sich nicht feststellen. Bitte nach dem Neuladen prüfen.“ (der eine Satz für beide Wege, Befund 3 von backend), die Anzeige sprang auf den gespeicherten Stand zurück (Samuel Kraus wieder in „Mannschaft“). Der Link wurde nicht nachgeholt.
+  - **Durchgelassen** (synthetische Klicks auf eingefügte Links, während ein Schreiben ausstand; ein Zuhörer am `window` zeigte, welche Klicks ankamen): Strg-Klick, Meta-Klick, `target=_blank`, `download`, gleiche Seite mit Anker und `mailto:` kamen sofort an. Nur der normale Link nicht; er kam erst **nach** dem Schreiben an (ein Aufruf, also einmal nachgeholt).
+  - **„Zurück“ des Browsers lässt sich nicht halten.** Ablauf: im selben Dokument von der Gruppenseite weg und wieder hin gewechselt (Planung, Gruppen), zwei Spieler angetippt (3 s je Schreiben), dann `history.back()`. Ergebnis: Die Seite ging **sofort** zur vorigen Seite. Es lief genau **1 Schreib-Aufruf** (der schon unterwegs war); das zweite Schreiben wurde nie gesendet. Neu geladen: der erste Tipper (Samuel Kraus) war gespeichert, der zweite (Theo Lang) nicht, **ohne Satz**. Das ist derselbe Verlust wie im Befund, nur über „Zurück“ (und „Vor“). Im Lauf davor war „Zurück“ zu einem **anderen Dokument** (nach einem harten Laden) ein Dokumentwechsel; ob `beforeunload` dort gefragt hätte, ließ sich mit dem Werkzeug nicht erkennen (das Werkzeug beantwortet Dialoge nicht), und ich sage dazu nichts.
+  - **Feld mit Fokus (Befund 4):** Name der Gruppe auf „Anna“, Tab (Schreiben unterwegs, 5 s, scheitert). Feld wieder angeklickt, „Bob“ getippt. Nach dem Scheitern stand die Anzeige auf „Mannschaft“, das Feld zeigte weiter „Bob“. Tab: das Feld zeigt „Mannschaft“, **kein neues Schreiben** (Aufrufzähler unverändert), Satz „Der Name wurde inzwischen woanders geändert. Hier steht jetzt der gespeicherte Wert; deine Eingabe wurde nicht übernommen.“ Der Wechsel kam hier von einem eigenen gescheiterten Schreiben, nicht von einem zweiten Tab. **Nicht gesehen:** der Weg mit zwei Tabs und echtem Konflikt, und Uhrzeit sowie Dauer in diesem Fall (derselbe Code in `Feld`, aber nicht einzeln am Gerät).
+  - **Hinweis zur Dauer (Befund 6):** Dauer geleert (Backspace, Tab): Feld „offen“, unter dem Feld „Live rechnet mit 45 Minuten.“; mit Dauer 60 war der Hinweis weg. Aussehen im Screenshot gesehen (Desktop, eine Zeile unter dem Dauerfeld, Ausrichtung oben bündig).
+  - **Woche zufällig (Befund 2):** Satz „Alle verteilt · Neu verteilt: Mittwoch“ kam aus dem Zustand; beide Gruppen am Mittwoch 7/7, der Verletzte (Linus Winter) blieb, wo er war. Die Gegenprobe zu StrictMode und zu einem noch nicht gezeichneten Schritt (Befund 2 im engen Sinn) habe ich am Gerät nicht erzeugt; das deckt `test-gruppen-schreiben.mjs` bei backend ab.
+  - Beim Tastendrücken ging ein Versuch mit `Control+a`, Backspace nicht durch (Dauer blieb 90); mit Klick, zwei Backspace und Tab ging es. Ich führe es auf das Werkzeug zurück (Tastenkürzel am Mac), nicht auf die Seite. Nicht weiter untersucht.
+- Gesehen und **nicht geändert:** Im Dauer-Block überdecken die Pfeile des Zahlenfeldes bei Hover das „min“ (Screenshot, Desktop). Das war schon in Durchgang 3 so (Feld `w-16`, „min“ mit `-ml-1`); gehört nicht zu den Befunden, Vorschlag unten.
+- Der Server auf Port 3112 ist gestoppt (`lsof` auf 3112: keine Ausgabe), Tab geschlossen, mein Browserprofil gelöscht.
+
+Questions raised:
+- „Zurück“ des Browsers (und „Vor“, ⌘K, Abmelden): nicht gehalten. Soll das so bleiben oder ein eigener Befund werden? Das Wiederholen eines Tipps in der History (`pushState` mit Wächter) wäre möglich, ist aber ein Eingriff in die Navigation von Next und gehört nicht in diese Seite allein. Ich habe nichts versprochen und nichts gebaut. → offen, Entscheidung Lead.
+- Die Wortwahl „woanders geändert“ bei Befund 4 (siehe Why) → offen.
+
+Blockers: none
+
+Blocked tool calls: none. Hinweise ohne Sperre:
+- Ein `orca click` mit Selektor `button:has-text(…)` endete mit Exit 1 ohne Meldung; ich habe denselben Klick per `orca eval` gemacht.
+- Mehrere Befehle in diesem Durchgang waren Python-Aufrufe mit Heredoc für die Dateiänderung (`python3 - <<'EOF'`); keiner wurde abgewiesen.
+
+Leftovers / was niemand gesehen hat:
+- **Gesehen von niemandem:** echtes iPad und iPad quer, Android, Safari (die Seitenleiste auf Touch: `SideRail` hat eigene `onClick`-Logik für Touch, `isTouch()`; mein Lauscher hält den Tipp davor an. Am Gerät mit Touch **nicht** geprüft: ein Tipp auf einen Eintrag der Leiste, der nur aufklappt, ohne zu navigieren, würde auch gehalten, wenn der Eintrag ein `a[href]` ist und etwas aussteht. Er klappt dann erst nach dem Speichern auf). Ebenso ungeprüft: Link in der Seite selbst (kein solcher in der Seite außer „Neu laden“ in den Fehlerzuständen).
+- **Wege, die der Lauscher nicht fängt:** Browser-„Zurück“/„Vor“ (Verlust belegt, s. o.), ⌘K (`router.push` in `CommandPalette`), Abmelden (Formular), Mannschaftsauswahl in der Kopfzeile der Seite (ist gesperrt, solange etwas aussteht). Nicht in meinen Pfaden: Bauteile außerhalb von `src/components/groups/**`.
+- **Daten, die ich in U21 geändert habe** (nur U21, `2c4fe0ba-0c39-42bd-aeda-8cbdc3146182`; Lead stellt aus dem Backup wieder her): Mittwoch hat zwei Gruppen („Mannschaft“ mit Dauer leer, „Gruppe 2“ 20:30 bis 21:30), nach „Woche zufällig“ 7/7 verteilt; mehrere Spieler wurden hin und her geschoben (Zwischenstände wie „4 ohne Gruppe“). Dienstag und Donnerstag unberührt.
+- **Im Worktree:** nur die zwei Dateien oben (`git status --short`: `M` auf beiden, sonst nichts); `.next/` vom Build ist nicht in git. Im Scratch habe ich nichts abgelegt außer diesem Bericht; der Screenshot lag im Orca-Temp und ist nicht abgelegt.
+- **Für den Lead:**
+  - Ein Befund (Klasse h, Größe S, Vorschlag): „Zurück“ des Browsers verwirft ausstehende Schreiben still (belegt, s. o.). Dateien: `src/components/groups/GruppenSeite.tsx`.
+  - Ein Befund (Klasse h, Größe S, Vorschlag): „min“ im Dauer-Block überdeckt bei Hover die Pfeile des Zahlenfeldes. Datei: `src/components/groups/GruppeBearbeiten.tsx`.
+  - `ARCHITEKTUR.md` (docs): keine neue Zeile in `lib/` von mir; die Seite braucht keinen Eintrag.

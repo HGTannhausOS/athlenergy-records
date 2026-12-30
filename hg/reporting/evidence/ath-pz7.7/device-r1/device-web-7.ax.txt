@@ -1,0 +1,25 @@
+Schritt 7, Blockvorlage "Probe Zeichen" (Woche 1 Montag: Sprint, dann Woche 2 Montag, zurück Woche 1) und Plan Finn Ott (Woche 1 Montag: Mobility, Woche 2 unverändert), iPad quer 1180x820
+Auszüge aus den Tool-Ausgaben (dort als truncated markiert). Vollständig für die Zeilen der Montage.
+
+Blockvorlage http://localhost:3107/admin/templates/fb65afb9-55e3-43df-8851-0904628f6951
+  Woche 1 (Ausgangslage, dann Auswahl Sprint):
+    - button "Zeichen von Montag: Unterkörper, Vorschlag der App. Ändern" [ref=e1180]
+        - StaticText "Vorschlag"
+    - Auswahl: button "Sprint" [ref=e1196]
+    - Ergebnis: button "Zeichen von Montag: Sprint, gewählt. Ändern" [ref=e1180]
+  Woche 2 (nach Tab-Klick):
+    - button "Zeichen von Montag: Unterkörper, Vorschlag der App. Ändern" [expanded=false, ref=e1211]
+        - StaticText "Vorschlag"
+  Zurück Woche 1:
+    - button "Zeichen von Montag: Sprint, gewählt. Ändern" [expanded=false, ref=e1229]
+    - Woche 1 kopieren → (combobox "Woche 2")
+
+Plan Finn Ott http://localhost:3107/admin/plans/3f30d5fe-e752-45ba-a945-0c7281aaa7d6
+  Vorher Woche 1, Montag: button "Zeichen von Montag: Unterkörper, Vorschlag der App. Ändern" [ref=e1626]  StaticText "Vorschlag"
+  Vorher Woche 2, Montag: button "Zeichen von Montag: Unterkörper, Vorschlag der App. Ändern" [ref=e1529]  StaticText "Vorschlag"
+  Auswahl Woche 1: button "Mobility" [ref=e1637]
+  Ergebnis Woche 1: button "Zeichen von Montag: Mobility, gewählt. Ändern" [ref=e1626]  (kein StaticText "Vorschlag")
+  Woche 2 nach Auswahl: button "Zeichen von Montag: Unterkörper, Vorschlag der App. Ändern" [ref=e1734]  StaticText "Vorschlag" (unverändert)
+  Zurück Woche 1: button "Zeichen von Montag: Mobility, gewählt. Ändern" [ref=e1831]  (kein StaticText "Vorschlag")
+
+Hinweis: Die Wochenwechsel-Schaltflächen zeigen im Tool-Baum an beiden Wochen dieselben Übungen (Kurzschrift-Felder, Lauf-ABC usw.). Das ist eine Beobachtung, keine Prüfung des Inhalts.

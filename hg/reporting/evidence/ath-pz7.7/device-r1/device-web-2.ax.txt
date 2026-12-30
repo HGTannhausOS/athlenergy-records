@@ -1,0 +1,58 @@
+Schritt 2, Vorlage "Probe Tag", nach Auswahl Sprint und Neuladen, iPad quer 1180x820
+Seite: http://localhost:3107/admin/templates/d40fe789-bff1-4dc0-bc16-5d7630760bb4
+- navigation [ref=e42] clickable [onclick]
+  - link "Testverein" [ref=e43]
+    - StaticText "Testverein"
+  - button "Suche ⌘K" [ref=e44]
+    - StaticText "Suche"
+    - StaticText "⌘K"
+  - link "Passwort" [ref=e45]
+    - StaticText "Passwort"
+  - form [ref=e46] clickable [onclick]
+    - button "Abmelden" [ref=e49]
+      - StaticText "Abmelden"
+  - generic
+    - StaticText "Lokal Athletiktrainer"
+- button "EN" [expanded=false, ref=e50]
+- main
+  - button "Zur Planung" [ref=e47]
+  - generic
+    - paragraph
+      - StaticText "Sichtbarkeit"
+    - paragraph
+      - StaticText "Wer dieses Template sehen und anwenden darf."
+    - combobox [expanded=false, ref=e51]: Privat (nur ich)
+      - MenuListPopup
+        - option "Privat (nur ich)" [selected, ref=e65]
+        - option "Verein (alle ATs im Verein)" [ref=e66]
+        - option "App-weit (alle ATs)" [ref=e67]
+  - generic
+    - LabelText
+      - StaticText "Template-Name"
+    - textbox [ref=e52]: Probe Tag
+      - StaticText "Probe Tag"
+    - paragraph
+      - StaticText "Tag-Template"
+    - button "Auf Athleten anwenden" [ref=e53]
+    - button "Duplizieren" [ref=e54]
+    - button "Löschen" [ref=e55]
+  - generic
+    - button "Zeichen von Workout: Sprint, gewählt. Ändern" [expanded=false, ref=e64]
+    - heading "Workout" [level=3, ref=e56]
+    - button "Tag kopieren" [ref=e57]
+    - button "Übungen verbinden (Supersatz/Zirkel)" [ref=e58]
+    - group "Ziehen zum Sortieren"
+      - StaticText "⠿"
+    - StaticText "Kniebeuge"
+    - textbox "Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal" [ref=e59]: 3x8
+      - StaticText "3x8"
+    - button "Details öffnen" [expanded=false, ref=e60]
+    - group "Ziehen zum Sortieren"
+      - StaticText "⠿"
+    - StaticText "Hip Thrust"
+    - textbox "Kurzschrift: 4x8 @8 100kg p2:00 · Reihenfolge egal" [ref=e61]: 3x8
+      - StaticText "3x8"
+    - button "Details öffnen" [expanded=false, ref=e62]
+    - button "+ Übung hinzufügen…" [ref=e63]
+  - button "+ weitere Einheit" [ref=e48]
+- alert
