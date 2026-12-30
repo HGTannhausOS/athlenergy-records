@@ -8,3 +8,7 @@ Ergebnis: Branch `review/probe-zusammen` 8c3b084 (nur lokal), Baum `d5ab6f3318fa
 - Nicht gelaufen: Browser über alle sechs zusammen; angriffe.mjs (einzige Migration 0172 an ath-yrj geprüft).
 
 Beim echten Merge in derselben Reihenfolge muss derselbe Baum herauskommen; dann gilt dieser Lauf.
+
+## Mit ath-2su (siebte Aufgabe)
+
+Dazu ath-2su 32e719f → 8938b3d, Baum `5aea6c5dab89cd56a85378ccd957d4b09b54f10b`. Nur Doku-Konflikte. Ergebnis: GRUEN – tsc und 160 von 160 Testskripten (184.9 s, 3 nebeneinander); Build siehe bau-probe7.txt.
