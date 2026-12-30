@@ -1,0 +1,11 @@
+ok   weekday: Athlet hakt ab, nach Neuladen erledigt – 2026-12-29:true
+ok   weekday: Haken zurueck – 2026-12-29:false
+ok   weekday: Betreuer hakt ab – 2026-12-29:true
+ok   weekday: Betreuer speichert, Datum gesetzt – logged_date 2026-12-30, Saetze 2026-12-29/450; ) − + Wurf − + Notiz Training gespeichert
+ok   unit: Athlet hakt ab, nach Neuladen erledigt – 2026-12-30:true
+ok   unit: Haken zurueck – 2026-12-30:false
+ok   unit: Betreuer hakt ab – 2026-12-30:true
+ok   unit: Betreuer speichert, Datum gesetzt – logged_date 2026-12-30, Saetze 2026-12-30/450; ) − + Wurf − + Notiz Training gespeichert
+ok   Regel 7 Athlet: nichts geschrieben, Haken springt zurueck – Nicht gespeichert – bitte noch einmal tippen. 
+ROT  Regel 7 Betreuer: nichts geschrieben, Satz nennt das Datum – kein Satz
+ROT 1
