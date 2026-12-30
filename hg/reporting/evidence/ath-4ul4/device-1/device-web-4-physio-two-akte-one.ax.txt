@@ -1,0 +1,63 @@
+URL: http://localhost:3120/physio/akte/7568b216-cc92-4776-8e00-aa4b78b51369 (athlete ONE, Alina Krause)
+Rolle: physio TWO (Konto testerphysio2, Rolle trainer), iPad quer 1180x820
+Stand: vollstaendiger Baum (Lauf-Snapshot, Zustand nach Anmeldung; die SVG-Gruppen e208 bis e229 sind gekuerzt, ohne Text)
+
+- banner
+  - link "Performance Hub TestvereinPHYSIO" [ref=e188]
+  - StaticText "Lokal Physio Zwei"
+  - link "Passwort" [ref=e189]
+  - button "EN" [expanded=false, ref=e192]
+  - form
+    - button "Abmelden" [ref=e193]
+- main
+  - button "Kaderstatus" [ref=e190]
+  - heading "Alina Krause" [level=1, ref=e191]
+  - paragraph
+    - StaticText "Zentrales Mittelfeld · Verletzungsakte"
+  - StaticText "Fit"
+  - generic
+    - heading "Körperkarte" [level=2, ref=e194]
+    - button "Vorderseite" [ref=e195]
+    - button "Rückseite" [ref=e196]
+    - SvgRoot "Körper Vorderseite"
+      - (groups e208 bis e229, clickable, ohne Text)
+    - StaticText "AKTIV"
+    - StaticText "FRÜHERE VERLETZUNG"
+  - generic
+    - heading "Verletzungen" [level=2, ref=e197]
+    - link "+ Verletzung aufnehmen" [ref=e198]
+    - paragraph
+      - StaticText "Keine aktive Verletzung – Spieler ist im Normalbetrieb."
+  - generic
+    - heading "Schmerzverlauf" [level=2, ref=e199]
+    - paragraph
+      - StaticText "Noch keine Schmerz-/Behandlungsdaten – der Verlauf entsteht mit der ersten Einheit bzw. dem ersten Spieler-Report."
+  - generic
+    - heading "Verletzungshistorie(vor App-Nutzung)" [level=2, ref=e200]
+    - button "+ Eintrag" [ref=e201]
+    - paragraph
+      - StaticText "Knie linksSehne"
+    - paragraph
+      - StaticText "2022 · ~38 Tage Ausfall"
+    - button "Löschen" [ref=e202]
+  - generic
+    - heading "Stamm-Anamnese" [level=2, ref=e203]
+    - button "Standard-Anamnese (Fußball) Standard offen" [ref=e204]
+  - generic
+    - heading "Zyklus – Detaildaten" [level=2, ref=e205]
+    - paragraph
+      - StaticText "Kontrazeptiva: Ja · Kombinierte Pille"
+    - StaticText "freigegeben"
+    - paragraph
+      - StaticText "Zyklustage sind für dich nicht freigegeben."
+  - generic
+    - heading "Zyklus-Insights" [level=2, ref=e206]
+    - paragraph
+      - StaticText "Bei hormoneller Verhütung nicht anwendbar"
+  - generic
+    - heading "Zyklus × Wellness" [level=2, ref=e207]
+    - paragraph
+      - StaticText "Bei hormoneller Verhütung nicht anwendbar"
+- alert
+
+Hinweis: Diese Seite zeigt der zweiten Physio (Freigabe contraceptive). Die Karte "Zyklus – Detaildaten" ist nicht eine der beiden Karten des Schritts; ihr Text "für dich" spricht den Lesenden als Athletin an (als Befund gemeldet, nicht bewertet).

@@ -1,0 +1,2 @@
+M2-ohne-sperre.sql | exit 1 | 151 s | vor Abschnitt 16 rot: 0 | 1 von 1324 Proben schlagen fehl
+  !!! FALSCH Sperre: Sitzung A schreibt fest; Sitzung B mit demselben bekannten Stand wartet und meldet danach Konflikt mit dem Stand von A

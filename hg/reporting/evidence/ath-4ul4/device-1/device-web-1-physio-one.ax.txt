@@ -1,0 +1,67 @@
+URL: http://localhost:3120/physio/akte/7568b216-cc92-4776-8e00-aa4b78b51369
+Titel: Athlenergy Performance Hub
+Rolle: physio (Konto testerphysio), iPad quer 1180x820
+Stand: vollstaendiger Baum (snapshot --full, Revision 7)
+
+- banner
+  - link "Performance Hub TestvereinPHYSIO" [ref=e6]
+    - image "Performance Hub"
+    - StaticText "Testverein"
+    - StaticText "PHYSIO"
+  - StaticText "Lokal Physio"
+  - link "Passwort" [ref=e7]
+  - button "EN" [expanded=false, ref=e10]
+  - form
+    - button "Abmelden" [ref=e11]
+- main
+  - button "Kaderstatus" [ref=e8]
+  - heading "Alina Krause" [level=1, ref=e9]
+  - paragraph
+    - StaticText "Zentrales Mittelfeld · Verletzungsakte"
+  - StaticText "Fit"
+  - generic
+    - heading "Körperkarte" [level=2, ref=e12]
+    - button "Vorderseite" [ref=e13]
+    - button "Rückseite" [ref=e14]
+    - SvgRoot "Körper Vorderseite"
+      - group [ref=e25] clickable [cursor:pointer, onclick]
+      - (groups e26 bis e46, gleich, clickable)
+    - StaticText "AKTIV"
+    - StaticText "FRÜHERE VERLETZUNG"
+  - generic
+    - heading "Verletzungen" [level=2, ref=e15]
+    - link "+ Verletzung aufnehmen" [ref=e16]
+    - paragraph
+      - StaticText "Keine aktive Verletzung – Spieler ist im Normalbetrieb."
+  - generic
+    - heading "Schmerzverlauf" [level=2, ref=e17]
+    - paragraph
+      - StaticText "Noch keine Schmerz-/Behandlungsdaten – der Verlauf entsteht mit der ersten Einheit bzw. dem ersten Spieler-Report."
+  - generic
+    - heading "Verletzungshistorie(vor App-Nutzung)" [level=2, ref=e18]
+      - StaticText "Verletzungshistorie(vor App-Nutzung)"
+    - button "+ Eintrag" [ref=e19]
+    - paragraph
+      - StaticText "Knie linksSehne"
+    - paragraph
+      - StaticText "2022 · ~38 Tage Ausfall"
+    - button "Löschen" [ref=e20]
+  - generic
+    - heading "Stamm-Anamnese" [level=2, ref=e21]
+    - button "Standard-Anamnese (Fußball) Standard offen" [ref=e22]
+      - StaticText "Standard-Anamnese (Fußball)"
+      - StaticText "Standard"
+      - StaticText "offen"
+  - generic
+    - heading "Zyklus-Insights" [level=2, ref=e23]
+    - paragraph
+      - StaticText "Wiederkehrende Muster über die letzten ~3 Monate, je Zyklusphase gegen den eigenen Durchschnitt der Athletin. Hinweise zur Einordnung – keine medizinische Bewertung."
+    - paragraph
+      - StaticText "Noch nicht genug Daten für Insights – ab 2 abgeschlossenen Zyklen (aktuell 0)."
+  - generic
+    - heading "Zyklus × Wellness" [level=2, ref=e24]
+    - paragraph
+      - StaticText "Ø Wellness je Zyklusphase gegen das Zyklusmittel der Athletin. Skala 1 (bester Zustand) – 7 (belastet); rot = in dieser Phase überdurchschnittlich belastet, grün = besser. Gesamt = Mittel der vier Werte."
+    - paragraph
+      - StaticText "Noch nicht genug Daten – ab 2 abgeschlossenen Zyklen mit Wellness-Einträgen (aktuell 0 Zyklen)."
+- alert

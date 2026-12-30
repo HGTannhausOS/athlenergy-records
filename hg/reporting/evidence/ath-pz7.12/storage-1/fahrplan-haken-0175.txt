@@ -1,0 +1,4 @@
+- [ ] 0175 nach Abschnitt „0175“ unten, Schritte 0175-A bis 0175-C, **direkt
+      nach 0158**: `supabase/migrations/0175_gruppen_tage_setzen.sql`. Bricht
+      ohne Änderung ab, solange 0158 fehlt. Bis hier speichert die
+      Gruppen-Seite nicht (sie sagt es); also zügig nach 0158.

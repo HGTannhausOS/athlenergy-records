@@ -1,0 +1,68 @@
+M1-ohne-rechte.sql | exit 1 | 126 s | vor Abschnitt 16 rot: 0 | 5 von 1324 Proben schlagen fehl
+  !!! FALSCH Athletiktrainer einer fremden Mannschaft
+  !!! FALSCH Trainer der Mannschaft
+  !!! FALSCH Physio mit Zuordnung
+  !!! FALSCH Athlet der Mannschaft
+  !!! FALSCH A1 schreibt die fremde Mannschaft T2
+M3-sperre-spaet.sql | exit 1 | 121 s | vor Abschnitt 16 rot: 0 | 1 von 1324 Proben schlagen fehl
+  !!! FALSCH Sperre: Sitzung A schreibt fest; Sitzung B mit demselben bekannten Stand wartet und meldet danach Konflikt mit dem Stand von A
+M4-abgleich-ohne-mitglieder.sql | exit 1 | 118 s | vor Abschnitt 16 rot: 0 | 
+  (keine rote Probe in Abschnitt 16)
+M5-abgleich-ohne-zeit-dauer.sql | exit 1 | 259 s | vor Abschnitt 16 rot: 0 | 3 von 1324 Proben schlagen fehl
+  !!! FALSCH Konflikt: bekannter Stand weicht ab
+  !!! FALSCH Konflikt: bekannter Stand weicht ab
+  !!! FALSCH Konflikt: bekannter Stand weicht ab
+M6-schreiben-schluckt.sql | exit 1 | 136 s | vor Abschnitt 16 rot: 0 | 2 von 1324 Proben schlagen fehl
+  !!! FALSCH Abbruch beim letzten Mitglied
+  !!! FALSCH Abbruch bei der neuen Gruppe
+M7-ohne-gruppe-fremd.sql | exit 1 | 136 s | vor Abschnitt 16 rot: 0 | 1 von 1324 Proben schlagen fehl
+  !!! FALSCH Ablehnung gruppe_fremd: Gruppe einer fremden Mannschaft im Sollstand
+M8-kader-mit-inaktiven.sql | exit 1 | 205 s | vor Abschnitt 16 rot: 0 | 33 von 1324 Proben schlagen fehl
+  !!! FALSCH Athletiktrainer der Mannschaft verschiebt P2 nach G2
+  !!! FALSCH Rueckgabe: Stand des Tages nur mit dem Kader
+  !!! FALSCH Admin
+  !!! FALSCH Ablehnung spieler_doppelt: Spieler am selben Tag in zwei Gruppen
+  !!! FALSCH Ablehnung gruppe_fremd: Gruppe einer fremden Mannschaft im Sollstand
+  !!! FALSCH Ablehnung gruppe_anderer_tag: bestehende Gruppe vom Dienstag als Montag
+  !!! FALSCH Ablehnung name_ungueltig: neue Gruppe mit leerem Namen
+  !!! FALSCH Ablehnung name_ungueltig: neue Gruppe mit 101 Zeichen
+  !!! FALSCH Ablehnung name_ungueltig: G1 umbenannt zu leer
+  !!! FALSCH Ablehnung zeit_ungueltig: Uhrzeit 25:00
+  !!! FALSCH Ablehnung zeit_ungueltig: Uhrzeit 7:00
+  !!! FALSCH Ablehnung zeit_ungueltig: Uhrzeit von G1 geaendert zu leerem Text
+  !!! FALSCH Ablehnung dauer_ungueltig: Dauer 500
+  !!! FALSCH Ablehnung dauer_ungueltig: Dauer 10
+  !!! FALSCH Ablehnung spieler_fremd: Spieler einer fremden Mannschaft
+  !!! FALSCH Ablehnung spieler_fremd: Gewechselter
+  !!! FALSCH Ablehnung spieler_fremd: inaktiver Spieler
+  !!! FALSCH Ablehnung spieler_fremd: Trainer
+  !!! FALSCH Ablehnung spieler_fremd: unbekannte Kennung als Mitglied
+  !!! FALSCH Grenze: neue Gruppe mit 100 Zeichen, 15 und 480 Minuten
+  !!! FALSCH Konflikt gibt den gespeicherten Stand zurueck
+  !!! FALSCH „Wie Montag“ mit aktuellem Quelltag: Dienstag ersetzt
+  !!! FALSCH „Wie Montag“: Rueckgabe enthaelt Dienstag und den Quelltag
+  !!! FALSCH G2 loeschen: P5
+  !!! FALSCH Rueckgaengig: G2 unter derselben Kennung mit P3 zurueck, P5 nicht
+  !!! FALSCH Rueckgaengig mit dem Inaktiven P5: abgelehnt
+  !!! FALSCH Umbenennen, Loeschen, zweimal Rueckgaengig: alle gespeichert, G2 mit altem Namen und P3 zurueck
+  !!! FALSCH Rueckgaengig nach fremder Aenderung: Konflikt, die Aenderung des anderen bleibt
+  !!! FALSCH Viermal „spaeter“ in Kette: alle gespeichert, G1 um 18:00, kein Konflikt
+  !!! FALSCH Woche
+  !!! FALSCH Altbestand P4 in zwei Montagsgruppen: der erste Aufruf laesst ihn in genau einer
+  !!! FALSCH Abbruch beim letzten Mitglied
+  !!! FALSCH Abbruch bei der neuen Gruppe
+M9-gm-write-wie-0158.sql | exit 1 | 257 s | vor Abschnitt 16 rot: 0 | 5 von 1324 Proben schlagen fehl
+  !!! FALSCH gm_write: USING wie 0158
+  !!! OFFEN  gm_write: A1 teilt einen Spieler einer fremden Mannschaft
+  !!! OFFEN  gm_write: A1 teilt den Trainer der Mannschaft
+  !!! OFFEN  gm_write: A1 teilt den inaktiven Spieler
+  !!! OFFEN  gm_write: A1 aendert eine Zeile auf einen fremden Spieler
+M10-ohne-anderer-tag.sql | exit 1 | 221 s | vor Abschnitt 16 rot: 0 | 1 von 1324 Proben schlagen fehl
+  !!! FALSCH Ablehnung gruppe_anderer_tag: bestehende Gruppe vom Dienstag als Montag
+M11-ohne-spieler-fremd.sql | exit 1 | 178 s | vor Abschnitt 16 rot: 0 | 6 von 1324 Proben schlagen fehl
+  !!! FALSCH Ablehnung spieler_fremd: Spieler einer fremden Mannschaft
+  !!! FALSCH Ablehnung spieler_fremd: Gewechselter
+  !!! FALSCH Ablehnung spieler_fremd: inaktiver Spieler
+  !!! FALSCH Ablehnung spieler_fremd: Trainer
+  !!! FALSCH Ablehnung spieler_fremd: unbekannte Kennung als Mitglied
+  !!! FALSCH Rueckgaengig mit dem Inaktiven P5: abgelehnt

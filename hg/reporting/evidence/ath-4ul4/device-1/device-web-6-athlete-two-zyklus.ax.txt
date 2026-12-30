@@ -1,0 +1,85 @@
+URL: http://localhost:3120/training/zyklus
+Rolle: athlet (Konto demo_alina.ott76, athlete TWO), Telefon 390x844
+Stand: Baum des Bereichs main (snapshot --full --selector main, Revision 56)
+
+- main
+  - heading "Zyklus" [level=1, ref=e308]
+  - paragraph
+    - StaticText "Mi, 30.12.26 · Übersicht und Freigaben. Vertraulich – es sieht nur, wen du unten ausdrücklich freigibst."
+  - generic
+    - paragraph
+      - StaticText "Kontrazeptiva"
+    - paragraph
+      - StaticText "Nein"
+    - button "Ändern" [ref=e309]
+  - generic
+    - paragraph
+      - StaticText "Dein tägliches Check-in steht jetzt direkt unter dem Wellness-Check."
+    - link "Zum Check-in" [ref=e310]
+  - StaticText "Noch kein Zyklusstart erfasst. Trage deine Menstruationstage ein – nach dem ersten vollständigen Zyklus erscheint hier deine Auswertung."
+  - generic
+    - heading "Deine Einträge" [level=2, ref=e311]
+    - paragraph
+      - StaticText "Tippe auf einen Tag, um ihn nachzutragen oder zu ändern."
+    - list
+      - listitem: Heute (kein Eintrag, Morgen-Check) [ref=e331]
+      - listitem: Di, 29.12.26 kein Eintrag [ref=e332]
+      - listitem: Mo, 28.12.26 kein Eintrag [ref=e333]
+      - listitem: So, 27.12.26 kein Eintrag [ref=e334]
+      - listitem: Sa, 26.12.26 kein Eintrag [ref=e335]
+      - listitem: Fr, 25.12.26 kein Eintrag [ref=e336]
+      - listitem: Do, 24.12.26 kein Eintrag [ref=e337]
+      - listitem: Mi, 23.12.26 kein Eintrag [ref=e338]
+      - listitem: Di, 22.12.26 kein Eintrag [ref=e339]
+      - listitem: Mo, 21.12.26 kein Eintrag [ref=e340]
+      - listitem: So, 20.12.26 kein Eintrag [ref=e341]
+      - listitem: Sa, 19.12.26 kein Eintrag [ref=e342]
+      - listitem: Fr, 18.12.26 kein Eintrag [ref=e343]
+      - listitem: Do, 17.12.26 kein Eintrag [ref=e344]
+    - button "Ältere Tage anzeigen (107)" [ref=e312]
+  - generic
+    - heading "Zyklus-Insights" [level=2, ref=e313]
+    - paragraph
+      - StaticText "Wiederkehrende Muster über die letzten ~3 Monate, je Zyklusphase gegen deinen eigenen Durchschnitt. Hinweise zur Einordnung – keine medizinische Bewertung."
+    - paragraph
+      - StaticText "Noch nicht genug Daten für Insights – ab 2 abgeschlossenen Zyklen (aktuell 0). Trag weiter deine Check-ins ein."
+  - generic
+    - heading "Zyklus × Wellness" [level=2, ref=e314]
+    - paragraph
+      - StaticText "Ø Wellness je Zyklusphase gegen dein Zyklusmittel. Skala 1 (bester Zustand) – 7 (belastet); rot = in dieser Phase überdurchschnittlich belastet, grün = besser. Gesamt = Mittel der vier Werte."
+    - paragraph
+      - StaticText "Noch nicht genug Daten – ab 2 abgeschlossenen Zyklen mit Wellness-Einträgen (aktuell 0 Zyklen)."
+  - generic
+    - paragraph
+      - StaticText "Freigaben"
+    - paragraph
+      - StaticText "Du bestimmst, wer welche Daten sieht. Jede dieser Freigaben zeigt auch deine Zyklus-Ampel (grün, gelb oder rot), sobald es eine gibt.Wer eine Freigabe hat, kann aus einer fehlenden Ampel schließen, dass du hormonell verhütest – auch wenn du die Verhütung nicht freigibst. Jederzeit widerrufbar."
+    - paragraph
+      - StaticText "Lokal Athletiktrainer"
+    - paragraph
+      - StaticText "Athletiktrainer"
+    - button "Detaildaten" [ref=e315]
+    - button "Kontrazeptiva" [ref=e316]
+    - button "Insights" [ref=e317]
+    - paragraph
+      - StaticText "Lokal Physio"
+    - paragraph
+      - StaticText "Physio"
+    - button "Detaildaten" [ref=e318]
+    - button "Kontrazeptiva" [ref=e319]
+    - button "Insights" [ref=e320]
+    - paragraph
+      - StaticText "Lokal Physio Zwei"
+    - paragraph
+      - StaticText "Physio"
+    - button "Detaildaten" [ref=e321]
+    - button "Kontrazeptiva" [ref=e322]
+    - button "Insights" [ref=e323]
+  - generic
+    - heading "VBG-Prämienverfahren" [level=2, ref=e324]
+    - paragraph
+      - StaticText "Für den VBG-Nachweis der Belastungssteuerung kann dein Zyklus-Ampelstatus (grün/gelb/rot) in den Export einfließen – ohne Rohdaten, Symptome oder Verhütung. Freiwillig und jederzeit widerrufbar."
+    - StaticText "nicht freigegeben"
+    - button "Für VBG-Export freigeben" [ref=e325]
+
+Ergebnis: Die Karte "Zyklus-Insights" endet mit "Trag weiter deine Check-ins ein." (Schritt 6 erfuellt).

@@ -1,0 +1,8 @@
+m1-gleichstand-erster.ts	exit 1	FAIL Plan: Sprint+Conditioning → neutral
+m2-kraft-gleich-gewinnt.ts	exit 1	FAIL Plan: Unterkörper+Sprint → neutral
+m3-kraft-unbekannt-lower.ts	exit 1	FAIL Plan: Unter + eine unbekannte Kraft → neutral
+m4-fehlt-neutral.ts	exit 1	FAIL Übungen nicht geladen → null
+m5-null-uebung-kraft.ts	exit 1	FAIL nicht lesbar → unbekannt, nie Kraft
+m6-full-schwelle.ts	exit 1	FAIL Zählung {"lower":0,"upper":1,"full":1,"power":0,"sprint":0,"conditioning":0,"mobility":0}
+m7-unbekannt-ohne-null.ts	exit 1	FAIL Mögliche Arten einer nicht lesbaren Übung
+heil	exit 0	OK – 11659 Pruefungen gruen (9408 Zaehlungen, 2160 Verteilungen gegen Brute-Force)

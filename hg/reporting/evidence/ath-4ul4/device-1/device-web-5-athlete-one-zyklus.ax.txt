@@ -1,0 +1,73 @@
+URL: http://localhost:3120/training/zyklus
+Rolle: athletin (Konto demo_alina.krause81, athlete ONE), Telefon 390x844
+Stand: Baum des Bereichs main (snapshot --full --selector main, Revision 42), vor dem Scrollen
+
+- main
+  - heading "Zyklus" [level=1, ref=e237]
+  - paragraph
+    - StaticText "Mi, 30.12.26 · Übersicht und Freigaben. Vertraulich – es sieht nur, wen du unten ausdrücklich freigibst."
+  - generic
+    - paragraph
+      - StaticText "Kontrazeptiva"
+    - paragraph
+      - StaticText "Ja · Kombinierte Pille"
+    - button "Ändern" [ref=e238]
+  - generic
+    - paragraph
+      - StaticText "Dein tägliches Check-in steht jetzt direkt unter dem Wellness-Check."
+    - link "Zum Check-in" [ref=e239]
+  - StaticText "Bei hormoneller Verhütung sind die Zykluslängen-Flags (Regel 1/2) nicht anwendbar. Dein Symptom-Tracking läuft unabhängig davon weiter."
+  - generic
+    - heading "Deine Einträge" [level=2, ref=e240]
+    - paragraph
+      - StaticText "Tippe auf einen Tag, um ihn nachzutragen oder zu ändern."
+    - list
+      - listitem: Heute (kein Eintrag, Morgen-Check) [ref=e258]
+      - listitem: Di, 29.12.26 kein Eintrag [ref=e259]
+      - listitem: Mo, 28.12.26 kein Eintrag [ref=e260]
+      - listitem: So, 27.12.26 kein Eintrag [ref=e261]
+      - listitem: Sa, 26.12.26 kein Eintrag [ref=e262]
+      - listitem: Fr, 25.12.26 kein Eintrag [ref=e263]
+      - listitem: Do, 24.12.26 kein Eintrag [ref=e264]
+      - listitem: Mi, 23.12.26 kein Eintrag [ref=e265]
+      - listitem: Di, 22.12.26 Blutung [ref=e266]
+      - listitem: Mo, 21.12.26 Blutung [ref=e267]
+      - listitem: So, 20.12.26 Blutung [ref=e268]
+      - listitem: Sa, 19.12.26 Blutung [ref=e269]
+      - listitem: Fr, 18.12.26 kein Eintrag [ref=e270]
+      - listitem: Do, 17.12.26 kein Eintrag [ref=e271]
+    - button "Ältere Tage anzeigen (107)" [ref=e241]
+  - generic
+    - paragraph
+      - StaticText "Freigaben"
+    - paragraph
+      - StaticText "Du bestimmst, wer welche Daten sieht. Jede dieser Freigaben zeigt auch deine Zyklus-Ampel (grün, gelb oder rot), sobald es eine gibt.Wer eine Freigabe hat, kann aus einer fehlenden Ampel schließen, dass du hormonell verhütest – auch wenn du die Verhütung nicht freigibst. Jederzeit widerrufbar."
+    - paragraph
+      - StaticText "Lokal Athletiktrainer"
+    - paragraph
+      - StaticText "Athletiktrainer"
+    - button "Detaildaten" [ref=e242]
+    - button "Kontrazeptiva" [ref=e243]
+    - button "Insights" [ref=e244]
+    - paragraph
+      - StaticText "Lokal Physio"
+    - paragraph
+      - StaticText "Physio"
+    - button "Detaildaten" [ref=e245]
+    - button "Kontrazeptiva" [ref=e246]
+    - button "Insights" [ref=e247]
+    - paragraph
+      - StaticText "Lokal Physio Zwei"
+    - paragraph
+      - StaticText "Physio"
+    - button "Detaildaten" [ref=e248]
+    - button "Kontrazeptiva" [ref=e249]
+    - button "Insights" [ref=e250]
+  - generic
+    - heading "VBG-Prämienverfahren" [level=2, ref=e251]
+    - paragraph
+      - StaticText "Für den VBG-Nachweis der Belastungssteuerung kann dein Zyklus-Ampelstatus (grün/gelb/rot) in den Export einfließen – ohne Rohdaten, Symptome oder Verhütung. Freiwillig und jederzeit widerrufbar."
+    - StaticText "nicht freigegeben"
+    - button "Für VBG-Export freigeben" [ref=e252]
+
+Ergebnis: keine Karte "Zyklus-Insights" und keine Karte "Zyklus × Wellness" im Baum. Der Satz zur Verhütung ("Bei hormoneller Verhütung sind die Zykluslängen-Flags (Regel 1/2) nicht anwendbar …") steht im Baum.

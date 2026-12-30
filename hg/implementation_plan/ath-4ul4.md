@@ -34,13 +34,14 @@ Look at:
 - Weitere Leser von `applicable` und `isHormonalContraception` — mechanisch gesucht.
 ### Device check
 Lanes: web, Port 3120.
-Start data: zwei Athletinnen mit Freigabe `insights` an den Physio, ohne `contraceptive`: eine mit hormoneller Verhütung und mehreren Zyklen, eine ohne Verhütung und ohne Zyklus.
+Start data: zwei Athletinnen mit Freigabe `insights` an den Physio, ohne `contraceptive`: eine mit hormoneller Verhütung und mehreren Zyklen, eine ohne Verhütung und ohne Zyklus. Die erste gibt einem zweiten Physio zusätzlich `contraceptive` frei.
 Steps (iPad quer):
   1. Physio, Akte der ersten → beide Karten mit „noch nicht genug Daten“ und 0 Zyklen, keine Ampel.
   2. Physio, Akte der zweiten → dieselben Karten, derselbe Wortlaut.
   3. Handy, erste Athletin, Zyklus-Seite → weiter keine der beiden Karten; ihr Satz zur Verhütung steht.
   4. Handy, zweite Athletin → Karte endet mit „Trag weiter deine Check-ins ein.“
   5. Handy, Freigaben → der neue Satz steht vor dem Freigeben.
+  6. Zweiter Physio mit Freigabe `insights` und `contraceptive`, Akte der ersten (iPad quer) → beide Karten mit „Bei hormoneller Verhütung nicht anwendbar“.
 ### Documentation
 `ARCHITEKTUR.md` (Zeile zur Ampel einer Athletin, „Offen: ath-4ul4“), `docs/datenschutz/gesundheitsdaten.md`, `docs/aenderungen.md`.
 

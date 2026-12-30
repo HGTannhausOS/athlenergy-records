@@ -1,0 +1,49 @@
+URL: http://localhost:3120/admin/akte/29862768-7ba6-4fdc-8081-d06fcf21fe9c (athlete TWO, Alina Ott)
+Rolle: athletic_trainer (Konto lokal.at), iPad quer 1180x820
+Stand: Baum des Bereichs main (snapshot --full --selector main, Revision 24). Die 21 leeren SVG-Gruppen (e160 bis e181) sind gekuerzt.
+
+- main
+  - button "Zurück" [ref=e144]
+  - heading "Alina Ott" [level=1, ref=e145]
+  - paragraph
+    - StaticText "Außenverteidiger · Verletzungsakte"
+  - StaticText "Fit"
+  - generic
+    - heading "Körperkarte" [level=2, ref=e148]
+    - button "Vorderseite" [ref=e149]
+    - button "Rückseite" [ref=e150]
+    - SvgRoot "Körper Vorderseite"
+      - (groups e160 bis e181, clickable, ohne Text)
+    - StaticText "AKTIV"
+    - StaticText "FRÜHERE VERLETZUNG"
+  - generic
+    - heading "Verletzungen" [level=2, ref=e151]
+    - link "+ Verletzung aufnehmen" [ref=e152]
+    - paragraph
+      - StaticText "Keine aktive Verletzung – Spieler ist im Normalbetrieb."
+  - generic
+    - heading "Schmerzverlauf" [level=2, ref=e153]
+    - paragraph
+      - StaticText "Noch keine Schmerz-/Behandlungsdaten – der Verlauf entsteht mit der ersten Einheit bzw. dem ersten Spieler-Report."
+  - generic
+    - heading "Verletzungshistorie(vor App-Nutzung)" [level=2, ref=e154]
+    - button "+ Eintrag" [ref=e155]
+    - paragraph
+      - StaticText "Keine Einträge."
+  - generic
+    - heading "Stamm-Anamnese" [level=2, ref=e156]
+    - button "Standard-Anamnese (Fußball) Standard offen" [ref=e157]
+  - generic
+    - heading "Zyklus-Insights" [level=2, ref=e158]
+    - paragraph
+      - StaticText "Wiederkehrende Muster über die letzten ~3 Monate, je Zyklusphase gegen den eigenen Durchschnitt der Athletin. Hinweise zur Einordnung – keine medizinische Bewertung."
+    - paragraph
+      - StaticText "Noch nicht genug Daten für Insights – ab 2 abgeschlossenen Zyklen (aktuell 0)."
+  - generic
+    - heading "Zyklus × Wellness" [level=2, ref=e159]
+    - paragraph
+      - StaticText "Ø Wellness je Zyklusphase gegen das Zyklusmittel der Athletin. Skala 1 (bester Zustand) – 7 (belastet); rot = in dieser Phase überdurchschnittlich belastet, grün = besser. Gesamt = Mittel der vier Werte."
+    - paragraph
+      - StaticText "Noch nicht genug Daten – ab 2 abgeschlossenen Zyklen mit Wellness-Einträgen (aktuell 0 Zyklen)."
+
+Vergleich: Die Kartentexte gleichen denen von ONE unter demselben Konto (device-web-3-at-one-akte.ax.txt) Wort fuer Wort.

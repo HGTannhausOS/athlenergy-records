@@ -1,0 +1,32 @@
+URL: http://localhost:3120/training/zyklus (Abschnitt "Freigaben")
+Rolle: athletin (Konto demo_alina.krause81, athlete ONE), Telefon 390x844
+Stand: derselbe Seitenstand wie device-web-5-athlete-one-zyklus.ax.txt (Revision 42; nach dem Scrollen keine Aenderung im Baum). Freigaben nicht veraendert.
+
+- generic
+  - paragraph
+    - StaticText "Freigaben"
+  - paragraph
+    - StaticText "Du bestimmst, wer welche Daten sieht. Jede dieser Freigaben zeigt auch deine Zyklus-Ampel (grün, gelb oder rot), sobald es eine gibt.Wer eine Freigabe hat, kann aus einer fehlenden Ampel schließen, dass du hormonell verhütest – auch wenn du die Verhütung nicht freigibst. Jederzeit widerrufbar."
+  - paragraph
+    - StaticText "Lokal Athletiktrainer"
+  - paragraph
+    - StaticText "Athletiktrainer"
+  - button "Detaildaten" [ref=e242]
+  - button "Kontrazeptiva" [ref=e243]
+  - button "Insights" [ref=e244]
+  - paragraph
+    - StaticText "Lokal Physio"
+  - paragraph
+    - StaticText "Physio"
+  - button "Detaildaten" [ref=e245]
+  - button "Kontrazeptiva" [ref=e246]
+  - button "Insights" [ref=e247]
+  - paragraph
+    - StaticText "Lokal Physio Zwei"
+  - paragraph
+    - StaticText "Physio"
+  - button "Detaildaten" [ref=e248]
+  - button "Kontrazeptiva" [ref=e249]
+  - button "Insights" [ref=e250]
+
+Ergebnis: Der Satz "Wer eine Freigabe hat, kann aus einer fehlenden Ampel schließen, dass du hormonell verhütest – auch wenn du die Verhütung nicht freigibst." steht im Baum vor den Freigabe-Schaltern. Im Bild vollstaendig umbrochen, nicht abgeschnitten.

@@ -1,0 +1,3 @@
+M4-abgleich-ohne-mitglieder.sql | exit 1 | 136 s | vor Abschnitt 16 rot: 0 | 2 von 1324 Proben schlagen fehl
+  !!! FALSCH Konflikt: bekannter Stand weicht ab
+  !!! FALSCH Konflikt: bekannter Stand weicht ab
