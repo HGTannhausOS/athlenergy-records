@@ -27,12 +27,12 @@ Start 30.12.2026, Abschluss 30.12.2026, 20:55. 11 von 11 Aufgaben fertig, alle i
 | ath-xmzl | Validierung: Tabelle am Handy | fertig |
 | ath-3ir3 | Zustimmung prüft die Rolle (Migration) | fertig |
 
-## Sprint 3: Athleten-Startseite und Fehler (`sprint-3`), läuft
-Start 30.12.2026, 21:05, **Ziel: fertig bis 31.12.2026, 01:00**. Umfang von HG gewählt („1 Seite + 6 Fehler“).
+## Sprint 3: Athleten-Startseite und Fehler (`sprint-3`), abgeschlossen
+Start 30.12.2026, 21:05, Abschluss 30.12.2026, 22:47 (Ziel war 31.12.2026, 01:00). 7 von 7 Aufgaben fertig, alle in `entwicklung` (0c8ee82). Umfang von HG gewählt („1 Seite + 6 Fehler“).
 
-| Aufgabe | Inhalt | Stand 30.12., 22:35 |
+| Aufgabe | Inhalt | Stand 30.12., 22:47 |
 |---|---|---|
-| ath-pz7.6, ath-1aam | Neue Athleten-Startseite; Wellness und HRV verschwinden nicht mehr bei Lesefehler | gebaut und geprüft, letzter Prüflauf |
+| ath-pz7.6, ath-1aam | Neue Athleten-Startseite; Wellness und HRV verschwinden nicht mehr bei Lesefehler | fertig |
 | ath-50zw | Validierung: HRV ohne Messung heißt „keine Daten“ | fertig |
 | ath-x0i9 | VBG-Beleg nennt den Widerruf durch den Verein | fertig |
 | ath-zwpc | Lesefehler heißt nicht mehr „fremde Mannschaft“ | fertig |

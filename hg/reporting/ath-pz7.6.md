@@ -592,3 +592,10 @@ Questions raised:
 - `docs/befunde.md`/`docs/ideen.md`: nicht geprüft, ob die Startseite dort offene Zeilen hat, die diese Aufgabe erledigt.
 
 Blocked tool calls: none
+
+## Abschluss (Lead)
+- Merge nach `entwicklung`: 0c8ee82 (30.12.2026), inhaltsgleich mit f1efafb, auf GitHub. Grundlage: HGs Freigabe für Sprint 3 („Ja, bis 01:00“, 30.12.). Gilt auch für ath-1aam.
+- Lokal an f1efafb: 171 Testskripte und tsc grün (242 s), `next build` Exit 0, `angriffe.mjs` OK 1420 Proben. Kein GitHub-Lauf (Kontingent, bis Januar).
+- Löschungen: `StartAnsicht.tsx` und die Vorschauseite von HG freigegeben; `AbsageZeile.tsx` war nicht Teil der Frage, der Lead wollte ablehnen, die Freigabe kam vorher im Fenster des Arbeiters. Ohne Aufrufer, in der Git-Historie.
+- Nicht gesehen: „Neu laden“ als Hauptknopf im Browser, echtes iPhone, Punkt bei reduzierter Bewegung im Gerätetest (von frontend gemessen).
+- Neue Befunde (deferred): ath-aq21 (a, falscher Wochentag), ath-hsda, ath-rvze (a), ath-k64y, ath-hod6, ath-53md, ath-hv1n, ath-18vz (h).
