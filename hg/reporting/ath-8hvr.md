@@ -8,10 +8,12 @@
 - frontend: Durchgang 1, Port 3122 · dispatch ctx_2188c2829a27 · worktree ath-8hvr-kleine-fehler → fertig, 9183262
 - critical: Diff Runde 1, Teil B (x0i9, 8hvr, 50zw) · dispatch ctx_fe8f4430a4d1 · worktree ath-pz7-12-diff-r1 → concerns, 2 a (eine nur, falls es Zeilen ohne text_id gibt), 1 b, 3 h → backend C
 - backend: Durchgang C (Review-Befunde, Widerrufsdatum) · dispatch ctx_2fe822734a3d · worktree ath-8hvr-regeln → läuft
-- device: Runde 1 an 9183262, Port 3122 · dispatch ctx_2360ced1da7b · worktree ath-pz7-7-device-r1 → läuft (Startdaten: `.lokal/sich-vbg.json`, `.lokal/sich-hrv.json` dort, danach zurück)
+- device: Runde 1 an 9183262, Port 3122 · dispatch ctx_2360ced1da7b · worktree ath-pz7-7-device-r1 → mismatch nur an einer nicht berührten Seite (ACWR als Trainer am Handy, 19 px zu breit); alles Beauftragte match. HRV-Zeilen zurück; Einwilligungen bleiben für Runde 2 (Startdaten: `.lokal/sich-vbg.json`, `.lokal/sich-hrv.json` dort, danach zurück)
 - critical: Diff Runde 1, Teil C (Anzeige) · dispatch ctx_0694ab7d4b70 · worktree ath-pz7-12-diff-r1 → concerns, 0 a, 4 h → frontend 2; 28 statt 29 Abfragen: `getEnabledMethods` liest eine Zeile statt zwei (Teil B)
+- frontend: Durchgang 2 (drei kleine Review-Befunde) · dispatch ctx_a520327e2d48 · worktree ath-8hvr-kleine-fehler → läuft
 
 ## Findings routed
+- device 1: ACWR-Seite, Knopfzeile ragt für Trainer bei 393 px 19 px hinaus („Tageswerte erfassen“ abgeschnitten) → Befund-Bead beim Abschluss
 - critical Teil B: Stand der Pflichtangaben bei der Zustimmung ist nirgends gespeichert (b, storage) und Fassungswechsel zwischen zwei Unterschriften (h) → Befund-Beads beim Abschluss; Abfrage an HG: `select count(*) from public.vbg_consents where status = 'granted' and text_id is null;`
 - critical zwpc: Quelltext-Test strenger, Kommentare, `teamAbsage`, Lesefehler in `setTageswert` → Folgeauftrag backend; rohe Datenbankmeldungen einiger Aktionen (h) beim Abschluss
 - backend B: Beleg soll das frühere von zwei Widerrufsdaten nennen → Folgeauftrag backend; getActiveConsentText als Endpunkt (h), Wellness-Lesefehler reißt Validierung mit (h) beim Abschluss
@@ -372,3 +374,37 @@ Evidence:
 Not checked: Aussehen (device); volle `check.mjs`, `next build`; die App und die Datenbank (laut Brief nicht erlaubt).
 
 Blocked tool calls: none
+
+## Device check — ath-8hvr
+Checking: 9183262 (HEAD checked before start), round 1, lanes web on headless browser tab (macOS host, dev server port 3122)
+Verdict: mismatch
+
+Steps:
+  - web 1. athletic_trainer, team page at 393×852 → expected no sideways scroll, no "nicht geladen", Offen card readable · saw innerWidth 393, scrollWidth 393 = clientWidth 393, no "nicht geladen", Offen card "Tageswerte 0/16" readable · match · tree in this report, step 1 (screenshot device-web-1a-393.png, scratch only; ax tree not saved as a file)
+  - web 1. same page at 768×1024 → saw scrollWidth 768 = clientWidth 768, no "nicht geladen" · match · (device-web-1a-768.png, scratch only)
+  - web 1. same page at 1180×820 → saw scrollWidth 1170 = clientWidth 1170 (scrollbar gutter, no overflow), Offen and Übergaben cards readable, texts in "Braucht Aufmerksamkeit" intact · match · (device-web-1a-1180.png, scratch only)
+  - web 2. trainer, /trainer at 393×852 → saw scrollWidth 393 = clientWidth 393, no "nicht geladen" · match · (device-web-2-trainer-393.png, scratch only)
+  - web 2. trainer, /trainer at 1180×820 → saw scrollWidth 1180 = clientWidth 1180, "Verfügbar" card left, "Spiele" and "Entwicklung" side by side on the right · match · (device-web-2-trainer-1180.png, scratch only)
+  - web 2. physio, /physio at 1180×820 → saw scrollWidth 1180 = clientWidth 1180, "Termine" and "Meine Übergaben" side by side · match · (device-web-2-physio-1180.png, scratch only)
+  - web 2. physio, /physio at 393×852 → saw scrollWidth 393 = clientWidth 393, no "nicht geladen" · match · (device-web-2-physio-393.png, scratch only)
+  - web 3. athletic_trainer, Monitoring Überblick at 1180×820 → saw tabs Überblick, Belastung, Readiness, Setup, Gesamt, Team-Wochen; no "nicht lesbar"; scroll 1170 = client 1170 · match · (device-web-3-monitor-overview-1180.png, scratch only)
+  - web 3. athletic_trainer, Wellness (Readiness/wellness page) at 1180×820 → saw "Wellness-Monitoring", "Heute erfasst 0 / 16", no "nicht lesbar", no overflow · match · (device-web-3-wellness-1180.png, scratch only)
+  - web 3. athletic_trainer, Erfassen (input area) at 1180×820 → saw "Tageswerte 0/16" tabs, athlete list with Anton Frei selected, scale 1–10 input, no "nicht lesbar", no overflow · match · (device-web-3-erfassen-1180.png, scratch only)
+  - web 3. trainer, Überblick at 393×852 → saw no "nicht lesbar", no "nicht geladen", scroll 393 = client 393 · match · (device-web-3-trainer-uebersicht-393.png, scratch only)
+  - web 3. trainer, Wellness at 393×852 → saw no "nicht lesbar", no overflow · match · (device-web-3-trainer-wellness-393.png, scratch only)
+  - web 3. trainer, ACWR at 393×852 → saw scrollWidth 412 against clientWidth 393: the action row "CSV-Export · Datenpunkte · Tageswerte erfassen" reaches 412 px, the "Tageswerte erfassen" button is cut off at the right edge in the picture; no "nicht lesbar" · mismatch · (device-web-3-trainer-acwr-393.png, scratch only)
+  - web 3. trainer, Einstellungen at 393×852 → saw no "nicht lesbar", scroll 393 = client 393 · match · (no separate picture)
+  - web 3. trainer, Team-Wochen at 393×852 → saw no "nicht lesbar", scroll 393 = client 393 · match · (device-web-3-trainer-team-wochen-393.png, scratch only)
+  - web 4. athletic_trainer, /admin/monitoring/validierung, team U17, at 1180×820 → saw Ausfälle 3 (im Zeitraum), Wellness 3/3, HRV 2/2, ACWR 0/3; line "Mindestens ein Marker vorab auffällig: 3/3 Ausfällen."; rows: Bela Vogel 25.12. (Infekt) WELL ●, HRV "–" (keine Daten), ACWR ○; Max Scholz 25.12. WELL ●, HRV ●, ACWR ○; Bruno Mayer 11.12. WELL ●, HRV ●, ACWR ○. No "0/0" anywhere; no sideways scroll (1170 = 1170) · match · (device-web-4-validierung-1180.png, scratch only)
+  - web 4. same page at 393×852 → saw the same four cards, same line, same three rows (Datum and Art on one line), HRV denominator 2/2 without Bela Vogel; no "0/0"; no sideways scroll (393 = 393) · match · (device-web-4-validierung-393.png, scratch only)
+  - web 5. public receipt, signed out, 393×852, key jost → the page is the consent receipt "Einwilligung zur Datenweitergabe an die VBG"; "Erfasste Unterschriften: Jost Böhm (Spieler:in selbst), erfasst am 2.10.2026, 12:00:00"; "Beleg … Erzeugt am 30.12.2026"; no revocation entry (only the standard Widerruf text and the revocation link offer that a valid consent carries) · match · (receipt read in the page, not saved as a file)
+  - web 5. public receipt, signed out, 393×852, key til_alt → "Widerrufen am 1.12.2026." and "Die Einwilligung wurde widerrufen."; signature line "erfasst am 17.11.2026"; no "noch nicht vollständig"; no link line · match · (receipt read in the page)
+  - web 5. public receipt, signed out, 393×852, key noah_erteilt → "Widerrufen am 1.12.2026." and "Diese Einwilligung wurde widerrufen."; signature line "erfasst am 2.10.2026"; no reason given, no name of who revoked; no "noch nicht vollständig"; no link line · match · (receipt read in the page)
+
+Pending lanes: none
+Blocked tool calls: none refused. Notes on how the steps ran:
+  - One tab was used for all accounts; at the start it still held a physio session, signed out through the app's "Abmelden" before the athletic trainer sign-in. No fresh browser profile per account was possible with the tools; each account was signed out through the app before the next one.
+  - Opening a receipt with /beleg navigates to a .docx attachment and the navigation fails (ERR_FAILED). I did not open the key pages themselves; I read each receipt's document text inside the signed-out page (fetch of the same address, text read from word/document.xml) and kept only the state lines. Nothing was written to disk and no token is in this report.
+  - No separate accessibility-tree files were saved: the trees were read in-session and only the lines the steps check are cited here; the screenshots are in scratch.
+  - Dev server on port 3122 stopped (background task stopped), tab closed. No project file was touched.
+  - Tracker suggestion for the lead: step 3 trainer ACWR at 393×852 overflows by 19 px (action row); the owner is frontend (the monitoring ACWR page).
